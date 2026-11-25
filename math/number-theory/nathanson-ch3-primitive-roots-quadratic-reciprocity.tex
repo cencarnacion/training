@@ -1,0 +1,1397 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\legendre}[2]{\Bigl(\frac{#1}{#2}\Bigr)}
+\newcommand{\tlegendre}[2]{\bigl(\tfrac{#1}{#2}\bigr)}
+\newcommand{\Zx}[1]{(\Z/#1\Z)^{\times}}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\ind}{ind}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Nathanson, \emph{Elementary Methods in Number Theory}, Chapter 3\\[2pt]
+\large Primitive Roots and Quadratic Reciprocity\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, theorem and corollary of Chapter~3 is stated with the book's label: Theorems
+3.1--3.20, Corollary~3.1, and equation numbers (3.1)--(3.15). Definitions are unnumbered in the book
+and get a descriptive tag. Section $k$ here is Nathanson's \S3.$k$, and gap exercises are numbered by
+section, so Exercise~2.3 belongs to \S3.2.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+relies on a fact from Chapter~2 is marked \gapref{gap:order} and points to a numbered \emph{gap
+exercise}. Doing every gap exercise in a section gives complete proofs of that section's results,
+using only earlier material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's definitions
+and algorithms (Warm-up~4.2 belongs to \S3.4). They need nothing beyond the section's statements.
+Answers are collected in ``Answers to the warm-ups'' at the end.
+
+Where a gap exercise is one of the book's end-of-section exercises, that is noted as
+``(= Book Ex.~$n$, \S3.$k$)''. The book has no solutions section. Where a book exercise has a
+numerical answer, a \emph{Check} value is given; these were computed by machine. The last two
+sections list claims proved elsewhere and cross-reference gap exercises with book exercises.
+
+\subsection*{Standing assumptions (from Chapters 1 and 2)}
+\begin{itemize}
+\item Divisibility, unique factorization, the binomial theorem.
+\item Theorem 2.2: with $d=(a,m)$, the congruence $ax\equiv b\pmod m$ is solvable iff $d\mid b$, and
+then it has exactly $d$ solutions that are pairwise incongruent modulo $m$.
+\item Theorem 2.4 (Wilson): $(p-1)!\equiv-1\pmod p$.
+\item Theorem 2.8: $\sum_{d\mid m}\varphi(d)=m$. Also $\varphi$ is multiplicative,
+$\varphi(p^k)=p^{k-1}(p-1)$, and $\varphi(m)$ is even for $m\ge3$ (Exercise~4 in \S2.2).
+\item Theorem 2.11 (Chinese remainder theorem for polynomial congruences): for
+$m=p_1^{r_1}\cdots p_k^{r_k}$, $f(x)\equiv0\pmod m$ is solvable iff each $f(x)\equiv0\pmod{p_i^{r_i}}$ is.
+\item Euler's theorem $a^{\varphi(m)}\equiv1\pmod m$ for $(a,m)=1$, and Fermat's theorem.
+\item Theorem 2.14: if $(a,m)=1$ and $d=\ord_m(a)$, then $a^k\equiv a^\ell\pmod m$ iff
+$k\equiv\ell\pmod d$. In particular $a^n\equiv1$ iff $d\mid n$, and $d\mid\varphi(m)$.
+\item Theorem 2.15 (Lagrange): the order of a subgroup divides the order of the group.
+\item Theorem 2.18: if $G=\gen a$ is cyclic of order $m$, then $a^k$ has order $m/(m,k)$ and
+$\gen{a^k}=\gen{a^{(m,k)}}$. So $G$ has exactly $\varphi(m)$ generators.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops exponents, $\neq$, $\not\equiv$ and
+the Legendre symbol's parentheses. Statements were restored from context and spot-checked against
+the page images. The PDF page is the book page $+13$. The book has a few slips, each confirmed on
+the page image or forced by the mathematics. They are corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~84: the product $fg$ is written with upper summation limit $mn$; it should be $m+n$.
+\item p.~98: ``the quadratic nonresidues modulo 8 are 3, 5, 4 and 7'' should read $3,5,7$.
+\item p.~99: ``$-1\equiv2^9\pmod3$'' should be $\pmod{19}$.
+\item p.~106: the last line of the proof of Theorem~3.16 says $(p^2-1)/8$ is odd ``if $p\equiv3$ or
+$7\pmod8$''; it should be $3$ or $5$.
+\item p.~118: ``$f(x_2)\equiv0\pmod p$'' should be $\pmod{p^2}$, and ``with $t=x_{k-1}$'' should be
+$x=x_{k-1}$.
+\item Book Ex.~2 of \S3.5 asks for $x$ with $x^2\equiv7\pmod{43}$. There is none (Ex.~\ref{gap:compute}).
+\end{itemize}
+
+%======================================================================
+\section{Polynomials and primitive roots (\S3.1)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:orders}
+Find $\ord_{13}(a)$ for $a=2,3,5,8,12$ and $\ord_{11}(a)$ for $a=2,3,5,10$.
+\end{warmup}
+\begin{warmup}\label{wu:count}
+How many primitive roots are there modulo $23$, $41$ and $101$?
+\end{warmup}
+\begin{warmup}\label{wu:pr17}
+$3$ is a primitive root modulo $17$. List all primitive roots modulo $17$ as powers $3^k$ and reduce them.
+\end{warmup}
+\begin{warmup}\label{wu:index}
+Use the table of $\ind_2$ modulo $13$ below to compute $7\cdot11\bmod13$, and to solve
+$5x\equiv9\pmod{13}$.
+\end{warmup}
+\begin{warmup}\label{wu:polydiv}
+In $\mathbb F_5[x]$, divide $f=x^4+3x+2$ by $d=2x^2+1$: find $q,r$ with $f=dq+r$, $\deg r<2$.
+\end{warmup}
+\begin{warmup}\label{wu:zeros}
+List the zeros of $x^2-1$ in $\Z/8\Z$ and of $x^2+x$ in $\Z/6\Z$. Why is neither a counterexample to
+Theorem~3.2?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (order, primitive root)}
+Let $m\ge2$ and $(a,m)=1$. The \emph{order} (or \emph{exponent}) of $a$ modulo $m$, written
+$\ord_m(a)$, is the least positive integer $d$ with $a^d\equiv1\pmod m$. By Theorem~2.14,
+$\ord_m(a)\mid\varphi(m)$. The integer $a$ is a \emph{primitive root} modulo $m$ if
+$\ord_m(a)=\varphi(m)$. Then $1,a,a^2,\dots,a^{\varphi(m)-1}$ form a reduced residue system modulo $m$.
+\end{defn}
+
+Examples from the text: $\ord_7(2)=3$, and $3$ is a primitive root modulo $7$ (powers
+$1,3,2,6,4,5$) and modulo $10$ (powers $1,3,9,7$). There is no primitive root modulo $8$, because
+$\varphi(8)=4$ but
+\[
+1^2\equiv3^2\equiv5^2\equiv7^2\equiv1\pmod 8.\tag{3.1}
+\]
+
+\begin{gap}[Order and primitive roots: the facts used without comment]\label{gap:order}
+\begin{enumerate}[(a)]
+\item Let $d=\ord_m(a)$. Show that $1,a,\dots,a^{d-1}$ are pairwise incongruent modulo $m$ and prime
+to $m$ (use Theorem~2.14). Deduce the reduced-residue-system claim when $d=\varphi(m)$.
+\item Show that $a$ is a primitive root modulo $m$ iff the class of $a$ generates $\Zx m$, so $m$ has a
+primitive root iff $\Zx m$ is cyclic.
+\item Show that $\ord_m(a^k)=\ord_m(a)/(k,\ord_m(a))$. \emph{Hint:} Theorem~2.18 applied to $\gen a$.
+\item (= Book Ex.~11, \S3.1) If $m$ has a primitive root, it has exactly $\varphi(\varphi(m))$ pairwise
+incongruent ones.
+\item Practical test: $a$ is a primitive root modulo $m$ iff $a^{\varphi(m)/q}\not\equiv1\pmod m$ for every
+prime $q\mid\varphi(m)$. Prove it.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (polynomials over a ring)}
+Let $R$ be a commutative ring with identity. A \emph{polynomial} over $R$ is
+$f(x)=a_nx^n+\dots+a_1x+a_0$ with $a_i\in R$. Its \emph{degree} $\deg f$ is the greatest $n$ with
+$a_n\ne0$, and $a_n$ is the \emph{leading coefficient}. Nonzero constants have degree $0$; the zero
+polynomial has no degree. $f$ is \emph{monic} if its leading coefficient is $1$. With
+\[
+(f+g)(x)=\sum_k(a_k+b_k)x^k,\qquad (fg)(x)=\sum_k c_kx^k,\quad c_k=\sum_{i+j=k}a_ib_j,
+\]
+the set $R[x]$ is a commutative ring, and $\deg(f+g)\le\max(\deg f,\deg g)$. If $F$ is a field and
+$f,g\in F[x]$ are nonzero, then $\deg(fg)=\deg f+\deg g$ and the leading coefficient of $fg$ is the
+product of the leading coefficients. For $\alpha\in R$ the \emph{evaluation map}
+$\Theta_\alpha\colon R[x]\to R$, $\Theta_\alpha(f)=f(\alpha)$, is a ring homomorphism. $\alpha$ is a
+\emph{zero} (\emph{root}) of $f$ if $f(\alpha)=0$. $d(x)$ \emph{divides} $f(x)$ if $f=dq$ for some
+polynomial $q$.
+\end{defn}
+
+\begin{gap}[``In the usual way'': the polynomial ring]\label{gap:polyring}
+\begin{enumerate}[(a)]
+\item Prove $\deg(fg)=\deg f+\deg g$ over a field. Which property of a field is used? Show that it
+fails in $(\Z/6\Z)[x]$ with $f=2x+1$, $g=3x+1$, and in $(\Z/4\Z)[x]$ find a polynomial of degree $1$
+that is a unit.
+\item Prove that $\Theta_\alpha$ is a ring homomorphism. Where is commutativity of $R$ used?
+\item (= Book Ex.~21, 22, 23, \S3.1) The kernel of a ring homomorphism is an ideal. Hence
+$I(\alpha)=\{f:f(\alpha)=0\}=\ker\Theta_\alpha$ is an ideal of $F[x]$, and for $A\subseteq F$ nonempty,
+$I(A)=\bigcap_{\alpha\in A}I(\alpha)$ is an ideal (Book Ex.~19: intersections of ideals are ideals).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.1 (division algorithm for polynomials)}
+Let $F$ be a field. If $f(x),d(x)\in F[x]$ and $d(x)\neq0$, then there exist unique polynomials
+$q(x),r(x)$ such that $f(x)=d(x)q(x)+r(x)$ and either $r(x)=0$ or $\deg r<\deg d$.
+\end{result}
+
+\begin{outline}
+Let $d=b_mx^m+\dots+b_0$, $b_m\ne0$. If $d\mid f$ take $r=0$. Otherwise $f-dq\ne0$ for every $q$;
+choose $q$ making $\ell=\deg(f-dq)$ minimal and put $r=f-dq=c_\ell x^\ell+\cdots$. If $\ell\ge m$,
+then $Q=q+b_m^{-1}c_\ell x^{\ell-m}$ gives $f-dQ=r-d\,b_m^{-1}c_\ell x^{\ell-m}$ of degree $\le\ell-1$,
+contradicting minimality \gapref{gap:divalg}. Uniqueness: from $d(q_1-q_2)=r_2-r_1$ with $q_1\ne q_2$,
+$\deg d\le\deg(d(q_1-q_2))=\deg(r_2-r_1)<\deg d$.
+\end{outline}
+
+\begin{gap}\label{gap:divalg}
+\begin{enumerate}[(a)]
+\item Why does a $q$ with minimal $\deg(f-dq)$ exist? (Which principle from the book's Notation section?)
+The book says $f-dQ$ has ``degree at most $\ell-1$''. What if $f-dQ=0$? Close this case.
+\item In the uniqueness step, $r_2-r_1$ might have one of $r_1,r_2$ equal to $0$. Check that
+$\deg(r_2-r_1)<\deg d$ still holds, and say where $\deg(d(q_1-q_2))\ge\deg d$ uses that $F$ is a field.
+\item The only place $b_m^{-1}$ is needed is the reduction step. Prove: over \emph{any} commutative
+ring $R$, division with remainder by a \emph{monic} $d$ exists and is unique. Show that in $\Z[x]$ one
+cannot divide $x$ by $2$.
+\item (= Book Ex.~18, 20, \S3.1) Every ideal $I\neq\{0\}$ of $F[x]$ is $\{q\,d:q\in F[x]\}$ for a unique
+monic $d\in I$ (take $d$ of minimal degree). Deduce that $f,g\in F[x]$, not both zero, have a unique
+monic greatest common divisor $d$, and $d=uf+vg$ for some $u,v$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.2}
+Let $F$ be a field, $f(x)\in F[x]$, $f\ne0$, and let $N_0(f)$ be the number of distinct zeros of $f$
+in $F$. Then $N_0(f)\le\deg(f)$.
+\end{result}
+
+\begin{outline}
+Divide by $x-\alpha$: $f(x)=(x-\alpha)q(x)+r_0$, and $x=\alpha$ gives $r_0=f(\alpha)$. So a zero
+$\alpha$ gives $f=(x-\alpha)q$ with $\deg q=n-1$. Induct on $n=\deg f$; the cases $n=0,1$ are direct.
+If $\beta\ne\alpha$ is another zero, then $0=(\beta-\alpha)q(\beta)$ forces $q(\beta)=0$. Hence
+$N_0(f)\le1+N_0(q)\le n$ \gapref{gap:zeros}.
+\end{outline}
+
+\begin{gap}\label{gap:zeros}
+\begin{enumerate}[(a)]
+\item ``Letting $x=\alpha$'' uses that $\Theta_\alpha$ is a homomorphism. Write the step out.
+\item Name the property of $F$ used in ``$(\beta-\alpha)q(\beta)=0$, so $q(\beta)=0$''. Conclude that
+Theorem~3.2 holds over any integral domain, given Ex.~\ref{gap:divalg}(c).
+\item Corollary used later: if $f,g\in F[x]$ have degree $\le n$ and agree at $n+1$ points, then $f=g$.
+\item (= Book Ex.~15, 16, 17, \S3.1) Let $p$ be an odd prime, $f=x^{p-1}-1$ and
+$g=(x-1)(x-2)\cdots(x-(p-1))$. Reduce modulo $p$ and apply (c) to $f-g$, which has degree $\le p-2$
+and $p-1$ zeros in $\Z/p\Z$: all coefficients of $f-g$ are divisible by $p$. Read off Wilson's
+theorem from the constant term, and from the coefficients of $x^{p-3}$, $x^{p-4}$ get, for $p\ge5$,
+\[
+\sum_{1\le i<j\le p-1}ij\equiv0,\qquad\sum_{1\le i<j<k\le p-1}ijk\equiv0\pmod p.
+\]
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.3}
+Let $G$ be a finite subgroup of the multiplicative group of a field. Then $G$ is cyclic.
+\end{result}
+
+\begin{outline}
+Let $|G|=m$ and, for $d\mid m$, let $\psi(d)$ be the number of elements of $G$ of order $d$. If
+$\psi(d)\ne0$, pick $a$ of order $d$. The $d$ elements of $\gen a$ are zeros of $x^d-1$, which has at
+most $d$ zeros (Theorem~3.2), so every element of order $d$ lies in $\gen a$, and $\gen a$ has
+$\varphi(d)$ generators (Theorem~2.18). So $\psi(d)\in\{0,\varphi(d)\}$. Since
+$\sum_{d\mid m}\psi(d)=m=\sum_{d\mid m}\varphi(d)$ (Theorem~2.8), $\psi(d)=\varphi(d)$ for all $d\mid m$.
+In particular $\psi(m)=\varphi(m)\ge1$ \gapref{gap:cyclic}.
+\end{outline}
+
+\begin{gap}\label{gap:cyclic}
+\begin{enumerate}[(a)]
+\item Justify $\sum_{d\mid m}\psi(d)=m$ (which theorem says orders divide $m$?) and the step
+``$\psi(d)\le\varphi(d)$ for all $d$ with equal sums forces equality everywhere''.
+\item The proof gives more than cyclicity: for every $d\mid m$, $G$ has exactly $\varphi(d)$ elements of
+order $d$ and exactly $d$ solutions of $x^d=1$. State this for $G=\Zx p$.
+\item Abstract version: a finite group in which $x^d=1$ has at most $d$ solutions for every $d$ is
+cyclic. Check that the proof used nothing else. Why does it fail for $\Zx8$?
+\item Reproduce the whole proof cold, in six lines.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.4}
+For every prime $p$, the multiplicative group of the finite field $\Z/p\Z$ is cyclic. It has
+$\varphi(p-1)$ generators. Equivalently, there exist $\varphi(p-1)$ pairwise incongruent primitive
+roots modulo $p$.
+\end{result}
+
+\noindent Immediate from Theorem~3.3, since $|\Zx p|=p-1$. The book's table:
+\begin{center}
+\begin{tabular}{c|c|l}
+$p$ & $\varphi(p-1)$ & primitive roots\\ \hline
+2 & 1 & 1\\ 3 & 1 & 2\\ 5 & 2 & 2, 3\\ 7 & 2 & 3, 5\\ 11 & 4 & 2, 6, 7, 8\\ 13 & 4 & 2, 6, 7, 11
+\end{tabular}
+\end{center}
+
+\begin{defn}{Definition (index, discrete logarithm)}
+Let $g$ be a primitive root modulo the prime $p$ and $p\nmid a$. The \emph{index} $\ind_g(a)$ is the
+unique $k\in\{0,1,\dots,p-2\}$ with $a\equiv g^k\pmod p$. If $a\equiv g^{k_1}\equiv g^{k_2}$ then
+$k_1\equiv k_2\pmod{p-1}$, and
+\[
+\ind_g(ab)\equiv\ind_g(a)+\ind_g(b)\pmod{p-1}.
+\]
+The map $\ind_g$ is also called the \emph{discrete logarithm} to the base $g$ modulo $p$.
+\end{defn}
+
+Example: $2$ is a primitive root modulo $13$, with
+\begin{center}
+\begin{tabular}{c|cccccccccccc}
+$a$ & 1&2&3&4&5&6&7&8&9&10&11&12\\ \hline
+$\ind_2(a)$ & 0&1&4&2&9&5&11&3&8&10&7&6
+\end{tabular}
+\end{center}
+By Theorem~2.18, $g^k$ is a primitive root iff $(k,p-1)=1$. For $p=13$: $k=1,5,7,11$ give
+$2,6,11,7$.
+
+\begin{gap}[Indices]\label{gap:index}
+\begin{enumerate}[(a)]
+\item Show that $\ind_g\colon\Zx p\to\Z/(p-1)\Z$ is a group isomorphism. Deduce
+$\ind_g(a^n)\equiv n\ind_g(a)$ and $\ind_g(a^{-1})\equiv-\ind_g(a)\pmod{p-1}$.
+\item Show $\ord_p(a)=(p-1)/(\ind_g(a),p-1)$. Use the table to list the order of every class modulo $13$.
+\item (= Book Ex.~12, \S3.1) Change of base: for primitive roots $g,r$,
+$\ind_r(a)\equiv\ind_g(a)\ind_r(g)\pmod{p-1}$.
+\item (= Book Ex.~13, 14, \S3.1) For $p$ odd, $g^{(p-1)/2}\equiv-1\pmod p$, i.e.\ $\ind_g(-1)=(p-1)/2$.
+Deduce that $-g$ is a primitive root iff $p\equiv1\pmod4$. \emph{Hint:}
+$\ind_g(-g)=(p+1)/2$; when is it prime to $p-1$?
+\item (= Book Ex.~10, \S3.1) $(p-1)!\equiv g^{0+1+\dots+(p-2)}=g^{(p-2)(p-1)/2}\equiv-1\pmod p$. Use
+$\frac{(p-2)(p-1)}2=\frac{p(p-1)}2-(p-1)$ and (d). This is a second proof of Wilson's theorem.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Computing with primitive roots (= Book Ex.~1--9, \S3.1)]\label{gap:prcompute}
+Use the test of Ex.~\ref{gap:order}(e).
+\begin{enumerate}[(a)]
+\item Find a primitive root modulo $23$ and modulo $41$. \emph{Check:} the least ones are $5$ and $6$.
+\item Prove that $2$ is a primitive root modulo $101$: only $2^{50}$ and $2^{20}$ need computing. Then
+find $\ind_2(27)$ and $\ind_2(19)$. \emph{Check:} $7$ and $96$. Deduce $\ind_2(3)$ from $3\ind_2(3)\equiv7\pmod{100}$, and from it $\ord_{101}(3)$. Is $3$ a
+primitive root? \emph{Check:} $\ind_2(3)=69$, order $100$.
+\item Prove that $2$ is a primitive root modulo $53$, and solve $2^x\equiv22\pmod{53}$.
+\emph{Check:} $x\equiv7\pmod{52}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Primitive roots to composite moduli (\S3.2)}
+%======================================================================
+
+The goal: $m\ge2$ has a primitive root iff $m=2,4,p^k$ or $2p^k$ with $p$ an odd prime and $k\ge1$.
+
+\begin{warmups}
+\begin{warmup}\label{wu:which}
+Which of $12,18,25,27,32,50,54,63,98$ have a primitive root?
+\end{warmup}
+\begin{warmup}\label{wu:k0}
+For $p=7$ and $a=3,2,18$, find $d=\ord_7(a)$ and the largest $k_0$ with $a^d\equiv1\pmod{7^{k_0}}$. Then give
+$\ord_{7^k}(a)$ for all $k$ from Theorem~3.6.
+\end{warmup}
+\begin{warmup}\label{wu:fourteen}
+$14$ is a primitive root modulo $29$, and $14^{28}\equiv1\pmod{29^2}$. What is $\ord_{841}(14)$? Name a
+primitive root modulo $29^k$ for all $k$.
+\end{warmup}
+\begin{warmup}\label{wu:twopk}
+$2$ is a primitive root modulo $27$. Give a primitive root modulo $54$. How many are there?
+\end{warmup}
+\begin{warmup}\label{wu:fivepow}
+Write $7$, $11$, $13$ modulo $16$ and $3$, $9$, $27$ modulo $32$ in the form $\pm5^i$.
+\end{warmup}
+\begin{warmup}\label{wu:ord2}
+Find the orders of $7,9,15,17,31$ modulo $32$. What is the largest order of an element of $\Zx{64}$?
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 3.5}
+Let $m$ be a positive integer that is not a power of $2$. If $m$ has a primitive root, then $m=p^k$ or
+$2p^k$, where $p$ is an odd prime and $k$ is a positive integer.
+\end{result}
+
+\begin{outline}
+Suppose
+\[
+m=m_1m_2,\qquad (m_1,m_2)=1,\ m_1\ge3,\ m_2\ge3.\tag{3.2}
+\]
+Let $(a,m)=1$ and $n=\varphi(m)/2=\varphi(m_1)\varphi(m_2)/2$. Since $\varphi(m_2)$ is even,
+$a^n=(a^{\varphi(m_1)})^{\varphi(m_2)/2}\equiv1\pmod{m_1}$, and likewise modulo $m_2$. So
+$a^n\equiv1\pmod m$ and $\ord_m(a)<\varphi(m)$. A modulus divisible by two distinct odd primes, or of
+the form $2^\ell p^k$ with $\ell\ge2$, factors as in (3.2) \gapref{gap:nopr}.
+\end{outline}
+
+\begin{gap}\label{gap:nopr}
+\begin{enumerate}[(a)]
+\item Where exactly is $m_1,m_2\ge3$ used? Why does the argument say nothing about $m=2p^k$?
+\item Write the factorization (3.2) explicitly in the two cases named at the end of the outline, and
+check that every $m$ that is not a power of $2$ and not of the form $p^k$, $2p^k$ falls in one of them.
+\item General principle: for $(m_1,m_2)=1$, $\ord_{m_1m_2}(a)=\lcm(\ord_{m_1}(a),\ord_{m_2}(a))$. Prove
+it and recover the theorem from $\lcm(\varphi(m_1),\varphi(m_2))<\varphi(m_1)\varphi(m_2)$ when both
+are even.
+\item Compute the largest order of an element modulo $15$, $21$ and $20$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.6}
+Let $p$ be an odd prime, and let $a\neq\pm1$ be an integer not divisible by $p$. Let $d$ be the order of
+$a$ modulo $p$, and let $k_0$ be the largest integer such that $a^d\equiv1\pmod{p^{k_0}}$. Then the order
+of $a$ modulo $p^k$ is $d$ for $k=1,\dots,k_0$ and $dp^{k-k_0}$ for $k\ge k_0$.
+\end{result}
+
+\begin{outline}
+Write
+\[
+a^d=1+p^{k_0}u_0,\qquad (u_0,p)=1.\tag{3.3}
+\]
+For $1\le k\le k_0$: if $e=\ord_{p^k}(a)$, then $a^e\equiv1\pmod p$ gives $d\mid e$, and (3.3) gives
+$e\mid d$. Next, by induction on $j\ge0$ there are integers $u_j$ with
+\[
+a^{dp^j}=1+p^{j+k_0}u_j,\qquad (u_j,p)=1.\tag{3.4}
+\]
+Inductive step: by the binomial theorem
+\[
+a^{dp^{j+1}}=(1+p^{j+k_0}u_j)^p=1+p^{j+1+k_0}u_j+\sum_{i=2}^p\binom pi p^{i(j+k_0)}u_j^i
+=1+p^{j+1+k_0}(u_j+pv_j)
+\]
+\gapref{gap:lte}. Finally, for $k\ge k_0+1$ and $j=k-k_0$, assume $\ord_{p^{k-1}}(a)=dp^{j-1}$ and let
+$e_k=\ord_{p^k}(a)$. Then $dp^{j-1}\mid e_k$; by (3.4), $a^{dp^{j-1}}=1+p^{k-1}u_{j-1}\not\equiv1\pmod{p^k}$,
+so $dp^{j-1}$ is a proper divisor of $e_k$; and $a^{dp^j}=1+p^ku_j\equiv1$, so $e_k\mid dp^j$. Hence
+$e_k=dp^j$.
+\end{outline}
+
+\begin{gap}[The lifting step]\label{gap:lte}
+\begin{enumerate}[(a)]
+\item Why does a largest $k_0$ exist, and where is $a\ne\pm1$ used? (What is $a^d-1$ when $a=1$, or
+$a=-1$ and $d=2$?)
+\item (= Book Ex.~3, \S3.2) Prove $p\mid\binom pi$ for $1\le i\le p-1$.
+\item Show that every term with $i\ge2$ in the binomial sum is divisible by $p^{j+2+k_0}$. Treat
+$2\le i\le p-1$ (use (b)) and $i=p$ separately. \emph{The case $i=p$ is where $p\ge3$ is needed}: show
+$p(j+k_0)\ge j+k_0+2$ needs $p\ge3$ (given $j+k_0\ge1$).
+\item What goes wrong for $p=2$? Take $a=3$: $d=1$, $3=1+2\cdot1$, but $3^2=1+2^3$. Compare with
+Theorem~3.9, which handles $p=2$ by starting from $5=1+2^2$.
+\item In the last step, why are the only divisors of $dp^j$ that are proper multiples of $dp^{j-1}$
+equal to $dp^j$ itself?
+\item (= Book Ex.~5, \S3.2) Prove $(1+px)^{p^k}\equiv1+p^{k+1}x\pmod{p^{k+2}}$ for $p$ odd, all integers
+$x$ and $k\ge0$. This is (3.4) in the form most often used.
+\item (= Book Ex.~2, \S3.2) Show the order of $5$ modulo $3^k$ is $2\cdot3^{k-1}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.7}
+Let $p$ be an odd prime. If $g$ is a primitive root modulo $p$, then either $g$ or $g+p$ is a primitive
+root modulo $p^k$ for all $k\ge2$. If $g$ is a primitive root modulo $p^k$ and $g_1\in\{g,g+p^k\}$ is
+odd, then $g_1$ is a primitive root modulo $2p^k$.
+\end{result}
+
+\begin{outline}
+Let $k_0$ be the largest integer with $p^{k_0}\mid g^{p-1}-1$. If $k_0=1$, Theorem~3.6 gives
+$\ord_{p^k}(g)=(p-1)p^{k-1}=\varphi(p^k)$. If $k_0\ge2$, write $g^{p-1}=1+p^2v$; then
+\[
+(g+p)^{p-1}\equiv g^{p-1}+(p-1)g^{p-2}p\equiv1-g^{p-2}p\not\equiv1\pmod{p^2},
+\]
+so $g+p$ is a primitive root modulo $p$ with $k_0=1$ \gapref{gap:prpk}. For $2p^k$: one of $g$,
+$g+p^k$ is odd, call it $g_1$; then $(g_1,2p^k)=1$ and
+$\varphi(p^k)=\ord_{p^k}(g_1)\le\ord_{2p^k}(g_1)\le\varphi(2p^k)=\varphi(p^k)$.
+\end{outline}
+
+\begin{gap}\label{gap:prpk}
+\begin{enumerate}[(a)]
+\item Theorem~3.6 assumes $a\ne\pm1$. Check that a primitive root $g$ modulo an odd prime $p$ can be
+chosen with $g\ne\pm1$ except in a case you should identify, and handle that case ($p=3$, $g=-1$:
+replace $g$ by $2$).
+\item Justify each congruence in the display modulo $p^2$, and the final $\not\equiv$: why is
+$g^{p-2}p\not\equiv0\pmod{p^2}$?
+\item Justify $\ord_{p^k}(g_1)\le\ord_{2p^k}(g_1)$ and $\varphi(2p^k)=\varphi(p^k)$.
+\item (= Book Ex.~4, \S3.2) If $g$ is a primitive root modulo $p^2$, then $g$ is a primitive root
+modulo $p^k$ for all $k\ge2$. So one check modulo $p^2$ settles all powers.
+\item Count: of the $p$ lifts $g,g+p,\dots,g+(p-1)p$ modulo $p^2$ of a primitive root $g$ modulo $p$,
+exactly $p-1$ are primitive roots modulo $p^2$. \emph{Hint:} $\varphi(\varphi(p^2))=(p-1)\varphi(p-1)$.
+\item (= Book Ex.~1, \S3.2) Find $g$ that is a primitive root modulo $5^k$ for all $k$, and primitive
+roots modulo $10$ and $50$. \emph{Check:} $g=2$ or $3$ work for $5^k$; $3$ works for $10$ and $50$.
+\end{enumerate}
+\end{gap}
+
+Example from the text: $2$ is a primitive root modulo $3$ and $3\,\|\,2^2-1$, so $2$ is a primitive
+root modulo $3^k$ and $2+3^k$ is a primitive root modulo $2\cdot3^k$, for all $k\ge1$.
+
+\begin{result}{Theorem 3.8}
+There exists a primitive root modulo $m=2^k$ if and only if $m=2$ or $4$.
+\end{result}
+
+\begin{outline}
+$1$ is a primitive root modulo $2$ and $3$ modulo $4$. For $k\ge3$, since $\varphi(2^k)=2^{k-1}$ it
+suffices to show
+\[
+a^{2^{k-2}}\equiv1\pmod{2^k}\qquad(a\text{ odd}).\tag{3.5}
+\]
+Induct on $k$; $k=3$ is (3.1). If (3.5) holds for $k$, then
+$a^{2^{k-1}}-1=(a^{2^{k-2}}-1)(a^{2^{k-2}}+1)$ is divisible by $2^k\cdot2$.
+\end{outline}
+
+\begin{result}{Theorem 3.9}
+For every positive integer $k$,
+\[
+5^{2^k}\equiv1+3\cdot2^{k+2}\pmod{2^{k+4}}.
+\]
+\end{result}
+
+\begin{outline}
+Induction on $k$. $k=1$: $25=1+3\cdot2^3$. $k=2$: $625=1+48+576\equiv1+3\cdot2^4\pmod{2^6}$. If
+$5^{2^k}=1+2^{k+2}(3+4u)$, then squaring, and using $2k+4\ge k+5$,
+\[
+5^{2^{k+1}}\equiv1+2^{k+3}(3+4u)\pmod{2^{2k+4}}\equiv1+3\cdot2^{k+3}\pmod{2^{k+5}}
+\]
+\gapref{gap:two}.
+\end{outline}
+
+\begin{result}{Theorem 3.10}
+If $k\ge3$, then $5$ has order $2^{k-2}$ modulo $2^k$. If $a\equiv1\pmod4$, there is a unique
+$i\in\{0,1,\dots,2^{k-2}-1\}$ such that $a\equiv5^i\pmod{2^k}$. If $a\equiv3\pmod4$, there is a unique
+$i\in\{0,1,\dots,2^{k-2}-1\}$ such that $a\equiv-5^i\pmod{2^k}$.
+\end{result}
+
+\begin{outline}
+$k=3$ by inspection: $1\equiv5^0$, $3\equiv-5^1$, $5\equiv5^1$, $7\equiv-5^0\pmod8$. For $k\ge4$,
+Theorem~3.9 gives $5^{2^{k-2}}\equiv1+3\cdot2^k\equiv1\pmod{2^k}$ and
+$5^{2^{k-3}}\equiv1+3\cdot2^{k-1}\not\equiv1\pmod{2^k}$, so the order is exactly $2^{k-2}$. The $2^{k-2}$
+powers $5^i$ are pairwise incongruent and all $\equiv1\pmod4$; exactly $2^{k-2}$ of the odd residues
+modulo $2^k$ are $\equiv1\pmod4$, so every such class is a power of $5$. For $a\equiv3\pmod4$ apply
+this to $-a$ \gapref{gap:two}.
+\end{outline}
+
+\begin{gap}[Powers of 2]\label{gap:two}
+\begin{enumerate}[(a)]
+\item In Theorem~3.8, complete the induction: why is $a^{2^{k-2}}+1$ even, and why does (3.5) rule out
+an element of order $2^{k-1}$?
+\item In Theorem~3.9, expand $(1+2^{k+2}(3+4u))^2$ and verify both reductions. Where is
+$2k+4\ge k+5$ used, and for which $k$ does it hold? Why does the book check $k=2$ separately even
+though the inductive step works from $k=1$?
+\item In Theorem~3.10, the two displayed congruences come from Theorem~3.9 with $k$ replaced by which
+values? Why does ``$5^{2^{k-3}}\not\equiv1$'' suffice to get order exactly $2^{k-2}$?
+\item State Theorem~3.10 as $\Zx{2^k}=\gen{-1}\times\gen5\cong\Z/2\Z\times\Z/2^{k-2}\Z$ for $k\ge3$, and
+prove the direct product decomposition: why is $\gen{-1}\cap\gen5$ trivial?
+\item List the elements of order $\le2$ in $\Zx{2^k}$, $k\ge3$. \emph{Answer to find:}
+$\pm1$, $2^{k-1}\pm1$. How does this show non-cyclicity without Theorem~3.8?
+\item Assemble the \emph{primitive root theorem}: $m\ge2$ has a primitive root iff $m\in\{2,4,p^k,2p^k\}$.
+Say which of Theorems 3.4--3.8 gives each implication.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Exponential congruences (= Book Ex.~6--10, \S3.2)]\label{gap:expcong}
+\begin{enumerate}[(a)]
+\item With $p,a,d,k_0$ as in Theorem~3.6, suppose $k\ge k_0$ satisfies
+\[
+a^k\equiv1\pmod{p^k}.\tag{3.6}
+\]
+Show $dp^{k-k_0}\mid k$, hence $p^k/k\le p^{k_0}/d<a^d/d$. So (3.6) has finitely many solutions.
+\item Deduce that $9^k\equiv1\pmod{7^k}$ has no solution $k\ge1$. (Here $d=3$, $9^3-1=728=7\cdot104$.)
+\item Find all $k$ with $3^k\equiv1\pmod{2^k}$. \emph{Hint:} Theorem~3.6 does not apply. Show directly
+that the exact power of $2$ dividing $3^k-1$ is $2^1$ for $k$ odd and $2^{v+2}$ for $k$ even, where
+$2^v\,\|\,k$. \emph{Check:} $k=1,2,4$.
+\item Find all $k$ with $17^k\equiv1\pmod{15^k}$. \emph{Hint:} modulo $3^k$, Theorem~3.6 with $d=2$,
+$17^2-1=3^2\cdot32$ leaves only $k=2$; then test $k=2$ modulo $5^2$. \emph{Check:} there are none.
+\item Let $r_n$ be the least nonnegative residue of $3^n$ modulo $2^n$. Show
+$\{(3/2)^n\}=r_n/2^n$ and compute it for $n\le10$. (The book prints $r_n/3^n$; test $n=1$.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Power residues (\S3.3)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:dcount}
+For $(p,k)=(13,3),(13,4),(11,3),(17,6)$ give $d=(k,p-1)$ and the number of $k$th power residues
+modulo $p$.
+\end{warmup}
+\begin{warmup}\label{wu:cubes13}
+List the cubic residues and the fourth power residues modulo $13$. Use the $\ind_2$ table of \S3.1.
+\end{warmup}
+\begin{warmup}\label{wu:eulerk}
+Decide by the criterion $a^{(p-1)/d}\equiv1$ whether $5$ is a cubic residue modulo $13$, and whether
+it is a fourth power residue.
+\end{warmup}
+\begin{warmup}\label{wu:roots}
+Solve $x^4\equiv3\pmod{13}$ by indices, and $x^3\equiv5\pmod{11}$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition ($k$th power residue)}
+Let $m\ge2$, $k\ge2$ and $(a,m)=1$. Then $a$ is a \emph{$k$th power residue} modulo $m$ if
+$x^k\equiv a\pmod m$ is solvable, and a \emph{$k$th power nonresidue} otherwise. For $k=2$:
+\emph{quadratic} residue/nonresidue. For $k=3$: \emph{cubic}.
+\end{defn}
+
+Examples from the text: modulo $7$ the quadratic residues are $1,2,4$ and the cubic residues are
+$1,6$. Modulo $8$ the only quadratic residue is $1$ (nonresidues $3,5,7$). Modulo $5$ every unit is a
+cubic residue.
+
+\begin{result}{Theorem 3.11}
+Let $p$ be prime, $k\ge2$, and $d=(k,p-1)$. Let $a$ be an integer not divisible by $p$, and $g$ a
+primitive root modulo $p$. Then $a$ is a $k$th power residue modulo $p$ if and only if
+$\ind_g(a)\equiv0\pmod d$ if and only if
+\[
+a^{(p-1)/d}\equiv1\pmod p.
+\]
+If $a$ is a $k$th power residue modulo $p$, then
+\[
+x^k\equiv a\pmod p\tag{3.7}
+\]
+has exactly $d$ solutions that are pairwise incongruent modulo $p$. Moreover, there are exactly
+$(p-1)/d$ pairwise incongruent $k$th power residues modulo $p$.
+\end{result}
+
+\begin{outline}
+Let $\ell=\ind_g(a)$ and write $x\equiv g^y$. Then (3.7) is equivalent to
+\[
+ky\equiv\ell\pmod{p-1},\tag{3.8}
+\]
+which is solvable iff $d\mid\ell$ (Theorem~2.2). So the residues are the classes $g^{id}$,
+$0\le i<(p-1)/d$. Also $a^{(p-1)/d}\equiv g^{\ell(p-1)/d}\equiv1$ iff $(p-1)\mid\ell(p-1)/d$ iff
+$d\mid\ell$. If (3.8) is solvable it has exactly $d$ solutions $y$ modulo $p-1$, giving $d$ solutions
+$x=g^y$ modulo $p$ \gapref{gap:power}.
+\end{outline}
+
+\begin{gap}\label{gap:power}
+\begin{enumerate}[(a)]
+\item Justify ``(3.7) is equivalent to (3.8)'': which theorem turns $g^{ky}\equiv g^\ell\pmod p$ into a
+congruence modulo $p-1$? Why may every solution $x$ of (3.7) be written $g^y$?
+\item Why do incongruent $y$ modulo $p-1$ give incongruent $x=g^y$ modulo $p$?
+\item Group-theoretic version. Let $f\colon\Zx p\to\Zx p$, $f(x)=x^k$. Show $f$ is a homomorphism with
+kernel of order $d$ and image of order $(p-1)/d$, and that the image is the unique subgroup of that
+order, namely $\{a:a^{(p-1)/d}=1\}$. Each part of Theorem~3.11 is one of these statements.
+\item Note that the $k$th power residues depend only on $d$: the $k$th power residues modulo $p$ are
+the $d$th power residues. Verify for $p=13$, $k=8$.
+\end{enumerate}
+\end{gap}
+
+Example from the text: $p=19$, $k=3$, $d=3$, and $2$ is a primitive root. Since $-1\equiv2^9\pmod{19}$
+(the book prints mod $3$) and $3\mid9$, $-1$ is a cubic residue. Solving $3y\equiv9\pmod{18}$ gives
+$y=3,9,15$, and the cube roots of $-1$ are $2^3\equiv8$, $2^9\equiv18$, $2^{15}\equiv12$.
+
+\begin{result}{Corollary 3.1}
+Let $p$ be an odd prime, and let $k\ge2$ be an integer such that $(k,p-1)=1$. If $(a,p)=1$, then $a$ is a
+$k$th power residue modulo $p$, and the congruence $x^k\equiv a\pmod p$ has a unique solution modulo $p$.
+\end{result}
+
+\begin{gap}[Corollary 3.1 is stated without proof]\label{gap:cor31}
+\begin{enumerate}[(a)]
+\item Prove it from Theorem~3.11.
+\item Give the solution explicitly: if $ku\equiv1\pmod{p-1}$, then $x\equiv a^u$. Use this to solve
+$x^3\equiv2\pmod{11}$ and $x^5\equiv2\pmod7$.
+\item (= Book Ex.~8, \S3.3) If $p\equiv2\pmod3$, every integer not divisible by $p$ is a cubic residue.
+\item (= Book Ex.~6, \S3.3) $x\mapsto x^3$ is an automorphism of $\Zx{23}$.
+\item (= Book Ex.~7, \S3.3) Compute the cube root $x_a$ of each $a=1,\dots,10$ modulo $11$.
+\emph{Check:} $1,7,9,5,3,8,6,2,4,10$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cubic and higher residues (= Book Ex.~1--5, 9, \S3.3)]\label{gap:cubes}
+\begin{enumerate}[(a)]
+\item Find all cubic residues modulo $19$, and all solutions of $x^3\equiv8\pmod{19}$.
+\emph{Check:} $1,7,8,11,12,18$; $x\equiv2,3,14$.
+\item The kernel of $x\mapsto x^3$ on $\Zx{19}$ is $\{1,7,11\}$. Explain how (a)'s solution set is a
+coset of it.
+\item Find the fifth and the sixth power residues modulo $11$. \emph{Check:} fifth powers ($d=5$):
+$1,10$. Sixth powers ($d=2$): $1,3,4,5,9$, the quadratic residues (Ex.~\ref{gap:power}(d)).
+\item If $p\equiv1\pmod6$, the product of the $(p-1)/3$ cubic residues modulo $p$ is $\equiv-1\pmod p$.
+\emph{Hint:} they are $g^{3i}$, $0\le i<(p-1)/3$; sum the exponents and use $g^{(p-1)/2}\equiv-1$. Verify
+for $p=19$ with the list in (a).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Quadratic residues (\S3.4)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:qrlist}
+List the quadratic residues modulo $11$, $13$ and $17$.
+\end{warmup}
+\begin{warmup}\label{wu:euler}
+Use Theorem~3.12 to compute $\tlegendre37$, $\tlegendre5{17}$ and $\tlegendre6{13}$.
+\end{warmup}
+\begin{warmup}\label{wu:gauss}
+Apply Gauss's lemma with $S=\{1,2,3,4,5\}$ to compute $\tlegendre7{11}$: list $\eps_7(s)$ and $u_7(s)$ for
+each $s$. Do the same for $\tlegendre5{13}$ with $S=\{1,\dots,6\}$.
+\end{warmup}
+\begin{warmup}\label{wu:two}
+Give $\tlegendre2p$ for $p=17,19,23,29,31,37$.
+\end{warmup}
+\begin{warmup}\label{wu:minus}
+Give $\tlegendre{-1}p$ and $\tlegendre{-2}p$ for $p=11,13,17,23$.
+\end{warmup}
+\begin{warmup}\label{wu:mult}
+Use multiplicativity and the values at $-1$, $2$, $3$ to compute $\tlegendre{-12}{17}$,
+$\tlegendre{18}{23}$ and $\tlegendre{-6}{19}$. (Given: $\tlegendre3{17}=\tlegendre3{19}=-1$.)
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (quadratic residue, Legendre symbol)}
+Let $p$ be an odd prime and $p\nmid a$. Then $a$ is a \emph{quadratic residue} modulo $p$ if
+\[
+x^2\equiv a\pmod p\tag{3.9}
+\]
+is solvable, and a \emph{quadratic nonresidue} otherwise. By Theorem~3.11 exactly half of the classes
+prime to $p$ are residues. The \emph{Legendre symbol} is, for any integer $a$,
+\[
+\legendre ap=\begin{cases}1&\text{if }(a,p)=1\text{ and $a$ is a quadratic residue modulo }p,\\
+-1&\text{if }(a,p)=1\text{ and $a$ is a quadratic nonresidue modulo }p,\\
+0&\text{if }p\mid a.\end{cases}
+\]
+It depends only on the class of $a$ modulo $p$.
+\end{defn}
+
+\begin{gap}[Two observations the proofs keep using]\label{gap:legendre}
+\begin{enumerate}[(a)]
+\item For $p$ odd, the only solutions of $x^2\equiv1\pmod p$ are $x\equiv\pm1$ (Theorem~3.2). Give a
+second proof from $p\mid(x-1)(x+1)$.
+\item If $\eps,\eps'\in\{-1,0,1\}$ and $\eps\equiv\eps'\pmod p$ with $p$ odd, then $\eps=\eps'$. So a
+congruence $\tlegendre ap\equiv\eps\pmod p$ determines the symbol. Where does this fail for $p=2$?
+\item Derive ``exactly half'' from Theorem~3.11 with $k=2$, and directly: the squares of
+$1,2,\dots,(p-1)/2$ are pairwise incongruent and exhaust the residues.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.12 (Euler's criterion)}
+Let $p$ be an odd prime. For every integer $a$,
+\[
+\legendre ap\equiv a^{(p-1)/2}\pmod p.
+\]
+\end{result}
+
+\begin{outline}
+Both sides are $0$ if $p\mid a$. Otherwise $(a^{(p-1)/2})^2\equiv1$ by Fermat, so
+$a^{(p-1)/2}\equiv\pm1$. By Theorem~3.11 with $k=2$, $d=2$: $a^{(p-1)/2}\equiv1$ iff $a$ is a residue.
+Hence $a^{(p-1)/2}\equiv-1$ iff $a$ is a nonresidue.
+\end{outline}
+
+Examples: $3^5\equiv1\pmod{11}$, $3^6\equiv1\pmod{13}$, $3^8\equiv-1\pmod{17}$, $3^9\equiv-1\pmod{19}$. So
+$3$ is a residue modulo $11$ and $13$ and a nonresidue modulo $17$ and $19$.
+
+\begin{result}{Theorem 3.13}
+Let $p$ be an odd prime, and let $a$ and $b$ be integers. Then
+\[
+\legendre{ab}p=\legendre ap\legendre bp.
+\]
+\end{result}
+
+\begin{outline}
+If $p\mid ab$ both sides are $0$. Otherwise Theorem~3.12 gives
+$\tlegendre{ab}p\equiv(ab)^{(p-1)/2}=a^{(p-1)/2}b^{(p-1)/2}\equiv\tlegendre ap\tlegendre bp$, and both sides
+are $\pm1$ \gapref{gap:euler}.
+\end{outline}
+
+Consequently the symbol is determined by its values at $-1$, $2$ and the odd primes: if
+$a=\pm2^{r_0}q_1^{r_1}\cdots q_k^{r_k}$ with $p\nmid a$, then
+\[
+\legendre ap=\legendre{\pm1}p\legendre2p^{r_0}\legendre{q_1}p^{r_1}\cdots\legendre{q_k}p^{r_k}.
+\]
+
+\begin{gap}\label{gap:euler}
+\begin{enumerate}[(a)]
+\item Prove Euler's criterion without primitive roots: $x^{(p-1)/2}-1$ has at most $(p-1)/2$ zeros, and
+every residue $a=b^2$ is one. Count.
+\item (= Book Ex.~8, \S3.4) The Legendre symbol is a homomorphism $\Zx p\to\{\pm1\}$. Its kernel is
+the subgroup of squares, of index $2$. Restate: residue $\cdot$ residue, nonresidue $\cdot$ nonresidue
+are residues; residue $\cdot$ nonresidue is a nonresidue.
+\item In terms of a primitive root $g$: $\tlegendre ap=(-1)^{\ind_g(a)}$. In particular no primitive
+root modulo an odd prime is a quadratic residue.
+\item (= Book Ex.~7, \S3.4) For which primes is $4$ a quadratic residue? More generally, what is
+$\tlegendre{a^2b}p$?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.14}
+Let $p$ be an odd prime number. Then
+\[
+\legendre{-1}p=\begin{cases}1&\text{if }p\equiv1\pmod4,\\-1&\text{if }p\equiv3\pmod4.\end{cases}
+\qquad\text{Equivalently,}\quad\legendre{-1}p=(-1)^{(p-1)/2}.
+\]
+\end{result}
+
+\noindent Proof: Theorem~3.12 with $a=-1$, and both sides are $\pm1$.
+
+\begin{gap}\label{gap:minusone}
+\begin{enumerate}[(a)]
+\item For $p\equiv1\pmod4$ exhibit a square root of $-1$: with $N=((p-1)/2)!$, show $N^2\equiv-1\pmod p$
+from Wilson's theorem by pairing $j$ with $p-j$. Compute $N$ for $p=13$ and $17$.
+\item Deduce that every odd prime divisor of $n^2+1$ is $\equiv1\pmod4$, and that there are infinitely
+many primes $\equiv1\pmod4$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (Gaussian set)}
+Let $p$ be an odd prime and $S$ a set of $(p-1)/2$ integers. $S$ is a \emph{Gaussian set} modulo $p$ if
+$S\cup-S$ is a reduced system of residues modulo $p$. Equivalently, for every $a$ with $p\nmid a$
+there exist $s\in S$ and $\eps\in\{1,-1\}$ with $a\equiv\eps s\pmod p$; then $s$ and $\eps$ are unique.
+If $s,s'\in S$ and $s\equiv\pm s'\pmod p$, then $s=s'$. Examples: $\{1,2,\dots,(p-1)/2\}$ and
+$\{2,4,6,\dots,p-1\}$.
+\end{defn}
+
+\begin{gap}[Gaussian sets]\label{gap:gset}
+\begin{enumerate}[(a)]
+\item Prove the ``equivalently'' and the uniqueness of $(s,\eps)$ by counting: $|S\cup-S|\le p-1$.
+\item (= Book Ex.~3, \S3.4) Prove that $\{2,4,\dots,p-1\}$ is a Gaussian set.
+\item Show that a set $S$ is Gaussian iff it contains exactly one element from each pair of classes
+$\{c,-c\}$, $c\not\equiv0$. How many Gaussian sets are there, as sets of residue classes?
+\item (= Book Ex.~2, \S3.4) $S=\{3,4,5,9,10\}$ is a Gaussian set modulo $11$. Use it in Gauss's lemma
+for $\tlegendre3{11}$ and $\tlegendre7{11}$. \emph{Check:} $m=2$ and $m=3$. Separately: for which $p$ do the
+quadratic residues modulo $p$ form a Gaussian set? (Use Theorem~3.14.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.15 (Gauss's lemma)}
+Let $p$ be an odd prime, and $a$ an integer not divisible by $p$. Let $S$ be a Gaussian set modulo $p$.
+For every $s\in S$ there exist unique integers $u_a(s)\in S$ and $\eps_a(s)\in\{1,-1\}$ such that
+\[
+as\equiv\eps_a(s)u_a(s)\pmod p.
+\]
+Moreover,
+\[
+\legendre ap=\prod_{s\in S}\eps_a(s)=(-1)^m,
+\]
+where $m$ is the number of $s\in S$ such that $\eps_a(s)=-1$.
+\end{result}
+
+\begin{outline}
+Existence and uniqueness of $u_a(s),\eps_a(s)$: definition of a Gaussian set applied to $as$. If
+$u_a(s)=u_a(s')$ then $as'\equiv\pm as$, so $s'\equiv\pm s$ and $s=s'$. So $u_a$ is a permutation of $S$
+and $\prod_Su_a(s)=\prod_Ss$. Then
+\[
+a^{(p-1)/2}\prod_{s\in S}s\equiv\prod_{s\in S}as\equiv\prod_{s\in S}\eps_a(s)\prod_{s\in S}u_a(s)
+\equiv\prod_{s\in S}\eps_a(s)\prod_{s\in S}s\pmod p.
+\]
+Cancel $\prod s$ and apply Theorem~3.12 \gapref{gap:gausslemma}.
+\end{outline}
+
+\begin{gap}\label{gap:gausslemma}
+\begin{enumerate}[(a)]
+\item Write out the three-line computation showing $u_a(s)=u_a(s')\Rightarrow as'\equiv\pm as$. Which
+identity $\eps^2=1$ is inserted?
+\item Why may we cancel $\prod_{s\in S}s$ modulo $p$? Why does the final congruence give equality?
+\item Compare with the proof of Fermat's theorem by multiplying a reduced residue system by $a$.
+What plays the role of ``$a\cdot$ permutes the residues''?
+\item Redo the text's example: $\tlegendre3{11}$ with $S=\{2,4,6,8,10\}$ gives
+$3\cdot4\equiv-10$, $3\cdot6\equiv-4$, and the other three products land in $S$; $m=2$. Check that
+$5^2\equiv6^2\equiv3\pmod{11}$.
+\item Show that $m$ depends on $S$ but its parity does not. Compute $m$ for $a=2$, $p=11$ with
+$S=\{1,2,3,4,5\}$ and with $S=\{1,2,3,4,6\}$. \emph{Check:} $3$ and $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.16}
+Let $p$ be an odd prime. Then
+\[
+\legendre2p=\begin{cases}1&\text{if }p\equiv\pm1\pmod8,\\-1&\text{if }p\equiv\pm3\pmod8.\end{cases}
+\qquad\text{Equivalently,}\quad\legendre2p=(-1)^{(p^2-1)/8}.
+\]
+\end{result}
+
+\begin{outline}
+Gauss's lemma with $S=\{1,\dots,(p-1)/2\}$. If $2s\le(p-1)/2$ then $\eps_2(s)=1$. If
+$(p+1)/2\le2s\le p-1$ then $p-2s\in S$ and $2s\equiv-(p-2s)$, so $\eps_2(s)=-1$. So $m$ is the number of
+integers $s$ with
+\[
+\frac{p+1}4\le s\le\frac{p-1}2.\tag{3.10}
+\]
+Four cases:
+\begin{center}
+\begin{tabular}{l|l|l|l}
+$p$ & range (3.10) & $m$ & $\tlegendre2p$\\ \hline
+$8k+1$ & $2k+\frac12\le s\le4k$ & $2k$ & $1$\\
+$8k+3$ & $2k+1\le s\le4k+1$ & $2k+1$ & $-1$\\
+$8k+5$ & $2k+1+\frac12\le s\le4k+2$ & $2k+1$ & $-1$\\
+$8k+7$ & $2k+2\le s\le4k+3$ & $2k+2$ & $1$
+\end{tabular}
+\end{center}
+Finally $(p^2-1)/8$ is even for $p\equiv1,7$ and odd for $p\equiv3,5\pmod8$ (the book prints ``3 or 7'')
+\gapref{gap:twochar}.
+\end{outline}
+
+\begin{gap}\label{gap:twochar}
+\begin{enumerate}[(a)]
+\item Verify the count $m$ in each row, and the parity of $(p^2-1)/8$ for $p=8k+r$, $r=1,3,5,7$.
+\item One formula: $m=\frac{p-1}2-\bigl[\frac{p-1}4\bigr]$. Derive it and recover the four cases.
+\item Second proof for practice. In $\Z[i]$, $(1+i)^2=2i$, so $(1+i)^p=(1+i)(2i)^{(p-1)/2}$, while
+$(1+i)^p\equiv1+i^p\pmod p$. Compare for each class of $p$ modulo $8$.
+\item (= Book Ex.~1, \S3.4) Solve $x^2\equiv2$ modulo $47$ and modulo $53$. \emph{Check:} $x\equiv\pm7$;
+no solution.
+\item (= Book Ex.~4, 5, \S3.4) $\tlegendre{-2}p=1$ iff $p\equiv1,3\pmod8$. Prove it twice: from
+Theorems 3.14 and 3.16, and directly from Gauss's lemma with $a=-2$.
+\item (= Book Ex.~6, \S3.4) Use Gauss's lemma with $a=3$ and $S=\{1,\dots,(p-1)/2\}$: $\eps_3(s)=-1$ iff
+$p/6<s<p/3$ (why do the $s$ with $3s>p$ not contribute?). Count for $p=12k+r$ and conclude
+$\tlegendre3p=1$ iff $p\equiv\pm1\pmod{12}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Mersenne and Fermat divisors (= Book Ex.~9, 10, \S3.4)]\label{gap:mersenne}
+\begin{enumerate}[(a)]
+\item Let $p$ be an odd prime and $q$ a prime divisor of $M_p=2^p-1$. Show $\ord_q(2)=p$, so
+$p\mid q-1$; since $p,q$ are odd, $q\equiv1\pmod{2p}$ and $2^{(q-1)/2}\equiv1\pmod q$. Hence
+$\tlegendre2q=1$ and $q\equiv\pm1\pmod8$. Test on $M_{11}=2047=23\cdot89$.
+\item Let $n\ge2$ and $q$ a prime divisor of $F_n=2^{2^n}+1$. Show $\ord_q(2)=2^{n+1}$, so
+$q\equiv1\pmod{2^{n+1}}$; hence $q\equiv1\pmod8$, $2\equiv a^2\pmod q$, $a^{2^{n+1}}\equiv-1$, so
+$\ord_q(a)=2^{n+2}$ and $q\equiv1\pmod{2^{n+2}}$. Test on $641\mid F_5$: $641=1+5\cdot2^7$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Binary quadratic forms modulo $p$ (= Book Ex.~11, 12, 13, \S3.4)]\label{gap:bqf}
+Let $f(x,y)=ax^2+bxy+cy^2$ with discriminant $d=b^2-4ac$.
+\begin{enumerate}[(a)]
+\item Verify $4af(x,y)=(2ax+by)^2-dy^2$.
+\item Let $p$ be an odd prime, $p\nmid a$. Show $f(x,y)\equiv0\pmod p$ has a solution with $x,y$ not
+both divisible by $p$ iff $p\mid d$ or $\tlegendre dp=1$.
+\item $f=2x^2-15xy+27y^2$ has $d=9$. Conclude it has a nontrivial zero modulo every prime (treat
+$p=2,3$ by hand), and find one modulo $11$. \emph{Check:} $(x,y)=(3,1)$ or $(10,1)$; note
+$f=(2x-9y)(x-3y)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A counting congruence (= Book Ex.~14, \S3.4)]\label{gap:sum14}
+Let $p,q$ be distinct odd primes. Prove
+\[
+\sum_{\substack{x_1+\dots+x_q\equiv q\ (\mathrm{mod}\ p)\\1\le x_i\le p-1}}\legendre{x_1\cdots x_q}p\equiv1\pmod q.
+\]
+\emph{Hint:} cyclic shifts of $(x_1,\dots,x_q)$ act on the index set, the summand is invariant, and
+orbits have size $q$ or $1$. The fixed points are the constant tuples $(x,\dots,x)$ with
+$qx\equiv q$, i.e.\ $x=1$. (The book's hint counts all permutations by multinomial coefficients
+instead.) Sums of this shape are the starting point of some counting proofs of reciprocity.
+\end{gap}
+
+%======================================================================
+\section{Quadratic reciprocity law (\S3.5)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:recip}
+Compute by reciprocity: $\tlegendre{13}{17}$, $\tlegendre{31}{103}$, $\tlegendre{59}{131}$,
+$\tlegendre{91}{127}$, $\tlegendre{30}{53}$.
+\end{warmup}
+\begin{warmup}\label{wu:seven}
+Use the table for $a=7$ below to read off $\tlegendre7p$ for $p=29,31,37,43$.
+\end{warmup}
+\begin{warmup}\label{wu:lattice}
+For $p=5$, $q=3$ and for $p=7$, $q=5$, list $S\times T$, compute $pt-qs$ at each point and find
+$m,n,M,N$ in the notation of the proof of Theorem~3.17.
+\end{warmup}
+\begin{warmup}\label{wu:three}
+For which of $p=31,37,43$ is $3$ a quadratic residue? For which is $-3$?
+\end{warmup}
+\begin{warmup}\label{wu:jacobi}
+Compute the Jacobi symbols (Ex.~\ref{gap:jacobi}) $\tlegendre2{15}$, $\tlegendre7{15}$ and
+$\tlegendre{11}{35}$. Is $2$ a square modulo $15$? Is $11$ a square modulo $35$?
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 3.17 (quadratic reciprocity)}
+Let $p$ and $q$ be distinct odd primes. If $p\equiv1\pmod4$ or $q\equiv1\pmod4$, then $p$ is a quadratic
+residue modulo $q$ if and only if $q$ is a quadratic residue modulo $p$. If $p\equiv q\equiv3\pmod4$, then
+$p$ is a quadratic residue modulo $q$ if and only if $q$ is a quadratic nonresidue modulo $p$.
+Equivalently,
+\[
+\legendre pq\legendre qp=(-1)^{\frac{p-1}2\frac{q-1}2}.
+\]
+\end{result}
+
+\begin{outline}
+Let $S=\{1,\dots,(p-1)/2\}$ and $T=\{1,\dots,(q-1)/2\}$, Gaussian sets for $p$ and $q$. The rectangle
+$S\times T$ has $\frac{p-1}2\frac{q-1}2$ lattice points.
+
+\emph{Step 1.} Let $m$ be the number of $(s,t)\in S\times T$ with
+\[
+1\le pt-qs\le\frac{p-1}2.\tag{3.11}
+\]
+For each $s$ at most one $t$ satisfies (3.11), since two would give $p|t_1-t_2|<(p-1)/2$. If $t$ does,
+then $s'=pt-qs\in S$ and $qs\equiv-s'\pmod p$, so $\eps_q(s)=-1$. Conversely if $\eps_q(s)=-1$, write
+$qs=-u_q(s)+pt$; then $0<pt\le\frac{q(p-1)}2+\frac{p-1}2$ gives $1\le t<\frac{q+1}2$, so $t\in T$ and
+$(s,t)$ satisfies (3.11). Hence $m=\#\{s:\eps_q(s)=-1\}$ and $\tlegendre qp=(-1)^m$ by Gauss's lemma
+\gapref{gap:strip}.
+
+\emph{Step 2.} By symmetry $\tlegendre pq=(-1)^n$, where $n$ counts the points with
+\[
+-\frac{q-1}2\le pt-qs\le-1.\tag{3.12}
+\]
+Since $pt-qs\ne0$ on $S\times T$, $\tlegendre pq\tlegendre qp=(-1)^{m+n}$ with $m+n$ the number of points
+in the strip
+\[
+-\frac{q-1}2\le pt-qs\le\frac{p-1}2.\tag{3.13}
+\]
+
+\emph{Step 3.} Let $M$ count points with $pt-qs>\frac{p-1}2$ and $N$ those with $pt-qs<-\frac{q-1}2$, so
+$m+n+M+N=\frac{p-1}2\frac{q-1}2$. The reflection $(s,t)\mapsto(s',t')=(\frac{p+1}2-s,\frac{q+1}2-t)$ is
+an involution of $S\times T$ with
+\[
+pt'-qs'=-(pt-qs)+\frac{p-1}2-\frac{q-1}2,
+\]
+so it swaps the two outer regions and $M=N$. Hence
+$(-1)^{m+n}=(-1)^{m+n+2M}=(-1)^{\frac{p-1}2\frac{q-1}2}$ \gapref{gap:reflect}.
+\end{outline}
+
+\begin{gap}[The verbal and the symbolic statements]\label{gap:recipequiv}
+Show that the two forms of Theorem~3.17 are equivalent, and that both are equivalent to:
+$\tlegendre pq=\tlegendre{q^*}p$ with $q^*=(-1)^{(q-1)/2}q$. The last form is the one that comes out of
+Gauss sums.
+\end{gap}
+
+\begin{gap}[Step 1 and Step 2]\label{gap:strip}
+\begin{enumerate}[(a)]
+\item Draw $S\times T$ for $p=17$, $q=13$ (the book's suggestion) with the lines $pt-qs=0$,
+$pt-qs=\frac{p-1}2$ and $pt-qs=-\frac{q-1}2$. Mark the four regions. \emph{Check:}
+$m=n=4$, $M=N=20$.
+\item Write out the uniqueness of $t$: the inequality $p|t_1-t_2|<p$ and why it forces $t_1=t_2$.
+\item In the converse, derive $1\le t\le(q-1)/2$ from $0<pt\le\frac{(q+1)(p-1)}2$. Which facts about
+$s$ and $u_q(s)$ give the upper bound? Why is $t<\frac{q+1}2$ enough?
+\item Why is $pt-qs\ne0$ for $(s,t)\in S\times T$?
+\item Carry out Step~2 ``similarly'': state the analogue of (3.11) with the roles of $p,q$ and of $s,t$
+exchanged and check that it is (3.12).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 3]\label{gap:reflect}
+\begin{enumerate}[(a)]
+\item Check that $(s',t')\in S\times T$ and that the map is its own inverse.
+\item Verify the displayed identity for $pt'-qs'$ and deduce: $pt-qs>\frac{p-1}2$ implies
+$pt'-qs'<-\frac{q-1}2$, and conversely. Why does this give $M\le N$ and $N\le M$?
+\item (= Book Ex.~1, \S3.5) For $p=11$, $q=7$ compute $m,n,M,N$ and check $\tlegendre7{11}=(-1)^m$,
+$\tlegendre{11}7=(-1)^n$. \emph{Check:} $m=3$, $n=2$, $M=N=5$.
+\item Reproduce the entire proof cold for general $p,q$, with a picture.
+\end{enumerate}
+\end{gap}
+
+Worked examples from the text. Since $7\equiv59\equiv3\pmod4$,
+\[
+\legendre7{59}=-\legendre{59}7=-\legendre37=\legendre73=\legendre13=1.
+\]
+Since $51=3\cdot17$ and $97\equiv17\equiv1\pmod4$,
+\[
+\legendre{51}{97}=\legendre3{97}\legendre{17}{97}=\legendre{97}3\legendre{97}{17}
+=\legendre13\legendre{12}{17}=\legendre4{17}\legendre3{17}=\legendre{17}3=\legendre23=-1.
+\]
+
+Primes for which a given $a$ is a residue. For $a=5$:
+\[
+\legendre5p=\legendre p5=\begin{cases}1&p\equiv1,4\pmod5,\\-1&p\equiv2,3\pmod5.\end{cases}
+\]
+For $a=7$: $\tlegendre7p=\tlegendre p7$ if $p\equiv1\pmod4$ and $-\tlegendre p7$ if $p\equiv3\pmod4$, where
+$\tlegendre p7=1$ iff $p\equiv1,2,4\pmod7$. Combining,
+\[
+\legendre7p=\begin{cases}1&p\equiv1,3,9,19,25,27\pmod{28},\\-1&p\equiv5,11,13,15,17,23\pmod{28}.\end{cases}
+\]
+For $a=35$: $\tlegendre{35}p=1$ iff $\tlegendre5p=\tlegendre7p$, a union of classes modulo $140$.
+
+\begin{gap}[Computing symbols and square roots (= Book Ex.~2, 3, 4, \S3.5)]\label{gap:compute}
+\begin{enumerate}[(a)]
+\item Compute $\tlegendre7{43}$ by reciprocity. \emph{Check:} $-1$. So the second half of Book Ex.~2
+(``find $x$ with $x^2\equiv7\pmod{43}$'') has no solution. Instead find $x$ with
+$x^2\equiv-7\pmod{43}$. \emph{Check:} $x\equiv\pm6$.
+\item Compute $\tlegendre{19}{101}$ and find $x$ with $x^2\equiv19\pmod{101}$. \emph{Check:} $1$;
+$x\equiv\pm25$.
+\item Prove that $(x^2-2)(x^2-17)(x^2-34)\equiv0\pmod p$ is solvable for every prime $p$.
+\emph{Hint:} Ex.~\ref{gap:euler}(b); treat $p=2,17$ separately.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Primes for which $a$ is a residue (= Book Ex.~5--10, \S3.5)]\label{gap:primesfor}
+\begin{enumerate}[(a)]
+\item Derive the table for $a=7$ modulo $28$ from the two cases, using the Chinese remainder theorem.
+How many classes modulo $140$ give $\tlegendre{35}p=1$?
+\item Show $\tlegendre3p=1$ iff $p\equiv\pm1\pmod{12}$ and $\tlegendre{-2}p=1$ iff $p\equiv1,3\pmod8$, now by
+reciprocity and Theorems~3.14, 3.16.
+\item Show $\tlegendre{-3}p=1$ iff $p\equiv1\pmod3$, and $\tlegendre{-5}p=1$ iff $p\equiv1,3,7,9\pmod{20}$.
+\item General statement: for fixed $a$, $\tlegendre ap$ depends only on $p$ modulo $4|a|$. Prove it from
+the factorization of $a$.
+\item Show that $x^2+xy+y^2$ has a nontrivial zero modulo $p$ iff $p=3$ or $p\equiv1\pmod3$ (use
+Ex.~\ref{gap:bqf}; the discriminant is $-3$).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (Jacobi symbol; Book Ex.~11, \S3.5)}
+Let $m$ be an odd positive integer with factorization $m=\prod_{i=1}^rp_i^{k_i}$. For an integer $a$ the
+\emph{Jacobi symbol} is
+\[
+\legendre am=\prod_{i=1}^r\legendre a{p_i}^{k_i}.
+\]
+\end{defn}
+
+\begin{gap}[The Jacobi symbol (= Book Ex.~11--17, \S3.5)]\label{gap:jacobi}
+Let $m,n$ be odd positive integers.
+\begin{enumerate}[(a)]
+\item Show $\tlegendre am=\tlegendre bm$ if $a\equiv b\pmod m$; $\tlegendre{ab}m=\tlegendre am\tlegendre bm$;
+and $\tlegendre am=0$ iff $(a,m)>1$.
+\item Show that $\tlegendre am=-1$ implies $a$ is a quadratic nonresidue modulo $m$, but
+$\tlegendre am=1$ does not imply $a$ is a residue ($m=21$, $a=-1$).
+\item For $m=p^k$, show $\frac{m-1}2\equiv\frac{k(p-1)}2\pmod2$ by expanding $((p-1)+1)^k$. Deduce by
+induction on $r$ that $\frac{m-1}2\equiv\sum_ik_i\frac{p_i-1}2\pmod2$ and hence
+$\tlegendre{-1}m=(-1)^{(m-1)/2}$.
+\item Show $\frac{m^2-1}8\equiv\sum_ik_i\frac{p_i^2-1}8\pmod8$ and $\tlegendre2m=(-1)^{(m^2-1)/8}$.
+\emph{Hint:} for odd $a,b$, $a^2b^2-1=(a^2-1)(b^2-1)+(a^2-1)+(b^2-1)$ and
+$(a^2-1)(b^2-1)\equiv0\pmod{64}$. Only the parity is needed for the symbol.
+\item For $(m,n)=1$ with $n=\prod_jq_j^{\ell_j}$, show
+$\frac{m-1}2\frac{n-1}2\equiv\sum_{i,j}k_i\ell_j\frac{p_i-1}2\frac{q_j-1}2\pmod2$ and the reciprocity law
+$\tlegendre nm\tlegendre mn=(-1)^{\frac{m-1}2\frac{n-1}2}$.
+\item Compute $\tlegendre{38}{165}$ twice: from the definition, and by Jacobi reciprocity without
+factoring $165$. \emph{Check:} $1$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Quadratic residues to composite moduli (\S3.6)}
+%======================================================================
+
+The section's aim: for $m$ odd and $(a,m)=1$, $a$ is a quadratic residue modulo $m$ iff $a$ is a
+quadratic residue modulo every prime $p\mid m$. By the Chinese remainder theorem (Theorem~2.11) it
+suffices to treat prime powers, which is Theorem~3.20. The book does not state the composite result
+as a numbered theorem; see Ex.~\ref{gap:composite}.
+
+\begin{warmups}
+\begin{warmup}\label{wu:taylor}
+For $f=x^3-5x+1$ write $f(x+h)=f(x)+f'(x)h+r(x,h)h^2$ and give $r$. Do the same for $f=x^2-a$ and
+$f=x^4$.
+\end{warmup}
+\begin{warmup}\label{wu:lift7}
+Starting from $x_1=4$, find $x_2,x_3$ with $x_k^2\equiv2\pmod{7^k}$ and $x_k\equiv x_{k-1}\pmod{7^{k-1}}$.
+\end{warmup}
+\begin{warmup}\label{wu:lift5}
+Find a square root of $-1$ modulo $125$ congruent to $2$ modulo $5$.
+\end{warmup}
+\begin{warmup}\label{wu:cubic}
+$f=x^3-5x+1$ has the zero $x_1=1$ modulo $3$. Check the hypothesis of Hensel's lemma and lift to a zero
+modulo $9$.
+\end{warmup}
+\begin{warmup}\label{wu:comp}
+Is $2$ a quadratic residue modulo $119$? Modulo $63$? Modulo $161$? Where it is, how many square roots
+does it have?
+\end{warmup}
+\begin{warmup}\label{wu:fail}
+$x^2\equiv3\pmod2$ is solvable. Is $x^2\equiv3\pmod4$? Which hypothesis of Hensel's lemma fails?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (derivative)}
+For $f(x)=a_nx^n+\dots+a_1x+a_0$ over a ring $R$, the \emph{derivative} is
+$f'(x)=na_nx^{n-1}+(n-1)a_{n-1}x^{n-2}+\dots+a_1$. Over $\Z$, if $\deg f=n\ge1$ then $\deg f'=n-1$ with
+leading coefficient $na_n$. Example: $f=x^3-5x+1$, $f'=3x^2-5$, and
+$f(x+h)=f(x)+f'(x)h+(3x+h)h^2$.
+\end{defn}
+
+\begin{result}{Theorem 3.18}
+Let $R$ be a ring and $f(x)=\sum_{i=0}^na_ix^i$ a polynomial with coefficients in $R$. Then
+\[
+f(x+h)=f(x)+f'(x)h+r(x,h)h^2,
+\]
+where $r(x,h)$ is a polynomial in the two variables $x$ and $h$ with coefficients in $R$.
+\end{result}
+
+\begin{outline}
+Expand by the binomial theorem and collect by powers of $h$:
+\[
+f(x+h)=\sum_{i=0}^na_i\sum_{j=0}^i\binom ijx^{i-j}h^j=\sum_{j=0}^n\sum_{i=j}^n\binom ija_ix^{i-j}h^j.
+\]
+The $j=0$ and $j=1$ terms are $f(x)$ and $f'(x)h$, and
+$r(x,h)=\sum_{j=2}^n\sum_{i=j}^n\binom ija_ix^{i-j}h^{j-2}$ \gapref{gap:taylor}.
+\end{outline}
+
+\begin{gap}\label{gap:taylor}
+\begin{enumerate}[(a)]
+\item Justify the interchange of summation and identify the $j=1$ term with $f'(x)h$.
+\item (= Book Ex.~3, 4, \S3.6) With $D(f)=f'$ and $D^{(k)}$ its iterates: over $\Z$,
+$D^{(k)}(f)=0$ iff $\deg f\le k-1$; and $D(fg)=f\,D(g)+D(f)\,g$. Show the first statement fails over
+$\Z/p\Z$.
+\item (= Book Ex.~5, \S3.6) Taylor's formula $f(x+h)=\sum_{k=0}^n\frac{D^{(k)}(f)(x)}{k!}h^k$ for
+$f\in\Z[x]$. Show that $D^{(k)}(f)/k!$ has integer coefficients (it is $\sum_i\binom ika_ix^{i-k}$), so
+the formula makes sense modulo any $m$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.19 (Hensel's lemma)}
+Let $p$ be prime, and let $f(x)$ be a polynomial of degree $n$ with integer coefficients and leading
+coefficient not divisible by $p$. If there exists an integer $x_1$ such that
+\[
+f(x_1)\equiv0\pmod p\qquad\text{and}\qquad f'(x_1)\not\equiv0\pmod p,
+\]
+then for every $k\ge2$ there exists an integer $x_k$ such that
+\[
+f(x_k)\equiv0\pmod{p^k}\tag{3.14}
+\]
+and
+\[
+x_k\equiv x_{k-1}\pmod{p^{k-1}}.\tag{3.15}
+\]
+\end{result}
+
+\begin{outline}
+Induction on $k$. Suppose $x_{k-1}$ is built, $f(x_{k-1})=u_{k-1}p^{k-1}$, and put
+$v_{k-1}=f'(x_{k-1})$. Since $x_{k-1}\equiv x_1\pmod p$, $v_{k-1}\equiv f'(x_1)\not\equiv0\pmod p$. By
+Theorem~3.18 with $x=x_{k-1}$, $h=yp^{k-1}$,
+\[
+f(x_{k-1}+yp^{k-1})\equiv u_{k-1}p^{k-1}+v_{k-1}y\,p^{k-1}\pmod{p^k},
+\]
+because $h^2=y^2p^{2k-2}$ and $2k-2\ge k$. This is $\equiv0\pmod{p^k}$ iff
+$v_{k-1}y\equiv-u_{k-1}\pmod p$, which is solvable since $(v_{k-1},p)=1$. Put
+$x_k=x_{k-1}+y_{k-1}p^{k-1}$ \gapref{gap:hensel}.
+\end{outline}
+
+\begin{gap}\label{gap:hensel}
+\begin{enumerate}[(a)]
+\item The book does $k=2$ separately and then $k\ge3$. Check that the outline's step covers $k=2$ as
+well. Where is $2k-2\ge k$ used?
+\item Prove $x_{k-1}\equiv x_1\pmod p$ from (3.15), and $f'(x_{k-1})\equiv f'(x_1)\pmod p$. (Polynomials
+with integer coefficients respect congruences.)
+\item Uniqueness, which the book does not state: $x_k$ is unique modulo $p^k$ subject to (3.14) and
+(3.15). So each simple zero modulo $p$ lifts to exactly one zero modulo $p^k$. Deduce: if every zero
+of $f$ modulo $p$ is simple, $f$ has the same number of zeros modulo $p^k$ as modulo $p$.
+\item Newton form: $x_k\equiv x_{k-1}-f(x_{k-1})\,\overline{f'(x_1)}\pmod{p^k}$, where
+$\overline{f'(x_1)}f'(x_1)\equiv1\pmod p$. Derive it. Is the hypothesis on the leading coefficient
+used anywhere?
+\item (= Book Ex.~1, \S3.6) From $x_1=3$ construct $x_k$ with $x_k^2\equiv2\pmod{7^k}$ for $k=2,3,4$.
+\emph{Check:} $10$, $108$, $2166$.
+\item (= Book Ex.~2, \S3.6) If $p\ne3$ and $p\nmid a$, a cubic residue $a$ modulo $p$ is a cubic
+residue modulo $p^k$ for all $k$. What fails for $p=3$? (Test $a=4$: $x^3\equiv4$ modulo $3$ and $9$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.20}
+Let $p$ be an odd prime, and let $a$ be an integer not divisible by $p$. If $a$ is a quadratic residue
+modulo $p$, then $a$ is a quadratic residue modulo $p^k$ for every $k\ge1$.
+\end{result}
+
+\begin{outline}
+$f=x^2-a$, $f'=2x$. If $x_1^2\equiv a\pmod p$ then $p\nmid x_1$, so $f'(x_1)=2x_1\not\equiv0\pmod p$.
+Apply Hensel's lemma \gapref{gap:composite}.
+\end{outline}
+
+\begin{gap}[From prime powers to composite moduli]\label{gap:composite}
+\begin{enumerate}[(a)]
+\item Where is $p$ odd used in Theorem~3.20? Where is $p\nmid a$ used?
+\item Show that for $p$ odd and $\tlegendre ap=1$, $x^2\equiv a\pmod{p^k}$ has exactly two solutions
+modulo $p^k$ (Ex.~\ref{gap:hensel}(c)). Alternative: $\Zx{p^k}$ is cyclic of even order.
+\item Prove the section's opening claim: for $m$ odd and $(a,m)=1$, $a$ is a quadratic residue modulo
+$m$ iff $\tlegendre ap=1$ for every prime $p\mid m$. Use Theorem~2.11 and Theorem~3.20.
+\item Show that then $x^2\equiv a\pmod m$ has exactly $2^r$ solutions, $r$ the number of distinct
+primes dividing $m$. Compare with the Jacobi symbol: Ex.~\ref{gap:jacobi}(b).
+\item The prime $2$. Show that an odd $a$ is a square modulo $2^k$, $k\ge3$, iff $a\equiv1\pmod8$, and
+then has exactly four square roots. \emph{Hint:} Theorem~3.10: $a=\pm5^i$ is a square iff the sign is
+$+$ and $i$ is even.
+\item (= Book Ex.~6, \S3.6) Generalized Hensel. Let $\ell\ge0$ and suppose
+$f(x_1)\equiv0\pmod{p^{2\ell+1}}$, $f'(x_1)\equiv0\pmod{p^\ell}$, $f'(x_1)\not\equiv0\pmod{p^{\ell+1}}$.
+Then for every $k\ge2$ there is $x_k$ with $f(x_k)\equiv0\pmod{p^{2\ell+k}}$ and
+$x_k\equiv x_{k-1}\pmod{p^{\ell+k-1}}$. \emph{Hint:} $x_2=x_1+y_1p^{\ell+1}$. Use it with $p=2$, $\ell=1$,
+$f=x^2-a$, $a\equiv1\pmod8$ to redo (e).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Notes (\S3.7)}
+%======================================================================
+No results. The section records open problems; see ``Claims stated in Chapter~3 but proved
+elsewhere'' below. One link to the exercises: by Exercise~9 of \S2.5, the decimal expansion of $1/p$
+has period $\ord_p(10)$, so it has period $p-1$ exactly when $10$ is a primitive root modulo $p$.
+
+\begin{gap}\label{gap:artin}
+Find the primes $p<50$ for which $10$ is a primitive root, and those for which $2$ is. Use
+Ex.~\ref{gap:euler}(c) to discard quickly the primes with $\tlegendre{10}p=1$ or $\tlegendre2p=1$.
+\emph{Check:} $10$: $7,17,19,23,29,47$. $2$: $3,5,11,13,19,29,37$.
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+All numerical answers below were checked with Python (sympy).
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S3.1]
+\begin{itemize}
+\item[\ref{wu:orders}.] Modulo $13$: $12,3,4,4,2$. Modulo $11$: $10,5,5,2$.
+\item[\ref{wu:count}.] $\varphi(22)=10$, $\varphi(40)=16$, $\varphi(100)=40$.
+\item[\ref{wu:pr17}.] $3^k$ for $k=1,3,5,7,9,11,13,15$: $3,10,5,11,14,7,12,6$.
+\item[\ref{wu:index}.] $\ind(7)+\ind(11)=11+7=18\equiv6$, and $2^6\equiv12$. For $5x\equiv9$:
+$\ind(x)\equiv8-9\equiv11$, so $x\equiv2^{11}\equiv7$.
+\item[\ref{wu:polydiv}.] $q=3x^2+1$, $r=3x+1$. (Leading step: $2^{-1}=3$ in $\mathbb F_5$.)
+\item[\ref{wu:zeros}.] $1,3,5,7$ and $0,2,3,5$. $\Z/8\Z$ and $\Z/6\Z$ are not fields (not even integral
+domains).
+\end{itemize}
+\item[\S3.2]
+\begin{itemize}
+\item[\ref{wu:which}.] $18=2\cdot3^2$, $25$, $27$, $50=2\cdot5^2$, $54=2\cdot3^3$, $98=2\cdot7^2$ do.
+$12$, $32$, $63$ do not.
+\item[\ref{wu:k0}.] $a=3$: $d=6$, $3^6-1=728=7\cdot104$, $k_0=1$, order $6\cdot7^{k-1}$ (a primitive root).
+$a=2$: $d=3$, $2^3-1=7$, $k_0=1$, order $3\cdot7^{k-1}$. $a=18$: $d=3$, $18^3-1=5831=7^3\cdot17$, $k_0=3$,
+order $3$ for $k\le3$ and $3\cdot7^{k-3}$ for $k\ge3$.
+\item[\ref{wu:fourteen}.] $k_0\ge2$, so $\ord_{841}(14)=28$, not $\varphi(841)=812$. By Theorem~3.7,
+$14+29=43$ is a primitive root modulo $29^k$ for all $k$.
+\item[\ref{wu:twopk}.] $2+27=29$ (the odd one of $2,29$). There are $\varphi(\varphi(54))=\varphi(18)=6$:
+$5,11,23,29,41,47$.
+\item[\ref{wu:fivepow}.] Modulo $16$: $7\equiv-5^2$, $11\equiv-5^1$, $13\equiv5^3$. Modulo $32$:
+$3\equiv-5^3$, $9\equiv5^6$, $27\equiv-5^1$.
+\item[\ref{wu:ord2}.] $4,4,2,2,2$. Largest order modulo $64$: $2^{6-2}=16$.
+\end{itemize}
+\item[\S3.3]
+\begin{itemize}
+\item[\ref{wu:dcount}.] $d=3,4,1,2$; counts $4,3,10,8$.
+\item[\ref{wu:cubes13}.] Cubes: indices $0,3,6,9$, i.e.\ $1,8,12,5$. Fourth powers: indices $0,4,8$, i.e.\
+$1,3,9$.
+\item[\ref{wu:eulerk}.] $5^4=625\equiv1\pmod{13}$: cubic residue. $5^3=125\equiv8\not\equiv1$: not a fourth
+power residue.
+\item[\ref{wu:roots}.] $4y\equiv\ind_2(3)=4\pmod{12}$, $y=1,4,7,10$, $x\equiv2,3,11,10$. And $x\equiv3\pmod{11}$
+(unique, since $(3,10)=1$; $3\cdot7\equiv1\pmod{10}$ and $5^7\equiv3$).
+\end{itemize}
+\item[\S3.4]
+\begin{itemize}
+\item[\ref{wu:qrlist}.] $11$: $1,3,4,5,9$. $13$: $1,3,4,9,10,12$. $17$: $1,2,4,8,9,13,15,16$.
+\item[\ref{wu:euler}.] $3^3=27\equiv-1\pmod7$: $-1$. $5^8\equiv-1\pmod{17}$: $-1$. $6^6\equiv-1\pmod{13}$: $-1$.
+\item[\ref{wu:gauss}.] $7s$ for $s=1,\dots,5$: $7\equiv-4$, $14\equiv3$, $21\equiv-1$, $28\equiv-5$,
+$35\equiv2$. $m=3$, $\tlegendre7{11}=-1$. For $5$ modulo $13$: $5$, $10\equiv-3$, $15\equiv2$, $20\equiv-6$,
+$25\equiv-1$, $30\equiv4$. $m=3$, $\tlegendre5{13}=-1$.
+\item[\ref{wu:two}.] $1,-1,1,-1,1,-1$ (classes $1,3,7,5,7,5$ modulo $8$).
+\item[\ref{wu:minus}.] $\tlegendre{-1}p$: $-1,1,1,-1$. $\tlegendre{-2}p$: $1,-1,1,-1$.
+\item[\ref{wu:mult}.] $\tlegendre{-12}{17}=\tlegendre{-1}{17}\tlegendre4{17}\tlegendre3{17}=-1$.
+$\tlegendre{18}{23}=\tlegendre2{23}\tlegendre9{23}=1$.
+$\tlegendre{-6}{19}=(-1)(-1)(-1)=-1$.
+\end{itemize}
+\item[\S3.5]
+\begin{itemize}
+\item[\ref{wu:recip}.] $\tlegendre{13}{17}=\tlegendre{17}{13}=\tlegendre4{13}=1$.
+$\tlegendre{31}{103}=-\tlegendre{103}{31}=-\tlegendre{10}{31}=-\tlegendre2{31}\tlegendre5{31}=-(1)(1)=-1$.
+$\tlegendre{59}{131}=-\tlegendre{131}{59}=-\tlegendre{13}{59}=-\tlegendre{59}{13}=-\tlegendre7{13}=-\tlegendre67=1$.
+$\tlegendre{91}{127}=\tlegendre7{127}\tlegendre{13}{127}=\bigl(-\tlegendre17\bigr)\tlegendre{10}{13}=(-1)(1)=-1$.
+$\tlegendre{30}{53}=\tlegendre2{53}\tlegendre3{53}\tlegendre5{53}=(-1)\tlegendre23\tlegendre35=(-1)(-1)(-1)=-1$.
+\item[\ref{wu:seven}.] $29\equiv1$, $31\equiv3$, $37\equiv9$, $43\equiv15\pmod{28}$: $1,1,1,-1$.
+\item[\ref{wu:lattice}.] $p=5,q=3$: $S\times T=\{(1,1),(2,1)\}$, $pt-qs=2,-1$; $m=1$, $n=1$, $M=N=0$, and
+$\tlegendre35=\tlegendre53=-1$. $p=7,q=5$: values of $7t-5s$ are $2,-3,-8$ ($t=1$) and $9,4,-1$ ($t=2$);
+$m=1$, $n=1$, $M=2$, $N=2$, and $\tlegendre57=\tlegendre75=-1$.
+\item[\ref{wu:three}.] $\tlegendre3p$: $31\equiv7$, $37\equiv1$, $43\equiv7\pmod{12}$, so only $p=37$.
+$\tlegendre{-3}p=1$ for all three, since each is $\equiv1\pmod3$.
+\item[\ref{wu:jacobi}.] $\tlegendre2{15}=\tlegendre23\tlegendre25=1$, yet $2$ is not a square modulo $15$ (not
+modulo $3$). $\tlegendre7{15}=\tlegendre13\tlegendre25=-1$. $\tlegendre{11}{35}=\tlegendre15\tlegendre47=1$, and
+$11$ is a square modulo $35$: $x\equiv\pm9,\pm16$.
+\end{itemize}
+\item[\S3.6]
+\begin{itemize}
+\item[\ref{wu:taylor}.] $r=3x+h$; $r=1$; $r=6x^2+4xh+h^2$.
+\item[\ref{wu:lift7}.] $x_2=39$, $x_3=235$. ($39^2=2+31\cdot49$, $235^2=2+161\cdot343$.)
+\item[\ref{wu:lift5}.] $2\to7\to57$: $57^2=3249=-1+26\cdot125$.
+\item[\ref{wu:cubic}.] $f(1)=-3\equiv0$, $f'(1)=-2\not\equiv0\pmod3$. $x_2=4$: $f(4)=45=5\cdot9$.
+\item[\ref{wu:comp}.] $119=7\cdot17$: yes, four roots ($\pm11,\pm45$). $63=9\cdot7$: no, since
+$\tlegendre23=-1$. $161=7\cdot23$: yes, four roots ($\pm18,\pm74$).
+\item[\ref{wu:fail}.] No: squares modulo $4$ are $0,1$. $f=x^2-3$, $f'(1)=2\equiv0\pmod2$.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 3 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these. They need no gap exercise here.
+\begin{itemize}
+\item Chapter~2 results listed under ``Standing assumptions''.
+\item Open problems from \S3.7 (status as of the book, 2000):
+\begin{itemize}
+\item It is not known for which primes $2$ is a primitive root, nor whether there are infinitely many.
+Gauss conjectured that $10$ is a primitive root for infinitely many primes.
+\item No single integer is known to be a primitive root for infinitely many primes. Gupta--Murty and
+Heath-Brown: every prime, with at most two exceptions, is a primitive root for infinitely many
+primes. So at least one of $2,3,5$ is, but it is not known which.
+\item Artin's conjecture: if $a\ne-1$ is not a square, then $a$ is a primitive root for infinitely many
+primes, with a conjectured density.
+\item Erd\H os's question: for every sufficiently large prime $p$, is there a prime $q<p$ that is a
+primitive root modulo $p$?
+\end{itemize}
+\item The distribution of the fractional parts of $(3/2)^n$ in $[0,1)$ (remark after Book Ex.~10,
+\S3.2) is an unsolved problem.
+\item A second proof of quadratic reciprocity, by Gauss sums, is in \S4.6.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:prcompute} & \S3.1: 1--9 & computing primitive roots, indices \\
+\ref{gap:index}(e) & \S3.1: 10 & Wilson via primitive roots \\
+\ref{gap:order}(d) & \S3.1: 11 & number of primitive roots \\
+\ref{gap:index}(c),(d) & \S3.1: 12, 13, 14 & indices \\
+\ref{gap:zeros}(d) & \S3.1: 15, 16, 17 & Theorem 3.2 \\
+\ref{gap:divalg}(d) & \S3.1: 18, 20 & Theorem 3.1, ideals of $F[x]$ \\
+\ref{gap:polyring}(c) & \S3.1: 19, 21, 22, 23 & evaluation map \\
+\ref{gap:prpk}(f) & \S3.2: 1 & Theorem 3.7 \\
+\ref{gap:lte}(g),(b),(f) & \S3.2: 2, 3, 5 & Theorem 3.6 \\
+\ref{gap:prpk}(d) & \S3.2: 4 & Theorem 3.7 \\
+\ref{gap:expcong} & \S3.2: 6--10 & Theorem 3.6 \\
+\ref{gap:cubes} & \S3.3: 1--5, 9 & Theorem 3.11 \\
+\ref{gap:cor31}(c),(d),(e) & \S3.3: 6, 7, 8 & Corollary 3.1 \\
+\ref{gap:twochar}(d),(e),(f) & \S3.4: 1, 4, 5, 6 & Theorem 3.16, Gauss's lemma \\
+\ref{gap:gset}(b),(d) & \S3.4: 2, 3 & Gaussian sets \\
+\ref{gap:euler}(b),(d) & \S3.4: 7, 8 & Theorem 3.13 \\
+\ref{gap:mersenne} & \S3.4: 9, 10 & Theorem 3.16 \\
+\ref{gap:bqf} & \S3.4: 11, 12, 13 & Legendre symbol \\
+\ref{gap:sum14} & \S3.4: 14 & Legendre symbol, counting \\
+\ref{gap:reflect}(c) & \S3.5: 1 & Theorem 3.17 \\
+\ref{gap:compute} & \S3.5: 2, 3, 4 & computing with reciprocity \\
+\ref{gap:primesfor} & \S3.5: 5--10 & primes with $\tlegendre ap=1$ \\
+\ref{gap:jacobi} & \S3.5: 11--17 & Jacobi symbol \\
+\ref{gap:hensel}(e),(f) & \S3.6: 1, 2 & Hensel's lemma \\
+\ref{gap:taylor}(b),(c) & \S3.6: 3, 4, 5 & Theorem 3.18 \\
+\ref{gap:composite}(f) & \S3.6: 6 & generalized Hensel \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text calls immediate, omits, or states without proof.
+Ex.~\ref{gap:nopr}(c), \ref{gap:two}(d)--(f), \ref{gap:power}(c), \ref{gap:minusone},
+\ref{gap:twochar}(c), \ref{gap:hensel}(c),(d), \ref{gap:composite}(b)--(e) and \ref{gap:artin} go beyond
+the book.
+
+\end{document}
