@@ -1,0 +1,1598 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\conj}[1]{\overline{#1}}
+\newcommand{\pd}[2]{\frac{\partial #1}{\partial #2}}
+\newcommand{\tpd}[2]{\partial #1/\partial #2}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\DeclareMathOperator{\arccosx}{arc\,cos}
+\DeclareMathOperator{\arcsinx}{arc\,sin}
+\DeclareMathOperator{\arctanx}{arc\,tan}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Ahlfors, \emph{Complex Analysis} (3rd ed.), Chapter 2\\[2pt]
+\large Complex Functions\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~2 has three sections, and Section $k$ here is Ahlfors's Sec.~$k$; the subsections
+($1.1$--$1.4$, $2.1$--$2.5$, $3.1$--$3.4$) keep the book's numbers and titles. The book numbers very
+little: Definition~1, Theorems 1--3 and equations (1)--(24). Those labels are kept. Every other
+definition or result is stated in the book in running text or in italics; here it gets a descriptive
+tag in parentheses and no number.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+left to the reader is marked like \gapref{gap:limits} and points to a numbered \emph{gap exercise}.
+Gap exercises are numbered by section, so Exercise~2.3 belongs to Sec.~2. Doing all of them in a
+section gives complete proofs of that section's results.
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's definitions
+(Warm-up~2.2 belongs to Sec.~2). Answers are collected at the end.
+
+The book has six exercise sets, placed after \S1.2, \S1.4, \S2.3, \S2.4, \S3.2 and \S3.4 (42
+exercises). All of them appear here as items of gap exercises, marked ``(= Book Ex.~$n$, \S$k.j$)'',
+where \S$k.j$ is the subsection the set follows. The book has no solutions. Where an exercise has a
+definite answer, a \emph{Check} value is given; most were verified by machine, the rest by hand. The last two sections
+list claims the chapter defers and cross-reference gap exercises with book exercises.
+
+The two techniques to drill in this chapter are the Cauchy--Riemann equations
+(Ex.~\ref{gap:cr}--\ref{gap:wirtinger}, \ref{gap:trig}(h), \ref{gap:logcr}) and the Cauchy--Hadamard
+formula (Ex.~\ref{gap:limsup}, \ref{gap:hadamard}, \ref{gap:radii}).
+
+\subsection*{Standing assumptions (from Chapter 1 and real analysis)}
+\begin{itemize}
+\item Chapter~1: the field $\C$, conjugation, $|ab|=|a|\,|b|$, $|a+b|\le|a|+|b|$,
+$\bigl||a|-|b|\bigr|\le|a-b|$, $|\Re a|,|\Im a|\le|a|\le|\Re a|+|\Im a|$; the description of lines and
+half planes (Chap.~1, Sec.~2.3); the extended plane $\C\cup\{\infty\}$ (Chap.~1, Sec.~2.4).
+\item Real numbers: every bounded monotone sequence of real numbers has a limit. This is the only
+form of completeness the book uses in \S2.1.
+\item Real calculus of one variable: the intermediate value theorem, the mean value theorem, and
+``$g'=0$ on an interval implies $g$ constant''.
+\item Real calculus of two variables: a function with continuous first partial derivatives is
+differentiable (the book quotes this in \S1.2; Ex.~\ref{gap:suff}(a) asks for the proof).
+\item The binomial theorem, and division with remainder for polynomials.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which garbles most displayed formulas and
+drops overbars, so $\conj z$, $\varlimsup$ and $\varliminf$ come out as $z$ and $\lim$. Every display
+that the extraction left unclear was read from the page image: pp.~27, 28, 30--32, 34, 37, 40, 41,
+45--47. The PDF page is the book page $+15$. No misprints were found in the chapter. Three places
+where the text is correct but easy to misread:
+\begin{itemize}
+\item p.~28, Ex.~5 reads ``$f(z)$ and $\conj{f(\conj z)}$ are simultaneously analytic'': two bars.
+\item p.~34: the two lines of inequalities left to the reader differ only in the placement of the
+bars. They are written out in Ex.~\ref{gap:limsup}(b).
+\item p.~46: the unique solution of (24) is taken in $0\le y<2\pi$. The book fixes no principal value
+of $\arg$ beyond this; $\log w$ and $\arg w$ are sets of values.
+\end{itemize}
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction to the concept of analytic function (Sec.~1)}
+%======================================================================
+
+Conventions set in the section's opening: $z$ and $w$ always denote complex variables; $z=x+iy$
+implies $x,y$ real; $t$ is a real variable; $y=f(x)$ is neutral (real or complex). All functions are
+single-valued until further notice. Informal agreement: every function is defined on an \emph{open
+set}, meaning that if $f(a)$ is defined then $f(x)$ is defined for all $x$ sufficiently close to $a$.
+Point-set topology is deferred to Chapter~3.
+
+\begin{warmups}
+\begin{warmup}\label{wu:uv}
+Write $u$ and $v$ for $f(z)=z^3$ and for $f(z)=1/z$, and check the Cauchy--Riemann equations (6).
+\end{warmup}
+\begin{warmup}\label{wu:where}
+At which points does each function have a complex derivative? $|z|^2$, $\conj z$, $x^2+iy^2$, $\Re z$.
+Is any of them analytic in the book's sense?
+\end{warmup}
+\begin{warmup}\label{wu:wirt}
+Compute $\tpd f z$ and $\tpd f{\conj z}$ (the formal derivatives of \S1.2) for
+$f=|z|^2$, $\conj z^2$, $x$, $z^2\conj z$.
+\end{warmup}
+\begin{warmup}\label{wu:harm}
+Which are harmonic? $x^2+y^2$, $x^3-3xy^2$, $xy$, $x^2y$.
+\end{warmup}
+\begin{warmup}\label{wu:conj}
+Find the conjugate harmonic function of $u=xy$ by integration, and the analytic function $f$ with
+$\Re f=u$, $f(0)=0$. Then recompute $f$ with $f(z)=2u(z/2,z/2i)-u(0,0)$.
+\end{warmup}
+\begin{warmup}\label{wu:order}
+$P(z)=z^4-2z^3+2z-1$ vanishes at $z=1$. Find the order of the zero from $P'(1),P''(1),\dots$ and
+factor $P$.
+\end{warmup}
+\begin{warmup}\label{wu:lucas}
+$P(z)=z^3-z$. Find the zeros of $P'$ and check Theorem~1 against the half planes $\Re z>-2$ and
+$\Im z<1$.
+\end{warmup}
+\begin{warmup}\label{wu:rat}
+$R(z)=\dfrac{z^2+1}{z^3(z-1)}$. List zeros and poles in the extended plane with their orders. What is
+the order of $R$? How many roots does $R(z)=2$ have?
+\end{warmup}
+\begin{warmup}\label{wu:pf}
+Find the singular part at $\infty$ of $z^3/(z^2+1)$, and the partial fraction development of
+$1/(z^2+1)$.
+\end{warmup}
+\end{warmups}
+
+\subsection{Limits and continuity (\S1.1)}
+
+\begin{defn}{Definition 1}
+The function $f(x)$ is said to have the limit $A$ as $x$ tends to $a$,
+\[
+\lim_{x\to a}f(x)=A,\tag{1}
+\]
+if and only if the following is true: for every $\eps>0$ there exists a number $\delta>0$ with the
+property that $|f(x)-A|<\eps$ for all values of $x$ such that $|x-a|<\delta$ and $x\ne a$.
+\end{defn}
+
+The definition is used unchanged whether $x$ and $f(x)$ are real or complex. Also written
+$f(x)\to A$ for $x\to a$. The variants with $a$ or $A$ infinite are left to the reader; in the
+complex case there is only one infinite limit.
+
+\begin{result}{Limit rules; equations (2), (3)}
+The rules for the limit of a sum, a product and a quotient hold in the complex case; the proofs use
+only $|ab|=|a|\,|b|$ and $|a+b|\le|a|+|b|$. Condition (1) is equivalent to
+\[
+\lim_{x\to a}\conj{f(x)}=\conj A,\tag{2}
+\]
+and to the pair
+\[
+\lim_{x\to a}\Re f(x)=\Re A,\qquad \lim_{x\to a}\Im f(x)=\Im A.\tag{3}
+\]
+\end{result}
+
+\begin{defn}{Definition (continuity)}
+$f$ is \emph{continuous at $a$} if $\lim_{x\to a}f(x)=f(a)$. A \emph{continuous function} is one that
+is continuous at all points where it is defined. Sums and products of continuous functions are
+continuous; $f/g$ is defined and continuous at $a$ if and only if $g(a)\ne0$. If $f$ is continuous,
+so are $\Re f$, $\Im f$ and $|f|$.
+\end{defn}
+
+\begin{defn}{Definition (derivative), equation (4)}
+\[
+f'(a)=\lim_{x\to a}\frac{f(x)-f(a)}{x-a}.\tag{4}
+\]
+The rules for the derivative of a sum, product and quotient hold, and so does the chain rule.
+\end{defn}
+
+\begin{result}{(Real functions of a complex variable)}
+A real-valued function of a complex variable either has derivative zero at a point, or the
+derivative does not exist there.
+\end{result}
+
+\begin{outline}
+If $f'(a)$ exists it is the limit of $(f(a+h)-f(a))/h$ through real $h$, so it is real. It is also
+the limit of $(f(a+ih)-f(a))/(ih)$, so it is purely imaginary. Hence $f'(a)=0$ \gapref{gap:limits}.
+\end{outline}
+
+\begin{result}{(Complex functions of a real variable)}
+For $z(t)=x(t)+iy(t)$, $z'(t)$ exists if and only if $x'(t)$ and $y'(t)$ both exist, and then
+$z'(t)=x'(t)+iy'(t)$.
+\end{result}
+
+\begin{gap}[Limits, continuity and the two mixed cases]\label{gap:limits}
+\begin{enumerate}[(a)]
+\item Prove the product and quotient rules for limits using only $|ab|=|a|\,|b|$ and the triangle
+inequality. For the quotient, first show that $A\ne0$ gives $|f(x)|>|A|/2$ near $a$.
+\item Prove (1)$\Leftrightarrow$(2)$\Leftrightarrow$(3). Which inequalities from Chapter~1 are used
+in each direction?
+\item ``We trust the reader'': write the definitions of $\lim_{x\to a}f(x)=\infty$,
+$\lim_{x\to\infty}f(x)=A$ and $\lim_{x\to\infty}f(x)=\infty$ for complex $x$ and $f$. Show
+$\lim_{z\to\infty}f(z)=A$ iff $\lim_{z\to0}f(1/z)=A$, and that $\lim_{z\to a}f(z)=\infty$ iff
+$\lim_{z\to a}1/f(z)=0$ with $f\ne0$ near $a$.
+\item Prove that $\Re f$, $\Im f$, $|f|$ are continuous when $f$ is. Give a discontinuous $f$ with
+$|f|$ continuous.
+\item Write out the argument for real-valued $f$. Apply it: $|z|^2$ has a derivative at $0$ only,
+and $|z|$ has a derivative nowhere. (At $a\ne0$ compute the two directional limits of $|z|^2$.)
+\item Prove the statement about $z(t)$ from (3). Compute $\frac{d}{dt}(t+i)^{-1}$ both by the
+quotient rule and by separating real and imaginary parts.
+\end{enumerate}
+\end{gap}
+
+\subsection{Analytic functions (\S1.2)}
+
+\begin{defn}{Definition (analytic, holomorphic)}
+A complex function of a complex variable is \emph{analytic} (or \emph{holomorphic}) if it possesses a
+derivative wherever it is defined. Sums and products of analytic functions are analytic, and so is
+$f/g$ provided $g$ does not vanish; in general the zeros of $g$ must be excluded.
+\end{defn}
+
+\begin{result}{(Analytic implies continuous)}
+With $f'(z)=\lim_{h\to0}(f(z+h)-f(z))/h$, an analytic $f$ is continuous, since
+$f(z+h)-f(z)=h\cdot(f(z+h)-f(z))/h\to0\cdot f'(z)=0$. If $f=u+iv$, then $u$ and $v$ are continuous.
+\end{result}
+
+\begin{result}{Cauchy--Riemann equations, (5) and (6)}
+If $f=u+iv$ has a derivative at $z$, then the four partial derivatives of $u,v$ exist at $z$ and
+\[
+\pd fx=-i\,\pd fy,\tag{5}
+\]
+that is,
+\[
+\pd ux=\pd vy,\qquad \pd uy=-\pd vx.\tag{6}
+\]
+Moreover $f'(z)=\pd ux+i\,\pd vx$, and
+\[
+|f'(z)|^2=\Bigl(\pd ux\Bigr)^2+\Bigl(\pd uy\Bigr)^2=\Bigl(\pd ux\Bigr)^2+\Bigl(\pd vx\Bigr)^2
+=\pd ux\pd vy-\pd uy\pd vx,
+\]
+the Jacobian of $u,v$ with respect to $x,y$.
+\end{result}
+
+\begin{outline}
+Let $h\to0$ through real values: $y$ is constant and $f'(z)=\tpd fx=u_x+iv_x$. Let $h=ik$ with $k$
+real: $f'(z)=\lim_{k\to0}(f(z+ik)-f(z))/(ik)=-i\,\tpd fy=-iu_y+v_y$. Equate \gapref{gap:cr}.
+\end{outline}
+
+\begin{gap}[Cauchy--Riemann: derivation and first drills]\label{gap:cr}
+\begin{enumerate}[(a)]
+\item Write the outline in full, including why the partial derivatives exist. Give the four
+``formally different'' expressions for $f'(z)$ in terms of $u_x,u_y,v_x,v_y$.
+\item Verify the chain of equalities for $|f'(z)|^2$.
+\item (= Book Ex.~2, \S1.2) Verify (6) for $z^2$ and $z^3$, and compute $f'$ from $u_x+iv_x$.
+\item Polar form. For $z=re^{i\theta}\ne0$ (notation of \S3.4) and $f$ analytic, show
+$r\,u_r=v_\theta$, $u_\theta=-r\,v_r$ and $f'(z)=e^{-i\theta}(u_r+iv_r)$. Check on $f=z^n$,
+$u=r^n\cos n\theta$.
+\item (6) at a single point is not enough. Let $f(z)=\sqrt{|xy|}$. Show that $u_x,u_y,v_x,v_y$ exist
+at $0$ and satisfy (6) there, but $f'(0)$ does not exist (approach along $y=x$).
+\item For each function decide where $f'$ exists and where $f$ is analytic:
+$x^2-y^2-2ixy$, \ $x^3+i(1-y)^3$, \ $z\,\Re z$, \ $2xy+i(x^2-y^2)$.
+\emph{Check:} nowhere except $z=0$; exactly at $z=i$; exactly at $z=0$; exactly at $z=0$. None is
+analytic on any open set.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Chain rule]\label{gap:chain}
+(= Book Ex.~1, \S1.2) If $g(w)$ and $f(z)$ are analytic, show that $g(f(z))$ is analytic with
+derivative $g'(f(z))f'(z)$. The naive proof divides by $f(z+h)-f(z)$, which may vanish for
+arbitrarily small $h$. Avoid this: write $g(w+k)-g(w)=k\,(g'(w)+\eta(k))$ with $\eta(k)\to0$ as
+$k\to0$ and $\eta(0)=0$. Where is the continuity of $f$ used? What must be said about the set where
+$g\circ f$ is defined, given the convention that functions live on open sets?
+\end{gap}
+
+\begin{defn}{Definition (harmonic, conjugate harmonic)}
+A function $u$ that satisfies Laplace's equation
+\[
+\Delta u=\pd{^2u}{x^2}+\pd{^2u}{y^2}=0
+\]
+is \emph{harmonic}. If harmonic $u,v$ satisfy (6), then $v$ is \emph{the conjugate harmonic function}
+of $u$; it is determined only up to an additive constant. In the same sense $u$ is the conjugate
+harmonic function of $-v$.
+\end{defn}
+
+\begin{result}{(Real and imaginary parts are harmonic)}
+The real and imaginary parts of an analytic function are harmonic. This uses the fact, proved later
+in the book, that the derivative of an analytic function is analytic, so that $u,v$ have continuous
+partial derivatives of all orders and the mixed derivatives are equal.
+\end{result}
+
+\begin{result}{(Sufficiency of the Cauchy--Riemann equations)}
+If $u(x,y)$ and $v(x,y)$ have continuous first-order partial derivatives which satisfy the
+Cauchy--Riemann differential equations, then $f(z)=u(z)+iv(z)$ is analytic with continuous derivative
+$f'(z)$, and conversely.
+\end{result}
+
+\begin{outline}
+By calculus, under exactly these regularity conditions,
+\begin{align*}
+u(x+h,y+k)-u(x,y)&=u_x\,h+u_y\,k+\eps_1,\\
+v(x+h,y+k)-v(x,y)&=v_x\,h+v_y\,k+\eps_2,
+\end{align*}
+with $\eps_1/(h+ik)\to0$ and $\eps_2/(h+ik)\to0$ as $h+ik\to0$. Using (6),
+\[
+f(z+h+ik)-f(z)=(u_x+iv_x)(h+ik)+\eps_1+i\eps_2,
+\]
+so the difference quotient tends to $u_x+iv_x$ \gapref{gap:suff}.
+\end{outline}
+
+\begin{gap}[The sufficiency proof]\label{gap:suff}
+\begin{enumerate}[(a)]
+\item Prove the calculus fact. Write
+$u(x+h,y+k)-u(x,y)=[u(x+h,y+k)-u(x,y+k)]+[u(x,y+k)-u(x,y)]$, apply the mean value theorem to each
+bracket, and use continuity of $u_x$ at $(x,y)$. Which of $u_x,u_y$ really needs to be continuous?
+\item Do the algebra that turns the two real expansions into
+$(u_x+iv_x)(h+ik)+\eps_1+i\eps_2$. Each of the two equations in (6) is used once; say where.
+\item Sharpen the statement: if $u,v$ are differentiable at one point (in the sense of the displayed
+expansions) and (6) holds at that point, then $f'$ exists at that point. Compare with
+Ex.~\ref{gap:cr}(e): which hypothesis fails for $\sqrt{|xy|}$ at $0$?
+\item ``And conversely'': an analytic $f$ satisfies (6) by the previous result. Which part of the
+converse (continuity of the partial derivatives) rests on a claim the chapter defers?
+\end{enumerate}
+\end{gap}
+
+\noindent\textbf{Example from the text.} $u=x^2-y^2$ is harmonic with $u_x=2x$, $u_y=-2y$. A conjugate
+must satisfy $v_x=2y$, $v_y=2x$. The first gives $v=2xy+\varphi(y)$, the second gives $\varphi'(y)=0$.
+So the most general conjugate is $2xy+c$, and the analytic function with real part $x^2-y^2$ is
+$z^2+ic$.
+
+\begin{gap}[Harmonic functions and conjugates]\label{gap:harm}
+\begin{enumerate}[(a)]
+\item Derive $\Delta u=0$ and $\Delta v=0$ from (6), assuming continuous second partials. Show also
+that $u_xv_x+u_yv_y=0$: the level curves of $u$ and $v$ are orthogonal where $f'\ne0$.
+\item (= Book Ex.~3, \S1.2) Find the most general harmonic polynomial of the form
+$ax^3+bx^2y+cxy^2+dy^3$. Determine the conjugate harmonic function and the corresponding analytic
+function by integration and by the formal method below. \emph{Check:} $c=-3a$, $b=-3d$;
+$f(z)=(a+id)z^3$ up to an imaginary constant; $v=a(3x^2y-y^3)+d(x^3-3xy^2)$.
+\item Find conjugates by integration: $u=x^4-6x^2y^2+y^4$; \ $u=y/(x^2+y^2)$ on $z\ne0$;
+\ $u=x^3-3xy^2+2x-y$. \emph{Check:} $f=z^4$, $v=4x^3y-4xy^3$; \ $f=i/z$, $v=x/(x^2+y^2)$;
+\ $f=z^3+(2+i)z$, $v=3x^2y-y^3+x+2y$.
+\item (= Book Ex.~6, \S1.2) Prove that the functions $u(z)$ and $u(\conj z)$ are simultaneously
+harmonic.
+\item (= Book Ex.~5, \S1.2) Prove rigorously that the functions $f(z)$ and $\conj{f(\conj z)}$ are
+simultaneously analytic. ``Rigorously'' means from the difference quotient and (2), not from (6) plus
+continuity of partials. What is the derivative of $\conj{f(\conj z)}$? Is $\conj{f(z)}$ analytic?
+\item Show that $u$ harmonic does not make $u^2$ harmonic unless $u$ is constant: compute
+$\Delta(u^2)=2(u_x^2+u_y^2)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Constant modulus, constant real part]\label{gap:const}
+Use the fact that an analytic function in the whole plane with $f'=0$ is constant (the book proves
+it in the Remark of \S3.1; see Ex.~\ref{gap:exp}(d)).
+\begin{enumerate}[(a)]
+\item (= Book Ex.~4, \S1.2) Show that an analytic function cannot have a constant absolute value
+without reducing to a constant. \emph{Hint:} differentiate $u^2+v^2=c$ in $x$ and $y$, use (6), and
+read the result as a linear system for $(u_x,v_x)$ with determinant $u^2+v^2$. Treat $c=0$ apart.
+\item Same conclusion if $\Re f$ is constant, if $\Im f$ is constant, or if $au+bv=c$ for real
+constants $(a,b)\ne(0,0)$.
+\item If $f$ and $\conj f$ are both analytic, then $f$ is constant.
+\item If $f$ is analytic and $v=u^2$, then $f$ is constant.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (formal derivatives)}
+For a complex function $f(x,y)$ of two real variables, put $x=\frac12(z+\conj z)$,
+$y=-\frac12i(z-\conj z)$ and treat $z,\conj z$ as independent. The symbolic derivatives are
+\[
+\pd fz=\frac12\Bigl(\pd fx-i\,\pd fy\Bigr),\qquad
+\pd f{\conj z}=\frac12\Bigl(\pd fx+i\,\pd fy\Bigr).
+\]
+By (5), analytic functions are characterized by $\tpd f{\conj z}=0$. The book warns that the
+procedure is purely formal and has no power of proof.
+\end{defn}
+
+\begin{result}{(Formal method for the analytic function with given real part)}
+For a harmonic $u(x,y)$ that is rational in $x$ and $y$, the analytic function with real part $u$ is
+\[
+f(z)=2u\bigl(z/2,\;z/2i\bigr)-u(0,0),
+\]
+up to a purely imaginary constant.
+\end{result}
+
+\begin{outline}
+$\conj{f(z)}$ has derivative zero with respect to $z$, so it is a function of $\conj z$; call it
+$\bar f(\conj z)$. Then $u(x,y)=\frac12[f(x+iy)+\bar f(x-iy)]$. Treat this as a formal identity, valid
+for complex $x,y$, and substitute $x=z/2$, $y=z/2i$: $u(z/2,z/2i)=\frac12[f(z)+\bar f(0)]$. Normalize
+$f(0)$ real, so $\bar f(0)=u(0,0)$ \gapref{gap:wirtinger}.
+\end{outline}
+
+\begin{gap}[Formal derivatives and the formal method]\label{gap:wirtinger}
+\begin{enumerate}[(a)]
+\item Obtain the two formulas ``if the rules of calculus were applicable'', by the chain rule.
+\item Show $\tpd f{\conj z}=0$ is exactly (5), and that for analytic $f$, $\tpd fz=f'(z)$.
+\item Prove from the definitions: both operators are linear, satisfy the product rule, and
+$\tpd{\conj f}{\conj z}=\conj{\tpd fz}$. Deduce
+$\pd{}{z}(z^m\conj z^n)=mz^{m-1}\conj z^n$ and $\pd{}{\conj z}(z^m\conj z^n)=nz^m\conj z^{n-1}$.
+\item Conclude: a polynomial in $x,y$, rewritten as a polynomial in $z,\conj z$, is analytic iff no
+$\conj z$ appears. Redo Warm-up~\ref{wu:where} this way.
+\item (= Book Ex.~7, \S1.2) Show that a harmonic function satisfies the formal differential equation
+\[
+\pd{^2u}{z\,\partial\conj z}=0.
+\]
+More precisely, show $\Delta=4\,\partial^2/\partial z\,\partial\conj z$ on functions with continuous
+second partials.
+\item Make the formal method rigorous for polynomials. If $f(z)=\sum c_nz^n$ is a polynomial with
+$c_0$ real and $\bar f(z)=\sum\conj{c_n}z^n$, then $u(x,y)=\frac12[f(x+iy)+\bar f(x-iy)]$ is an
+identity between polynomials in two variables, so it holds for complex $x,y$. Finish.
+\item Apply the formula to $u=x/(x^2+y^2)$, the real part of $1/z$. What goes wrong, and which
+hypothesis of the method is violated?
+\end{enumerate}
+\end{gap}
+
+\subsection{Polynomials (\S1.3)}
+
+\begin{defn}{Definition (polynomial, degree, order of a zero), equations (7), (8)}
+Every constant is analytic with derivative $0$, and $z$ is analytic with derivative $1$. Hence every
+polynomial
+\[
+P(z)=a_0+a_1z+\dots+a_nz^n\tag{7}
+\]
+is analytic, with $P'(z)=a_1+2a_2z+\dots+na_nz^{n-1}$. The notation (7) implies $a_n\ne0$; $n$ is the
+\emph{degree}. The constant $0$ is excluded (formally its degree is $-\infty$). Granting the
+fundamental theorem of algebra (proved later in the book), $P$ factors completely:
+\[
+P(z)=a_n(z-\alpha_1)(z-\alpha_2)\cdots(z-\alpha_n),\tag{8}
+\]
+uniquely up to the order of the factors. If exactly $h$ of the $\alpha_j$ coincide, their common
+value is a \emph{zero of order $h$}. Counted with order, a polynomial of degree $n$ has exactly $n$
+zeros. A zero of order $1$ is a \emph{simple zero}.
+\end{defn}
+
+\begin{result}{(Order of a zero and derivatives)}
+$\alpha$ is a zero of order $h$ of $P$ if and only if
+$P(\alpha)=P'(\alpha)=\dots=P^{(h-1)}(\alpha)=0$ and $P^{(h)}(\alpha)\ne0$. In particular a simple
+zero is characterized by $P(\alpha)=0$, $P'(\alpha)\ne0$.
+\end{result}
+
+\begin{outline}
+Write $P(z)=(z-\alpha)^hP_h(z)$ with $P_h(\alpha)\ne0$ and differentiate successively
+\gapref{gap:poly}.
+\end{outline}
+
+\begin{gap}[Polynomials]\label{gap:poly}
+\begin{enumerate}[(a)]
+\item Prove $(z^n)'=nz^{n-1}$ by induction from the product rule, and so the formula for $P'$.
+\item ``Shown in elementary algebra'': if $P(\alpha_1)=0$ then $P(z)=(z-\alpha_1)P_1(z)$ with
+$\deg P_1=n-1$. Prove it from $z^k-\alpha^k=(z-\alpha)(z^{k-1}+\dots+\alpha^{k-1})$.
+\item Prove that the factorization (8) is unique up to order, and that $P$ vanishes only at the
+$\alpha_j$.
+\item Prove the result on derivatives in both directions. Use Leibniz's rule on
+$(z-\alpha)^hP_h(z)$; for the converse, argue that the order is the unique $h$ with the stated
+property.
+\item Show that $P$ and $P'$ have a common zero iff $P$ has a multiple zero. For which $c$ does
+$z^3-3z+c$ have a multiple zero? \emph{Check:} $c=\pm2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1 (Lucas's theorem)}
+If all zeros of a polynomial $P(z)$ lie in a half plane, then all zeros of the derivative $P'(z)$ lie
+in the same half plane.
+\end{result}
+
+\begin{outline}
+From (8),
+\[
+\frac{P'(z)}{P(z)}=\frac1{z-\alpha_1}+\dots+\frac1{z-\alpha_n}.\tag{9}
+\]
+Let the half plane $H$ be given by $\Im\,(z-a)/b<0$. If $\alpha_k\in H$ and $z\notin H$, then
+\[
+\Im\frac{z-\alpha_k}{b}=\Im\frac{z-a}{b}-\Im\frac{\alpha_k-a}{b}>0.
+\]
+Reciprocal numbers have imaginary parts of opposite sign, so $\Im\,b(z-\alpha_k)^{-1}<0$. Summing
+over $k$ and using (9), $\Im\,bP'(z)/P(z)<0$, hence $P'(z)\ne0$ \gapref{gap:lucas}.
+\end{outline}
+
+The book adds a sharper formulation without proof: the smallest convex polygon that contains the
+zeros of $P$ also contains the zeros of $P'$.
+
+\begin{gap}[Lucas's theorem]\label{gap:lucas}
+\begin{enumerate}[(a)]
+\item Derive (9) from (8) by the product rule. For which $z$ is (9) valid?
+\item Show that for $b\ne0$ the set $\Im\,(z-a)/b<0$ is an open half plane bounded by the line
+$z=a+bt$, $t$ real, and that every open half plane has this form. Which side of the directed line is
+it?
+\item Prove $\Im(1/w)=-\Im w/|w|^2$.
+\item The outline treats $z\notin H$. Where is it used that $P(z)\ne0$ for such $z$, and why is that
+automatic?
+\item Closed version. If all zeros of $P$ lie in the closed half plane $\Im\,(z-a)/b\le0$, then so
+do all zeros of $P'$. Moreover a zero of $P'$ on the boundary line that is not a zero of $P$ can
+occur only if all zeros of $P$ lie on that line.
+\item Prove the sharper formulation. Either intersect the closed half planes containing the zeros,
+or conjugate (9): if $P'(z)=0\ne P(z)$, then $\sum_k(z-\alpha_k)/|z-\alpha_k|^2=0$, so
+$z=\sum m_k\alpha_k$ with $m_k>0$, $\sum m_k=1$.
+\item Examples. Where are the zeros of $P'$ for $P=z^n-1$? For $P=(z-1)(z+1)(z-i)$, compute the
+zeros of $P'$ and check that they lie in the triangle with vertices $1,-1,i$.
+\emph{Check:} $z=(i\pm\sqrt2)/3$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Rational functions (\S1.4)}
+
+\begin{defn}{Definition (rational function, pole), equations (10), (11)}
+\[
+R(z)=\frac{P(z)}{Q(z)},\tag{10}
+\]
+where $P,Q$ are polynomials with no common factors, hence no common zeros. $R$ is given the value
+$\infty$ at the zeros of $Q$; as a function with values in the extended plane it is continuous. The
+zeros of $Q$ are the \emph{poles} of $R$, and the order of a pole is the order of the corresponding
+zero of $Q$. The derivative
+\[
+R'(z)=\frac{P'(z)Q(z)-Q'(z)P(z)}{Q(z)^2}\tag{11}
+\]
+exists only when $Q(z)\ne0$. As a rational function defined by the right-hand side, $R'$ has the
+same poles as $R$, the order of each pole being increased by one. If $Q$ has multiple zeros, (11) is
+not in reduced form.
+\end{defn}
+
+\begin{defn}{Definition (behaviour at $\infty$, order of a rational function)}
+Write $R(1/z)$ as a rational function $R_1(z)$ and set $R(\infty)=R_1(0)$. If $R_1(0)=0$ or
+$\infty$, the order of the zero or pole of $R$ at $\infty$ is the order of the zero or pole of $R_1$
+at the origin. With
+\[
+R(z)=\frac{a_0+a_1z+\dots+a_nz^n}{b_0+b_1z+\dots+b_mz^m},\qquad
+R_1(z)=z^{m-n}\,\frac{a_0z^n+a_1z^{n-1}+\dots+a_n}{b_0z^m+b_1z^{m-1}+\dots+b_m}:
+\]
+if $m>n$, $R$ has a zero of order $m-n$ at $\infty$; if $m<n$, a pole of order $n-m$; if $m=n$,
+$R(\infty)=a_n/b_m\ne0,\infty$. The number of zeros in the extended plane, counted with order, is
+$\max(m,n)$, and so is the number of poles. This common number is the \emph{order} of $R$.
+\end{defn}
+
+\begin{result}{(Counting roots)}
+A rational function $R(z)$ of order $p$ has $p$ zeros and $p$ poles, and every equation $R(z)=a$ has
+exactly $p$ roots.
+\end{result}
+
+\begin{outline}
+Count: $n$ finite zeros and $m$ finite poles, plus the zero or pole at $\infty$. For constant $a$,
+$R(z)-a$ has the same poles as $R$, hence the same order, and its zeros are the roots of $R(z)=a$
+\gapref{gap:rat}.
+\end{outline}
+
+\begin{defn}{Definition (linear fraction)}
+A rational function of order $1$ is a \emph{linear fraction} (\emph{linear transformation})
+\[
+S(z)=\frac{\alpha z+\beta}{\gamma z+\delta},\qquad \alpha\delta-\beta\gamma\ne0.
+\]
+The equation $w=S(z)$ has exactly one root, $z=S^{-1}(w)=\dfrac{\delta w-\beta}{-\gamma w+\alpha}$.
+$z+a$ is a \emph{parallel translation} (fixed point $\infty$) and $1/z$ is an \emph{inversion}
+(interchanges $0$ and $\infty$). Linear transformations are studied in Chap.~3, Sec.~3.
+\end{defn}
+
+\begin{gap}[Zeros, poles and order]\label{gap:rat}
+\begin{enumerate}[(a)]
+\item ``As such it is continuous'': show that near a zero $\beta$ of $Q$, $1/R$ is continuous with
+value $0$ at $\beta$, and explain why this is what continuity into the extended plane means.
+\item Let $\beta$ be a pole of order $h$ of $R$. Show that $R'$, in reduced form, has a pole of order
+$h+1$ at $\beta$ and no other finite poles. If $h\ge2$, exhibit the common factor of numerator and
+denominator in (11).
+\item Carry out the count that gives $\max(m,n)$ zeros and $\max(m,n)$ poles.
+\item ``$R(z)-a$ has the same poles as $R(z)$'': check this at finite poles and at $\infty$, and
+check that the zeros of $R-a$ at $\infty$ are counted correctly when $R(\infty)=a$. How many roots
+does $R(z)=\infty$ have?
+\item Verify the formula for $S^{-1}$, and show that $\alpha\delta-\beta\gamma=0$ makes $S$
+constant (or undefined). Why does order $1$ force the form of $S$?
+\item (= Book Ex.~6, \S1.4) If $R(z)$ is a rational function of order $n$, how large and how small can
+the order of $R'(z)$ be? \emph{Hint:} let $R$ have $k$ distinct finite poles and a pole of order
+$h\ge0$ at $\infty$ ($h=0$ meaning none). Use (b) and the decomposition (12) below to find the order
+of $R'$ at $\infty$. \emph{Check:} the order of $R'$ is $n+k-1$ if $h\ge1$ and $n+k$ if $h=0$, so it
+lies between $n-1$ (polynomials) and $2n$ ($n$ distinct simple finite poles). Examples:
+$z+1/z\mapsto(z^2-1)/z^2$, order $2\to2$; \ $1/z\mapsto-1/z^2$, order $1\to2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Partial fractions, equations (12)--(14)}
+If $R$ has a pole at $\infty$, division of $P$ by $Q$ gives
+\[
+R(z)=G(z)+H(z),\tag{12}
+\]
+where $G$ is a polynomial without constant term and $H$ is finite at $\infty$. The degree of $G$ is
+the order of the pole at $\infty$; $G$ is the \emph{singular part of $R$ at $\infty$}. Let
+$\beta_1,\dots,\beta_q$ be the distinct finite poles. Then $R(\beta_j+1/\zeta)$ is a rational
+function of $\zeta$ with a pole at $\zeta=\infty$, so
+$R(\beta_j+1/\zeta)=G_j(\zeta)+H_j(\zeta)$, that is,
+\[
+R(z)=G_j\Bigl(\frac1{z-\beta_j}\Bigr)+H_j\Bigl(\frac1{z-\beta_j}\Bigr),
+\]
+where $G_j\bigl(\frac1{z-\beta_j}\bigr)$, a polynomial in $1/(z-\beta_j)$ without constant term, is
+the \emph{singular part of $R$ at $\beta_j$}, and $H_j\bigl(\frac1{z-\beta_j}\bigr)$ is finite at
+$\beta_j$. Then
+\[
+R(z)=G(z)+\sum_{j=1}^qG_j\Bigl(\frac1{z-\beta_j}\Bigr),\tag{14}
+\]
+with a constant absorbed in $G$.
+\end{result}
+
+\begin{outline}
+The expression
+\[
+R(z)-G(z)-\sum_{j=1}^qG_j\Bigl(\frac1{z-\beta_j}\Bigr)\tag{13}
+\]
+is rational with no poles other than $\beta_1,\dots,\beta_q,\infty$. At $\beta_j$ the two terms that
+become infinite have the finite difference $H_j$, and likewise at $\infty$. So (13) has no poles, and
+a rational function without poles is a constant \gapref{gap:pf}.
+\end{outline}
+
+\begin{gap}[Partial fractions]\label{gap:pf}
+\begin{enumerate}[(a)]
+\item Make the division step precise: for $\deg P>\deg Q$ there are unique $G,H$ as in (12), and
+$\deg G=\deg P-\deg Q$. What do you take for $G$ when $R$ has no pole at $\infty$?
+\item Why is the order of the pole of $R(\beta_j+1/\zeta)$ at $\zeta=\infty$ equal to the order of
+the pole of $R$ at $\beta_j$? Conclude that $\deg G_j$ is that order.
+\item Prove: a rational function with no poles in the extended plane is constant.
+\item Check that the other terms of (13) are finite at $\beta_j$, and that all $G_j$ terms are finite
+(indeed zero) at $\infty$.
+\item (= Book Ex.~1, \S1.4) Use the method of the text to develop
+\[
+\frac{z^4}{z^3-1}\qquad\text{and}\qquad\frac1{z(z+1)^2(z+2)^3}
+\]
+in partial fractions. \emph{Check:} with $\omega=e^{2\pi i/3}$,
+\[
+\frac{z^4}{z^3-1}=z+\frac13\Bigl(\frac1{z-1}+\frac{\omega^2}{z-\omega}+\frac{\omega}{z-\omega^2}\Bigr),
+\]
+\[
+\frac1{z(z+1)^2(z+2)^3}=\frac1{8z}+\frac2{z+1}-\frac1{(z+1)^2}-\frac{17}{8(z+2)}-\frac5{4(z+2)^2}
+-\frac1{2(z+2)^3}.
+\]
+\item (= Book Ex.~2, \S1.4) If $Q$ is a polynomial with distinct roots $\alpha_1,\dots,\alpha_n$, and
+if $P$ is a polynomial of degree $<n$, show that
+\[
+\frac{P(z)}{Q(z)}=\sum_{k=1}^n\frac{P(\alpha_k)}{Q'(\alpha_k)(z-\alpha_k)}.
+\]
+\item (= Book Ex.~3, \S1.4) Use (f) to prove that there exists a unique polynomial $P$ of degree $<n$
+with given values $c_k$ at the points $\alpha_k$ (Lagrange's interpolation polynomial).
+\item Multiple poles. If $R=P/Q$ has a pole of order $h$ at $\beta$ and
+$\varphi(z)=(z-\beta)^hR(z)$, show that the singular part at $\beta$ is
+$\sum_{j=1}^{h}\dfrac{\varphi^{(h-j)}(\beta)}{(h-j)!}\,\dfrac1{(z-\beta)^j}$. Recompute the terms at
+$z=-2$ in (e).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Rational functions on the unit circle]\label{gap:circle}
+For a rational $R$ put $R^*(z)=\conj{R(1/\conj z)}$.
+\begin{enumerate}[(a)]
+\item Show that $R^*$ is rational (conjugate the coefficients and replace $z$ by $1/z$), that
+$R^*=\conj R$ on $|z|=1$, and that $a$ is a zero (pole) of order $h$ of $R$ iff $1/\conj a$ is a
+zero (pole) of order $h$ of $R^*$, with $0$ and $\infty$ paired.
+\item Two rational functions that agree at infinitely many points are identical. Why?
+\item (= Book Ex.~4, \S1.4) What is the general form of a rational function which has absolute value
+$1$ on the circle $|z|=1$? In particular, how are the zeros and poles related to each other?
+\emph{Check:} $RR^*=1$, so $a$ is a zero of order $h$ iff $1/\conj a$ is a pole of order $h$, and
+\[
+R(z)=Cz^{l}\prod_{j}\frac{z-a_j}{1-\conj{a_j}z}\Bigm/\prod_k\frac{z-b_k}{1-\conj{b_k}z},\qquad
+|C|=1,\ l\in\Z,\ 0<|a_j|,|b_k|<1.
+\]
+\item (= Book Ex.~5, \S1.4) If a rational function is real on $|z|=1$, how are the zeros and poles
+situated? \emph{Check:} $R=R^*$, so zeros are symmetric to zeros and poles to poles with respect to
+the circle, with equal orders; zeros and poles on the circle itself are allowed. Example:
+$i(1+z)/(1-z)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Elementary theory of power series (Sec.~2)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:limsup}
+Find $\varlimsup$ and $\varliminf$ of $(-1)^n(1+1/n)$, of $\sin(n\pi/3)$, and of $n^{(-1)^n}$.
+\end{warmup}
+\begin{warmup}\label{wu:radii}
+Radius of convergence, by (18):
+\[
+\sum\frac{z^n}{n^2},\quad \sum2^nz^n,\quad \sum n^nz^n,\quad \sum\frac{z^n}{n^n},\quad
+\sum\bigl(3+(-1)^n\bigr)^nz^n,\quad \sum2^nz^{2n},\quad \sum\Bigl(1+\frac1n\Bigr)^{n^2}z^n.
+\]
+\end{warmup}
+\begin{warmup}\label{wu:unif}
+$f_n(x)=x^n$ on $0\le x<1$. Find the pointwise limit and $\sup_x|f_n(x)-f(x)|$. Is the convergence
+uniform on $[0,1)$? On $[0,\rho]$ with $\rho<1$?
+\end{warmup}
+\begin{warmup}\label{wu:nzn}
+From $\sum_0^\infty z^n=1/(1-z)$ and Theorem~2(iii), find closed forms of $\sum nz^n$ and
+$\sum n^2z^n$ for $|z|<1$. Evaluate $\sum n/2^n$.
+\end{warmup}
+\begin{warmup}\label{wu:coef}
+Expand $\dfrac1{(1-z)(2-z)}$ in powers of $z$ (use partial fractions). Radius of convergence?
+\end{warmup}
+\begin{warmup}\label{wu:stolz}
+Let $z=1-te^{i\varphi}$ with $|\varphi|<\pi/2$ fixed and $t\to0^+$. Find
+$\lim|1-z|/(1-|z|)$. What happens for $\varphi=\pi/3$? For $z\to1$ along the unit circle?
+\end{warmup}
+\begin{warmup}\label{wu:taylor}
+$f(z)=\sum a_nz^n$ near $0$ with $f(z)=1/(1+z^2)$. Read off $f^{(6)}(0)$ and $f^{(7)}(0)$.
+\end{warmup}
+\end{warmups}
+
+\subsection{Sequences (\S2.1)}
+
+\begin{defn}{Definition (limit of a sequence, Cauchy sequence)}
+The sequence $\{a_n\}_1^\infty$ has the limit $A$ if to every $\eps>0$ there exists an $n_0$ such
+that $|a_n-A|<\eps$ for $n\ge n_0$. A sequence with a finite limit is \emph{convergent}; otherwise
+\emph{divergent}. If $\lim a_n=\infty$ the sequence \emph{diverges to infinity}. A sequence is
+\emph{fundamental}, or a \emph{Cauchy sequence}, if given any $\eps>0$ there exists an $n_0$ such
+that $|a_n-a_m|<\eps$ whenever $n\ge n_0$ and $m\ge n_0$.
+\end{defn}
+
+\begin{defn}{Definition (limes superior, limes inferior)}
+For a real sequence $\{\alpha_n\}_1^\infty$ let $a_n=\max\{\alpha_1,\dots,\alpha_n\}$. This is
+nondecreasing, so it has a limit $A_1$, finite or $+\infty$: the least upper bound (supremum) of the
+$\alpha_n$. Let $A_k$ be the least upper bound of $\{\alpha_n\}_k^\infty$. Then $\{A_k\}$ is
+nonincreasing; its limit $A$ (finite, $+\infty$ or $-\infty$) is
+\[
+A=\limsup_{n\to\infty}\alpha_n .
+\]
+The limes inferior is defined in the same way with inequalities reversed. Short notations:
+$\varlimsup$, $\varliminf$.
+\end{defn}
+
+\begin{result}{(Characterization of the limes superior)}
+If $A=\varlimsup\alpha_n$ is finite and $\eps>0$, then there is an $n_0$ with $\alpha_n<A+\eps$ for
+$n\ge n_0$, and there are arbitrarily large $n$ with $\alpha_n>A-\eps$. $A=+\infty$ iff there are
+arbitrarily large $\alpha_n$; $A=-\infty$ iff $\alpha_n\to-\infty$. At most one $A$ has these
+properties. $\varliminf$ and $\varlimsup$ are equal iff the sequence converges to a finite limit or
+diverges to $+\infty$ or to $-\infty$.
+\end{result}
+
+\begin{gap}[Limes superior]\label{gap:limsup}
+\begin{enumerate}[(a)]
+\item Prove the characterization, including uniqueness and the cases $A=\pm\infty$. Where does the
+book's argument use that $\{A_k\}$ is nonincreasing?
+\item ``The reader should prove the following relations'':
+\begin{align*}
+\varliminf\alpha_n+\varliminf\beta_n&\le\varliminf(\alpha_n+\beta_n)\le\varliminf\alpha_n+\varlimsup\beta_n,\\
+\varliminf\alpha_n+\varlimsup\beta_n&\le\varlimsup(\alpha_n+\beta_n)\le\varlimsup\alpha_n+\varlimsup\beta_n.
+\end{align*}
+Assume the sums are not of the form $\infty-\infty$. Give sequences that make all four inequalities
+strict.
+\item Show that $\varlimsup\alpha_n$ is the largest limit of a convergent (or properly divergent)
+subsequence.
+\item For $\alpha_n,\beta_n\ge0$: $\varlimsup\alpha_n\beta_n\le\varlimsup\alpha_n\cdot\varlimsup\beta_n$
+when the right side is not $0\cdot\infty$, with equality if $\alpha_n$ converges to a finite positive
+limit. Also $\varlimsup\alpha_n^{\,c}=(\varlimsup\alpha_n)^c$ for $c>0$. These are what (18) needs in
+practice.
+\item Root versus ratio. For $c_n>0$:
+\[
+\varliminf\frac{c_{n+1}}{c_n}\le\varliminf\sqrt[n]{c_n}\le\varlimsup\sqrt[n]{c_n}\le\varlimsup\frac{c_{n+1}}{c_n}.
+\]
+Show by $c_n=2^{(-1)^n}$ that the outer ones can differ while the inner ones agree.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{(Cauchy's test)}
+A sequence is convergent if and only if it is a Cauchy sequence.
+\end{result}
+
+\begin{outline}
+Necessity: if $a_n\to A$, take $n_0$ with $|a_n-A|<\eps/2$ for $n\ge n_0$ and use the triangle
+inequality. Sufficiency: real and imaginary parts of a Cauchy sequence are Cauchy, so take the
+sequence real. From $|\alpha_n-\alpha_{n_0}|<\eps$, $|\alpha_n|<|\alpha_{n_0}|+\eps$ for
+$n\ge n_0$, so $A=\varlimsup\alpha_n$ and $a=\varliminf\alpha_n$ are finite. If $a\ne A$, put
+$\eps=(A-a)/3$ and take the corresponding $n_0$. There are $\alpha_n<a+\eps$ and $\alpha_m>A-\eps$
+with $m,n\ge n_0$, and
+$A-a=(A-\alpha_m)+(\alpha_m-\alpha_n)+(\alpha_n-a)<3\eps$, a contradiction \gapref{gap:cauchy}.
+\end{outline}
+
+\begin{gap}[Cauchy's test]\label{gap:cauchy}
+\begin{enumerate}[(a)]
+\item Show that the real and imaginary parts of a Cauchy sequence are Cauchy, and that the sequence
+converges if they do.
+\item In the sufficiency proof: why are $A$ and $a$ finite, why do $\alpha_n$ and $\alpha_m$ with the
+stated properties exist beyond $n_0$, and where exactly is ``every bounded monotone sequence has a
+limit'' used?
+\item (= Book Ex.~1, \S2.3) Prove that a convergent sequence is bounded.
+\item (= Book Ex.~2, \S2.3) If $\lim_{n\to\infty}z_n=A$, prove that
+\[
+\lim_{n\to\infty}\frac1n(z_1+z_2+\dots+z_n)=A.
+\]
+Show that the converse fails. For complex $z_n\to\infty$ the means need not tend to $\infty$:
+try $z_n=(-1)^nn$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Series (\S2.2)}
+
+\begin{defn}{Definition (contraction; series), equations (15), (16)}
+If $|b_m-b_n|\le|a_m-a_n|$ for all pairs of subscripts, $\{b_n\}$ is a \emph{contraction} of
+$\{a_n\}$ (the book's own, non-standard term). A contraction of a Cauchy sequence is Cauchy, so
+convergence of $\{a_n\}$ implies convergence of $\{b_n\}$. An \emph{infinite series} is a formal sum
+\[
+a_1+a_2+\dots+a_n+\cdots\tag{15}
+\]
+with partial sums $s_n=a_1+a_2+\dots+a_n$. It \emph{converges} iff $\{s_n\}$ does, and the limit is
+its \emph{sum}. The series
+\[
+|a_1|+|a_2|+\dots+|a_n|+\cdots\tag{16}
+\]
+is formed by the absolute values; (15) is \emph{absolutely convergent} if (16) converges.
+\end{defn}
+
+\begin{result}{(Cauchy's test for series; absolute convergence)}
+The series (15) converges if and only if to every $\eps>0$ there exists an $n_0$ such that
+$|a_n+a_{n+1}+\dots+a_{n+p}|<\eps$ for all $n\ge n_0$ and $p\ge0$. In particular the general term of
+a convergent series tends to zero. Omitting finitely many terms does not affect convergence; with
+$R_n$ the sum of the series beginning at $a_{n+1}$, $S=s_n+R_n$. An absolutely convergent series is
+convergent.
+\end{result}
+
+\begin{outline}
+The partial sums of (15) are a contraction of those of (16), because
+$|a_n+\dots+a_{n+p}|\le|a_n|+\dots+|a_{n+p}|$ \gapref{gap:series}.
+\end{outline}
+
+\begin{gap}[Series]\label{gap:series}
+\begin{enumerate}[(a)]
+\item Prove the contraction principle, and check that the partial sums of (15) are a contraction of
+those of (16).
+\item ``Necessary, but of course not sufficient'': give the standard example, with proof of
+divergence by Cauchy's test.
+\item (= Book Ex.~3, \S2.3) Show that the sum of an absolutely convergent series does not change if
+the terms are rearranged.
+\item (= Book Ex.~6, \S2.3) If $U=u_1+u_2+\cdots$ and $V=v_1+v_2+\cdots$ are convergent series, prove
+that $UV=u_1v_1+(u_1v_2+u_2v_1)+(u_1v_3+u_2v_2+u_3v_1)+\cdots$ provided that at least one of the
+series is absolutely convergent. (The book: it is easy if both are; arrange the proof so that
+absolute convergence of the second is not needed.) \emph{Hint:} with $U_n,V_n$ the partial sums and
+$W_n$ the $n$th partial sum of the product series, $W_n=\sum_{k=1}^nu_kV_{n+1-k}$, so
+$W_n-U_nV=\sum_{k=1}^nu_k(V_{n+1-k}-V)$. Split the sum at $k=n/2$.
+\item Show that the hypothesis in (d) cannot be dropped: take $u_n=v_n=(-1)^n/\sqrt n$.
+\item Summation by parts (used again in \S2.5). If $b_n$ decreases to $0$ and the partial sums of
+$\sum a_n$ are bounded, then $\sum a_nb_n$ converges. Deduce that $\sum_1^\infty z^n/n$ converges for
+$|z|=1$, $z\ne1$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Uniform convergence (\S2.3)}
+
+\begin{defn}{Definition (pointwise and uniform convergence)}
+Let $f_n(x)$ be defined on a set $E$. If $\{f_n(x)\}$ converges for every $x\in E$, the limit $f(x)$
+is a function on $E$ and the convergence is \emph{pointwise}: $n_0$ may depend on $x$. The sequence
+converges \emph{uniformly} to $f$ on $E$ if to every $\eps>0$ there exists an $n_0$ such that
+$|f_n(x)-f(x)|<\eps$ for all $n\ge n_0$ and all $x$ in $E$.
+\end{defn}
+
+Example from the text: $(1+1/n)x\to x$ for all $x$, but $|(1+1/n)x-x|=|x|/n<\eps$ needs
+$n_0>|x|/\eps$, so the convergence is not uniform on the whole line.
+
+\begin{result}{(Continuity of a uniform limit)}
+The limit function of a uniformly convergent sequence of continuous functions is itself continuous.
+\end{result}
+
+\begin{outline}
+Given $\eps$, find $n$ with $|f_n(x)-f(x)|<\eps/3$ on $E$. For $x_0\in E$ find $\delta$ with
+$|f_n(x)-f_n(x_0)|<\eps/3$ for $x\in E$, $|x-x_0|<\delta$. Then
+$|f(x)-f(x_0)|\le|f(x)-f_n(x)|+|f_n(x)-f_n(x_0)|+|f_n(x_0)-f(x_0)|<\eps$.
+\end{outline}
+
+\begin{result}{(Cauchy's condition for uniform convergence)}
+The sequence $\{f_n(x)\}$ converges uniformly on $E$ if and only if to every $\eps>0$ there exists an
+$n_0$ such that $|f_m(x)-f_n(x)|<\eps$ for all $m,n\ge n_0$ and all $x$ in $E$.
+\end{result}
+
+\begin{result}{(Contraction test; Weierstrass $M$ test)}
+If a sequence of functions $\{f_n(x)\}$ is a contraction of a convergent sequence of constants
+$\{a_n\}$, i.e.\ $|f_m(x)-f_n(x)|\le|a_m-a_n|$ on $E$, then $\{f_n(x)\}$ is uniformly convergent. For
+series: $f_1(x)+f_2(x)+\cdots$ has the series with positive terms $a_1+a_2+\cdots$ for a
+\emph{majorant} if $|f_n(x)|\le Ma_n$ for some constant $M$ and all sufficiently large $n$ (and the
+first series is a \emph{minorant} of the second). Then
+\[
+|f_n(x)+f_{n+1}(x)+\dots+f_{n+p}(x)|\le M(a_n+a_{n+1}+\dots+a_{n+p}),
+\]
+so if the majorant converges, the minorant converges uniformly.
+\end{result}
+
+\begin{gap}[Uniform convergence]\label{gap:unif}
+\begin{enumerate}[(a)]
+\item Show: $f_n\to f$ uniformly on $E$ iff $\sup_E|f_n-f|\to0$. Write the negation of uniform
+convergence with quantifiers.
+\item In the $\eps/3$ proof, $n$ is fixed before $\delta$ is chosen. Show that the theorem fails for
+pointwise convergence with $f_n(x)=x^n$ on $[0,1]$, and locate the step that breaks.
+\item Sufficiency in Cauchy's condition: the book lets $m\to\infty$ in $|f_m(x)-f_n(x)|<\eps$ and
+gets $\le\eps$. Justify, and say why the resulting $n_0$ does not depend on $x$.
+\item Derive the $M$ test from Cauchy's condition. Why is ``for all sufficiently large $n$'' harmless,
+and why does the test only reach absolutely convergent series? Give a series on $[0,1]$ that
+converges uniformly but not absolutely at some point (try $\sum(-1)^nx^n/n$ with Ex.~\ref{gap:series}(f)
+in uniform form).
+\item (= Book Ex.~4, \S2.3) Discuss completely the convergence and uniform convergence of the
+sequence $\{nz^n\}_1^\infty$. \emph{Check:} converges (to $0$) iff $|z|<1$; uniformly on $|z|\le\rho$
+for each $\rho<1$; not uniformly on $|z|<1$, since $\sup_{|z|<1}|nz^n|=n$; for $|z|\ge1$ it tends to
+$\infty$.
+\item (= Book Ex.~5, \S2.3) Discuss the uniform convergence of the series
+\[
+\sum_{n=1}^\infty\frac{x}{n(1+nx^2)}
+\]
+for real values of $x$. \emph{Check:} $\max_x|x|/(1+nx^2)=1/(2\sqrt n)$ at $|x|=1/\sqrt n$, so
+$\sum\frac1{2n^{3/2}}$ is a majorant and the convergence is uniform on the whole real line.
+\item Is the sum in (f) continuous at $x=0$? Is it differentiable there term by term? (The series
+of derivatives at $0$ is $\sum1/n$.)
+\end{enumerate}
+\end{gap}
+
+\subsection{Power series (\S2.4)}
+
+\begin{defn}{Definition (power series), equation (17)}
+A \emph{power series} is of the form
+\[
+a_0+a_1z+a_2z^2+\dots+a_nz^n+\cdots\tag{17}
+\]
+with complex coefficients $a_n$ and complex variable $z$. Series $\sum_{n=0}^\infty a_n(z-z_0)^n$ are
+power series with \emph{center} $z_0$. Example: the geometric series $1+z+z^2+\cdots$ has partial
+sums $1+z+\dots+z^{n-1}=(1-z^n)/(1-z)$; it converges to $1/(1-z)$ for $|z|<1$ and diverges for
+$|z|\ge1$.
+\end{defn}
+
+\begin{result}{Theorem 2 (Abel)}
+For every power series \textup{(17)} there exists a number $R$, $0\le R\le\infty$, called the radius
+of convergence, with the following properties:
+\begin{enumerate}[(i)]
+\item The series converges absolutely for every $z$ with $|z|<R$. If $0\le\rho<R$ the convergence is
+uniform for $|z|\le\rho$.
+\item If $|z|>R$ the terms of the series are unbounded, and the series is consequently divergent.
+\item In $|z|<R$ the sum of the series is an analytic function. The derivative can be obtained by
+termwise differentiation, and the derived series has the same radius of convergence.
+\end{enumerate}
+\end{result}
+
+The circle $|z|=R$ is the \emph{circle of convergence}; nothing is claimed on it. The theorem holds
+with $R$ given by \emph{Hadamard's formula}
+\[
+1/R=\limsup_{n\to\infty}\sqrt[n]{|a_n|}.\tag{18}
+\]
+
+\begin{outline}
+(i) If $|z|<\rho<R$, then $1/\rho>1/R$, so $|a_n|^{1/n}<1/\rho$ for $n\ge n_0$ and
+$|a_nz^n|<(|z|/\rho)^n$: a convergent geometric majorant. For uniformity on $|z|\le\rho<R$ choose
+$\rho<\rho'<R$; then $|a_nz^n|\le(\rho/\rho')^n$ for $n\ge n_0$ and the $M$ test applies.
+(ii) If $|z|>\rho>R$, then $|a_n|^{1/n}>1/\rho$ for arbitrarily large $n$, so
+$|a_nz^n|>(|z|/\rho)^n$ for infinitely many $n$ \gapref{gap:hadamard}.
+
+(iii) The derived series $\sum_1^\infty na_nz^{n-1}$ has the same radius because
+$\sqrt[n]{n}\to1$: put $\sqrt[n]n=1+\delta_n$; then $n=(1+\delta_n)^n>1+\frac12n(n-1)\delta_n^2$,
+so $\delta_n^2<2/n$. For $|z|<R$ write $f(z)=s_n(z)+R_n(z)$ with
+$s_n(z)=a_0+\dots+a_{n-1}z^{n-1}$, $R_n(z)=\sum_{k=n}^\infty a_kz^k$, and
+$f_1(z)=\sum_1^\infty na_nz^{n-1}=\lim s_n'(z)$. For $z\ne z_0$ and $|z|,|z_0|<\rho<R$,
+\begin{multline*}
+\frac{f(z)-f(z_0)}{z-z_0}-f_1(z_0)=\Bigl(\frac{s_n(z)-s_n(z_0)}{z-z_0}-s_n'(z_0)\Bigr)
++\bigl(s_n'(z_0)-f_1(z_0)\bigr)\\+\frac{R_n(z)-R_n(z_0)}{z-z_0}.\tag{19}
+\end{multline*}
+The last term equals $\sum_{k=n}^\infty a_k(z^{k-1}+z^{k-2}z_0+\dots+zz_0^{k-2}+z_0^{k-1})$, so
+\[
+\Bigl|\frac{R_n(z)-R_n(z_0)}{z-z_0}\Bigr|\le\sum_{k=n}^\infty k|a_k|\rho^{k-1},
+\]
+the remainder of a convergent series; it is $<\eps/3$ for $n\ge n_0$. Also
+$|s_n'(z_0)-f_1(z_0)|<\eps/3$ for $n\ge n_1$. Fix $n\ge n_0,n_1$ and choose $\delta$ so that the
+first bracket is $<\eps/3$ for $0<|z-z_0|<\delta$ \gapref{gap:diff}.
+\end{outline}
+
+\begin{result}{(Derivatives of all orders; Taylor--Maclaurin coefficients)}
+A power series with positive radius of convergence has derivatives of all orders, given by
+\[
+f^{(k)}(z)=k!\,a_k+\frac{(k+1)!}{1!}a_{k+1}z+\frac{(k+2)!}{2!}a_{k+2}z^2+\cdots .
+\]
+In particular $a_k=f^{(k)}(0)/k!$, so
+$f(z)=f(0)+f'(0)z+\frac{f''(0)}{2!}z^2+\dots+\frac{f^{(n)}(0)}{n!}z^n+\cdots$. The development is
+uniquely determined if it exists. That every analytic function has such a development is not proved
+in this chapter.
+\end{result}
+
+\begin{gap}[Geometric series and the proof of (i), (ii)]\label{gap:hadamard}
+\begin{enumerate}[(a)]
+\item Prove $z^n\to0$ for $|z|<1$ from the monotone sequence $|z|^n$, and the divergence for
+$|z|\ge1$.
+\item State what (18) means when the $\limsup$ is $0$ or $+\infty$, and run the proofs of (i), (ii)
+in these two cases.
+\item In (i) and (ii), identify which half of the characterization of $\varlimsup$
+(Ex.~\ref{gap:limsup}(a)) is used.
+\item In the uniformity step, why is a second radius $\rho'$ needed? Show the geometric series does
+not converge uniformly on $|z|<1$ by computing $\sup_{|z|<1}|R_n(z)|$.
+\item Show that $R$ is determined by (i) and (ii) alone, and that
+$R=\sup\{r\ge0:\ |a_n|r^n\text{ bounded}\}=\sup\{|z|:\ \textstyle\sum a_nz^n\text{ converges}\}$.
+The first description is often the fastest way to compute $R$.
+\item ``Nothing is claimed about the convergence on the circle'': $\sum z^n$, $\sum z^n/n$,
+$\sum z^n/n^2$ all have $R=1$. Determine the behaviour of each on $|z|=1$
+(Ex.~\ref{gap:series}(f)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The proof of (iii)]\label{gap:diff}
+\begin{enumerate}[(a)]
+\item Fill in $\sqrt[n]n\to1$: which term of the binomial expansion is kept, and why is
+$\delta_n\ge0$? Then deduce, via Ex.~\ref{gap:limsup}(d), that $\sum na_nz^{n-1}$ has radius $R$.
+(The factor $z$ between $\sum na_nz^{n-1}$ and $\sum na_nz^n$ does not change the radius; why?)
+\item Verify identity (19).
+\item Prove the bound on $(R_n(z)-R_n(z_0))/(z-z_0)$. Why is $\sum k|a_k|\rho^{k-1}$ convergent?
+\item In what order are $\eps$, $\rho$, $n$, $\delta$ chosen? Which choices depend on $z_0$?
+\item Prove the formula for $f^{(k)}$ by induction and deduce uniqueness: if
+$\sum a_nz^n=\sum b_nz^n$ for $|z|<r$, $r>0$, then $a_n=b_n$ for all $n$.
+\item Deduce: if $f(z)=\sum a_nz^n$ is even, then $a_n=0$ for odd $n$; if odd, for even $n$. If
+$f(z)$ is real for real $z$, then all $a_n$ are real.
+\item Stronger uniqueness, by hand: if $\sum a_nz_k^n=0$ for a sequence $z_k\to0$, $z_k\ne0$, then
+all $a_n=0$. (Use continuity at $0$ to get $a_0=0$, divide by $z$, repeat.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Radii of convergence: drill]\label{gap:radii}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~7, \S2.4) If $\lim_{n\to\infty}|a_n|/|a_{n+1}|=R$, prove that $\sum a_nz^n$ has
+radius of convergence $R$. Use Ex.~\ref{gap:limsup}(e), or compare directly with geometric series.
+\item (= Book Ex.~3, \S2.4) Find the radius of convergence of the following power series:
+\[
+\sum n^pz^n,\quad \sum\frac{z^n}{n!},\quad \sum n!\,z^n,\quad \sum q^{n^2}z^n\ (|q|<1),\quad
+\sum z^{n!}.
+\]
+\emph{Check:} $1$, $\infty$, $0$, $\infty$, $1$. For the last one write out which coefficients are
+$0$ and which are $1$ before applying (18).
+\item (= Book Ex.~4, \S2.4) If $\sum a_nz^n$ has radius of convergence $R$, what is the radius of
+convergence of $\sum a_nz^{2n}$? of $\sum a_n^2z^n$? \emph{Check:} $\sqrt R$ and $R^2$.
+\item Each of these needs one idea beyond ``take the ratio''. Find $R$:
+\begin{gather*}
+\sum\frac{n!}{n^n}z^n,\quad \sum\binom{2n}{n}z^n,\quad \sum\frac{(n!)^3}{(3n)!}z^n,\quad
+\sum n^{\sqrt n}z^n,\quad \sum2^nz^{n^2},\\
+\sum c_nz^n\ \ (c_n=2^n\text{ for $n$ even},\ 3^n\text{ for $n$ odd}),\quad
+\sum(\sin n)\,z^n,\quad \sum(a^n+b^n)z^n\ \ (a,b>0).
+\end{gather*}
+\emph{Check:} $e$, $\frac14$, $27$, $1$, $1$, $\frac13$, $1$, $1/\max(a,b)$. For $\sum(\sin n)z^n$
+show that of two consecutive integers at least one has $|\sin n|\ge\sin\frac12$. For which of the
+eight does the ratio $|a_n/a_{n+1}|$ fail to converge?
+\item Show that $\sum a_nz^n$, $\sum na_nz^n$, $\sum a_nz^n/(n+1)$ and $\sum n^pa_nz^n$ all have the
+same radius.
+\item If $0<\varliminf|a_n|\le\varlimsup|a_n|<\infty$, then $R=1$. If the $a_n$ are integers,
+infinitely many nonzero, then $R\le1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Operating on power series]\label{gap:ops}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~1, \S2.4) Expand $(1-z)^{-m}$, $m$ a positive integer, in powers of $z$.
+\emph{Check:} $\sum_{n=0}^\infty\binom{n+m-1}{m-1}z^n$, $|z|<1$. Which part of Theorem~2 justifies
+your method?
+\item (= Book Ex.~2, \S2.4) Expand $\dfrac{2z+3}{z+1}$ in powers of $z-1$. What is the radius of
+convergence? \emph{Check:} $\dfrac52+\sum_{n=1}^\infty\dfrac{(-1)^n}{2^{n+1}}(z-1)^n$, radius $2$,
+the distance from $1$ to the pole $-1$.
+\item (= Book Ex.~5, \S2.4) If $f(z)=\sum a_nz^n$, what is $\sum n^3a_nz^n$? \emph{Check:}
+$zf'(z)+3z^2f''(z)+z^3f'''(z)$, from $n^3=n+3n(n-1)+n(n-1)(n-2)$; equivalently
+$\bigl(z\frac{d}{dz}\bigr)^3f$.
+\item (= Book Ex.~6, \S2.4) If $\sum a_nz^n$ and $\sum b_nz^n$ have radii of convergence $R_1$ and
+$R_2$, show that the radius of convergence of $\sum a_nb_nz^n$ is at least $R_1R_2$. Give an example
+with $R_1=R_2=1$ and radius $\infty$ for the product-coefficient series.
+\item Show that $\sum(a_n+b_n)z^n$ has radius $\ge\min(R_1,R_2)$, with equality if $R_1\ne R_2$, and
+that the Cauchy product $\sum c_nz^n$, $c_n=\sum_{k=0}^na_kb_{n-k}$, has radius $\ge\min(R_1,R_2)$ and
+sum $f(z)g(z)$ there (Ex.~\ref{gap:series}(d)). Example of strict inequality: $(1-z)\cdot\frac1{1-z}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Series that are not power series in $z$]\label{gap:nonpower}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~8, \S2.4) For what values of $z$ is
+\[
+\sum_{n=0}^\infty\Bigl(\frac{z}{1+z}\Bigr)^n
+\]
+convergent? \emph{Check:} exactly for $|z|<|1+z|$, the half plane $\Re z>-\frac12$; the sum is
+$1+z$.
+\item (= Book Ex.~9, \S2.4) Same question for
+\[
+\sum_{n=0}^\infty\frac{z^n}{1+z^{2n}}.
+\]
+\emph{Check:} convergent for $|z|<1$ and for $|z|>1$; divergent (or undefined) for $|z|=1$. The
+$n$th term is unchanged by $z\mapsto1/z$, and on $|z|=1$ its modulus is $1/|z^n+z^{-n}|\ge\frac12$.
+\item On which sets is the convergence in (a) and (b) uniform?
+\end{enumerate}
+\end{gap}
+
+\subsection{Abel's limit theorem (\S2.5)}
+
+\begin{result}{Theorem 3 (Abel's limit theorem)}
+If $\sum_0^\infty a_n$ converges, then $f(z)=\sum_0^\infty a_nz^n$ tends to $f(1)$ as $z$ approaches
+$1$ in such a way that $|1-z|/(1-|z|)$ remains bounded.
+\end{result}
+
+\begin{remark}
+Geometrically, the condition means that $z$ stays in an angle $<180^\circ$ with vertex $1$,
+symmetric to the part $(-\infty,1)$ of the real axis: a \emph{Stolz angle}.
+\end{remark}
+
+\begin{outline}
+No generality is lost by taking $R=1$ and the point of convergence $z=1$. Assume $\sum a_n=0$ (add a
+constant to $a_0$). With $s_n=a_0+\dots+a_n$, summation by parts gives
+\[
+s_n(z)=a_0+a_1z+\dots+a_nz^n=(1-z)(s_0+s_1z+\dots+s_{n-1}z^{n-1})+s_nz^n,
+\]
+and since $s_nz^n\to0$, $f(z)=(1-z)\sum_0^\infty s_nz^n$. Suppose $|1-z|\le K(1-|z|)$ and choose $m$
+with $|s_n|<\eps$ for $n\ge m$. The tail from $n=m$ is dominated by
+$\eps\sum_m^\infty|z|^n=\eps|z|^m/(1-|z|)<\eps/(1-|z|)$, so
+\[
+|f(z)|\le|1-z|\,\Bigl|\sum_{k=0}^{m-1}s_kz^k\Bigr|+K\eps.
+\]
+The first term tends to $0$ as $z\to1$ \gapref{gap:abel}.
+\end{outline}
+
+\begin{gap}[Abel's limit theorem]\label{gap:abel}
+\begin{enumerate}[(a)]
+\item Why does convergence of $\sum a_n$ give $R\ge1$? Carry out the two reductions: to
+$\sum a_n=0$, and from a point $z_0$ with $|z_0|=R$ to the point $1$. State the theorem for a general
+$z_0$.
+\item Verify the summation-by-parts identity, and justify $f(z)=(1-z)\sum s_nz^n$ for $|z|<1$
+(why does $\sum s_nz^n$ converge there?).
+\item Complete the estimate: given $\eps$, in what order are $m$ and the neighbourhood of $1$
+chosen?
+\item Stolz angles. Show that $|1-z|\le K(1-|z|)$, $|z|<1$, forces $|\arg(1-z)|\le\arccos(1/K)$, and
+conversely that in each sector $|\arg(1-z)|\le\varphi_0<\pi/2$ the ratio is bounded for $z$ near $1$
+(Warm-up~\ref{wu:stolz}). Why does radial approach have $K=1$?
+\item Applications. From the real expansions $\log(1+x)=\sum_1^\infty(-1)^{n-1}x^n/n$ and
+$\arctan x=\sum_0^\infty(-1)^nx^{2n+1}/(2n+1)$ for $|x|<1$, deduce
+$\sum_1^\infty(-1)^{n-1}/n=\log2$ and $\sum_0^\infty(-1)^n/(2n+1)=\pi/4$.
+\item The converse is false: $\sum(-1)^nz^n\to\frac12$ as $z\to1$, but the series diverges at $1$.
+\item Abel's theorem on products. If $\sum a_n=A$, $\sum b_n=B$ and the Cauchy product
+$\sum c_n=C$ all converge, then $C=AB$, with no absolute convergence assumed. (Use
+Ex.~\ref{gap:ops}(e) for $|z|<1$ and let $z\to1$ radially. Compare Ex.~\ref{gap:series}(e).)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The exponential and trigonometric functions (Sec.~3)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:expvals}
+Write in the form $a+ib$: $e^{i\pi/4}$, $e^{2+i\pi}$, $e^{1+i\pi/2}$, $e^{-i\pi/3}$.
+\end{warmup}
+\begin{warmup}\label{wu:mod}
+Find $|e^{z^2}|$ and $|e^{iz}|$ in terms of $x,y$. For which $z$ is $|e^{iz}|<1$?
+\end{warmup}
+\begin{warmup}\label{wu:logs}
+Give all values of $\log(-1)$, $\log(1+i)$, $\log(-e)$.
+\end{warmup}
+\begin{warmup}\label{wu:solve}
+Solve $e^z=1+i\sqrt3$.
+\end{warmup}
+\begin{warmup}\label{wu:powers}
+List all values of $i^{1/2}$, $(-8)^{1/3}$, and of $1^i$ when $\log1$ is taken as the complex
+logarithm.
+\end{warmup}
+\begin{warmup}\label{wu:trig}
+Compute $\cos(i\log2)$ and $\sin(\pi/2+i)$. Solve $\cos z=\frac54$.
+\end{warmup}
+\begin{warmup}\label{wu:periods}
+What are the periods of $e^{2z}$, of $e^{iz}$, of $e^{z/3}$?
+\end{warmup}
+\end{warmups}
+
+\subsection{The exponential (\S3.1)}
+
+\begin{defn}{Definition (exponential function), equations (20), (21)}
+The exponential function is the solution of the differential equation
+\[
+f'(z)=f(z)\tag{20}
+\]
+with the initial value $f(0)=1$. Setting $f(z)=a_0+a_1z+\dots+a_nz^n+\cdots$ gives
+$a_{n-1}=na_n$ and $a_0=1$, hence $a_n=1/n!$. The solution is denoted by $e^z$ or $\exp z$:
+\[
+e^z=1+\frac{z}{1!}+\frac{z^2}{2!}+\dots+\frac{z^n}{n!}+\cdots .\tag{21}
+\]
+The series converges in the whole plane, because $\sqrt[n]{n!}\to\infty$ (proof by the reader).
+\end{defn}
+
+\begin{result}{Addition theorem, equation (22)}
+\[
+e^{a+b}=e^a\cdot e^b.\tag{22}
+\]
+\end{result}
+
+\begin{outline}
+$D(e^z\cdot e^{c-z})=e^z\cdot e^{c-z}+e^z\cdot(-e^{c-z})=0$, so $e^z\cdot e^{c-z}$ is constant; at
+$z=0$ its value is $e^c$. Put $z=a$, $c=a+b$.
+\end{outline}
+
+\begin{remark}
+This uses that $f$ is constant if $f'$ is identically zero. That holds when $f$ is defined in the
+whole plane: with $f=u+iv$, $u_x=u_y=v_x=v_y=0$, and the real version of the theorem shows that $f$
+is constant on every horizontal and every vertical line.
+\end{remark}
+
+\begin{result}{(First properties of $e^z$)}
+$e^z\cdot e^{-z}=1$, so $e^z$ is never zero. For real $x$: $e^x>1$ if $x>0$ and $0<e^x<1$ if $x<0$.
+Since the series has real coefficients, $\exp\conj z$ is the complex conjugate of $\exp z$. Hence
+$|e^{iy}|^2=e^{iy}\cdot e^{-iy}=1$ and $|e^{x+iy}|=e^x$.
+\end{result}
+
+\begin{gap}[The exponential]\label{gap:exp}
+\begin{enumerate}[(a)]
+\item ``Proof by the reader'': show $\sqrt[n]{n!}\to\infty$. (For instance $n!\ge(n/2)^{n/2}$, or
+$n!>M^{n-M}$ for $n>M$.) Alternatively get $R=\infty$ from Ex.~\ref{gap:radii}(a).
+\item The derivation of $a_n=1/n!$ assumes a power series solution. Which part of Theorem~2 shows
+(21) does solve (20)? Show the solution is unique among all analytic functions in the plane: if
+$g'=g$, $g(0)=1$, differentiate $g(z)e^{-z}$.
+\item Write out the proof of (22): which differentiation rules are used for $D(e^{c-z})$?
+\item Complete the Remark: prove that $f'=0$ in the whole plane implies $f$ constant, joining any
+two points by a horizontal and a vertical segment. Where would this argument fail for a function
+defined only on an arbitrary open set, and for which open sets does it clearly still work?
+\item Second proof of (22): multiply the series for $e^a$ and $e^b$ by Ex.~\ref{gap:series}(d) and
+use the binomial theorem.
+\item Prove $\conj{e^z}=e^{\conj z}$ carefully from partial sums and (2). Deduce $|e^{iy}|=1$ and
+$|e^{x+iy}|=e^x$.
+\item Real exponential. Show $e^x$ is strictly increasing on $\R$, $e^x>x^n/n!$ for $x>0$,
+$e^x\to\infty$ as $x\to+\infty$ and $e^x\to0$ as $x\to-\infty$. Conclude that $e^x=r$ has exactly one
+real solution for each $r>0$: the real logarithm $\log r$ used in \S3.4.
+\item Show $(e^{z/n})^n=e^z$ and, harder, $\lim_{n\to\infty}(1+z/n)^n=e^z$. (Compare the binomial
+expansion term by term with (21), and bound the difference by the same expression for $|z|$.)
+\end{enumerate}
+\end{gap}
+
+\subsection{The trigonometric functions (\S3.2)}
+
+\begin{defn}{Definition (cosine and sine), equation (23)}
+\[
+\cos z=\frac{e^{iz}+e^{-iz}}2,\qquad \sin z=\frac{e^{iz}-e^{-iz}}{2i}.\tag{23}
+\]
+The other trigonometric functions $\tan z$, $\cot z$, $\sec z$, $\operatorname{cosec}z$ are defined
+from these in the customary manner, e.g.
+\[
+\tan z=-i\,\frac{e^{iz}-e^{-iz}}{e^{iz}+e^{-iz}}.
+\]
+All trigonometric functions are rational functions of $e^{iz}$.
+\end{defn}
+
+\begin{result}{(Properties of $\cos$ and $\sin$)}
+\[
+\cos z=1-\frac{z^2}{2!}+\frac{z^4}{4!}-\cdots,\qquad \sin z=z-\frac{z^3}{3!}+\frac{z^5}{5!}-\cdots,
+\]
+\[
+e^{iz}=\cos z+i\sin z\ \text{(Euler's formula)},\qquad \cos^2z+\sin^2z=1,
+\]
+\[
+D\cos z=-\sin z,\qquad D\sin z=\cos z,
+\]
+\[
+\cos(a+b)=\cos a\cos b-\sin a\sin b,\qquad \sin(a+b)=\cos a\sin b+\sin a\cos b.
+\]
+For real $z$ the series are the familiar Taylor developments, now obtained without geometry.
+\end{result}
+
+\begin{gap}[Trigonometric and hyperbolic functions]\label{gap:trig}
+\begin{enumerate}[(a)]
+\item Derive the two series from (21) and (23). What justifies adding two series term by term and
+dropping the vanishing terms?
+\item Derive Euler's formula, $\cos^2z+\sin^2z=1$, the derivatives, and the addition formulas from
+(23) and (22). Note $\cos^2z+\sin^2z=1$ does not give $|\cos z|\le1$; why not?
+\item (= Book Ex.~1, \S3.2) Find the values of $\sin i$, $\cos i$, $\tan(1+i)$. \emph{Check:}
+$\sin i=\frac{i}{2}(e-e^{-1})\approx1.1752\,i$; $\cos i=\frac12(e+e^{-1})\approx1.5431$;
+$\tan(1+i)=\dfrac{\sin2+i\sinh2}{\cos2+\cosh2}\approx0.2718+1.0839\,i$.
+\item (= Book Ex.~2, \S3.2) The hyperbolic cosine and sine are defined by $\cosh z=(e^z+e^{-z})/2$,
+$\sinh z=(e^z-e^{-z})/2$. Express them through $\cos iz$, $\sin iz$. Derive the addition formulas,
+and formulas for $\cosh2z$, $\sinh2z$. \emph{Check:} $\cosh z=\cos iz$, $\sinh z=-i\sin iz$;
+$\cosh(a+b)=\cosh a\cosh b+\sinh a\sinh b$, $\sinh(a+b)=\sinh a\cosh b+\cosh a\sinh b$;
+$\cosh2z=\cosh^2z+\sinh^2z$, $\sinh2z=2\sinh z\cosh z$; also $\cosh^2z-\sinh^2z=1$.
+\item (= Book Ex.~3, \S3.2) Use the addition formulas to separate $\cos(x+iy)$, $\sin(x+iy)$ in real
+and imaginary parts. \emph{Check:} $\cos(x+iy)=\cos x\cosh y-i\sin x\sinh y$,
+$\sin(x+iy)=\sin x\cosh y+i\cos x\sinh y$.
+\item (= Book Ex.~4, \S3.2) Show that
+\[
+|\cos z|^2=\sinh^2y+\cos^2x=\cosh^2y-\sin^2x=\tfrac12(\cosh2y+\cos2x)
+\]
+and
+\[
+|\sin z|^2=\sinh^2y+\sin^2x=\cosh^2y-\cos^2x=\tfrac12(\cosh2y-\cos2x).
+\]
+\item Deduce from (f): $\sin z$ and $\cos z$ are unbounded; $|\sinh y|\le|\sin z|\le\cosh y$; and
+(using \S3.3) $\sin z=0$ only for $z=n\pi$, $\cos z=0$ only for $z=\pi/2+n\pi$. So the complex
+functions have no zeros beyond the real ones.
+\item Cauchy--Riemann drill. Using $e^{iy}=\cos y+i\sin y$, write $u,v$ for $e^z$, for $\cos z$ (from
+(e)) and for $e^{z^2}$, and verify (6) and $f'=u_x+iv_x$ in each case. Verify also that
+$u=e^x(x\cos y-y\sin y)$ is harmonic and find the analytic $f$ with $\Re f=u$. \emph{Check:}
+$f=ze^z$.
+\item Find the radius of convergence of $\sum(\cosh n)z^n$ and of $\sum\cos(in)\,z^n$.
+\emph{Check:} both $1/e$.
+\end{enumerate}
+\end{gap}
+
+\subsection{The periodicity (\S3.3)}
+
+\begin{defn}{Definition (period)}
+$f(z)$ has the \emph{period} $c$ if $f(z+c)=f(z)$ for all $z$. A period of $e^z$ satisfies
+$e^{z+c}=e^z$, i.e.\ $e^c=1$. It follows that $c=i\omega$ with real $\omega$; one says $\omega$ is a
+period of $e^{iz}$.
+\end{defn}
+
+\begin{result}{(Existence and structure of the periods; definition of $\pi$)}
+$e^{iz}$ has a smallest positive period $\omega_0$, and every period is an integral multiple of
+$\omega_0$. \emph{The smallest positive period of $e^{iz}$ is denoted by $2\pi$.} Moreover
+\[
+e^{\pi i/2}=i,\qquad e^{\pi i}=-1,\qquad e^{2\pi i}=1.
+\]
+\end{result}
+
+\begin{outline}
+\emph{Existence.} From $D\sin y=\cos y\le1$ and $\sin0=0$: $\sin y<y$ for $y>0$. Then
+$D\cos y=-\sin y>-y$ and $\cos0=1$ give $\cos y>1-y^2/2$, which gives $\sin y>y-y^3/6$ and finally
+$\cos y<1-y^2/2+y^4/24$. So $\cos\sqrt3<0$, and there is a $y_0$ between $0$ and $\sqrt3$ with
+$\cos y_0=0$. Then $\sin y_0=\pm1$, $e^{iy_0}=\pm i$, $e^{4iy_0}=1$: $4y_0$ is a period.
+
+\emph{Smallest.} For $0<y<y_0$: $\sin y>y(1-y^2/6)>y/2>0$, so $\cos y$ is strictly decreasing.
+Since $\sin y>0$ and $\cos^2y+\sin^2y=1$, $\sin y$ is strictly increasing, so
+$0<\sin y<\sin y_0=1$. Hence $e^{iy}$ is neither $\pm1$ nor $\pm i$, so $e^{4iy}\ne1$, and
+$\omega_0=4y_0$ is the smallest positive period.
+
+\emph{All periods.} For a period $\omega$ take the integer $n$ with
+$n\omega_0\le\omega<(n+1)\omega_0$. If $\omega\ne n\omega_0$, then $\omega-n\omega_0$ would be a
+positive period $<\omega_0$ \gapref{gap:period}.
+\end{outline}
+
+\begin{result}{(The unit circle)}
+As $y$ increases from $0$ to $2\pi$, $w=e^{iy}$ describes the unit circle $|w|=1$ in the positive
+sense, from $1$ over $i$ to $-1$ and back over $-i$ to $1$. For every $w$ with $|w|=1$ there is one
+and only one $y$ in $0\le y<2\pi$ with $w=e^{iy}$. The mapping $y\mapsto e^{iy}$ is a homomorphism
+from the additive group of real numbers to the multiplicative group of complex numbers of absolute
+value $1$, with kernel the integral multiples $2\pi n$.
+\end{result}
+
+\begin{gap}[Periodicity]\label{gap:period}
+\begin{enumerate}[(a)]
+\item ``It follows that $c=i\omega$ with real $\omega$'': prove it from $|e^{x+iy}|=e^x$.
+\item Prove the four inequalities in turn, with strict inequality for $y>0$. (Each is ``$g(0)=0$
+and $g'>0$ on $(0,\infty)$ gives $g>0$''; the first needs care because $\cos y\le1$ is not strict.)
+Then compute the bound at $y=\sqrt3$. \emph{Check:} $1-\frac32+\frac9{24}=-\frac18$.
+\item Which theorem gives $y_0$? Show that $\cos$ is strictly decreasing on $[0,\sqrt3]$, so $y_0$ is
+the only zero of $\cos$ there, and that $\sin y_0=+1$, so $e^{iy_0}=i$ (the book writes $\pm$).
+\item Why is $e^{4iy}=1$ equivalent to $e^{iy}\in\{\pm1,\pm i\}$? Complete the proof that no
+$0<\omega<4y_0$ is a period. (The outline covers $0<y<y_0$ with $\omega=4y$.)
+\item In the last step: why does the integer $n$ exist, and why is $\omega-n\omega_0$ a period?
+\item (= Book Ex.~1, \S3.4) For real $y$, show that every remainder in the series for $\cos y$ and
+$\sin y$ has the same sign as the leading term (this generalizes the inequalities used above).
+Continue the induction of (b).
+\item (= Book Ex.~2, \S3.4) Prove, for instance, that $3<\pi<2\sqrt3$. The upper bound is
+$y_0<\sqrt3$. For the lower bound use (f): $\cos y>1-\frac{y^2}2+\frac{y^4}{24}-\frac{y^6}{720}$,
+evaluate at $y=\frac32$, and use (c). \emph{Check:} the value at $\frac32$ is $\frac{359}{5120}>0$.
+\item Prove the statements about the unit circle. Use $e^{i(y+\pi/2)}=ie^{iy}$ to pass from the first
+quadrant $0\le y\le\pi/2$ to the others, and the intermediate value theorem for surjectivity.
+\item Show: $e^z=1$ iff $z=2\pi in$; $e^{z_1}=e^{z_2}$ iff $z_1-z_2\in2\pi i\Z$; the periods of
+$\cos z$ and $\sin z$ are the multiples of $2\pi$; $\tan z$ has the periods $n\pi$ and no others.
+Derive $\cos(z+\pi/2)=-\sin z$, $\sin(\pi/2-z)=\cos z$.
+\end{enumerate}
+\end{gap}
+
+\subsection{The logarithm (\S3.4)}
+
+\begin{defn}{Definition (logarithm, argument), equation (24)}
+$z=\log w$ is a root of the equation $e^z=w$. Since $e^z\ne0$, the number $0$ has no logarithm. For
+$w\ne0$ the equation $e^{x+iy}=w$ is equivalent to
+\[
+e^x=|w|,\qquad e^{iy}=w/|w|.\tag{24}
+\]
+The first has the unique solution $x=\log|w|$, the real logarithm. The second has exactly one
+solution in $0\le y<2\pi$ and is also satisfied by all $y$ differing from it by a multiple of $2\pi$.
+The imaginary part of $\log w$ is the \emph{argument} $\arg w$, interpreted geometrically as the
+angle in radians between the positive real axis and the half line from $0$ through $w$. Thus
+\[
+\log w=\log|w|+i\arg w,
+\]
+and if $|z|=r$, $\arg z=\theta$, then $z=re^{i\theta}$.
+\end{defn}
+
+\begin{result}{(Values of the logarithm)}
+Every complex number other than $0$ has infinitely many logarithms which differ from each other by
+multiples of $2\pi i$.
+\end{result}
+
+\begin{defn}{Definition (powers)}
+By convention the logarithm of a positive number is the real logarithm unless the contrary is
+stated. For $a\ne0$, $a^b$ is interpreted as $\exp(b\log a)$. If $a$ is positive, $\log a$ is real
+and $a^b$ has a single value. Otherwise $a^b$ has in general infinitely many values, which differ
+by factors $e^{2\pi inb}$. There is a single value iff $b$ is an integer $n$, and then $a^b$ is a
+power of $a$ or $a^{-1}$. If $b=p/q$ in reduced form, $a^b$ has exactly $q$ values and can be
+represented as $\sqrt[q]{a^p}$.
+\end{defn}
+
+\begin{result}{(Addition theorem for $\log$ and $\arg$)}
+\[
+\log(z_1z_2)=\log z_1+\log z_2,\qquad \arg(z_1z_2)=\arg z_1+\arg z_2,
+\]
+in the sense that both sides represent the same infinite set of complex numbers. A value on the
+left and a value on the right differ by a multiple of $2\pi i$ (or $2\pi$).
+\end{result}
+
+\begin{result}{(Inverse cosine and sine)}
+$\cos z=\frac12(e^{iz}+e^{-iz})=w$ is a quadratic equation in $e^{iz}$ with roots
+$e^{iz}=w\pm\sqrt{w^2-1}$. Hence
+\[
+z=\arccosx w=-i\log\bigl(w\pm\sqrt{w^2-1}\bigr)=\pm i\log\bigl(w+\sqrt{w^2-1}\bigr),
+\]
+because $w+\sqrt{w^2-1}$ and $w-\sqrt{w^2-1}$ are reciprocal. The infinitely many values reflect the
+evenness and periodicity of $\cos z$. The inverse sine is defined by
+$\arcsinx w=\frac\pi2-\arccosx w$. All elementary transcendental functions are thus expressed through
+$e^z$ and its inverse $\log z$.
+\end{result}
+
+\begin{gap}[Logarithm, argument, powers]\label{gap:log}
+\begin{enumerate}[(a)]
+\item Show that $e^{x+iy}=w$ is equivalent to (24), and name the earlier exercises that give
+existence and uniqueness for each of the two equations.
+\item (= Book Ex.~3, \S3.4) Find the value of $e^z$ for $z=-\dfrac{\pi i}2,\ \dfrac34\pi i,\
+\dfrac23\pi i$. \emph{Check:} $-i$, \ $(-1+i)/\sqrt2$, \ $(-1+i\sqrt3)/2$.
+\item (= Book Ex.~4, \S3.4) For what values of $z$ is $e^z$ equal to $2$, $-1$, $i$, $-i/2$, $-1-i$,
+$1+2i$? \emph{Check} ($k\in\Z$): $\log2+2k\pi i$; \ $(2k+1)\pi i$; \ $(\frac12+2k)\pi i$;
+\ $-\log2+(2k-\frac12)\pi i$; \ $\frac12\log2+(2k+\frac54)\pi i$;
+\ $\frac12\log5+(\arctan2+2k\pi)i$.
+\item (= Book Ex.~5, \S3.4) Find the real and imaginary parts of $\exp(e^z)$. \emph{Check:}
+$e^{e^x\cos y}\cos(e^x\sin y)$ and $e^{e^x\cos y}\sin(e^x\sin y)$.
+\item (= Book Ex.~6, \S3.4) Determine all values of $2^i$, $i^i$, $(-1)^{2i}$. \emph{Check:} by the
+convention for positive bases, $2^i=\cos\log2+i\sin\log2\approx0.7692+0.6390\,i$ (with the complex
+logarithm of $2$ one gets these times $e^{-2\pi k}$); \ $i^i=e^{-\pi/2-2\pi k}$, all real, with
+$e^{-\pi/2}\approx0.2079$; \ $(-1)^{2i}=e^{-2(2k+1)\pi}$.
+\item (= Book Ex.~7, \S3.4) Determine the real and imaginary parts of $z^z$. \emph{Check:} with
+$z=x+iy=re^{i\theta}$, $\theta$ any value of $\arg z$:
+$e^{x\log r-y\theta}\cos(y\log r+x\theta)$ and $e^{x\log r-y\theta}\sin(y\log r+x\theta)$.
+\item Prove the statements about $a^b$: the factors $e^{2\pi inb}$; one value iff $b\in\Z$; exactly
+$q$ values for $b=p/q$ reduced. When is $(a^b)^c=a^{bc}$ as sets of values? Test with $a=i$, $b=2$,
+$c=\frac12$.
+\item Prove the addition theorem as an equality of sets. If $\arg$ is restricted to
+$0\le\arg<2\pi$ as in the solution of (24), show that $\arg(z_1z_2)=\arg z_1+\arg z_2$ can fail,
+with $z_1=z_2=-1$.
+\item (= Book Ex.~10, \S3.4) Show that the roots of the binomial equation $z^n=a$ are the vertices of
+a regular polygon (equal sides and angles). Write the roots as $\exp((\log a)/n)$.
+\item (= Book Ex.~9, \S3.4) Show how to define the ``angles'' in a triangle, bearing in mind that
+they should lie between $0$ and $\pi$. With this definition, prove that the sum of the angles is
+$\pi$. \emph{Hint:} for vertices $a_1,a_2,a_3$ consider $\arg\frac{a_3-a_1}{a_2-a_1}$ and its cyclic
+permutations. The product of the three quotients is $-1$. Orient the triangle so that the three
+imaginary parts are positive, choose the arguments in $(0,\pi)$, and decide which odd multiple of
+$\pi$ the sum can be.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Inverse trigonometric functions]\label{gap:inverse}
+\begin{enumerate}[(a)]
+\item Derive the quadratic for $e^{iz}$ and check that its roots are reciprocal. Explain how the
+$\pm$ and the many values of $\log$ ``reflect the evenness and periodicity of $\cos z$''.
+\item Find all solutions of $\cos z=2$, $\sin z=2$, $\cos z=i$. \emph{Check:}
+$2k\pi\pm i\log(2+\sqrt3)$; \ $\frac\pi2+2k\pi\pm i\log(2+\sqrt3)$;
+\ $\pm\bigl(\frac\pi2-i\log(1+\sqrt2)\bigr)+2k\pi$.
+\item (= Book Ex.~8, \S3.4) Express $\arctanx w$ in terms of the logarithm. \emph{Check:}
+$\arctanx w=\dfrac1{2i}\log\dfrac{1+iw}{1-iw}$, $w\ne\pm i$. Which values does $\tan z$ omit?
+\item Show that $\cos z=w$ and $\sin z=w$ have solutions for every complex $w$, while $e^z=w$ fails
+only for $w=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cauchy--Riemann for a logarithm]\label{gap:logcr}
+This goes beyond the chapter, which does not discuss analyticity of $\log$. In the half plane
+$x>0$ put $u=\frac12\log(x^2+y^2)$ and $v=\arctan(y/x)$ (real functions).
+\begin{enumerate}[(a)]
+\item Show that $u+iv$ is a value of $\log z$ for each $z$ with $x>0$.
+\item Verify (6) and conclude from the sufficiency result of \S1.2 that $u+iv$ is analytic in
+$x>0$, with derivative $u_x+iv_x=1/z$.
+\item Show that $u=\log|z|$ is harmonic for $z\ne0$. Why can it have no conjugate harmonic function
+on all of $z\ne0$? (Follow $v$ once around the unit circle.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+All answers below were checked with Python (sympy for the symbolic ones, mpmath for the numerical
+ones), as were most \emph{Check} values in the exercises. A few \emph{Check} values were derived by
+hand only: the general forms in the exercises on rational functions (order of $R'$, functions of
+modulus $1$ or real on $|z|=1$), where $f'$ exists for the four functions of the Cauchy--Riemann
+drill, and the radii for $\sum2^nz^{n^2}$, the mixed $2^n/3^n$ series and $\sum(\sin n)z^n$.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[Sec.~1]
+\begin{itemize}
+\item[\ref{wu:uv}.] $z^3$: $u=x^3-3xy^2$, $v=3x^2y-y^3$; $u_x=3x^2-3y^2=v_y$, $u_y=-6xy=-v_x$.
+$1/z$: $u=x/(x^2+y^2)$, $v=-y/(x^2+y^2)$; $u_x=(y^2-x^2)/(x^2+y^2)^2=v_y$,
+$u_y=-2xy/(x^2+y^2)^2=-v_x$.
+\item[\ref{wu:where}.] $|z|^2$: only at $0$. $\conj z$: nowhere ($u_x=1$, $v_y=-1$). $x^2+iy^2$: on
+the line $y=x$, where $f'=2x$. $\Re z$: nowhere. None is analytic: no set of differentiability is
+open.
+\item[\ref{wu:wirt}.] $(\tpd fz,\ \tpd f{\conj z})$: \ $|z|^2$: $(\conj z,\ z)$; \ $\conj z^2$:
+$(0,\ 2\conj z)$; \ $x$: $(\frac12,\ \frac12)$; \ $z^2\conj z$: $(2z\conj z,\ z^2)$.
+\item[\ref{wu:harm}.] $x^3-3xy^2$ and $xy$ are harmonic. $\Delta(x^2+y^2)=4$, $\Delta(x^2y)=2y$.
+\item[\ref{wu:conj}.] $v_y=u_x=y$, $v_x=-u_y=-x$, so $v=(y^2-x^2)/2+c$ and $f=-iz^2/2$. Formal
+method: $2\cdot\frac z2\cdot\frac z{2i}=-iz^2/2$.
+\item[\ref{wu:order}.] $P(1)=P'(1)=P''(1)=0$, $P'''(1)=12\ne0$: order $3$. $P=(z-1)^3(z+1)$.
+\item[\ref{wu:lucas}.] $P'=3z^2-1$, zeros $\pm1/\sqrt3$. Both half planes contain $-1,0,1$ and
+contain $\pm1/\sqrt3$. (They lie on the segment $[-1,1]$, the smallest convex set containing the
+zeros.)
+\item[\ref{wu:rat}.] Simple zeros at $\pm i$; a zero of order $2$ at $\infty$ ($m=4$, $n=2$). Poles:
+order $3$ at $0$, order $1$ at $1$. Order $4$. $R(z)=2$ has $4$ roots.
+\item[\ref{wu:pf}.] $z^3/(z^2+1)=z-z/(z^2+1)$, so $G(z)=z$.
+$\dfrac1{z^2+1}=\dfrac1{2i}\Bigl(\dfrac1{z-i}-\dfrac1{z+i}\Bigr)$.
+\end{itemize}
+\item[Sec.~2]
+\begin{itemize}
+\item[\ref{wu:limsup}.] $1$ and $-1$; \ $\sqrt3/2$ and $-\sqrt3/2$; \ $+\infty$ and $0$.
+\item[\ref{wu:radii}.] $1$, $\frac12$, $0$, $\infty$, $\frac14$, $1/\sqrt2$, $1/e$. (For the fifth,
+$\varlimsup$ is taken along even $n$. For the sixth, the coefficient of $z^{2n}$ is $2^n$, so
+$\sqrt[2n]{2^n}=\sqrt2$.)
+\item[\ref{wu:unif}.] Limit $0$; $\sup_{[0,1)}x^n=1$, so not uniform on $[0,1)$. On $[0,\rho]$ the
+supremum is $\rho^n\to0$: uniform.
+\item[\ref{wu:nzn}.] $\sum nz^n=\dfrac z{(1-z)^2}$, \ $\sum n^2z^n=\dfrac{z(1+z)}{(1-z)^3}$,
+\ $\sum n/2^n=2$.
+\item[\ref{wu:coef}.] $\dfrac1{1-z}-\dfrac1{2-z}=\sum_{n=0}^\infty\bigl(1-2^{-n-1}\bigr)z^n
+=\frac12+\frac34z+\frac78z^2+\cdots$, radius $1$.
+\item[\ref{wu:stolz}.] $1/\cos\varphi$; for $\varphi=\pi/3$ the limit is $2$. On the unit circle
+$1-|z|=0$, so the ratio is infinite: tangential approach is excluded.
+\item[\ref{wu:taylor}.] $a_{2k}=(-1)^k$, $a_{2k+1}=0$, so $f^{(6)}(0)=-6!=-720$ and $f^{(7)}(0)=0$.
+\end{itemize}
+\item[Sec.~3]
+\begin{itemize}
+\item[\ref{wu:expvals}.] $(1+i)/\sqrt2$; \ $-e^2$; \ $ie$; \ $(1-i\sqrt3)/2$.
+\item[\ref{wu:mod}.] $|e^{z^2}|=e^{x^2-y^2}$, $|e^{iz}|=e^{-y}$; $|e^{iz}|<1$ iff $y>0$.
+\item[\ref{wu:logs}.] $(2k+1)\pi i$; \ $\frac12\log2+(\frac14+2k)\pi i$; \ $1+(2k+1)\pi i$.
+\item[\ref{wu:solve}.] $z=\log2+(\frac13+2k)\pi i$.
+\item[\ref{wu:powers}.] $\pm(1+i)/\sqrt2$; \ $-2,\ 1\pm i\sqrt3$; \ $e^{-2\pi k}$, $k\in\Z$ (the
+value for $k=0$ is $1$, the only one allowed by the book's convention for positive bases).
+\item[\ref{wu:trig}.] $\cos(i\log2)=\frac12(2+\frac12)=\frac54$; \ $\sin(\pi/2+i)=\cosh1\approx1.5431$;
+\ $z=2k\pi\pm i\log2$.
+\item[\ref{wu:periods}.] $k\pi i$; \ $2k\pi$; \ $6k\pi i$ \ ($k\in\Z$).
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 2 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item Point-set topology (open sets, and what ``defined on an open set'' should mean): deferred to
+Chapter~3. The Remark in \S3.1 proves ``$f'=0$ implies $f$ constant'' only in the whole plane.
+\item The derivative of an analytic function is itself analytic (``we shall prove later''). Used in
+\S1.2 for: $u,v$ have continuous partials of all orders; $u,v$ are harmonic; and the ``conversely''
+of the sufficiency result.
+\item The weakest regularity conditions for harmonic functions: ``not the place to discuss''.
+\item The formal method $f(z)=2u(z/2,z/2i)-u(0,0)$: ``can be extended to the general case and a
+complete justification can be given''; not given in the chapter (Ex.~\ref{gap:wirtinger}(f) does the
+polynomial case).
+\item The fundamental theorem of algebra (``we shall prove later''), on which (8) and all of \S1.3
+and \S1.4 rest.
+\item The sharper form of Lucas's theorem (convex polygon): stated without proof
+(Ex.~\ref{gap:lucas}(f)).
+\item Linear transformations: studied at length in Chap.~3, Sec.~3.
+\item Sufficiency of Cauchy's condition is tied to the definition of the real numbers; the book
+assumes only that bounded monotone real sequences converge.
+\item Every analytic function has a Taylor development: ``the main part is still missing'' at the
+end of \S2.4.
+\item The two-variable calculus fact quoted in the sufficiency proof (Ex.~\ref{gap:suff}(a)).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:chain} & \S1.2: 1 & chain rule \\
+\ref{gap:cr}(c) & \S1.2: 2 & Cauchy--Riemann equations \\
+\ref{gap:harm}(b) & \S1.2: 3 & conjugate harmonic functions, formal method \\
+\ref{gap:const}(a) & \S1.2: 4 & Cauchy--Riemann equations \\
+\ref{gap:harm}(e),(d) & \S1.2: 5, 6 & reflection $z\mapsto\conj z$ \\
+\ref{gap:wirtinger}(e) & \S1.2: 7 & formal derivatives \\
+\ref{gap:pf}(e) & \S1.4: 1 & partial fractions (14) \\
+\ref{gap:pf}(f),(g) & \S1.4: 2, 3 & simple poles, Lagrange interpolation \\
+\ref{gap:circle}(c),(d) & \S1.4: 4, 5 & zeros and poles, reflection in $|z|=1$ \\
+\ref{gap:rat}(f) & \S1.4: 6 & order of a rational function \\
+\ref{gap:cauchy}(c),(d) & \S2.3: 1, 2 & sequences \\
+\ref{gap:series}(c),(d) & \S2.3: 3, 6 & absolute convergence, product of series \\
+\ref{gap:unif}(e),(f) & \S2.3: 4, 5 & uniform convergence, $M$ test \\
+\ref{gap:ops}(a),(b) & \S2.4: 1, 2 & Theorem 2(iii), expansions \\
+\ref{gap:radii}(b),(c) & \S2.4: 3, 4 & Hadamard's formula (18) \\
+\ref{gap:ops}(c),(d) & \S2.4: 5, 6 & termwise differentiation; (18) \\
+\ref{gap:radii}(a) & \S2.4: 7 & ratio form of the radius \\
+\ref{gap:nonpower}(a),(b) & \S2.4: 8, 9 & geometric series \\
+\ref{gap:trig}(c)--(f) & \S3.2: 1, 2, 3, 4 & (23), addition formulas \\
+\ref{gap:period}(f),(g) & \S3.4: 1, 2 & inequalities of \S3.3, bounds for $\pi$ \\
+\ref{gap:log}(b)--(f) & \S3.4: 3, 4, 5, 6, 7 & exponential, logarithm, powers \\
+\ref{gap:inverse}(c) & \S3.4: 8 & inverse functions \\
+\ref{gap:log}(j),(i) & \S3.4: 9, 10 & argument \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text calls immediate, leaves to the reader, or states without
+proof. Ex.~\ref{gap:cr}(d)--(f), \ref{gap:suff}(c), \ref{gap:harm}(f), \ref{gap:const}(b)--(d),
+\ref{gap:lucas}(e), \ref{gap:pf}(h), \ref{gap:limsup}(c)--(e), \ref{gap:series}(e),(f),
+\ref{gap:diff}(g), \ref{gap:radii}(d)--(f), \ref{gap:abel}(e)--(g), \ref{gap:exp}(h),
+\ref{gap:trig}(g)--(i), \ref{gap:inverse}(b),(d) and \ref{gap:logcr} go beyond the book.
+
+\end{document}
