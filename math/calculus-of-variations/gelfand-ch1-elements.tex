@@ -1,0 +1,815 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Cs}{\mathcal{C}}
+\newcommand{\Ds}{\mathcal{D}}
+\newcommand{\Rs}{\mathcal{R}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\dd}{\,d}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Gelfand \& Fomin, \emph{Calculus of Variations}, Chapter 1\\[2pt]
+\large Elements of the Theory\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma and theorem of Chapter~1 is stated with the book's label. Section $k$ here is
+Gelfand--Fomin \S$k$. Theorems and lemmas are numbered within each section, as in the book, so cite them
+as ``\S3, Lemma~4'' or ``\S4, Theorem~3''. Equation numbers $(1)$--$(38)$ run through the chapter, as in the book.
+
+After each result comes an outline of the book's argument. Every step the book skips (``obviously'',
+``it is easy to see'', ``it can be shown'', ``using Taylor's theorem'', the dots in ``$+\cdots$'', or a
+claim with no proof) is marked \gapref{gap:normax} and points to a numbered \emph{gap exercise}.
+Gap exercises are numbered by section, so Exercise~4.3 belongs to \S4. Doing every gap exercise gives
+complete proofs from earlier material and the standard facts listed below.
+
+Where a gap is one of the end-of-chapter problems, that is noted as ``(= Book Problem $n$)''.
+Exercises marked \emph{(optional)} are book problems or worked examples that no proof depends on.
+The last two sections list claims proved elsewhere and cross-reference the book's problems.
+
+\paragraph{Standard facts assumed.}
+\begin{enumerate}[(A1)]
+\item A continuous function on a compact set is bounded, attains its extrema, and is uniformly continuous.
+\item The mean value theorem for $g:[0,1]\to\R$ in $C^1$: $g(1)-g(0)=g'(\theta)$ for some $\theta\in(0,1)$.
+Applied to $g(s)=G(P+s(Q-P))$ for $G\in C^1$ on a convex open set, it gives
+$G(Q)-G(P)=\nabla G(P+\theta(Q-P))\cdot(Q-P)$.
+\item The fundamental theorem of calculus, and integration by parts for $C^1$ functions on $[a,b]$.
+\item If $g\ge0$ is continuous on $[a,b]$ (or on a region) and $\int g=0$, then $g\equiv0$.
+\item Uniform limits of continuous functions are continuous, and may be integrated term by term.
+\item Green's theorem for a bounded region $R$ whose boundary $\Gamma$ is a piecewise smooth closed curve, with
+$P,Q\in C^1(\bar R)$: $\iint_R(Q_x-P_y)\dd x\dd y=\int_\Gamma(P\dd x+Q\dd y)$.
+\item The change-of-variables formula for double integrals, with Jacobian determinant.
+\item (For the problems only) the general solution of linear constant-coefficient ODEs.
+\end{enumerate}
+
+The book writes $\hat y$ for a candidate extremal and $y$ for a competitor. This guide does the same.
+
+%======================================================================
+\section{Functionals. Some simple variational problems (\S1)}
+%======================================================================
+
+\begin{defn}{Definition (functional)}
+A \emph{functional} is a correspondence assigning a definite real number to each function (or curve) in some class.
+Examples: arc length of a rectifiable curve; the ordinate of its center of mass; the travel time along a path; and
+$J[y]=\int_a^by'^2\dd x$. The main type is
+\[
+J[y]=\int_a^bF(x,y(x),y'(x))\dd x,\qquad y\in C^1[a,b],\ F\text{ continuous}.\tag{1}
+\]
+\end{defn}
+
+\begin{defn}{Variational problems; localization}
+A \emph{variational problem} asks for the maxima or minima of a functional. Examples: the shortest curve,
+the brachistochrone, and the isoperimetric problem. Functionals of the form (1) have the
+\emph{localization property}: splitting the curve into pieces splits $J$ additively. The abscissa of the center of
+mass, $\int x\sqrt{1+y'^2}\dd x\big/\int\sqrt{1+y'^2}\dd x$, is \emph{nonlocal}.
+\end{defn}
+
+\begin{defn}{Method of finite differences (2)}
+With $x_i=a+ih$, $h=(b-a)/(n+1)$, $y_0=A$, $y_{n+1}=B$, approximate $J[y]=\int_a^bF(x,y,y')\dd x$ by
+\[
+J(y_1,\dots,y_n)=\sum_{i=1}^{n+1}F\Bigl(x_i,y_i,\frac{y_i-y_{i-1}}{h}\Bigr)h.\tag{2}
+\]
+\end{defn}
+
+\begin{gap}[``we approximate the functional by the sum (2)'']\label{gap:fd}
+Let $F$ be continuous and $y\in C^1[a,b]$, and put $y_i=y(x_i)$. Show that the sum (2) tends to $J[y]$ as $n\to\infty$.
+\emph{Hint:} by (A2), $(y_i-y_{i-1})/h=y'(\xi_i)$ with $\xi_i\in(x_{i-1},x_i)$. Compare with a Riemann sum, using (A1) for
+$F$ on the compact set $\{(x,y(x'),y'(x'')):x,x',x''\in[a,b]\}$, and for $y$ and $y'$.
+\end{gap}
+
+\begin{gap}[= Book Problem 1 (optional)]\label{gap:p1}
+For the length functional, (2) becomes $\sum_{i=1}^{n+1}\sqrt{h^2+(y_i-y_{i-1})^2}$. Show that a critical point
+satisfies $\frac{y_k-y_{k-1}}{\sqrt{h^2+(y_k-y_{k-1})^2}}=\frac{y_{k+1}-y_k}{\sqrt{h^2+(y_{k+1}-y_k)^2}}$. Use the fact that
+$t\mapsto t/\sqrt{h^2+t^2}$ is injective to conclude that all slopes are equal, so the polygon is the segment $AB$.
+Why is it a minimum? (Triangle inequality.)
+\end{gap}
+
+\begin{gap}[Localization (optional)]\label{gap:local}
+Verify the localization property for (1). Show that the center-of-mass abscissa does not have it: give
+two pieces whose individual values do not add up to the value for the whole curve.
+\end{gap}
+
+%======================================================================
+\section{Function spaces (\S2)}
+%======================================================================
+
+\begin{defn}{Definition (linear space, normed linear space)}
+A \emph{linear space} is a set $\Rs$ with addition and real scalar multiplication satisfying axioms 1--8.
+It is \emph{normed} if each $x$ has $\nrm x\ge0$ with: 1.~$\nrm x=0\iff x=0$; 2.~$\nrm{\alpha x}=|\alpha|\nrm x$;
+3.~$\nrm{x+y}\le\nrm x+\nrm y$. The distance between $x$ and $y$ is $\nrm{x-y}$.
+\end{defn}
+
+\begin{defn}{Definition (the spaces $\Cs$, $\Ds_1$, $\Ds_n$)}
+\begin{enumerate}[1.]
+\item $\Cs(a,b)$: continuous functions on $[a,b]$, with $\nrm y_0=\max_{a\le x\le b}|y(x)|$.
+\item $\Ds_1(a,b)$: $C^1$ functions, with $\nrm y_1=\max|y|+\max|y'|$.
+\item $\Ds_n(a,b)$: $C^n$ functions, with $\nrm y_n=\sum_{i=0}^n\max_{a\le x\le b}|y^{(i)}(x)|$.
+\end{enumerate}
+\end{defn}
+
+\begin{gap}[``It is easily verified that all the axioms \dots\ are satisfied'']\label{gap:normax}
+\begin{enumerate}[(a)]
+\item Show $\Cs$, $\Ds_1$, $\Ds_n$ are linear spaces under pointwise operations. Which facts about continuity and
+differentiation of sums and scalar multiples are used?
+\item Verify the three norm axioms for $\nrm\cdot_0$, $\nrm\cdot_1$, $\nrm\cdot_n$. For the triangle inequality use
+$\max|f+g|\le\max|f|+\max|g|$. Why does $\nrm y_1$ need the term $\max|y|$, i.e.\ why is $\max|y'|$ alone not a norm?
+\item Show $\nrm y_0\le\nrm y_1\le\nrm y_n$ for $y\in\Ds_n$, $n\ge1$.
+\item (= Book Problem 2, optional) Show that every ball $\{x:\nrm{x-x_0}\le c\}$ is convex.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Problems 5 and 6]\label{gap:p56}
+\begin{enumerate}[(a)]
+\item Show $\bigl|\nrm x-\nrm y\bigr|\le\nrm{x-y}$. Conclude that the norm is a continuous functional.
+\item On $\Ds_n$ let $\nrm y_*=\max_x\max_{0\le i\le n}|y^{(i)}(x)|$. Show $\nrm y_*\le\nrm y_n\le(n+1)\nrm y_*$.
+Deduce that a functional is continuous for one norm if and only if it is continuous for the other.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (continuity; Remark 1: semicontinuity)}
+$J$ is \emph{continuous at $\hat y$} if for every $\varepsilon>0$ there is $\delta>0$ with $|J[y]-J[\hat y]|<\varepsilon$ (3)
+whenever $\nrm{y-\hat y}<\delta$. Replacing (3) by $J[y]-J[\hat y]>-\varepsilon$ (4) gives \emph{lower
+semicontinuity}; replacing it by $J[y]-J[\hat y]<\varepsilon$ (5) gives \emph{upper semicontinuity}.
+\end{defn}
+
+\begin{result}{Remark 2 (and footnote 5)}
+A functional $\int_a^bF(x,y,y')\dd x$ (for example arc length) is continuous in the norm of $\Ds_1$, but in general
+not in the norm of $\Cs$. Arc length can be changed by a factor of 10 by an arbitrarily small $\Cs$-perturbation.
+\end{result}
+
+\begin{gap}[``It is easy to see'' (continuity in $\Ds_1$)]\label{gap:contD1}
+Let $F$ be continuous on $[a,b]\times\R^2$ and $\hat y\in\Ds_1$. Let $K=\{(x,u,w):x\in[a,b],\ |u-\hat y(x)|\le1,\
+|w-\hat y'(x)|\le1\}$.
+\begin{enumerate}[(a)]
+\item Show $K$ is compact, so $F$ is uniformly continuous on $K$ (A1).
+\item Given $\varepsilon$, choose $\delta\le1$ such that points of $K$ within $\delta$ of each other have $F$-values
+within $\varepsilon/(b-a)$. Show that $\nrm{y-\hat y}_1<\delta$ implies $|J[y]-J[\hat y]|<\varepsilon$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Footnote 5: arc length is not $\Cs$-continuous]\label{gap:sawtooth}
+On $[0,1]$ let $\hat y=0$ and $y_n(x)=\frac1n\sin(n^2x)$. Show $\nrm{y_n}_0\to0$ but the length of $y_n$ tends to $\infty$.
+(Bound the length below by $\int_0^1|y_n'|\dd x$.) Then modify the example to multiply the length by exactly~$10$
+in the limit. \emph{Hint:} use a sawtooth of slope $\pm\sqrt{99}$ and small amplitude.
+\end{gap}
+
+\begin{gap}[= Book Problem 7]\label{gap:lsc}
+Show that arc length on $\Ds_1(a,b)$ is lower semicontinuous with respect to $\nrm\cdot_0$. \emph{Hint:} arc length is the
+supremum, over partitions, of the lengths of inscribed polygons. Each polygon length is a continuous function of
+finitely many values $y(x_i)$, hence $\nrm\cdot_0$-continuous. A supremum of continuous functionals is lower
+semicontinuous. For $y\in C^1$, show the supremum equals $\int\sqrt{1+y'^2}$, using (A2) and Riemann sums.
+\end{gap}
+
+\begin{gap}[= Book Problems 3, 4 (optional)]\label{gap:complete}
+\begin{enumerate}[(a)]
+\item Show $\nrm y=(\int_a^b|y|^2)^{1/2}$ is a norm on $\Cs(a,b)$. (The triangle inequality is Cauchy--Schwarz;
+positivity uses (A4).)
+\item Show $(\Cs,\nrm\cdot_0)$ is complete (A5), but $(\Cs,\nrm\cdot)$ with the norm of (a) is not. On $[-1,1]$ try
+$y_n=\max(-1,\min(1,nx))$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Remark 3 (admissible functions)}
+The admissible functions of a variational problem usually do not form a linear space. For example, curves through
+two fixed points are not closed under addition. Norms, distance and continuity are still used, by restricting to
+the admissible set.
+\end{result}
+
+%======================================================================
+\section{The variation of a functional. A necessary condition for an extremum (\S3)}
+%======================================================================
+
+\subsection*{3.1 Linear functionals and four lemmas}
+
+\begin{defn}{Definition (continuous linear functional)}
+$\varphi$ on a normed linear space $\Rs$ is a (continuous) \emph{linear functional} if
+1.~$\varphi[\alpha h]=\alpha\varphi[h]$ for real $\alpha$; 2.~$\varphi[h_1+h_2]=\varphi[h_1]+\varphi[h_2]$; 3.~$\varphi$ is continuous.
+\end{defn}
+
+\begin{result}{Examples 1--4}
+On $\Cs(a,b)$: $\varphi[h]=h(x_0)$; $\varphi[h]=\int_a^bh\dd x$; $\varphi[h]=\int_a^b\alpha h\dd x$ with $\alpha\in\Cs$. On $\Ds_n(a,b)$:
+\[
+\varphi[h]=\int_a^b[\alpha_0h+\alpha_1h'+\dots+\alpha_nh^{(n)}]\dd x,\quad\alpha_i\in\Cs(a,b).\tag{6}
+\]
+\end{result}
+
+\begin{gap}\label{gap:linex}
+\begin{enumerate}[(a)]
+\item (= Book Problem 8) Show a linear functional continuous at $h=0$ is continuous everywhere, and that this
+happens if and only if $|\varphi[h]|\le M\nrm h$ for some $M$. \emph{Hint for $\Rightarrow$:} take $\varepsilon=1$ and scale $h$.
+\item Verify Examples 1--4 with explicit constants, e.g.\ for (6): $|\varphi[h]|\le(b-a)\max_i\max|\alpha_i|\cdot\nrm h_n$.
+\item Show $\varphi[h]=h'(x_0)$ is linear on $\Ds_1$ and continuous there, but is not defined (let alone
+continuous) on $\Cs$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 1}
+If $\alpha\in\Cs[a,b]$ and $\int_a^b\alpha h\dd x=0$ for every $h\in\Cs(a,b)$ with $h(a)=h(b)=0$, then $\alpha\equiv0$.
+\textbf{Remark:} the same holds with $\Cs$ replaced by $\Ds_n$, using $h=[(x-x_1)(x_2-x)]^{n+1}$ on $[x_1,x_2]$ and $0$ elsewhere.
+\end{result}
+
+\begin{gap}\label{gap:l1}
+\begin{enumerate}[(a)]
+\item Justify ``$\alpha$ is also positive in some interval $[x_1,x_2]$''. If $\alpha(x^*)>0$ at an endpoint $x^*$, why can
+the interval still be taken with $a\le x_1<x_2\le b$?
+\item Justify the strict inequality $\int_{x_1}^{x_2}\alpha(x)(x-x_1)(x_2-x)\dd x>0$ with (A4).
+\item For the Remark, show $h=[(x-x_1)(x_2-x)]^{n+1}\chi_{[x_1,x_2]}$ is $C^n$ on $[a,b]$. Each derivative of order
+$\le n$ of $(x-x_1)^{n+1}g(x)$ vanishes at $x_1$, so the one-sided derivatives at $x_1$ and $x_2$ match the zero function.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 2}
+If $\alpha\in\Cs[a,b]$ and $\int_a^b\alpha h'\dd x=0$ for every $h\in\Ds_1(a,b)$ with $h(a)=h(b)=0$, then $\alpha\equiv c$ is constant.
+\end{result}
+
+\begin{gap}\label{gap:l2}
+Let $c=\frac1{b-a}\int_a^b\alpha$ and $h(x)=\int_a^x(\alpha-c)$. Show $h\in\Ds_1$ (A3), $h(a)=h(b)=0$, and
+$\int(\alpha-c)h'=0$. Then show $\int(\alpha-c)^2=0$ and finish with (A4).
+\end{gap}
+
+\begin{result}{Lemma 3}
+If $\alpha\in\Cs[a,b]$ and $\int_a^b\alpha h''\dd x=0$ for every $h\in\Ds_2(a,b)$ with $h(a)=h(b)=h'(a)=h'(b)=0$, then
+$\alpha(x)=c_0+c_1x$. The proof chooses $c_0,c_1$ with
+\[
+\int_a^b[\alpha-c_0-c_1x]\dd x=0,\qquad\int_a^b\dd x\int_a^x[\alpha(\xi)-c_0-c_1\xi]\dd\xi=0,\tag{7}
+\]
+and takes $h(x)=\int_a^x\dd\xi\int_a^\xi[\alpha(t)-c_0-c_1t]\dd t$.
+\end{result}
+
+\begin{gap}[= Book Problem 11, which the proof of Lemma 3 relies on]\label{gap:l3}
+\begin{enumerate}[(a)]
+\item (7) is a linear system in $(c_0,c_1)$. Show its determinant is $-(b-a)^4/12\ne0$, so $c_0,c_1$ exist.
+(The coefficients are $b-a$, $\frac{b^2-a^2}2$, $\frac{(b-a)^2}2$, $\frac{(b-a)^2(b+2a)}6$.)
+\item Show $h\in\Ds_2$, $h''=\alpha-c_0-c_1x$, and that (7) gives exactly $h'(b)=0$ and $h(b)=0$. Also $h(a)=h'(a)=0$.
+\item Show $\int h''=0$ and $\int xh''=[xh']_a^b-[h]_a^b=0$, so $\int(\alpha-c_0-c_1x)h''=0$. (The signs in the book's display
+on p.~10 do not matter, since every term is $0$.) Conclude as in Lemma~2.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 4 (du Bois-Reymond)}
+If $\alpha,\beta\in\Cs[a,b]$ and
+\[
+\int_a^b[\alpha(x)h(x)+\beta(x)h'(x)]\dd x=0\tag{8}
+\]
+for every $h\in\Ds_1(a,b)$ with $h(a)=h(b)=0$, then $\beta$ is differentiable and $\beta'=\alpha$ on $[a,b]$.
+\end{result}
+
+\begin{outline}
+Let $A(x)=\int_a^x\alpha$. Integrate by parts to get $\int\alpha h=-\int Ah'$, so (8) becomes $\int(\beta-A)h'=0$. Lemma~2
+gives $\beta-A=$ const, so $\beta'=\alpha$ \gapref{gap:l4}.
+\end{outline}
+
+\begin{gap}\label{gap:l4}
+\begin{enumerate}[(a)]
+\item Why is $A\in C^1$ with $A'=\alpha$? Why does the boundary term $[Ah]_a^b$ vanish?
+\item Why may Lemma~2 be applied to $\beta-A$? (It is continuous.) Conclude $\beta=A+c\in C^1$ and $\beta'=\alpha$.
+\item Explain the book's emphasis: differentiability of $\beta$ is a \emph{conclusion}. Contrast this with the
+naive route of integrating $\int\beta h'$ by parts, which presupposes $\beta\in C^1$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{3.2 The variation; extrema}
+
+\begin{defn}{Definition (increment, differentiable functional, variation)}
+The \emph{increment} is $\Delta J[h]=J[y+h]-J[y]$. $J$ is \emph{differentiable} at $y$ if
+$\Delta J[h]=\varphi[h]+\varepsilon\nrm h$, where $\varphi$ is a linear functional and $\varepsilon\to0$ as $\nrm h\to0$. The
+principal linear part $\varphi[h]=\delta J[h]$ is the \emph{variation} (or \emph{differential}). Strictly, it depends on
+$y$ too: $\Delta J[y;h]=\delta J[y;h]+\varepsilon\nrm h$ (footnote 6).
+\end{defn}
+
+\begin{result}{Theorem 1}
+The differential of a differentiable functional is unique.
+\end{result}
+
+\begin{outline}
+Step 1: if $\varphi$ is linear and $\varphi[h]/\nrm h\to0$, then $\varphi\equiv0$. Take $h_n=h_0/n$; the ratio is the constant
+$\varphi[h_0]/\nrm{h_0}$. Step 2: the difference of two differentials is linear and $o(\nrm h)$ \gapref{gap:t31}.
+\end{outline}
+
+\begin{gap}\label{gap:t31}
+\begin{enumerate}[(a)]
+\item In Step 1, compute $\varphi[h_n]/\nrm{h_n}$ using homogeneity for the real scalar $1/n$. Why does this contradict
+$\varphi[h]/\nrm h\to0$? Note that continuity of $\varphi$ is never used.
+\item In Step 2, write $\varphi_1[h]-\varphi_2[h]=(\varepsilon_2-\varepsilon_1)\nrm h$. Explain why the book's
+``$=\varepsilon_2\nrm h$'' should read $(\varepsilon_2-\varepsilon_1)\nrm h$; the conclusion is the same.
+\item (= Book Problem 12, optional) If $J$ is differentiable at $y$, show $J^2$ is, with $\delta(J^2)[h]=2J[y]\,\delta J[h]$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (relative, weak and strong extrema)}
+$J$ has a (relative) \emph{extremum} at $\hat y$ if $J[y]-J[\hat y]$ has constant sign for $y$ in a neighborhood of
+$\hat y$. For functionals on $C^1$ functions: a \emph{weak extremum} if this holds for all admissible $y$ with
+$\nrm{y-\hat y}_1<\varepsilon$; a \emph{strong extremum} if it holds for all admissible $y$ with
+$\nrm{y-\hat y}_0<\varepsilon$. Every strong extremum is weak, since $\nrm\cdot_0\le\nrm\cdot_1$. The converse is false.
+\end{defn}
+
+\begin{gap}[``a weak extremum may not be a strong extremum'' (no example in the book)]\label{gap:weakstrong}
+Let $J[y]=\int_0^\pi y^2(1-y'^2)\dd x$ with $y(0)=y(\pi)=0$, and $\hat y=0$.
+\begin{enumerate}[(a)]
+\item Show that $\nrm{y}_1<1$ implies $J[y]\ge0=J[\hat y]$, so $\hat y$ is a weak minimum.
+\item Let $y_n=\frac1n\sin(n^2x)$. Show $\nrm{y_n}_0\to0$ and $J[y_n]=\frac{\pi}{2n^2}-\frac\pi8<0$ for $n\ge2$
+(use $\int_0^\pi\sin^2(kx)\cos^2(kx)\dd x=\pi/8$). So $\hat y$ is not a strong minimum.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2 (necessary condition)}
+If a differentiable functional $J$ has an extremum at $y=\hat y$, then $\delta J[h]=0$ at $\hat y$ for all admissible $h$.
+\end{result}
+
+\begin{outline}
+Suppose a minimum and $\delta J[h_0]\ne0$. Since $\Delta J=\delta J+\varepsilon\nrm h$ (9), $\Delta J$ has the sign of $\delta J$ for
+small $\nrm h$. Since $\delta J[-\alpha h_0]=-\delta J[\alpha h_0]$, both signs occur arbitrarily close to $\hat y$,
+contradicting $\Delta J\ge0$ \gapref{gap:t32}.
+\end{outline}
+
+\begin{gap}[Making ``the sign of $\Delta J$ will be the same as the sign of $\delta J$'' precise]\label{gap:t32}
+\begin{enumerate}[(a)]
+\item ``All admissible $h$'' must be a set closed under $h\mapsto th$ for real $t$ (small $|t|$ suffices). Check this
+for the simplest problem (\S4), where the admissible increments are $\{h\in\Ds_1:h(a)=h(b)=0\}$, a linear subspace.
+\item With $\delta J[h_0]=:c\ne0$, show $\Delta J[th_0]=t\bigl(c+\operatorname{sgn}(t)\,\varepsilon(th_0)\nrm{h_0}\bigr)$. Hence for
+$0<|t|$ small, $\Delta J[th_0]$ has the sign of $tc$, which takes both signs.
+\item Note the original phrasing is false for general $h$: $\delta J[h]$ can be $0$ while $\Delta J[h]\ne0$. The argument
+must be along a fixed direction $h_0$.
+\item (= Book Problem 9) Deduce that a linear functional has an extremum only if it is identically $0$.
+\item (= Book Problem 13, optional) If $J_1,J_2$ are differentiable on $\Rs$ with the same differential everywhere, show
+$J_1-J_2$ is constant. \emph{Hint:} $g(t)=(J_1-J_2)[y_0+t(y-y_0)]$ is differentiable with $g'(t)=0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The simplest variational problem. Euler's equation (\S4)}
+%======================================================================
+
+\begin{defn}{The simplest variational problem}
+Let $F(x,y,z)$ have continuous first and second partial derivatives. Among $y\in C^1[a,b]$ with
+\[
+y(a)=A,\qquad y(b)=B,\tag{10}
+\]
+find the one for which
+\[
+J[y]=\int_a^bF(x,y,y')\dd x\tag{11}
+\]
+has a weak extremum. Admissible increments satisfy $h(a)=h(b)=0$, and
+\[
+\Delta J=\int_a^b[F_y(x,y,y')h+F_{y'}(x,y,y')h']\dd x+\cdots.\tag{12}
+\]
+\end{defn}
+
+\begin{gap}[The dots in (12): $J$ is differentiable on $\Ds_1$]\label{gap:diff}
+Assume only $F\in C^1$. Fix $y\in\Ds_1$ and let $K$ be the compact set of Ex.~\ref{gap:contD1}.
+\begin{enumerate}[(a)]
+\item For $\nrm h_1\le1$, use (A2) pointwise to write
+$F(x,y+h,y'+h')-F(x,y,y')=F_y(x,\bar y,\bar z)h+F_{y'}(x,\bar y,\bar z)h'$, with $(x,\bar y,\bar z)\in K$ on the segment.
+\item Using uniform continuity of $F_y,F_{y'}$ on $K$ (A1), show
+$\bigl|\Delta J-\int(F_yh+F_{y'}h')\bigr|\le(b-a)\,\omega(\nrm h_1)\nrm h_1$, where $\omega(s)\to0$ as $s\to0$.
+\item Show $h\mapsto\int(F_yh+F_{y'}h')$ is a continuous linear functional on $\Ds_1$ (Ex.~\ref{gap:linex}(b)). Hence
+\[\delta J=\int_a^b[F_yh+F_{y'}h']\dd x.\tag{13}\]
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1 (Euler's equation)}
+If $J[y]=\int_a^bF(x,y,y')\dd x$ on $\{y\in C^1:y(a)=A,\ y(b)=B\}$ has an extremum at $y$, then $y$ satisfies
+\[
+F_y-\frac{d}{dx}F_{y'}=0.\tag{14}
+\]
+Solutions of (14) are called \emph{extremals}.
+\end{result}
+
+\begin{gap}[Assembling the proof]\label{gap:euler}
+\begin{enumerate}[(a)]
+\item Combine Ex.~\ref{gap:diff}, \S3 Theorem~2 (with Ex.~\ref{gap:t32}(a)) and \S3 Lemma~4, taking
+$\alpha(x)=F_y(x,y(x),y'(x))$ and $\beta(x)=F_{y'}(x,y(x),y'(x))$. Why are $\alpha$ and $\beta$ continuous?
+\item Explain footnote~7: the existence of $\frac d{dx}F_{y'}$ along the curve is part of the conclusion.
+\item Explain footnote~8: any necessary condition for a weak extremum is one for a strong extremum too.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2 (Bernstein; stated without proof)}
+Consider $y''=F(x,y,y')$ (15). If $F,F_y,F_{y'}$ are continuous at every finite point, and there are $k>0$ and
+$\alpha(x,y),\beta(x,y)\ge0$, bounded on bounded sets, with $F_y(x,y,y')>k$ and $|F(x,y,y')|\le\alpha y'^2+\beta$, then exactly
+one integral curve of (15) passes through any two points $(a,A),(b,B)$ with $a\ne b$.
+\end{result}
+
+\begin{gap}[= Book Problem 16 (optional): the uniqueness half]\label{gap:bern}
+Let $\varphi_1,\varphi_2$ solve (15) on $[a,b]$ with the same boundary values, and let $\Delta=\varphi_2-\varphi_1$. Use (A2) to
+write $\Delta''=F_y(x,\bar y,\bar z)\Delta+F_{y'}(x,\bar y,\bar z)\Delta'$. If $\Delta$ has a positive maximum at an interior
+$x_0$, then $\Delta'(x_0)=0$ and $\Delta''(x_0)\le0$, but the right side is $>k\Delta(x_0)>0$. Treat a negative minimum the same
+way. (Existence is the hard half; see the deferred claims.) For Book Problem~17, check the hypotheses for the two
+functionals given there.
+\end{gap}
+
+\begin{result}{Example (an extremal without a second derivative)}
+$J[y]=\int_{-1}^1y^2(2x-y')^2\dd x$ with $y(-1)=0$, $y(1)=1$. The minimum $0$ is attained by $y=0$ for $x\le0$ and
+$y=x^2$ for $x>0$, which has no second derivative at $0$. Yet $F_y=2y(2x-y')^2$ and $F_{y'}=-2y^2(2x-y')$ vanish
+identically, so (14) holds.
+\end{result}
+
+\begin{gap}\label{gap:nonsmooth}
+Verify every claim in the example: $J\ge0$, $J[y]=0$, $y\in C^1\setminus C^2$, and (14). Compute $F_{y'y'}=2y^2$ and
+observe that it vanishes exactly where $y''$ fails to exist, as Theorem~3 predicts.
+\end{gap}
+
+\begin{result}{Theorem 3 (regularity)}
+Let $y\in C^1$ satisfy (14), with $F\in C^2$. Then $y$ has a continuous second derivative at all points where
+$F_{y'y'}[x,y(x),y'(x)]\ne0$.
+\end{result}
+
+\begin{outline}
+Write $\Delta F_{y'}=\Delta x\,\bar F_{y'x}+\Delta y\,\bar F_{y'y}+\Delta y'\,\bar F_{y'y'}$, with the second derivatives
+evaluated at intermediate points. Divide by $\Delta x$. The left side tends to $F_y$ (Euler), and the first two terms on the
+right converge, so $\frac{\Delta y'}{\Delta x}\bar F_{y'y'}$ converges. Since $\bar F_{y'y'}\to F_{y'y'}\ne0$, $y''$ exists, and
+solving (14) for $y''$ shows it is continuous \gapref{gap:t3}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 3]\label{gap:t3}
+\begin{enumerate}[(a)]
+\item Apply (A2) to $g(s)=F_{y'}\bigl(x+s\Delta x,\ y(x)+s\Delta y,\ y'(x)+s\Delta y'\bigr)$. This produces a
+\emph{single} intermediate point $P_{\Delta x}$ for all three ``overbar'' derivatives. (Assume $F$ is $C^2$ on all of
+$\R^3$, or on a convex open set containing the relevant points.)
+\item Show $P_{\Delta x}\to(x,y(x),y'(x))$ as $\Delta x\to0$, using continuity of $y$ and $y'$.
+\item Why does $\Delta F_{y'}/\Delta x$ converge, and to what? (\S3 Lemma~4 via Ex.~\ref{gap:euler}.)
+\item Conclude $\displaystyle y''=\frac{F_y-F_{y'x}-F_{y'y}\,y'}{F_{y'y'}}$ near $x$, which is a continuous expression.
+\item Show by the chain rule that, once $y\in C^2$, (14) expands to $F_y-F_{y'x}-F_{y'y}y'-F_{y'y'}y''=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Special cases (\S4.2)}
+\textbf{Case 1} ($F=F(x,y')$): the first integral is $F_{y'}=C$ (16), and $y$ follows by a quadrature.
+\textbf{Case 2} ($F=F(y,y')$): Euler's equation reads $F_y-F_{y'y}y'-F_{y'y'}y''=0$ (17). Multiplying by $y'$ gives
+$\frac d{dx}(F-y'F_{y'})$, so $F-y'F_{y'}=C$.
+\textbf{Case 3} ($F=F(x,y)$): $F_y(x,y)=0$ is a finite equation, not a differential equation.
+\textbf{Case 4} ($F=f(x,y)\sqrt{1+y'^2}$): Euler's equation becomes $f_y-f_xy'-f\dfrac{y''}{1+y'^2}=0$.
+\end{result}
+
+\begin{gap}[Case 2 needs more care than the book gives it]\label{gap:case2}
+\begin{enumerate}[(a)]
+\item For $y\in C^2$, verify $\frac d{dx}(F-y'F_{y'})=y'\bigl(F_y-\frac d{dx}F_{y'}\bigr)$. The book's derivation via (17)
+uses $y''$. Where does it come from? (If $F_{y'y'}\ne0$, use Theorem~3.)
+\item Converse: if $F-y'F_{y'}=C$, then Euler's equation holds wherever $y'\ne0$. Show it can fail where $y'=0$.
+For $F=y\sqrt{1+y'^2}$ (Example~2), any constant $y\equiv c>0$ satisfies the first integral, but
+$F_y-\frac d{dx}F_{y'}=1\ne0$.
+\item Case 1: why does $\frac d{dx}F_{y'}=0$ give $F_{y'}=C$ on $[a,b]$? (Connectedness, mean value theorem.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Case 4 computation]\label{gap:case4}
+Verify each line of the book's computation on p.~19 and the final form. Note that $\frac d{dx}f(x,y(x))=f_x+f_yy'$ and
+$\frac d{dx}\frac{y'}{\sqrt{1+y'^2}}=\frac{y''}{(1+y'^2)^{3/2}}$. (Checked with computer algebra.)
+\end{gap}
+
+\begin{result}{Example 1}
+$J[y]=\int_1^2\frac{\sqrt{1+y'^2}}x\dd x$ with $y(1)=0$, $y(2)=1$. By Case~1, $\frac{y'}{x\sqrt{1+y'^2}}=C$, and the extremal is the
+circle $(y-2)^2+x^2=5$.
+\end{result}
+
+\begin{gap}[A sign misprint (confirmed from the page image, p.~20)]\label{gap:ex1}
+\begin{enumerate}[(a)]
+\item From $y'^2(1-C^2x^2)=C^2x^2$ derive $y'=Cx/\sqrt{1-C^2x^2}$, taking $C>0$. Check $1-C^2x^2>0$ on $[1,2]$
+once $C^2=1/5$.
+\item The book writes $\int\frac{Cx\dd x}{\sqrt{1-C^2x^2}}=\frac1C\sqrt{1-C^2x^2}+C_1$. The correct antiderivative is
+$-\frac1C\sqrt{1-C^2x^2}+C_1$. Squaring hides the sign: both give $(y-C_1)^2+x^2=1/C^2$.
+\item From the boundary conditions get $C_1=2$ and $C=1/\sqrt5$. Show the extremal is the \emph{lower} arc
+$y=2-\sqrt{5-x^2}$. The upper arc gives $y(1)=4$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2 (minimal surface of revolution)}
+The area is $2\pi\int_{x_0}^{x_1}y\sqrt{1+y'^2}\dd x$. By Case~2, $y=C\sqrt{1+y'^2}$, so
+\[
+y=C\cosh\frac{x+C_1}C,\tag{18}
+\]
+a catenary. ``It can be shown'' that there are three cases: one extremal (the solution); two extremals (one is
+the minimum); or none, in which case the infimum is approached by the broken line $Ax_0x_1B$ (the Goldschmidt
+solution) and is not attained among smooth curves.
+\end{result}
+
+\begin{gap}\label{gap:catenary}
+\begin{enumerate}[(a)]
+\item Derive $y=C\sqrt{1+y'^2}$ from $F-y'F_{y'}=C$. State what the separation of variables silently assumes
+($y>C>0$ and $y'\ne0$ on the interval), and recover (18) via
+$x+C_1=C\ln\frac{y+\sqrt{y^2-C^2}}C=C\operatorname{arccosh}(y/C)$.
+\item Verify directly that (18) satisfies $y=C\sqrt{1+y'^2}$ and Euler's equation.
+\item (Optional, illustrating the three cases.) For symmetric endpoints $(\pm1,y_0)$, extremals are $y=C\cosh(x/C)$
+with $C\cosh(1/C)=y_0$. Show $\min_{C>0}C\cosh(1/C)\approx1.5089$, attained at $C\approx0.834$. Conclude there are
+two extremals if $y_0>1.5089$ and none if $y_0<1.5089$.
+\item (= Book Problem 18, optional) For $F=f(x)\sqrt{1+y'^2}$, show $f(x)y'/\sqrt{1+y'^2}=C$. Solve for $f=\sqrt x$ and $f=x$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 3}
+For $J[y]=\int_a^b(x-y)^2\dd x$ (19), Case~3 gives the line $y=x$, along which $J=0$.
+\end{result}
+
+\begin{gap}[Looseness in Example 3]\label{gap:ex3}
+The line $y=x$ is admissible only if $A=a$ and $B=b$. Otherwise there is \emph{no} admissible extremal. Show that the
+infimum of $J$ over admissible $C^1$ functions is still $0$ but is not attained: modify $y=x$ in thin boundary layers.
+This is a first instance of a problem with no solution.
+\end{gap}
+
+\begin{gap}[= Book Problems 14 and 15 (optional)]\label{gap:p1415}
+\begin{enumerate}[(a)]
+\item With $y(0)=0$, $y(1)=1$: $\int_0^1y'\dd x$ and $\int_0^1yy'\dd x$ are constant on the admissible set, so Euler's equation
+is an identity. For $\int_0^1xyy'\dd x$ Euler's equation gives $y=0$, which is not admissible.
+\item Find the extremals in Problem~15. The answers, checked with computer algebra, are:
+(a) $C_1e^x+C_2e^{-x}+\tfrac12\sin x$; (b) $C_1x^4+C_2$; (c) $C_1\cos x+C_2\sin x+\tfrac12\cosh x$;
+(d) $\tfrac12xe^x+C_1e^x+C_2e^{-x}$; (e) $C_1\cos x+C_2\sin x-\tfrac x2\cos x$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The case of several variables (\S5)}
+%======================================================================
+
+\begin{defn}{The problem}
+Let $F(x,y,z,p,q)$ be $C^2$, and let $R$ be a closed region with boundary $\Gamma$. Find $z(x,y)$ such that $z$ and its first
+and second derivatives are continuous in $R$, $z$ takes given values on $\Gamma$, and
+\[
+J[z]=\iint_RF(x,y,z,z_x,z_y)\dd x\dd y\tag{20}
+\]
+has an extremum.
+\end{defn}
+
+\begin{result}{Lemma}
+If $\alpha$ is continuous in $R$ and $\iint_R\alpha h\dd x\dd y=0$ (21) for every $h$ with continuous first and second derivatives
+in $R$ and $h=0$ on $\Gamma$, then $\alpha\equiv0$. The proof uses $h=[(x-x_0)^2+(y-y_0)^2-\varepsilon^2]^3$ inside the
+disc (22) of radius $\varepsilon$, and $h=0$ outside.
+\end{result}
+
+\begin{gap}[The Lemma; a sign slip, confirmed on p.~23]\label{gap:l5}
+\begin{enumerate}[(a)]
+\item Let $g=(x-x_0)^2+(y-y_0)^2-\varepsilon^2$. Show $h=g^3$ inside and $0$ outside is $C^2$ on $\R^2$: all partial
+derivatives of order $\le2$ of $g^3$ carry a factor of $g$, so they vanish on the circle. Show it is not $C^3$.
+\item The book says the integral over the disc is ``obviously positive''. Inside the disc $g<0$, so $h<0$ and the
+integral is \emph{negative}. It is still nonzero, so the contradiction stands; or use $(\varepsilon^2-\rho^2)^3$.
+\item Why can the disc be chosen inside $R$ (and away from $\Gamma$) even if $\alpha>0$ only at a boundary point?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The variation and Green's theorem]\label{gap:green}
+\begin{enumerate}[(a)]
+\item Adapt Ex.~\ref{gap:diff} to show $\delta J=\iint_R(F_zh+F_{z_x}h_x+F_{z_y}h_y)\dd x\dd y$, with the norm
+$\max|h|+\max|h_x|+\max|h_y|$.
+\item Verify $F_{z_x}h_x+F_{z_y}h_y=\frac{\partial}{\partial x}(F_{z_x}h)+\frac{\partial}{\partial y}(F_{z_y}h)
+-\bigl(\frac{\partial}{\partial x}F_{z_x}+\frac{\partial}{\partial y}F_{z_y}\bigr)h$. Explain why this needs $z\in C^2$
+(and $F\in C^2$): the derivative $\frac{\partial}{\partial x}F_{z_x}(x,y,z,z_x,z_y)$ involves $z_{xx}$ and $z_{xy}$. Unlike \S3
+Lemma~4, no two-dimensional du Bois-Reymond lemma is used.
+\item Apply (A6) with $P=-F_{z_y}h$ and $Q=F_{z_x}h$ to get the boundary integral
+$\int_\Gamma(F_{z_x}h\dd y-F_{z_y}h\dd x)$, which vanishes since $h|_\Gamma=0$. State the regularity of $\Gamma$ you need. This gives (23).
+\item Conclude the Euler--Ostrogradski equation
+\[F_z-\frac{\partial}{\partial x}F_{z_x}-\frac{\partial}{\partial y}F_{z_y}=0\tag{24}\]
+from the Lemma (with $h\in C^2$, which is why the Lemma is stated for that class).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example (minimal surfaces)}
+For $J[z]=\iint_R\sqrt{1+z_x^2+z_y^2}\dd x\dd y$, Euler's equation is
+\[
+r(1+q^2)-2spq+t(1+p^2)=0,\tag{25}
+\]
+with $p=z_x$, $q=z_y$, $r=z_{xx}$, $s=z_{xy}$, $t=z_{yy}$. This says the mean curvature $M$ vanishes.
+\end{result}
+
+\begin{gap}[(25) and mean curvature; misprints confirmed on p.~24]\label{gap:minsurf}
+\begin{enumerate}[(a)]
+\item With $W=\sqrt{1+p^2+q^2}$, show
+\[\frac{\partial}{\partial x}\frac pW+\frac{\partial}{\partial y}\frac qW=\frac{r(1+q^2)-2spq+t(1+p^2)}{W^3},\]
+and deduce (25).
+\item With $E=1+p^2$, $F=pq$, $G=1+q^2$, $e=r/W$, $f=s/W$, $g=t/W$, show
+$M=\frac{Eg-2Ff+Ge}{2(EG-F^2)}=\frac{(1+p^2)t-2spq+(1+q^2)r}{2W^3}$. The book prints the denominator as $W$. It also writes
+$M=\frac12(\frac1{\kappa_1}+\frac1{\kappa_2})$ while calling $\kappa_i$ the principal curvatures; with that wording it should be
+$\frac12(\kappa_1+\kappa_2)$, and the reciprocal form belongs to principal \emph{radii}. Neither slip affects ``$M=0\iff$ (25)''.
+\item (= Book Problem 19, optional) Show that $z=Ax+By+C$ and Scherk's surface
+$z-z_0=\frac1a\ln\frac{\cos a(y-y_0)}{\cos a(x-x_0)}$ satisfy (25). For the full classification, separate variables in (25)
+with $z=\varphi(x)+\psi(y)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{A simple variable end point problem (\S6)}
+%======================================================================
+
+\begin{defn}{The problem}
+Among curves with end points on the lines $x=a$ and $x=b$ (values free), find an extremum of
+\[
+J[y]=\int_a^bF(x,y,y')\dd x.\tag{26}
+\]
+The book integrates by parts to get
+\[
+\delta J=\int_a^b\Bigl(F_y-\frac d{dx}F_{y'}\Bigr)h\dd x+F_{y'}\big|_{x=b}h(b)-F_{y'}\big|_{x=a}h(a).\tag{27}
+\]
+\end{defn}
+
+\begin{result}{Conclusion}
+An extremum must satisfy Euler's equation
+\[F_y-\frac d{dx}F_{y'}=0\tag{28}\]
+together with the \emph{natural boundary conditions}
+\[F_{y'}\big|_{x=a}=0,\qquad F_{y'}\big|_{x=b}=0.\tag{29}\]
+In the mixed case ($y(a)=A$ fixed, right end free) only $F_{y'}|_{x=b}=0$ is imposed.
+\end{result}
+
+\begin{gap}[The order of the argument]\label{gap:var}
+\begin{enumerate}[(a)]
+\item The book integrates by parts \emph{before} knowing that $F_{y'}(x,y(x),y'(x))$ is differentiable. Repair this.
+First use only $h$ with $h(a)=h(b)=0$ and apply \S3 Lemma~4 to (13): this gives (28) \emph{and}
+$F_{y'}\in C^1$ along the curve. Only then is (27) legitimate (A3).
+\item With (28) known, choose $h(x)=\frac{x-a}{b-a}$ and $h(x)=\frac{b-x}{b-a}$ in (27) to get (29). Do the mixed case.
+\item Why is $\{h\in\Ds_1\}$ (no boundary conditions) the right class of increments here, and why is it closed under
+scaling (Ex.~\ref{gap:t32}(a))?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example (brachistochrone to a vertical line)}
+A particle starts at rest at the origin; $y$ is measured downward. The transit time to the line $x=b$ is
+$T=\int\frac{\sqrt{1+y'^2}}{\sqrt{2gy}}\dd x$. The extremals are cycloids $x=r(\theta-\sin\theta)+c$, $y=r(1-\cos\theta)$. Here $c=0$,
+and the natural condition gives $y'(b)=0$, so $r=b/\pi$.
+\end{result}
+
+\begin{gap}\label{gap:brach}
+\begin{enumerate}[(a)]
+\item Derive $v=\sqrt{2gy}$ from conservation of energy (start at rest), and hence the formula for $T$.
+\item By Case~2, $F-y'F_{y'}=\frac1{\sqrt{2gy}\sqrt{1+y'^2}}=C$, i.e.\ $y(1+y'^2)=2r$ is constant. Verify that the cycloid
+satisfies this: $y'=\frac{\sin\theta}{1-\cos\theta}$ and $y(1+y'^2)=2r$.
+\item Show $F_{y'}=\frac{y'}{\sqrt{2gy}\sqrt{1+y'^2}}=0$ at $x=b$ forces $y'(b)=0$, hence $\theta=\pi$ at $x=b$, so $r\pi=b$.
+\item Looseness: $F$ is singular at $y=0$, the starting point, so the \S4 hypothesis ``$F\in C^2$'' fails there, and so
+does Case~2's use of Theorem~3 at that end. Explain why the argument still applies on every $[\delta,b]$.
+\item (= Book Problem 20, optional) With free ends, minimize $\int_0^1(\tfrac12y'^2+yy'+y'+y)\dd x$. Euler gives $y''=1$, and
+(29) gives $y'+y+1=0$ at $x=0,1$. Obtain $y=\tfrac12(x^2-3x+1)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The variational derivative (\S7)}
+%======================================================================
+
+\begin{defn}{Finite-difference approach}
+Approximate (30), $J[y]=\int_a^bF(x,y,y')\dd x$, by
+$J(y_1,\dots,y_n)=\sum_{i=0}^nF\bigl(x_i,y_i,\frac{y_{i+1}-y_i}{\Delta x}\bigr)\Delta x$ (31). Then
+\[
+\frac{\partial J}{\partial y_k}=F_y\Bigl(x_k,y_k,\tfrac{y_{k+1}-y_k}{\Delta x}\Bigr)\Delta x
++F_{y'}\Bigl(x_{k-1},y_{k-1},\tfrac{y_k-y_{k-1}}{\Delta x}\Bigr)-F_{y'}\Bigl(x_k,y_k,\tfrac{y_{k+1}-y_k}{\Delta x}\Bigr),\tag{32}
+\]
+and $\frac{\partial J}{\partial y_k\,\Delta x}$ (33) tends to the \emph{variational derivative}
+$\frac{\delta J}{\delta y}=F_y-\frac d{dx}F_{y'}$.
+\end{defn}
+
+\begin{gap}\label{gap:vdfd}
+\begin{enumerate}[(a)]
+\item Derive (32): $y_k$ appears only in the terms $i=k-1$ and $i=k$ of (31).
+\item Assume $y\in C^2$ and $F\in C^2$. Let $n\to\infty$ with $x_{k(n)}\to x_0$. Show that (33) converges to
+$F_y-\frac d{dx}F_{y'}$ at $x_0$. Write the bracket as a difference quotient of $\Phi(x)=F_{y'}(x,y(x),y'(x))$ plus errors.
+Control the errors with (A2) and the uniform continuity (A1) of $y''$ and the second derivatives of $F$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{General definition (34)}
+Let $h$ be nonzero only near $x_0$, and let $\Delta\sigma$ be the area between $y=h(x)$ and the $x$-axis. If
+$\frac{J[y+h]-J[y]}{\Delta\sigma}$ has a limit as $\Delta\sigma\to0$, with both $\max|h|$ and the length of the support
+going to $0$, that limit is $\frac{\delta J}{\delta y}\big|_{x=x_0}$. \textbf{Remark:} then
+$\Delta J=\{\frac{\delta J}{\delta y}|_{x_0}+\varepsilon\}\Delta\sigma$ and $\delta J=\frac{\delta J}{\delta y}|_{x_0}\Delta\sigma$.
+\end{defn}
+
+\begin{gap}[The definition as stated is too weak]\label{gap:vdgen}
+\begin{enumerate}[(a)]
+\item Counterexample. Take $J[y]=\int y'^2\dd x$, $y=0$, and $h=\delta\,\phi\bigl(\frac{x-x_0}\eta\bigr)$ with $\phi(u)=(1-u^2)^2$ on
+$[-1,1]$. Show $\frac{\Delta J}{\Delta\sigma}=\frac{16}{7}\cdot\frac\delta{\eta^2}$. With $\delta=\eta^2\to0$, both $\max|h|$ and the
+support length go to $0$, but the ratio tends to $16/7$, whereas $F_y-\frac d{dx}F_{y'}=-2y''=0$.
+\item Repair. Require in addition $h\ge0$ (so that $\Delta\sigma=\int h$) and $\max|h'|\to0$. For $J=\int F(x,y,y')$ with $y\in C^2$,
+use (13) and an integration by parts to show
+$\Delta J=\int(F_y-\frac d{dx}F_{y'})h+R$ with $|R|\le C(\max|h|+\max|h'|)\int|h|$. Then use the mean value theorem for
+integrals to conclude $\Delta J/\Delta\sigma\to(F_y-\frac d{dx}F_{y'})(x_0)$.
+\item The rules for variational derivatives of sums, products and compositions are ``It can be shown''. Prove the
+sum rule under the repaired definition.
+\item (= Book Problem 21, optional) For $J[y]=\int_a^b\!\int_a^bK(s,t)y(s)y(t)\dd s\dd t$ with $K$ continuous, show
+$\frac{\delta J}{\delta y}\big|_{x_0}=\int_a^b[K(x_0,t)+K(t,x_0)]y(t)\dd t$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Invariance of Euler's equation (\S8)}
+%======================================================================
+
+\begin{defn}{Change of coordinates (35)}
+Let $x=x(u,v)$, $y=y(u,v)$ with Jacobian $\begin{vmatrix}x_u&x_v\\y_u&y_v\end{vmatrix}\ne0$. A curve $y=y(x)$ corresponds to
+$v=v(u)$, and $J[y]$ becomes
+\[
+J_1[v]=\int_{a_1}^{b_1}F_1(u,v,v')\dd u,\qquad
+F_1=F\Bigl[x(u,v),y(u,v),\frac{y_u+y_vv'}{x_u+x_vv'}\Bigr](x_u+x_vv').
+\]
+\end{defn}
+
+\begin{result}{Claim}
+If $y(x)$ satisfies $\frac{\partial F}{\partial y}-\frac d{dx}\frac{\partial F}{\partial y'}=0$ (36), then $v(u)$ satisfies
+$\frac{\partial F_1}{\partial v}-\frac d{du}\frac{\partial F_1}{\partial v'}=0$ (37). Being an extremal does not depend on coordinates.
+\end{result}
+
+\begin{outline}
+Areas transform by $\Delta\sigma/\Delta\sigma_1\to$ Jacobian $\ne0$. So $\Delta J/\Delta\sigma\to0$ implies
+$\Delta J_1/\Delta\sigma_1\to0$, i.e.\ the variational derivatives vanish together \gapref{gap:inv}.
+\end{outline}
+
+\begin{gap}[Making the invariance argument rigorous]\label{gap:inv}
+\begin{enumerate}[(a)]
+\item Derive $F_1$ by the chain rule: $\frac{dx}{du}=x_u+x_vv'$ and $\frac{dy}{du}=y_u+y_vv'$. Show $J_1[v]=J[y]$ for
+corresponding curves. State the hidden hypothesis $x_u+x_vv'\ne0$, which says the image curve is a graph over $x$.
+\item The book's argument rests on the general definition (34), which needs the repair of Ex.~\ref{gap:vdgen}(b). It
+also needs the area ratio to tend to the Jacobian (A7). Explain each step under the repaired definition, using
+corresponding perturbations $h\leftrightarrow\eta$.
+\item (Direct proof.) Show that along corresponding curves
+\[\frac{\partial F_1}{\partial v}-\frac d{du}\frac{\partial F_1}{\partial v'}=(x_uy_v-x_vy_u)\Bigl(\frac{\partial F}{\partial y}-\frac d{dx}\frac{\partial F}{\partial y'}\Bigr).\]
+This identity was checked numerically for a non-trivial $F$ and transformation. A computer-algebra verification is a
+fair way to do this exercise. By hand, it is easiest to first treat $x=u$, $y=v$ and then the general case.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example}
+For $J[r]=\int_{\varphi_0}^{\varphi_1}\sqrt{r^2+r'^2}\dd\varphi$ (38), the change $x=r\cos\varphi$, $y=r\sin\varphi$ turns $J$ into
+$\int\sqrt{1+y'^2}\dd x$. Its extremals $y=\alpha x+\beta$ give $r\sin\varphi=\alpha r\cos\varphi+\beta$.
+\end{result}
+
+\begin{gap}\label{gap:polar}
+\begin{enumerate}[(a)]
+\item Verify that $\sqrt{r^2+r'^2}\dd\varphi=\sqrt{1+y'^2}\dd x$ under the substitution. Write the Euler equation for (38) and check
+that the lines satisfy it.
+\item Which lines are \emph{not} of the form $r=r(\varphi)$? (Lines through the origin.) Relate this to Ex.~\ref{gap:inv}(a).
+\item (= Book Problem 22, optional) For $\int\sqrt{x^2+y^2}\sqrt{1+y'^2}\dd x=\int r\sqrt{r^2+r'^2}\dd\varphi$, use the first integral
+$F-r'F_{r'}=r^3/\sqrt{r^2+r'^2}=\beta$. Verify that $r^2\cos(2\varphi-\alpha)=\beta$, i.e.\
+$x^2\cos\alpha+2xy\sin\alpha-y^2\cos\alpha=\beta$, satisfies it.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these. They need no gap exercise here.
+\begin{itemize}
+\item \S4 Theorem~2 (Bernstein): existence of a solution of (15) through two points (Bernstein 1912). The
+uniqueness half is Ex.~\ref{gap:bern}.
+\item The three cases for the catenoid (Example~2), and broken extremals (Sec.~15).
+\item Sufficient conditions for an extremum and the second variation (Chapter~5).
+\item The brachistochrone between two points is a cycloid (\S1). Only the variable-endpoint variant is solved, in \S6.
+\item The isoperimetric problem has the circle as its solution (Sec.~12).
+\item Variable end points on curves $y=\varphi(x)$, $y=\psi(x)$ (Sec.~14).
+\item Semicontinuity results (Chapter~8), and Lemma~3's use (Chapter~8).
+\item The differential-geometric formula for mean curvature in terms of the fundamental forms (Widder; Kreyszig).
+\item Multidimensional problems in detail (Chapter~7). Variational principles of physics (Chapters~4 and~7).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book problems}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book problem} & \textbf{Used in} \\ \hline
+\ref{gap:p1} & 1 & finite differences (\S1) \\
+\ref{gap:normax}(d) & 2 & convexity of balls \\
+\ref{gap:complete} & 3, 4 & function spaces \\
+\ref{gap:p56} & 5, 6 & norms, Remark 2 \\
+\ref{gap:lsc} & 7 & Remark 2, footnote 5 \\
+\ref{gap:linex}(a) & 8 & linear functionals \\
+\ref{gap:t32}(d) & 9 & \S3 Theorem 2 \\
+\ref{gap:l3} & 11 & \S3 Lemma 3 \\
+\ref{gap:t31}(c) & 12 & differentials \\
+\ref{gap:t32}(e) & 13 & differentials \\
+\ref{gap:p1415} & 14, 15 & Euler's equation \\
+\ref{gap:bern} & 16, 17 & \S4 Theorem 2 \\
+\ref{gap:catenary}(d) & 18 & Case 4, Example 1 \\
+\ref{gap:minsurf}(c) & 19 & minimal surfaces \\
+\ref{gap:brach}(e) & 20 & natural boundary conditions \\
+\ref{gap:vdgen}(d) & 21 & variational derivative \\
+\ref{gap:polar}(c) & 22 & invariance \\
+\end{tabular}
+\end{center}
+
+Book Problem~10 (two linear functionals with the same kernel are proportional) is not used in Chapter~1. Every gap
+exercise not listed is a step the text treats as obvious or omits.
+
+\end{document}

@@ -1,0 +1,813 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\cof}{cof}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\trace}{trace}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Artin, \emph{Algebra} (2nd ed.), Chapter 1\\[2pt]
+\large Matrices\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, proposition, theorem and corollary of Chapter~1 is stated
+with the book's numbering. Section $k$ here is Artin's \S1.$k$. Each result is followed by an
+outline of the book's argument when the argument has steps worth separating. Every step the book
+skips (``straightforward'', ``similar'', ``please verify'', ``we omit'', ``it is easy to check'',
+or a result stated with $\square$ and no proof) is marked \gapref{gap:assoc} and points to a numbered
+\emph{gap exercise}. Gap exercises are numbered by section, so Exercise~4.3 belongs to \S1.4.
+Doing every gap exercise in a section gives a complete proof of that section's results, using only
+earlier material.
+
+The determinant section (\S1.4) is where Artin compresses the most. Its proofs are split into many
+small exercises here. The logical order there is: Theorem~1.4.10 and Corollary~1.4.13 for
+\emph{any} function $\delta$ with the properties (1.4.7); then multiplicativity; then uniqueness;
+and finally existence, by showing that expansion by minors has the properties (1.4.7).
+
+Where a gap is (part of) one of the book's end-of-chapter exercises, that is noted as
+``(= Book Ex.~$n$)''. The last two sections list claims the chapter makes but proves elsewhere,
+and cross-reference gap exercises with book exercises.
+
+Notation: scalars are real (everything works over $\C$). $e_{ij}$ is a matrix unit, $e_i$ a standard
+basis column vector, $A_i$ the $i$th row (in \S1.4) or column (in \S1.6) of $A$ as the book specifies,
+and $A_{ij}$ the minor obtained by deleting row $i$ and column $j$. $\delta_{jk}$ (Kronecker delta) is
+$1$ if $j=k$ and $0$ otherwise; it should not be confused with the function $\delta$ of \S1.4.
+
+%======================================================================
+\section{The basic operations (\S1.1)}
+%======================================================================
+
+\begin{defn}{Definition (matrix, entries, row and column vectors)}
+An $m\times n$ matrix $A=(a_{ij})$ is an array of $mn$ numbers with $m$ rows and $n$ columns (1.1.1),
+$a_{ij}$ being the entry in row $i$, column $j$. It is \emph{square} if $m=n$. A $1\times n$ matrix is a row
+vector, and an $m\times1$ matrix a column vector. A $1\times1$ matrix is identified with its entry.
+\end{defn}
+
+\begin{defn}{Definition (sum, scalar multiple, product)}
+For $m\times n$ matrices, $(A+B)_{ij}=a_{ij}+b_{ij}$ and $(cA)_{ij}=ca_{ij}$. For $A$ of size $\ell\times m$ and $B$ of size
+$m\times n$, the product $P=AB$ is $\ell\times n$ with
+\[
+p_{ij}=a_{i1}b_{1j}+\dots+a_{im}b_{mj}=\sum_{\nu}a_{i\nu}b_{\nu j}\qquad(1.1.3),\ (1.1.6),
+\]
+the product of the $i$th row of $A$ and the $j$th column of $B$ (1.1.2). A system of linear equations is
+written $AX=B$ (1.1.5).
+\end{defn}
+
+\begin{result}{Identities (1.1.7)--(1.1.9), (1.1.11)}
+Whenever the sizes are compatible:
+$A(B+B')=AB+AB'$ and $(A+A')B=AB+A'B$ (1.1.7); $(AB)C=A(BC)$ (1.1.8);
+$c(AB)=(cA)B=A(cB)$ (1.1.9); $AI_n=A=I_mA$ for $A$ of size $m\times n$ (1.1.11).
+Matrix multiplication is not commutative in general (1.1.10).
+\end{result}
+
+\begin{gap}[``The proofs of these identities are straightforward'']\label{gap:assoc}
+\begin{enumerate}[(a)]
+\item Prove (1.1.8) entrywise: show both $((AB)C)_{ij}$ and $(A(BC))_{ij}$ equal
+$\sum_{\mu,\nu}a_{i\mu}b_{\mu\nu}c_{\nu j}$. Name the property of finite sums that lets you swap the order of summation.
+\item Prove (1.1.7), (1.1.9) and (1.1.11) entrywise. For (1.1.11) write $(I_n)_{\nu j}=\delta_{\nu j}$.
+\item Verify the book's example of non-commuting $2\times2$ matrices:
+$\begin{psmallmatrix}1&1\\0&0\end{psmallmatrix}\begin{psmallmatrix}2&0\\1&1\end{psmallmatrix}=\begin{psmallmatrix}3&1\\0&0\end{psmallmatrix}$, while
+$\begin{psmallmatrix}2&0\\1&1\end{psmallmatrix}\begin{psmallmatrix}1&1\\0&0\end{psmallmatrix}=\begin{psmallmatrix}2&2\\1&1\end{psmallmatrix}$.
+\item Using (1.1.8), show that all bracketings of a product $A_1A_2\cdots A_k$ agree (induction on $k$;
+compare Artin Prop.~2.1.4). This justifies writing $ABC$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (zero, diagonal, identity, upper triangular)}
+$0$ is the zero matrix. The $a_{ii}$ are the \emph{diagonal entries}. $A$ is \emph{diagonal} if all its nonzero entries are
+diagonal. $I_n$ is the diagonal matrix with diagonal entries $1$. $A$ is \emph{upper triangular} if $a_{ij}=0$ for $i>j$.
+\end{defn}
+
+\begin{defn}{Definition (inverse, invertible)}
+For square $A$, a matrix $B$ with $AB=I_n$ and $BA=I_n$ (1.1.12) is an \emph{inverse} $A^{-1}$ (1.1.13).
+$A$ is \emph{invertible} if it has one.
+\end{defn}
+
+\begin{result}{Lemma 1.1.15}
+If $AR=I$ and $LA=I$, then $R=L$; so $A$ is invertible with inverse $R$. In particular an inverse is unique.
+\end{result}
+
+\begin{result}{Proposition 1.1.16}
+If $A,B$ are invertible $n\times n$ matrices, then $AB$ and $A^{-1}$ are invertible, $(AB)^{-1}=B^{-1}A^{-1}$,
+$(A^{-1})^{-1}=A$, and $(A_1\cdots A_m)^{-1}=A_m^{-1}\cdots A_1^{-1}$.
+\end{result}
+
+\begin{gap}[``The verification of the other assertions is similar'']\label{gap:inv}
+\begin{enumerate}[(a)]
+\item Write out $PQ=I$ and $QP=I$ for $P=AB$, $Q=B^{-1}A^{-1}$, citing (1.1.8) and (1.1.11) at each step.
+\item Prove $(A^{-1})^{-1}=A$ directly from the definition (1.1.12).
+\item Prove the statement for $A_1\cdots A_m$ by induction on $m$.
+\item Check the book's examples: $\begin{psmallmatrix}2&1\\5&3\end{psmallmatrix}^{-1}=\begin{psmallmatrix}3&-1\\-5&2\end{psmallmatrix}$ and
+$\begin{psmallmatrix}1&1\\1&2\end{psmallmatrix}^{-1}=\begin{psmallmatrix}2&-1\\-1&1\end{psmallmatrix}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Formula (1.1.17)}
+If $ad-bc\neq0$, then $\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\dfrac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$.
+If $ad-bc=0$, the matrix is not invertible.
+\end{result}
+
+\begin{gap}[Stated without proof]\label{gap:2by2}
+Let $A=\begin{psmallmatrix}a&b\\c&d\end{psmallmatrix}$ and $\tilde A=\begin{psmallmatrix}d&-b\\-c&a\end{psmallmatrix}$.
+\begin{enumerate}[(a)]
+\item Show $A\tilde A=\tilde AA=(ad-bc)I$. Deduce the formula when $ad-bc\ne0$.
+\item Suppose $ad-bc=0$ and $A$ is invertible. Multiply $A\tilde A=0$ on the left by $A^{-1}$ to get $\tilde A=0$, hence $A=0$:
+a contradiction. (This proves the second sentence without waiting for \S1.4.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 1.1.18}
+A square matrix with a row of zeros or a column of zeros is not invertible.
+\end{result}
+
+\begin{gap}[``A similar argument shows'']\label{gap:zerorow}
+\begin{enumerate}[(a)]
+\item If row $i$ of $A$ is zero, show row $i$ of $AB$ is zero for every $B$. Why does that rule out $AB=I$?
+\item If column $j$ of $A$ is zero, show column $j$ of $BA$ is zero, so $A$ has no left inverse.
+\item Conclude via Lemma~1.1.15 that $A$ is not invertible in either case. (Note: (a) rules out a right inverse,
+and (b) a left inverse, and either suffices.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Block multiplication (1.1.19), (1.1.20)}
+If $M=[A\,|\,B]$ ($m\times n$, $A$ has $r$ columns) and $M'=\begin{bmatrix}A'\\ B'\end{bmatrix}$ ($n\times p$, $A'$ has $r$ rows),
+then $MM'=AA'+BB'$. More generally, with compatible $2\times2$ block decompositions,
+\[
+\begin{bmatrix}A&B\\C&D\end{bmatrix}\begin{bmatrix}A'&B'\\C'&D'\end{bmatrix}
+=\begin{bmatrix}AA'+BC'&AB'+BD'\\CA'+DC'&CB'+DD'\end{bmatrix}.
+\]
+\end{result}
+
+\begin{gap}[``These rules can be verified directly from the definition'']\label{gap:block}
+\begin{enumerate}[(a)]
+\item Prove (1.1.19): split $\sum_{\nu=1}^n m_{i\nu}m'_{\nu j}$ into $\nu\le r$ and $\nu>r$.
+\item Deduce (1.1.20) by applying (1.1.19) to each block row of $M$ and each block column of $M'$. State precisely
+which sizes must match: the column split of $M$ must equal the row split of $M'$.
+\item Verify the book's example: $\left[\begin{smallmatrix}1&0&5\\0&1&3\end{smallmatrix}\right]
+\left[\begin{smallmatrix}2&3&1&1\\4&8&0&0\\1&0&1&0\end{smallmatrix}\right]=\left[\begin{smallmatrix}7&3&6&1\\7&8&3&0\end{smallmatrix}\right]$,
+using the indicated blocks.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (matrix units, standard basis)}
+$e_{ij}$ is the $m\times n$ matrix with $1$ in position $(i,j)$ and $0$ elsewhere (1.1.21). $e_i$ is the column vector with
+$1$ in position $i$.
+\end{defn}
+
+\begin{result}{Formulas (1.1.22)--(1.1.25)}
+$A=\sum_{i,j}a_{ij}e_{ij}$ (1.1.22). $e_{ij}e_{j\ell}=e_{i\ell}$ and $e_{ij}e_{k\ell}=0$ if $j\ne k$ (1.1.23).
+$X=\sum_ix_ie_i$ (1.1.24). $e_{ij}e_j=e_i$ and $e_{ij}e_k=0$ if $j\neq k$ (1.1.25).
+\end{result}
+
+\begin{gap}[Stated without proof; (= Book Ex.~1.15, in part)]\label{gap:units}
+\begin{enumerate}[(a)]
+\item Prove (1.1.22) and (1.1.24) entrywise, and show the coefficients $a_{ij}$ are uniquely determined.
+\item Prove $e_{ij}e_{k\ell}=\delta_{jk}e_{i\ell}$ and $e_{ij}e_k=\delta_{jk}e_i$ from the product formula (1.1.3).
+\item Show $e_{ij}A$ is the matrix whose row $i$ is row $j$ of $A$, with all other rows zero; and $Ae_{ij}$ is the matrix
+whose column $j$ is column $i$ of $A$, with all other columns zero. (Used in \S1.2 and \S1.3.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Row reduction (\S1.2)}
+%======================================================================
+
+\begin{result}{Rows of a product (1.2.2)}
+If $AX=Y$ with $A$ $n\times n$ and $X_i,Y_i$ the rows of $X,Y$, then $Y_i=a_{i1}X_1+\dots+a_{in}X_n$.
+\end{result}
+
+\begin{gap}\label{gap:rows}
+Prove (1.2.2) from (1.1.3), or from block multiplication (1.1.19) with $A$ split into single columns and $X$ into
+single rows. Check the book's example: the bottom row of
+$\begin{psmallmatrix}0&1\\-2&3\end{psmallmatrix}\begin{psmallmatrix}1&2&1\\1&3&0\end{psmallmatrix}$ is
+$-2[1\ 2\ 1]+3[1\ 3\ 0]=[1\ 5\ {-2}]$.
+\end{gap}
+
+\begin{defn}{Definition (row operation, elementary matrices (1.2.3), (1.2.4))}
+Left multiplication by an invertible matrix is a \emph{row operation}. The $n\times n$ \emph{elementary matrices} are:
+\begin{itemize}
+\item Type (i): $I+ae_{ij}$ with $i\neq j$ and $a$ any scalar.
+\item Type (ii): $I-e_{ii}-e_{jj}+e_{ij}+e_{ji}$ with $i\neq j$.
+\item Type (iii): $I+(c-1)e_{ii}$ with $c\neq0$.
+\end{itemize}
+\end{defn}
+
+\begin{result}{The elementary row operations (1.2.5)}
+For an elementary $E$, $EX$ is obtained from $X$ by: (i) adding $a\cdot(\text{row }j)$ to $(\text{row }i)$; (ii) interchanging
+rows $i$ and $j$; (iii) multiplying row $i$ by $c$.
+\end{result}
+
+\begin{gap}[``Please verify the rules'']\label{gap:elem}
+Using the matrix-unit expressions above and Ex.~\ref{gap:units}(c), verify (1.2.5) for all three types. For
+example, $(I+ae_{ij})X=X+a(e_{ij}X)$, and $e_{ij}X$ has row $j$ of $X$ in row $i$.
+\end{gap}
+
+\begin{result}{Lemma 1.2.6}
+Elementary matrices are invertible, and their inverses are elementary.
+\end{result}
+
+\begin{gap}\label{gap:elinv}
+Verify the inverses by multiplying, using $e_{ij}e_{ij}=0$ for $i\ne j$ (Ex.~\ref{gap:units}(b)):
+$(I+ae_{ij})(I-ae_{ij})=I$; $E^2=I$ for type (ii); $(I+(c-1)e_{ii})(I+(c^{-1}-1)e_{ii})=I$. Check the products
+in both orders.
+\end{gap}
+
+\begin{defn}{Definition (row reduction, augmented matrix)}
+A sequence of row operations gives $M'=E_k\cdots E_1M$ (1.2.7). For a system $AX=B$, the \emph{augmented matrix} is
+$M=[A\,|\,B]$ (1.2.9); note $EM=[EA\,|\,EB]$.
+\end{defn}
+
+\begin{result}{Proposition 1.2.10}
+If $M'=[A'\,|\,B']$ is obtained from $[A\,|\,B]$ by row operations, then $A'X=B'$ and $AX=B$ have the same solutions.
+\end{result}
+
+\begin{gap}\label{gap:1210}
+\begin{enumerate}[(a)]
+\item Justify $E[A\,|\,B]=[EA\,|\,EB]$ (block multiplication) and that $P=E_k\cdots E_1$ is invertible (Lemma~1.2.6,
+Prop.~1.1.16).
+\item Verify the book's example (1.2.8)/(1.2.11). Row reduce
+$M=\left[\begin{smallmatrix}1&1&2&1&5\\1&1&2&6&10\\1&2&5&2&7\end{smallmatrix}\right]$ to
+$M'=\left[\begin{smallmatrix}1&0&-1&0&3\\0&1&3&0&1\\0&0&0&1&1\end{smallmatrix}\right]$, and confirm that the general
+solution is $x_3=c$, $x_1=3+c$, $x_2=1-3c$, $x_4=1$. (= Book Ex.~2.1 asks for the elementary matrices.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (row echelon matrix (1.2.12))}
+(a) Zero rows are below all nonzero rows. (b) The first nonzero entry of a nonzero row is $1$ (a \emph{pivot}). (c) The
+pivot of row $i+1$ is to the right of the pivot of row $i$. (d) Entries above a pivot are zero.
+\end{defn}
+
+\begin{result}{Claim (existence of row reduction)}
+Every matrix can be reduced to a row echelon matrix by elementary row operations.
+\end{result}
+
+\begin{gap}[``It is not hard to see''; the induction in the book's sketch]\label{gap:echelon}
+\begin{enumerate}[(a)]
+\item Write the book's algorithm as an induction on the number of rows. State the induction hypothesis
+precisely.
+\item Justify ``these operations will have no effect on the rest of $M_1$''. A row operation on rows $2,\dots,m$ of
+$M_1=\left[\begin{smallmatrix}0&1&B_1\\0&0&D_1\end{smallmatrix}\right]$ is left multiplication by a block matrix
+$\left[\begin{smallmatrix}1&0\\0&E'\end{smallmatrix}\right]$. Compute its effect by block multiplication.
+\item Show that after reducing $D_1$ to $D_2$, clearing the entries of $B_1$ above the pivots of $D_2$ (type (i)
+operations adding multiples of lower rows to row $1$) does not destroy properties (a)--(c) or the pivot of row $1$.
+\item (Optional, the omitted uniqueness of the echelon form.) Show that $AX=0$ and $A'X=0$ have the same solutions,
+so a linear relation $\sum c_jA^{(j)}=0$ among the columns of $A$ holds iff it holds among the columns of $A'$.
+Deduce: column $j$ is a pivot column of $A'$ iff column $j$ of $A$ is not a linear combination of columns
+$1,\dots,j-1$. The entries of each non-pivot column of $A'$ are the (unique) coefficients that express the
+corresponding column of $A$ in terms of earlier pivot columns. Hence $A'$ is determined by $A$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 1.2.13}
+Let $M'=[A'\,|\,B']$ be a row echelon matrix. The system $A'X=B'$ has a solution iff there is no pivot in the last
+column $B'$. In that case, arbitrary values can be assigned to each $x_i$ whose column contains no pivot, and the
+other unknowns are then determined uniquely.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:1213}
+\begin{enumerate}[(a)]
+\item If the last column has a pivot, the corresponding equation reads $0=1$. Why must that row be zero in the
+$A'$ part?
+\item Otherwise, let the nonzero rows $r=1,\dots,s$ have pivots in columns $j_1<\dots<j_s$. Using (1.2.12)(b)--(d),
+show equation $r$ reads $x_{j_r}+\sum_{k\notin\{j_1,\dots,j_s\},\,k>j_r}a'_{rk}x_k=b'_r$.
+\item Conclude that choosing the free variables arbitrarily determines each pivot variable uniquely, and that every
+solution arises this way. (The OCR shows ``$A'X=B$''; the book has $A'X=B'$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 1.2.14}
+A homogeneous system $AX=0$ of $m$ equations in $n$ unknowns with $m<n$ has a nontrivial solution.
+\end{result}
+
+\begin{gap}\label{gap:1214}
+Fill in the proof: with $r$ pivots, $r\le m<n$. Why is $r\le m$? With at least one free variable, set it to $1$ and
+the others to $0$, and use Ex.~\ref{gap:1213}(c) to get a solution with some $x_i\ne0$.
+\end{gap}
+
+\begin{result}{Lemma 1.2.15}
+A square row echelon matrix is either $I$ or has a zero bottom row.
+\end{result}
+
+\begin{gap}\label{gap:1215}
+\begin{enumerate}[(a)]
+\item Why is the number of pivots at most the number of rows and at most the number of columns?
+\item If there are $n$ pivots, show the pivot of row $i$ is in column $i$ (induction using (1.2.12)(c)). Then use (d)
+and ``entries below a pivot are zero'' to show $M=I$.
+\item If there are fewer than $n$ pivots, some row is zero; use (1.2.12)(a) to conclude the bottom row is zero.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.2.16}
+For a square matrix $A$ the following are equivalent: (a) $A$ can be reduced to $I$ by row operations; (b) $A$ is a
+product of elementary matrices; (c) $A$ is invertible.
+\end{result}
+
+\begin{gap}\label{gap:1216}
+\begin{enumerate}[(a)]
+\item In (a)$\Rightarrow$(b), justify $A=E_1^{-1}\cdots E_k^{-1}$ from $E_k\cdots E_1A=I$.
+\item In (c)$\Rightarrow$(a), explain each step: $A'=PA$ is invertible (Prop.~1.1.16); an invertible matrix has no
+zero row (Lemma~1.1.18); so $A'=I$ (Lemma~1.2.15).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 1.2.17 and Example 1.2.18}
+If $E_k\cdots E_1A=I$, then $E_k\cdots E_1I=A^{-1}$; so row reducing $[A\,|\,I]$ to $[I\,|\,A^{-1}]$ computes $A^{-1}$.
+For $A=\begin{psmallmatrix}1&5\\2&6\end{psmallmatrix}$: $A^{-1}=\begin{psmallmatrix}-3/2&5/4\\1/2&-1/4\end{psmallmatrix}$.
+\end{result}
+
+\begin{gap}[= Book Ex.~2.4, in part]\label{gap:1217}
+\begin{enumerate}[(a)]
+\item Prove Corollary~1.2.17: multiply $E_k\cdots E_1A=I$ on the right by $A^{-1}$. Why does reducing the block matrix
+$[A\,|\,I]$ apply the same operations to both blocks?
+\item Carry out (1.2.19) and check that $AA^{-1}=A^{-1}A=I$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 1.2.20}
+If $A$ is square and $BA=I$ or $AB=I$, then $A$ is invertible and $B=A^{-1}$.
+\end{result}
+
+\begin{outline}
+Case $AB=I$: row reduce $A'=PA$. Then $A'B=P$ is invertible, so its bottom row is nonzero, so the bottom row of $A'$
+is nonzero, so $A'=I$ and $P$ is a left inverse of $A$ \gapref{gap:1220}. Case $BA=I$: swap roles.
+\end{outline}
+
+\begin{gap}\label{gap:1220}
+\begin{enumerate}[(a)]
+\item Justify: if the bottom row of $A'$ is zero, then the bottom row of $A'B$ is zero (Ex.~\ref{gap:zerorow}(a)).
+Conclude from Lemma~1.2.15 that $A'=I$, so $PA=I$; then finish with Lemma~1.1.15.
+\item In the case $BA=I$, the book applies the first case to $B$ to get $B$ invertible with $B^{-1}=A$. Explain why
+this gives $A$ invertible with $A^{-1}=B$ (Prop.~1.1.16).
+\item (= Book Ex.~2.8) Deduce: if $AB$ is invertible (with $A,B$ square), then $A$ and $B$ are invertible.
+\item (Book Ex.~M.2) Explain why the argument needs $A$ square: a $2\times3$ matrix can have a right inverse.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.2.21 (square systems)}
+For square $A$ the following are equivalent: (a) $A$ is invertible; (b) $AX=B$ has a unique solution for every $B$;
+(c) $AX=0$ has only the trivial solution.
+\end{result}
+
+\begin{gap}[``It is obvious that (b)$\Rightarrow$(c)'']\label{gap:1221}
+\begin{enumerate}[(a)]
+\item (a)$\Rightarrow$(b): explain why $A'=I$ (Thm.~1.2.16) and why $X=B'$ is then the unique solution. Also give the
+one-line proof $X=A^{-1}B$, checking both existence and uniqueness.
+\item (c)$\Rightarrow$(a), by contrapositive: if $A$ is not invertible, $A'\ne I$, so $A'$ has fewer than $n$ pivots
+(Lemma~1.2.15). Produce a nontrivial solution of $A'X=0$ (Ex.~\ref{gap:1213}), hence of $AX=0$
+(Prop.~1.2.10).
+\item Prove (b)$\Rightarrow$(c).
+\item (= Book Ex.~2.10) Show that if $AX=B$ has a unique solution for one particular $B$, then (c) holds.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 1.2.22}
+Given distinct $a_0,\dots,a_n$ and any $b_0,\dots,b_n$, there is a unique polynomial $p$ of degree at most $n$ with
+$p(a_i)=b_i$.
+\end{result}
+
+\begin{gap}[The fact about roots that the book quotes]\label{gap:interp}
+\begin{enumerate}[(a)]
+\item Prove: a nonzero polynomial of degree $\le n$ has at most $n$ roots. (Show $p(a)=0\Rightarrow p(t)=(t-a)q(t)$ by
+dividing by $t-a$, then induct.)
+\item For $n=2$, write the system $AX=B$ with $A=\left[\begin{smallmatrix}1&a_0&a_0^2\\1&a_1&a_1^2\\1&a_2&a_2^2\end{smallmatrix}\right]$,
+and deduce existence and uniqueness from (a) and Theorem~1.2.21 (c)$\Rightarrow$(b). Do the general case.
+\item The book says ``of degree $n$''. It should say ``of degree at most $n$''. Give data for which $p$ has degree $<n$.
+\item Write down the Lagrange interpolation formula, which the book mentions, and verify it. (Book Ex.~M.7 gives
+the Vandermonde-determinant approach.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The matrix transpose (\S1.3)}
+%======================================================================
+
+\begin{defn}{Definition (transpose)}
+The transpose of an $m\times n$ matrix $A$ is the $n\times m$ matrix $A^t=(b_{ij})$ with $b_{ij}=a_{ji}$.
+\end{defn}
+
+\begin{result}{Rules (1.3.1)}
+$(AB)^t=B^tA^t$, $(A+B)^t=A^t+B^t$, $(cA)^t=cA^t$, $(A^t)^t=A$.
+\end{result}
+
+\begin{gap}[Stated without proof; (= Book Ex.~3.1, in part)]\label{gap:transpose}
+\begin{enumerate}[(a)]
+\item Prove the four rules entrywise.
+\item Show $(e_{ij})^t=e_{ji}$, and that if $A$ is invertible then so is $A^t$, with $(A^t)^{-1}=(A^{-1})^t$.
+(Used in Cor.~1.4.15(b).)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Column operations (1.3.2)}
+Right multiplication $AE$ by an elementary matrix performs: (i) for $E=I+ae_{ij}$, add $a\cdot(\text{column }i)$ to
+$(\text{column }j)$; (ii) interchange columns $i,j$; (iii) multiply column $i$ by $c$. (Note the reversal of $i,j$ in
+type (i) compared with (1.2.5).)
+\end{result}
+
+\begin{gap}[``It is evident that similar results will be obtained'']\label{gap:colops}
+\begin{enumerate}[(a)]
+\item Prove (1.3.2) in two ways: directly with Ex.~\ref{gap:units}(c), and by transposing (1.2.5) using
+$(AE)^t=E^tA^t$, noting $(I+ae_{ij})^t=I+ae_{ji}$ while types (ii) and (iii) are symmetric.
+\item State and prove the column version of Theorem~1.2.16. \emph{Hint:} $A$ is invertible iff $A^t$ is.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Determinants (\S1.4)}
+%======================================================================
+
+\begin{defn}{Definition (determinant by expansion on the first column)}
+$\det[a]=a$ (1.4.1). For $n\ge2$, with $A_{\nu1}$ the minor obtained by deleting row $\nu$ and column $1$ (1.4.4),
+\[
+\det A=\sum_{\nu=1}^n(-1)^{\nu+1}a_{\nu1}\det A_{\nu1}\qquad(1.4.5),\ (1.4.6).
+\]
+\end{defn}
+
+\begin{gap}\label{gap:detsmall}
+\begin{enumerate}[(a)]
+\item Show (1.4.5) gives $\det\left[\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right]=ad-bc$ (1.4.2).
+\item Verify the book's example $\det\left[\begin{smallmatrix}1&0&3\\2&1&2\\0&5&1\end{smallmatrix}\right]=1\cdot(-9)-2\cdot(-15)+0=21$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (linearity in rows (1.4.8))}
+$\delta$ is \emph{linear in the rows} if, whenever $A,B,D$ agree except in row $k$ and $D_k=cA_k+c'B_k$, we have
+$\delta(D)=c\,\delta(A)+c'\delta(B)$. (In the displayed formula (1.4.8) the book writes the row index as $i$ although
+the text calls it $k$, a harmless inconsistency, confirmed on p.~20.)
+\end{defn}
+
+\begin{result}{Theorem 1.4.7 (uniqueness of the determinant)}
+There is a unique function $\delta$ on $n\times n$ matrices such that
+(i) $\delta(I)=1$; (ii) $\delta$ is linear in the rows; (iii) if two \emph{adjacent} rows of $A$ are equal, then $\delta(A)=0$.
+This function is $\det$ (1.4.5).
+\end{result}
+
+\begin{result}{Theorem 1.4.9 (multiplicative property)}
+$\det(AB)=(\det A)(\det B)$ for all $n\times n$ matrices $A,B$.
+\end{result}
+
+\begin{result}{Theorem 1.4.10}
+Let $\delta$ satisfy (1.4.7)(i)--(iii). Then:
+(a) adding a multiple of row $j$ to row $i$ ($i\ne j$) does not change $\delta$;
+(b) interchanging rows $i\ne j$ multiplies $\delta$ by $-1$;
+(c) multiplying row $i$ by $c$ multiplies $\delta$ by $c$, and if a row is zero then $\delta(A)=0$;
+(d) if row $i$ is a multiple of row $j$ ($i\neq j$), then $\delta(A)=0$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item (c) from linearity \gapref{gap:1410c}.
+\item (a), (b), (d) for adjacent $j=i+1$: (1.4.11) and (1.4.12) \gapref{gap:1410adj}.
+\item (d) for arbitrary $i\ne j$: move the two rows next to each other by adjacent interchanges; then (a), (b) for
+arbitrary $i\ne j$ by the same computations \gapref{gap:1410gen}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Part (c)]\label{gap:1410c}
+Derive (c) from linearity with $c'=0$. For a zero row, write the zero row as $0\cdot(\text{zero row})$.
+\end{gap}
+
+\begin{gap}[Adjacent indices: (1.4.11) and (1.4.12)]\label{gap:1410adj}
+Write $R,S$ for rows $i$ and $i+1$, suppressing the others.
+\begin{enumerate}[(a)]
+\item (1.4.11): $\delta\left[\begin{smallmatrix}R+cS\\S\end{smallmatrix}\right]=\delta\left[\begin{smallmatrix}R\\S\end{smallmatrix}\right]
++c\,\delta\left[\begin{smallmatrix}S\\S\end{smallmatrix}\right]=\delta(A)$. Name the property behind each equality. Then do the other adjacent case, adding $c\cdot(\text{row }i)$
+to row $i+1$.
+\item Justify each step of (1.4.12):
+$\delta\left[\begin{smallmatrix}R\\S\end{smallmatrix}\right]=\delta\left[\begin{smallmatrix}R-S\\S\end{smallmatrix}\right]
+=\delta\left[\begin{smallmatrix}R-S\\S+(R-S)\end{smallmatrix}\right]=\delta\left[\begin{smallmatrix}R-S\\R\end{smallmatrix}\right]
+=\delta\left[\begin{smallmatrix}-S\\R\end{smallmatrix}\right]=-\delta\left[\begin{smallmatrix}S\\R\end{smallmatrix}\right]$
+(confirmed on p.~22).
+\item (d) adjacent: if $R=cS$, use (c) to pull out $c$ and then (1.4.7)(iii). (If $c=0$, use the zero-row case.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[``We switch adjacent rows a few times''; ``the proofs \dots\ carry over'']\label{gap:1410gen}
+\begin{enumerate}[(a)]
+\item Let $i<j$. Show that swapping row $i$ successively with rows $i+1,\dots,j-1$ ($j-i-1$ adjacent swaps) produces a
+matrix in which the old rows $i$ and $j$ are adjacent. By (b) for adjacent rows, $\delta$ changes by
+$(-1)^{j-i-1}$. Deduce (d) in general. (Treat $i>j$ symmetrically.)
+\item Observe that the computation (1.4.11) used only linearity and (d) (with multiple $1$), so it now proves (a) for
+arbitrary $i\ne j$. Then (1.4.12) uses only (a) and (c), so it proves (b) for arbitrary $i\ne j$.
+\item In particular, $\delta(A)=0$ whenever \emph{any} two rows are equal. Why does the theorem only assume this for
+adjacent rows? (Look at what is easy to verify for (1.4.5) in Ex.~\ref{gap:exist}(c).)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 1.4.13}
+Let $\delta$ satisfy (1.4.7) and let $E$ be elementary. Then $\delta(EA)=\delta(E)\delta(A)$ for all $A$, and
+$\delta(E)=1,\,-1,\,c$ for types (i), (ii), (iii) respectively.
+\end{result}
+
+\begin{gap}\label{gap:1413}
+Combine Ex.~\ref{gap:elem} with Theorem~1.4.10 to get $\delta(EA)=\epsilon\,\delta(A)$ with $\epsilon$ depending only on
+the type, then set $A=I$. Note in particular that $\delta(E)\ne0$ for every elementary $E$.
+\end{gap}
+
+\begin{outline}(Theorem 1.4.9.)
+Let $A'=EA$ be the first step of a row reduction of $A$. If $\delta(A'B)=\delta(A')\delta(B)$, then
+$\delta(E)\delta(AB)=\delta(A'B)=\delta(A')\delta(B)=\delta(E)\delta(A)\delta(B)$; cancel $\delta(E)$. So it suffices to treat a
+row echelon $A$: either $A=I$, or the bottom rows of $A$ and $AB$ are zero \gapref{gap:mult}.
+\end{outline}
+
+\begin{gap}[Making the induction explicit]\label{gap:mult}
+\begin{enumerate}[(a)]
+\item Let $A'=E_k\cdots E_1A$ be row echelon. Prove by downward induction on $j=k,k-1,\dots,0$ that
+$\delta(A_jB)=\delta(A_j)\delta(B)$, where $A_j=E_j\cdots E_1A$. Where is $\delta(E)\ne0$ (Ex.~\ref{gap:1413}) used?
+\item The base case: if $A'=I$ the claim is trivial; otherwise justify ``the bottom row of $A'B$ is zero''
+(Ex.~\ref{gap:zerorow}(a)) and apply Theorem~1.4.10(c).
+\item The argument proves $\delta(AB)=\delta(A)\delta(B)$ for any $\delta$ satisfying (1.4.7). Why is this the same as
+Theorem~1.4.9 once existence (Ex.~\ref{gap:exist}) is known?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proof of uniqueness in Theorem 1.4.7]\label{gap:unique}
+Let $\delta,\delta'$ both satisfy (1.4.7). Row reduce $A'=E_k\cdots E_1A$. Using Ex.~\ref{gap:1413}, show
+$\delta(A)=\delta(A')/(\delta(E_1)\cdots\delta(E_k))$ and that each of $\delta(A')$, $\delta(E_i)$ is the same number for $\delta$ and $\delta'$
+(it is $1$ or $0$ for $A'$ by Lemma~1.2.15 and Thm.~1.4.10(c)). Conclude $\delta=\delta'$.
+\end{gap}
+
+\begin{gap}[Existence: (1.4.5) satisfies (1.4.7). The book's induction, in full]\label{gap:exist}
+Induct on $n$. Assume $\det$ on $(n-1)\times(n-1)$ matrices satisfies (1.4.7), hence also Theorem~1.4.10.
+\begin{enumerate}[(a)]
+\item (i): for $A=I_n$, only the $\nu=1$ term survives and $A_{11}=I_{n-1}$.
+\item (ii), linearity in row $k$. Show each term of (1.4.5) is linear in row $k$, i.e. (1.4.14):
+$d_{\nu1}\det D_{\nu1}=c\,a_{\nu1}\det A_{\nu1}+c'\,b_{\nu1}\det B_{\nu1}$.
+Case $\nu=k$: the minors coincide and $d_{k1}=ca_{k1}+c'b_{k1}$. Case $\nu\ne k$: the coefficients coincide, and the minors
+differ only in one row, so use the induction hypothesis. Then sum over $\nu$.
+\item (iii), rows $k,k+1$ equal. For $\nu\notin\{k,k+1\}$, explain why $A_{\nu1}$ has two equal \emph{adjacent} rows (deleting
+row $\nu$ cannot separate rows $k$ and $k+1$). So those terms vanish by induction. Then show the remaining two terms
+$(-1)^{k+1}a_{k1}\det A_{k1}+(-1)^{k+2}a_{k+1,1}\det A_{k+1,1}$ cancel.
+\item Check the induction is not circular: which properties of $\det$ on $(n-1)\times(n-1)$ matrices were actually used?
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+The book's note after the uniqueness proof explains why one cannot simply \emph{define} $\det$ via products of
+elementary matrices. A matrix has many such factorizations, and it is not clear a priori that they give the same
+value. Existence (Ex.~\ref{gap:exist}) is exactly what settles this.
+\end{remark}
+
+\begin{result}{Corollary 1.4.15}
+(a) $A$ is invertible iff $\det A\ne0$, and then $\det(A^{-1})=(\det A)^{-1}$.
+(b) $\det A^t=\det A$.
+(c) (1.4.7) and (1.4.10) remain true with ``row'' replaced by ``column''.
+\end{result}
+
+\begin{gap}\label{gap:1415}
+\begin{enumerate}[(a)]
+\item In (a), when $A$ is not invertible, explain why its row echelon form $A'$ is not $I$ (Thm.~1.2.16), so its bottom
+row is zero (Lemma~1.2.15). Then why does $\det A'=0$ force $\det A=0$? (Use Ex.~\ref{gap:1413}.)
+\item (b): ``It is easy to check that $\det E=\det E^t$'': do it, using Ex.~\ref{gap:colops}(a) (the transpose of an
+elementary matrix is elementary of the same type, with the same $\delta$-value). Then justify
+$(E_1\cdots E_k)^t=E_k^t\cdots E_1^t$ and the non-invertible case (Ex.~\ref{gap:transpose}(b)).
+\item (c): deduce each column property from the row property applied to $A^t$, e.g.\ linearity in columns.
+\item (= Book Ex.~4.6) Prove $\det\left[\begin{smallmatrix}A&B\\0&D\end{smallmatrix}\right]=(\det A)(\det D)$ for square blocks
+$A,D$. \emph{Hint:} for fixed $B,D$, $A\mapsto\det\left[\begin{smallmatrix}A&B\\0&D\end{smallmatrix}\right]$ is linear in the rows of
+$A$ and vanishes when two adjacent rows of $A$ are equal. Compare with $\det(A)\cdot\det\left[\begin{smallmatrix}I&B\\0&D\end{smallmatrix}\right]$
+by uniqueness, then reduce $\left[\begin{smallmatrix}I&B\\0&D\end{smallmatrix}\right]$ with type (i) row operations. (Used in
+Chapter~4.)
+\item Deduce that the determinant of a triangular matrix is the product of its diagonal entries.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+The geometric interpretation (area of the image of the unit square is $|\det A|$, with orientation given by the
+sign) is stated but not proved here. See Book Ex.~M.9.
+\end{remark}
+
+%======================================================================
+\section{Permutations (\S1.5)}
+%======================================================================
+
+\begin{defn}{Definition (permutation, symmetric group, product, cycle notation)}
+A \emph{permutation} of $S$ is a bijective map $p:S\to S$ (1.5.1). $S_n$ is the set of permutations of $\{1,\dots,n\}$.
+The product $qp$ means $q\circ p$ (first $p$, then $q$). A $k$-cycle $(i_1\,i_2\cdots i_k)$ sends
+$i_1\mapsto i_2\mapsto\cdots\mapsto i_k\mapsto i_1$ and fixes all other indices. A $2$-cycle is a \emph{transposition}.
+\end{defn}
+
+\begin{gap}[Cycle notation and the examples]\label{gap:cycles}
+\begin{enumerate}[(a)]
+\item Prove that every permutation is a product of cycles on disjoint sets of indices. (Follow the orbit of an index
+until it returns; why must it return? Then repeat with an unused index.) Show that disjoint cycles commute.
+\item For $p=(341)(25)$ (1.5.4), the table (1.5.2), and $q=(1452)$ (1.5.5), verify $qp=(135)$ and $pq=(234)$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (permutation matrix (1.5.7))}
+The matrix of $p\in S_n$ is $P=\sum_ie_{p(i),i}$, so $Pe_i=e_{p(i)}$. Then
+$PX=\sum_ie_{p(i)}x_i=\sum_ke_kx_{p^{-1}(k)}$ (1.5.8), (1.5.9). For example, for $p=(123)$,
+$P=e_{21}+e_{32}+e_{13}$ and $P(x_1,x_2,x_3)^t=(x_3,x_1,x_2)^t$ (1.5.6).
+\end{defn}
+
+\begin{gap}\label{gap:permmat}
+\begin{enumerate}[(a)]
+\item Derive (1.5.8) and (1.5.9) from (1.1.25), including the reindexing $k=p(i)$.
+\item Check (1.5.6), and that the matrix of a transposition $(ij)$ is the type (ii) elementary matrix
+(``this is easy to see'').
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 1.5.10}
+(a) A permutation matrix has a single $1$ in each row and column, and $0$ elsewhere; conversely, every such matrix is
+a permutation matrix.
+(b) $\det P=\pm1$.
+(c) The matrix of $pq$ is $PQ$.
+\end{result}
+
+\begin{gap}[``We omit the verification of (a) and (b)'']\label{gap:1510}
+\begin{enumerate}[(a)]
+\item Prove (a). Column $i$ of $P$ is $e_{p(i)}$, and row $k$ has its $1$ in column $p^{-1}(k)$. For the converse, define
+$f(i)$ as the row of the $1$ in column $i$, and show $f$ is a bijection.
+\item Check the book's computation of (c) using $e_{p(i),i}e_{q(j),j}=\delta_{i,q(j)}e_{p(i),j}$ (1.1.23).
+\item (= Book Ex.~5.3) Show $P^{-1}=P^t$ and that $P^{-1}$ is the matrix of $p^{-1}$.
+\item Prove that every permutation is a product of transpositions. If $p(i)=j\ne i$, show $(ij)p$ fixes $i$ and every
+index fixed by $p$; then induct on the number of non-fixed indices.
+\item Deduce (b) from (d), (c), Ex.~\ref{gap:permmat}(b), Cor.~1.4.13 and Theorem~1.4.9. (Alternatively, $P$ can be
+reduced to $I$ by row interchanges.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (sign, even, odd (1.5.11))}
+$\sign p=\det P=\pm1$. $p$ is \emph{even} if $\sign p=1$ and \emph{odd} if $\sign p=-1$.
+\end{defn}
+
+\begin{result}{Claims after (1.5.11)}
+$(123)$ is even and every transposition is odd. If $p=\tau_1\cdots\tau_k$ with $\tau_i$ transpositions, then $k$ is even
+iff $p$ is even.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:parity}
+\begin{enumerate}[(a)]
+\item Show $\sign(pq)=\sign(p)\sign(q)$ and $\sign(p^{-1})=\sign p$ (Prop.~1.5.10(c), Theorem~1.4.9).
+\item Show $\sign\tau=-1$ for a transposition (Ex.~\ref{gap:permmat}(b), Cor.~1.4.13). Check $(123)=(13)(12)$, so
+$\sign(123)=+1$.
+\item Deduce $\sign(\tau_1\cdots\tau_k)=(-1)^k$, and hence the parity claim. Note that sign is well defined because
+$\det$ is a well-defined function. This is the point of defining sign via determinants rather than by counting
+transpositions.
+\item (Book Ex.~5.1, 5.2) Show the sign of a $k$-cycle is $(-1)^{k-1}$. Hint: $(i_1\cdots i_k)=(i_1i_k)\cdots(i_1i_3)(i_1i_2)$;
+verify this identity.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Other formulas for the determinant (\S1.6)}
+%======================================================================
+
+\begin{result}{Expansion by minors on column $j$ (1.6.1) and on row $i$ (1.6.2)}
+\[
+\det A=\sum_{\nu=1}^n(-1)^{\nu+j}a_{\nu j}\det A_{\nu j},\qquad
+\det A=\sum_{\nu=1}^n(-1)^{i+\nu}a_{i\nu}\det A_{i\nu}.
+\]
+The signs follow the checkerboard pattern (1.6.3).
+\end{result}
+
+\begin{gap}[``One can check the properties (1.4.7)'']\label{gap:expand}
+\begin{enumerate}[(a)]
+\item Fix $j$ and define $\delta_j(A)=\sum_\nu(-1)^{\nu+j}a_{\nu j}\det A_{\nu j}$, where $\det$ on the minors is the known
+determinant of size $n-1$. Repeat Ex.~\ref{gap:exist}(a)--(c) for $\delta_j$. For (i), only the $\nu=j$ term survives,
+with sign $(-1)^{2j}=1$. For (iii), the two surviving terms have signs $(-1)^{k+j}$ and $(-1)^{k+1+j}$. Conclude
+$\delta_j=\det$ by Theorem~1.4.7. (No new induction is needed. Why?)
+\item For rows: show $(A^t)_{\nu i}=(A_{i\nu})^t$, so expansion of $A^t$ on column $i$ is the row-$i$ expansion of $A$ (using
+$\det$ of the transposed minors, Cor.~1.4.15(b) in size $n-1$). Then use $\det A^t=\det A$.
+\item Verify the book's example of expansion on the second row of $\left[\begin{smallmatrix}1&1&2\\0&2&1\\1&0&2\end{smallmatrix}\right]$, and
+compare with expansion on the first column. (The determinant is $1$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Complete expansion (1.6.4)}
+\[
+\det A=\sum_{p\in S_n}(\sign p)\,a_{1,p(1)}a_{2,p(2)}\cdots a_{n,p(n)}.
+\]
+For $n=3$ this is (1.6.5); the diagonal mnemonic (1.6.6) works for $n=3$ but not for $n=4$.
+\end{result}
+
+\begin{gap}[``Carrying this out for $n\times n$ matrices leads to'': the derivation]\label{gap:complete}
+\begin{enumerate}[(a)]
+\item Write row $i$ of $A$ as $\sum_ja_{ij}e_j^t$. Expanding by linearity in each row in turn, show
+$\det A=\sum_fa_{1,f(1)}\cdots a_{n,f(n)}\det E_f$, the sum over \emph{all} maps $f:\{1,\dots,n\}\to\{1,\dots,n\}$, where $E_f$ is
+the matrix whose row $i$ is $e_{f(i)}^t$.
+\item If $f$ is not injective, $E_f$ has two equal rows; use Ex.~\ref{gap:1410gen}(c) to get $\det E_f=0$.
+\item If $f=p$ is a permutation, show $E_p=\sum_ie_{i,p(i)}$, which is the transpose of the permutation matrix $P$ (and also
+the matrix of $p^{-1}$). Use Cor.~1.4.15(b) or Ex.~\ref{gap:parity}(a) to get $\det E_p=\sign p$.
+\item Check that the $2\times2$ case reproduces the book's computation, and derive (1.6.5) for $n=3$.
+\item Explain the warning: the diagonal mnemonic for $n=4$ would produce $8$ terms, but (1.6.4) has $24$.
+\item Deduce from (1.6.4) that $\det A$ is a polynomial in the entries with coefficients $\pm1$, hence differentiable
+if the entries are differentiable functions of $t$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (cofactor matrix (1.6.7))}
+$\cof(A)_{ij}=(-1)^{i+j}\det A_{ji}$. Note the index reversal: $\cof(A)$ is the \emph{transpose} of the signed matrix of
+minors.
+\end{defn}
+
+\begin{gap}\label{gap:cofex}
+Verify the three-step computation (1.6.8). For $A=\left[\begin{smallmatrix}1&1&2\\0&2&1\\1&0&2\end{smallmatrix}\right]$, the minors are
+$\left[\begin{smallmatrix}4&-1&-2\\2&0&-1\\-3&1&2\end{smallmatrix}\right]$, after signs
+$\left[\begin{smallmatrix}4&1&-2\\-2&0&1\\-3&-1&2\end{smallmatrix}\right]$, and after transposing
+$\cof(A)=\left[\begin{smallmatrix}4&-2&-3\\1&0&-1\\-2&1&2\end{smallmatrix}\right]$. Check $\det A=1$ and $A\cof(A)=I$.
+\end{gap}
+
+\begin{result}{Theorem 1.6.9}
+Let $C=\cof(A)$ and $\alpha=\det A$. Then $CA=AC=\alpha I$. If $\alpha\ne0$, then $A$ is invertible and $A^{-1}=\alpha^{-1}C$.
+\end{result}
+
+\begin{outline}
+$(CA)_{ij}=\sum_\nu(-1)^{\nu+i}\det A_{\nu i}\,a_{\nu j}$ (1.6.10). For $i=j$ this is expansion on column $i$. For $i\neq j$,
+let $M$ be $A$ with column $i$ replaced by column $j$. Then $\det M=0$, and expanding $\det M$ on column $i$ gives exactly
+$(CA)_{ij}$. For $AC$: ``similar, using expansion by minors on rows'' \gapref{gap:169}.
+\end{outline}
+
+\begin{gap}\label{gap:169}
+\begin{enumerate}[(a)]
+\item In the $i\ne j$ case, justify $\det M=0$ (two equal columns; Cor.~1.4.15(c) with Ex.~\ref{gap:1410gen}(c)),
+$M_{\nu i}=A_{\nu i}$, and $m_{\nu i}=a_{\nu j}$.
+\item Do the omitted computation of $AC$. Show $(AC)_{ij}=\sum_\nu a_{i\nu}(-1)^{\nu+j}\det A_{j\nu}$. For $i=j$ this is expansion
+on row $i$. For $i\ne j$, replace row $j$ of $A$ by row $i$ and expand on row $j$.
+\item Alternatively, show $\cof(A^t)=\cof(A)^t$ and deduce $AC=\alpha I$ from $C'A^t=\alpha I$ with $C'=\cof(A^t)$ by transposing.
+\item Show the theorem recovers (1.1.17) for $n=2$, and gives another proof of Cor.~1.4.15(a) ($\Leftarrow$).
+\item (Cramer's rule, an easy consequence) If $\det A\ne0$, show the solution of $AX=B$ has
+$x_j=\det A^{(j)}/\det A$, where $A^{(j)}$ is $A$ with column $j$ replaced by $B$.
+\item (= Book Ex.~6.2) Show an integer matrix has an integer inverse iff $\det A=\pm1$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter states these without proof and does not use them in its proofs. They need no gap exercise here.
+\begin{itemize}
+\item The geometric meaning of $\det$ (area and volume of the image of the unit square or cube, with
+orientation). See Book Ex.~M.9.
+\item Uniqueness of the row echelon form (``we omit the proof''). An optional argument is given in
+Ex.~\ref{gap:echelon}(d).
+\item The Lagrange interpolation formula (Ex.~\ref{gap:interp}(d) asks for it).
+\item The matrix units as a \emph{basis}, and the standard basis of $\R^n$ (Chapter~3, (3.4.15)).
+\item $\GL_n$ as a group, and $S_n$ as a group (Chapter~2). Permutations again in Chapters~7 and 10.
+\item ``Most square matrices are invertible'' (an informal remark).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:assoc} & 1.4 (related) & associative law (1.1.8) \\
+\ref{gap:units} & 1.15 & matrix units (1.1.22)--(1.1.25) \\
+\ref{gap:1210}(b) & 2.1 & example (1.2.8) \\
+\ref{gap:1217} & 2.4 & Example 1.2.18 \\
+\ref{gap:1220}(c),(d) & 2.8, M.2 & Prop.~1.2.20 \\
+\ref{gap:1221}(d) & 2.10 & Thm.~1.2.21 \\
+\ref{gap:interp} & M.7 & Example 1.2.22 \\
+\ref{gap:transpose} & 3.1 & (1.3.1), Cor.~1.4.15(b) \\
+\ref{gap:1415}(b) & 4.5 & $\det A^t=\det A$ \\
+\ref{gap:1415}(d) & 4.6 & block triangular determinant \\
+\ref{gap:cycles}, \ref{gap:parity}(d) & 5.1, 5.2 & cycle notation, sign \\
+\ref{gap:1510}(c) & 5.3 & $P^{-1}=P^t$ \\
+\ref{gap:expand}, \ref{gap:cofex} & 6.1 & (1.6.1), (1.6.2), Thm.~1.6.9 \\
+\ref{gap:169}(f) & 6.2 & integer inverses \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text treats as obvious, omits, or states without proof.
+
+\end{document}

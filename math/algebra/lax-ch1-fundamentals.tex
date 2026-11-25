@@ -1,0 +1,683 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{K}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\spn}{span}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 1\\[2pt]
+\large Fundamentals\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, theorem and corollary of Chapter~1 is stated with the book's own label
+(Lax numbers results per chapter: Lemma~1, Lemma~2, Theorem~3, \dots; displayed equations
+(1), (2), \dots). Sections follow Lax's subsection headings. Each result is followed by an outline of
+the book's argument when the argument has steps worth separating. Every step the book skips
+(``clearly'', ``it is easy to verify'', ``repeat this step'', a result stated without proof, or a proof left
+to an exercise) is marked \gapref{gap:zero} and points to a gap exercise. Gap exercises are numbered
+consecutively through the chapter. Doing all of them gives complete proofs of the chapter's results.
+
+Lax leaves many proofs to his end-of-chapter exercises. Those gaps are marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when the book's \emph{Solutions of Selected Exercises} covers it.
+
+Notation: $K$ is $\R$ or $\C$ (Lax's standing convention), $X$ a linear space over $K$.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (explicit
+vectors of $\R^3$, polynomials of degree $<3$, specific subspaces) on which you compute the objects the
+section defines and check its statements by hand. They need only the definitions and statements of the
+section, so read those first, do the warm-ups, and then start on the proofs. Answers are in the last
+section; the numerical answers were checked by machine.
+
+%======================================================================
+\section{Linear Space, Isomorphism}
+%======================================================================
+
+\subsection*{Warm-ups}
+The warm-ups of this chapter use $\R^3$, with vectors written as rows, and the space $P$ of real polynomials
+of degree $<3$ (example (iv) below with $n=3$).
+
+\begin{warm}[Operations in $\R^3$]\label{w:ops}
+Let $x=(1,2,-1)$ and $y=(3,0,2)$. Compute $x+y$ and $2x-3y$, and find the vector $z$ with $x+z=y$. Check (8)
+on $x$ with $a=2$, $b=-3$ by computing both sides.
+\end{warm}
+
+\begin{warm}[A structure that is not a linear space]\label{w:notspace}
+On pairs $(x_1,x_2)$ of real numbers keep the usual addition, but define $k(x_1,x_2)=(kx_1,x_2)$. Check that
+(6), (7) and (9) hold. Compute $(1+1)x$ and $1x+1x$ for $x=(1,1)$. Which axiom fails? What is $0x$?
+\end{warm}
+
+\begin{warm}[Book Ex.~3 and 5 on an example]\label{w:polyiso}
+Let $p=2-t+t^2$ and $q=1+t$ in $P$.
+\begin{enumerate}[(a)]
+\item Write the coefficient arrays $(a_0,a_1,a_2)$ of $p$, $q$, $p+q$ and $3p$.
+\item Write the arrays of values $(f(-1),f(0),f(1))$ for $f=p$, $q$, $p+q$. Is the third the sum of the first
+two?
+\item Find the polynomial in $P$ whose array of values at $-1,0,1$ is $(1,0,3)$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[The spring equation]\label{w:spring}
+The functions $\cos t$ and $\sin t$ solve $\ddot x+x=0$.
+\begin{enumerate}[(a)]
+\item Find $(x(0),\dot x(0))$ for $x(t)=2\cos t-3\sin t$ and for $x(t)=\sqrt2\cos(t-\pi/4)$.
+\item Write down a solution with $(x(0),\dot x(0))=(3,-1)$.
+\item Do the solutions of $\ddot x+x=1$ form a linear space? Test the constant function $1$ and its double.
+\end{enumerate}
+\end{warm}
+
+\begin{defn}{Definition (linear space)}
+A \emph{linear space} $X$ over a field $K$ has an addition $x+y$ (1) that is commutative (2) and associative (3)
+and forms a group with neutral element $0$, $x+0=x$ (4), and inverse $-x$, $x+(-x)=0$ (5); and a
+multiplication $kx$ by scalars $k\in K$ that is associative, $k(ax)=(ka)x$ (6), distributive,
+$k(x+y)=kx+ky$ (7) and $(a+b)x=ax+bx$ (8), and satisfies $1x=x$ (9).
+\end{defn}
+
+\begin{gap}[= Book Ex.~1; solution in book appendix]\label{gap:zero}
+Show the zero vector is unique: if $x+z=x$ for all $x$, then $z=0$. Also show the additive inverse of each $x$ is
+unique. (Use (2)--(5); note Lax only writes the right-hand laws $x+0=x$, $x+(-x)=0$, and commutativity gives the left-hand ones.)
+\end{gap}
+
+\begin{result}{Deductions (10) and $(-1)x=-x$}
+$0x=0$ for all $x$ (10), and $(-1)x=-x$.
+\end{result}
+
+\begin{gap}[The book's derivation is too quick]\label{gap:0x}
+\begin{enumerate}[(a)]
+\item Lax says (10) ``follows from Exercise~1'' after setting $b=0$ in (8). Setting $b=0$ gives $ax=ax+0x$, i.e.\
+$0x$ is neutral for \emph{one} vector, which is not the hypothesis of Exercise~1. Prove (10) instead by
+cancellation: add $-(ax)$ to both sides and use (3), (5), (4).
+\item Prove $(-1)x=-x$: $x+(-1)x=1x+(-1)x=(1+(-1))x=0x=0$, then use uniqueness of inverses (Ex.~\ref{gap:zero}).
+\item Prove also $k0=0$ for every scalar $k$, and: $kx=0$ implies $k=0$ or $x=0$ (multiply by $k^{-1}$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~2]\label{gap:Kn0}
+Show the vector with all components zero is the zero element of componentwise addition in $K^n$, and verify that
+$K^n$ satisfies all of (2)--(9).
+\end{gap}
+
+\begin{result}{Example (spring equation)}
+The solutions of $\ddot x+x=0$ form a linear space, and $x\mapsto(x(0),\dot x(0))$ is linear.
+\end{result}
+
+\begin{remark}
+That this map is a \emph{bijection} onto $K^2$ (``the motion is completely determined'') uses existence and
+uniqueness for the ODE, which the book does not prove; see the deferred-claims list.
+\end{remark}
+
+\begin{defn}{Definition (isomorphism)}
+A one-to-one correspondence between two linear spaces over the same field that maps sums to sums and scalar
+multiples to scalar multiples.
+\end{defn}
+
+\begin{gap}[Isomorphism is an equivalence relation]\label{gap:isoequiv}
+Show the inverse of an isomorphism is an isomorphism, the composite of two isomorphisms is one, and an
+isomorphism maps $0$ to $0$. Conclude ``isomorphic'' is reflexive, symmetric and transitive.
+\end{gap}
+
+\begin{result}{Examples of linear spaces}
+(i) $K^n$, row vectors with componentwise operations; (ii) real functions on $\R$ ($K=\R$);
+(iii) $K$-valued functions on an arbitrary set $S$; (iv) polynomials of degree $<n$ with coefficients in $K$.
+\end{result}
+
+\begin{gap}[= Book Ex.~3, 4, 5; Ex.~3 solved in book appendix]\label{gap:examples}
+\begin{enumerate}[(a)]
+\item (Ex.~3) Show $a_0+a_1t+\dots+a_{n-1}t^{n-1}\mapsto(a_0,\dots,a_{n-1})$ is an isomorphism (iv)$\to$(i).
+Why is it one-to-one? (A polynomial \emph{is} its coefficient list; if you think of polynomials as functions,
+use that a nonzero polynomial of degree $<n$ has fewer than $n$ roots, so it is not the zero function when $K$ is infinite.)
+\item (Ex.~4) If $S=\{s_1,\dots,s_n\}$, show $f\mapsto(f(s_1),\dots,f(s_n))$ is an isomorphism (iii)$\to$(i).
+\item (Ex.~5) If $K=\R$ and $S=\{t_1,\dots,t_n\}$ are distinct reals, show $p\mapsto(p(t_1),\dots,p(t_n))$ is an
+isomorphism (iv)$\to$(iii). Injectivity: a polynomial of degree $<n$ with $n$ roots is $0$. Surjectivity: write down the
+Lagrange polynomials $q_k(t)=\prod_{j\ne k}(t-t_j)/(t_k-t_j)$ (they reappear in Ch.~2, Theorem~7).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Subspace}
+%======================================================================
+
+\subsection*{Warm-ups}
+In $\R^3$ let $Y=\{x:x_1+x_2+x_3=0\}$ and $Z=\{x:x_1=x_3\}$, and let $u=(1,0,-1)$, $v=(0,1,-1)$. In $P$ let
+$P_0=\{p:p(1)=0\}$. These are used again in the following sections.
+
+\begin{warm}[Which subsets are subspaces?]\label{w:subsets}
+Decide for each set whether it is a subspace. When it is not, give specific elements whose sum or multiple
+leaves the set. In $\R^3$: (a) $Y$; (b) $\{x:x_1+x_2+x_3=1\}$; (c) $\{x:x_1x_2=0\}$; (d) $Z$. In $P$:
+(e) $P_0$; (f) $\{p:p(0)=1\}$.
+\end{warm}
+
+\begin{warm}[Sum and intersection]\label{w:sumint}
+Find $Y\cap Z$. Write $(1,0,0)$ as $y+z$ with $y\in Y$, $z\in Z$ in two different ways, and compute the
+difference of your two $z$'s. What is $Y+Z$?
+\end{warm}
+
+\begin{warm}[Span]\label{w:span}
+Is $(3,-1,-2)$ a linear combination of $u$ and $v$? Is $(1,2,3)$? Write a general vector
+$(x_1,x_2,x_3)$ of $Y$ as a combination of $u$ and $v$. What is the subspace spanned by $u$ and $v$?
+\end{warm}
+
+\begin{warm}[A subspace of polynomials]\label{w:polysub}
+Check that $2t^2-3t+1$ lies in $P_0$ and write it as a linear combination of $t-1$ and $t^2-1$. Is $t^2$ a
+linear combination of $t-1$ and $t^2-1$?
+\end{warm}
+
+\begin{defn}{Definition (subspace)}
+A subset $Y\subseteq X$ is a \emph{subspace} if sums and scalar multiples of elements of $Y$ belong to $Y$.
+\end{defn}
+
+\begin{remark}[Looseness]
+Read literally, this lets $Y=\emptyset$ be a subspace. Every later use assumes $Y\ne\emptyset$, hence $0=0y\in Y$
+by (10). Add ``nonempty'' to the definition.
+\end{remark}
+
+\begin{gap}\label{gap:subsp}
+\begin{enumerate}[(a)]
+\item Show a nonempty subspace contains $0$ and $-y$ for each $y\in Y$, and is itself a linear space under the
+inherited operations.
+\item Verify the four examples of subspaces: (a) vectors in $K^n$ with first and last components $0$; (b) $\pi$-periodic
+functions; (c) constant functions on $S$; (d) even polynomials of degree $<n$.
+\item (= Book Ex.~8) Show $\{0\}$ is a subspace (the \emph{trivial subspace}).
+\item (= Book Ex.~20; answer in book appendix) Decide which of the following are subspaces of $\R^n$:
+$x_1\ge0$; $x_1+x_2=0$; $x_1+x_2+1=0$; $x_1=0$; $x_1\in\mathbb Z$. (Answer: only the second and fourth.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (sum, intersection)}
+$Y+Z=\{y+z:y\in Y,z\in Z\}$; $Y\cap Z$ is the set of vectors in both.
+\end{defn}
+
+\begin{gap}[= Book Ex.~6, 7; Ex.~7 solved in book appendix]\label{gap:sumint}
+If $Y,Z$ are subspaces, show $Y+Z$ and $Y\cap Z$ are subspaces. Show $Y+Z$ is the smallest subspace containing
+$Y\cup Z$, and that $Y\cup Z$ is generally not a subspace (example in $\R^2$).
+\end{gap}
+
+\begin{defn}{Definition (linear combination, span)}
+A \emph{linear combination} of $x_1,\dots,x_j$ is $k_1x_1+\dots+k_jx_j$. The vectors $x_1,\dots,x_m$
+\emph{span} $X$ if every $x\in X$ is a linear combination of them.
+\end{defn}
+
+\begin{gap}[= Book Ex.~9]\label{gap:span}
+Show the set of linear combinations of $x_1,\dots,x_j$ is a subspace, and it is contained in every subspace
+containing $x_1,\dots,x_j$. (It is the \emph{subspace spanned by} $x_1,\dots,x_j$.)
+\end{gap}
+
+%======================================================================
+\section{Linear Dependence}
+%======================================================================
+
+\subsection*{Warm-ups}
+As before $u=(1,0,-1)$, $v=(0,1,-1)$; in addition $w=(1,-2,1)$.
+
+\begin{warm}[Dependent or independent?]\label{w:dep}
+Decide, and give a nontrivial relation when the vectors are dependent: (a) $u,v,w$;
+(b) $(1,1,0),(0,1,1),(1,0,1)$; (c) the polynomials $1+t$, $1-t$, $1$; (d) the polynomials $1$, $t-1$,
+$(t-1)^2$; (e) the functions $1$, $\cos^2t$, $\cos2t$ on $\R$.
+\end{warm}
+
+\begin{warm}[Which vector is a combination of the others?]\label{w:combo}
+\begin{enumerate}[(a)]
+\item Express each of $u,v,w$ as a linear combination of the other two.
+\item The vectors $(1,0),(2,0),(0,1)$ of $\R^2$ are dependent. Which of them are linear combinations of the
+other two, and which is not?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[The exchange step of Lemma~1]\label{w:exchange}
+The vectors $x_1=(1,0,0)$, $x_2=(0,1,0)$, $x_3=(0,0,1)$ span $\R^3$, and $y_1=(0,1,1)$, $y_2=(1,1,1)$ are
+independent.
+\begin{enumerate}[(a)]
+\item Write $y_1$ in terms of $x_1,x_2,x_3$. Which of the $x_i$ can be replaced by $y_1$ so that the new set
+still spans $\R^3$, and which cannot?
+\item Replace $x_2$ by $y_1$, and express $x_2$ in terms of $y_1,x_1,x_3$.
+\item Write $y_2$ in terms of $y_1,x_1,x_3$. Which of $x_1,x_3$ can be replaced by $y_2$? Carry out the
+exchange and express $(1,2,3)$ in terms of the resulting spanning set.
+\end{enumerate}
+\end{warm}
+
+\begin{defn}{Definition (linearly dependent / independent)}
+$x_1,\dots,x_j$ are \emph{linearly dependent} if $k_1x_1+\dots+k_jx_j=0$ with not all $k_i=0$; otherwise
+\emph{linearly independent}.
+\end{defn}
+
+\begin{gap}[= Book Ex.~10; solution in book appendix]\label{gap:indep0}
+\begin{enumerate}[(a)]
+\item Show independent vectors are nonzero.
+\item Show $x_1,\dots,x_j$ ($j\ge2$) are dependent iff some $x_i$ is a linear combination of the others.
+Show also: if $x_1,\dots,x_j$ are independent and $x_1,\dots,x_j,x$ are dependent, then $x\in\spn(x_1,\dots,x_j)$.
+(Both are used repeatedly below.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 1 (exchange lemma)}
+If $x_1,\dots,x_n$ span $X$ and $y_1,\dots,y_j\in X$ are linearly independent, then $j\le n$.
+\end{result}
+
+\begin{outline}
+Write $y_1=\sum k_ix_i$. Since $y_1\ne0$, some $k_i\ne0$; solve for that $x_i$ and replace it by $y_1$: the new set still
+spans. ``If $j\ge n$, repeat this step $n-1$ more times'' to get that $y_1,\dots,y_n$ span $X$. If $j>n$, then $y_{n+1}$
+is a combination of $y_1,\dots,y_n$, contradicting independence \gapref{gap:exchange}.
+\end{outline}
+
+\begin{gap}[``Repeat this step'']\label{gap:exchange}
+Make the induction explicit. Suppose after $i$ steps ($i<n$, $i<j$) the set $y_1,\dots,y_i,x_{i+1},\dots,x_n$ spans $X$
+(after renumbering the $x$'s).
+\begin{enumerate}[(a)]
+\item Write $y_{i+1}=\sum_{m\le i}a_my_m+\sum_{m>i}b_mx_m$. Show some $b_m\ne0$; otherwise
+$y_1,\dots,y_{i+1}$ would be dependent. (This is the point the book does not mention: it is not enough that $y_{i+1}\ne0$.)
+\item Renumber so $b_{i+1}\ne0$; solve for $x_{i+1}$ and show $y_1,\dots,y_{i+1},x_{i+2},\dots,x_n$ spans $X$.
+\item Conclude: if $j>n$, after $n$ steps $y_1,\dots,y_n$ span $X$, so $y_{n+1}\in\spn(y_1,\dots,y_n)$, a contradiction.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Basis, Dimension}
+%======================================================================
+
+\subsection*{Warm-ups}
+$Y$, $Z$, $u$, $v$, $w$, $P$ and $P_0$ are as in the earlier warm-ups, and $e_1,e_2,e_3$ are the unit vectors of
+$\R^3$.
+
+\begin{warm}[A basis out of a spanning set (Lemma~2)]\label{w:extract}
+The vectors $u$, $v$, $w$ and $s=(1,1,-2)$ span $Y$. Express $w$ and $s$ in terms of $u$ and $v$. What is
+$\dim Y$? Which of the six pairs taken from $u,v,w,s$ are bases of $Y$?
+\end{warm}
+
+\begin{warm}[Completing to a basis (Theorem~4)]\label{w:complete}
+Which of $e_1,e_2,e_3$ complete the independent set $u,v$ to a basis of $\R^3$? Find the coefficients of
+$(1,2,3)$ in the basis $u,v,e_3$.
+\end{warm}
+
+\begin{warm}[Complements (Theorem~5)]\label{w:complement}
+Let $Z_1=\spn(e_3)$ and $Z_2=\spn((1,1,1))$. Decompose $x=(1,2,3)$ as $y+z$ with $y\in Y$ and $z\in Z_1$, and
+again with $z\in Z_2$. Check (11)$'$ in both cases. Is $Z$ a complement of $Y$?
+\end{warm}
+
+\begin{warm}[A basis of polynomials]\label{w:polybasis}
+The polynomials $1$, $t-1$, $(t-1)^2$ form a basis of $P$ (Warm-up~\ref{w:dep}(d) and $\dim P=3$). Find the
+coefficients of $t^2$ and of $p=2-t+t^2$ in this basis. Give a basis of $P_0$ and its dimension. Is $P_0$ a
+hyperplane? Decompose $p$ according to $P=\spn(1)\oplus P_0$.
+\end{warm}
+
+\begin{defn}{Definition (basis, finite dimensional)}
+A \emph{basis} is a finite set of vectors that spans $X$ and is linearly independent. $X$ is \emph{finite dimensional}
+if it has a basis. The dimension of $\{0\}$ is defined to be $0$.
+\end{defn}
+
+\begin{remark}
+For $X=\{0\}$ the only reasonable basis is the empty set (empty sum $=0$); the book sidesteps this by declaring
+$\dim\{0\}=0$. Keep the convention ``the empty set is a basis of $\{0\}$'' in mind in Lemma~2 and Theorems~4--6.
+\end{remark}
+
+\begin{result}{Lemma 2}
+A linear space spanned by finitely many vectors $x_1,\dots,x_n$ has a basis.
+\end{result}
+
+\begin{gap}\label{gap:lemma2}
+Write out the proof as an induction on $n$. Why does dropping an $x_i$ that is a combination of the rest keep the
+spanning property (Ex.~\ref{gap:indep0}(b))? What happens if all $x_i=0$?
+\end{gap}
+
+\begin{result}{Theorem 3}
+All bases of a finite-dimensional space $X$ have the same number of vectors, $\dim X$.
+\end{result}
+
+\begin{result}{Theorem 4}
+Every linearly independent set $y_1,\dots,y_j$ in a finite-dimensional $X$ can be completed to a basis of $X$.
+\end{result}
+
+\begin{gap}[Completing the basis]\label{gap:thm4}
+\begin{enumerate}[(a)]
+\item Show that if $x\notin\spn(y_1,\dots,y_j)$ then $y_1,\dots,y_j,x$ is independent.
+\item Explain why the process stops after at most $n-j$ steps, $n=\dim X$ (Lemma~1 with a basis of $X$ as spanning set).
+\item Corollary: in an $n$-dimensional space, any $n$ independent vectors form a basis, and any $n$ spanning vectors
+form a basis (for the latter use Lemma~2 and Theorem~3).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 5}
+(a) Every subspace $Y$ of a finite-dimensional $X$ is finite dimensional.
+(b) Every subspace $Y$ has a \emph{complement} $Z$: every $x$ decomposes uniquely as $x=y+z$, $y\in Y$, $z\in Z$
+(11), and $\dim X=\dim Y+\dim Z$ (11)$'$.
+\end{result}
+
+\begin{outline}
+Choose independent $y_1,y_2,\dots$ in $Y$ as long as possible; by Lemma~1 at most $\dim X$ of them, and a maximal set spans
+$Y$. Complete to a basis $y_1,\dots,y_j,z_{j+1},\dots,z_n$ of $X$ (Theorem~4), and let $Z=\spn(z_{j+1},\dots,z_n)$.
+``Clearly $Y$ and $Z$ are complements'' \gapref{gap:thm5}.
+\end{outline}
+
+\begin{gap}\label{gap:thm5}
+\begin{enumerate}[(a)]
+\item Why does a \emph{maximal} independent set in $Y$ span $Y$ (Ex.~\ref{gap:indep0}(b))? Treat $Y=\{0\}$ separately.
+\item Prove existence and uniqueness of $x=y+z$ from the basis property of $y_1,\dots,z_n$.
+\item Show: for subspaces $Y,Z$, uniqueness in (11) holds iff $Y\cap Z=\{0\}$. (Needed again in Theorem~7.)
+\item Show that if $Y\cap Z=\{0\}$ and $Y+Z=X$, then the union of a basis of $Y$ and a basis of $Z$ is a basis of $X$, so
+$\dim X=\dim Y+\dim Z$ for \emph{every} complement $Z$, not only the one constructed.
+\item Show complements are not unique when $0<\dim Y<\dim X$ (example in $\R^2$).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (direct sum, hyperplane)}
+$X=Y_1\oplus\dots\oplus Y_m$ if every $x$ is uniquely $x=y_1+\dots+y_m$, $y_i\in Y_i$ (12). An $(n-1)$-dimensional
+subspace of an $n$-dimensional space is a \emph{hyperplane}.
+\end{defn}
+
+\begin{gap}[= Book Ex.~11]\label{gap:dirsum}
+Prove $\dim X=\sum\dim Y_i$ (12)$'$ for $X=Y_1\oplus\dots\oplus Y_m$: show the union of bases of the $Y_i$ is a basis of $X$.
+Warning: for $m\ge3$ uniqueness is \emph{not} equivalent to pairwise $Y_i\cap Y_k=\{0\}$; give three lines in $\R^2$ as a
+counterexample.
+\end{gap}
+
+\begin{gap}[= Book Ex.~12]\label{gap:Kn}
+Show every $n$-dimensional $X$ over $K$ is isomorphic to $K^n$: given a basis $x_1,\dots,x_n$, map
+$\sum c_ix_i\mapsto(c_1,\dots,c_n)$. Why is this well defined and bijective? Show the isomorphism is not unique when
+$n\ge1$. (The book says $n>1$; for $n=1$ the maps $c\mapsto\lambda c$, $\lambda\ne0$, already differ, unless
+$K=\mathbb F_2$, which Lax excludes.) Conclude that two spaces over $K$ of the same finite dimension are isomorphic,
+and (converse) isomorphic spaces have the same dimension.
+\end{gap}
+
+%======================================================================
+\section{Quotient Space}
+%======================================================================
+
+\subsection*{Warm-ups}
+As before $Y=\{x:x_1+x_2+x_3=0\}$ and $Z=\{x:x_1=x_3\}$ in $X=\R^3$. Let $L=\spn((1,1,1))$.
+
+\begin{warm}[Congruence modulo $Y$]\label{w:congr}
+Sort the vectors $(1,2,3)$, $(6,0,0)$, $(2,2,2)$, $(1,1,1)$, $(0,3,0)$ into congruence classes mod $Y$.
+State a one-line test for $x\equiv x'\bmod Y$. Compute $\{(1,2,3)\}+\{(1,1,1)\}$ from these representatives,
+then from the representatives $(6,0,0)$ and $(0,3,0)$, and check that the two results are the same class.
+\end{warm}
+
+\begin{warm}[Two quotients of $\R^3$ (Theorem~6)]\label{w:quot}
+\begin{enumerate}[(a)]
+\item What is $\dim X/Y$? Write $\{(1,2,3)\}$ as a multiple of $\{e_1\}$ in $X/Y$.
+\item The vectors $(1,1,1),e_1,e_2$ form a basis of $X$, so $\{e_1\},\{e_2\}$ is a basis of $X/L$ by (13)$'$.
+Write $\{(1,2,3)\}$ and $\{e_3\}$ in this basis. Check (13) for $L$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Theorem~7 on two examples]\label{w:thm7}
+\begin{enumerate}[(a)]
+\item Check (14) for $U=Y$, $V=Z$ in $\R^3$, using Warm-up~\ref{w:sumint}.
+\item In $\R^4$ let $U=\spn((1,1,0,0),(0,0,1,1))$ and $V=\spn((1,0,1,0),(0,1,0,1))$. Find $U\cap V$ and
+$\dim(U+V)$. Is $U+V=\R^4$? Find one linear equation that describes $U+V$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Book Ex.~16 on an example]\label{w:polyquot}
+Let $Y_0\subset P$ be the polynomials vanishing at $t=0$ and $t=1$. Find a basis of $Y_0$, and $\dim Y_0$ and
+$\dim P/Y_0$. Which of $t^2$, $t$, $2t^2-t$, $1$ are congruent mod $Y_0$? Find the polynomial of degree $<2$
+in the class of $1+t+t^2$.
+\end{warm}
+
+\begin{warm}[Example (15), continued]\label{w:ex15}
+Take the four vectors as first displayed: $v_1=(1,1,0,1)$, $v_2=(1,-1,1,1)$, $v_3=(2,1,1,3)$,
+$v_4=(2,-1,2,3)$. Check $v_1-v_2-v_3+v_4=0$. What is the dimension of the subspace $U$ they span, and which
+triples of them are bases of $U$? Check that every $v_i$ satisfies $x_4=x_2+2x_3$. Is $(1,0,0,0)$ in $U$? Is
+$(0,0,0,1)$?
+\end{warm}
+
+\begin{defn}{Definition (congruence modulo $Y$)}
+$x_1\equiv x_2\bmod Y$ if $x_1-x_2\in Y$. This is an equivalence relation: symmetric, reflexive, transitive.
+The class of $x$ is $\{x\}$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~13, 14; solutions in book appendix]\label{gap:congr}
+\begin{enumerate}[(a)]
+\item Prove (i)--(iii), and that $x_1\equiv x_2$ implies $kx_1\equiv kx_2$.
+\item Show two congruence classes are identical or disjoint, and $\{x\}=x+Y$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (quotient space)}
+$X/Y$ is the set of congruence classes with $\{x\}+\{z\}=\{x+z\}$ and $k\{x\}=\{kx\}$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~15, plus the axioms the book does not check]\label{gap:quot}
+\begin{enumerate}[(a)]
+\item Show the operations do not depend on the representatives.
+\item Verify axioms (2)--(9) for $X/Y$. What is its zero? What is $-\{x\}$?
+\item Show $x\mapsto\{x\}$ is linear and onto, and $\{x\}=0$ iff $x\in Y$.
+\item In the book's example ($X=K^n$, $Y=\{(0,0,a_3,\dots,a_n)\}$), show $\{(a_1,\dots,a_n)\}\mapsto(a_1,a_2)$ is a
+well-defined isomorphism $X/Y\to K^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 6}
+If $Y$ is a subspace of a finite-dimensional $X$, then $\dim Y+\dim(X/Y)=\dim X$ (13).
+\end{result}
+
+\begin{outline}
+Complete a basis $y_1,\dots,y_j$ of $Y$ to a basis $y_1,\dots,y_j,x_{j+1},\dots,x_n$ of $X$, and show
+$\{x_{j+1}\},\dots,\{x_n\}$ (13)$'$ span $X/Y$ and are independent.
+\end{outline}
+
+\begin{gap}\label{gap:thm6}
+Check both steps: in (i) why $\{y_i\}=0$; in (ii) why $\sum c_k\{x_k\}=0$ means $\sum c_kx_k\in Y$
+(Ex.~\ref{gap:quot}(c)). Also justify that $X/Y$ is finite dimensional before talking about its dimension.
+\end{gap}
+
+\begin{gap}[= Book Ex.~16; solution in book appendix]\label{gap:polyY}
+Let $X$ be the polynomials of degree $<n$ and $Y$ those vanishing at distinct $t_1,\dots,t_j$, $j<n$.
+Show $Y$ is a subspace, $\dim Y=n-j$ ($Y=\{q(t)\prod_{i\le j}(t-t_i):\deg q<n-j\}$), and $\dim X/Y=j$; identify $X/Y$ with
+$K^j$ via $p\mapsto(p(t_1),\dots,p(t_j))$.
+\end{gap}
+
+\begin{result}{Corollary 6$'$}
+A subspace $Y$ of a finite-dimensional $X$ with $\dim Y=\dim X$ is all of $X$.
+\end{result}
+
+\begin{gap}[= Book Ex.~17]\label{gap:cor6}
+Prove Corollary~6$'$ in two ways: from (13) ($\dim X/Y=0$ forces $X/Y=\{0\}$), and from Theorem~4 (a basis of $Y$ is
+$n$ independent vectors in $X$).
+\end{gap}
+
+\begin{result}{Theorem 7}
+If $X=U+V$ for subspaces $U,V$ of a finite-dimensional $X$, and $W=U\cap V$, then
+$\dim X=\dim U+\dim V-\dim W$ (14).
+\end{result}
+
+\begin{outline}
+If $W=\{0\}$ this is (11)$'$. In general set $U_0=U/W$, $V_0=V/W$, $X_0=X/W$; then $U_0\cap V_0=\{0\}$ and
+$X_0=U_0+V_0$, so $\dim X_0=\dim U_0+\dim V_0$ (14)$'$; then apply (13) three times \gapref{gap:thm7}.
+\end{outline}
+
+\begin{gap}[The steps the proof asserts]\label{gap:thm7}
+\begin{enumerate}[(a)]
+\item The case $W=\{0\}$ is not literally (11)$'$, which was proved for the complement \emph{constructed} in
+Theorem~5. Use Ex.~\ref{gap:thm5}(c),(d).
+\item $U/W$ is a set of classes mod $W$ in $U$, while $X/W$ is a set of classes in $X$. Show
+$u+W\mapsto u+W$ identifies $U/W$ with the subspace $\{\{u\}:u\in U\}$ of $X/W$, preserving dimension.
+\item Show $U_0\cap V_0=\{0\}$: if $\{u\}=\{v\}$ with $u\in U$, $v\in V$, then $u-v\in W\subseteq V$, so $u\in W$ and $\{u\}=0$.
+\item Show $X_0=U_0+V_0$.
+\item Combine with (13) for $W\subseteq X$, $W\subseteq U$, $W\subseteq V$ to obtain (14).
+\item The hypothesis $X=U+V$ is not needed: apply the theorem to the space $U+V$ to get
+$\dim(U+V)=\dim U+\dim V-\dim(U\cap V)$ for any subspaces. Give a direct proof by extending a basis of $U\cap V$ to bases
+of $U$ and of $V$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~21; counterexample in book appendix]\label{gap:incl-excl}
+Show the three-subspace inclusion--exclusion formula
+$\dim(U+V+W)=\sum\dim U-\sum\dim(U\cap V)+\dim(U\cap V\cap W)$ is false: take three distinct lines through $0$ in $\R^2$
+($2\ne1+1+1-0-0-0+0$). Where does the proof of Ex.~\ref{gap:thm7}(f) break down?
+\end{gap}
+
+\begin{defn}{Definition (Cartesian sum)}
+For spaces $X_1,X_2$ over the same field, $X_1\oplus X_2$ is the set of pairs $(x_1,x_2)$ with componentwise operations.
+\end{defn}
+
+\begin{remark}
+Lax uses $\oplus$ both for this \emph{external} sum and for the \emph{internal} direct sum (12). Ex.~\ref{gap:cart}(b)
+shows they agree up to isomorphism.
+\end{remark}
+
+\begin{gap}[``It is easy to verify''; = Book Ex.~18, 19]\label{gap:cart}
+\begin{enumerate}[(a)]
+\item Verify that $X_1\oplus X_2$ is a linear space.
+\item Show $X_1\oplus X_2$ is the internal direct sum of $X_1\times\{0\}$ and $\{0\}\times X_2$, each isomorphic to $X_i$.
+Conversely, if $X=Y\oplus Z$ internally, $(y,z)\mapsto y+z$ is an isomorphism from the Cartesian sum.
+\item (Ex.~18) Show $\dim(X_1\oplus X_2)=\dim X_1+\dim X_2$.
+\item (Ex.~19; hint in book appendix) Show $Y\oplus X/Y$ is isomorphic to $X$. \emph{Hint:} compare dimensions using
+Theorem~6 and (c), then apply Ex.~\ref{gap:Kn}. For an explicit isomorphism, choose a complement $Z$ of $Y$ and
+show $Z\to X/Y$, $z\mapsto\{z\}$, is an isomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example (15)}
+Decide whether the four vectors $(1,1,0,1)$, $(1,-1,1,1)$, $(2,1,1,3)$, $(2,-1,2,3)$ (columns) are linearly dependent.
+This leads to the system (15) of four equations in $k_1,\dots,k_4$. (The book is inconsistent here: its vector equation
+and (15) use $(2,-1,0,3)$ for the fourth vector. With $(2,-1,0,3)$ the vectors are independent; with $(2,-1,2,3)$ they
+are dependent.)
+\end{result}
+
+\begin{remark}[Book misprint, confirmed from the page image, p.~11]
+The four vectors are first displayed with fourth vector $(2,-1,2,3)$, but in the vector equation and in system (15) it
+appears as $(2,-1,0,3)$; correspondingly the third equation of (15) reads $k_2+k_3=0$ instead of $k_2+k_3+2k_4=0$.
+The answer depends on which is meant (Ex.~\ref{gap:ex15}).
+\end{remark}
+
+\begin{gap}\label{gap:ex15}
+\begin{enumerate}[(a)]
+\item With $(2,-1,2,3)$, show the vectors are dependent: $v_1-v_2-v_3+v_4=0$.
+\item With $(2,-1,0,3)$, show system (15) as printed has only the trivial solution (the $4\times4$ matrix has rank $4$).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+%======================================================================
+\begin{itemize}
+\item The solutions of $\ddot x+x=0$ (and of a linear ODE of order $n$) form a space of dimension $2$ (resp.\ $n$), and
+$x\mapsto(x(0),\dot x(0))$ is a bijection. Needs existence and uniqueness for linear ODEs, not proved in the book.
+\item An algorithm for solving linear systems such as (15): Chapters~3 and 4.
+\item Criteria for finite dimensionality of Euclidean and normed spaces: Chapters~7 and 14.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Solution in appendix?} \\ \hline
+\ref{gap:zero} & 1 & yes \\
+\ref{gap:Kn0} & 2 & no \\
+\ref{gap:examples} & 3, 4, 5 & Ex.~3 only \\
+\ref{gap:subsp}(c),(d) & 8, 20 & Ex.~20 (answer only) \\
+\ref{gap:sumint} & 6, 7 & Ex.~7 \\
+\ref{gap:span} & 9 & no \\
+\ref{gap:indep0}(a) & 10 & yes \\
+\ref{gap:dirsum} & 11 & no \\
+\ref{gap:Kn} & 12 & no \\
+\ref{gap:congr} & 13, 14 & yes (parts) \\
+\ref{gap:quot}(a) & 15 & no \\
+\ref{gap:polyY} & 16 & yes \\
+\ref{gap:cor6} & 17 & no \\
+\ref{gap:cart}(c),(d) & 18, 19 & Ex.~19 (hint) \\
+\ref{gap:incl-excl} & 21 & yes \\
+\end{tabular}
+\end{center}
+Every other gap exercise is a step the text treats as obvious or skips.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:ops} $x+y=(4,2,1)$, $2x-3y=(-7,4,-8)$, $z=y-x=(2,-2,3)$. Both sides of (8) are
+$-x=(-1,-2,1)=(2,4,-2)+(-3,-6,3)$.
+
+\ans{w:notspace} $(1+1)x=(2,1)$ but $1x+1x=(1,1)+(1,1)=(2,2)$, so (8) fails. $0x=(0,1)$, which is not the zero
+vector $(0,0)$, so (10) fails as well.
+
+\ans{w:polyiso} (a) $(2,-1,1)$, $(1,1,0)$, $(3,0,1)$, $(6,-3,3)$. (b) $(4,2,2)$, $(0,1,2)$, $(4,3,4)$; yes.
+(c) $t+2t^2$.
+
+\ans{w:spring} (a) $(2,-3)$ and $(1,1)$, since $\sqrt2\cos(t-\pi/4)=\cos t+\sin t$. (b) $3\cos t-\sin t$.
+(c) No: $x=1$ is a solution but $2x=2$ is not ($0+2\ne1$), and the zero function is not a solution.
+
+\ans{w:subsets} Subspaces: (a), (d), (e). Not subspaces: (b) $(1,0,0)+(1,0,0)=(2,0,0)$ has coordinate sum $2$;
+(c) $(1,0,0)+(0,1,0)=(1,1,0)$; (f) $1+1=2$ has value $2$ at $0$.
+
+\ans{w:sumint} $Y\cap Z=\spn((1,-2,1))$. For example $(1,0,0)=(1,-1,0)+(0,1,0)=(0,1,-1)+(1,-1,1)$; the two
+$z$'s differ by $(1,-2,1)\in Y\cap Z$. $Y+Z=\R^3$: it contains $e_1$ as shown, $e_2\in Z$, and
+$e_3=(0,-1,1)+(0,1,0)$.
+
+\ans{w:span} $(3,-1,-2)=3u-v$. $(1,2,3)$ is not a combination: every combination of $u,v$ has coordinate sum
+$0$. $(x_1,x_2,x_3)=x_1u+x_2v$ when $x_3=-x_1-x_2$. The span is $Y$.
+
+\ans{w:polysub} $2\cdot1-3+1=0$, and $2t^2-3t+1=2(t^2-1)-3(t-1)$. No: every combination of $t-1$ and $t^2-1$
+vanishes at $t=1$, and $t^2$ does not.
+
+\ans{w:dep} (a) Dependent: $u-2v-w=0$. (b) Independent ($k_1+k_3=0$, $k_1+k_2=0$, $k_2+k_3=0$ force all
+$k_i=0$). (c) Dependent: $(1+t)+(1-t)-2\cdot1=0$. (d) Independent (compare the coefficients of $t^2$, then
+$t$, then $1$). (e) Dependent: $1-2\cos^2t+\cos2t=0$.
+
+\ans{w:combo} (a) $w=u-2v$, $u=2v+w$, $v=\tfrac12u-\tfrac12w$. (b) $(2,0)=2(1,0)$ and $(1,0)=\tfrac12(2,0)$;
+$(0,1)$ is not a combination of the other two.
+
+\ans{w:exchange} (a) $y_1=x_2+x_3$. $x_2$ or $x_3$ can be replaced; $x_1$ cannot, because $y_1,x_2,x_3$ all have
+first component $0$. (b) $x_2=y_1-x_3$. (c) $y_2=y_1+x_1$. Only $x_1$ can be replaced (the coefficient of $x_3$
+is $0$); $x_1=y_2-y_1$, and $(1,2,3)=y_1+y_2+x_3$.
+
+\ans{w:extract} $w=u-2v$, $s=u+v$. $\dim Y=2$. All six pairs are bases: no two of the four vectors are
+proportional.
+
+\ans{w:complete} Each of $e_1,e_2,e_3$ works, since none lies in $Y=\spn(u,v)$. $(1,2,3)=u+2v+6e_3$.
+
+\ans{w:complement} $(1,2,3)=(1,2,-3)+(0,0,6)=(-1,0,1)+(2,2,2)$. In both cases $3=2+1$. $Z$ is not a complement
+of $Y$: $Y\cap Z\ne\{0\}$ (and $2+2\ne3$).
+
+\ans{w:polybasis} $t^2=1+2(t-1)+(t-1)^2$ and $p=2+(t-1)+(t-1)^2$. $P_0$ has basis $t-1$, $(t-1)^2$, dimension
+$2=3-1$, so it is a hyperplane. $p=2+(t^2-t)$.
+
+\ans{w:congr} $x\equiv x'$ iff the coordinate sums agree. Classes: $\{(1,2,3),(6,0,0),(2,2,2)\}$ (sum $6$) and
+$\{(1,1,1),(0,3,0)\}$ (sum $3$). The sums $(2,3,4)$ and $(6,3,0)$ both have coordinate sum $9$.
+
+\ans{w:quot} (a) $\dim X/Y=3-2=1$ and $\{(1,2,3)\}=6\{e_1\}$. (b) $\{(1,2,3)\}=-2\{e_1\}-\{e_2\}$, because
+$(1,2,3)=3(1,1,1)-2e_1-e_2$; $\{e_3\}=-\{e_1\}-\{e_2\}$. (13): $1+2=3$.
+
+\ans{w:thm7} (a) $\dim(Y+Z)=3=2+2-1$. (b) $U\cap V=\spn((1,1,1,1))$, $\dim(U+V)=2+2-1=3$, so $U+V\ne\R^4$.
+$U+V=\{x:x_1-x_2-x_3+x_4=0\}$.
+
+\ans{w:polyquot} $Y_0=\spn(t^2-t)$, $\dim Y_0=1$, $\dim P/Y_0=2$. $t^2\equiv t\equiv2t^2-t$ (values $0,1$ at
+$t=0,1$); $1$ is in a different class (values $1,1$). The class of $1+t+t^2$ contains $1+2t$.
+
+\ans{w:ex15} $\dim U=3$. All four triples are bases of $U$, because the relation has all four coefficients
+nonzero, so each $v_i$ is a combination of the other three. $(1,0,0,0)=2v_1+v_2-v_3\in U$;
+$(0,0,0,1)\notin U$, since $1\ne0+2\cdot0$.
+
+\end{document}

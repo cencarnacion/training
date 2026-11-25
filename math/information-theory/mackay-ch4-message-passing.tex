@@ -1,0 +1,993 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  graph/.style={x=1cm,y=1cm,baseline=(current bounding box.center)},
+  vx/.style={circle,draw,semithick,inner sep=0pt,minimum size=5.6mm,font=\small\upshape},
+  bx/.style={rounded corners=3pt,draw,semithick,inner sep=2.5pt,font=\small\upshape},
+  ue/.style={semithick},
+  de/.style={semithick,-{Stealth[length=2mm,width=1.6mm]}},
+  glabel/.style={font=\small\upshape},
+  cost/.style={font=\footnotesize\upshape,inner sep=3pt},
+}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\msg}[2]{#1\!\to\!#2}
+\newcommand{\seq}[1]{\langle #1\rangle}
+\newcommand{\up}{\mathrm{up}}
+\newcommand{\down}{\mathrm{down}}
+% grid drawing: node (row,col) sits at (1.25*col, -1.05*row)
+\newcommand{\gn}[2]{\node[vx] (n#1#2) at (1.25*#2,-1.05*#1) {\scriptsize$#1#2$};}
+\newcommand{\gnl}[3]{\node[vx] (n#1#2) at (1.25*#2,-1.05*#1) {\scriptsize #3};}
+\newcommand{\gE}[4]{\draw[de] (n#1#2) -- (n#3#4);}
+\newcommand{\gEc}[6]{\draw[de] (n#1#2) -- node[#6,cost] {$#5$} (n#3#4);}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's argument, step by step.}\ }{\par\smallskip}
+
+\title{MacKay, \emph{Information Theory, Inference, and Learning Algorithms}\\
+(Draft 2.3.5, February 2002), Chapter 4\\[2pt]
+\large Message Passing\\[2pt]
+\normalsize Every definition, example and result, with exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each rule-set, example, exercise and claim of Chapter~4 is stated with the book's label (rule-set~A,
+Example~4.1, Figure~4.6, Exercise~4.2, \dots). Claims the book makes in running text get a descriptive
+tag. Section $k$ here is the book's \S4.$k$, and gap exercises are numbered by section, so
+Exercise~2.3 belongs to \S4.2.
+
+\textbf{Numbering.} Labels follow the draft named in the title. In the published edition (2003)
+this material is Chapter~16, where it gains a section on finding the lowest-cost path, and the
+twelve-ball problem (Exercise~4.4 here) is Exercise~4.1.
+
+The chapter is informal: it states its algorithms as rules for soldiers and gives no proofs. After
+each statement you get the book's argument as an outline when it has steps worth separating. Every
+step the book skips or asserts is marked like this, \gapref{gap:ruleA}, and points to a numbered
+\emph{gap exercise}. Doing every gap exercise in a section gives complete proofs that the section's
+algorithms do what the book says. Where a gap is one of the book's exercises, that is noted as
+``(= Book Ex.~4.$n$)''. Where the book gives a solution, or the exercise has a definite numerical
+answer, the answer is stated so you can check your work. Every such number was computed by machine,
+and the message-passing results were also confirmed by brute-force enumeration.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete graphs on
+which you run the section's rules by hand. They need only the rule-sets and definitions of the
+section, so read those first, do the warm-ups, and then start on the proofs. Every graph is drawn.
+Answers are in the last section; all of them were computed by machine.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item \textbf{Graphs.} A graph is finite and undirected, with no loops or multiple edges, unless it
+is called directed. A \emph{tree} is a connected graph with no cycle. Facts used freely: a tree on
+$n$ vertices has $n-1$ edges; a tree on at least two vertices has at least two \emph{leaves}
+(vertices with one neighbour); deleting an edge $uv$ from a tree leaves exactly two components, one
+containing $u$ and one containing $v$. An edge of a connected graph whose deletion disconnects it is
+a \emph{bridge}.
+\item \textbf{Distance.} $d(u,v)$ is the number of edges on a shortest path. The
+\emph{eccentricity} of $u$ is $\max_v d(u,v)$; the \emph{diameter} is the largest eccentricity.
+\item \textbf{Messages and rounds.} Each participant knows only who its neighbours are and what
+they have said to it. The book does not say when messages are sent. For statements about time, this
+document uses \emph{synchronous rounds}: in round $t$ everyone who is able to send a message they
+have not yet sent does so, using only messages received in rounds $1,\dots,t-1$. This convention is
+mine. Correctness does not depend on it (Ex.~\ref{gap:async}).
+\item \textbf{Directed acyclic graphs.} In \S4.2 edges are directed. A \emph{path} from $A$ to $B$
+is a sequence of vertices, each joined to the next by an edge in the forward direction. If $(u,v)$
+is an edge, $u$ is an \emph{upstream} neighbour of $v$ and $v$ a \emph{downstream} neighbour of $u$;
+$\up(v)$ and $\down(v)$ denote the two sets.
+\item \textbf{Random.} A \emph{random path} is one drawn uniformly from the set of all paths from
+$A$ to $B$, as in the book.
+\end{itemize}
+
+\subsection*{Text notes}
+The PDF text of this chapter extracts cleanly. The figures do not: every graph and every message
+value below was read from the page images and redrawn, and each one was checked by rerunning the
+rules by machine. The PDF page is the book page $+1$. Two slips in the text:
+the body calls the grid of Figure~4.4 ``rectangular'' and the caption calls it ``triangular''
+(the caption is right; see Ex.~\ref{gap:forward}), and the last sentence of \S4.3 has stray words (``solutions
+to and other low-cost solutions''). The superscript ``A1'' on Exercises~4.2 and~4.3 is the book's
+rating: recommended, difficulty~1.
+
+%======================================================================
+\section{Counting (\S4.1)}
+%======================================================================
+
+\subsection*{Warm-ups}
+Read rule-sets A and B below first. Three graphs are used:
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \i in {1,...,5} \node[vx] (l\i) at (1.2*\i-1.2,0) {$\i$};
+\foreach \i/\j in {1/2,2/3,3/4,4/5} \draw[ue] (l\i) -- (l\j);
+\node[glabel] at (0,-0.6) {front};
+\node[glabel] at (4.8,-0.6) {back};
+\node[glabel] at (2.4,-1.3) {$L$};
+\begin{scope}[xshift=7.3cm]
+\node[vx] (a) at (0,0.8) {$a$};
+\node[vx] (c) at (0,-0.8) {$c$};
+\node[vx] (b) at (1.3,0) {$b$};
+\node[vx] (d) at (2.6,0) {$d$};
+\node[vx] (e) at (3.9,0) {$e$};
+\node[vx] (f) at (3.9,1.2) {$f$};
+\node[vx] (g) at (5.2,0) {$g$};
+\node[vx] (h) at (6.5,0) {$h$};
+\draw[ue] (a) -- (b);
+\draw[ue] (b) -- (c);
+\draw[ue] (b) -- (d);
+\draw[ue] (d) -- (e);
+\draw[ue] (e) -- (f);
+\draw[ue] (e) -- (g);
+\draw[ue] (g) -- (h);
+\node[glabel] at (3.25,-1.3) {$T$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+$L$ is a line of five soldiers. $T$ is a tree with edges $ab,\ bc,\ bd,\ de,\ ef,\ eg,\ gh$. The third
+graph, $T^+$, is $T$ with the extra edge $cd$.
+
+\begin{warm}[Rule-set A on a line]\label{w:lineA}
+Run rule-set A on $L$. Write down the four numbers said backward (from $i$ to $i+1$) and the four
+said forward. Soldier~4 is the commander: which two numbers does he hear, and what total does he
+compute? Do the same for soldier~1, treating the missing message as $0$.
+\end{warm}
+
+\begin{warm}[Rule-set B on a line]\label{w:lineB}
+Run rule-set B on $L$ in synchronous rounds. For each soldier give $N$, and for each of the eight
+messages give its value and the round in which it is sent. Which soldier knows the total first, and
+after which round does each soldier know it?
+\end{warm}
+
+\begin{warm}[Rule-set B on a tree]\label{w:treeB}
+Run rule-set B on $T$. Give all fourteen messages $\msg uv$. Check that the two messages on each
+edge add up to $8$, and that $V+1=8$ at every vertex.
+\end{warm}
+
+\begin{warm}[Timing on the tree]\label{w:treetime}
+In synchronous rounds on $T$, in which round is each of the fourteen messages sent? After which
+round does each vertex know the total? Compute the eccentricity of each vertex and compare.
+\end{warm}
+
+\begin{warm}[Step 3 against step 4(b)]\label{w:step34}
+Vertex $b$ of $T$ sends one message under step~3 and is told to send three under step~4(b). List
+all four, with the values of $V$ and $v_n$ used for each. Which one is a repeat?
+\end{warm}
+
+\begin{warm}[A cycle stops everything]\label{w:cycle}
+Run rule-set B on $T^+$. Which messages are sent, and with what values? For each of $b$, $c$, $d$
+give $N$ and the number $m$ of messages it ends up with. Does anyone learn the total?
+\end{warm}
+
+\begin{warm}[A star]\label{w:star}
+A star has a centre $o$ joined to four leaves $1,2,3,4$. Run rule-set B. Who knows the total after
+round~1, and who after round~2? How many messages are sent altogether?
+\end{warm}
+
+\begin{defn}{Message-passing rule-set A (counting a line)}
+The soldiers stand in a line. Each can say a single integer to the soldier in front and to the
+soldier behind, and can add one to a number.
+\begin{enumerate}[1.]
+\item The front soldier says ``one'' to the soldier behind.
+\item The backmost soldier says ``one'' to the soldier in front.
+\item A soldier who is told a number from one side adds one to it and says the result to the
+soldier on the other side.
+\end{enumerate}
+\end{defn}
+
+\begin{result}{Figure 4.1 (a line of five)}
+Five soldiers in a line; the commander is fourth from the left. The numbers passed from left to
+right are $1,2,3,4$ and the numbers passed from right to left are $1,2,3,4$.
+\end{result}
+
+\begin{result}{Claim (the commander's sum, \S4.1)}
+The number said to the commander by the soldier in front of him is the number of soldiers in front
+of him, and the number said by the soldier behind is the number behind him. So
+\[
+\text{total}=(\text{number heard from the front})+(\text{number heard from behind})+1,
+\]
+and the commander needs only to add two numbers. The method uses local communication, storage of
+integers, and addition.
+\end{result}
+
+\begin{gap}[The book states what the messages mean without proof]\label{gap:ruleA}
+Number the soldiers $1,\dots,n$ from the front, with $n\ge2$.
+\begin{enumerate}[(a)]
+\item Prove by induction on $k$ that the number soldier $k$ says to soldier $k+1$ is $k$, for
+$1\le k\le n-1$. Prove that the number soldier $k$ says to soldier $k-1$ is $n-k+1$, for $2\le k\le n$.
+\item Deduce the commander's sum for a commander at position $k$ with $1<k<n$. What should a
+commander at position $1$ or $n$ do, given that he hears only one number?
+\item Show that \emph{every} soldier can compute the total, not only the commander. So ``commander''
+plays no role in the rules.
+\item The rules do not cover $n=1$: the single soldier is both front and backmost and has nobody to
+speak to. What should he conclude? Check that $n=2$ works as written.
+\item Show that exactly $2(n-1)$ numbers are said, that the largest is $n-1$, and that in synchronous
+rounds soldier $k$ knows the total after round $\max(k-1,\,n-k)$. Who knows it first?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (separation, \S4.1)}
+The total number of soldiers \emph{separates}: it is the number in front of a point plus the number
+behind that point (plus one for the soldier at the point), and those two numbers can be computed
+separately, each from one side only.
+\end{defn}
+
+\begin{result}{Claim (a swarm with cycles, Figure 4.2)}
+Figure~4.2 shows fourteen guerillas joined by fifteen lines, with cycles. Rule-set A cannot count
+them: it is not defined who is in front and who is behind, and a guerilla on a cycle, such as
+``Jim'', cannot split the others into two groups that are counted separately. A swarm \emph{can}
+be counted by a modified algorithm if its graph has no cycles.
+\end{result}
+
+Figures~4.2 and~4.3, redrawn with labels. Figure~4.3 is the tree drawn with solid lines.
+Figure~4.2 has the two dashed edges $7\,8$ and $6\,J$ as well. $C$ is the commander and $J$ is Jim.
+\begin{center}
+\begin{tikzpicture}[graph,x=1.25cm]
+\node[vx] (1) at (2.2,-0.95) {$1$};
+\node[vx] (2) at (1.0,-1.65) {$2$};
+\node[vx] (3) at (1.75,-2.1) {$3$};
+\node[vx] (4) at (1.58,-3.18) {$4$};
+\node[vx] (5) at (0.9,-3.75) {$5$};
+\node[vx] (6) at (1.95,-4.2) {$6$};
+\node[vx] (7) at (3.55,-1.42) {$7$};
+\node[vx] (C) at (4.3,-2.32) {$C$};
+\node[vx] (8) at (5.12,-1.65) {$8$};
+\node[vx] (9) at (5.65,-0.95) {$9$};
+\node[vx] (10) at (6.33,-1.85) {$10$};
+\node[vx] (11) at (4.62,-3.25) {$11$};
+\node[vx] (J) at (3.5,-3.62) {$J$};
+\node[vx] (12) at (5.2,-4.1) {$12$};
+\draw[ue] (1) -- (7);
+\draw[ue] (1) -- (3);
+\draw[ue] (2) -- (3);
+\draw[ue] (3) -- (4);
+\draw[ue] (4) -- (5);
+\draw[ue] (4) -- (6);
+\draw[ue] (7) -- (C);
+\draw[ue] (C) -- (8);
+\draw[ue] (8) -- (9);
+\draw[ue] (8) -- (10);
+\draw[ue] (C) -- (11);
+\draw[ue] (11) -- (J);
+\draw[ue] (11) -- (12);
+\draw[ue,dashed] (7) -- (8);
+\draw[ue,dashed] (6) -- (J);
+\end{tikzpicture}
+\end{center}
+
+\begin{defn}{Example 4.1 and message-passing rule-set B (counting a tree)}
+The task of Example~4.1 is to describe an algorithm that counts a swarm whose connections form a
+cycle-free graph, as in Figure~4.3. The book's answer is rule-set B, which each guerilla follows:
+\begin{enumerate}[1.]
+\item Count your neighbours; call the number $N$.
+\item Keep track of the number $m$ of messages you have received from neighbours and of their
+values $v_1,\dots,v_N$. Let $V$ be the running total of the values received.
+\item If $m=N-1$, find the neighbour who has not sent you a message and tell them $V+1$.
+\item If $m=N$, then
+\begin{enumerate}[(a)]
+\item $V+1$ is the required total;
+\item say to each neighbour $n$ the number $V+1-v_n$.
+\end{enumerate}
+\end{enumerate}
+\end{defn}
+
+\begin{result}{Claim (rule-set B, \S4.1)}
+On a tree, rule-set B produces messages from which every guerilla can deduce the total number in
+the tree.
+\end{result}
+
+\begin{gap}[The book gives the rules and no argument]\label{gap:ruleB}
+Let $T$ be a tree on $n\ge2$ vertices. For an edge $uv$ let $s(\msg uv)$ be the number of vertices
+in the component of $T-uv$ that contains $u$. So $s(\msg uv)+s(\msg vu)=n$.
+\begin{enumerate}[(a)]
+\item Show that a leaf has $N=1$ and $m=0=N-1$ at the start, so it immediately says $1$ to its
+neighbour. This is how the process starts; compare rules 1 and 2 of rule-set A.
+\item Show that for a vertex $u$ with neighbours $n_1,\dots,n_N$,
+$s(\msg u{n_j})=1+\sum_{i\ne j}s(\msg{n_i}u)$.
+\item Prove by induction on $s(\msg uv)$ that the message $\msg uv$ is eventually sent and has
+value $s(\msg uv)$. You must show both that $u$ gets the $N-1$ messages it needs, and that when it
+sends under step~3 the neighbour it has not heard from is $v$, or else it sends under step~4(b).
+\item Deduce that every vertex eventually has $m=N$ and then $V+1=n$.
+\item Step~4(b) tells a vertex to speak to \emph{every} neighbour, including the one it already
+addressed under step~3. Show that the two values agree, so the repeat can be dropped. Then show
+that exactly $2(n-1)$ distinct messages are sent, one in each direction on each edge.
+\item When can a vertex reach $m=N$ without ever having had $m=N-1$ at a moment when it could
+act? Show that step~4(b) then sends the right value to all $N$ neighbours.
+\item Check on Figure~4.3: the commander $C$ receives $7$ from vertex~$7$, $3$ from vertex~$8$
+and $3$ from vertex~$11$, and $7+3+3+1=14$. Jim receives the single message $13$.
+\item What does rule-set B do on a single isolated guerilla ($n=1$, $N=0$)?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Rule-set B on a line is rule-set A]\label{gap:AvsB}
+\begin{enumerate}[(a)]
+\item Show that on a line of $n\ge2$ soldiers rule-set B sends exactly the messages of rule-set A,
+and that step~4(a) is the commander's sum.
+\item Rule-set A needs each soldier to know which neighbour is in front. Rule-set B does not. What
+does a soldier need to know under rule-set B?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Timing; not in the book]\label{gap:time}
+Use synchronous rounds on a tree $T$ with $n\ge2$ vertices.
+\begin{enumerate}[(a)]
+\item Let $h(\msg uv)$ be one more than the largest distance from $u$ to a vertex on $u$'s side of
+$T-uv$. Show that the message $\msg uv$ is first sent in round $h(\msg uv)$.
+\item Deduce that $u$ knows the total at the end of round $\mathrm{ecc}(u)$, its eccentricity, and no
+earlier. So everybody knows the total after as many rounds as the diameter.
+\item Check on Figure~4.3: vertices $1$ and $7$ know after round~4; $3$ and $C$ after round~5;
+$2,4,8,11$ after round~6; the six remaining vertices, Jim among them, after round~7. The diameter
+is $7$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Order of events does not matter; not in the book]\label{gap:async}
+Suppose messages are delivered one at a time in an arbitrary order, with arbitrary delays, and a
+guerilla acts whenever its count $m$ changes. Reread your proof of Ex.~\ref{gap:ruleB}(c) and check
+that it never used synchronous rounds. Conclude that the values of the $2(n-1)$ messages are the
+same for every schedule.
+\end{gap}
+
+\begin{gap}[Why cycles defeat the method; the book gives one sentence]\label{gap:cycles}
+Let $G$ be a connected graph, and run rule-set B on it.
+\begin{enumerate}[(a)]
+\item Let $G$ be a single cycle on $n\ge3$ vertices. Show that no message is ever sent.
+\item In general, call the direction $\msg uv$ of an edge \emph{good} if $uv$ is a bridge and
+$u$'s side of $G-uv$ is a tree. Show that a message is sent along $\msg uv$ if and only if
+$\msg uv$ is good, and that its value is then the number of vertices on $u$'s side.
+\item Deduce that if $G$ has a cycle then no vertex ever reaches $m=N$, so nobody learns the total.
+(Show that a vertex with all $N$ incoming directions good forces $G$ to be a tree.)
+\item Check on Figure~4.2: exactly five messages are sent, each with value $1$, namely
+$\msg23$, $\msg54$, $\msg98$, $\msg{10}8$ and $\msg{12}{11}$. Then everything stops.
+\item Make the book's sentence about Jim precise: for a vertex $u$ on a cycle and a neighbour $v$ on
+that cycle, show that deleting the edge $uv$ does not separate the graph, so there is no well-defined
+``number on $v$'s side''.
+\item Suppose every guerilla on a cycle ignores rule-set B and uses this rule instead: whenever told
+a number by one neighbour, add one and tell every other neighbour. On a single cycle, with one
+guerilla starting by saying ``one'' to both neighbours, show that the numbers grow without bound.
+This is what goes wrong if rule-set A is applied naively.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Path-counting (\S4.2)}
+%======================================================================
+
+\subsection*{Warm-ups}
+Read the definitions and the forward and backward passes below first. Node $ij$ of a grid is in
+row $i$ and column $j$, both counted from $0$; edges point right (east, E) and down (south, S). In each
+graph $A$ is the top-left node and $B$ the bottom-right node, except in $K$, where they are marked.
+\begin{center}
+\begin{tikzpicture}[graph]
+% G: full 3x3
+\gnl00{$A$}\gn01\gn02\gn10\gn11\gn12\gn20\gn21\gnl22{$B$}
+\gE0001\gE0102\gE1011\gE1112\gE2021\gE2122
+\gE0010\gE1020\gE0111\gE1121\gE0212\gE1222
+\node[glabel] at (1.25,-2.9) {$G$};
+\begin{scope}[xshift=4.3cm]
+% H: 3x4 minus 11
+\gnl00{$A$}\gn01\gn02\gn03\gn10\gn12\gn13\gn20\gn21\gn22\gnl23{$B$}
+\gE0001\gE0102\gE0203\gE1213\gE2021\gE2122\gE2223
+\gE0010\gE1020\gE0212\gE1222\gE0313\gE1323
+\node[glabel] at (1.875,-2.9) {$H$};
+\end{scope}
+\begin{scope}[xshift=10cm]
+% S: staircase of Fig 4.6
+\gnl00{$A$}\gn01\gn02\gn03\gn11\gn12\gn13\gn22\gn23\gnl33{$B$}
+\gE0001\gE0102\gE0203\gE1112\gE1213\gE2223
+\gE0111\gE0212\gE0313\gE1222\gE1323\gE2333
+\node[glabel] at (0.6,-2.9) {$S$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{center}
+\begin{tikzpicture}[graph]
+\node[vx] (A) at (0,0) {$A$};
+\node[vx] (C) at (1.6,0.9) {$C$};
+\node[vx] (D) at (1.6,-0.9) {$D$};
+\node[vx] (E) at (3.2,0.9) {$E$};
+\node[vx] (F) at (3.2,-0.9) {$F$};
+\node[vx] (B) at (4.8,0) {$B$};
+\node[vx] (X) at (0,-1.6) {$X$};
+\draw[de] (A) -- (C);
+\draw[de] (A) -- (D);
+\draw[de] (C) -- (D);
+\draw[de] (C) -- (E);
+\draw[de] (D) -- (E);
+\draw[de] (D) -- (F);
+\draw[de] (E) -- (F);
+\draw[de] (E) -- (B);
+\draw[de] (F) -- (B);
+\draw[de] (A) -- (X);
+\node[glabel] at (2.4,-2.1) {$K$};
+\end{tikzpicture}
+\end{center}
+$G$ is the full $3\times3$ grid. $H$ is the $3\times4$ grid with node $11$ removed. $S$ is the
+grid of the book's Figure~4.6: the nodes $ij$ with $0\le i\le j\le3$. $K$ is a directed acyclic graph
+with edges $AC$, $AD$, $CD$, $CE$, $DE$, $DF$, $EF$, $EB$, $FB$, $AX$.
+
+\begin{warm}[Listing paths]\label{w:list}
+List every path from $A$ to $B$ in $G$ and in $S$ as a string of E's and S's.
+\end{warm}
+
+\begin{warm}[Forward pass]\label{w:fwd}
+Compute the forward message at every node of $G$ and of $H$. Compare the values at $B$ with
+warm-up~\ref{w:list} for $G$, and list the paths of $H$ to check its value.
+\end{warm}
+
+\begin{warm}[Backward pass and products]\label{w:bwd}
+Compute the backward message at every node of $G$ and of $H$. Multiply forward by backward at each
+node. For a random path in $G$, what is the probability that it passes through the centre $11$?
+Through the corner $02$? For $H$, which nodes other than $A$ and $B$ are most likely to be visited?
+\end{warm}
+
+\begin{warm}[The staircase]\label{w:stair}
+Compute forward and backward messages on $S$ and compare with the book's Figure~4.8. Give the
+probability that a random path passes through each node. Check that the products along each
+anti-diagonal ($i+j$ constant) add up to $5$.
+\end{warm}
+
+\begin{warm}[Fair coins on the staircase]\label{w:fair}
+On $S$, flip a fair coin at every node with two outgoing edges. Give the probability of each of the
+five paths. What is the probability of passing through node $12$, and what is it for a uniformly
+random path?
+\end{warm}
+
+\begin{warm}[The right coins]\label{w:biased}
+On $S$ there are three nodes with a choice. For each, give the probabilities of E and S prescribed
+by the solution to Exercise~4.3, and verify that each of the five paths then has probability $1/5$.
+\end{warm}
+
+\begin{warm}[A general directed acyclic graph]\label{w:dag}
+Compute forward and backward messages on $K$. How many paths go from $A$ to $B$, and how many of
+them pass through each node? What is special about $X$?
+\end{warm}
+
+\begin{warm}[A triangle of side five]\label{w:tri5}
+Take the nodes $ij$ with $0\le i\le j\le4$, with all right and down edges between them. Compute the
+forward messages. How many paths go from $00$ to $44$?
+\end{warm}
+
+\begin{defn}{Definition (the path-counting problem, Figure 4.4)}
+A grid has a start node $A$ and an end node $B$. A path starts at $A$ and makes only rightward and
+downward moves along grid edges until it reaches $B$. Figure~4.4 shows a triangular $41\times41$
+grid, with $A$ at the top left and $B$ at the bottom right, and one path. The book asks:
+\begin{enumerate}[1.]
+\item How many paths are there from $A$ to $B$?
+\item If a path is chosen uniformly at random, what is the probability that it passes through a
+given node?
+\item How can a uniformly random path be selected?
+\end{enumerate}
+\end{defn}
+
+\begin{result}{Claim (there are many paths, \S4.2)}
+Listing the paths is not practical. Even if the grid were only a diagonal strip three nodes wide,
+there would be about $2^{N/2}$ paths.
+\end{result}
+
+\begin{gap}[The setting, and the count for a strip]\label{gap:strip}
+\begin{enumerate}[(a)]
+\item Show that a grid with right and down edges has no directed cycle, and that every path from
+$ij$ to $kl$ has exactly $(k-i)+(l-j)$ edges.
+\item The book does not say what $N$ is. Take the strip of nodes $ij$ with $0\le j-i\le2$ and
+$0\le i,j\le n$, with $A=00$ and $B=nn$, and let $N=2n$ be the number of steps in a path. Show that
+the number of paths is exactly $2^{n-1}=2^{N/2-1}$. (Track $j-i$, which moves in $\{0,1,2\}$.)
+\item A path of the $41\times41$ triangular grid has $N=80$ steps. Compare $2^{39}$ with the true
+count in Ex.~\ref{gap:forward}(e).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Algorithm (forward pass, Figures 4.5 and 4.6)}
+$A$ sends the message $1$ to its downstream neighbours. When a node has received a message from
+every one of its upstream neighbours, it sends the \emph{sum} of them to each of its downstream
+neighbours. Write $f(v)$ for the number sent by $v$, with $f(A)=1$.
+\end{defn}
+
+\begin{result}{Claim (forward pass counts paths, Figure 4.5)}
+Every path from $A$ to a node $P$ enters $P$ through one of its upstream neighbours, so the number
+of paths from $A$ to $P$ is the sum of the numbers of paths from $A$ to those neighbours. For a node
+$P$ with neighbour $M$ to its left and $N$ above, that is paths($A\to M$) $+$ paths($A\to N$).
+Hence $f(P)$ is the number of paths from $A$ to $P$, and the number emerging at $B$ is the answer to
+question~1.
+\end{result}
+
+\begin{result}{Figures 4.6 and 4.7 (a grid with ten vertices and twelve edges)}
+For the grid $S$ of the warm-ups the forward messages are
+\[
+\begin{array}{cccc}
+1&1&1&1\\ &1&2&3\\ &&2&5\\ &&&5
+\end{array}
+\]
+laid out as the nodes are. The number $5$ emerges at $B$, and Figure~4.7 draws the five paths.
+\end{result}
+
+\begin{gap}[The book's one-sentence argument, made into a proof]\label{gap:forward}
+Let $D$ be a finite directed acyclic graph with a node $A$, and let $p(v)$ be the number of paths
+from $A$ to $v$, with $p(A)=1$ for the path of length $0$.
+\begin{enumerate}[(a)]
+\item Show that $p(v)=\sum_{u\in\up(v)}p(u)$ for $v\ne A$, by splitting the paths to $v$ according to
+their last edge. Where is acyclicity used to know that $p(v)$ is finite?
+\item The rule ``wait for all upstream neighbours'' needs every node to send eventually. Show that
+the nodes can be ordered so that every edge goes forward in the order, and deduce by induction along
+that order that every node sends and that $f(v)=p(v)$. For this, a node other than $A$ with no
+upstream neighbours must send $0$; the book does not mention such nodes because its grids have none.
+What goes wrong if $A$ itself has upstream neighbours, and how do you repair the rule?
+\item Show that the pass sends one message per edge and performs fewer additions than there are
+edges. So the cost is proportional to the size of the graph, not to the number of paths.
+\item For the full rectangular grid show that $f(ij)=\binom{i+j}{i}$. So a full $41\times41$ grid
+has $\binom{80}{40}=107507208733336176461620$ paths.
+\item For the triangular grid ($j\ge i$) show that
+$f(ij)=\binom{i+j}{i}\dfrac{j-i+1}{j+1}$, by checking that the formula satisfies the recursion and
+the boundary values. Deduce that the triangular grid with $n+1$ nodes on a side has
+$\frac1{n+1}\binom{2n}{n}$ paths (the Catalan number $C_n$): $5$ for Figure~4.6, and
+\[
+C_{40}=2622127042276492108820\approx2^{71.2}
+\]
+for the $41\times41$ grid of Figure~4.4. That grid has $861$ nodes and $1640$ edges.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Algorithm (backward pass, Figure 4.8)}
+The same rule run from $B$ against the direction of the edges: $B$ sends $1$ to its upstream
+neighbours, and a node that has heard from all its downstream neighbours sends the sum upstream.
+Write $b(v)$ for the number sent by $v$, with $b(B)=1$.
+\end{defn}
+
+\begin{result}{Claim (paths through a node, Figure 4.8)}
+The product $f(v)\,b(v)$ is the number of paths from $A$ to $B$ that pass through $v$. Dividing by the
+total number of paths gives the probability that a random path passes through $v$. For the grid of
+Figure~4.6 the backward messages and the products are
+\[
+b:\ \begin{array}{cccc}
+5&5&3&1\\ &2&2&1\\ &&1&1\\ &&&1
+\end{array}
+\qquad\qquad
+f\,b:\ \begin{array}{cccc}
+5&5&3&1\\ &2&4&3\\ &&2&5\\ &&&5
+\end{array}
+\]
+so, for example, four of the five paths pass through the central node $12$.
+\end{result}
+
+\begin{gap}[The product rule is stated without proof]\label{gap:backward}
+$D$ is a directed acyclic graph with nodes $A$ and $B$, and $Z$ is the number of paths from $A$ to $B$.
+\begin{enumerate}[(a)]
+\item Show that $b(v)$ is the number of paths from $v$ to $B$, by applying Ex.~\ref{gap:forward} to
+the graph with every edge reversed. A node other than $B$ with no downstream neighbours sends $0$.
+\item Give a bijection between paths from $A$ to $B$ through $v$ and pairs (path from $A$ to $v$,
+path from $v$ to $B$). Deduce the product rule. Why can a path not pass through $v$ twice?
+\item Show that $f(B)=b(A)=Z$.
+\item Show that for an edge $(u,v)$ the number of paths using that edge is $f(u)\,b(v)$, and that
+$\sum_{v\in\down(u)}f(u)b(v)=f(u)b(u)$.
+\item In a grid, every path meets each anti-diagonal $\{ij: i+j=k\}$ between $A$ and $B$ exactly
+once. Deduce $\sum_{i+j=k}f(ij)\,b(ij)=Z$. This is a useful check on a hand computation.
+\item The probabilities $f(v)b(v)/Z$ do not add up to $1$ over all $v$. What do they add up to?
+\item Figure~4.9 draws a blob of area proportional to $f(v)b(v)/Z$ at each node of the
+$41\times41$ triangular grid. Check three values: the node $11$ on the diagonal next to $A$ has
+probability $41/158\approx0.259$; the middle diagonal node $20\,20$ has probability $\approx0.0164$;
+the far corner $0\,40$ has probability $1/C_{40}\approx3.8\times10^{-22}$. Explain from the formula in
+Ex.~\ref{gap:forward}(e) why the corner has exactly one path through it.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 4.2 (fair coins)}
+Question: if a path from $A$ to $B$ is made by flipping a fair coin at every junction where there is
+a choice of two directions, is it a uniform sample from the set of all paths?
+
+Book's solution: no. The grid of Figure~4.6 has five paths, so each must have probability $1/5$, but
+fair coin flips produce paths whose probabilities are powers of $1/2$.
+\end{result}
+
+\begin{gap}[= Book Ex.~4.2, with the details]\label{gap:faircoin}
+\begin{enumerate}[(a)]
+\item For the grid of Figure~4.6 compute the fair-coin probability of each of the five paths.
+(Answer: three paths have probability $1/4$ and two have probability $1/8$.)
+\item Show that under fair coins a path has probability $2^{-c}$, where $c$ is the number of nodes
+on it with two outgoing edges that both lead on towards $B$. Deduce that fair coins can be uniform
+only if the number of paths is a power of $2$.
+\item A power of $2$ is not enough. The grid $H$ of the warm-ups has four paths. Compute their
+fair-coin probabilities. (Answer: $1/2,\ 1/4,\ 1/8,\ 1/8$.)
+\item Suppose every node can reach $B$. Show that fair coins are uniform exactly when $b(v)=b(w)$
+at every node that is reachable from $A$ and has two downstream neighbours $v$ and $w$. Give a grid with more than one path where this holds.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 4.3 (drawing a uniform random path)}
+Question: after running the forward and backward passes, how can one draw a path from $A$ to $B$
+uniformly at random?
+
+Book's solution: at each junction use a biased coin, with the probabilities of the options in
+proportion to the \emph{backward} messages coming from them. In Figure~4.6, at the first choice
+after leaving $A$ the message from the east is $3$ and the message from the south is $2$, so go
+east with probability $3/5$ and south with probability $2/5$. The path in Figure~4.9 was drawn
+this way.
+\end{result}
+
+\begin{gap}[= Book Ex.~4.3; the solution is asserted, not proved]\label{gap:sampling}
+Define a random walk from $A$: at node $u$ move to $v\in\down(u)$ with probability $b(v)/b(u)$.
+\begin{enumerate}[(a)]
+\item Show that these are probabilities (they add up to $1$ whenever $b(u)>0$), and that the walk
+never enters a node with $b=0$ and so always reaches $B$.
+\item Show that the probability of producing a given path $\seq{A=v_0,v_1,\dots,v_k=B}$ is a
+telescoping product equal to $1/b(A)=1/Z$. So the walk is uniform.
+\item Show that this is the only rule of the form ``at $u$, move to $v$ with a probability depending
+only on $u$ and $v$'' that is uniform. (Condition a uniform path on passing through $u$.)
+\item Show that the walk needs only the backward pass. State the mirror-image rule that starts from
+$B$, walks upstream, and needs only the forward pass.
+\item Show directly from (b) that the walk visits $v$ with probability $f(v)b(v)/Z$, in agreement
+with Ex.~\ref{gap:backward}(b).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Summary and related ideas (\S4.3)}
+%======================================================================
+
+\subsection*{Warm-ups}
+The tree $T$ of \S4.1 is used again, now with a number $w$ on each vertex:
+$w(a),\dots,w(h)=1,\dots,8$ in alphabetical order. $W$ is the $3\times3$ grid with a cost on each edge.
+\begin{center}
+\begin{tikzpicture}[graph]
+\node[vx,label={[glabel]above:$1$}] (a) at (0,0.8) {$a$};
+\node[vx,label={[glabel]below:$3$}] (c) at (0,-0.8) {$c$};
+\node[vx,label={[glabel]above:$2$}] (b) at (1.3,0) {$b$};
+\node[vx,label={[glabel]below:$4$}] (d) at (2.6,0) {$d$};
+\node[vx,label={[glabel]below:$5$}] (e) at (3.9,0) {$e$};
+\node[vx,label={[glabel]right:$6$}] (f) at (3.9,1.2) {$f$};
+\node[vx,label={[glabel]below:$7$}] (g) at (5.2,0) {$g$};
+\node[vx,label={[glabel]below:$8$}] (h) at (6.5,0) {$h$};
+\draw[ue] (a) -- (b);
+\draw[ue] (b) -- (c);
+\draw[ue] (b) -- (d);
+\draw[ue] (d) -- (e);
+\draw[ue] (e) -- (f);
+\draw[ue] (e) -- (g);
+\draw[ue] (g) -- (h);
+\node[glabel] at (3.25,-1.6) {$T$ with weights};
+\begin{scope}[xshift=9cm,yshift=1.6cm,scale=1.5]
+\gnl00{$A$}\gn01\gn02\gn10\gn11\gn12\gn20\gn21\gnl22{$B$}
+\gEc00013{above}\gEc01021{above}\gEc10111{above}\gEc11124{above}\gEc20212{above}\gEc21222{above}
+\gEc00102{left}\gEc10203{left}\gEc01111{left}\gEc11211{left}\gEc02125{left}\gEc12221{left}
+\node[glabel] at (1.25,-2.6) {$W$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+The costs in $W$ are: row~0, $00\to01$ costs $3$ and $01\to02$ costs $1$; row~1, $1$ and $4$; row~2,
+$2$ and $2$; column~0, $00\to10$ costs $2$ and $10\to20$ costs $3$; column~1, $1$ and $1$; column~2,
+$5$ and $1$.
+
+\begin{warm}[Total weight]\label{w:sum}
+Change rule-set B so that it finds the total weight of $T$: a vertex adds its own weight where the
+rule says ``$+1$''. Give the three messages arriving at $e$ and the total computed there. Give the
+message $\msg db$.
+\end{warm}
+
+\begin{warm}[Largest weight]\label{w:max}
+Change it again so that it finds the largest weight: replace sums by maxima. Give the three
+messages arriving at $e$. Step~4(b) says to send ``$V+1-v_n$''. Why can $e$ not compute the message
+$\msg ed$ by ``removing'' $d$'s message from its overall maximum, and what does it send instead?
+\end{warm}
+
+\begin{warm}[Birthday pairs do not separate]\label{w:birthday}
+Front group: two soldiers, both born on 1~January. Count the pairs sharing a birthday in the front
+group, in the back group, and in the whole troop, when the back group is (i) one soldier born on
+1~January, (ii) one soldier born on 2~February. What does this show?
+\end{warm}
+
+\begin{warm}[Largest common-height group does not separate]\label{w:mode}
+Front group: heights $170,170,180$ cm. Find the size of the largest group of equal height in the
+front group, in the back group and overall, when the back group is (i) $180,180$, (ii) $175,175$.
+\end{warm}
+
+\begin{warm}[Lowest-cost path]\label{w:minsum}
+On $W$, run the forward pass with ``sum of incoming messages'' replaced by ``minimum over upstream
+neighbours of (message $+$ cost of the edge)'', starting with $0$ at $A$. Give the value at every
+node. Then list all six paths with their costs and check the value at $B$.
+\end{warm}
+
+\begin{warm}[Lowest cost through a node]\label{w:minsumb}
+Run the same pass backward from $B$ on $W$. Add the forward and backward values at each node. What
+does the sum mean, and which nodes have the smallest sum?
+\end{warm}
+
+\begin{warm}[Bits, for Exercise 4.4]\label{w:bits}
+Take the information gained from learning which of $k$ equally likely outcomes occurred to be
+$\log_2k$ bits. Evaluate it for a flipped coin, two flipped coins, a four-sided die, the $24$
+possible answers to the twelve-ball problem, and the $27$ possible outcome sequences of three
+weighings.
+\end{warm}
+
+\begin{defn}{Definition (separability, \S4.3)}
+A global quantity has a \emph{separability property} if it can be assembled from quantities
+computed separately on parts. The book's example: the number of paths from $A$ to $P$ is the number
+from $A$ to $M$ (the node to the left of $P$) plus the number from $A$ to $N$ (the node above $P$).
+\end{defn}
+
+\begin{result}{Claim (quantities that do not separate, \S4.3)}
+Many global properties are not separable, for example:
+\begin{enumerate}[1.]
+\item the number of pairs of soldiers in a troop who share a birthday;
+\item the size of the largest group of soldiers who share a common height (to the nearest
+centimetre);
+\item the length of the shortest tour a travelling salesman could take that visits every soldier
+in the troop.
+\end{enumerate}
+The book says that message-passing and other low-cost methods will be used on problems like these
+throughout.
+\end{result}
+
+\begin{gap}[The book never defines ``separable''; one way to do it]\label{gap:separable}
+Let $F$ assign a value to every finite set of soldiers. Say $F$ \emph{separates} if there is an
+operation $\oplus$ with $F(S\cup S')=F(S)\oplus F(S')$ for all disjoint $S$, $S'$.
+\begin{enumerate}[(a)]
+\item Show that then $\oplus$ is commutative and associative on the values $F$ takes on disjoint
+sets.
+\item Show that rule-set B, with ``$V+1$'' replaced by the $\oplus$-combination of the received
+values and $F(\{\text{self}\})$, makes the message $\msg uv$ equal to $F$ of $u$'s side, and lets
+every vertex compute $F$ of the whole tree. Step~4(b) subtracts $v_n$; what must a vertex do instead
+when $\oplus$ has no inverse?
+\item Verify that the count, the total weight, the largest weight and the smallest weight all
+separate.
+\item The mean weight does not separate (give two troops to show it). Show that the pair
+(total weight, count) does, so the mean can still be found with messages of two numbers.
+\item In what sense is path-counting an instance of the definition? What are the ``parts''?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The three examples are asserted, not argued]\label{gap:nonsep}
+\begin{enumerate}[(a)]
+\item Show that the number of birthday pairs does not separate, by exhibiting disjoint groups with
+equal values on the parts and different values on the unions (warm-up~\ref{w:birthday}).
+\item Show that the \emph{histogram} of birthdays (how many soldiers were born on each day)
+separates, and that the number of pairs is $\sum_d\binom{n_d}{2}$. So the troop's pairs can be
+counted on a tree with messages of $365$ integers. Show also that
+$\mathrm{pairs}(S\cup S')=\mathrm{pairs}(S)+\mathrm{pairs}(S')+\sum_dn_d(S)\,n_d(S')$.
+\item Do the same for the largest common-height group (warm-up~\ref{w:mode}).
+\item For the tour, put soldiers on a line at positions $\{0,1\}$ in front and either $\{2,3\}$ or
+$\{10,11\}$ behind. The shortest closed tour of each group has length $2$ in both cases; the
+shortest tour of the troop has length $6$ in one case and $22$ in the other. Conclude that tour
+length does not separate. Why does the trick of (b), sending a richer message, not obviously help
+here?
+\item ``Not separable'' in the book therefore means: not separable \emph{with the quantity itself
+as the message}. State this precisely in terms of Ex.~\ref{gap:separable}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lowest-cost path; not in this draft's chapter]\label{gap:minsum}
+The published edition adds this to the chapter. Give each edge $(u,v)$ of a directed acyclic graph a
+real cost $c(u,v)$. The cost of a path is the sum of its edge costs.
+\begin{enumerate}[(a)]
+\item Let $m(A)=0$ and $m(v)=\min_{u\in\up(v)}\bigl(m(u)+c(u,v)\bigr)$. Prove that $m(v)$ is the least
+cost of a path from $A$ to $v$. Which step of Ex.~\ref{gap:forward}(a),(b) changes, and which
+identity replaces ``the number of paths is the sum over last edges''?
+\item Each node remembers an upstream neighbour attaining the minimum. Show that following these
+pointers back from $B$ gives a lowest-cost path.
+\item Let $m'$ be the same pass run backward from $B$. Show that $m(v)+m'(v)$ is the least cost of
+a path from $A$ to $B$ through $v$, and that $v$ lies on some lowest-cost path if and only if
+$m(v)+m'(v)=m(B)$.
+\item Counting uses $(+,\times)$: the number of paths is $\sum_{\text{paths}}\prod_{\text{edges}}1$.
+Lowest cost uses $(\min,+)$. Write down the one algebraic law, shared by both pairs of operations,
+that the proofs use. Use it to describe a pass that computes the \emph{number} of lowest-cost paths.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 4.4 (twelve balls; printed on the ``About Chapter 5'' page)}
+Twelve balls are equal in weight except for one, which is either heavier or lighter. A two-pan
+balance takes any number of balls on the left and the same number on the right, and reports one of
+three outcomes: equal, left heavier, left lighter. Design a strategy that finds the odd ball, and
+whether it is heavy or light, in as few weighings as possible. The book suggests thinking about:
+(a) how information can be measured; (b) how much has been gained once the answer is known; (c) the
+tree of weighings, and how much has been gained and remains at each node; (d) the information in
+one coin flip, in two, and in the roll of a four-sided die; (e) the information gained by a first
+weighing of $6$ against $6$, and of $4$ against $4$.
+\end{result}
+
+\begin{gap}[= Book Ex.~4.4; the book defers the discussion to Chapter 5]\label{gap:balls}
+There are $24$ equally likely hypotheses (which ball, and heavy or light).
+\begin{enumerate}[(a)]
+\item Show that $w$ weighings distinguish at most $3^w$ hypotheses, so at least three weighings are
+needed.
+\item Show that a strategy can succeed in three weighings only if every outcome of the first
+weighing leaves at most $9$ hypotheses. Weighing $k$ against $k$ leaves $24-4k$ hypotheses if the
+pans balance and $2k$ if they tilt. Deduce that the first weighing must be $4$ against $4$.
+\item With $\log_2$ of the number of equally likely alternatives as the measure: the answer is worth
+$\log_224\approx4.58$ bits; three weighings can deliver at most $\log_227\approx4.75$ bits; a first
+weighing of $6$ against $6$ has two equally likely outcomes and delivers $1$ bit; $4$ against $4$
+has three equally likely outcomes and delivers $\log_23\approx1.58$ bits. Verify each number.
+\item Find a three-weighing strategy and draw its tree. (An exhaustive search by machine confirms
+that one exists after a first weighing of $4$ against $4$, and after no other first weighing.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 4 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these, and they need no gap exercise here.
+\begin{itemize}
+\item The opening claim that many interesting problems can be solved by message passing among
+simple processors, and the closing promise to use such methods throughout the book. They are
+programme statements; the sum--product and min--sum algorithms of later chapters are the
+instances.
+\item Figure~4.9 itself: the picture of the probabilities on the $41\times41$ grid and the sample
+path. It is the output of the algorithms of \S4.2; Ex.~\ref{gap:backward}(g) checks three of its
+values.
+\item That the travelling salesman problem is hard. The chapter says only that the tour length is
+not separable (Ex.~\ref{gap:nonsep}(d)).
+\item The measure of information behind Exercise~4.4, which is the subject of Chapter~5.
+\end{itemize}
+
+\begin{remark}[Places where the text needs care]
+(1) ``Rectangular grid'' in the first paragraph of \S4.2 should be ``triangular'': the answer
+depends on it ($C_{40}$ against $\binom{80}{40}$, Ex.~\ref{gap:forward}).
+(2) ``About $2^{N/2}$ paths'' is stated without saying what $N$ is; Ex.~\ref{gap:strip} gives one
+reading under which the exact count is $2^{N/2-1}$.
+(3) Rule-set B, step~4(b), repeats one message already sent under step~3; the values agree
+(Ex.~\ref{gap:ruleB}(e)).
+(4) The forward pass as worded would stall at a node that has no upstream neighbours and is not
+$A$; the book's grids have no such node (Ex.~\ref{gap:forward}(b)).
+(5) The notation box printed beside Exercise~4.4 glosses $V=B\cap A$ as ``the union''; $\cap$ is
+intersection.
+\end{remark}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book item} & \textbf{Used in} \\ \hline
+\ref{gap:ruleA} & rule-set A, Figure 4.1 & the commander's sum \\
+\ref{gap:ruleB} & Example 4.1, rule-set B, Figure 4.3 & counting a tree \\
+\ref{gap:AvsB}, \ref{gap:time}, \ref{gap:async} & (not in the book) & rule-set B \\
+\ref{gap:cycles} & Figure 4.2 & why a tree is needed \\
+\ref{gap:strip} & ``about $2^{N/2}$ paths'' & motivation for \S4.2 \\
+\ref{gap:forward} & Figures 4.4 to 4.7 & question 1 \\
+\ref{gap:backward} & Figures 4.8 and 4.9 & question 2 \\
+\ref{gap:faircoin} & Exercise 4.2 & question 3 \\
+\ref{gap:sampling} & Exercise 4.3 & question 3 \\
+\ref{gap:separable}, \ref{gap:nonsep} & \S4.3 & separability \\
+\ref{gap:minsum} & (published edition only) & lowest-cost path \\
+\ref{gap:balls} & Exercise 4.4 & preparation for Chapter 5 \\
+\end{tabular}
+\end{center}
+
+The chapter has one worked example (Example~4.1) and three exercises (4.2, 4.3, 4.4); all are
+covered, so no book exercise is unused. Warm-ups~\ref{w:fair} and~\ref{w:biased} work Exercises~4.2
+and~4.3 on the book's own grid, and warm-up~\ref{w:bits} computes the numbers behind parts (b), (d)
+and (e) of Exercise~4.4.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+Grids of numbers are laid out as the nodes are drawn; a dot marks a missing node.
+
+\ans{w:lineA} Backward: $\msg12=1$, $\msg23=2$, $\msg34=3$, $\msg45=4$. Forward: $\msg54=1$,
+$\msg43=2$, $\msg32=3$, $\msg21=4$. The commander hears $3$ and $1$ and computes $3+1+1=5$. Soldier~1
+hears only $4$ and computes $0+4+1=5$.
+
+\ans{w:lineB} $N=1,2,2,2,1$. The values are those of warm-up~\ref{w:lineA}. $\msg i{i+1}$ is sent in
+round $i$ and $\msg{i+1}i$ in round $5-i$. Soldier~3 knows the total first, after round~2;
+soldiers~2 and~4 after round~3; soldiers~1 and~5 after round~4.
+
+\ans{w:treeB} $\msg ab=1$, $\msg cb=1$, $\msg fe=1$, $\msg hg=1$, $\msg ge=2$, $\msg bd=3$,
+$\msg de=4$, $\msg ed=4$, $\msg db=5$, $\msg eg=6$, $\msg ba=7$, $\msg bc=7$, $\msg ef=7$,
+$\msg gh=7$. On each edge the two values add up to $8$.
+
+\ans{w:treetime} Round~1: $\msg ab$, $\msg cb$, $\msg fe$, $\msg hg$. Round~2: $\msg bd$,
+$\msg ge$. Round~3: $\msg de$, $\msg ed$. Round~4: $\msg db$, $\msg ef$, $\msg eg$. Round~5:
+$\msg ba$, $\msg bc$, $\msg gh$. Vertices $d,e$ know the total after round~3; $b,f,g$ after round~4;
+$a,c,h$ after round~5. These are the eccentricities: $3$ for $d,e$; $4$ for $b,f,g$; $5$ for $a,c,h$.
+
+\ans{w:step34} After round~1, $b$ has heard $1$ from $a$ and $1$ from $c$, so $m=2=N-1$ and $V=2$:
+under step~3 it tells $d$ the number $V+1=3$. After round~4 it has also heard $5$ from $d$, so $m=3$
+and $V=7$: under step~4(b) it tells $a$ the number $8-1=7$, tells $c$ the number $8-1=7$, and tells
+$d$ the number $8-5=3$. The last is the repeat.
+
+\ans{w:cycle} Five messages: $\msg ab=1$, $\msg fe=1$, $\msg hg=1$, $\msg ge=2$, $\msg ed=4$. Then
+$b$ has $N=3$, $m=1$; $c$ has $N=2$, $m=0$; $d$ has $N=3$, $m=1$. None of them reaches $N-1$, so
+nothing more is sent and nobody learns the total.
+
+\ans{w:star} Each leaf says $1$ in round~1, so $o$ has $V=4$ and knows the total $5$ after
+round~1. In round~2 it says $5-1=4$ to each leaf, and each leaf then knows $4+1=5$. Eight messages.
+
+\ans{w:list} $G$: EESS, ESES, ESSE, SEES, SESE, SSEE. $S$: EEESSS, EESESS, EESSES, ESEESS, ESESES.
+
+\ans{w:fwd}
+\[
+G:\ \begin{array}{ccc}1&1&1\\1&2&3\\1&3&6\end{array}
+\qquad\qquad
+H:\ \begin{array}{cccc}1&1&1&1\\1&\cdot&1&2\\1&1&2&4\end{array}
+\]
+$G$ has $6$ paths. $H$ has $4$: EEESS, EESES, EESSE, SSEEE.
+
+\ans{w:bwd} Backward messages, then products:
+\[
+G:\ \begin{array}{ccc}6&3&1\\3&2&1\\1&1&1\end{array}
+\quad
+\begin{array}{ccc}6&3&1\\3&4&3\\1&3&6\end{array}
+\qquad\qquad
+H:\ \begin{array}{cccc}4&3&3&1\\1&\cdot&2&1\\1&1&1&1\end{array}
+\quad
+\begin{array}{cccc}4&3&3&1\\1&\cdot&2&2\\1&1&2&4\end{array}
+\]
+In $G$ the centre has probability $4/6=2/3$ and the corner $02$ has probability $1/6$. In $H$ the
+nodes $01$ and $02$ are the most likely, with probability $3/4$ each.
+
+\ans{w:stair} The forward messages, backward messages and products are the three arrays printed
+with Figures~4.6 and~4.8 above. Probabilities, as fifths: row~0, $5,5,3,1$; row~1, $2,4,3$; row~2,
+$2,5$; row~3, $5$. Anti-diagonals: $5$; $5$; $3+2$; $1+4$; $3+2$; $5$; $5$.
+
+\ans{w:fair} EEESSS $1/4$, EESESS $1/8$, EESSES $1/8$, ESEESS $1/4$, ESESES $1/4$. Node $12$ is
+visited with probability $3/4$ under fair coins and $4/5$ under the uniform distribution.
+
+\ans{w:biased} At $01$: E $3/5$, S $2/5$. At $02$: E $1/3$, S $2/3$. At $12$: E $1/2$, S $1/2$.
+Then EEESSS has probability $\frac35\cdot\frac13=\frac15$; EESESS and EESSES have
+$\frac35\cdot\frac23\cdot\frac12=\frac15$; ESEESS and ESESES have $\frac25\cdot\frac12=\frac15$.
+
+\ans{w:dag} Forward: $A\,1$, $C\,1$, $D\,2$, $E\,3$, $F\,5$, $B\,8$, $X\,1$. Backward: $A\,8$, $C\,5$,
+$D\,3$, $E\,2$, $F\,1$, $B\,1$, $X\,0$. There are $8$ paths; $5$ pass through $C$, $6$ through $D$, $6$
+through $E$, $5$ through $F$. $X$ is a dead end: one path reaches it from $A$, none leaves it for $B$,
+so its product is $0$.
+
+\ans{w:tri5}
+\[
+\begin{array}{ccccc}1&1&1&1&1\\ &1&2&3&4\\ &&2&5&9\\ &&&5&14\\ &&&&14\end{array}
+\]
+There are $14$ paths.
+
+\ans{w:sum} Into $e$: $10$ from $d$, $6$ from $f$, $15$ from $g$; the total is $10+6+15+5=36$.
+$\msg db=30$.
+
+\ans{w:max} Into $e$: $4$ from $d$, $6$ from $f$, $8$ from $g$; the overall maximum is $8$. A maximum
+cannot be undone: knowing the overall maximum $8$ and $d$'s message $4$ does not determine the
+maximum of the rest in general. So $e$ recombines the other messages with its own weight:
+$\msg ed=\max(5,6,8)=8$.
+
+\ans{w:birthday} (i) $1$, $0$, and $3$ overall. (ii) $1$, $0$, and $1$ overall. The parts have the
+same values in both cases and the whole does not, so the number of pairs is not a function of the
+numbers of pairs in the parts.
+
+\ans{w:mode} (i) $2$, $2$, and $3$ overall. (ii) $2$, $2$, and $2$ overall.
+
+\ans{w:minsum}
+\[
+\begin{array}{ccc}0&3&4\\2&3&7\\5&4&6\end{array}
+\]
+Costs: SESE $6$, ESSE $7$, SEES $8$, ESES $9$, SSEE $9$, EESS $10$. The lowest cost is $6$.
+
+\ans{w:minsumb} Backward values, then sums:
+\[
+\begin{array}{ccc}6&4&6\\4&3&1\\4&2&0\end{array}
+\qquad\qquad
+\begin{array}{ccc}6&7&10\\6&6&8\\9&6&6\end{array}
+\]
+The sum at a node is the cost of the cheapest path from $A$ to $B$ through that node. The nodes
+with sum $6$ are $00,10,11,21,22$: exactly the nodes of the unique cheapest path SESE.
+
+\ans{w:bits} $1$ bit; $2$ bits; $2$ bits; $\log_224\approx4.585$ bits; $\log_227\approx4.755$ bits.
+
+\end{document}

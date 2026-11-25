@@ -1,0 +1,1842 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\E}{\mathcal{E}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\Hy}{\mathcal{H}}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\given}{\,|\,}
+\newcommand{\var}{\operatorname{var}}
+\newcommand{\cvx}{convex~$\smile$}
+\newcommand{\ccv}{concave~$\frown$}
+\newcommand{\nB}{n_B}
+\newcommand{\fB}{f_B}
+\newcommand{\fH}{f_H}
+\newcommand{\nH}{n_H}
+\newcommand{\bit}{\text{ bits}}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's argument, step by step.}\ }{\par\smallskip}
+
+\title{MacKay, \emph{Information Theory, Inference, and Learning Algorithms}\\
+(Draft 2.3.5, February 2002), Chapter 2\\[2pt]
+\large Probability, Entropy, and Inference\\[2pt]
+\normalsize Every definition, example and result, with exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, example, exercise and claim of Chapter~2 is stated with the book's label
+(Example~2.3, Exercise~2.20, equation (2.37), Figure~2.7, \dots). Displayed equations carry the book's
+equation numbers. Claims the book makes in running text get a descriptive tag. Section $k$ here is the
+book's \S2.$k$, and gap exercises are numbered by section, so Exercise~3.2 belongs to \S2.3.
+
+\textbf{Numbering.} All labels follow the draft named in the title. The published edition (2003)
+renumbers chapters, exercises and equations, so a label here need not match a printed copy.
+
+After a result you get the book's argument as an outline when it has steps worth separating. Every
+step the book skips, asserts, or leaves to the reader is marked like this, \gapref{gap:rules}, and
+points to a numbered \emph{gap exercise}. The book treats its own exercises as part of the text: about
+half of the chapter's results are stated as exercises. Where a gap is one of the book's exercises,
+that is noted as ``(= Book Ex.~2.$n$)''. The book prints solutions for most of them at the end of the
+chapter; where it does, or where an exercise has a definite numerical answer, the final answer is
+stated here so you can check your work. Every number stated in this document was recomputed by
+machine. The two places where the result differs from the printed text, and other points where the
+text needs care, are listed in the remark near the end.
+
+Several properties announced in \S2.4 and \S2.5 (the maximum of the entropy, Gibbs's inequality) are
+proved by the book only in the solutions to the exercises of \S2.7, using \S2.6. The statements appear
+where the book puts them, and the gap exercises that prove them are in Section~7.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete computations
+that need only the definitions of that section. Read the definitions, do the warm-ups, and then
+start on the gap exercises. Answers are in the last section; all of them were computed by machine.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item \textbf{Logarithms.} $\log$ without a base is $\log_2$ whenever the result is called a number of
+bits, which is everywhere in \S2.4 and \S2.5. $\ln$ is the natural logarithm. The two places where the
+book's $\log$ has to be read as $\ln$ are flagged (Exercises \ref{gap:maxim} and \ref{gap:hmaxproof}).
+\item \textbf{Finite alphabets.} Every ensemble has a finite alphabet unless stated otherwise, so all
+sums are finite. Densities appear only in Example~2.8, Exercise~2.9 and Exercise~2.32.
+\item \textbf{From ``About Chapter~1''.} Example~0.1: if $r$ is the number of heads in $N$
+independent tosses of a coin with $P(\text{head})=f$, then
+$P(r\given f,N)=\binom Nr f^r(1-f)^{N-r}$, $\E[r]=Nf$ and $\var[r]=Nf(1-f)$. Also $\E[x+y]=\E[x]+\E[y]$
+always, and $\var[x+y]=\var[x]+\var[y]$ for independent $x,y$.
+\item \textbf{From Chapter~1.} The binary symmetric channel flips each transmitted bit independently
+with probability $f<1/2$. The repetition code $R_3$ sends each source bit $s$ three times, and the
+decoder takes a majority vote of the received vector $\mathbf r$.
+\item \textbf{Assumptions $\Hy$.} $P(\,\cdot\given\Hy)$ means that the probabilities rest on the
+assumptions $\Hy$. Every rule below holds with or without an $\Hy$ on the right of the bar.
+\item \textbf{``True''.} The book says ``true'' for ``true with probability $1$''.
+\end{itemize}
+
+\subsection*{Text notes}
+The PDF text is reliable. Extraction quirks: the book's symbols $\smile$ and $\frown$ after ``convex''
+and ``concave'' come out as ``\textasciicircum'' and ``\_''; $\epsilon$ comes out as ``$^2$''; $\ne$ as
+``$6=$''; primes as ``$0$''; binomial coefficients as a stacked pair without the parentheses. Overbars
+vanish, so in Figure~2.4 ``$B(x)=f[B(x)]$'' is $B(x)=f[B(\overline x)]$; this was checked against the
+page image. Figures 2.2, 2.3 and 2.6 are pictures of probability tables (areas of white squares) and
+are not reproduced; nothing below needs their individual entries. The PDF page is the book page $+1$.
+
+%======================================================================
+\section{Probabilities and ensembles (\S2.1)}
+%======================================================================
+
+\subsection*{Warm-ups}
+The joint ensemble $T$ below is used here and again in \S2.4 and \S2.5. The outcome is a pair $(x,y)$
+with $x\in\{0,1\}$ and $y\in\{1,2,3\}$.
+\begin{center}
+\begin{tabular}{c|ccc}
+$P(x,y)$ & $y=1$ & $y=2$ & $y=3$ \\ \hline
+$x=0$ & $1/8$ & $1/4$ & $1/8$ \\
+$x=1$ & $1/4$ & $1/8$ & $1/8$
+\end{tabular}
+\end{center}
+
+\begin{warm}[Marginals and conditionals]\label{w:table}
+For $T$, compute the marginals $P(x)$ and $P(y)$, the conditional distributions $P(y\given x=0)$ and
+$P(y\given x=1)$, and $P(x\given y=1)$. Check that each one sums to $1$.
+\end{warm}
+
+\begin{warm}[Bayes's theorem on the table]\label{w:tablebayes}
+For $T$, compute $P(x=1\given y=2)$ twice: directly from the table, and from $P(y\given x)$ and $P(x)$
+using (2.10).
+\end{warm}
+
+\begin{warm}[Independence]\label{w:indep}
+Which of these two joint distributions on $\{0,1\}\times\{0,1\}$ is independent?
+\[
+Q=\begin{pmatrix}0.10&0.30\\0.15&0.45\end{pmatrix},\qquad
+R=\begin{pmatrix}0.10&0.30\\0.20&0.40\end{pmatrix}
+\]
+(rows are $x$, columns are $y$). Is $T$ independent?
+\end{warm}
+
+\begin{warm}[Probability of a subset]\label{w:vowels}
+Using the four-digit values of Figure~2.1 (reproduced in Section~4), compute $P(V)$ for
+$V=\{\texttt a,\texttt e,\texttt i,\texttt o,\texttt u\}$ and compare with (2.2). Then compute
+$P(\{\texttt e,\texttt t,\texttt -\})$.
+\end{warm}
+
+\begin{warm}[Jo's test with other numbers]\label{w:jo}
+In Example~2.3 the test is 95\% reliable and 1\% of people have the disease. Compute
+\begin{enumerate}[(a)]
+\item the probability that Jo has the disease given a \emph{negative} result;
+\item the probability given a positive result if the prevalence were 10\%;
+\item the probability given two positive results, assuming the two results are independent given
+Jo's state of health (prevalence 1\%);
+\item the same for one positive and one negative result.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Exercise 2.4 with $f=0.1$]\label{w:r3}
+A bit $s$, equally likely to be $0$ or $1$, is sent as $sss$ through a binary symmetric channel with
+$f=0.1$. Compute $P(\mathbf r=000)$, $P(\mathbf r=001)$, $P(s=1\given\mathbf r=000)$ and
+$P(s=1\given\mathbf r=001)$. Then compute the probability that the majority vote is wrong.
+\end{warm}
+
+\begin{defn}{Definition (ensemble)}
+An \emph{ensemble} $X$ is a triple $(x,\A_X,\mathcal P_X)$. The \emph{outcome} $x$ is the value of a
+random variable. It takes one of the values in the \emph{alphabet} $\A_X=\{a_1,\dots,a_I\}$, with
+probabilities $\mathcal P_X=\{p_1,\dots,p_I\}$, $P(x=a_i)=p_i$, where $p_i\ge0$ and
+$\sum_{a_i\in\A_X}P(x=a_i)=1$.
+\emph{Abbreviations:} $P(x=a_i)$ may be written $P(a_i)$ or $P(x)$.
+\end{defn}
+
+\begin{defn}{Definition (probability of a subset), equation (2.1)}
+For $T\subseteq\A_X$,
+\[
+P(T)=P(x\in T)=\sum_{a_i\in T}P(x=a_i). \tag{2.1}
+\]
+\end{defn}
+
+\begin{result}{Figure 2.1 and equation (2.2)}
+The running example is a letter drawn at random from an English document (\emph{The Frequently Asked
+Questions Manual for Linux}). The alphabet has 27 symbols: \texttt a--\texttt z and the space,
+written \texttt{-}. The probabilities are tabulated in Section~4 with Figure~2.8. For the vowels
+$V=\{\texttt a,\texttt e,\texttt i,\texttt o,\texttt u\}$,
+\[
+P(V)=0.06+0.09+0.06+0.07+0.03=0.31. \tag{2.2}
+\]
+\end{result}
+
+\begin{defn}{Definition (joint ensemble)}
+A \emph{joint ensemble} $XY$ is an ensemble whose outcomes are ordered pairs $x,y$ with
+$x\in\A_X=\{a_1,\dots,a_I\}$ and $y\in\A_Y=\{b_1,\dots,b_J\}$. $P(x,y)$ is the \emph{joint probability}
+of $x$ and $y$. Commas are optional: $xy$ means $x,y$. The two variables need not be independent.
+\end{defn}
+
+\begin{defn}{Definition (marginal probability), equations (2.3)--(2.4)}
+\[
+P(x=a_i)\equiv\sum_{y\in\A_Y}P(x=a_i,y), \tag{2.3}
+\]
+\[
+P(y)\equiv\sum_{x\in\A_X}P(x,y). \tag{2.4}
+\]
+\end{defn}
+
+\begin{defn}{Definition (conditional probability), equation (2.5)}
+\[
+P(x=a_i\given y=b_j)\equiv\frac{P(x=a_i,y=b_j)}{P(y=b_j)}\quad\text{if }P(y=b_j)\ne0. \tag{2.5}
+\]
+If $P(y=b_j)=0$ the conditional probability is undefined. Read: ``the probability that $x$ equals
+$a_i$, given $y$ equals $b_j$''.
+\end{defn}
+
+\begin{gap}[Checks the definitions need]\label{gap:ensemble}
+\begin{enumerate}[(a)]
+\item Show from (2.1) that $P(\emptyset)=0$, $P(\A_X)=1$, $P(T\cup T')=P(T)+P(T')-P(T\cap T')$ and
+$P(\A_X\setminus T)=1-P(T)$.
+\item Show that (2.3) and (2.4) define probability distributions, so that $X$ and $Y$ are ensembles
+in their own right. Show that for fixed $b_j$ with $P(y=b_j)\ne0$, (2.5) is a probability distribution
+over $x$, and that it is \emph{not} in general a probability distribution over $b_j$ for fixed $a_i$.
+\item The definition of an ensemble treats a joint ensemble as an ensemble whose alphabet is
+$\A_X\times\A_Y$. Check that (2.1) with $T=\{a_i\}\times\A_Y$ is (2.3).
+\item (2.2) adds two-digit roundings. Recompute with the four-digit values (Warm-up~\ref{w:vowels}).
+Which rounding in (2.2) is in the wrong direction by the largest amount?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2.1 (bigrams)}
+Let $XY$ be the ordered pair of two successive letters in an English document. Figure~2.2 shows an
+estimate of $P(x,y)$ over the $27\times27$ bigrams. The two marginals $P(x)$ and $P(y)$ are identical,
+and both equal the monogram distribution of Figure~2.1. Normalizing the rows of the table gives
+$P(y\given x)$ and normalizing the columns gives $P(x\given y)$ (Figure~2.3). Given $x=\texttt q$ the two
+most probable second letters are \texttt u and \texttt{-}; given $y=\texttt u$ the two most probable
+first letters are \texttt n and \texttt o.
+\end{result}
+
+\begin{gap}[The marginals of the bigram table]\label{gap:bigram}
+A document is a string $c_1c_2\dots c_n$, and the bigram estimate is
+$P(x=a,y=b)=\#\{t<n: c_tc_{t+1}=ab\}/(n-1)$.
+\begin{enumerate}[(a)]
+\item Show that the marginals satisfy $|P(x=a)-P(y=a)|\le1/(n-1)$ for every letter $a$, with equality
+exactly for the letters $c_1$ and $c_n$ when these differ. So ``identical'' is exact only up to this
+end effect.
+\item Show that the two marginals are exactly equal if the document is read cyclically (with the
+extra bigram $c_nc_1$), and that both are then the monogram frequencies.
+\item Explain ``normalizing the rows'': row $x$ of the table of $P(y\given x)$ is row $x$ of the table
+of $P(x,y)$ divided by its sum. What is that sum?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Product rule, sum rule and Bayes's theorem, equations (2.6)--(2.10)}
+With $\Hy$ the assumptions on which the probabilities are based:
+\[
+P(x,y\given\Hy)=P(x\given y,\Hy)P(y\given\Hy)=P(y\given x,\Hy)P(x\given\Hy), \tag{2.6}
+\]
+the \emph{product rule} or \emph{chain rule};
+\begin{align}
+P(x\given\Hy)&=\sum_yP(x,y\given\Hy) \tag{2.7}\\
+&=\sum_yP(x\given y,\Hy)P(y\given\Hy), \tag{2.8}
+\end{align}
+the \emph{sum rule}; and
+\begin{align}
+P(y\given x,\Hy)&=\frac{P(x\given y,\Hy)P(y\given\Hy)}{P(x\given\Hy)} \tag{2.9}\\
+&=\frac{P(x\given y,\Hy)P(y\given\Hy)}{\sum_{y'}P(x\given y',\Hy)P(y'\given\Hy)}, \tag{2.10}
+\end{align}
+\emph{Bayes's theorem}. The book says (2.6) is ``obtained from the definition of conditional
+probability'', (2.7) is ``a rewriting of the marginal probability definition'', and (2.9) is ``obtained
+from the product rule'' \gapref{gap:rules}.
+\end{result}
+
+\begin{gap}[The three rules]\label{gap:rules}
+\begin{enumerate}[(a)]
+\item Derive (2.6) from (2.5). The definition (2.5) has no $\Hy$. Treat $\Hy$ as one more variable
+with a fixed value: define $P(x,y\given\Hy)$ and $P(x\given y,\Hy)$ from a joint distribution over
+$(x,y,\Hy)$ and show that (2.6) follows.
+\item Derive (2.8) and (2.10). In each of (2.6), (2.8) and (2.10), say exactly which probabilities
+must be nonzero for the formula to make sense, and show that (2.8) stays true if the terms with
+$P(y\given\Hy)=0$ are simply left out.
+\item Extend the chain rule to three variables:
+$P(x,y,z)=P(x\given y,z)P(y\given z)P(z)$. In how many different orders can $P(x,y,z)$ be factorized
+this way?
+\item Show that the denominator of (2.10) does not depend on $y$, so that as a function of $y$ the
+posterior is proportional to $P(x\given y,\Hy)P(y\given\Hy)$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (independence), equation (2.11)}
+Two random variables $X$ and $Y$ are \emph{independent}, written $X\perp Y$, if and only if
+\[
+P(x,y)=P(x)P(y) \tag{2.11}
+\]
+(for all $x$ and $y$).
+\end{defn}
+
+\begin{result}{Exercise 2.2}
+The random variables $X$ and $Y$ of the bigram ensemble of Figure~2.2 are not independent. If they
+were, all the conditional distributions $P(y\given x)$ would be identical functions of $y$, regardless
+of $x$, and Figure~2.3 shows they are not.
+\end{result}
+
+\begin{gap}[= Book Ex.~2.2, with the criterion it uses]\label{gap:indep}
+\begin{enumerate}[(a)]
+\item Prove the criterion: $X\perp Y$ if and only if $P(y\given x)$ is the same function of $y$ for
+every $x$ with $P(x)\ne0$, and that this common function is then $P(y)$.
+\item Use the facts quoted in Example~2.1 to name two rows of Figure~2.3(a) that must differ, and
+conclude.
+\item Show that $X\perp Y$ if and only if the $I\times J$ matrix of joint probabilities has rank $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2.3 (Jo's test), equations (2.12)--(2.18)}
+Let $a=1$ if Jo has a certain disease and $a=0$ otherwise (2.12). A test gives $b=1$ (positive) or
+$b=0$ (negative). The test is 95\% reliable,
+\begin{equation}
+\begin{aligned}
+P(b=1\given a=1)&=0.95, & P(b=1\given a=0)&=0.05,\\
+P(b=0\given a=1)&=0.05, & P(b=0\given a=0)&=0.95,
+\end{aligned}\tag{2.13}
+\end{equation}
+and 1\% of people of Jo's age and background have the disease,
+\[
+P(a=1)=0.01,\qquad P(a=0)=0.99. \tag{2.14}
+\]
+Jo's result is positive. Then
+\[
+P(b=1)=P(b=1\given a=1)P(a=1)+P(b=1\given a=0)P(a=0) \tag{2.15}
+\]
+and
+\begin{align}
+P(a=1\given b=1)&=\frac{P(b{=}1\given a{=}1)P(a{=}1)}{P(b{=}1\given a{=}1)P(a{=}1)+P(b{=}1\given a{=}0)P(a{=}0)} \tag{2.16}\\
+&=\frac{0.95\times0.01}{0.95\times0.01+0.05\times0.99} \tag{2.17}\\
+&=0.16. \tag{2.18}
+\end{align}
+The probability that Jo has the disease is $16\%$, not $95\%$.
+\end{result}
+
+\begin{gap}[Example 2.3 in full]\label{gap:jo}
+\begin{enumerate}[(a)]
+\item The book says the joint probability $P(a,b)=P(a)P(b\given a)$ ``and any other probabilities we
+are interested in'' can be deduced. Write the $2\times2$ table of $P(a,b)$ and check $P(b=1)=0.059$.
+\item Recover $0.16$ by normalizing the column $b=1$ of your table.
+\item Let the prevalence be $\pi$ and the reliability $\rho$ (both conditional probabilities on the
+diagonal of (2.13)). Show that
+$P(a=1\given b=1)=\rho\pi/\bigl(\rho\pi+(1-\rho)(1-\pi)\bigr)$, and that this exceeds $1/2$ exactly
+when $\pi>1-\rho$.
+\item Identify the error in ``the test is 95\% reliable, so there is a 95\% chance that Jo has the
+disease'': which conditional probability is being confused with which?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.4 (two ways to compute the error probability of $R_3$), equation (2.19)}
+For the repetition code $R_3$ over a binary symmetric channel with noise level $f$, with the two
+values of $s$ equally probable:
+
+\emph{Binomial method.} $p_B=3f^2(1-f)+f^3$.
+
+\emph{Sum rule method.} The marginal probabilities of the received vectors are represented by
+\[
+P(\mathbf r=000)=\tfrac12(1-f)^3+\tfrac12f^3, \tag{2.52}
+\]
+\[
+P(\mathbf r=001)=\tfrac12f(1-f)^2+\tfrac12f^2(1-f)=\tfrac12f(1-f), \tag{2.53}
+\]
+the posterior probabilities by
+\[
+P(s=1\given\mathbf r=000)=\frac{f^3}{(1-f)^3+f^3}, \tag{2.54}
+\]
+\[
+P(s=1\given\mathbf r=001)=\frac{(1-f)f^2}{f(1-f)^2+f^2(1-f)}=f, \tag{2.55}
+\]
+and these are also $P(\text{error}\given\mathbf r)$ in the two cases, (2.56)--(2.57). Averaging,
+\[
+P(\text{error})=\sum_{\mathbf r}P(\mathbf r)P(\text{error}\given\mathbf r) \tag{2.19}
+\]
+\[
+=2\bigl[\tfrac12(1-f)^3+\tfrac12f^3\bigr]\frac{f^3}{(1-f)^3+f^3}+6\bigl[\tfrac12f(1-f)\bigr]f
+=f^3+3f^2(1-f).
+\]
+While the average error probability is about $3f^2$, the probability that a particular decoded bit is
+wrong is either about $f^3$ or exactly $f$.
+\end{result}
+
+\begin{gap}[= Book Ex.~2.4]\label{gap:r3}
+\begin{enumerate}[(a)]
+\item Derive (2.52) and (2.53) from $P(\mathbf r)=\sum_sP(s)P(\mathbf r\given s)$.
+\item Derive (2.54) and (2.55) from Bayes's theorem.
+\item Define $P(\text{error}\given\mathbf r)$ as the posterior probability of the less probable value
+of $s$. Show that it equals (2.54) for $\mathbf r\in\{000,111\}$ and $f$ for the other six vectors,
+and explain why the majority-vote decoder picks the more probable value (this uses $f<1/2$).
+\item Complete the sum (2.19) and compare with the binomial method.
+\item ``Some of the inferred bits are better determined than others.'' At $f=0.1$, how many times
+more probable is an error after receiving $001$ than after receiving $000$? (Warm-up~\ref{w:r3}.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The meaning of probability (\S2.2)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[The two rules generate the rest]\label{w:rulescalc}
+You are told only $P(x)=0.3$, $P(y)=0.5$ and $P(x\given y)=0.4$ for two propositions $x$, $y$. Using
+only $P(\overline x)=1-P(x)$ and the product rule, compute $P(x,y)$, $P(y\given x)$,
+$P(\overline x,y)$, $P(x\text{ or }y)$ and $P(\overline x\given\overline y)$.
+\end{warm}
+
+\begin{warm}[Beliefs on another scale]\label{w:odds}
+Suppose degrees of belief are reported as odds, $B(x)=P(x)/(1-P(x))$. Find the function $f$ of Axiom~2
+and the function $g$ of Axiom~3 on this scale. Check your $g$ on the numbers of
+Warm-up~\ref{w:rulescalc}.
+\end{warm}
+
+\begin{warm}[An inconsistent set of beliefs]\label{w:incons}
+Someone states $P(x)=0.3$, $P(y)=0.5$, $P(x\given y)=0.4$ and $P(y\given x)=0.5$. Show that these
+violate the product rule, and find the value of $P(y\given x)$ that repairs them.
+\end{warm}
+
+\begin{warm}[Same assumptions, same data, same conclusion]\label{w:jury}
+Two jurors agree that the prior odds that Mr~S.\ is guilty are $1$ to $1000$ and that the evidence is
+$10^4$ times more probable if he is guilty than if he is not. What posterior probability of guilt
+must both of them arrive at?
+\end{warm}
+
+\begin{defn}{Two uses of probability}
+(1) Probabilities can describe \emph{frequencies} of outcomes in random experiments. The book notes
+that non-circular definitions of ``frequency'' and ``random'' are hard to give and does not attempt
+one. (2) Probabilities can describe \emph{degrees of belief} in propositions that do not involve
+random variables, such as the guilt of a defendant given the evidence. Using probabilities for
+assumptions, and for inferences given those assumptions, is the \emph{Bayesian} viewpoint, also
+called the \emph{subjective} interpretation, since the probabilities depend on assumptions. The book
+takes this viewpoint and warns that it is not universally held.
+\end{defn}
+
+\begin{defn}{Figure 2.4 (the Cox axioms)}
+Write $B(x)$ for the degree of belief in proposition $x$, $\overline x$ for the negation of $x$, and
+$B(x\given y)$ for the degree of belief in $x$ assuming $y$ to be true.
+\begin{description}[leftmargin=1.5em]
+\item[Axiom 1.] Degrees of belief can be ordered: if $B(x)$ is greater than $B(y)$ and $B(y)$ is
+greater than $B(z)$, then $B(x)$ is greater than $B(z)$. Consequence: beliefs can be mapped onto real
+numbers.
+\item[Axiom 2.] There is a function $f$ such that $B(x)=f[B(\overline x)]$.
+\item[Axiom 3.] There is a function $g$ such that $B(x,y)=g[B(x\given y),B(y)]$.
+\end{description}
+\end{defn}
+
+\begin{result}{Claim (Cox, \S2.2 and the caption of Figure 2.4)}
+If a set of beliefs satisfies the Cox axioms, then the beliefs can be mapped onto probabilities
+satisfying $P(\mathrm{false})=0$, $P(\mathrm{true})=1$, $0\le P(x)\le1$ and the rules
+\[
+P(x)=1-P(\overline x),\qquad P(x,y)=P(x\given y)P(y).
+\]
+Consequently, two people who make the same assumptions and receive the same data draw identical
+conclusions.
+\end{result}
+
+The book cites Cox (1946) and gives no proof. The exercise below proves the easy direction and shows
+what ``can be mapped onto'' has to mean; the theorem itself is listed among the deferred claims.
+
+\begin{gap}[What the Cox claim says]\label{gap:cox}
+\begin{enumerate}[(a)]
+\item Show that probabilities satisfy the three axioms, with $f(b)=1-b$ and $g(a,b)=ab$.
+\item Let $\varphi$ be any strictly increasing function on $[0,1]$ and put $B(x)=\varphi(P(x))$.
+Show that $B$ satisfies the three axioms, and write $f$ and $g$ in terms of $\varphi$. So the axioms
+cannot single out $P$: they can at best determine it up to such a rescaling, and the claim is that
+\emph{some} rescaling of $B$ obeys the two rules.
+\item Apply Axiom~2 twice to show that $f(f(b))=b$ for every value $b$ that a belief takes.
+\item Apply Axiom~3 to the conjunction $x,y,z$ in two ways, grouping it as $(x,y),z$ and as $x,(y,z)$.
+Assuming Axiom~3 also holds for beliefs that are all conditional on $z$, deduce
+$g(g(a,b),c)=g(a,g(b,c))$ with $a=B(x\given y,z)$, $b=B(y\given z)$, $c=B(z)$. Check this for
+$g(a,b)=ab$ and for the $g$ of Warm-up~\ref{w:odds}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The two rules imply the rest]\label{gap:derived}
+Assume only $P(\overline x)=1-P(x)$ and $P(x,y)=P(x\given y)P(y)$, for all propositions and also
+conditionally on any proposition.
+\begin{enumerate}[(a)]
+\item Derive $P(x\text{ or }y)=P(x)+P(y)-P(x,y)$. (Write ``$x$ or $y$'' as the negation of
+``$\overline x$ and $\overline y$''.)
+\item Derive the sum rule $P(x)=P(x,y)+P(x,\overline y)$ and Bayes's theorem (2.9).
+\item Justify the last sentence of the claim: show that the posterior $P(y\given x,\Hy)$ is a
+function of the prior $P(y\given\Hy)$ and the conditional probabilities $P(x\given y,\Hy)$ alone. What
+do ``the same assumptions'' and ``the same data'' correspond to in (2.10)?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Forward probabilities and inverse probabilities (\S2.3)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Exercise 2.5 by hand]\label{w:binom}
+An urn has $K=10$ balls of which $B=2$ are black. Fred draws $N=5$ times with replacement. List
+$P(\nB)$ for $\nB=0,\dots,5$, and compute the mean, variance and standard deviation of $\nB$ directly
+from your list.
+\end{warm}
+
+\begin{warm}[Exercise 2.6 by hand]\label{w:z}
+With the distribution of Warm-up~\ref{w:binom} and $z=(\nB-\fB N)^2/(N\fB(1-\fB))$, list the possible
+values of $z$ with their probabilities. Compute $\E[z]$ and $P(z<1)$.
+\end{warm}
+
+\begin{warm}[Five urns]\label{w:fiveurns}
+There are five urns $u\in\{0,1,2,3,4\}$, each with four balls; urn $u$ has $u$ black balls. An urn is
+chosen at random and $N=3$ draws with replacement give $\nB=1$ black. Compute the likelihood of each
+$u$, the evidence $P(\nB=1\given N=3)$, the posterior $P(u\given\nB=1,N=3)$, and the probability that
+the next ball is black. Compare with the prediction made by assuming the most probable urn.
+\end{warm}
+
+\begin{warm}[Eleven urns, other data]\label{w:eleven}
+In Example~2.7 take $N=10$ and $\nB=10$. Compute the evidence, the posterior probabilities of $u=10$
+and $u=9$, and the probability that the next ball is black. What is the probability that the next
+ball is black if instead $\nB=0$?
+\end{warm}
+
+\begin{warm}[A posterior density]\label{w:beta}
+A bent coin is tossed $N=3$ times and gives $\nH=2$ heads. With the uniform prior $P(\fH)=1$, write
+the posterior density of $\fH$ with its normalizing constant, find its mode, and compute the
+probability that the fourth toss is a head.
+\end{warm}
+
+\begin{warm}[The two urns, other colours]\label{w:colours}
+In Examples 2.11 and 2.12, what is the probability that the urn is $A$ if the ball drawn is white?
+In Example 2.12, what if it is green? What if it is pink?
+\end{warm}
+
+\begin{warm}[The file of Example 2.10]\label{w:file}
+Assume the uniform prior of Exercise~2.9 on the probability that a character of the file is a
+\texttt 1. Given the counts stated in Example~2.10, what is the probability that the next character
+is a \texttt 1?
+\end{warm}
+
+\begin{defn}{Forward and inverse probability}
+A \emph{generative model} describes a process assumed to give rise to data. A \emph{forward
+probability} problem asks for the distribution, or an expectation, of a quantity that depends on the
+data. An \emph{inverse probability} problem asks for the conditional probability of unobserved
+variables of the process given the observed ones. This always uses Bayes's theorem.
+\end{defn}
+
+\begin{result}{Exercise 2.5 (urn, forward problem), equations (2.58)--(2.60)}
+An urn contains $K$ balls, $B$ black and $W=K-B$ white. Fred draws a ball at random and replaces it,
+$N$ times. With $\fB\equiv B/K$, the number $\nB$ of black draws has the binomial distribution
+\[
+P(\nB\given\fB,N)=\binom N{\nB}\fB^{\nB}(1-\fB)^{N-\nB}, \tag{2.58}
+\]
+\[
+\E[\nB]=N\fB, \tag{2.59}
+\]
+\[
+\var[\nB]=N\fB(1-\fB), \tag{2.60}
+\]
+and standard deviation $\sqrt{N\fB(1-\fB)}$. For $B=2$, $K=10$: with $N=5$ the mean, variance and
+standard deviation are $1$, $4/5$ and $0.89$; with $N=400$ they are $80$, $64$ and $8$.
+\end{result}
+
+\begin{gap}[= Book Ex.~2.5]\label{gap:urn5}
+\begin{enumerate}[(a)]
+\item Derive (2.58): compute the probability of one particular sequence of draws with $\nB$ blacks,
+and count the sequences. Which assumption in the statement makes the draws independent?
+\item The book refers (2.59) and (2.60) to Example~0.1. Give that argument: write $\nB$ as a sum of
+$N$ independent indicator variables.
+\item Would (2.58)--(2.60) hold if Fred did not replace the balls? Which of them survives?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.6 ($\chi^2$), equation (2.20)}
+With $\nB$ as in Exercise~2.5, let
+\[
+z=\frac{(\nB-\fB N)^2}{N\fB(1-\fB)}. \tag{2.20}
+\]
+Then $\E[z]=1$. For $N=5$ and $\fB=1/5$, $P(z<1)=P(\nB=1)=0.4096$.
+\end{result}
+
+\begin{outline}
+The numerator is $(\nB-\E[\nB])^2$ and the denominator is $\var[\nB]$, which is by definition the
+expectation of the numerator. For $N=5$, $\fB=1/5$ the numerator takes five values, of which only
+$0$ gives $z<1$ \gapref{gap:chisq}.
+\end{outline}
+
+\begin{gap}[= Book Ex.~2.6]\label{gap:chisq}
+\begin{enumerate}[(a)]
+\item Write out the argument for $\E[z]=1$, saying where linearity of expectation is used.
+\item The book says the numerator has five possible values although $\nB$ has six. Explain, and give
+the full distribution of $z$ (Warm-up~\ref{w:z}).
+\item Show that $P(z<1)$ is the probability that $\nB$ lies within one standard deviation of its
+mean. Compute it for $N=400$, $\fB=1/5$ only if you have a machine; state which values of $\nB$ count.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2.7 (eleven urns), equations (2.21)--(2.27), Figures 2.5--2.7}
+Eleven urns are labelled $u\in\{0,1,\dots,10\}$. Urn $u$ contains $u$ black balls and $10-u$ white
+balls. Fred selects an urn at random and draws $N$ times with replacement, obtaining $\nB$ blacks.
+Bill, who does not know $u$, sees $\nB=3$ after $N=10$ draws. The joint distribution is
+\[
+P(u,\nB\given N)=P(\nB\given u,N)P(u), \tag{2.21}
+\]
+so
+\begin{align}
+P(u\given\nB,N)&=\frac{P(u,\nB\given N)}{P(\nB\given N)} \tag{2.22}\\
+&=\frac{P(\nB\given u,N)P(u)}{P(\nB\given N)}. \tag{2.23}
+\end{align}
+Here $P(u)=1/11$ and, with $f_u\equiv u/10$,
+\[
+P(\nB\given u,N)=\binom N{\nB}f_u^{\nB}(1-f_u)^{N-\nB}. \tag{2.24}
+\]
+The denominator is
+\[
+P(\nB\given N)=\sum_uP(u,\nB\given N)=\sum_uP(u)P(\nB\given u,N), \tag{2.25}
+\]
+so that
+\begin{align}
+P(u\given\nB,N)&=\frac{P(u)P(\nB\given u,N)}{P(\nB\given N)} \tag{2.26}\\
+&=\frac1{P(\nB\given N)}\,\frac1{11}\binom N{\nB}f_u^{\nB}(1-f_u)^{N-\nB}. \tag{2.27}
+\end{align}
+The normalizing constant is $P(\nB=3\given N=10)=0.083$, and the posterior (Figure~2.7) is
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c|ccccccccccc}
+$u$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\ \hline
+$P(u\given\nB=3,N)$ & 0 & 0.063 & 0.22 & 0.29 & 0.24 & 0.13 & 0.047 & 0.0099 & 0.00086 & $9.6\times10^{-6}$ & 0
+\end{tabular}
+\end{center}
+The formula (2.27) is correct at the end-points $u=0$ and $u=10$ too.
+
+\emph{Figure 2.5} is the graphical model: nodes $u$ and $\nB$ are circles, $N$ is a square (fixed by
+the experimenter, not random), with arrows $u\to\nB$ and $N\to\nB$ and no arrow between $N$ and $u$.
+It encodes the decomposition (2.21). \emph{Figure 2.6} is the table of $P(u,\nB\given N=10)$; the
+posterior is its column $\nB=3$, normalized.
+\end{result}
+
+\begin{gap}[Example 2.7 in full]\label{gap:eleven}
+\begin{enumerate}[(a)]
+\item (2.21) has no $N$ in $P(u)$. Which sentence of the caption of Figure~2.5 justifies writing
+$P(u\given N)=P(u)$?
+\item Compute $P(\nB=3\given N=10)$ from (2.25) to three significant figures and reproduce three
+entries of the table. (Machine values: evidence $0.0827$; entries $0.0631$, $0.221$, $0.293$,
+$0.236$, $0.129$, $0.0467$, $0.00989$, $0.000864$, $9.61\times10^{-6}$.)
+\item Check the claim about the end-points. For which data $(\nB,N)$ does (2.24) at $u=0$ or $u=10$
+need the convention $0^0=1$?
+\item Show that with a uniform prior the most probable urn is the one that maximizes
+$f_u^{\nB}(1-f_u)^{N-\nB}$, and that this is $u=3$ here. Show that over real $f\in[0,1]$ the maximum of
+$f^{\nB}(1-f)^{N-\nB}$ is at $f=\nB/N$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Terminology of inverse probability, equations (2.28)--(2.29)}
+In (2.26), $P(u)$ is the \emph{prior probability} of $u$, $P(\nB\given u,N)$ is the \emph{likelihood}
+of $u$, $P(u\given\nB,N)$ is the \emph{posterior probability} of $u$ given $\nB$, and $P(\nB\given N)$
+is the \emph{evidence} or \emph{marginal likelihood}. For parameters $\theta$, data $D$ and hypothesis
+space $\Hy$,
+\[
+P(\theta\given D,\Hy)=\frac{P(D\given\theta,\Hy)P(\theta\given\Hy)}{P(D\given\Hy)}, \tag{2.28}
+\]
+\[
+\text{posterior}=\frac{\text{likelihood}\times\text{prior}}{\text{evidence}}. \tag{2.29}
+\]
+$P(\nB\given u,N)$ is a function of both $\nB$ and $u$. For fixed $u$ it is a probability distribution
+over $\nB$. For fixed $\nB$ it is the likelihood of $u$. One speaks of the likelihood \emph{of the
+parameters}, never of the data, and the likelihood function is not a probability distribution.
+\end{defn}
+
+\begin{gap}[The likelihood is not a distribution]\label{gap:likelihood}
+\begin{enumerate}[(a)]
+\item For $\nB=3$, $N=10$ compute $\sum_uP(\nB=3\given u,N=10)$ over the eleven urns. (Answer:
+$0.910$, which is $11$ times the evidence.) Find data $(\nB,N)$ for which this sum exceeds $1$.
+\item For the continuous analogue show $\int_0^1\binom Nn f^n(1-f)^{N-n}\,df=1/(N+1)$ for every $n$,
+using (2.33).
+\item The evidence ``has no $u$-dependence so its value is not important if we simply wish to
+evaluate the relative probabilities'' of the hypotheses. Show that posterior ratios
+$P(u\given\nB,N)/P(u'\given\nB,N)$ can be computed without it.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2.7 continued (prediction), equations (2.30)--(2.32)}
+After $\nB=3$ blacks in $N=10$ draws, Fred draws another ball from the same urn. By the sum rule,
+\[
+P(\text{ball }N{+}1\text{ is black}\given\nB,N)
+=\sum_uP(\text{ball }N{+}1\text{ is black}\given u,\nB,N)P(u\given\nB,N). \tag{2.30}
+\]
+Since the draws are with replacement, the first factor is $f_u=u/10$ whatever $\nB$ and $N$ are, so
+\[
+P(\text{ball }N{+}1\text{ is black}\given\nB,N)=\sum_uf_uP(u\given\nB,N), \tag{2.31}
+\]
+\[
+P(\text{ball }N{+}1\text{ is black}\given\nB=3,N=10)=0.333. \tag{2.32}
+\]
+\emph{Comment.} Selecting the most plausible hypothesis ($u=3$) and predicting as if it were true
+gives $0.3$. The correct prediction marginalizes over $u$, and is here slightly less extreme.
+\end{result}
+
+\begin{gap}[The prediction]\label{gap:predict}
+\begin{enumerate}[(a)]
+\item (2.30) is the sum rule (2.8) with every probability conditioned on $(\nB,N)$. Write out which
+variables play the roles of $x$, $y$ and $\Hy$.
+\item ``Whatever $\nB$ and $N$ are'' is a conditional independence statement. State it as an equation
+between probabilities and derive it from the description of the experiment.
+\item Compute (2.32) from the table. (Machine value $0.33304$.)
+\item ``More moderate, less extreme'': for $\nB=0$, $N=10$, the most probable urn is $u=0$ and
+predicts probability $0$ for a black ball. Compute the marginalized prediction
+(Warm-up~\ref{w:eleven}) and explain in one sentence why it is not $0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2.8 and Exercise 2.9 (the bent coin), equation (2.33)}
+Bill tosses a bent coin $N$ times. The coin has unknown probability $\fH$ of coming up heads, and
+$\nH$ heads occur. The questions are the probability distribution of $\fH$ and the probability that
+toss $N+1$ is a head. An answer requires a prior density $P(\fH)$, which plays the role of $P(u)$ in
+Example~2.7; the book stresses that the prior is an assumption, and so is the likelihood (independent
+tosses). Exercise~2.9 takes the uniform prior $P(\fH)=1$ and asks for the posterior and the
+prediction when $(N,\nH)$ is $(3,0)$, $(3,2)$, $(10,3)$ and $(300,29)$. The tool is the beta integral
+\[
+\int_0^1dp_a\,p_a^{F_a}(1-p_a)^{F_b}=\frac{\Gamma(F_a+1)\Gamma(F_b+1)}{\Gamma(F_a+F_b+2)}
+=\frac{F_a!\,F_b!}{(F_a+F_b+1)!}. \tag{2.33}
+\]
+\emph{Densities.} $P(v)$ also denotes a probability density: the probability that $v$ lies between $a$
+and $b>a$ is $\int_a^bdv\,P(v)$. A density has dimensions inverse to those of $v$. Conditional and
+joint densities are defined as in the discrete case.
+\end{result}
+
+The book does not print a solution to Exercise~2.9 in this chapter (the bent coin is taken up in
+Chapter~3). The answers below were computed from (2.33).
+
+\begin{gap}[= Book Ex.~2.9]\label{gap:beta}
+\begin{enumerate}[(a)]
+\item Prove (2.33) for nonnegative integers $F_a$, $F_b$: integrate by parts to lower $F_b$ by one,
+and induct.
+\item Show that the posterior density is
+\[
+P(\fH\given\nH,N)=\frac{(N+1)!}{\nH!\,(N-\nH)!}\,\fH^{\nH}(1-\fH)^{N-\nH},
+\]
+with mode $\nH/N$ (for $N>0$).
+\item Show that the probability that toss $N+1$ is a head is the posterior mean of $\fH$, and that it
+equals $(\nH+1)/(N+2)$ (Laplace's rule). Answers for the four cases: $1/5$, $3/5$, $1/3$ and
+$30/302=0.0993$.
+\item Sketch the four posteriors. In case (a) the mode is at $\fH=0$; in case (d) the posterior is a
+narrow bump near $0.097$.
+\item ``Look back at equation (2.32).'' With $N=10$, $\nH=3$ the answer here is exactly $1/3$, and the
+eleven-urn answer is $0.33304$. Explain why the two are close but not equal: what prior on $f$ does
+the eleven-urn problem use?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (a prior is not a guess), equation (2.34)}
+A prior over $\fH$ is a density giving the prior degree of belief that $\fH$ lies in any interval
+$(f,f+\delta f)$, not a single initial guess. If the prior is symmetric about $1/2$, then
+\[
+P(x_1=\text{head})=\int d\fH\,P(\fH)P(x_1=\text{head}\given\fH)=\int d\fH\,P(\fH)\fH=1/2, \tag{2.34}
+\]
+but the prediction for later tosses depends on the whole prior, not just its mean.
+\end{result}
+
+\begin{gap}\label{gap:priormean}
+\begin{enumerate}[(a)]
+\item Prove the last equality of (2.34) for a prior with $P(\fH)=P(1-\fH)$.
+\item Show that $P(x_2=\text{head}\given x_1=\text{head})=\E[\fH^2]/\E[\fH]$, with expectations under
+the prior.
+\item Evaluate (b) for three priors with mean $1/2$: uniform on $[0,1]$ (answer $2/3$); all mass at
+$\fH=1/2$ (answer $1/2$); mass $1/2$ at each of $\fH=0$ and $\fH=1$ (answer $1$).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2.10 (data compression)}
+The task is to write a program that compresses binary files like a given string of $300$ characters
+containing $n_1=29$ \texttt 1s and $n_0=271$ \texttt 0s. Such a program must, implicitly or
+explicitly, answer ``what is the probability that the next character is a \texttt 1?'', which is the
+question of Example~2.8. The book's thesis is that data compression and data modelling are the same
+problem. The example is solved in Chapter~7. (The counts were confirmed by machine on the extracted
+string.)
+\end{result}
+
+\begin{result}{Examples 2.11 and 2.12, and the likelihood principle}
+\emph{Example 2.11.} Urn $A$ has three balls, one black and two white. Urn $B$ has three balls, two
+black and one white. An urn is selected at random and one ball is drawn; it is black.
+
+\emph{Example 2.12.} Urn $A$ has five balls: one black, two white, one green, one pink. Urn $B$ has
+five hundred balls: 200 black, 100 white, 50 yellow, 40 cyan, 30 sienna, 25 green, 25 silver, 20 gold,
+10 purple. An urn is selected at random and one ball is drawn; it is black.
+
+In both, the probability that the urn is $A$ is the same. The other possible outcomes and their
+probabilities are irrelevant.
+
+\emph{The likelihood principle.} Given a generative model $P(d\given\theta)$ for data $d$ given
+parameters $\theta$, and having observed a particular outcome $d_1$, all inferences and predictions
+should depend only on the function $P(d_1\given\theta)$.
+\end{result}
+
+\begin{gap}[The two examples and what they show]\label{gap:lp}
+\begin{enumerate}[(a)]
+\item Solve both examples. (Answer: $1/3$ in each.)
+\item Show that in any two-hypothesis problem with equal priors the posterior depends on the data
+only through the ratio $P(d_1\given A)/P(d_1\given B)$. What is this ratio in each example?
+\item Prove this much of the principle: if two experiments with the same prior have likelihood
+functions with $P(d_1\given\theta)=c\,P'(d_1'\given\theta)$ for all $\theta$, with $c>0$ independent of
+$\theta$, then the two posteriors over $\theta$ are equal.
+\item In Exercise~2.9 the data could be recorded as the full sequence of tosses or as the count
+$\nH$ alone. The two likelihoods differ by the factor $\binom N{\nH}$. Use (c) to explain why the
+posterior over $\fH$ is the same.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Definition of entropy and related functions (\S2.4)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Information contents]\label{w:h}
+Compute the Shannon information content of an outcome of probability $1/2$, $1/4$, $1/8$ and $0.1$.
+From the table below, check the entries for \texttt e, \texttt q and the space.
+\end{warm}
+
+\begin{warm}[Entropies]\label{w:entropies}
+Compute $H(\mathbf p)$ for $\mathbf p=(\frac12,\frac14,\frac18,\frac18)$,
+$(\frac13,\frac13,\frac13)$, $(0.1,0.2,0.7)$, $(1,0,0)$ and $(0.1,0.9)$.
+\end{warm}
+
+\begin{warm}[Redundancy]\label{w:redund}
+Compute the redundancy (2.38) of $(\frac12,\frac14,\frac18,\frac18)$ and of the English letter
+ensemble, using $H=4.11$ bits.
+\end{warm}
+
+\begin{warm}[Joint entropy of a dependent pair]\label{w:jointT}
+For the table $T$ of Section~1 compute $H(X)$, $H(Y)$ and $H(X,Y)$. By how much does $H(X)+H(Y)$
+exceed $H(X,Y)$?
+\end{warm}
+
+\begin{warm}[Joint entropy of an independent pair]\label{w:jointQ}
+For the table $Q$ of Warm-up~\ref{w:indep} compute $H(X)$, $H(Y)$ and $H(X,Y)$ and check (2.40).
+\end{warm}
+
+\begin{warm}[Splitting an outcome]\label{w:split}
+Compute $H(\frac12,\frac14,\frac14)$ directly. Then check that it equals
+$H(\frac12,\frac12)+\frac12H(\frac12,\frac12)$, and explain the right-hand side as: first learn
+whether the outcome is the first one, then, if it is not, learn which of the other two it is.
+\end{warm}
+
+\begin{defn}{Definition (Shannon information content), equation (2.35)}
+The \emph{Shannon information content} of an outcome $x$ is
+\[
+h(x)=\log_2\frac1{P(x)}, \tag{2.35}
+\]
+measured in bits. (``Bit'' also means a variable with value $0$ or $1$.) That $h(a_i)$ is a natural
+measure of the information content of the event $x=a_i$ is established in later chapters.
+\end{defn}
+
+\begin{defn}{Definition (entropy), equation (2.36)}
+The \emph{entropy} of an ensemble $X$ is the average Shannon information content of an outcome,
+\[
+H(X)\equiv\sum_{x\in\A_X}P(x)\log\frac1{P(x)}, \tag{2.36}
+\]
+with the convention $0\times\log1/0\equiv0$ for $P(x)=0$, since $\lim_{\theta\to0^+}\theta\log1/\theta=0$.
+It is measured in bits. $H(X)$ is also written $H(\mathbf p)$ with $\mathbf p=(p_1,\dots,p_I)$, and is
+also called the \emph{uncertainty} of $X$.
+\end{defn}
+
+\begin{result}{Figure 2.8 and Example 2.13}
+The letter probabilities of Figures 2.1 and 2.8, with $h_i=\log_21/p_i$ as printed:
+\begin{center}
+\small
+\begin{tabular}{ccc@{\qquad}ccc@{\qquad}ccc@{\qquad}ccc}
+$a_i$ & $p_i$ & $h_i$ & $a_i$ & $p_i$ & $h_i$ & $a_i$ & $p_i$ & $h_i$ & $a_i$ & $p_i$ & $h_i$\\ \hline
+\texttt a & 0.0575 & 4.1 & \texttt h & 0.0313 & 5.0 & \texttt o & 0.0689 & 3.9 & \texttt v & 0.0069 & 7.2\\
+\texttt b & 0.0128 & 6.3 & \texttt i & 0.0599 & 4.1 & \texttt p & 0.0192 & 5.7 & \texttt w & 0.0119 & 6.4\\
+\texttt c & 0.0263 & 5.2 & \texttt j & 0.0006 & 10.7 & \texttt q & 0.0008 & 10.3 & \texttt x & 0.0073 & 7.1\\
+\texttt d & 0.0285 & 5.1 & \texttt k & 0.0084 & 6.9 & \texttt r & 0.0508 & 4.3 & \texttt y & 0.0164 & 5.9\\
+\texttt e & 0.0913 & 3.5 & \texttt l & 0.0335 & 4.9 & \texttt s & 0.0567 & 4.1 & \texttt z & 0.0007 & 10.4\\
+\texttt f & 0.0173 & 5.9 & \texttt m & 0.0235 & 5.4 & \texttt t & 0.0706 & 3.8 & \texttt{-} & 0.1928 & 2.4\\
+\texttt g & 0.0133 & 6.2 & \texttt n & 0.0596 & 4.1 & \texttt u & 0.0334 & 4.9 & & &
+\end{tabular}
+\end{center}
+The outcome \texttt z has information content $10.4$ bits and \texttt e has $3.5$ bits. The entropy of
+a randomly selected letter is about $4.11$ bits (Example~2.13), the average of the $h_i$ under the
+$p_i$.
+\end{result}
+
+\begin{gap}[Checks on the definition and the table]\label{gap:fig28}
+\begin{enumerate}[(a)]
+\item Prove $\lim_{\theta\to0^+}\theta\log(1/\theta)=0$. Deduce that $H(\mathbf p)$ is a continuous
+function of $\mathbf p$ on the closed simplex $\{\mathbf p:p_i\ge0,\ \sum p_i=1\}$, including its
+boundary.
+\item Show that adding an outcome of probability $0$ to the alphabet does not change $H(X)$.
+\item The printed $p_i$ add up to $1.0002$ and give $\sum p_i\log_2(1/p_i)=4.109$, so $4.11$ is right.
+But $\log_2(1/0.0007)=10.48$, not $10.4$. Find the range of $p$ for which $\log_2(1/p)$ rounds to
+$10.4$, and conclude that the entry was computed from an unrounded probability near $0.00074$.
+\item Which three letters contribute most to the sum $\sum p_ih_i$? (The space contributes $0.458$
+bits and \texttt e contributes $0.315$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Properties of the entropy, equation (2.37)}
+\begin{itemize}
+\item $H(X)\ge0$, with equality if and only if $p_i=1$ for one $i$ \gapref{gap:hpos}.
+\item Entropy is maximized by the uniform distribution:
+\[
+H(X)\le\log(|\A_X|),\quad\text{with equality iff }p_i=1/|\A_X|\text{ for all }i. \tag{2.37}
+\]
+The book writes $|X|$ for $|\A_X|$ here. This is Exercise~2.20, proved in \gapref{gap:hmaxproof}.
+\end{itemize}
+\end{result}
+
+\begin{gap}\label{gap:hpos}
+Prove the first property. Then show that $H$ takes every value in $[0,\log|\A_X|]$, assuming (2.37)
+and Ex.~\ref{gap:fig28}(a).
+\end{gap}
+
+\begin{defn}{Definition (redundancy), equation (2.38)}
+The \emph{redundancy} of $X$ is the fractional difference between $H(X)$ and its maximum possible
+value,
+\[
+1-\frac{H(X)}{\log|\A_X|}. \tag{2.38}
+\]
+The book does not use it again.
+\end{defn}
+
+\begin{defn}{Definition (joint entropy), equations (2.39)--(2.40)}
+\[
+H(X,Y)=\sum_{xy\in\A_X\A_Y}P(x,y)\log\frac1{P(x,y)}. \tag{2.39}
+\]
+Entropy is additive for independent random variables:
+\[
+H(X,Y)=H(X)+H(Y)\quad\text{iff}\quad P(x,y)=P(x)P(y). \tag{2.40}
+\]
+\end{defn}
+
+\begin{gap}[(2.40) is stated without proof]\label{gap:additive}
+\begin{enumerate}[(a)]
+\item Prove the ``if'' direction of (2.40) directly from (2.39).
+\item Show that for any joint ensemble
+\[
+H(X)+H(Y)-H(X,Y)=\sum_{x,y}P(x,y)\log\frac{P(x,y)}{P(x)P(y)},
+\]
+which is the relative entropy (2.41) between the joint distribution and the product of its marginals.
+\item Deduce the ``only if'' direction, and the inequality $H(X,Y)\le H(X)+H(Y)$, from Gibbs's
+inequality (2.42).
+\item Check (b) on the table $T$ (Warm-ups \ref{w:jointT} and \ref{w:klT}).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (other alphabets, end of \S2.4)}
+The definitions extend to countably infinite alphabets, but the entropy may then be infinite.
+Densities over continuous sets are treated in \S12.3, and further definitions concerning entropy come
+in \S9.1.
+\end{result}
+
+\begin{gap}\label{gap:infinite}
+\begin{enumerate}[(a)]
+\item Compute the entropy of $p_n=2^{-n}$, $n=1,2,\dots$ (Answer: $2$ bits.)
+\item Let $p_n=c/(n\ln^2n)$ for $n\ge2$, with $c$ the normalizing constant. Show that the series
+$\sum p_n$ converges and that $\sum p_n\log(1/p_n)$ diverges. (Compare with integrals.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Gibbs's inequality (\S2.5)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Two directions]\label{w:kl2}
+For $P=(\frac12,\frac12)$ and $Q=(\frac14,\frac34)$ compute $\DKL(P\|Q)$ and $\DKL(Q\|P)$.
+\end{warm}
+
+\begin{warm}[Against the uniform distribution]\label{w:klu}
+For $P=(\frac12,\frac14,\frac18,\frac18)$ and $U$ uniform on four outcomes, compute $\DKL(P\|U)$ and
+compare with $\log4-H(P)$.
+\end{warm}
+
+\begin{warm}[A zero in one argument]\label{w:klzero}
+For $P=(\frac12,\frac12)$ and $Q=(1,0)$ compute $\DKL(Q\|P)$. What should $\DKL(P\|Q)$ be?
+\end{warm}
+
+\begin{warm}[Joint against product]\label{w:klT}
+For the table $T$ of Section~1 compute the relative entropy between the joint distribution $P(x,y)$
+and the product $P(x)P(y)$ of its marginals.
+\end{warm}
+
+\begin{warm}[No triangle inequality]\label{w:tri}
+For $P=(\frac12,\frac12)$, $Q=(\frac14,\frac34)$ and $R=(\frac1{10},\frac9{10})$ compute
+$\DKL(P\|R)$ and $\DKL(P\|Q)+\DKL(Q\|R)$.
+\end{warm}
+
+\begin{defn}{Definition (relative entropy), equation (2.41)}
+The \emph{relative entropy} or \emph{Kullback--Leibler divergence} between two probability
+distributions $P(x)$ and $Q(x)$ over the same alphabet $\A_X$ is
+\[
+\DKL(P\|Q)=\sum_xP(x)\log\frac{P(x)}{Q(x)}. \tag{2.41}
+\]
+\end{defn}
+
+\begin{result}{Gibbs's inequality, equation (2.42)}
+\[
+\DKL(P\|Q)\ge0, \tag{2.42}
+\]
+with equality only if $P=Q$. In general $\DKL(P\|Q)\ne\DKL(Q\|P)$, so $\DKL$, although sometimes
+called the ``K--L distance'', is not strictly a distance.
+\end{result}
+
+The book calls this probably the most important inequality in the book, and proves it in the solution
+to Exercise~2.22 using Jensen's inequality: see \gapref{gap:gibbs}.
+
+\begin{gap}[Conventions and consequences]\label{gap:kldef}
+\begin{enumerate}[(a)]
+\item (2.41) needs conventions the book does not state. Take terms with $P(x)=0$ to be $0$, and take
+$\DKL(P\|Q)=+\infty$ if $Q(x)=0<P(x)$ for some $x$. Show that the first is the convention of (2.36)
+and that the second is the limit of $\DKL(P\|Q_\epsilon)$ as $Q_\epsilon\to Q$ with $Q_\epsilon>0$.
+\item A distance satisfies $d(P,Q)=d(Q,P)$ and $d(P,R)\le d(P,Q)+d(Q,R)$. Use Warm-ups \ref{w:kl2}
+and \ref{w:tri} to show that $\DKL$ satisfies neither.
+\item Show $\DKL(P\|U)=\log|\A_X|-H(P)$ for $U$ uniform. Deduce (2.37), including its equality case,
+from Gibbs's inequality. (This is a third proof of Exercise~2.20.)
+\item Show that Gibbs's inequality is equivalent to
+$\sum_xP(x)\log\frac1{Q(x)}\ge\sum_xP(x)\log\frac1{P(x)}$: the average of $\log1/Q$ under $P$ is
+smallest when $Q=P$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Jensen's inequality for convex functions (\S2.6)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Jensen on three points]\label{w:jensen}
+Let $x$ take the values $1,2,6$ with probabilities $\frac12,\frac13,\frac16$. Compute $\E[x]$. Then
+for each of $f(x)=x^2$, $\log_2x$, $1/x$ and $x\log_2x$ compute $\E[f(x)]$ and $f(\E[x])$, say which is
+larger, and say whether $f$ is \cvx\ or \ccv.
+\end{warm}
+
+\begin{warm}[One chord]\label{w:chord}
+Check (2.43) for $f(x)=x^2$ with $x_1=1$, $x_2=3$, $\lambda=\frac14$, and for $f(x)=x\log_2x$ with
+$x_1=1$, $x_2=4$, $\lambda=\frac12$.
+\end{warm}
+
+\begin{warm}[Example 2.15 with other numbers]\label{w:squares}
+Three squares have average side $10$\,m and average area $104$\,m$^2$. Show that the sides are not
+all equal, and find the smallest and the largest possible area of the largest square.
+\end{warm}
+
+\begin{warm}[Arithmetic and geometric means]\label{w:amgm}
+Apply Jensen's inequality with $f=\log$ and equal probabilities to the numbers $1,4,16$. Which two
+means does it compare, and what are they?
+\end{warm}
+
+\begin{warm}[A concave maximum]\label{w:concmax}
+Let $f(x,y)=-x^2-y^2+xy+3x$. Find the point where both partial derivatives vanish and the value of
+$f$ there. (That $f$ is \ccv\ follows from its second derivatives; take it as given.)
+\end{warm}
+
+\begin{defn}{Definition (convex and concave functions), equation (2.43), Figure 2.9}
+A function $f(x)$ is \emph{\cvx} over $(a,b)$ if every chord of the function lies above the function:
+for all $x_1,x_2\in(a,b)$ and $0\le\lambda\le1$,
+\[
+f(\lambda x_1+(1-\lambda)x_2)\le\lambda f(x_1)+(1-\lambda)f(x_2). \tag{2.43}
+\]
+$f$ is \emph{strictly \cvx} if, for all $x_1,x_2\in(a,b)$, equality holds only for $\lambda=0$ and
+$\lambda=1$. \emph{\ccv} and \emph{strictly \ccv} are defined in the same way with the inequality
+reversed. The book reads the symbols as ``convex-smile'' and ``concave-frown''.
+\end{defn}
+
+\begin{result}{Claim (examples, Figure 2.10)}
+Some strictly \cvx\ functions are $x^2$, $e^x$ and $e^{-x}$ for all $x$, and $\log(1/x)$ and $x\log x$
+for $x>0$.
+\end{result}
+
+\begin{gap}[The examples are asserted]\label{gap:secondderiv}
+\begin{enumerate}[(a)]
+\item As written, ``equality holds only for $\lambda=0$ and $\lambda=1$'' fails for every function
+when $x_1=x_2$. State the definition of strict convexity correctly.
+\item Let $f$ be twice differentiable on $(a,b)$. Prove that $f''\ge0$ on $(a,b)$ implies $f$ is \cvx,
+and that $f''>0$ implies $f$ is strictly \cvx. (Fix $x_1<x_2$, put $x^*=\lambda x_1+(1-\lambda)x_2$,
+and apply the mean value theorem on $[x_1,x^*]$ and $[x^*,x_2]$.)
+\item Verify the five examples with (b). Show that $x^4$ is strictly \cvx\ although its second
+derivative vanishes at $0$, so the criterion in (b) is sufficient but not necessary.
+\item Show that $f$ is \cvx\ if and only if $-f$ is \ccv.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Jensen's inequality, equation (2.44), and Exercise 2.14}
+If $f$ is a \cvx\ function and $x$ is a random variable, then
+\[
+\E[f(x)]\ge f(\E[x]). \tag{2.44}
+\]
+If $f$ is strictly \cvx\ and $\E[f(x)]=f(\E[x])$, then $x$ is a constant. For a \ccv\ function the
+inequality is reversed.
+
+\emph{Physical version.} If masses $p_i$ are placed on a \cvx\ curve $f(x)$ at the points
+$(x_i,f(x_i))$, then their centre of gravity, which is at $(\E[x],\E[f(x)])$, lies above the curve.
+\end{result}
+
+\begin{outline}
+(Solution to Exercise~2.14.) Given (2.43), which is repeated as (2.61), the aim is
+\[
+\sum_{i=1}^Ip_if(x_i)\ge f\Bigl(\sum_{i=1}^Ip_ix_i\Bigr)\quad\text{whenever }\sum p_i=1,\ p_i\ge0. \tag{2.62}
+\]
+Work from the right-hand side. Split off the first term and apply (2.43) with
+$\lambda=p_1/\sum_{i=1}^Ip_i=p_1$:
+\[
+f\Bigl(p_1x_1+\sum_{i=2}^Ip_ix_i\Bigr)\le p_1f(x_1)+\Bigl[\sum_{i=2}^Ip_i\Bigr]
+f\Bigl(\sum_{i=2}^Ip_ix_i\Big/\sum_{i=2}^Ip_i\Bigr). \tag{2.63}
+\]
+Apply (2.43) again inside, with $\lambda=p_2/\sum_{i=2}^Ip_i$, and so forth. The book says that the
+proof does not handle cases where some $p_i=0$ \gapref{gap:jensen}.
+\end{outline}
+
+\begin{gap}[= Book Ex.~2.14, completed]\label{gap:jensen}
+Throughout, $x$ takes finitely many values $x_1,\dots,x_I$ in $(a,b)$ with probabilities $p_i$.
+\begin{enumerate}[(a)]
+\item Turn ``and so forth'' into an induction on $I$. State the induction hypothesis, and check that
+the renormalized weights $p_i/\sum_{j\ge2}p_j$, $i\ge2$, are a probability vector and that the point
+$\sum_{i\ge2}p_ix_i/\sum_{j\ge2}p_j$ lies in $(a,b)$.
+\item Where does the recursion divide by zero? Deal with those cases, and with $p_i=0$ in general.
+\item Prove the equality statement: if $f$ is strictly \cvx\ and equality holds in (2.62), then all
+$x_i$ with $p_i>0$ are equal. So ``$x$ is a constant'' means constant with probability $1$.
+\item Deduce the version for \ccv\ functions from Ex.~\ref{gap:secondderiv}(d).
+\item Explain the physical version: why is the centre of gravity at $(\E[x],\E[f(x)])$, and what
+does ``above the curve'' say about its two coordinates?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2.15 (three squares)}
+Three squares have average area $\bar A=100\,\mathrm m^2$, and the average of the lengths of their
+sides is $\bar l=10\,\mathrm m$. Then all three squares are equal, and the largest has area
+$100\,\mathrm m^2$.
+\end{result}
+
+\begin{outline}
+Let $x$ be the side of a square, with probability $1/3$ on each of $l_1,l_2,l_3$. Then $\E[x]=10$ and
+$\E[f(x)]=100$ with $f(x)=x^2$, which is strictly \cvx. Equality $\E[f(x)]=f(\E[x])$ holds, so $x$ is
+a constant.
+\end{outline}
+
+\begin{gap}\label{gap:squares}
+\begin{enumerate}[(a)]
+\item Which part of Ex.~\ref{gap:jensen} does the argument use?
+\item Give a second proof from $\var[x]=\E[x^2]-(\E[x])^2$.
+\item What does Jensen's inequality say if the average area is given as $96\,\mathrm m^2$ with the same
+average side?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (convexity and maximization), equation (2.45)}
+If $f(\mathbf x)$ is \ccv\ and there exists a point at which
+\[
+\frac{\partial f}{\partial x_k}=0\quad\text{for all }k, \tag{2.45}
+\]
+then $f$ has its maximum value at that point. The converse does not hold: a \ccv\ function can be
+maximized at a point where the gradient is not zero. Examples: $f(x)=-|x|$ is maximized at $x=0$,
+where its derivative is undefined; $f(p)=\log(p)$ for a probability $p\in(0,1)$ is maximized on the
+boundary of the range, at $p=1$, where $f'(p)=1$.
+\end{result}
+
+\begin{gap}[The claim is stated without proof]\label{gap:maxim}
+\begin{enumerate}[(a)]
+\item Define \ccv\ for a function of several variables on a convex set $C\subseteq\mathbb R^K$ by
+(2.43) reversed, with $\mathbf x_1,\mathbf x_2\in C$.
+\item Let $f$ be \ccv\ and differentiable on an open convex set $C$. Prove
+$f(\mathbf y)\le f(\mathbf x)+\nabla f(\mathbf x)\cdot(\mathbf y-\mathbf x)$ for all
+$\mathbf x,\mathbf y\in C$. (Apply the definition to
+$\mathbf x+\lambda(\mathbf y-\mathbf x)$ and let $\lambda\to0^+$.)
+\item Deduce the claim: if $\nabla f(\mathbf x_0)=0$ then $f(\mathbf y)\le f(\mathbf x_0)$ for all
+$\mathbf y\in C$.
+\item Check the two counterexamples. For which base of the logarithm is $f'(1)=1$?
+\item The range $(0,1)$ in the second example is open, so the supremum of $\log p$ over it is not
+attained. Restate the example on $(0,1]$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Exercises (\S2.7)}
+%======================================================================
+
+The book's exercises are stated here as results. A solution printed in the book is summarized as an
+outline, and its missing steps are gap exercises.
+
+\subsection*{Warm-ups}
+\begin{warm}[Expectations of functions of $P$]\label{w:expect}
+Let $\mathbf p=(\frac12,\frac14,\frac14)$ on the alphabet $\{a,b,c\}$. Compute $\E[1/P(x)]$,
+$\E[\log_2(1/P(x))]$ and the probability that $P(x)\le\frac14$.
+\end{warm}
+
+\begin{warm}[A biased coin flipped until the first head]\label{w:geom}
+A coin with $P(\text{head})=\frac13$ is flipped until one head is thrown, giving $t$ tails. Compute
+$\E[t]$, the probabilities that $\hat f=1/(1+t)$ equals $1$, $\frac12$ and $\frac13$, and $\E[\hat f]$.
+\end{warm}
+
+\begin{warm}[A four-sided die]\label{w:four}
+Repeat Exercise~2.24 for an unbiased four-sided die and the outcome ``four'': the mean number of
+rolls from one four to the next, and the mean number of rolls from the four before the clock strikes
+to the four after it. Compute also the probability that each of these two numbers exceeds $4$.
+\end{warm}
+
+\begin{warm}[Two dice]\label{w:dice}
+Two ordinary dice are thrown. Give the distribution of the absolute difference of the two values.
+Give the mean and variance of one die, and the mean and standard deviation of the sum of one hundred
+dice.
+\end{warm}
+
+\begin{warm}[Log odds]\label{w:logit}
+With $a=\ln(p/q)$, $q=1-p$: find $a$ for $p=0.9$, and find $p$ for $a=0$, $a=1$ and $a=-2$.
+\end{warm}
+
+\begin{warm}[Thin shells]\label{w:shell}
+Compute the fraction (2.51) for $N=3$, $\epsilon/r=0.1$ and for $N=100$, $\epsilon/r=0.01$. What is
+the smallest $N$ for which the outer $1\%$ shell holds more than half the volume?
+\end{warm}
+
+\begin{warm}[The two dice of Exercise 2.30, less data]\label{w:dieAB}
+In the setting of Exercise~2.30, what is the probability that the die is $A$ after a single roll
+showing $1$? After a single roll showing $10$? After the first three rolls $5,3,9$ only?
+\end{warm}
+
+\subsection*{Expectations and entropies}
+
+\begin{result}{Exercises 2.16--2.19, equations (2.46), (2.64)--(2.69)}
+The expectation of a function is
+\[
+\E[f(x)]=\langle f(x)\rangle=\sum_xP(x)f(x). \tag{2.46}
+\]
+Let $p_a=0.1$, $p_b=0.2$, $p_c=0.7$.
+\begin{itemize}
+\item (2.16) With $f(a)=10$, $f(b)=5$, $f(c)=10/7$: $\E[f(x)]=3$, and since $f(x)=1/P(x)$ for each $x$,
+$\E[1/P(x)]=3$.
+\item (2.17) For an arbitrary ensemble, $\E[1/P(x)]=|\A_X|$.
+\item (2.18) With $g(a)=0$, $g(b)=1$, $g(c)=0$: $\E[g(x)]=p_b=0.2$.
+\item (2.19) $P\bigl(P(x)\in[0.15,0.5]\bigr)=p_b=0.2$, and
+$P\Bigl(\bigl|\log\frac{P(x)}{0.2}\bigr|>0.05\Bigr)=p_a+p_c=0.8$.
+\end{itemize}
+\end{result}
+
+\begin{gap}[= Book Ex.~2.16--2.19]\label{gap:expect}
+\begin{enumerate}[(a)]
+\item Do the four computations.
+\item (2.66) sums $P(x)\cdot1/P(x)$ over all of $\A_X$. Correct the statement of Exercise~2.17 for an
+ensemble in which some outcomes have probability $0$.
+\item $P(x)$ is itself a random variable: a function of the outcome. Describe the random variable
+$P(x)$ for the three-letter ensemble by listing its values and their probabilities. What would change
+if $p_a=p_b=0.15$?
+\item Show that $H(X)=\E[\log(1/P(x))]$ and that $\E[g(x)]$ in Exercise~2.18 is the probability of an
+event. Which event?
+\item Does the answer to the second part of Exercise~2.19 depend on the base of the logarithm?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.20 (maximum entropy), equations (2.70)--(2.81)}
+$H(X)\le\log(|\A_X|)$, with equality if and only if $p_i=1/|\A_X|$ for all $i$.
+\end{result}
+
+\begin{outline}
+\emph{By differentiation (not recommended by the book).} With $H(X)=\sum_ip_i\log\frac1{p_i}$ (2.70),
+$\partial H/\partial p_i=\log\frac1{p_i}-1$ (2.71). Enforce $\sum_ip_i=1$ with a Lagrange multiplier:
+$G(\mathbf p)\equiv H(X)+\lambda\bigl(\sum_ip_i-1\bigr)$ (2.72), so
+$\partial G/\partial p_i=\log\frac1{p_i}-1+\lambda$ (2.73). At a maximum this vanishes (2.74), so
+$\log\frac1{p_i}=1-\lambda$ (2.75) and all $p_i$ are equal. The curvature
+$\partial^2G/\partial p_i\partial p_j=-\frac1{p_i}\delta_{ij}$ (2.76) is negative definite, so the
+extremum is a maximum. The book warns that this strategy is risky, because a maximum can lie on the
+boundary where the derivative is not zero.
+
+\emph{By Jensen (recommended).} A first attempt takes $f(u)=\log\frac1u$ (2.78), which is convex, and
+$u=P(x)$; this gives an inequality in the wrong direction. Instead take $u=1/P(x)$ (2.79). Then
+\[
+H(X)=-\E[f(1/P(x))]\le-f(\E[1/P(x)]), \tag{2.80}
+\]
+and $\E[1/P(x)]=|\A_X|$ by Exercise~2.17, so
+\[
+H(X)\le-f(|\A_X|)=\log|\A_X|. \tag{2.81}
+\]
+Equality holds only if $u=1/P(x)$ is a constant, that is, $P(x)$ is the same for all $x$
+\gapref{gap:hmaxproof}.
+\end{outline}
+
+\begin{gap}[= Book Ex.~2.20]\label{gap:hmaxproof}
+\begin{enumerate}[(a)]
+\item (2.71) and (2.76) are correct only for one base of the logarithm. Which? What are the two
+formulas for $\log_2$, and why does the conclusion not depend on the base?
+\item The differentiation proof shows that the uniform distribution is the only stationary point
+with all $p_i>0$ and that the Hessian is negative definite there. Complete it to a proof that the
+uniform distribution is the \emph{global} maximum over the closed simplex. One way: show that $H$ is
+\ccv, apply Ex.~\ref{gap:maxim} on the hyperplane $\sum p_i=1$, and treat boundary points by
+Ex.~\ref{gap:fig28}(a). Another way: induct on $|\A_X|$ for the boundary.
+\item Carry out the ``first attempt'' and show that it gives the true but different inequality
+$H(X)\ge\log\bigl(1/\sum_ip_i^2\bigr)$. Check it on $(0.1,0.2,0.7)$: $1.157\ge0.889$.
+\item Justify each step of (2.80): which function is \cvx, which random variable is averaged, and
+why the two minus signs reverse the inequality.
+\item Repair the proof when some $p_i=0$, using Ex.~\ref{gap:expect}(b). Show that the inequality
+(2.81) still holds and is then strict.
+\item Prove the equality statement from Ex.~\ref{gap:jensen}(c).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.21 (Zipf's law), equation (2.47)}
+If the probability of the $n$th most frequent English word is
+\[
+p_n\simeq\begin{cases}0.1/n&\text{for }n\in1\dots12367,\\0&n>12367,\end{cases} \tag{2.47}
+\]
+and English is generated by picking words at random from this distribution, then the entropy of
+English is $9.7$ bits per word.
+\end{result}
+
+\begin{gap}[= Book Ex.~2.21]\label{gap:zipf}
+\begin{enumerate}[(a)]
+\item Why $12367$? Using $\sum_{n=1}^M1/n\approx\ln M+0.5772$, estimate the $M$ for which
+$\sum_{n\le M}0.1/n=1$. (By machine the sum up to $12367$ is $1.000004$, and it is the first partial
+sum to exceed $1$.)
+\item Show $H=\sum_n\frac{0.1}n\log_2(10n)$ and estimate it by an integral:
+$\sum_{n\le M}\frac{\ln n}n\approx\frac12\ln^2M$. (Machine value $9.716$ bits.)
+\item Compare with $\log_212367=13.6$ bits, the entropy of a uniform distribution over the same
+vocabulary. What is the redundancy (2.38)?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.22 (Gibbs's inequality), equations (2.82)--(2.86)}
+$\DKL(P\|Q)\ge0$, with equality only if $P=Q$.
+\end{result}
+
+\begin{outline}
+\emph{First solution.} Let $f(u)=\log1/u$ and $u=Q(x)/P(x)$, with expectations under $P$. Then
+\begin{align}
+\DKL(P\|Q)&=\E[f(Q(x)/P(x))] \tag{2.83}\\
+&\ge f\Bigl(\sum_xP(x)\frac{Q(x)}{P(x)}\Bigr)=\log\Bigl(\frac1{\sum_xQ(x)}\Bigr)=0, \tag{2.84}
+\end{align}
+with equality only if $u$ is a constant, that is, if $Q(x)=P(x)$.
+
+\emph{Second solution.} Take expectations under $Q$ instead. Let $f(u)=u\log u$ and
+$u=P(x)/Q(x)$. Then
+\begin{align}
+\DKL(P\|Q)&=\sum_xQ(x)\frac{P(x)}{Q(x)}\log\frac{P(x)}{Q(x)}=\sum_xQ(x)f\Bigl(\frac{P(x)}{Q(x)}\Bigr) \tag{2.85}\\
+&\ge f\Bigl(\sum_xQ(x)\frac{P(x)}{Q(x)}\Bigr)=f(1)=0, \tag{2.86}
+\end{align}
+with equality only if $u$ is a constant \gapref{gap:gibbs}.
+\end{outline}
+
+\begin{gap}[= Book Ex.~2.22]\label{gap:gibbs}
+\begin{enumerate}[(a)]
+\item In the first solution the expectation is under $P$, so the sum in (2.84) runs only over $x$
+with $P(x)>0$. Show that the sum of $Q$ over those $x$ is at most $1$, that the inequality survives,
+and that $Q(x)>0=P(x)$ for some $x$ makes it strict.
+\item ``$u$ is a constant, that is, $Q(x)=P(x)$'': the constant could be any $c$. Show that $c=1$.
+\item In the second solution, which convention makes $f(u)=u\log u$ defined and \cvx\ on $[0,\infty)$?
+What must be assumed about the zeros of $Q$, and how does Ex.~\ref{gap:kldef}(a) cover the remaining
+case?
+\item Give a third proof from $\ln u\le u-1$, with equality only at $u=1$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Forward probability}
+
+\begin{result}{Exercise 2.23 (flip until the first head), equations (2.87)--(2.89), Figure 2.11}
+An unbiased coin is flipped until one head is thrown. The number of tails $t$ has distribution
+\[
+P(t)=\Bigl(\frac12\Bigr)^t\frac12\quad\text{for }t\ge0. \tag{2.87}
+\]
+The expected number of heads is $1$ and the expected number of tails is
+\[
+\E[t]=\sum_{t=0}^\infty t\Bigl(\frac12\Bigr)^t\frac12=1, \tag{2.88}
+\]
+for example by the recurrence
+\[
+\E[t]=\tfrac12(1+\E[t])+\tfrac12\,0\ \Rightarrow\ \E[t]=1. \tag{2.89}
+\]
+Fred's estimator of the bias, $\hat f\equiv h/(h+t)=1/(1+t)$, takes the value $1/(1+t)$ with the
+probability of the corresponding $t$ (Figure~2.11).
+\end{result}
+
+\begin{gap}[= Book Ex.~2.23]\label{gap:geom}
+\begin{enumerate}[(a)]
+\item Derive (2.87) and justify the recurrence (2.89). The recurrence assumes that $\E[t]$ is finite;
+prove that, or sum (2.88) directly.
+\item List $P(\hat f)$ for $\hat f=1,\frac12,\frac13,\frac14$. (Answer: $\frac12,\frac14,\frac18,\frac1{16}$.)
+\item Show that $\E[\hat f]=\ln2=0.693$, although the true bias is $\frac12$. So the estimator is
+biased upward under this stopping rule.
+\item Generalize to a coin with $P(\text{head})=f$: $\E[t]=(1-f)/f$ and
+$\E[\hat f]=\frac{f}{1-f}\ln\frac1f$ (Warm-up~\ref{w:geom}).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.24 (waiting for a six), equations (2.90)--(2.91), Figure 2.12}
+Fred rolls an unbiased six-sided die once per second.
+\begin{enumerate}[(a)]
+\item The mean number of rolls from one six to the next is $6$ (not counting the first of the two
+sixes). The number of rolls $r_1$ has
+\[
+P(r_1=r)=\Bigl(\frac56\Bigr)^{r-1}\frac16, \tag{2.90}
+\]
+which the book calls an exponential distribution, since
+\[
+P(r_1=r)=e^{-\alpha r}/Z,\quad\alpha=\ln(6/5). \tag{2.91}
+\]
+\item In between two rolls the clock strikes one. The mean number of rolls until the next six is $6$.
+\item Going back in time from the clock, the mean number of rolls until the most recent six is $6$.
+\item The mean number of rolls from the six before the clock struck to the six after it is the sum
+of (b) and (c) less one, that is, $11$.
+\item The answers to (a) and (d) differ. The book gives a hint instead of an explanation: in
+Poissonville, the passengers' representative says two-thirds of passengers were on overcrowded
+buses, and the operator says only one third of buses are overcrowded; both can be right.
+\end{enumerate}
+\emph{Figure 2.12.} The number of rolls $r_{\text{tot}}$ from the six before the clock to the next six
+has $P(r_{\text{tot}}=r)=r\bigl(\frac56\bigr)^{r-1}\bigl(\frac16\bigr)^2$. $P(r_1>6)$ is about $1/3$ and
+$P(r_{\text{tot}}>6)$ is about $2/3$.
+
+\emph{Bus version.} In Poissonville buses arrive as a Poisson process with on average one bus every
+six minutes. The average wait after Fred arrives is $6$ minutes, and the average time between the bus
+he just missed and the one he catches is $12$ minutes. In Clockville, where buses are exactly $6$
+minutes apart, the figures are $3$ and $6$ minutes.
+\end{result}
+
+\begin{gap}[= Book Ex.~2.24]\label{gap:six}
+\begin{enumerate}[(a)]
+\item Derive (2.90), find $Z$ in (2.91), and compute the mean. (The usual name for (2.90) is the
+geometric distribution.)
+\item Justify (b) and (c): why does the clock, and why does reversing time, not change the
+distribution? In (c), what is being assumed about how long Fred has been rolling?
+\item In (d), say exactly which roll is counted twice when (b) and (c) are added.
+\item Derive the formula for $P(r_{\text{tot}}=r)$ of Figure~2.12 from (b)--(d), check that it sums to
+$1$ and has mean $11$, and compute $P(r_1>6)=0.335$ and $P(r_{\text{tot}}>6)=0.670$.
+\item Answer (e): show that $P(r_{\text{tot}}=r)\propto r\,P(r_1=r)$, and explain why the gap that
+contains a given instant is not a typical gap. Then explain the bus operator's and the passengers'
+claims.
+\item Do the Poissonville and Clockville computations. For Poissonville use that gaps have density
+$\frac16e^{-x/6}$, so that the gap containing Fred's arrival has density proportional to
+$x\,e^{-x/6}$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Sums of random variables}
+
+\begin{result}{Exercise 2.25 (dice)}
+\begin{enumerate}[(a)]
+\item For two ordinary dice the sum takes the values $2,3,\dots,12$ with probabilities
+$\frac1{36},\frac2{36},\frac3{36},\frac4{36},\frac5{36},\frac6{36},\frac5{36},\frac4{36},\frac3{36},
+\frac2{36},\frac1{36}$. (The book's solution omits the absolute difference; see
+Warm-up~\ref{w:dice}.)
+\item One die has mean $3.5$ and variance $35/12$, so the sum of one hundred dice has mean $350$ and
+variance $3500/12\simeq292$, and by the central limit theorem is roughly Gaussian, confined to the
+integers.
+\item Two cubical dice labelled with numbers from $\{0,1,\dots,6\}$ whose sum is uniform over the
+integers $1$--$12$: the unique solution is one ordinary die and one with faces $6,6,6,0,0,0$.
+\end{enumerate}
+The book also asks whether one hundred dice can be labelled with integers so that the sum is uniform,
+and gives no answer.
+\end{result}
+
+\begin{gap}[= Book Ex.~2.25]\label{gap:dice}
+\begin{enumerate}[(a)]
+\item Derive both distributions in (a).
+\item Derive the mean and variance in (b), and say which facts from the standing assumptions are
+used. What are the smallest and largest possible sums, and how many standard deviations from the
+mean are they?
+\item Check that the stated pair in (c) works. Uniqueness was confirmed by machine, by trying all
+pairs of dice with faces in $\{0,\dots,6\}$. Prove it by hand: a sum of $1$ and a sum of $12$ must
+both be possible, each with probability $3/36$.
+\item Answer the last question: label die $k$, for $k=0,\dots,99$, with $0,6^k,2\cdot6^k,\dots,5\cdot6^k$
+and show that the sum is uniform over $0,1,\dots,6^{100}-1$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Inference problems}
+
+\begin{result}{Exercise 2.26 (logistic function), equations (2.48), (2.92)--(2.97)}
+If $q=1-p$ and $a=\ln(p/q)$, then
+\[
+p=\frac1{1+\exp(-a)}, \tag{2.48}
+\]
+and
+\[
+\frac1{1+\exp(-a)}=\frac12\bigl(\tanh(a/2)+1\bigr). \tag{2.97}
+\]
+\end{result}
+
+\begin{result}{Exercise 2.27 (log posterior ratio), equation (2.49)}
+For a binary variable $x\in\{0,1\}$ and any $y$,
+\[
+\log\frac{P(x=1\given y)}{P(x=0\given y)}=\log\frac{P(y\given x=1)}{P(y\given x=0)}
++\log\frac{P(x=1)}{P(x=0)}. \tag{2.49}
+\]
+\end{result}
+
+\begin{result}{Exercise 2.28 (independent data), equations (2.50), (2.101)}
+If $d_1$ and $d_2$ are conditionally independent given a binary variable $x$, meaning
+\[
+P(x,d_1,d_2)=P(x)P(d_1\given x)P(d_2\given x), \tag{2.101}
+\]
+then
+\[
+\frac{P(x=1\given\{d_i\})}{P(x=0\given\{d_i\})}
+=\frac{P(d_1\given x=1)}{P(d_1\given x=0)}\,\frac{P(d_2\given x=1)}{P(d_2\given x=0)}\,
+\frac{P(x=1)}{P(x=0)}. \tag{2.50}
+\]
+The posterior ratio is a product of one factor per data point, times the prior ratio.
+\end{result}
+
+\begin{gap}[= Book Ex.~2.26--2.28]\label{gap:logistic}
+\begin{enumerate}[(a)]
+\item Derive (2.48) and (2.97). The statement of Exercise~2.26 writes $\log$; which base makes (2.48)
+correct? Sketch $p$ against $a$: its limits, its value and slope at $a=0$, and the symmetry
+$p(-a)=1-p(a)$.
+\item Derive (2.49) from Bayes's theorem. What happened to $P(y)$?
+\item Derive (2.50). Show that (2.101) is equivalent to $P(d_1,d_2\given x)=P(d_1\given x)P(d_2\given x)$
+for every $x$ with $P(x)\ne0$.
+\item Combine the three: with $a_0$ the prior log odds and $\ell_i$ the log likelihood ratio of
+$d_i$, the posterior probability of $x=1$ is $1/(1+\exp(-(a_0+\ell_1+\ell_2)))$. Redo
+Warm-up~\ref{w:jo}(c) this way.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Life in high-dimensional spaces}
+
+\begin{result}{Exercise 2.29 (thin shells), equations (2.51), (2.104)--(2.105)}
+For a sphere of radius $r$ in $N$ dimensions, the fraction of the volume lying at radius between
+$r-\epsilon$ and $r$, where $0<\epsilon<r$, is
+\[
+f=1-\Bigl(1-\frac\epsilon r\Bigr)^N. \tag{2.51}
+\]
+\begin{center}
+\begin{tabular}{l|ccc}
+$N$ & $2$ & $10$ & $1000$\\ \hline
+$\epsilon/r=0.01$ & $0.02$ & $0.096$ & $0.99996$\\
+$\epsilon/r=0.5$ & $0.75$ & $0.999$ & $1-2^{-1000}$
+\end{tabular}
+\end{center}
+So points uniformly distributed in a sphere in many dimensions are very likely to lie in a thin
+shell near the surface.
+\end{result}
+
+\begin{outline}
+The volume of a hypersphere is $V(r,N)=\frac{\pi^{N/2}}{(N/2)!}r^N$ (2.104). Only $V\propto r^N$ is
+needed, and the fraction is $\bigl(r^N-(r-\epsilon)^N\bigr)/r^N$ (2.105).
+\end{outline}
+
+\begin{gap}[= Book Ex.~2.29]\label{gap:shell}
+\begin{enumerate}[(a)]
+\item Prove $V(r,N)\propto r^N$ without (2.104), by scaling.
+\item Reproduce the table.
+\item Show that for fixed $\epsilon/r$, $f\to1$ as $N\to\infty$, and that the shell thickness needed
+to hold half the volume is $\epsilon/r=1-2^{-1/N}\approx(\ln2)/N$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Further inference problems}
+The book offers a choice here: read on to Chapter~3 after these exercises, or skip to Chapter~5.
+
+\begin{result}{Exercises 2.30 and 2.31 (twenty-faced dice), equations (2.106)--(2.110)}
+Two twenty-faced dice carry the symbols $1$--$10$ as follows.
+\begin{center}
+\begin{tabular}{l|cccccccccc}
+Symbol & 1&2&3&4&5&6&7&8&9&10\\ \hline
+Number of faces of die $A$ & 6&4&3&2&1&1&1&1&1&0\\
+Number of faces of die $B$ & 3&3&2&2&2&2&2&2&1&1
+\end{tabular}
+\end{center}
+(2.30) One of the two dice is selected at random and rolled $7$ times, giving $5,3,9,3,8,4,7$. With
+equal prior probabilities,
+\[
+\frac{P(A\given D)}{P(B\given D)}=\frac{1\cdot3\cdot1\cdot3\cdot1\cdot2\cdot1}{2\cdot2\cdot1\cdot2\cdot2\cdot2\cdot2}=\frac9{32}, \tag{2.106}
+\]
+and $P(A\given D)=9/41$.
+
+(2.31) A third die $C$ carries the symbols $1$--$20$ once each. One of the three dice is selected at
+random and rolled $7$ times, giving $3,5,4,8,3,9,7$. Then
+\[
+P(D\given A)=\frac{18}{20^7},\qquad P(D\given B)=\frac{64}{20^7},\qquad P(D\given C)=\frac1{20^7},
+\tag{2.107--2.109}
+\]
+\[
+P(A\given D)=\frac{18}{83},\qquad P(B\given D)=\frac{64}{83},\qquad P(C\given D)=\frac1{83}. \tag{2.110}
+\]
+\end{result}
+
+\begin{gap}[= Book Ex.~2.30 and 2.31]\label{gap:dieab}
+\begin{enumerate}[(a)]
+\item Derive (2.106) with Exercise~2.28: one factor per roll. In the PDF the fraction is printed as
+``$1313121/2212222$''; these are the seven face counts in order, not seven-digit numbers.
+\item The two data sets are permutations of each other. Why do they give the same likelihoods?
+\item Derive (2.110). What would the three posterior probabilities be if any one of the seven rolls
+had shown an $11$?
+\item Which single roll in the data is most informative between $A$ and $B$, and which carries no
+information?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.32 (inferring a decay constant)}
+Unstable particles are emitted from a source and decay at a distance $x$, a real number with an
+exponential probability distribution with characteristic length $\lambda$. Decay events can be
+observed only if they occur in a window from $x=1$\,cm to $x=20$\,cm. $N$ decays are observed at
+locations $\{x_1,\dots,x_N\}$. What is $\lambda$?
+\end{result}
+
+The book prints no solution in this chapter; the exercise is the opening example of Chapter~3. The
+exercise below sets the problem up and stops before the discussion that Chapter~3 gives.
+
+\begin{gap}[= Book Ex.~2.32, the set-up]\label{gap:decay}
+\begin{enumerate}[(a)]
+\item Show that the density of an observed decay location is
+$P(x\given\lambda)=\frac1{\lambda Z(\lambda)}e^{-x/\lambda}$ for $1<x<20$ and $0$ otherwise, with
+$Z(\lambda)=e^{-1/\lambda}-e^{-20/\lambda}$.
+\item Write the likelihood of $\lambda$ for $N$ independent observations and the posterior
+$P(\lambda\given\{x_n\})$ for a prior $P(\lambda)$, up to normalization. Through which two numbers does
+the data enter?
+\item Why is ``the mean of the $x_n$'' not a good answer to ``what is $\lambda$''? Consider
+$\lambda=100$\,cm.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.33 (the phone number), equations (2.111)--(2.112)}
+You are fairly sure your new phone number is 740511. You dial it and get a busy signal. Let
+$\Hy_0$: the number is 740511; $\Hy_1$: it is another number; $D$: the busy signal. Then
+$P(D\given\Hy_0)=1$ and $P(D\given\Hy_1)=\alpha\beta$, where $\alpha$ is the probability that a number
+like the one dialled is valid and $\beta$ is the probability that a valid number is busy. The book
+estimates $\alpha$ between $0.1$ and $1$ (Cambridge has about 75{,}000 valid six-digit numbers) and
+$\beta\approx0.01$ in the daytime, giving $P(D\given\Hy_1)\approx10^{-3}$, or $10^{-2}$ if valid numbers
+are clustered. Then
+\[
+\frac{P(\Hy_0\given D)}{P(\Hy_1\given D)}=\frac{P(D\given\Hy_0)}{P(D\given\Hy_1)}\,\frac{P(\Hy_0)}{P(\Hy_1)}, \tag{2.111}
+\]
+the likelihood ratio is about $100$ or $1000$ to $1$, and from a prior of $0.5$
+\[
+P(\Hy_0\given D)=\frac1{1+\frac{P(\Hy_1\given D)}{P(\Hy_0\given D)}}\simeq0.99\text{ or }0.999. \tag{2.112}
+\]
+\end{result}
+
+\begin{gap}[= Book Ex.~2.33]\label{gap:phone}
+\begin{enumerate}[(a)]
+\item Why is $P(D\given\Hy_0)=1$? Why is $P(D\given\Hy_1)$ the product $\alpha\beta$, and what
+independence does that assume?
+\item Reproduce $\alpha\approx0.075$ and $\alpha\approx0.1$ from the book's counts.
+\item Derive (2.112) from (2.111), and evaluate it for likelihood ratios $100$ and $1000$.
+(Answers: $0.990$ and $0.999$.)
+\item Redo (c) with a prior $P(\Hy_0)=0.9$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 2.34 (forensic evidence)}
+Two people have left traces of their own blood at the scene of a crime. A suspect, Oliver, has type
+O blood. The two traces are of type O (frequency $60\%$ in the local population) and type AB
+(frequency $1\%$). Do these data give evidence in favour of the proposition that Oliver was one of
+the two people present?
+\end{result}
+
+The book defers its answer to Chapter~3.
+
+\begin{gap}[= Book Ex.~2.34, the computation]\label{gap:oliver}
+Let $S$ be ``Oliver and one unknown person left the traces'' and $\bar S$ be ``two unknown people left
+the traces'', with unknown people drawn independently from the population. Let $D$ be ``one trace is
+O and one is AB''.
+\begin{enumerate}[(a)]
+\item Show $P(D\given S)=p_{AB}$ and $P(D\given\bar S)=2p_Op_{AB}$.
+\item Compute the likelihood ratio $P(D\given S)/P(D\given\bar S)=1/(2p_O)$. (Answer: $0.83$.) Which
+way do the data point?
+\item For which values of $p_O$ would the data favour $S$? Repeat with a suspect of type AB.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 2 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these. They need no gap exercise here beyond the ones cited.
+\begin{itemize}
+\item The Cox theorem (Figure~2.4): that beliefs satisfying the axioms can be mapped onto
+probabilities. The book cites Cox (1946). Ex.~\ref{gap:cox} proves only the converse and two
+necessary conditions.
+\item That the Shannon information content is a natural measure of information (\S2.4): ``the next
+few chapters''.
+\item Entropy of densities (\S12.3) and further entropy definitions (\S9.1).
+\item Example~2.10 (compressing the binary file): Chapter~7.
+\item Exercises 2.9, 2.32 and 2.34, and the bent coin in general: Chapter~3.
+\item The central limit theorem, used in Exercise~2.25(b), and the volume formula (2.104) for a
+hypersphere, quoted in Exercise~2.29.
+\item The facts about the Poisson process used in Exercise~2.24.
+\item Zipf's law (2.47), cited to Zipf (1949), and the letter and bigram statistics of Figures
+2.1--2.3.
+\item From earlier material: Example~0.1 (the binomial distribution) and Exercise~1.1 (the error
+probability of $R_3$).
+\end{itemize}
+
+\begin{remark}[Places where the text needs care]
+(1) Equation (2.2) adds two-digit roundings; the four-digit values give $0.311$.
+(2) In Figure~2.8 and the text, the information content of \texttt z is given as $10.4$ bits; the
+printed probability $0.0007$ gives $10.48$ (Ex.~\ref{gap:fig28}(c)). The printed probabilities add up
+to $1.0002$.
+(3) The solution to Exercise~2.25(a) answers only the first of its two questions.
+Further: equations (2.71) and (2.76) hold for natural logarithms, as does ``$f'(p)=1$'' after (2.45)
+and Exercise~2.26. The definition of strict convexity needs $x_1\ne x_2$. Equation (2.37) writes
+$|X|$ for $|\A_X|$. Exercise~2.17 needs all $p_i>0$. The distribution (2.90) is usually called
+geometric. The book's proof of Jensen's inequality omits zero probabilities and the equality case,
+as it says. In Exercise~2.5 the question gives $B=2$, $K=10$ and the solution writes $B/K=1/5$; these
+agree.
+\end{remark}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+The book numbers examples and exercises in one sequence. Solutions are printed in the book for all
+exercises listed except 2.9, 2.32 and 2.34.
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Topic} \\ \hline
+\ref{gap:indep} & 2.2 & independence of bigram letters \\
+\ref{gap:r3} & 2.4 & error probability of $R_3$ two ways \\
+\ref{gap:urn5} & 2.5 & urn, binomial distribution \\
+\ref{gap:chisq} & 2.6 & $\chi^2$ \\
+\ref{gap:beta} & 2.9 & bent coin, uniform prior \\
+\ref{gap:jensen} & 2.14 & Jensen's inequality \\
+\ref{gap:expect} & 2.16--2.19 & expectations of functions of $P(x)$ \\
+\ref{gap:hmaxproof}, \ref{gap:kldef}(c) & 2.20 & $H(X)\le\log|\A_X|$ \\
+\ref{gap:zipf} & 2.21 & Zipf's law \\
+\ref{gap:gibbs} & 2.22 & Gibbs's inequality \\
+\ref{gap:geom} & 2.23 & flips until the first head \\
+\ref{gap:six} & 2.24 & waiting for a six \\
+\ref{gap:dice} & 2.25 & sums of dice \\
+\ref{gap:logistic} & 2.26--2.28 & log odds, posterior ratios \\
+\ref{gap:shell} & 2.29 & thin shells \\
+\ref{gap:dieab} & 2.30, 2.31 & twenty-faced dice \\
+\ref{gap:decay} & 2.32 & decay constant (set-up only) \\
+\ref{gap:phone} & 2.33 & phone number \\
+\ref{gap:oliver} & 2.34 & forensic evidence \\
+\end{tabular}
+\end{center}
+The book's examples are treated in Ex.~\ref{gap:bigram} (2.1), \ref{gap:jo} (2.3), \ref{gap:eleven}
+and \ref{gap:predict} (2.7), \ref{gap:beta} (2.8), \ref{gap:lp} (2.11, 2.12), \ref{gap:fig28} (2.13) and
+\ref{gap:squares} (2.15); Example~2.10 has no gap exercise. Every other gap exercise is a step the
+text asserts, omits, or states without proof. Ex.~\ref{gap:cox}(b)--(d), \ref{gap:priormean}(b),(c),
+\ref{gap:infinite} and \ref{gap:gibbs}(d) go beyond the book. Warm-ups \ref{w:r3}, \ref{w:binom},
+\ref{w:z} and \ref{w:dieAB} work Book Ex.~2.4, 2.5, 2.6 and 2.30 on particular numbers, and
+Warm-up~\ref{w:dice} supplies the part of Book Ex.~2.25(a) that the book's solution leaves out.
+Book exercises not used: none; every exercise of the chapter, 2.2 to 2.34, appears above.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:table} $P(x)=(\frac12,\frac12)$; $P(y)=(\frac38,\frac38,\frac14)$;
+$P(y\given x=0)=(\frac14,\frac12,\frac14)$; $P(y\given x=1)=(\frac12,\frac14,\frac14)$;
+$P(x\given y=1)=(\frac13,\frac23)$.
+
+\ans{w:tablebayes} $\frac{1/8}{3/8}=\frac13$ directly, and
+$\frac{\frac14\cdot\frac12}{\frac12\cdot\frac12+\frac14\cdot\frac12}=\frac13$ by (2.10).
+
+\ans{w:indep} $Q$ is independent: its marginals are $(0.4,0.6)$ and $(0.25,0.75)$, and the four
+products are the four entries. $R$ is not: $P(x=0)P(y=0)=0.4\times0.3=0.12\ne0.10$. $T$ is not: its
+two rows are not proportional.
+
+\ans{w:vowels} $P(V)=0.0575+0.0913+0.0599+0.0689+0.0334=0.3110$, against $0.31$ in (2.2).
+$P(\{\texttt e,\texttt t,\texttt -\})=0.3547$.
+
+\ans{w:jo} (a) $0.00053$. (b) $0.679$. (c) $0.785$. (d) $0.01$: the two results cancel, and the
+posterior equals the prior.
+
+\ans{w:r3} $P(000)=0.365$, $P(001)=0.045$, $P(s=1\given000)=0.00137$, $P(s=1\given001)=0.1$. The majority
+vote is wrong with probability $0.028$.
+
+\ans{w:rulescalc} $P(x,y)=0.2$; $P(y\given x)=\frac23$; $P(\overline x,y)=0.3$; $P(x\text{ or }y)=0.6$;
+$P(\overline x\given\overline y)=0.4/0.5=0.8$.
+
+\ans{w:odds} $f(b)=1/b$ and $g(a,b)=\dfrac{ab}{1+a+b}$. Check: $B(x\given y)=\frac23$, $B(y)=1$, so
+$g=\frac{2/3}{8/3}=\frac14$, which is the odds of $P(x,y)=0.2$.
+
+\ans{w:incons} $P(x\given y)P(y)=0.20$ but $P(y\given x)P(x)=0.15$. The repair is $P(y\given x)=\frac23$.
+
+\ans{w:jury} Posterior odds $10^4/1000=10$ to $1$, so the probability is $10/11=0.909$.
+
+\ans{w:binom} $P(\nB)=0.32768,\ 0.4096,\ 0.2048,\ 0.0512,\ 0.0064,\ 0.00032$ for $\nB=0,\dots,5$. Mean $1$,
+variance $0.8$, standard deviation $0.894$.
+
+\ans{w:z} $z=0$ with probability $0.4096$ ($\nB=1$); $z=1.25$ with probability $0.5325$ ($\nB=0$ or
+$2$); $z=5$ with probability $0.0512$; $z=11.25$ with probability $0.0064$; $z=20$ with probability
+$0.00032$. $\E[z]=1$ and $P(z<1)=0.4096$.
+
+\ans{w:fiveurns} Likelihoods $0,\ \frac{27}{64},\ \frac{24}{64},\ \frac9{64},\ 0$ for $u=0,\dots,4$.
+Evidence $\frac3{16}=0.1875$. Posterior $0,\ 0.45,\ 0.40,\ 0.15,\ 0$. The next ball is black with
+probability $0.425$. The most probable urn is $u=1$, which alone would predict $0.25$.
+
+\ans{w:eleven} Evidence $0.1356$. $P(u=10\given\nB=10)=0.670$ and $P(u=9\given\nB=10)=0.234$. The next
+ball is black with probability $0.9545$. For $\nB=0$ it is $0.0455$, by symmetry.
+
+\ans{w:beta} $P(\fH\given\nH=2,N=3)=12\,\fH^2(1-\fH)$, with mode $\frac23$. The fourth toss is a head
+with probability $\frac35$.
+
+\ans{w:colours} White: $\frac23$ in both examples. Green: $\frac{1/5}{1/5+1/20}=\frac45$. Pink: $1$,
+since urn $B$ has no pink ball.
+
+\ans{w:file} $(29+1)/(300+2)=30/302=0.0993$.
+
+\ans{w:h} $1$, $2$, $3$ and $3.32$ bits. \texttt e: $\log_2(1/0.0913)=3.45$; \texttt q:
+$\log_2(1/0.0008)=10.29$; space: $\log_2(1/0.1928)=2.37$. These round to the printed $3.5$, $10.3$,
+$2.4$.
+
+\ans{w:entropies} $1.75$, $1.585$, $1.157$, $0$ and $0.469$ bits.
+
+\ans{w:redund} $1-1.75/2=0.125$, and $1-4.11/\log_227=1-4.11/4.755=0.136$.
+
+\ans{w:jointT} $H(X)=1$, $H(Y)=1.561$, $H(X,Y)=2.5$ bits. The excess is $0.061$ bits.
+
+\ans{w:jointQ} $H(X)=0.971$, $H(Y)=0.811$, $H(X,Y)=1.782$ bits, and $0.971+0.811=1.782$.
+
+\ans{w:split} $1.5$ bits both ways: $H(\frac12,\frac12)=1$, and with probability $\frac12$ a second
+binary choice of $1$ bit is needed.
+
+\ans{w:kl2} $\DKL(P\|Q)=0.2075$ bits and $\DKL(Q\|P)=0.1887$ bits.
+
+\ans{w:klu} $0.25$ bits, equal to $2-1.75$.
+
+\ans{w:klzero} $\DKL(Q\|P)=1$ bit. $\DKL(P\|Q)=+\infty$, since $Q$ gives probability $0$ to an outcome
+that $P$ allows (Ex.~\ref{gap:kldef}(a)).
+
+\ans{w:klT} $0.0613$ bits, the excess found in Warm-up~\ref{w:jointT}.
+
+\ans{w:tri} $\DKL(P\|R)=0.737$ bits, but $\DKL(P\|Q)+\DKL(Q\|R)=0.2075+0.1332=0.341$ bits.
+
+\ans{w:jensen} $\E[x]=\frac{13}6=2.167$.
+$x^2$: $\E[f]=7.833>4.694=f(\E[x])$, \cvx.
+$\log_2x$: $\E[f]=0.764<1.115$, \ccv.
+$1/x$: $\E[f]=0.694>0.462$, \cvx\ on $x>0$.
+$x\log_2x$: $\E[f]=3.252>2.417$, \cvx.
+
+\ans{w:chord} $f(2.5)=6.25\le0.25\cdot1+0.75\cdot9=7$. For $x\log_2x$:
+$f(2.5)=3.305\le\frac12(0+8)=4$.
+
+\ans{w:squares} $\E[x^2]=104>100=(\E[x])^2$, so the variance is $4$ and the sides differ. With sides
+$a\le b\le c$, $a+b+c=30$ and $a^2+b^2+c^2=312$: the largest side $c$ is greatest when $a=b=10-\sqrt2$,
+giving $c=10+2\sqrt2=12.83$\,m and area $164.6$\,m$^2$; it is least when $b=c=10+\sqrt2=11.41$\,m,
+giving area $130.3$\,m$^2$.
+
+\ans{w:amgm} $\frac13(\log1+\log4+\log16)\le\log\frac{1+4+16}3$: the geometric mean $4$ is at most the
+arithmetic mean $7$.
+
+\ans{w:concmax} $(x,y)=(2,1)$ and $f=3$, which is the maximum by (2.45).
+
+\ans{w:expect} $\E[1/P(x)]=3$; $\E[\log_2(1/P(x))]=1.5$ bits, the entropy; $P(P(x)\le\frac14)=\frac12$.
+
+\ans{w:geom} $\E[t]=2$. $P(\hat f=1)=\frac13$, $P(\hat f=\frac12)=\frac29$, $P(\hat f=\frac13)=\frac4{27}$.
+$\E[\hat f]=\frac12\ln3=0.549$, against a true bias of $0.333$.
+
+\ans{w:four} Mean $4$ from one four to the next, and $4+4-1=7$ across the clock. The probabilities
+of exceeding $4$ are $(3/4)^4=0.316$ and $0.633$.
+
+\ans{w:dice} The absolute difference takes the values $0,1,2,3,4,5$ with probabilities
+$\frac6{36},\frac{10}{36},\frac8{36},\frac6{36},\frac4{36},\frac2{36}$. One die: mean $3.5$, variance
+$\frac{35}{12}$. One hundred dice: mean $350$, standard deviation $\sqrt{3500/12}=17.1$.
+
+\ans{w:logit} $a=\ln9=2.197$. $p=0.5$, $0.731$ and $0.119$.
+
+\ans{w:shell} $0.271$ and $0.634$. $N=69$: the fraction is $0.4951$ at $N=68$ and $0.5002$ at $N=69$.
+
+\ans{w:dieAB} After a $1$: $\frac6{6+3}=\frac23$. After a $10$: $0$, since die $A$ has no face showing
+$10$. After $5,3,9$: likelihoods in the ratio $1\cdot3\cdot1:2\cdot2\cdot1=3:4$, so $\frac37$.
+
+\end{document}

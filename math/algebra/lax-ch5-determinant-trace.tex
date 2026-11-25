@@ -1,0 +1,977 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{K}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Vol}{Vol}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 5\\[2pt]
+\large Determinant and Trace\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, theorem and corollary of Chapter~5 is stated with Lax's own label
+(Theorem~1, Lemma~4, \dots) and equation numbers $(1),(2),\dots$. Earlier chapters are cited as
+``Ch.~3, Theorem~2''. Sections follow Lax's unnumbered subsection headings.
+
+After each result comes an outline of Lax's argument. Every step the book skips (``clearly'',
+``obvious'', an end-of-chapter exercise that carries part of a proof, or an argument that only works
+under an unstated hypothesis) is marked \gapref{gap:perm-basics} and points to a numbered
+\emph{gap exercise}. Gap exercises are numbered consecutively through the chapter. Doing all of
+them gives complete proofs from Chapters~1--4.
+
+Where a gap is one of Lax's end-of-chapter exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when the book's ``Solutions of Selected Exercises'' covers it. The
+two sections before the answers list claims the chapter makes but does not prove, and cross-reference gap
+exercises with book exercises.
+
+Conventions: $\K$ is the field of scalars. Lax's examples are real, but Exercise~5 shows he has
+general fields in mind. Permutations compose as functions, $(p\circ q)(i)=p(q(i))$; this is the
+convention that makes Example~2 correct (checked in Ex.~\ref{gap:examples}). $e_1,\dots,e_n$ is the
+standard basis of $\K^n$, and $a_{ij}$ is the $i$th component of the column $a_j$ (equation (11)).
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$, where $k$ counts the sections
+in order (the sections themselves are unnumbered, as in Lax). They are small concrete examples, explicit
+vectors, matrices and permutations, on which you compute the objects the section defines and check its
+statements by hand. They need only the definitions and statements of the section (and earlier
+material), so read those first, do the warm-ups, and then start on the proofs. Answers are in the last
+section; the numerical answers were checked by machine.
+
+%======================================================================
+\section*{Ordered simplices (geometric motivation)}
+%======================================================================
+\stepcounter{section}
+
+\subsection*{Warm-ups}
+The vectors $a_1=\binom31$ and $a_2=\binom22$ of $\R^2$ are used here and in the following sections.
+
+\begin{warm}[A triangle in the plane]\label{w:triangle}
+Let $S=(0,a_1,a_2)$. Compute $\Vol(S)$ from (1), taking the segment from $0$ to $a_1$ as base. Put
+$a_j(t)=(1-t)a_j+te_j$. Two vectors $\binom xy,\binom{x'}{y'}$ of $\R^2$ lie on a line through $0$ exactly
+when $xy'-yx'=0$; compute this expression for $a_1(t),a_2(t)$ and conclude that $S$ is positively
+oriented. Find $\Sigma(S)$ and check (3), using $D(a_1,a_2)=3\cdot2-1\cdot2$.
+\end{warm}
+
+\begin{warm}[Order, degeneracy, shear]\label{w:triangle2}
+Using (3) and $D\bigl(\binom xy,\binom{x'}{y'}\bigr)=xy'-yx'$, find $\Sigma$ for the ordered simplices
+$(0,a_2,a_1)$, $(0,a_1,2a_1)$ and $(0,a_1,a_1+a_2)$. Draw them and check area and orientation on the
+drawing.
+\end{warm}
+
+This part motivates the axioms for $D$. Nothing later depends on it logically, and its claims about
+volume are listed under ``proved elsewhere'' at the end.
+
+\begin{defn}{Definition (ordered simplex, degenerate, orientation)}
+An \emph{ordered simplex} in $\R^n$ is $S=(0,a_1,\dots,a_n)$, with the order of vertices
+mattering. $S$ is \emph{degenerate} if it lies in an $(n-1)$-dimensional subspace. A nondegenerate
+$S$ is \emph{positively oriented} if it can be deformed continuously and nondegenerately into the
+standard simplex $(0,e_1,\dots,e_n)$. That is, there are continuous $a_j(t)$, $0\le t\le1$, with
+$S(t)=(0,a_1(t),\dots,a_n(t))$ nondegenerate for all $t$, $a_j(0)=a_j$ and $a_j(1)=e_j$. Otherwise
+$S$ is \emph{negatively oriented}. Set $O(S)=\pm1$ according to the orientation, and $O(S)=0$ if
+$S$ is degenerate.
+\end{defn}
+
+\begin{defn}{Definition (volume, signed volume)}
+$\Vol(S)=\frac1n\Vol_{n-1}(\text{Base})\cdot\text{Altitude}$ (1), and $\Sigma(S)=O(S)\Vol(S)$ (2).
+Lax argues heuristically that (i) $\Sigma(S)=0$ if $a_j=a_k$, $j\ne k$, and (ii) $\Sigma(S)$ is linear in
+each $a_j$ separately. This uses (1)$'$, $\Sigma(S)=\frac1n\Vol_{n-1}(\text{base})\,k$ with $k$ the signed
+distance of $a_j$ from the base hyperplane, and Ch.~2, Theorem~1(i). He then quotes the classical
+formula
+\[
+\Sigma(S)=\frac1{n!}D(a_1,\dots,a_n).\tag{3}
+\]
+(The OCR drops the $1/n!$ in (3); it is visible in the page image.)
+\end{defn}
+
+\begin{gap}[Degenerate simplices]\label{gap:degenerate}
+Show that $S=(0,a_1,\dots,a_n)$ is degenerate if and only if $a_1,\dots,a_n$ are linearly dependent.
+\emph{Hint:} $n$ vectors lie in an $(n-1)$-dimensional subspace iff their span has dimension
+$\le n-1$ (Ch.~1, Theorem~5(a) and Corollary~6$'$). This is the geometric reason behind Property~(v).
+\end{gap}
+
+%======================================================================
+\section*{Signed volume, determinant: the axioms}
+%======================================================================
+\stepcounter{section}
+
+\subsection*{Warm-ups}
+Here $n=2$ or $3$, and $a_1=\binom31$, $a_2=\binom22$ as before. Use only Properties (i)--(v).
+
+\begin{warm}[$D$ from the axioms alone]\label{w:axioms}
+Write $a_1=3e_1+e_2$, $a_2=2e_1+2e_2$ and expand $D(a_1,a_2)$ into four terms by (ii). Evaluate each
+term by (i), (iii) and (iv).
+\end{warm}
+
+\begin{warm}[Multilinear and alternating]\label{w:multi}
+From the value of $D(a_1,a_2)$, without expanding in $e_1,e_2$ again, find $D(a_2,a_1)$,
+$D(2a_1,3a_2)$ and $D(a_1+a_2,a_1-a_2)$. Check the last one by treating $a_1+a_2=\binom53$ and
+$a_1-a_2=\binom1{-1}$ as in \ref{w:axioms}.
+\end{warm}
+
+\begin{warm}[Dependent arguments and a column operation]\label{w:colop}
+Find $D(a_1,2a_1)$ and $D(a_1,a_2+4a_1)$ from the properties. Check the second by expanding
+$D\bigl(\binom31,\binom{14}6\bigr)$ as in \ref{w:axioms}.
+\end{warm}
+
+\begin{warm}[Property (v) in $\K^3$]\label{w:dep3}
+Let $c_1=(1,2,3)$, $c_2=(4,5,6)$, $c_3=(7,8,9)$, written as columns. Find a linear relation between them
+and conclude the value of $D(c_1,c_2,c_3)$ without any expansion.
+\end{warm}
+
+\begin{defn}{Definition (the axioms for $D$)}
+$D$ is a $\K$-valued function of $n$ column vectors $a_1,\dots,a_n\in\K^n$ with
+\begin{itemize}
+\item[] \textbf{Property (i).} $D(a_1,\dots,a_n)=0$ if $a_i=a_j$ for some $i\ne j$.
+\item[] \textbf{Property (ii).} $D$ is \emph{multilinear}: with all $a_i$, $i\ne j$, fixed, $D$ is a linear function of $a_j$.
+\item[] \textbf{Property (iii).} Normalization: $D(e_1,\dots,e_n)=1$. \hfill (4)
+\end{itemize}
+\end{defn}
+
+\begin{result}{Property (iv)}
+$D$ is \emph{alternating}: interchanging $a_i$ and $a_j$, $i\ne j$, multiplies $D$ by $-1$.
+\end{result}
+
+\begin{outline}
+Showing only slots $i,j$:
+$D(a,b)=D(a,b)+D(a,a)=D(a,a+b)=D(a,a+b)-D(a+b,a+b)=-D(b,a+b)=-D(b,a)-D(b,b)=-D(b,a)$ \gapref{gap:iv}.
+\end{outline}
+
+\begin{gap}\label{gap:iv}
+Justify each of the six equalities in the proof of Property~(iv), naming whether it uses (i),
+additivity in slot $i$, or additivity in slot $j$. Note that every intermediate expression keeps
+the other $n-2$ arguments fixed, so only (ii) for one slot at a time is used.
+\end{gap}
+
+\begin{result}{Property (v)}
+If $a_1,\dots,a_n$ are linearly dependent, then $D(a_1,\dots,a_n)=0$.
+\end{result}
+
+\begin{outline}
+Write one vector, ``say $a_1$'', as $a_1=k_2a_2+\dots+k_na_n$. Expand by (ii); each term has a repeated
+argument and vanishes by (i) \gapref{gap:v}.
+\end{outline}
+
+\begin{gap}\label{gap:v}
+\begin{enumerate}[(a)]
+\item Show that if $a_1,\dots,a_n$ are dependent, some $a_j$ is a combination of the others. (Take a
+nontrivial relation $\sum c_ia_i=0$ and any $j$ with $c_j\ne0$.)
+\item Redo Lax's computation with $a_j$ in slot $j$ instead of slot~1, so no ``without loss of
+generality'' is needed. (Alternatively, use (iv) to move $a_j$ to slot~1 and track the sign. Since
+the answer is $0$, the sign does not matter.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Column operations]\label{gap:colop}
+Using (i) and (ii), show that adding a multiple of one argument to another does not change $D$:
+$D(\dots,a_k+ca_j,\dots,a_j,\dots)=D(\dots,a_k,\dots,a_j,\dots)$ for $k\ne j$. Lax uses this in Lemma~4
+(``it follows from Properties (i) and (ii)'').
+\end{gap}
+
+%======================================================================
+\section*{Permutation group}
+%======================================================================
+\stepcounter{section}
+
+\subsection*{Warm-ups}
+Three permutations are used: $p=\binom{123}{231}$, $q=\binom{123}{213}$ and $s=\binom{12345}{35124}$.
+
+\begin{warm}[Composition and inverse]\label{w:compose}
+Compute $p\circ q$, $q\circ p$, $p^{-1}$, $q^{-1}$, $p^2$ and $p^3$, with $(p\circ q)(i)=p(q(i))$.
+\end{warm}
+
+\begin{warm}[The discriminant for $n=3$]\label{w:disc}
+Write out $P(x_1,x_2,x_3)$ from (5). Write the three factors of $P(p(x))$ and of $P(q(x))$, compare with
+$P(x)$, and read off $\sigma(p)$ and $\sigma(q)$ from (6).
+\end{warm}
+
+\begin{warm}[Counting sign changes]\label{w:inversions}
+In (6) the factor $x_{p_i}-x_{p_j}$, $i<j$, is the negative of a factor of $P(x)$ exactly when $p_i>p_j$.
+For each of the six permutations of $\{1,2,3\}$ count the pairs $i<j$ with $p_i>p_j$ and give $\sigma$.
+Do the same for $s$. Check (7)(b) on $p\circ q$.
+\end{warm}
+
+\begin{warm}[Transpositions]\label{w:transp}
+Check that $s=(1\,3)\circ(2\,5)\circ(4\,5)$ and compute $\sigma(s)$ from (10). Compare with
+\ref{w:inversions}.
+\end{warm}
+
+\begin{warm}[Book Ex.~3 on an example]\label{w:parity}
+Check that $p=(1\,2)\circ(2\,3)$, that $p=(1\,3)\circ(1\,2)$, and that
+$p=(1\,2)\circ(1\,3)\circ(2\,3)\circ(1\,2)$. What do the three lengths have in common?
+\end{warm}
+
+\begin{defn}{Definition (permutation)}
+A \emph{permutation} is a map $p$ of $\{1,\dots,n\}$ onto itself, written $p_k=p(k)$ and displayed as
+$\binom{1\ 2\ \cdots\ n}{p_1\,p_2\,\cdots\,p_n}$. Lax claims: being onto, permutations are one-to-one and
+so invertible; under composition they form a group, which is noncommutative ``except for $n=2$''.
+\end{defn}
+
+\begin{gap}[The claims in the definition]\label{gap:perm-basics}
+\begin{enumerate}[(a)]
+\item Show that a map of a finite set to itself is onto iff it is one-to-one. (Pigeonhole: count
+images.) This fact is used again for (14).
+\item Show the permutations of $\{1,\dots,n\}$ form a group under composition, and that it has $n!$ elements.
+\item Show the group is commutative for $n=1,2$ (Lax omits $n=1$) and noncommutative for $n\ge3$.
+For example, compare $(1\,2)\circ(2\,3)$ with $(2\,3)\circ(1\,2)$ applied to $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 1}
+For $p=\binom{1234}{2413}$: $p^2=\binom{1234}{4321}$, $p^{-1}=\binom{1234}{3142}$,
+$p^3=\binom{1234}{3142}$, $p^4=\binom{1234}{1234}$. (The OCR garbles $p$; the image shows $2413$.)
+\end{result}
+
+\begin{defn}{Definition (discriminant, signature)}
+The \emph{discriminant} of variables $x_1,\dots,x_n$ is
+\[P(x_1,\dots,x_n)=\prod_{i<j}(x_i-x_j).\tag{5}\]
+For a permutation $p$, the product
+\[P(p(x_1,\dots,x_n))=\prod_{i<j}(x_{p_i}-x_{p_j})\]
+is either $P(x)$ or $-P(x)$ \gapref{gap:disc}. The \emph{signature} $\sigma(p)$ is defined by
+\[
+P(p(x_1,\dots,x_n))=\sigma(p)\,P(x_1,\dots,x_n).\tag{6}
+\]
+\end{defn}
+
+\begin{gap}[``Clearly \dots\ is either $P$ or $-P$'']\label{gap:disc}
+\begin{enumerate}[(a)]
+\item Show that as $(i,j)$ runs over pairs with $i<j$, the unordered pairs $\{p_i,p_j\}$ run over every
+unordered pair exactly once.
+\item Deduce $\prod_{i<j}(x_{p_i}-x_{p_j})=(-1)^{N(p)}P(x)$, where $N(p)=\#\{(i,j):i<j,\ p_i>p_j\}$ is the
+number of \emph{inversions} of $p$. So $\sigma(p)=(-1)^{N(p)}$.
+\item Explain why (6) is an identity of polynomials. Conclude that it remains true when the
+variables $x_k$ are replaced by any other elements $z_k$ of a commutative ring (in particular by
+$z_k=x_{q(k)}$). This is the step the book's solution of Exercise~1 uses silently.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Properties of signature (7)}
+(a) $\sigma(p)=+1$ or $-1$. (b) $\sigma(p_1\circ p_2)=\sigma(p_1)\sigma(p_2)$.
+\end{result}
+
+\begin{gap}[= Book Ex.~1 (solution in book appendix)]\label{gap:sigmult}
+\begin{enumerate}[(a)]
+\item (a) is Ex.~\ref{gap:disc}(b).
+\item Prove (b) carefully. Put $z_k=x_{p_1(k)}$, so $x_{(p_1\circ p_2)(i)}=z_{p_2(i)}$. Then
+\[
+\prod_{i<j}\bigl(x_{p_1p_2(i)}-x_{p_1p_2(j)}\bigr)=\prod_{i<j}\bigl(z_{p_2(i)}-z_{p_2(j)}\bigr)
+=\sigma(p_2)\prod_{i<j}(z_i-z_j)=\sigma(p_2)\sigma(p_1)P(x),
+\]
+using Ex.~\ref{gap:disc}(c) twice. The book's one-line solution writes
+``$P(p_1\circ p_2(x))=P(p_1(p_2(x)))$''. Check that with the action $(p\,x)_i=x_{p(i)}$ one actually has
+$p_1(p_2(x))=(p_2\circ p_1)(x)$. The conclusion survives only because scalars commute.
+\item Deduce $\sigma(\mathrm{id})=1$ and $\sigma(p^{-1})=\sigma(p)$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (transposition)}
+For $j\ne k$, the \emph{transposition} $t=(j\,k)$ has $t(i)=i$ for $i\ne j,k$, $t(j)=k$ and $t(k)=j$.
+\end{defn}
+
+\begin{result}{Properties (c), (d)}
+(c) $\sigma(t)=-1$ for every transposition (8).
+(d) Every permutation is a composition of transpositions, $p=t_k\circ\dots\circ t_1$ (9).
+Consequently $\sigma(p)=(-1)^k$ (10), where $k$ is the number of factors in (9).
+\end{result}
+
+\begin{gap}[= Book Ex.~2 (solution in book appendix)]\label{gap:transp}
+\begin{enumerate}[(a)]
+\item (c), direct count. For $t=(j\,k)$, $j<k$, list the inversions of $t$: the pair $(j,k)$, and for
+each $i$ with $j<i<k$ the two pairs $(j,i),(i,k)$. Show there are no others, so $N(t)=2(k-j)-1$ is odd.
+(The book instead reduces to adjacent transpositions via Ex.~\ref{gap:sigmult}(b). Do that version too:
+$(j\,k)$ is a product of $2(k-j)-1$ adjacent transpositions.)
+\item (d), by induction on the number of points $p$ moves. If $p\ne\mathrm{id}$, pick $i$ with $p(i)\ne i$ and let
+$t=(i\,p(i))$. Show $t\circ p$ fixes $i$ and every point fixed by $p$. Conclude that
+$p=t\circ(t\circ p)$ is a product of transpositions. What is $k$ for $p=\mathrm{id}$? (The empty
+product, $k=0$, or $t\circ t$.)
+\item Derive (10) from (7)(b), (8) and (9).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~3 (solution in book appendix)]\label{gap:parity}
+Show that the decomposition (9) is not unique (give two decompositions of $(1\,2\,3)$ of different
+lengths), but that the parity of $k$ is determined by $p$, since $(-1)^k=\sigma(p)$ by (10).
+\end{gap}
+
+\begin{result}{Example 2}
+$p=\binom{12345}{24513}=t_3\circ t_2\circ t_1$ with $t_1=(3\,5)=\binom{12345}{12543}$,
+$t_2=(1\,2)=\binom{12345}{21345}$ and $t_3=(1\,4)=\binom{12345}{42315}$. Hence $\sigma(p)=-1$.
+\end{result}
+
+\begin{gap}\label{gap:examples}
+Verify Examples~1 and~2 by computing compositions pointwise with $(p\circ q)(i)=p(q(i))$. Check that
+with the opposite convention Example~2 fails. Also compute $\sigma$ of Example~1's $p$ by counting
+inversions.
+\end{gap}
+
+%======================================================================
+\section*{Formula for determinant}
+%======================================================================
+\stepcounter{section}
+
+\subsection*{Warm-ups}
+From here on
+\[
+A=(a_1,a_2)=\begin{pmatrix}3&2\\1&2\end{pmatrix},\qquad
+M=\begin{pmatrix}2&1&0\\1&1&1\\1&0&1\end{pmatrix},
+\]
+and $p,q$ are the permutations of the previous section.
+
+\begin{warm}[The expansion (13) for $n=2$]\label{w:exp13}
+For $A$, list the four maps $f:\{1,2\}\to\{1,2\}$ and the term of (13) for each. Which terms vanish by
+(14)? Add up. How many terms does (13) have for $n=3$ and $n=4$, and how many survive in (16)?
+\end{warm}
+
+\begin{warm}[The six terms of (16)]\label{w:six}
+For $M$, list the six permutations of $\{1,2,3\}$ with $\sigma(p)$ and the product
+$a_{p_11}a_{p_22}a_{p_33}$. Add up to get $\det M$.
+\end{warm}
+
+\begin{warm}[(15) on examples]\label{w:perm15}
+Compute $D(e_2,e_3,e_1)$, $D(e_2,e_1,e_3)$ and $D(e_3,e_2,e_1)$ from (15). Which permutation belongs to
+each?
+\end{warm}
+
+\begin{warm}[A triangular matrix; Book Ex.~13 on an example]\label{w:triang}
+For $\begin{psmallmatrix}2&5&7\\0&3&1\\0&0&4\end{psmallmatrix}$, which of the six terms of (16) are
+nonzero? Give the determinant.
+\end{warm}
+
+\begin{result}{Derivation of (13)--(16)}
+Write $a_j=a_{1j}e_1+\dots+a_{nj}e_n$ (11)$'$. Expanding each argument by multilinearity,
+\begin{align*}
+D(a_1,\dots,a_n)&=\sum_f a_{f_1 1}a_{f_2 2}\cdots a_{f_n n}\,D(e_{f_1},\dots,e_{f_n}),\tag{13}
+\end{align*}
+summed over all maps $f:\{1,\dots,n\}\to\{1,\dots,n\}$. If $f$ is not a permutation, then $f_i=f_j$ for some
+$i\ne j$ and $D(e_{f_1},\dots,e_{f_n})=0$ (14). For a permutation,
+$D(e_{p_1},\dots,e_{p_n})=\sigma(p)D(e_1,\dots,e_n)$ (15). With (4):
+\[
+D(a_1,\dots,a_n)=\sum_p\sigma(p)\,a_{p_1 1}\cdots a_{p_n n}.\tag{16}
+\]
+\end{result}
+
+\begin{gap}[The expansion (13)]\label{gap:13}
+\begin{enumerate}[(a)]
+\item Prove by induction on $m=0,1,\dots,n$:
+$D(a_1,\dots,a_n)=\sum_{f_1,\dots,f_m}a_{f_11}\cdots a_{f_mm}\,D(e_{f_1},\dots,e_{f_m},a_{m+1},\dots,a_n)$.
+The step from $m$ to $m+1$ is (12) applied in slot $m+1$.
+\item Conclude (13), a sum with $n^n$ terms.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(14) and (15)]\label{gap:15}
+\begin{enumerate}[(a)]
+\item For (14): by Ex.~\ref{gap:perm-basics}(a), a map $f$ that is not a permutation is not one-to-one.
+\item For (15): write $E_p=(e_{p_1},\dots,e_{p_n})$. Show that interchanging the entries in positions
+$i$ and $j$ of $E_p$ produces $E_{p\circ t}$ with $t=(i\,j)$, so $D(E_{p\circ t})=-D(E_p)$ by (iv).
+\item With $p=t_k\circ\dots\circ t_1$ from (9), pass from $E_{\mathrm{id}}$ to $E_{t_k}$, $E_{t_k\circ t_{k-1}}$, \dots, $E_p$.
+Each step is one interchange, so $D(E_p)=(-1)^kD(E_{\mathrm{id}})=\sigma(p)$ by (10). (Lax's sentence
+``$k$ transpositions change it by $(-1)^k$'' hides exactly this bookkeeping.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1}
+Properties (i), (ii) and (iii) uniquely determine the determinant as a function of $a_1,\dots,a_n$.
+\end{result}
+
+\begin{outline}
+(16) was derived from (i)--(iii) alone (with (iv) as a consequence), so any two functions with
+(i)--(iii) agree. That is \emph{uniqueness}. For \emph{existence} one must check that (16) has
+(i)--(iii) \gapref{gap:existence}. Lax's Exercise~4 asks for (ii), (iii), (iv), but (i) follows from
+(iv) only when $1+1\ne0$ \gapref{gap:char2}.
+\end{outline}
+
+\begin{gap}[= Book Ex.~4 plus Property (i) (solution in book appendix for (iii), (iv))]\label{gap:existence}
+Let $D$ be \emph{defined} by (16).
+\begin{enumerate}[(a)]
+\item (ii) Each term of (16) contains exactly one factor from column $j$, namely $a_{p_jj}$. Conclude that
+$D$ is linear in $a_j$.
+\item (iii) For $a_j=e_j$, show $a_{p_11}\cdots a_{p_nn}=0$ unless $p=\mathrm{id}$.
+\item (iv) Let $t=(i\,j)$. Swapping columns $i,j$ replaces the term for $p$ by $\prod_m a_{p(m),t(m)}$.
+Re-index $m=t(m')$ to get $\prod_{m'}a_{(p\circ t)(m'),m'}$. Since $p\mapsto p\circ t$ is a bijection of the
+permutation group and $\sigma(p\circ t)=-\sigma(p)$, the sum changes sign.
+\item (i), valid in every field. If $a_i=a_j$ ($i\ne j$), pair each $p$ with $p\circ t$, $t=(i\,j)$.
+Show $p\circ t\ne p$, $(p\circ t)\circ t=p$, and that the two products in (16) are \emph{equal} (use $a_i=a_j$),
+while their signs are opposite. So the sum is $0$.
+\item Conclude that (16) satisfies (i)--(iii), and therefore also (iv) and (v), which were derived from (i)--(iii).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~5 (solution in book appendix)]\label{gap:char2}
+\begin{enumerate}[(a)]
+\item Show that (iv) implies (i) when $1+1\ne0$ in $\K$: $D(a,a)=-D(a,a)$.
+\item Show that the hypothesis is needed. Over $\K=\mathbb F_2$, $n=2$, the function
+$f(a,b)=a_1b_2+a_2b_1+a_1b_1$ is bilinear, has $f(e_1,e_2)=1$, and satisfies (iv) (it is symmetric,
+and $-1=1$), but $f(e_1,e_1)=1\ne0$. This is why Ex.~\ref{gap:existence}(d) checks (i) directly.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (determinant of a matrix)}
+For $A=(a_1,\dots,a_n)$ with columns $a_j$, $\det A=D(a_1,\dots,a_n)$ (17), with $D$ given by (16).
+It has Properties (i)--(v).
+\end{defn}
+
+\begin{gap}[Small cases (= Book Ex.~12, 13, 16)]\label{gap:small}
+\begin{enumerate}[(a)]
+\item (Ex.~12) From (16), $\det\begin{psmallmatrix}a&b\\c&d\end{psmallmatrix}=ad-bc$.
+\item (Ex.~13) If $A$ is upper triangular, show $\det A=a_{11}\cdots a_{nn}$. \emph{Hint:} if $p\ne\mathrm{id}$, then
+$p(k)>k$ for some $k$. (If $p(k)\le k$ for all $k$, induction on $k$ gives $p(k)=k$.) That factor $a_{p(k)k}$ lies below the diagonal.
+\item (Ex.~16, Sarrus) Show $\det A=aei+bfg+cdh-gec-hfa-idb$ for $A=\begin{psmallmatrix}a&b&c\\d&e&f\\g&h&i\end{psmallmatrix}$,
+by listing the six permutations of $\{1,2,3\}$ with their signatures. Show that no analogous ``diagonal
+rule'' with $2n$ terms can work for $n\ge4$, since (16) has $n!$ terms.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Multiplicative property}
+%======================================================================
+\stepcounter{section}
+
+\subsection*{Warm-ups}
+$A$ and $M$ are as before, and
+$B=\begin{psmallmatrix}2&1\\4&3\end{psmallmatrix}$,
+$B_0=\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$,
+$N=\begin{psmallmatrix}1&4&7\\2&5&8\\3&6&9\end{psmallmatrix}$. Use
+$\det\begin{psmallmatrix}a&b\\c&d\end{psmallmatrix}=ad-bc$.
+
+\begin{warm}[Theorem 2 on an example]\label{w:mult}
+Compute $BA$ and $AB$ and their determinants. Compare with $\det A\det B$. Is $AB=BA$?
+\end{warm}
+
+\begin{warm}[The singular case]\label{w:singular}
+Check $\det B_0=0$. Compute $\det(B_0+tI)$ as a polynomial in $t$; for which $t$ is it zero? Compute
+$B_0A$ and $\det(B_0A)$, and $\det\bigl((B_0+tI)A\bigr)$ as a polynomial in $t$.
+\end{warm}
+
+\begin{warm}[Corollary 3 on examples]\label{w:cor3}
+$\det M=2$ (see \ref{w:six}). What is $\det(M^{-1})$? The columns of $N$ are $c_1,c_2,c_3$ of
+\ref{w:dep3}. Give $\det N$ and a nonzero vector $x$ with $Nx=0$. Is $N$ invertible?
+\end{warm}
+
+\begin{warm}[Powers and multiples]\label{w:powers}
+Find $\det(A^3)$ by Theorem~2, and $\det(2A)$ and $\det(2M)$ by Property~(ii).
+\end{warm}
+
+\begin{result}{Theorem 2}
+For all $n\times n$ matrices $A,B$: $\det(BA)=\det A\det B$ (18).
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item The $j$th column of $BA$ is $Ba_j$ (Ch.~4, (7)), so $\det(BA)=D(Ba_1,\dots,Ba_n)$ (19).
+\item If $\det B\ne0$, define $C(a_1,\dots,a_n)=D(Ba_1,\dots,Ba_n)/\det B$ (20)$'$. Then $C$ has (i)--(iii)
+\gapref{gap:thm2C}, so $C=D$ by Theorem~1. This gives (18).
+\item If $\det B=0$, let $B(t)=B+tI$. Then $\det B(t)$ is a polynomial of degree $n$ with leading coefficient $1$,
+so $\det B(t)\ne0$ for small $t\ne0$. Apply step~2 and let $t\to0$ \gapref{gap:thm2limit}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}\label{gap:thm2C}
+\begin{enumerate}[(a)]
+\item Justify $(BA)e_j=B(Ae_j)=Ba_j$ (associativity, Ch.~4 (7)).
+\item Verify (i), (ii), (iii) for $C$. For (ii): $a_j\mapsto Ba_j$ is linear and $D$ is linear in slot $j$, so
+the composite is linear. For (iii): $Be_i=b_i$ is the $i$th column of $B$, so $C(e_1,\dots,e_n)=\det B/\det B$.
+\item Why does Theorem~1 apply to $C$ even though $C$ was not defined by a formula? (Theorem~1's
+uniqueness argument used only (i)--(iii).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The case $\det B=0$: a gap over general fields]\label{gap:thm2limit}
+\begin{enumerate}[(a)]
+\item From (16), show $\det(B+tI)$ is a polynomial in $t$ of degree exactly $n$ with leading coefficient
+$1$. Only $p=\mathrm{id}$ contributes a $t^n$ term. Why can a nonzero polynomial of degree $n$ have at most
+$n$ roots?
+\item Over $\K=\R$ or $\C$, finish Lax's argument. Both sides of $\det(B(t)A)=\det A\det B(t)$ are
+polynomials in $t$, hence continuous. They agree for all small $t\ne0$; let $t\to0$.
+\item Over any \emph{infinite} field, replace the limit. A polynomial identity in $t$ holding for
+infinitely many $t$ holds identically; put $t=0$.
+\item Lax's argument does not work over a finite field, e.g.\ $\mathbb F_2$, where $B+tI$ may be singular for
+every $t\in\K$: for $B=\begin{psmallmatrix}1&1\\0&0\end{psmallmatrix}$ both $B$ and $B+I$ are singular.
+Give an argument valid for every field.
+\begin{enumerate}[(1)]
+\item If $B$ is invertible, then $\det B\ne0$. Write $e_j=\sum_ic_{ij}b_i$ (the columns $b_i$ span $\K^n$),
+expand $1=D(e_1,\dots,e_n)$ exactly as in (13)--(15) with the $b_i$ in place of the $e_i$, and get
+$1=(\det C)\,D(b_1,\dots,b_n)$.
+\item So if $\det B=0$, then $B$ is not invertible, hence not onto (Ch.~3, Corollary~B). Then $BA$ is not onto,
+since $R_{BA}\subseteq R_B$, so its columns are dependent (see Ex.~\ref{gap:cor3}) and $\det(BA)=0$ by (v).
+\end{enumerate}
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 3}
+An $n\times n$ matrix $A$ is invertible \emph{if and only if} $\det A\ne0$. (The OCR reads ``if''; the
+page image has ``iff'', and the proof does both directions.)
+\end{result}
+
+\begin{outline}
+Not invertible $\Rightarrow$ the range is a proper subspace $\Rightarrow$ the columns are dependent
+$\Rightarrow$ $\det A=0$ by (v) \gapref{gap:cor3}. Invertible with inverse $B$, $BA=I$ $\Rightarrow$
+$\det B\det A=\det I=1$ by Theorem~2 and (iii).
+\end{outline}
+
+\begin{gap}\label{gap:cor3}
+\begin{enumerate}[(a)]
+\item Show that a square matrix (a map $\K^n\to\K^n$) is invertible iff it is onto. Use Ch.~3,
+Theorem~2 and Corollary~B. So ``not invertible'' gives $\dim R_A<n$.
+\item The range is the span of the columns (Ch.~4, Theorem~2). Show that $n$ vectors spanning a
+space of dimension $<n$ are dependent (Ch.~1, Theorem~3/Lemma~1: an independent set of $n$ vectors would be a basis of its span).
+\item In the second half, why is the inverse map $A^{-1}$ given by a matrix $B$? (Ch.~3, Theorem~4(i) and
+Ch.~4, Theorem~1.)
+\item Deduce $\det(A^{-1})=(\det A)^{-1}$.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+Lax adds the geometric meaning: $B$ maps every simplex to one whose volume is $|\det B|$ times the
+original, and hence (``every open set is a union of simplices'') every open set to one of
+$|\det B|$ times its volume. This is not proved here. See the deferred list.
+\end{remark}
+
+%======================================================================
+\section*{Laplace expansion}
+%======================================================================
+\stepcounter{section}
+
+\subsection*{Warm-ups}
+$M=\begin{psmallmatrix}2&1&0\\1&1&1\\1&0&1\end{psmallmatrix}$ as before.
+
+\begin{warm}[Lemma 4 on an example]\label{w:lemma4}
+Find $\det\begin{psmallmatrix}1&5&7\\0&3&1\\0&2&4\end{psmallmatrix}$ by Lemma~4.
+\end{warm}
+
+\begin{warm}[Corollary 5 on an example]\label{w:cor5}
+The second column of $\begin{psmallmatrix}2&0&1\\1&0&3\\4&1&5\end{psmallmatrix}$ is $e_3$. Find its
+determinant by Corollary~5.
+\end{warm}
+
+\begin{warm}[All minors of $M$]\label{w:minors}
+Compute the nine numbers $\det M_{ij}$. Expand $\det M$ by (26) along each of the three columns and
+check that the three results agree.
+\end{warm}
+
+\begin{warm}[Book Ex.~8 on an example]\label{w:transposeM}
+Write $M^T$ and expand $\det M^T$ along its first column. Which row expansion of $\det M$ is this?
+\end{warm}
+
+\begin{warm}[A $4\times4$ determinant]\label{w:four}
+Expand
+$\det\begin{psmallmatrix}1&0&2&0\\0&3&0&1\\2&0&1&0\\0&1&0&2\end{psmallmatrix}$
+along the first column, and each $3\times3$ minor that occurs along a column of your choice.
+\end{warm}
+
+\begin{result}{Lemma 4}
+If the first column of $A$ is $e_1$, then $\det A=\det A_{11}$ (24), where $A_{11}$ is the
+$(n-1)\times(n-1)$ submatrix of entries $a_{ij}$, $i,j>1$ (23).
+\end{result}
+
+\begin{outline}
+Adding multiples of the first column to the others clears the first row without changing $\det$, so
+$\det A=\det\begin{psmallmatrix}1&0\\0&A_{11}\end{psmallmatrix}$ (25) \gapref{gap:colop}. Then
+$C(A_{11})=\det\begin{psmallmatrix}1&0\\0&A_{11}\end{psmallmatrix}$, viewed as a function of the columns of
+$A_{11}$, has (i)--(iii) in dimension $n-1$, so it equals $\det A_{11}$ \gapref{gap:lemma4}.
+\end{outline}
+
+\begin{gap}[= Book Ex.~6, plus the first step]\label{gap:lemma4}
+\begin{enumerate}[(a)]
+\item In (25): if column $k\ge2$ of $A$ has top entry $x_k$, subtract $x_k\cdot(\text{column }1)=x_ke_1$. Show this
+zeroes the top entry and leaves the rest of the column unchanged. Apply Ex.~\ref{gap:colop}.
+\item Let $a'_1,\dots,a'_{n-1}\in\K^{n-1}$ be the columns of $A_{11}$. The columns of the block matrix are
+$e_1$ and $\binom{0}{a'_j}$. Verify (i), (ii), (iii) for $C(a'_1,\dots,a'_{n-1})$ as a function of the $a'_j$.
+\item Which instance of Theorem~1 is used, and why is it legitimate? (Theorem~1 holds for every $n$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 5}
+If the $j$th column of $A$ is $e_i$, then $\det A=(-1)^{i+j}\det A_{ij}$ (25)$'$. Here $A_{ij}$, the
+\emph{$(ij)$th minor}, is $A$ with row $i$ and column $j$ struck out.
+\end{result}
+
+\begin{gap}[= Book Ex.~7]\label{gap:cor5}
+Deduce Corollary~5 from Lemma~4. Lax gives no hint, and row operations on determinants are not yet
+available (Ex.~\ref{gap:transpose} comes later). So use only column moves and Theorem~2:
+\begin{enumerate}[(a)]
+\item Move column $j$ to the front by $j-1$ adjacent interchanges, which multiplies $\det$ by $(-1)^{j-1}$ by (iv).
+The other columns keep their relative order.
+\item Let $Q$ be the matrix that moves row $i$ to the top and keeps the other rows in order:
+$(QM)$ has rows $m_i,m_1,\dots,m_{i-1},m_{i+1},\dots$. Show $Q$ is the matrix whose columns are
+$e_2,\dots,e_i,e_1,e_{i+1},\dots,e_n$. Show $\det Q=(-1)^{i-1}$ by $i-1$ column interchanges.
+\item The matrix $A'$ from (a), multiplied by $Q$, has first column $e_1$ and lower-right block exactly
+$A_{ij}$. Apply Lemma~4 and Theorem~2: $(-1)^{i-1}(-1)^{j-1}\det A=\det A_{ij}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 6 (Laplace expansion by columns)}
+For any $n\times n$ matrix $A$ and any $j$: $\displaystyle\det A=\sum_i(-1)^{i+j}a_{ij}\det A_{ij}$ (26).
+\end{result}
+
+\begin{gap}[``To simplify notation, we take $j=1$'']\label{gap:laplace}
+Write out the proof for general $j$. Expand $a_j=\sum_ia_{ij}e_i$ in slot $j$:
+$\det A=\sum_ia_{ij}\det(a_1,\dots,e_i,\dots,a_n)$. Then observe that the $(i,j)$ minor of
+$(a_1,\dots,e_i,\dots,a_n)$ is $A_{ij}$, because column $j$ is the one deleted. Apply Corollary~5.
+\end{gap}
+
+\begin{gap}[= Book Ex.~8: transpose, and row expansions]\label{gap:transpose}
+\begin{enumerate}[(a)]
+\item Show $\det A^T=\det A$ (33). From (16), $\det A^T=\sum_p\sigma(p)\prod_ka_{k,p(k)}$; re-index $k=p^{-1}(m)$
+and sum over $q=p^{-1}$, using $\sigma(p^{-1})=\sigma(p)$ (Ex.~\ref{gap:sigmult}(c)).
+\item Deduce that (i)--(v) and Lemma~4 hold for rows, and the row expansion
+$\det A=\sum_j(-1)^{i+j}a_{ij}\det A_{ij}$ for each $i$. (Lax does not state it, but it is used in practice.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Cramer's rule}
+%======================================================================
+\stepcounter{section}
+
+\subsection*{Warm-ups}
+$A=\begin{psmallmatrix}3&2\\1&2\end{psmallmatrix}$,
+$M=\begin{psmallmatrix}2&1&0\\1&1&1\\1&0&1\end{psmallmatrix}$, $p=\binom{123}{231}$ and
+$q=\binom{123}{213}$ as before.
+
+\begin{warm}[Cramer's rule for $n=2$]\label{w:cramer2}
+Solve $Ax=\binom75$ by (28): write $A_1$, $A_2$ and their determinants.
+\end{warm}
+
+\begin{warm}[Cramer's rule for $n=3$]\label{w:cramer3}
+Solve $Mx=u$ with $u=(1,2,3)$ by (28). Check by substituting.
+\end{warm}
+
+\begin{warm}[Inverses by (30)]\label{w:inverse}
+Write $A^{-1}$ and $M^{-1}$ from (30), using the minors of \ref{w:minors}. Mind the index order in
+(30). Check one row of $M^{-1}M=I$.
+\end{warm}
+
+\begin{warm}[Book Ex.~9 on an example]\label{w:permmat}
+Write the matrices $P$, $Q$ of $p$, $q$ defined by (34). Compute $Px$ for $x=(x_1,x_2,x_3)$, the
+product $PQ$, $\det P$ and $\det Q$. Is $PQ$ the matrix of $p\circ q$ or of $q\circ p$
+(see \ref{w:compose})?
+\end{warm}
+
+\begin{result}{Cramer's rule (27)--(29)}
+Let $A$ be invertible, $Ax=u$ (27), i.e.\ $\sum_jx_ja_j=u$ (27)$'$. Let $A_k$ be $A$ with column $k$
+replaced by $u$. Then $\det A_k=x_k\det A$, so
+\[
+x_k=\frac{\det A_k}{\det A}\quad(28),\qquad x_k=\sum_i(-1)^{i+k}\frac{\det A_{ik}}{\det A}\,u_i.\quad(29)
+\]
+\end{result}
+
+\begin{gap}\label{gap:cramer}
+\begin{enumerate}[(a)]
+\item Justify (27)$'$ from Ch.~4 (7), and the expansion
+\[\det A_k=\sum_jx_j\det(a_1,\dots,a_{k-1},a_j,a_{k+1},\dots,a_n).\]
+\item Why does Property~(i) kill every term with $j\ne k$? Why is $\det A\ne0$ (Corollary~3)?
+\item For (29), expand $\det A_k$ along column $k$ (Theorem~6). Check that the $(i,k)$ minor of $A_k$ equals
+$A_{ik}$, since the replaced column is the deleted one.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 7}
+For invertible $A$: $\displaystyle(A^{-1})_{ki}=(-1)^{i+k}\frac{\det A_{ik}}{\det A}$ (30).
+\end{result}
+
+\begin{gap}\label{gap:thm7}
+Let $M$ be the matrix defined by the right side of (30). By (31) (Ch.~4, (1)) and (29), $Mu=x=A^{-1}u$ for
+every $u$. Show that two matrices agreeing on every vector (or just on $e_1,\dots,e_n$) are equal, and conclude
+$M=A^{-1}$. Note the index order: $(A^{-1})_{ki}$ uses the minor $A_{ik}$, so the cofactor matrix is transposed.
+\end{gap}
+
+\begin{gap}[= Book Ex.~9: permutation matrices. The book's last claim needs a correction]\label{gap:permmatrix}
+For a permutation $p$ define $P_{ij}=1$ if $j=p(i)$, else $0$ (34).
+\begin{enumerate}[(a)]
+\item Show $(Px)_i=x_{p(i)}$, so $P$ permutes the components of $x$.
+\item Show $(PQ)_{ik}=Q_{p(i),k}$, which is $1$ iff $k=q(p(i))$. So \emph{$PQ$ is the matrix of $q\circ p$}, not
+$p\circ q$ as the book states. (Example: $p=\binom{1234}{2413}$, $q=(1\,2)$ give $p\circ q\ne q\circ p$, and
+$PQ$ matches $q\circ p$.) The book's statement holds if one uses the transpose convention $P_{ij}=1$ iff
+$i=p(j)$, or composes permutations in the opposite order.
+\item Show column $j$ of $P$ is $e_{p^{-1}(j)}$, so $\det P=\sigma(p^{-1})=\sigma(p)$ by (15).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Trace}
+%======================================================================
+\stepcounter{section}
+
+\subsection*{Warm-ups}
+$A=\begin{psmallmatrix}3&2\\1&2\end{psmallmatrix}$ and
+$B=\begin{psmallmatrix}2&1\\4&3\end{psmallmatrix}$ as before.
+
+\begin{warm}[Theorem 8 on an example]\label{w:trace}
+Compute $\tr A$, $\tr B$, $\tr(A+B)$, $\tr(3A)$, $\tr(AB)$ and $\tr(BA)$ (the products are in
+\ref{w:mult}). Is $\tr(AB)=\tr A\,\tr B$?
+\end{warm}
+
+\begin{warm}[Book Ex.~10 on an example]\label{w:rect}
+Let $F=\begin{psmallmatrix}1&2&0\\0&1&3\end{psmallmatrix}$ and
+$G=\begin{psmallmatrix}1&0\\2&1\\0&1\end{psmallmatrix}$. Compute $FG$ and $GF$ and their traces.
+\end{warm}
+
+\begin{warm}[Book Ex.~11 on an example]\label{w:squares}
+Compute $AA^T$ and its trace, and compare with the sum of the squares of the entries of $A$.
+\end{warm}
+
+\begin{warm}[Theorem 9 on an example]\label{w:similar}
+Let $S=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$. Compute $S^{-1}$ and $SAS^{-1}$, and compare
+trace and determinant with those of $A$. Then show that $S$ and $I$ have the same trace and the same
+determinant but are not similar: what is $TIT^{-1}$ for every invertible $T$?
+\end{warm}
+
+\begin{warm}[Determinant and trace of a linear map]\label{w:shift}
+Let $X$ be the space of polynomials of degree $\le2$ and $T:X\to X$ the map $(Tf)(x)=f(x+1)$. Write the
+matrix of $T$ in the basis $1,x,x^2$ and in the basis $1,x,\tfrac12x(x-1)$ (column $j$ holds the
+coordinates of the image of the $j$th basis vector). Check that both give the same trace and
+determinant.
+\end{warm}
+
+\begin{defn}{Definition (trace)}
+$\tr A=\sum_ia_{ii}$ (35).
+\end{defn}
+
+\begin{result}{Theorem 8}
+(a) $\tr(kA)=k\tr A$ and $\tr(A+B)=\tr A+\tr B$. (b) $\tr(AB)=\tr(BA)$ (36).
+\end{result}
+
+\begin{gap}[= Book Ex.~10, 11]\label{gap:trace}
+\begin{enumerate}[(a)]
+\item Write out the index swap in (b) with Ch.~4, (10)$'$: $\tr(AB)=\sum_{i,k}a_{ik}b_{ki}$.
+\item (Ex.~10) Show $\tr(AB)=\tr(BA)$ for $A$ of size $m\times n$ and $B$ of size $n\times m$. Note that $AB$ and $BA$ have
+different sizes.
+\item (Ex.~11) Show $\tr(AA^T)=\sum_{i,j}a_{ij}^2$.
+\item Show by example that $\tr(ABC)\ne\tr(BAC)$ in general, although $\tr(ABC)=\tr(CAB)$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (similarity, recalled)}
+$A$ is \emph{similar} to $B$ if $A=SBS^{-1}$ for an invertible $S$ (37). This is an equivalence relation
+(Ch.~3, Theorem~8).
+\end{defn}
+
+\begin{result}{Theorem 9}
+Similar matrices have the same determinant and the same trace.
+\end{result}
+
+\begin{gap}\label{gap:thm9}
+\begin{enumerate}[(a)]
+\item Justify each equality in $\det A=(\det S)(\det B)(\det S^{-1})=\dots=\det B$ (Theorem~2 twice, and commutativity
+of scalars).
+\item For the trace, the book cites ``Theorem~7(b)''; the result used is Theorem~8(b) (confirmed in the
+page image). Apply it with the two factors $SB$ and $S^{-1}$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (determinant and trace of a linear map)}
+For a linear map $T:X\to X$ of an $n$-dimensional space, $\det T$ and $\tr T$ are the determinant and trace
+of any matrix representing $T$. They are well defined by Theorem~9, since two representations are similar
+(Ch.~4, (16)). (Lax says ``at the end of Chapter~4''; the remark is around Ch.~4, (14)--(16).)
+\end{defn}
+
+\begin{gap}\label{gap:map}
+\begin{enumerate}[(a)]
+\item Recall from Ch.~4, (15)$'$--(16) why two matrix representations $BTB^{-1}$ and $CTC^{-1}$ are similar, and
+conclude that $\det T$ and $\tr T$ are well defined.
+\item Show $\det(ST)=\det S\det T$, $\tr(ST)=\tr(TS)$ for maps $S,T:X\to X$, and that $T$ is invertible iff $\det T\ne0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 5 but proved elsewhere}
+%======================================================================
+The chapter does not prove these and does not depend on them logically. They need no gap exercise here.
+\begin{itemize}
+\item The geometric facts in the opening: that signed volume $\Sigma(S)$ has properties (i), (ii), the classical
+formula (3) $\Sigma(S)=D(a_1,\dots,a_n)/n!$, and that orientation (continuous deformability to the standard
+simplex) is detected by the sign of $\det$. These need Euclidean structure (Ch.~7; Lax's text says ``Chapter~8'',
+apparently a misprint) and a theory of volume.
+\item $B$ maps any open set to one of $|\det B|$ times its volume (``every open set is the union of simplices'').
+This is measure theory.
+\item The connection between determinant and trace: Ch.~9, Theorem~4.
+\item ``Similar matrices describe the same map, so share intrinsic properties'': made precise in Ch.~6.
+\item Book Ex.~14, 15 (operation counts: about $n^3/3$ multiplications for Gaussian elimination, $(n-1)\,n!$ for (16))
+and the remark that (30) is impractical for large $n$. These are computational, not proof steps.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:sigmult} & Ex.~1 (appendix) & properties (7) of signature \\
+\ref{gap:transp} & Ex.~2 (appendix) & properties (c), (d); formula (10) \\
+\ref{gap:parity} & Ex.~3 (appendix) & parity of (9) \\
+\ref{gap:existence} & Ex.~4 (appendix, part) & existence in Theorem~1 \\
+\ref{gap:char2} & Ex.~5 (appendix) & (iv) $\Rightarrow$ (i) \\
+\ref{gap:lemma4} & Ex.~6 & Lemma~4 \\
+\ref{gap:cor5} & Ex.~7 & Corollary~5 \\
+\ref{gap:transpose} & Ex.~8 & $\det A^T=\det A$ \\
+\ref{gap:permmatrix} & Ex.~9 (corrected) & permutation matrices \\
+\ref{gap:trace} & Ex.~10, 11 & Theorem~8 \\
+\ref{gap:small} & Ex.~12, 13, 16 & small and triangular determinants \\
+--- & Ex.~14, 15 & operation counts (not proof gaps) \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text treats as clear, or an argument that needs an extra
+hypothesis (Ex.~\ref{gap:thm2limit}: Theorem~2 over finite fields).
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:triangle} The base has length $\sqrt{10}$ and the altitude (the distance of $a_2$ from the line
+through $0$ and $a_1$) is $4/\sqrt{10}$, so $\Vol(S)=\tfrac12\sqrt{10}\cdot4/\sqrt{10}=2$. For
+$a_1(t)=\binom{3-2t}{1-t}$, $a_2(t)=\binom{2-2t}{2-t}$ the expression is
+$(3-2t)(2-t)-(1-t)(2-2t)=4-3t>0$ on $[0,1]$, so $S(t)$ is never degenerate, $O(S)=1$ and
+$\Sigma(S)=2=\tfrac1{2!}D(a_1,a_2)=\tfrac12\cdot4$.
+
+\ans{w:triangle2} $\Sigma(0,a_2,a_1)=\tfrac12(2\cdot1-2\cdot3)=-2$ (same triangle, negatively
+oriented). $\Sigma(0,a_1,2a_1)=0$ (degenerate). $\Sigma(0,a_1,a_1+a_2)=\tfrac12(3\cdot3-1\cdot5)=2$
+(same base, same altitude).
+
+\ans{w:axioms} $D(a_1,a_2)=6D(e_1,e_1)+6D(e_1,e_2)+2D(e_2,e_1)+2D(e_2,e_2)=0+6-2+0=4$.
+
+\ans{w:multi} $D(a_2,a_1)=-4$. $D(2a_1,3a_2)=6\cdot4=24$.
+$D(a_1+a_2,a_1-a_2)=D(a_1,a_1)-D(a_1,a_2)+D(a_2,a_1)-D(a_2,a_2)=-4-4=-8$. Directly:
+$5\cdot(-1)D(e_1,e_2)+3\cdot1\,D(e_2,e_1)=-5-3=-8$.
+
+\ans{w:colop} $D(a_1,2a_1)=2D(a_1,a_1)=0$. $D(a_1,a_2+4a_1)=D(a_1,a_2)+4D(a_1,a_1)=4$. Directly:
+$3\cdot6-1\cdot14=4$.
+
+\ans{w:dep3} $c_1-2c_2+c_3=0$, so $D(c_1,c_2,c_3)=0$ by (v).
+
+\ans{w:compose} $p\circ q=\binom{123}{321}$, $q\circ p=\binom{123}{132}$, $p^{-1}=\binom{123}{312}$,
+$q^{-1}=q$, $p^2=\binom{123}{312}=p^{-1}$, $p^3=\binom{123}{123}$.
+
+\ans{w:disc} $P(x)=(x_1-x_2)(x_1-x_3)(x_2-x_3)$.
+$P(p(x))=(x_2-x_3)(x_2-x_1)(x_3-x_1)=P(x)$ (two factors change sign), so $\sigma(p)=1$.
+$P(q(x))=(x_2-x_1)(x_2-x_3)(x_1-x_3)=-P(x)$ (one factor changes sign), so $\sigma(q)=-1$.
+
+\ans{w:inversions} Writing each permutation by its bottom row: $123$ has $0$ such pairs, $132$ and
+$213$ have $1$, $231$ and $312$ have $2$, $321$ has $3$. So $\sigma=+1$ for $123,231,312$ and $-1$ for
+$132,213,321$. For $s=35124$ the pairs are $(1,3),(1,4),(2,3),(2,4),(2,5)$: five, so $\sigma(s)=-1$.
+$\sigma(p\circ q)=\sigma(321)=-1=\sigma(p)\sigma(q)=(+1)(-1)$.
+
+\ans{w:transp} Apply the right factor first: $1\mapsto1\mapsto1\mapsto3$, $2\mapsto2\mapsto5\mapsto5$,
+$3\mapsto3\mapsto3\mapsto1$, $4\mapsto5\mapsto2\mapsto2$, $5\mapsto4\mapsto4\mapsto4$, which is $s$.
+Three factors, so $\sigma(s)=(-1)^3=-1$.
+
+\ans{w:parity} All three products send $1\mapsto2$, $2\mapsto3$, $3\mapsto1$. The lengths $2,2,4$ are
+all even, in agreement with $\sigma(p)=+1$.
+
+\ans{w:exp13} $f=(1,1)$: $a_{11}a_{12}D(e_1,e_1)=0$. $f=(1,2)$: $a_{11}a_{22}D(e_1,e_2)=3\cdot2=6$.
+$f=(2,1)$: $a_{21}a_{12}D(e_2,e_1)=1\cdot2\cdot(-1)=-2$. $f=(2,2)$: $a_{21}a_{22}D(e_2,e_2)=0$. The two
+maps that are not permutations give $0$, and $\det A=6-2=4$. For $n=3$: $27$ terms, $6$ survive. For
+$n=4$: $256$ terms, $24$ survive.
+
+\ans{w:six} With $(p_1p_2p_3)$, sign, product: $123$, $+$, $2\cdot1\cdot1=2$; $132$, $-$,
+$2\cdot0\cdot1=0$; $213$, $-$, $1\cdot1\cdot1=1$; $231$, $+$, $1\cdot0\cdot0=0$; $312$, $+$,
+$1\cdot1\cdot1=1$; $321$, $-$, $1\cdot1\cdot0=0$. So $\det M=2-1+1=2$.
+
+\ans{w:perm15} $D(e_2,e_3,e_1)=\sigma(p)=1$ with $p=\binom{123}{231}$.
+$D(e_2,e_1,e_3)=\sigma(q)=-1$ with $q=\binom{123}{213}$. $D(e_3,e_2,e_1)=\sigma\binom{123}{321}=-1$.
+
+\ans{w:triang} Only the identity: every other permutation has some $p_k>k$, a factor below the
+diagonal. $\det=2\cdot3\cdot4=24$.
+
+\ans{w:mult} $BA=\begin{psmallmatrix}7&6\\15&14\end{psmallmatrix}$,
+$AB=\begin{psmallmatrix}14&9\\10&7\end{psmallmatrix}$, both of determinant $8=\det A\det B=4\cdot2$.
+$AB\ne BA$.
+
+\ans{w:singular} $\det B_0=4-4=0$. $\det(B_0+tI)=(1+t)(4+t)-4=t^2+5t$, zero only for $t=0$ and $t=-5$.
+$B_0A=\begin{psmallmatrix}5&6\\10&12\end{psmallmatrix}$, $\det(B_0A)=0$.
+$\det\bigl((B_0+tI)A\bigr)=4t^2+20t=\det A\cdot\det(B_0+tI)$, which is $0$ at $t=0$.
+
+\ans{w:cor3} $\det(M^{-1})=\tfrac12$. $\det N=0$ by \ref{w:dep3}, and $x=(1,-2,1)$ has
+$Nx=c_1-2c_2+c_3=0$. $N$ is not invertible.
+
+\ans{w:powers} $\det(A^3)=4^3=64$. $\det(2A)=2^2\cdot4=16$. $\det(2M)=2^3\cdot2=16$.
+
+\ans{w:lemma4} $\det\begin{psmallmatrix}3&1\\2&4\end{psmallmatrix}=10$.
+
+\ans{w:cor5} $(-1)^{3+2}\det\begin{psmallmatrix}2&1\\1&3\end{psmallmatrix}=-5$.
+
+\ans{w:minors}
+$\bigl(\det M_{ij}\bigr)=\begin{psmallmatrix}1&0&-1\\1&2&-1\\1&2&1\end{psmallmatrix}$.
+Column 1: $2\cdot1-1\cdot1+1\cdot1=2$. Column 2: $-1\cdot0+1\cdot2-0\cdot2=2$. Column 3:
+$0\cdot(-1)-1\cdot(-1)+1\cdot1=2$.
+
+\ans{w:transposeM} $M^T=\begin{psmallmatrix}2&1&1\\1&1&0\\0&1&1\end{psmallmatrix}$, and
+$\det M^T=2\cdot1-1\cdot0+0=2$. This is the expansion of $\det M$ along its first row,
+$2\det M_{11}-1\det M_{12}+0\det M_{13}$.
+
+\ans{w:four} Only $a_{11}=1$ and $a_{31}=2$ are nonzero in the first column:
+\[
+\det=1\cdot\det\begin{psmallmatrix}3&0&1\\0&1&0\\1&0&2\end{psmallmatrix}
++2\cdot\det\begin{psmallmatrix}0&2&0\\3&0&1\\1&0&2\end{psmallmatrix}=1\cdot5+2\cdot(-10)=-15 .
+\]
+
+\ans{w:cramer2} $A_1=\begin{psmallmatrix}7&2\\5&2\end{psmallmatrix}$, $\det A_1=4$;
+$A_2=\begin{psmallmatrix}3&7\\1&5\end{psmallmatrix}$, $\det A_2=8$; $\det A=4$. So $x=(1,2)$.
+
+\ans{w:cramer3} $\det M_1=2$, $\det M_2=-2$, $\det M_3=4$ (here $M_k$ is $M$ with column $k$ replaced
+by $u$), and $\det M=2$. So $x=(1,-1,2)$, and $M(1,-1,2)=(2-1,\ 1-1+2,\ 1+2)=(1,2,3)$.
+
+\ans{w:inverse}
+\[
+A^{-1}=\frac14\begin{pmatrix}2&-2\\-1&3\end{pmatrix},\qquad
+M^{-1}=\frac12\begin{pmatrix}1&-1&1\\0&2&-2\\-1&1&1\end{pmatrix}.
+\]
+The $(k,i)$ entry uses the minor $M_{ik}$; for example $(M^{-1})_{12}=(-1)^{2+1}\det M_{21}/2=-\tfrac12$.
+
+\ans{w:permmat} $P=\begin{psmallmatrix}0&1&0\\0&0&1\\1&0&0\end{psmallmatrix}$,
+$Q=\begin{psmallmatrix}0&1&0\\1&0&0\\0&0&1\end{psmallmatrix}$, $Px=(x_2,x_3,x_1)$,
+$PQ=\begin{psmallmatrix}1&0&0\\0&0&1\\0&1&0\end{psmallmatrix}$, $\det P=1$, $\det Q=-1$. $PQ$ is the
+matrix of $q\circ p=\binom{123}{132}$; the matrix of $p\circ q=\binom{123}{321}$ is
+$\begin{psmallmatrix}0&0&1\\0&1&0\\1&0&0\end{psmallmatrix}$.
+
+\ans{w:trace} $\tr A=5$, $\tr B=5$, $\tr(A+B)=10$, $\tr(3A)=15$, $\tr(AB)=14+7=21$,
+$\tr(BA)=7+14=21$. No: $\tr A\,\tr B=25$.
+
+\ans{w:rect} $FG=\begin{psmallmatrix}5&2\\2&4\end{psmallmatrix}$,
+$GF=\begin{psmallmatrix}1&2&0\\2&5&3\\0&1&3\end{psmallmatrix}$, both of trace $9$.
+
+\ans{w:squares} $AA^T=\begin{psmallmatrix}13&7\\7&5\end{psmallmatrix}$, of trace $18=9+4+1+4$.
+
+\ans{w:similar} $S^{-1}=\begin{psmallmatrix}1&-1\\0&1\end{psmallmatrix}$,
+$SAS^{-1}=\begin{psmallmatrix}4&0\\1&1\end{psmallmatrix}$, with trace $5$ and determinant $4$, as for
+$A$. $\tr S=2=\tr I$ and $\det S=1=\det I$, but $TIT^{-1}=I\ne S$ for every $T$.
+
+\ans{w:shift} $T1=1$, $Tx=1+x$, $Tx^2=1+2x+x^2$, and
+$T\bigl(\tfrac12x(x-1)\bigr)=\tfrac12(x+1)x=x+\tfrac12x(x-1)$. The matrices are
+$\begin{psmallmatrix}1&1&1\\0&1&2\\0&0&1\end{psmallmatrix}$ and
+$\begin{psmallmatrix}1&1&0\\0&1&1\\0&0&1\end{psmallmatrix}$. Both have trace $3$ and determinant $1$.
+
+\end{document}

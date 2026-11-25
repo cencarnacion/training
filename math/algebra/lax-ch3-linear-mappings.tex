@@ -1,0 +1,840 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{K}
+\newcommand{\NT}[1][T]{N_{#1}}
+\newcommand{\RT}[1][T]{R_{#1}}
+\newcommand{\Lin}{\mathcal{L}}
+\newcommand{\ann}{^{\perp}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 3\\[2pt]
+\large Linear Mappings\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, theorem and corollary of Chapter~3 is stated with the book's label
+(Lax numbers results within each chapter: Theorem~1, Theorem~2, \dots; equations (1), (2), \dots).
+Sections follow Lax's unnumbered headings. After a result you get the book's argument as an outline
+when it has steps worth separating. Every step the book skips (``clearly'', ``it is easy to deduce'',
+``it is not hard to show'', ``obvious'', ``analogous'', a result left to an exercise) is marked
+\gapref{gap:examples} and points to a numbered \emph{gap exercise}; gap exercises are numbered
+consecutively through the chapter. Doing all of them gives complete proofs using only Chapters~1--2.
+
+Lax proves many results only by assigning them as exercises; such gaps are marked ``(= Book Ex.~$n$)'',
+with ``(solution in book appendix)'' when the appendix \emph{Solutions of Selected Exercises} has one.
+The two sections before the answers list claims proved elsewhere and cross-reference gap exercises with book exercises.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (explicit
+maps, vectors, polynomials) on which you compute the objects the section defines and check its statements
+by hand. They need only the definitions and statements of that section and earlier material, so read
+those first, do the warm-ups, and then start on the proofs. Answers are in the last section; the numerical answers
+were checked by machine.
+
+Notation: $X,U,V$ are linear spaces over a field $\K$, finite dimensional unless said otherwise.
+$X'$ is the dual of $X$ and $(l,x)=l(x)$ (Ch.~2, (5)). For a subspace $Y$, $Y\ann\subseteq X'$ is its annihilator
+(Ch.~2, (6)). Earlier results are cited as ``Ch.~1, Theorem~6''.
+
+%======================================================================
+\section{Linear mappings, range and nullspace}
+%======================================================================
+
+\subsection*{Warm-ups}
+The map $T:\R^3\to\R^3$,
+\[
+T(x_1,x_2,x_3)=(x_1+x_2,\ x_2+x_3,\ x_1+2x_2+x_3),
+\]
+is of the form of Example~7. It is used here and again in the section on the range and nullspace of the
+transpose.
+
+\begin{warm}[Linear or not]\label{w:linear}
+Which of these maps $\R^2\to\R^2$ are linear? For each one that is not, give a specific instance where
+additivity or homogeneity fails.
+(a) $(x_1,x_2)\mapsto(x_1+x_2,\,3x_1)$; (b) $(x_1,x_2)\mapsto(x_1+1,\,x_2)$;
+(c) $(x_1,x_2)\mapsto(x_1x_2,\,x_2)$; (d) $(x_1,x_2)\mapsto(0,\,x_1-x_2)$.
+\end{warm}
+
+\begin{warm}[Range and nullspace of $T$]\label{w:rangenull}
+Compute $Te_1,Te_2,Te_3$ for the unit vectors $e_1=(1,0,0)$, $e_2=(0,1,0)$, $e_3=(0,0,1)$. Find a basis of
+$\NT$. Describe $\RT$ by one linear equation on $u=(u_1,u_2,u_3)$ and give a basis of it. Check Theorem~2.
+\end{warm}
+
+\begin{warm}[Differentiation, Example 2 with $n=4$]\label{w:diff}
+Let $X$ be the polynomials of degree $<4$ and $T=d/ds$. Compute $T(1+2s-s^3)$. Describe $\NT$ and $\RT$,
+give their dimensions, and check Theorem~2.
+\end{warm}
+
+\begin{warm}[Theorem 1 on $T$]\label{w:image}
+Let $Y=\{x\in\R^3:x_1=x_3\}$, a subspace of dimension $2$. Find the image $T(Y)$ and its dimension. Then find
+the inverse image under $T$ of the line spanned by $(1,1,2)$. Why does the image of $Y$ have smaller
+dimension than $Y$?
+\end{warm}
+
+\begin{warm}[Corollaries A$'$ and B$'$]\label{w:corAB}
+(a) Find a nontrivial solution of the system $x_1+x_2=0$, $x_2+x_3=0$ of $2$ equations in $3$ unknowns.
+(b) Show that $x_1+2x_2=0$, $3x_1+5x_2=0$ has only the trivial solution. Then solve
+$x_1+2x_2=u_1$, $3x_1+5x_2=u_2$ for general $u$, and for $u=(1,1)$.
+\end{warm}
+
+\begin{defn}{Definition (linear mapping)}
+$X$ (the \emph{domain space}) and $U$ (the \emph{target space}) are linear spaces over the same field.
+$T:X\to U$ is \emph{linear} if it is additive, $T(x+y)=Tx+Ty$, and homogeneous, $T(kx)=kTx$, for all
+$x,y\in X$, $k\in\K$. Also called a linear transformation or linear operator.
+\end{defn}
+
+\begin{result}{Examples 1--7}
+(1) Any isomorphism. (2) $X=U=$ polynomials of degree $<n$, $T=d/ds$. (3) $X=U=\R^2$, $T=$ rotation by $\theta$.
+(4) $U=\K$, $T$ any linear function. (5) $T$ a linear differential operator on differentiable functions.
+(6) $X=U=C_0(\R)$, $(Tf)(x)=\int_{-1}^1f(y)(x-y)^2\,dy$. (7) $X=\R^n$, $U=\R^m$, $u_i=\sum_{j=1}^nt_{ij}x_j$, $i=1,\dots,m$.
+\end{result}
+
+\begin{gap}[Linearity of the examples]\label{gap:examples}
+\begin{enumerate}[(a)]
+\item Verify that Examples 2, 4 and 7 are linear, and that $d/ds$ maps polynomials of degree $<n$ to themselves.
+\item Example 3: show rotation by $\theta$ is linear, either via the matrix
+$\begin{psmallmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{psmallmatrix}$ or geometrically (rotation carries the
+parallelogram $0,x,y,x+y$ to a parallelogram; book appendix, Ex.~4).
+\item Example 6 (book looseness): $Tf$ is always a polynomial in $x$ of degree $\le2$, by expanding $(x-y)^2$.
+So $T$ maps \emph{continuous} functions to continuous functions. But if $C_0(\R)$ means functions vanishing at
+infinity, $Tf\notin C_0(\R)$ unless $Tf=0$. Show this, and conclude the example should be read with
+$X=U=C(\R)$ or $U=$ polynomials of degree $\le2$. Check that $T$ is linear.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Basic consequences of linearity, used without comment]\label{gap:basic}
+Show $T0=0$, $T(-x)=-Tx$, and by induction $T\bigl(\sum_{j=1}^kc_jx_j\bigr)=\sum_jc_jTx_j$.
+\end{gap}
+
+\begin{result}{Theorem 1}
+(a) The image of a subspace of $X$ under a linear map $T$ is a subspace of $U$.
+(b) The inverse image of a subspace of $U$ is a subspace of $X$.
+\end{result}
+
+\begin{gap}[= Book Ex.~1 (solution in book appendix)]\label{gap:thm1}
+Prove Theorem~1. The appendix only says ``if $Ty_1=u_1$, $Ty_2=u_2$ then $T(y_1+y_2)=u_1+u_2$''; write out both
+parts, including closure under scalar multiples and that $0$ lies in each set.
+\end{gap}
+
+\begin{defn}{Definition (range, nullspace)}
+The \emph{range} $\RT=T(X)$ is a subspace of $U$ by Theorem~1(a). The \emph{nullspace}
+$\NT=\{x:Tx=0\}=T^{-1}(\{0\})$ is a subspace of $X$ by Theorem~1(b).
+\end{defn}
+
+\begin{result}{Theorem 2 (rank--nullity)}
+For linear $T:X\to U$, $\dim\NT+\dim\RT=\dim X$.
+\end{result}
+
+\begin{outline}
+Define $\tilde T:X/\NT\to\RT$ by $\tilde T\{x\}=Tx$; it is an isomorphism \gapref{gap:thm2}. Isomorphic spaces have
+the same dimension \gapref{gap:isodim}, so $\dim X/\NT=\dim\RT$. Then Ch.~1, Theorem~6 gives
+$\dim X/\NT=\dim X-\dim\NT$.
+\end{outline}
+
+\begin{gap}[The induced map is an isomorphism]\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item Show $\tilde T$ is well defined: if $x_1\equiv x_2\bmod\NT$ then $Tx_1=Tx_2$.
+\item Show $\tilde T$ is linear, using the definitions $\{x\}+\{z\}=\{x+z\}$, $k\{x\}=\{kx\}$ of Ch.~1.
+\item Show $\tilde T$ is one-to-one ($\tilde T\{x\}=0\Rightarrow x\in\NT\Rightarrow\{x\}=\{0\}$) and onto $\RT$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[``Isomorphic spaces have the same dimension'']\label{gap:isodim}
+Chapter~1 proves that spaces of equal dimension are isomorphic (after Ch.~1, Ex.~12) but not the converse.
+Let $\phi:Y\to Z$ be an isomorphism. Show $\phi$ maps linearly independent sets to linearly independent sets,
+and spanning sets to spanning sets. Hence a basis of $Y$ maps to a basis of $Z$, and
+$\dim Y=\dim Z$ (Ch.~1, Theorem~3). Also show that if $\dim Y$ is finite then so is $\dim Z$.
+\end{gap}
+
+\begin{result}{Corollaries A and B}
+(A) If $\dim U<\dim X$, then $Tx=0$ for some $x\ne0$.
+(B) If $\dim U=\dim X$ and $Tx=0$ only for $x=0$, then $\RT=U$.
+\end{result}
+
+\begin{gap}\label{gap:corAB}
+\begin{enumerate}[(a)]
+\item In (A) the book uses $\dim\RT\le\dim U$ (OCR shows ``$<$'' throughout). Prove: a subspace $Y$ of a
+finite-dimensional space $U$ has $\dim Y\le\dim U$ (Ch.~1, Lemma~1 or Theorem~5).
+\item Write out (A): $\dim\NT=\dim X-\dim\RT\ge\dim X-\dim U>0$, so $\NT\ne\{0\}$.
+\item Write out (B) using Ch.~1, Corollary~6$'$.
+\item State and prove the converse of (B): if $\dim U=\dim X$ and $\RT=U$, then $\NT=\{0\}$. Conclude that for
+$\dim X=\dim U$, $T$ is one-to-one iff onto iff invertible.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollaries A$'$ and B$'$ (concrete versions)}
+(A$'$) If $m<n$, the homogeneous system $\sum_{j=1}^nt_{ij}x_j=0$, $i=1,\dots,m$ (1), has a nontrivial solution.
+(B$'$) If the $n\times n$ homogeneous system (3) has only the trivial solution, then the inhomogeneous system
+$\sum_jt_{ij}x_j=u_i$ (2) has a solution for every $u$, and that solution is unique.
+\end{result}
+
+\begin{gap}\label{gap:corAB'}
+\begin{enumerate}[(a)]
+\item Explain why (A$'$) and (B$'$) are (A) and (B) applied to Example~7 (and $\dim\R^n=n$).
+\item Prove the uniqueness in (B$'$), which the book only asserts: two solutions of (2) differ by a solution of (3).
+\end{enumerate}
+\end{gap}
+
+\section{Applications 1--3}
+
+\subsection*{Warm-ups}
+\begin{warm}[Interpolation with $n=3$]\label{w:interp}
+Let $X$ be the polynomials of degree $<3$ and $Tp=(p(0),p(1),p(2))$. Find the $p\in X$ with
+$Tp=(1,0,3)$. Then let $T$ act by the same formula on the polynomials of degree $<4$: give a nonzero
+element of $\NT$. Which hypothesis of Corollary~B fails there?
+\end{warm}
+
+\begin{warm}[Averages with $n=2$]\label{w:averages}
+Let $X$ be the real polynomials $p(s)=a_0+a_1s$ of degree $<2$, $S_1=[0,1]$, $S_2=[2,3]$. Express
+$\bar p_1,\bar p_2$ in terms of $a_0,a_1$. Find $p$ with $\bar p_1=1$, $\bar p_2=5$. Check directly that
+$\bar p_1=\bar p_2=0$ forces $p=0$. Where in $S_1$ does $p(s)=s-\frac12$, which has $\bar p_1=0$, change sign?
+\end{warm}
+
+\begin{warm}[The difference equation (7) with two lattice points]\label{w:laplace}
+Suppose $G$ contains just two lattice points $P$ and $Q$, with $Q$ the eastern neighbour of $P$. The other
+three neighbours of $P$ lie outside $G$ and carry the boundary values $4$ (west), $2$ (north), $1$ (south);
+those of $Q$ carry $0$ (east), $1$ (north), $1$ (south). Write the two equations (7) and solve for $u_P,u_Q$.
+Then set all six boundary values to zero and check that only $u_P=u_Q=0$ solves the system.
+\end{warm}
+
+\begin{result}{Application 1 (interpolation)}
+Let $X$ be the polynomials of degree $<n$ with complex coefficients, $s_1,\dots,s_n$ distinct, and
+$Tp=(p(s_1),\dots,p(s_n))\in\C^n$. Then $\NT=\{0\}$, so the values $p(s_j)$ can be prescribed arbitrarily.
+\end{result}
+
+\begin{gap}\label{gap:app1}
+\begin{enumerate}[(a)]
+\item Show $\dim X=n$ (basis $1,s,\dots,s^{n-1}$; independence because a nonzero polynomial is not the zero
+function, or from (b)).
+\item Prove: a nonzero polynomial of degree $<n$ has fewer than $n$ distinct zeros. \emph{Hint:} if $p(a)=0$,
+then $p(s)=(s-a)q(s)$ with $\deg q=\deg p-1$ (divide by $s-a$); induct on the degree.
+\item Conclude via Corollary~B. Also show $p$ is unique.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Application 2 (prescribed averages)}
+Let $X$ be the real polynomials of degree $<n$, $S_1,\dots,S_n$ pairwise disjoint intervals, and
+$Tp=(\bar p_1,\dots,\bar p_n)$ with $\bar p_j=\frac1{|S_j|}\int_{S_j}p(s)\,ds$ (4). Then $\NT=\{0\}$, so the averages
+can be prescribed arbitrarily.
+\end{result}
+
+\begin{gap}[``$p$ changes sign in $S_j$'']\label{gap:app2}
+Assume each $S_j$ has positive length. If $\bar p_j=0$, show $p$ has a zero in the \emph{interior} of $S_j$:
+otherwise $p$ has constant sign on the interior (intermediate value theorem), and the integral of a continuous
+function that is $>0$ on an open interval is $>0$. Note that $p\equiv0$ on $S_j$ is also covered. Conclude that
+$p$ has $n$ distinct zeros, so $p=0$ (Ex.~\ref{gap:app1}(b)). Why are real coefficients needed?
+\end{gap}
+
+\begin{result}{Application 3 (discrete Laplace equation)}
+On a lattice of mesh $h$ filling a bounded domain $G$, the difference equations
+$u_0=\frac14(u_W+u_N+u_E+u_S)$ (7), with values at lattice neighbours outside $G$ set equal to the boundary values,
+form a system of $n$ equations in $n$ unknowns. The homogeneous system (zero boundary values) has only the
+trivial solution, so by Corollary~B$'$ the system has a unique solution for arbitrary boundary data.
+\end{result}
+
+\begin{gap}[``we eventually reach a lattice neighbour outside $G$'']\label{gap:app3}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Derive (7) from (5) and the centred differences (6):
+$u_{xx}\approx(u_E-2u_0+u_W)/h^2$, $u_{yy}\approx(u_N-2u_0+u_S)/h^2$.
+\item Let $u$ solve the homogeneous system, and suppose $u_{\max}$ is attained at $O$. Show from (7) that each of
+the four neighbours has value $u_{\max}$; the average of four numbers $\le u_{\max}$ equals $u_{\max}$ only if
+all four equal $u_{\max}$.
+\item Make ``repeating'' precise. Walk east from $O$ one step at a time. Each lattice point reached in $G$ has
+value $u_{\max}$; since $G$ is bounded, after finitely many steps the walk reaches a neighbour outside $G$,
+whose value is $0$ but must equal $u_{\max}$.
+\item Do the same for $u_{\min}$ (or apply (b)--(c) to $-u$), and conclude $u\equiv0$.
+\item Explain why the system has the form (2), with $n=$ the number of lattice points in $G$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The algebra of linear mappings}
+%======================================================================
+
+\subsection*{Warm-ups}
+Two maps $\R^2\to\R^2$ are used in this section and the next ones:
+\[
+S(x_1,x_2)=(x_1+x_2,\ x_2),\qquad T(x_1,x_2)=(x_1,\ x_1+x_2).
+\]
+
+\begin{warm}[Sum, multiple, composite]\label{w:compose}
+Write formulas for $(S+T)x$, $(3T)x$, $STx$ and $TSx$. Evaluate $ST$ and $TS$ at $e_1=(1,0)$ to see that
+$ST\ne TS$.
+\end{warm}
+
+\begin{warm}[Example 8 on one polynomial]\label{w:ex8}
+With $T=d/ds$ and $S=$ multiplication by $s$, compute $TSp$, $STp$ and $(TS-ST)p$ for $p(s)=1+2s+3s^2$.
+\end{warm}
+
+\begin{warm}[Example 9 on the unit vectors]\label{w:ex9}
+Let $S$ and $T$ be the rotations of $\R^3$ with $Se_1=e_1$, $Se_2=e_3$, $Se_3=-e_2$ and $Te_2=e_2$,
+$Te_3=e_1$, $Te_1=-e_3$. Compute $STe_j$ and $TSe_j$ for $j=1,2,3$, and then $STx$ and $TSx$ for $x=(1,2,3)$.
+\end{warm}
+
+\begin{warm}[Inverses and Theorem 4]\label{w:inverse}
+For the maps $S,T$ of $\R^2$ above, find $S^{-1}u$ and $T^{-1}u$ by solving $Sx=u$ and $Tx=u$. Compute
+$(ST)^{-1}u$ by solving $STx=u$, and compare it with $T^{-1}S^{-1}u$ and with $S^{-1}T^{-1}u$.
+\end{warm}
+
+\begin{defn}{Definition (sum, scalar multiple, $\Lin(X,U)$)}
+For linear $T,S:X\to U$, $(T+S)x=Tx+Sx$ and $(kT)x=kTx$. The set of linear maps $X\to U$ with these
+operations is a linear space $\Lin(X,U)$.
+\end{defn}
+
+\begin{gap}[``Clearly''; ``It is not hard to show'']\label{gap:LXU}
+Show $T+S$ and $kT$ are linear, and verify the linear-space axioms for $\Lin(X,U)$ (zero element: the zero map;
+$-T=(-1)T$). Each axiom follows from the same axiom in $U$, applied pointwise.
+\end{gap}
+
+\begin{defn}{Definition (composition)}
+For maps $T:X\to U$, $S:U\to V$ of arbitrary sets, $(S\circ T)(x)=S(T(x))$. Composition is associative:
+$R\circ(S\circ T)=(R\circ S)\circ T$.
+\end{defn}
+
+\begin{result}{Theorem 3}
+(i) The composite of linear mappings is linear.
+(ii) $(R+S)\circ T=R\circ T+S\circ T$ and $S\circ(T+P)=S\circ T+S\circ P$, for $R,S:U\to V$ and $P,T:X\to U$.
+\end{result}
+
+\begin{gap}[= Book Ex.~3]\label{gap:thm3}
+Prove the associativity of composition (evaluate both sides at $x$), then Theorem~3. In (ii), which identity
+uses the linearity of $S$, and which holds for arbitrary maps $R,S$? Also show $S(kT)=k(ST)=(kS)T$.
+\end{gap}
+
+\begin{remark}
+Composition of linear maps is written as multiplication, $S\circ T=ST$. It is not commutative in general.
+\end{remark}
+
+\begin{result}{Examples 8 and 9}
+(8) On polynomials, $T=d/ds$ and $S=$ multiplication by $s$. (9) On $\R^3$, $S$ and $T$ are the rotations by
+$90^\circ$ about the $x_1$ and $x_2$ axes. In both, $ST\ne TS$.
+\end{result}
+
+\begin{gap}[= Book Ex.~4 (solution in book appendix)]\label{gap:ex89}
+\begin{enumerate}[(a)]
+\item Example 8: show $(TS-ST)p=p$, i.e.\ $TS-ST=I$.
+\item Example 9: with the right-handed conventions $Se_2=e_3$, $Se_3=-e_2$, $Te_3=e_1$, $Te_1=-e_3$, show
+$STe_1=e_2$ and $TSe_1=-e_3$. The appendix's values $(0,1,0)$, $(0,0,1)$ correspond to other choices of
+direction. Show $ST\ne TS$ for every choice of the two directions.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (invertible)}
+A linear map is \emph{invertible} if it is one-to-one and onto, i.e.\ an isomorphism. Its inverse is $T^{-1}$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~5 (solution in book appendix)]\label{gap:ex5}
+Show $T^{-1}T=I_X$ and $TT^{-1}=I_U$.
+\end{gap}
+
+\begin{result}{Theorem 4}
+(i) The inverse of an invertible linear map is linear.
+(ii) If $S,T$ are invertible and $ST$ is defined, then $ST$ is invertible and $(ST)^{-1}=T^{-1}S^{-1}$.
+\end{result}
+
+\begin{gap}[= Book Ex.~6 (partial solution in book appendix)]\label{gap:thm4}
+\begin{enumerate}[(a)]
+\item Prove (i): with $u_i=Tx_i$, show $T^{-1}(u_1+u_2)=x_1+x_2$ and $T^{-1}(ku_1)=kx_1$, using injectivity of $T$.
+\item Prove (ii) by checking $(ST)(T^{-1}S^{-1})=I$ and $(T^{-1}S^{-1})(ST)=I$ (associativity, Ex.~\ref{gap:thm3}). The
+appendix notes that (ii) holds for arbitrary bijections.
+\item Show a map with a two-sided inverse is a bijection, so (ii) indeed gives invertibility.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Transposition}
+%======================================================================
+
+\subsection*{Warm-ups}
+Here $\R^n$ and its dual are identified as in Example~10, with $(l,x)=\sum l_ix_i$. The maps $S,T$ of $\R^2$
+are those of the previous section, and
+\[
+R:\R^3\to\R^2,\qquad R(x_1,x_2,x_3)=(x_1+2x_2+3x_3,\ 4x_1+5x_2+6x_3).
+\]
+
+\begin{warm}[The transpose of $R$]\label{w:transpR}
+For $l=(1,-1)$ find $m=R'l\in\R^3$ from $m(x)=l(Rx)$. Check (9) on $x=(1,0,2)$ by computing $Rx$, $(l,Rx)$
+and $(m,x)$. Then write $R'l$ for general $l=(l_1,l_2)$, using (11).
+\end{warm}
+
+\begin{warm}[Book Ex.~7 on an example]\label{w:transprules}
+For $S,T$ of $\R^2$ compute $T'l$, $S'l$ and $(ST)'l$ for general $l=(l_1,l_2)$. Check $(ST)'=T'S'$, and
+compute $S'T'l$ to see that the order matters. Then compute $(T^{-1})'l$ from $T^{-1}u=(u_1,u_2-u_1)$ and check
+that it inverts $T'$.
+\end{warm}
+
+\begin{warm}[The transpose of differentiation]\label{w:transpD}
+Let $X$ be the polynomials $p=a_0+a_1s+a_2s^2$ of degree $<3$ and $T=d/ds:X\to X$. Let $l(p)=p(1)$ and
+$k(p)=\int_0^1p(s)\,ds$. Describe the linear functions $T'l$ and $T'k$ directly from (8). Then identify $p$
+with $(a_0,a_1,a_2)$, so that $l=(1,1,1)$ and $k=(1,\frac12,\frac13)$, and compute $T'l$, $T'k$ as vectors.
+\end{warm}
+
+\begin{defn}{Definition (transpose)}
+For $T:X\to U$ and $l\in U'$, $m=lT$, i.e.\ $m(x)=l(Tx)$ (8), is an element of $X'$. The assignment
+$l\mapsto m$ is a linear map $T':U'\to X'$, the \emph{transpose} of $T$:
+\[
+(T'l,x)=(l,Tx)\quad\text{for all }x\in X,\ l\in U'.\tag{9}
+\]
+\end{defn}
+
+\begin{gap}[``It is easy to deduce from (8)'']\label{gap:transp}
+Show $m=lT$ is linear on $X$ (Theorem~3(i) with $U\to\K$), and $l\mapsto lT$ is linear (Theorem~3(ii)).
+\emph{Misprint (confirmed, p.~26):} the text says ``Using the notation (6) in Chapter 2''. In Chapter~2 the
+bracket notation $(l,x)$ is (5); (6) is the annihilator condition.
+\end{gap}
+
+\begin{result}{Rules for the transpose (Book Ex.~7)}
+Whenever meaningful, $(ST)'=T'S'$, $(T+R)'=T'+R'$, and $(T^{-1})'=(T')^{-1}$.
+\end{result}
+
+\begin{gap}[= Book Ex.~7 (solution of the first rule in book appendix)]\label{gap:ex7}
+Prove the three rules from (9). For the first, $((ST)'l,x)=(l,STx)=(S'l,Tx)=(T'S'l,x)$. For the third, apply
+the first to $TT^{-1}=I$ and $T^{-1}T=I$, and check $I'=I$. Use the fact that an element of $X'$ is determined by
+its values on all $x$.
+\end{gap}
+
+\begin{result}{Example 10}
+For $T$ as in Example~7, $U'=\R^m$, $X'=\R^n$ with $(l,u)=\sum l_iu_i$. Then $m=T'l$ is given by
+$m_j=\sum_il_it_{ij}$ (11).
+\end{result}
+
+\begin{gap}\label{gap:ex10}
+Justify the identifications $(\R^m)'=\R^m$ and $(\R^n)'=\R^n$ (Ch.~2, Theorem~1). Then verify (11) by exchanging the
+order of the finite double sum.
+\end{gap}
+
+\begin{gap}[= Book Ex.~8 (solution in book appendix)]\label{gap:ex8}
+With $X''=X$ and $U''=U$ identified via Ch.~2, (5) (Ch.~2, Theorem~3), show $T''=T$:
+$(T''x,l)=(x,T'l)=(T'l,x)=(l,Tx)$ for all $l$. Explain each step and where the identification is used.
+\end{gap}
+
+\section{Range and nullspace of the transpose}
+
+\subsection*{Warm-ups}
+$T:\R^3\to\R^3$ is the map $T(x_1,x_2,x_3)=(x_1+x_2,\ x_2+x_3,\ x_1+2x_2+x_3)$ of the first section, with
+$\NT$ spanned by $(1,-1,1)$ and $\RT=\{u:u_3=u_1+u_2\}$. $R:\R^3\to\R^2$ is the map of the previous section.
+
+\begin{warm}[The nullspace of $T'$]\label{w:nullTprime}
+Write $T'l$ for $l=(l_1,l_2,l_3)$ using (11). Find a basis of $\NT[T']$. Check Theorem~5 by computing
+$(l,Tx)$ for $l$ in $\NT[T']$ and general $x$.
+\end{warm}
+
+\begin{warm}[Theorem 5$'$ as a solvability test]\label{w:solvable}
+Use the basis vector $l$ of $\NT[T']$ to decide which of $u=(1,2,3)$ and $u=(1,2,4)$ lie in $\RT$. For the
+one that does, find all $x$ with $Tx=u$.
+\end{warm}
+
+\begin{warm}[Theorems 6 and 6$'$ on $T$]\label{w:thm6}
+Find $\dim\RT[T']$ and a basis of $\RT[T']$. Check that $\RT[T']$ is the annihilator of $\NT$. Compare
+$\dim\RT$ with $\dim\RT[T']$ and $\dim\NT$ with $\dim\NT[T']$.
+\end{warm}
+
+\begin{warm}[A map between spaces of different dimension]\label{w:thm6R}
+For $R:\R^3\to\R^2$ find $\NT[R]$, $\dim\RT[R]$, $\NT[R']$ and $\dim\RT[R']$. Which of (13), (13)$'$ holds?
+\end{warm}
+
+\begin{result}{Theorem 5}
+The annihilator of the range of $T$ is the nullspace of its transpose: $\RT\ann=\NT[T']$ (12).
+\end{result}
+
+\begin{result}{Theorem 5$'$}
+The range of $T$ is the annihilator of the nullspace of $T'$: $\RT=\NT[T']\ann$ (12)$'$.
+\end{result}
+
+\begin{gap}[Deriving Theorem 5$'$]\label{gap:thm5'}
+Take annihilators of both sides of (12). Explain why $\NT[T']\ann$ is a subspace of $U''$, why it can be viewed as
+a subspace of $U$ (Ch.~2, Theorem~3), and why $(\RT\ann)\ann=\RT$ (Ch.~2, Theorem~5). Which hypothesis of Ch.~2,
+Theorem~5 requires $U$ finite dimensional? Restate (12)$'$ concretely: $u\in\RT$ iff $(l,u)=0$ for every $l$ with $T'l=0$.
+\end{gap}
+
+\begin{result}{Theorem 6}
+$\dim\RT=\dim\RT[T']$ (13).
+\end{result}
+
+\begin{gap}[Assembling the proof]\label{gap:thm6}
+From Ch.~2, Theorem~4 ($\dim\RT\ann+\dim\RT=\dim U$), Theorem~2 for $T':U'\to X'$
+($\dim\NT[T']+\dim\RT[T']=\dim U'$), Ch.~2, Theorem~2 ($\dim U=\dim U'$) and Theorem~5, derive (13). Check that
+Theorem~2 applies to $T'$, since $U'$ is finite dimensional.
+\end{gap}
+
+\begin{result}{Theorem 6$'$}
+If $\dim X=\dim U$, then $\dim\NT=\dim\NT[T']$ (13)$'$.
+\end{result}
+
+\begin{gap}\label{gap:thm6'}
+Fill in the proof: $\dim\NT=\dim X-\dim\RT$ and $\dim\NT[T']=\dim U'-\dim\RT[T']$. Then use (13) and
+$\dim U'=\dim U=\dim X$. Show by example that (13)$'$ fails when $\dim X\ne\dim U$.
+\end{gap}
+
+\begin{remark}
+Theorem~6 is the abstract form of ``column rank $=$ row rank''; see Chapter~4, Theorem~2.
+\end{remark}
+
+%======================================================================
+\section{The algebra $\Lin(X,X)$}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Divisors of zero in $\Lin(\R^2,\R^2)$]\label{w:zerodiv}
+Let $T(x_1,x_2)=(x_1+x_2,\ x_1+x_2)$. Find $\NT$. With $n=(1,-1)$ and $l=(1,0)$ form $Sx=(l,x)\,n$ and
+compute $TSx$ and $STx$.
+\end{warm}
+
+\begin{warm}[Nilpotent maps]\label{w:nilpotent}
+Let $D=d/ds$. On the polynomials of degree $<2$ compute $D(a+bs)$ and $D^2(a+bs)$. On the polynomials of
+degree $<3$ compute $D^2(1+s+s^2)$ and $D^3(1+s+s^2)$. What is the least $k$ with $D^k=0$ in each case?
+\end{warm}
+
+\begin{warm}[Book Ex.~9 on an example]\label{w:leftright}
+(a) For $A(x_1,x_2)=(x_1+x_2,\ x_2)$ find $B$ with $AB=I$ and check $BA=I$.
+(b) On the space of all sequences $(a_1,a_2,a_3,\dots)$ let $R(a_1,a_2,\dots)=(0,a_1,a_2,\dots)$ and
+$L(a_1,a_2,\dots)=(a_2,a_3,\dots)$. Compute $LR$ and $RL$ on $(1,2,3,\dots)$.
+\end{warm}
+
+\begin{warm}[The group $GL(2,\K)$ for the field with two elements]\label{w:gl2}
+Let $\K=\{0,1\}$ with $1+1=0$, and $X=\K^2$, which has $4$ vectors. A linear map $T:X\to X$ is fixed by
+$Te_1$ and $Te_2$, so there are $16$ of them. How many are invertible?
+\end{warm}
+
+\begin{result}{Claims}
+$\Lin(X,X)$ is an associative, non-commutative algebra with unit $I$ ($Ix=x$) and zero $0$. It contains divisors
+of zero ($TS=0$ with $S,T\ne0$) and nonzero $D$ with $D^2=0$.
+\end{result}
+
+\begin{gap}[``Clearly, $TS=0$'']\label{gap:zerodiv}
+\begin{enumerate}[(a)]
+\item List the algebra axioms and check them (Ex.~\ref{gap:LXU}, \ref{gap:thm3}).
+\item Show that if $\dim X\ge2$, there is a nonzero $T$ with $\NT\ne\{0\}$. Given such $T$, construct a nonzero $S$
+with $R_S\subseteq\NT$. (Pick $0\ne n\in\NT$ and a nonzero $l\in X'$, and set $Sx=(l,x)\,n$.) Show $TS=0$.
+\item Show $\Lin(X,X)$ is not commutative when $\dim X\ge2$, and is commutative when $\dim X=1$.
+\item On polynomials of degree $<2$, show $D=d/ds$ satisfies $D\ne0$, $D^2=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~9: a left inverse is a right inverse]\label{gap:ex9}
+For $A,B\in\Lin(X,X)$ with $X$ finite dimensional, show $AB=I$ implies $BA=I$. \emph{Hint:} $Bx=0\Rightarrow x=ABx=0$,
+so by Corollary~B, $B$ is invertible. Then $A=A(BB^{-1})=(AB)B^{-1}=B^{-1}$. Give an infinite-dimensional
+counterexample (shifts on sequences).
+\end{gap}
+
+\begin{defn}{Definition ($GL(n,\K)$)}
+The invertible elements of $\Lin(X,X)$ form a group under multiplication (Theorem~4), denoted $GL(n,\K)$,
+$n=\dim X$. ``It depends only on $n$ and $\K$.''
+\end{defn}
+
+\begin{gap}\label{gap:GL}
+\begin{enumerate}[(a)]
+\item Verify the group axioms: closure (Theorem~4(ii)), identity $I$, inverses (Theorem~4(i)), associativity.
+\item Make ``depends only on $n$ and $\K$'' precise. If $\phi:X\to Y$ is an isomorphism, show $M\mapsto\phi M\phi^{-1}$ is
+a group isomorphism from the invertible elements of $\Lin(X,X)$ onto those of $\Lin(Y,Y)$.
+Conclude, via $X\cong\K^n$ (Ch.~1, Ex.~12), that the group is determined up to isomorphism by $n$ and $\K$.
+\end{enumerate}
+\end{gap}
+
+\section{Similarity}
+
+\subsection*{Warm-ups}
+All maps are $\R^2\to\R^2$. As before $S(x_1,x_2)=(x_1+x_2,\ x_2)$, with $S^{-1}(u_1,u_2)=(u_1-u_2,\ u_2)$, and
+$T(x_1,x_2)=(x_1,\ x_1+x_2)$. Further
+\[
+M(x_1,x_2)=(2x_1,\ 3x_2),\qquad K(x_1,x_2)=(x_2,\ x_1).
+\]
+
+\begin{warm}[Two similarity transforms]\label{w:simMK}
+Compute $M_Sx$ and $K_Sx$ from (14).
+\end{warm}
+
+\begin{warm}[Theorem 7(a)]\label{w:simauto}
+Compute $(M+K)x$ and $MKx$, then $(M+K)_Sx$ and $(MK)_Sx$ from (14). Check (15)$'$ and (15)$''$ against the
+answers of \ref{w:simMK}.
+\end{warm}
+
+\begin{warm}[Theorem 7(b)]\label{w:simgroup}
+Compute $(M_S)_Tx$. Compute $(TS)^{-1}u$ and then $M_{TS}x$, and check (16). Compute $M_{ST}x$ to see that
+the order in (16) matters.
+\end{warm}
+
+\begin{warm}[Theorem 9 and Book Ex.~10 on examples]\label{w:simAB}
+(a) Let $A=S$ and $B(x_1,x_2)=(x_1,0)$, which is not invertible. Compute $ABx$ and $BAx$, and check
+$AB=A(BA)A^{-1}$.
+(b) Compute $(M_S)^{-1}u$ by solving $M_Sx=u$, and compare with $(M^{-1})_Su$.
+\end{warm}
+
+\begin{defn}{Definition (similarity transformation)}
+For invertible $S\in\Lin(X,X)$, $M_S=SMS^{-1}$ (14). The map $M\mapsto M_S$ is a \emph{similarity
+transformation}, and $M$ is \emph{similar} to $M_S$.
+\end{defn}
+
+\begin{result}{Theorem 7}
+(a) Every similarity transformation is an automorphism of $\Lin(X,X)$:
+$(kM)_S=kM_S$ (15), $(M+K)_S=M_S+K_S$ (15)$'$, $(MK)_S=M_SK_S$ (15)$''$.
+(b) The similarity transformations form a group: $(M_S)_T=M_{TS}$ (16).
+\end{result}
+
+\begin{gap}[``obvious''; ``analogous''; what ``automorphism'' and ``group'' require]\label{gap:thm7}
+\begin{enumerate}[(a)]
+\item Prove (15) and (15)$'$ (distributivity, Theorem~3(ii)), and annotate the book's proof of (15)$''$ and (16).
+\item The book shows only that $M\mapsto M_S$ preserves the operations. Show it is also bijective: its inverse is
+$M\mapsto M_{S^{-1}}$. Also show $I_S=I$.
+\item For (b): (16) gives closure under composition. Show $M\mapsto M_I$ is the identity, and the inverse of
+$M\mapsto M_S$ is $M\mapsto M_{S^{-1}}$. Associativity is that of composition of maps.
+\item Show $S\mapsto(M\mapsto M_S)$ is a homomorphism from $GL(n,\K)$ onto this group, by (16). Show its kernel is
+$\{cI:c\ne0\}$. (A map commuting with every $M$ is scalar; test against rank-one maps $x\mapsto(l,x)\,y$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 8}
+Similarity is an equivalence relation: reflexive, symmetric and transitive.
+\end{result}
+
+\begin{gap}[Annotating the proof; a misprint]\label{gap:thm8}
+\begin{enumerate}[(a)]
+\item (ii): from $K=SMS^{-1}$, multiply by $S^{-1}$ on the left and $S$ on the right to get $M=S^{-1}KS=K_{S^{-1}}$.
+\item (iii) \emph{Misprint (confirmed, p.~30):} ``Multiply both sides of (14)$'$ by $T^{-1}$ on the right and by
+\underline{\ \ } on the left''. The missing factor is $T$. Complete the proof, and identify where (16) gives a one-line
+argument: $L=K_T=(M_S)_T=M_{TS}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~10 (solution in book appendix)]\label{gap:ex10b}
+If $M$ is invertible and similar to $K$, show $K$ is invertible and $K^{-1}$ is similar to $M^{-1}$:
+$(M_S)^{-1}=(M^{-1})_S$. (The OCR reads ``similar to $M$''; the book has $M^{-1}$.)
+\end{gap}
+
+\begin{result}{Theorem 9}
+If $A$ or $B$ is invertible, then $AB$ and $BA$ are similar.
+\end{result}
+
+\begin{gap}[= Book Ex.~11 (solution in book appendix)]\label{gap:thm9}
+If $A$ is invertible, then $AB=A(BA)A^{-1}$. Do the case where $B$ is invertible. Show that $AB$ and $BA$ need not be
+similar if neither is invertible. (Try $A=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$,
+$B=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$: one product is $0$, the other is not.)
+\end{gap}
+
+\section{Polynomials in a map, projections, commutators}
+
+\subsection*{Warm-ups}
+$A:\R^2\to\R^2$ is the map $A(x_1,x_2)=(2x_1+x_2,\ 3x_2)$, which is $M_S$ of the previous section.
+
+\begin{warm}[Polynomials in $A$]\label{w:polyA}
+Compute $A^2x$. For $p(s)=s^2-5s+6=(s-2)(s-3)$ compute $p(A)x$. For $q(s)=s-2$ and $r(s)=s-3$ compute
+$q(A)x$, $r(A)x$, and both products $q(A)r(A)x$ and $r(A)q(A)x$.
+\end{warm}
+
+\begin{warm}[Two projections built from $A$]\label{w:projA}
+Let $P_1=3I-A$ and $P_2=A-2I$. Write $P_1x$ and $P_2x$ and check that both are projections. Find the range
+and nullspace of each. Compute $P_1+P_2$, $P_1P_2$ and $2P_1+3P_2$. Split $x=(3,4)$ as $P_1x+P_2x$.
+\end{warm}
+
+\begin{warm}[Example 12 on one function]\label{w:even}
+For $f(x)=1+2x+3x^2+x^3$ compute $Pf$, $P^2f$ and $f-Pf$. In which of $\NT[P]$, $\RT[P]$ does $f-Pf$ lie?
+What is $Pf$ for $f(x)=e^x$?
+\end{warm}
+
+\begin{warm}[Commutators and rank]\label{w:commutator}
+For $S,T$ of $\R^2$ as before ($STx=(2x_1+x_2,\ x_1+x_2)$, $TSx=(x_1+x_2,\ x_1+2x_2)$) compute the commutator
+$ST-TS$ and its rank. What is the commutator of $P_1$ and $A$? Give the rank of $P_1$, of $K(x_1,x_2)=(x_2,x_1)$,
+and of the map $T:\R^3\to\R^3$ of the first section.
+\end{warm}
+
+\begin{result}{Claim}
+For $A\in\Lin(X,X)$ and $p(s)=a_Ns^N+\dots+a_0$ (17)$'$, put $p(A)=a_NA^N+\dots+a_0I$ (17). The polynomials in $A$ form
+a commutative subalgebra of $\Lin(X,X)$.
+\end{result}
+
+\begin{gap}\label{gap:polyA}
+Show $A^jA^k=A^{j+k}$, $(p+q)(A)=p(A)+q(A)$, $(pq)(A)=p(A)q(A)$ and $(cp)(A)=cp(A)$. Deduce that
+$\{p(A)\}$ is a subspace closed under products, and that $p(A)q(A)=q(A)p(A)$.
+\end{gap}
+
+\begin{defn}{Definition (projection)}
+A linear $P:X\to X$ with $P^2=P$.
+\end{defn}
+
+\begin{result}{Examples 11 and 12}
+(11) $P(a_1,\dots,a_n)=(0,0,a_3,\dots,a_n)$. (12) On $C[-1,1]$, $(Pf)(x)=\frac{f(x)+f(-x)}2$, the even part of $f$.
+Both are projections.
+\end{result}
+
+\begin{gap}[= Book Ex.~12, 13 (solution of 13 in book appendix)]\label{gap:proj}
+Verify both examples are linear and satisfy $P^2=P$. For a general projection, show $X=\NT[P]\oplus\RT[P]$ and that
+$Px=x$ for $x\in\RT[P]$. (This structure is used in later chapters.)
+\end{gap}
+
+\begin{defn}{Definition (commutator, rank)}
+The \emph{commutator} of $A,B$ is $AB-BA$; $A,B$ \emph{commute} if it is $0$. The \emph{rank} of $T$ is $\dim\RT$.
+\end{defn}
+
+\begin{remark}
+Lax remarks that Corollary~A$'$ can be proved directly by elimination, by induction on the number of equations.
+That proof is given in Chapter~4; see the Chapter~4 guide.
+\end{remark}
+
+%======================================================================
+\section*{Claims stated in Chapter 3 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The matrix of $T'$ is the transpose of the matrix of $T$ (Chapter~4, (13)$''$).
+\item Column rank equals row rank as a statement about matrices (Chapter~4, Theorem~2 and what follows).
+\item Corollary~A$'$ by Gaussian elimination (Chapter~4).
+\item Commutative subalgebras and spectral theory (Chapters~6 and 8).
+\item Practical pitfalls of elimination with many unknowns (Chapter~4 end, Chapter~17).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:thm1} & Ex.~1 (appendix) & Theorem~1 \\
+\ref{gap:examples}(b) & Ex.~4 (appendix) & Example~3 \\
+\ref{gap:thm3} & Ex.~3 & Theorem~3 \\
+\ref{gap:ex89} & Ex.~4 (appendix) & Examples~8, 9 \\
+\ref{gap:ex5} & Ex.~5 (appendix) & definition of inverse \\
+\ref{gap:thm4} & Ex.~6 (appendix) & Theorem~4 \\
+\ref{gap:ex7} & Ex.~7 (appendix) & rules for the transpose \\
+\ref{gap:ex8} & Ex.~8 (appendix) & $T''=T$ \\
+\ref{gap:ex9} & Ex.~9 & left inverse is a right inverse \\
+\ref{gap:ex10b} & Ex.~10 (appendix) & similarity \\
+\ref{gap:thm9} & Ex.~11 (appendix) & Theorem~9 \\
+\ref{gap:proj} & Ex.~12, 13 (appendix for 13) & projections \\
+\end{tabular}
+\end{center}
+Book Exercises 2, 14 and 15 are not needed for any proof in the chapter. Every other gap exercise is a step the
+text calls clear, easy or analogous, or does not address.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:linear} (a) and (d) are linear. (b) is not: it sends $0$ to $(1,0)\ne0$. (c) is not: it sends
+$(1,1)$ to $(1,1)$ but $2\cdot(1,1)$ to $(4,2)\ne2\cdot(1,1)$.
+
+\ans{w:rangenull} $Te_1=(1,0,1)$, $Te_2=(1,1,2)$, $Te_3=(0,1,1)$. $\NT$ is spanned by $(1,-1,1)$.
+$\RT=\{u:u_3=u_1+u_2\}$, with basis $(1,0,1),(0,1,1)$. $\dim\NT+\dim\RT=1+2=3$.
+
+\ans{w:diff} $T(1+2s-s^3)=2-3s^2$. $\NT$ is the constants, of dimension $1$. $\RT$ is the polynomials of
+degree $<3$, of dimension $3$. $1+3=4=\dim X$.
+
+\ans{w:image} $T(a,b,a)=(a+b)(1,1,2)$, so $T(Y)$ is the line spanned by $(1,1,2)$, of dimension $1$. The
+inverse image of that line is $Y$ itself. The dimension drops by $1$ because $Y$ contains $\NT$:
+$(1,-1,1)\in Y$.
+
+\ans{w:corAB} (a) $x=(1,-1,1)$ and its multiples. (b) The first equation gives $x_1=-2x_2$, then
+$-x_2=0$. In general $x_1=-5u_1+2u_2$, $x_2=3u_1-u_2$; for $u=(1,1)$, $x=(-3,2)$.
+
+\ans{w:interp} $p(s)=1-3s+2s^2$. On degree $<4$, $s(s-1)(s-2)=s^3-3s^2+2s$ is in $\NT$; there
+$\dim X=4\ne3=\dim U$.
+
+\ans{w:averages} $\bar p_1=a_0+\frac12a_1$, $\bar p_2=a_0+\frac52a_1$. The averages $1,5$ give $p(s)=2s$.
+If both vanish, subtracting gives $2a_1=0$, then $a_0=0$. $s-\frac12$ changes sign at $s=\frac12$, in the
+interior of $S_1$.
+
+\ans{w:laplace} $4u_P=7+u_Q$ and $4u_Q=2+u_P$, so $u_P=2$, $u_Q=1$. With zero boundary values, $4u_P=u_Q$ and
+$4u_Q=u_P$ give $15u_P=0$.
+
+\ans{w:compose} $(S+T)x=(2x_1+x_2,\ x_1+2x_2)$, $(3T)x=(3x_1,\ 3x_1+3x_2)$, $STx=(2x_1+x_2,\ x_1+x_2)$,
+$TSx=(x_1+x_2,\ x_1+2x_2)$. $STe_1=(2,1)$, $TSe_1=(1,1)$.
+
+\ans{w:ex8} $TSp=1+4s+9s^2$, $STp=2s+6s^2$, $(TS-ST)p=1+2s+3s^2=p$.
+
+\ans{w:ex9} $STe_1=e_2$, $STe_2=e_3$, $STe_3=e_1$; $TSe_1=-e_3$, $TSe_2=e_1$, $TSe_3=-e_2$.
+$STx=(3,1,2)$, $TSx=(2,-3,-1)$.
+
+\ans{w:inverse} $S^{-1}u=(u_1-u_2,\ u_2)$, $T^{-1}u=(u_1,\ u_2-u_1)$,
+$(ST)^{-1}u=(u_1-u_2,\ 2u_2-u_1)=T^{-1}S^{-1}u$. The other order gives $S^{-1}T^{-1}u=(2u_1-u_2,\ u_2-u_1)$,
+which is $(TS)^{-1}u$.
+
+\ans{w:transpR} $m=(-3,-3,-3)$. $Rx=(7,16)$, $(l,Rx)=-9=(m,x)$. In general
+$R'l=(l_1+4l_2,\ 2l_1+5l_2,\ 3l_1+6l_2)$.
+
+\ans{w:transprules} $T'l=(l_1+l_2,\ l_2)$, $S'l=(l_1,\ l_1+l_2)$,
+$(ST)'l=(2l_1+l_2,\ l_1+l_2)=T'S'l$, while $S'T'l=(l_1+l_2,\ l_1+2l_2)$, which is $(TS)'l$.
+$(T^{-1})'l=(l_1-l_2,\ l_2)$, and $T'(l_1-l_2,\ l_2)=(l_1,l_2)$.
+
+\ans{w:transpD} $(T'l)(p)=p'(1)$ and $(T'k)(p)=\int_0^1p'=p(1)-p(0)$. As vectors, $T'l=(0,1,2)$ and
+$T'k=(0,1,1)$; in general $T'(l_1,l_2,l_3)=(0,\ l_1,\ 2l_2)$.
+
+\ans{w:nullTprime} $T'l=(l_1+l_3,\ l_1+l_2+2l_3,\ l_2+l_3)$. $\NT[T']$ is spanned by $l=(1,1,-1)$, and
+$(l,Tx)=(x_1+x_2)+(x_2+x_3)-(x_1+2x_2+x_3)=0$.
+
+\ans{w:solvable} $(l,u)=u_1+u_2-u_3$ is $0$ for $(1,2,3)$ and $-1$ for $(1,2,4)$. So only $(1,2,3)$ is in
+$\RT$, and $Tx=(1,2,3)$ for $x=(1,0,2)+c\,(1,-1,1)$.
+
+\ans{w:thm6} $\RT[T']$ is spanned by $T'e_1=(1,1,0)$, $T'e_2=(0,1,1)$ (and $T'e_3=(1,2,1)$ is their sum), so
+$\dim\RT[T']=2$. Each of these $m$ has $(m,(1,-1,1))=0$, and the annihilator of $\NT$ has dimension $3-1=2$.
+$\dim\RT=2=\dim\RT[T']$ and $\dim\NT=1=\dim\NT[T']$.
+
+\ans{w:thm6R} $\NT[R]$ is spanned by $(1,-2,1)$, $\dim\RT[R]=2$, $\NT[R']=\{0\}$, $\dim\RT[R']=2$. (13) holds;
+(13)$'$ fails ($1\ne0$), and its hypothesis $\dim X=\dim U$ fails too.
+
+\ans{w:zerodiv} $\NT$ is spanned by $(1,-1)$. $Sx=(x_1,\ -x_1)$, $TSx=0$, $STx=(x_1+x_2,\ -x_1-x_2)$. So
+$TS=0$ with $S,T\ne0$, while $ST\ne0$.
+
+\ans{w:nilpotent} $D(a+bs)=b$, $D^2(a+bs)=0$; $k=2$. $D^2(1+s+s^2)=2$, $D^3(1+s+s^2)=0$; $k=3$.
+
+\ans{w:leftright} (a) $B(u_1,u_2)=(u_1-u_2,\ u_2)$. (b) $LR(1,2,3,\dots)=(1,2,3,\dots)$ and
+$RL(1,2,3,\dots)=(0,2,3,\dots)$. So $LR=I$ but $RL\ne I$.
+
+\ans{w:gl2} $6$. $Te_1$ can be any of the $3$ nonzero vectors, and $Te_2$ either of the $2$ vectors other
+than $0$ and $Te_1$.
+
+\ans{w:simMK} $M_Sx=(2x_1+x_2,\ 3x_2)$, $K_Sx=(x_1,\ x_1-x_2)$.
+
+\ans{w:simauto} $(M+K)x=(2x_1+x_2,\ x_1+3x_2)$, $MKx=(2x_2,\ 3x_1)$.
+$(M+K)_Sx=(3x_1+x_2,\ x_1+2x_2)=M_Sx+K_Sx$ and $(MK)_Sx=(3x_1-x_2,\ 3x_1-3x_2)=M_SK_Sx$.
+
+\ans{w:simgroup} $(M_S)_Tx=(x_1+x_2,\ -2x_1+4x_2)$. $(TS)^{-1}u=(2u_1-u_2,\ u_2-u_1)$, and $M_{TS}x$ is the
+same as $(M_S)_Tx$. $M_{ST}x=(x_1+2x_2,\ -x_1+4x_2)$.
+
+\ans{w:simAB} (a) $ABx=(x_1,0)$, $BAx=(x_1+x_2,\ 0)$, and $A(BA)A^{-1}x=A(BA)(x_1-x_2,\ x_2)=A(x_1,0)=(x_1,0)$.
+(b) $(M_S)^{-1}u=(\frac12u_1-\frac16u_2,\ \frac13u_2)=(M^{-1})_Su$.
+
+\ans{w:polyA} $A^2x=(4x_1+5x_2,\ 9x_2)$ and $p(A)x=0$. $q(A)x=(x_2,\ x_2)$, $r(A)x=(-x_1+x_2,\ 0)$, and
+both products are $p(A)=0$.
+
+\ans{w:projA} $P_1x=(x_1-x_2,\ 0)$, $P_2x=(x_2,\ x_2)$. $\RT[P_1]$ is spanned by $(1,0)$ and $\NT[P_1]$ by $(1,1)$;
+$\RT[P_2]$ is spanned by $(1,1)$ and $\NT[P_2]$ by $(1,0)$. $P_1+P_2=I$, $P_1P_2=0$, $2P_1+3P_2=A$.
+$(3,4)=(-1,0)+(4,4)$.
+
+\ans{w:even} $Pf=1+3x^2=P^2f$, and $f-Pf=2x+x^3$ is odd, so it lies in $\NT[P]$. For $e^x$, $Pf=\cosh x$.
+
+\ans{w:commutator} $(ST-TS)x=(x_1,\ -x_2)$, of rank $2$. $P_1A-AP_1=0$, since $P_1$ is a polynomial in $A$.
+The ranks are $1$, $2$ and $2$.
+
+\end{document}

@@ -1,0 +1,1328 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\tr}{tr}
+\renewcommand{\Re}{\operatorname{Re}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 8\\[2pt]
+\large Spectral Theory of Self-Adjoint Mappings of a Euclidean Space into Itself\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, theorem and corollary of Chapter~8 is stated with Lax's own label
+(Theorem~4$'$, Lemma~2, equation~(26)$'$, \dots). Earlier chapters are cited as
+``Ch.~7, Theorem~16''. Lax's Chapter~8 has no subsection headings, so the sections below are
+topical and follow the order of the text. After each result the book's
+argument is outlined when it has steps worth separating. Every step the book skips (``clearly'',
+``it follows easily'', ``immediate'', ``similarly'', or a result stated as a book exercise) is marked
+\gapref{gap:square} and points to a numbered \emph{gap exercise}. Gap exercises
+are numbered consecutively through the chapter. Doing all of them gives complete proofs from
+earlier material.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Standing assumptions.} From calculus we assume Taylor's theorem to second order for a
+twice-differentiable function of $n$ variables, the equality of mixed partial derivatives, and the fact
+that a differentiable function of one real variable has zero derivative at an interior minimum. From
+Ch.~7 we use Theorem~16 (a bounded sequence in a finite-dimensional Euclidean space has a convergent
+subsequence), which also holds in the complex case.
+
+Notation: $(x,y)$ is the scalar product, linear in $x$ and, in the complex case, conjugate-linear in $y$;
+$\nrm x=(x,x)^{1/2}$. All spaces are finite-dimensional Euclidean spaces, real or complex as stated.
+$A^*$ is the adjoint, and $a_1\le\dots\le a_n$ are the eigenvalues of a self-adjoint $H$.
+
+\textbf{Misprints.} This chapter has many wrong cross-references in the book. Each one is corrected in
+the statement or outline where it occurs and is listed again in the final section.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: concrete examples (explicit $2\times2$ and
+$3\times3$ matrices, vectors and quadratic forms) on which you compute the objects of the section and check its
+statements by hand. They need only the definitions and statements of the section, so read those first, do the
+warm-ups, and then start on the proofs. Two matrices recur through the chapter:
+$H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ and
+$C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$. Answers are in the last section; the numerical answers were
+checked by machine.
+
+%======================================================================
+\section{Self-adjoint mappings}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Self-adjoint part of a real matrix]\label{w:sapart}
+Let $M=\begin{psmallmatrix}2&3\\-1&2\end{psmallmatrix}$ on $\R^2$. Compute $M_s$ by (1) and $M_a=M-M_s$. For
+$x=(1,2)$ compute $Mx$, $(x,Mx)$, $(x,M_sx)$ and $(x,M_ax)$, and check (2).
+\end{warm}
+
+\begin{warm}[Hermitean or only symmetric]\label{w:hermit}
+On $\C^2$ let $H_1=\begin{psmallmatrix}1&i\\-i&2\end{psmallmatrix}$ and
+$S=\begin{psmallmatrix}1&i\\i&2\end{psmallmatrix}$. Which of the two is self-adjoint? For $x=(1,1)$ compute
+$(x,H_1x)$ and $(x,Sx)$; remember that the scalar product is conjugate-linear in its second argument. Compute the
+self-adjoint part $S_s$ and check (2) for $S$ and this $x$.
+\end{warm}
+
+\begin{defn}{Definition (self-adjoint, symmetric, Hermitean)}
+A map $A$ of a Euclidean space into itself is \emph{self-adjoint} if $A^*=A$. On a real space, its matrix in
+any orthonormal basis is \emph{symmetric}, $A_{ij}=A_{ji}$. On a complex space, its matrix is \emph{conjugate
+symmetric}, $A_{ij}=\overline{A_{ji}}$, and $A$ is also called \emph{Hermitean}.
+\end{defn}
+
+\begin{defn}{Definition (self-adjoint part)}
+For an arbitrary linear map $M$ of a Euclidean space into itself, its \emph{self-adjoint part} is
+$M_s=\dfrac{M+M^*}{2}$ (1).
+\end{defn}
+
+\begin{result}{Identity (2)}
+$\Re(x,Mx)=(x,M_sx)$ for all $x$.
+\end{result}
+
+\begin{gap}[The opening claims; (b) = Book Ex.~1 (solution in book appendix)]\label{gap:sapart}
+\begin{enumerate}[(a)]
+\item Let $e_1,\dots,e_n$ be an orthonormal basis. Show that the matrix of $A$ in this basis has entries
+$a_{ij}=(Ae_j,e_i)$ and that the matrix of $A^*$ has entries $\overline{a_{ji}}$. Conclude that $A^*=A$ iff the
+matrix is (conjugate) symmetric. (Ch.~7, the adjoint in the concrete case (41).)
+\item Prove (2). \emph{Hint:} $(x,M^*x)=(Mx,x)=\overline{(x,Mx)}$.
+\item Show $M_s$ is self-adjoint, and that $M=M_s+M_a$ with $M_a=(M-M^*)/2$ satisfying $M_a^*=-M_a$. Show this
+splitting into a self-adjoint and an anti-self-adjoint part is unique.
+\item In a \emph{complex} space, show $(x,Hx)$ is real for every $x$ iff $H$ is self-adjoint.
+\emph{Hint:} if $(x,Kx)=0$ for all $x$, expand $(x+y,K(x+y))$ and $(x+iy,K(x+iy))$ to get $(y,Kx)=0$ for all $x,y$.
+Apply this to $K=H-H^*$.
+\item Show (d) fails in a real space: for the rotation $M=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$,
+$(x,Mx)=0$ for all real $x$, yet $M\neq M^*$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Quadratic forms and the Hessian}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Gradient and Hessian at two critical points]\label{w:hessian}
+Let $f(x_1,x_2)=x_1^2+x_1x_2+x_2^2+x_1^3$.
+\begin{enumerate}[(a)]
+\item Compute the gradient $g$, the Hessian $H$ and the form $q$ of (6) at $a=(0,0)$.
+\item Find the other point where the gradient vanishes, and compute $f$, the Hessian and $q$ there. Evaluate that
+$q$ at $y=(1,0)$ and $y=(0,1)$. Is the point a local minimum?
+\item At both points write $f(a+y)$ exactly and identify the terms of (3).
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[The symmetric matrix of a form]\label{w:symmatrix}
+\begin{enumerate}[(a)]
+\item Let $B=\begin{psmallmatrix}1&4\\0&1\end{psmallmatrix}$. Write $(y,By)$ as a polynomial $q(y)$, and find the
+symmetric matrix with the same quadratic form.
+\item Recover the off-diagonal entry of that symmetric matrix from the three numbers $q(e_1)$, $q(e_2)$,
+$q(e_1+e_2)$.
+\item Write the symmetric matrix of $q(y)=2y_1y_2+2y_1y_3+2y_2y_3$ on $\R^3$.
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Motivation (3)--(9)}
+Let $f(x)=f(x_1,\dots,x_n)$ be real-valued and twice differentiable. Its Taylor approximation at $a$ is
+$f(a+y)=f(a)+l(y)+\tfrac12q(y)+\nrm y^2\eps(\nrm y)$ (3), where $\eps(d)\to0$ as $d\to0$. Here $l(y)=(y,g)$ (4) with
+$g$ the \emph{gradient}, $g_j=\partial f/\partial x_j$ at $x=a$ (5), and $q(y)=\sum_{i,j}h_{ij}y_iy_j$ (6) with
+$H=(h_{ij})$ the \emph{Hessian}, $h_{ij}=\partial^2f/\partial x_j\partial x_i$ at $x=a$ (7). In matrix notation
+$q(y)=(y,Hy)$ (8), and $H$ is self-adjoint: $h_{ij}=h_{ji}$ (9).
+\end{result}
+
+\begin{remark}
+Three misprints on p.~102: the book writes ``Let $(x_1,\dots,x_n)=f(x)$''; it says $q$ is ``given by (4)'' where
+(6) is meant; and it derives (9) ``from definition (5)'' where (7) is meant.
+\end{remark}
+
+\begin{gap}[Quadratic forms and symmetric matrices]\label{gap:quadform}
+\begin{enumerate}[(a)]
+\item Verify (8) from (6).
+\item Let $B$ be any real $n\times n$ matrix. Show $(y,By)=(y,B_sy)$ with $B_s=(B+B^T)/2$. So every real quadratic form
+has a symmetric matrix.
+\item Show the symmetric matrix of $q$ is unique: $h_{ii}=q(e_i)$ and
+$h_{ij}=\tfrac12\bigl(q(e_i+e_j)-q(e_i)-q(e_j)\bigr)$. This fact is used repeatedly below: \emph{a symmetric matrix is
+determined by its quadratic form}.
+\item (Why critical points lead to quadratic forms.) Suppose $g=0$ in (3) and $q(y)>0$ for all $y\ne0$. Show $f$ has a
+strict local minimum at $a$. \emph{Hint:} $q$ attains a minimum $m>0$ on the unit sphere (as in Ch.~7, claim (32)$'$),
+so $q(y)\ge m\nrm y^2$. Now take $\nrm y$ so small that $|\eps(\nrm y)|<m/2$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Diagonalizing a quadratic form. Law of inertia}
+%======================================================================
+
+\subsection*{Warm-ups}
+Three forms are used here:
+\begin{itemize}
+\item $q_1(y)=2y_1^2+2y_1y_2+2y_2^2$, with matrix $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$;
+\item $q_2(y)=y_1^2+4y_1y_2+y_2^2$, with matrix $\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}$;
+\item $q_3(y)=2y_1y_2+2y_1y_3+2y_2y_3$, with matrix $C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$.
+\end{itemize}
+
+\begin{warm}[Completing the square]\label{w:square}
+Diagonalize $q_1$ and $q_2$ by (12), (13). In each case give $z_1,z_2$ in terms of $y$, the coefficients $d_1,d_2$,
+and $(p_+,p_-,p_0)$.
+\end{warm}
+
+\begin{warm}[A second diagonalization of $q_2$]\label{w:square2}
+Use the change of variables $z_1=y_1+y_2$, $z_2=y_1-y_2$ on $q_2$. Compare the coefficients $d_i$ and their signs
+with Warm-up~\ref{w:square}.
+\end{warm}
+
+\begin{warm}[No diagonal terms]\label{w:nodiag}
+All diagonal entries of $C$ vanish. Follow step~2 of the proof: put $w_1=y_1+y_2$, $w_2=y_1-y_2$, $w_3=y_3$, write
+$q_3$ in the $w$'s, and then complete the square. Give the final variables $z$ in terms of $y$, the $d_i$, and
+$(p_+,p_-,p_0)$.
+\end{warm}
+
+\begin{warm}[Lemma 2 on $q_2$ and $q_3$]\label{w:lemma2}
+\begin{enumerate}[(a)]
+\item Find a line on which $q_2$ is positive and a line on which it is negative. Why is $q_2$ not positive on
+$\R^2$? Compare with (15), (15)$'$.
+\item Find a line on which $q_3$ is positive and a plane on which $q_3$ is negative. \emph{Hint:} set one of the
+variables $z_i$ of Warm-up~\ref{w:nodiag} equal to zero.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Book Ex.~3 on an example]\label{w:semidef}
+Let $q_4(y)=y_1^2+2y_1y_2+y_2^2$ on $\R^2$. Diagonalize it and find $(p_+,p_-,p_0)$. Find the largest dimension of
+a subspace on which $q_4$ is positive, of one on which $q_4\ge0$, and of one on which $q_4\le0$.
+\end{warm}
+
+\begin{warm}[Theorem 3 in matrix form]\label{w:congruence}
+\begin{enumerate}[(a)]
+\item For $q_2$ and the variables of Warm-up~\ref{w:square}, write the matrix $L$ of (10) and $M=L^{-1}$, and
+verify (18) by multiplying out $M^*\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}M$. Is $M$ orthogonal?
+\item Do the same for $q_3$ and the variables of Warm-up~\ref{w:nodiag}.
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Theorem 1}
+(a) Given a real quadratic form (6), there is an invertible change of variables $Ly=z$ (10) such that
+$q(L^{-1}z)=\sum_1^nd_iz_i^2$ (11).
+(b) (\emph{Law of inertia.}) There are many such changes of variables, but the numbers $p_+$, $p_-$, $p_0$ of positive,
+negative and zero coefficients $d_i$ in (11) are the same for all of them.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item If $h_{11}\ne0$, complete the square: with $z_1=y_1+h_{11}^{-1}\sum_2^nh_{1j}y_j$ (12),
+$q(y)=h_{11}z_1^2+q_2(y)$ (13), where $q_2$ depends only on $y_2,\dots,y_n$ \gapref{gap:square}.
+\item If all diagonal terms vanish but, say, $h_{12}\ne0$, use $y_1+y_2$ and $y_1-y_2$ as new variables to produce a nonzero
+diagonal term. If $H=0$ there is nothing to prove.
+\item Induct on $n$: $q_2$ is diagonalized by an invertible change of $y_2,\dots,y_n$, and with (12) this gives an
+invertible change of all the variables \gapref{gap:square}.
+\item Part (b) follows from Lemma~2 below, since $p_++p_-+p_0=n$.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book's display before (12) reads $q(y)=h_{11}y_1^2+\sum_2^nh_{1j}y_1y_j+\sum_2^nh_{ij}y_iy_j$. The middle sum needs a
+factor $2$ (it collects both $h_{1j}y_1y_j$ and $h_{j1}y_jy_1$), and the next display drops the last sum.
+Ex.~\ref{gap:square}(a) has the correct identity.
+\end{remark}
+
+\begin{gap}[Part (a) in full; (e) = Book Ex.~2]\label{gap:square}
+\begin{enumerate}[(a)]
+\item For $h_{11}\ne0$ verify
+\[
+q(y)=h_{11}\Bigl(y_1+h_{11}^{-1}\sum_{j\ge2}h_{1j}y_j\Bigr)^2+q_2(y),\qquad
+q_2(y)=\sum_{i,j\ge2}h_{ij}y_iy_j-h_{11}^{-1}\Bigl(\sum_{j\ge2}h_{1j}y_j\Bigr)^2 .
+\]
+\item If $h_{11}=0$ but $h_{kk}\ne0$ for some $k$, explain how to reduce to step 1 (interchange $y_1$ and $y_k$).
+\item Suppose all $h_{ii}=0$ and $h_{12}\ne0$. Put $w_1=y_1+y_2$, $w_2=y_1-y_2$, $w_j=y_j$ for $j\ge3$. Show this
+change of variables is invertible and that the coefficient of $w_1^2$ in $q$ is $h_{12}/2\ne0$.
+\item Write out the induction. If $(z_2,\dots,z_n)=L_2(y_2,\dots,y_n)$ with $L_2$ invertible, show the matrix $L$ of
+$y\mapsto z$ is block triangular with $\det L=\det L_2\ne0$ (Ch.~5). Why is a composite of invertible changes of variables
+invertible?
+\item Implement the algorithm as a program. Test cases: $q=y_1^2+4y_1y_2+y_2^2=(y_1+2y_2)^2-3y_2^2$, so $d=(1,-3)$; and
+$q=2y_1y_2+2y_1y_3+2y_2y_3$, which must give $(p_+,p_-,p_0)=(1,2,0)$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (positive on a subspace)}
+$q$ is \emph{positive} on a subspace $S$ of $\R^n$ if $q(u)>0$ for every $u\ne0$ in $S$ (14). \emph{Negative} is defined
+likewise.
+\end{defn}
+
+\begin{result}{Lemma 2}
+$p_+=\max\dim S$ over subspaces $S$ on which $q$ is positive (15), and $p_-=\max\dim S$ over subspaces on which $q$ is
+negative (15)$'$.
+\end{result}
+
+\begin{outline}
+Label the coordinates so that $d_1,\dots,d_p>0$, $p=p_+$, and the rest are $\le0$. On
+$S_+=\{z_{p+1}=\dots=z_n=0\}$, $q$ is positive and $\dim S_+=p_+$, so $p_+\le$ the right side of (15). Conversely let
+$\dim S>p_+$. The map $P:S\to\R^{p_+}$ sending $u$ to its first $p_+$ $z$-coordinates has a nonzero nullvector $y$
+(Ch.~3, Corollary~A), and then $q(y)=\sum_{i>p}d_iz_i^2\le0$ by (11). So $q$ is not positive on $S$ \gapref{gap:inertia}.
+\end{outline}
+
+\begin{remark}
+The book (p.~104) says ``any subspace whose dimension exceeds $p_1$''; it means $p_+$. It also writes both $P_u$ and
+$\mathrm P$ for the same map.
+\end{remark}
+
+\begin{gap}[Filling in Lemma 2]\label{gap:inertia}
+\begin{enumerate}[(a)]
+\item ``Clearly $\dim S_+=p_+$'': $S_+$ is described in $z$-coordinates. As a set of vectors $y$ it is the image under
+$L^{-1}$ of a coordinate subspace. Why does that have dimension $p_+$?
+\item Check that $P$ is linear and that Corollary~A applies.
+\item Prove (15)$'$ by applying (15) to $-q$.
+\item Conclude part (b) of Theorem~1: $p_\pm$ are defined by $q$ alone, and $p_0=n-p_+-p_-$.
+\item Show $p_++p_-=\operatorname{rank}H$. (In the notation of Theorem~3, $\operatorname{rank}M^*HM=\operatorname{rank}H$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~3]\label{gap:semidef}
+Prove $p_++p_0=\max\dim S$ over subspaces with $q\ge0$ on $S$, and $p_-+p_0=\max\dim S$ over subspaces with $q\le0$ on $S$.
+\emph{Hint:} repeat the proof of Lemma~2 with the coordinates for which $d_i\ge0$. If $\dim S>p_++p_0$, some nonzero
+$y\in S$ has all those coordinates zero, and then $q(y)<0$. Why is the inequality strict?
+\end{gap}
+
+\begin{result}{Theorem 3}
+Given any real self-adjoint matrix $H$ there is a real invertible matrix $M$ such that $M^*HM=D$ (18), with $D$ diagonal.
+\end{result}
+
+\begin{outline}
+Write the change of variables as $y=Mz$ (16) with $M=L^{-1}$. Then
+$q(y)=(y,Hy)=(Mz,HMz)=(z,M^*HMz)$ (17), and ``clearly'' $q$ has the form (11) iff $M^*HM$ is diagonal \gapref{gap:congruence}.
+\end{outline}
+
+\begin{gap}[``Clearly''; the normal form]\label{gap:congruence}
+\begin{enumerate}[(a)]
+\item Show $M^*HM$ is symmetric, and deduce the ``iff'' from Ex.~\ref{gap:quadform}(c).
+\item Show that $M$ can be chosen so that every entry of $D$ is $1$, $-1$ or $0$. (Rescale $z_i$ by $|d_i|^{1/2}$.)
+\item Call real symmetric $H,K$ \emph{congruent} if $K=M^*HM$ for some real invertible $M$. Show congruence is an
+equivalence relation, and that $H,K$ are congruent iff they have the same $(p_+,p_-,p_0)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Isometric change of variables (19)}
+The change of variables (16) preserves length, $\nrm y^2=\nrm z^2$, iff $M$ is orthogonal: $M^*M=I$ (19)
+(Ch.~7, (28)). The main theorem of the chapter (Theorem~4$'$) says that $M$ can be chosen to satisfy both (18) and (19).
+\end{result}
+
+%======================================================================
+\section{The spectral theorem for self-adjoint maps}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Theorem 4$'$ for $H$]\label{w:spectralH}
+For $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ find the eigenvalues $a_1<a_2$ and unit eigenvectors
+$f_1,f_2$. Form the matrix $M$ with columns $f_1,f_2$ and verify $M^*M=I$ and (24). Write the new variables
+$z=M^*y$ and check (26)$'$: $q_1(y)=a_1z_1^2+a_2z_2^2$. Compare with the diagonalization of $q_1$ in
+Warm-up~\ref{w:square}.
+\end{warm}
+
+\begin{warm}[A repeated eigenvalue]\label{w:spectralC}
+For $C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$ compute the characteristic polynomial and the
+eigenvalues. Find an orthonormal basis of eigenvectors; the eigenspace of the double eigenvalue needs a choice.
+Verify (24). How do the signs of the eigenvalues compare with $(p_+,p_-,p_0)$ from Warm-up~\ref{w:nodiag}?
+\end{warm}
+
+\begin{warm}[A Hermitean matrix]\label{w:spectralG}
+Let $G=\begin{psmallmatrix}2&i\\-i&2\end{psmallmatrix}$ on $\C^2$. Check that $G$ is self-adjoint. Find its
+eigenvalues and an eigenvector for each, and check that the two eigenvectors are orthogonal for the complex scalar
+product.
+\end{warm}
+
+\begin{warm}[Generalized eigenvectors]\label{w:geneig}
+\begin{enumerate}[(a)]
+\item For $N=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ and $z=(0,1)$ compute $(N-I)z$ and $(N-I)^2z$. Is $z$ a
+genuine eigenvector? Is $N$ self-adjoint?
+\item For $H$ and its eigenvalue $1$ compute $H-I$ and $(H-I)^2$ and their nullspaces. Compare with step (b) of
+the proof of Theorem~4.
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Recall (20), (20)$'$}
+In a complex Euclidean space, $(Hx,y)=(x,H^*y)$ (20). For $H$ self-adjoint, $(Hx,y)=(x,Hy)$ (20)$'$.
+\end{result}
+
+\begin{result}{Theorem 4}
+A self-adjoint map $H$ of a complex Euclidean space $X$ into itself has real eigenvalues and a set of eigenvectors that
+form an orthonormal basis of $X$.
+\end{result}
+
+\begin{outline}
+By Ch.~6, Theorem~7, the eigenvectors and generalized eigenvectors of $H$ span $X$. Three more facts are needed.
+\begin{enumerate}[(a)]
+\item \emph{$H$ has only real eigenvalues.} Replacing $H$ by $H-aI$, it suffices to exclude $Hz=ibz$, $b\ne0$. Then
+$(Hz,z)=ib(z,z)$ (21), while $(Hz,z)=(z,Hz)$ (21)$'$ shows $(Hz,z)$ equals its own conjugate. So $ib(z,z)$ is real, and $b=0$.
+\item \emph{$H$ has no generalized eigenvectors, only genuine ones.} Take the eigenvalue to be $0$. If $H^2z=0$ (23), then
+$0=(H^2z,z)=(Hz,Hz)=\nrm{Hz}^2$, so $Hz=0$. If $H^dz=0$ (22), put $w=H^{d-2}z$. Then $H^2w=0$, so $Hw=0$, that is
+$H^{d-1}z=0$. Induction on $d$ gives $Hz=0$ (22)$'$.
+\item \emph{Eigenvectors for different eigenvalues are orthogonal.} If $Hx=ax$, $Hy=by$, $a\ne b$, then
+$a(x,y)=(Hx,y)=(x,Hy)=b(x,y)$, so $(x,y)=0$.
+\end{enumerate}
+The assembly of (a)--(c) into an orthonormal basis is left to the reader \gapref{gap:thm4}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 4]\label{gap:thm4}
+\begin{enumerate}[(a)]
+\item In (a), why is $H-aI$ self-adjoint for real $a$? Give the direct proof: if $Hz=\lambda z$, compare
+$(Hz,z)=\lambda\nrm z^2$ with $(z,Hz)=\bar\lambda\nrm z^2$.
+\item In (b), a generalized eigenvector for the eigenvalue $a$ satisfies $(H-aI)^dz=0$. Why may $a$ be taken to be $0$?
+(Part (a) is used here.) Give the one-line version of the induction: $(H^dz,H^{d-2}z)=\nrm{H^{d-1}z}^2$ for $d\ge2$.
+\item In (c), where is the realness of $b$ used? ($(x,by)=\bar b(x,y)$.)
+\item Assemble the proof. By Ch.~6, Theorem~7 and (b), every $x$ is a sum of eigenvectors, so $X$ is the sum of the
+eigenspaces $N_a$. Choose an orthonormal basis in each $N_a$ (Gram--Schmidt, complex version: Ch.~7, Book Ex.~9). By (c)
+the union is orthonormal. Why is it a basis?
+\item Ch.~6, Theorem~7 is stated for $\C^n$. Transfer it to an abstract complex Euclidean space $X$ by choosing an
+orthonormal basis of $X$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (spectrum)}
+The set of eigenvalues of $H$ is the \emph{spectrum} of $H$.
+\end{defn}
+
+\begin{result}{Theorem 4$'$}
+Given any real self-adjoint matrix $H$ there is an orthogonal matrix $M$, $M^*M=I$, such that $M^*HM=D$ (24), where $D$ is
+a diagonal matrix whose entries are the eigenvalues of $H$. Equivalently $H=MDM^*$ (24)$'$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Let $Hf=af$ (25). $H$ is real and $a$ is real, so the real and imaginary parts of $f$ are eigenvectors. ``It
+follows easily'' that each eigenspace $N_a$ has an orthonormal basis of real eigenvectors. With (c), $X$ has an
+orthonormal basis of real eigenvectors $f_j$ \gapref{gap:thm4p}.
+\item Expand $y=\sum z_jf_j$ (25)$'$. For real $y$ the $z_j$ are real, and $\nrm y^2=\sum z_j^2=\nrm z^2$ (26).
+\item $Hy=\sum z_ja_jf_j$ (25)$''$, so $q(y)=(y,Hy)=\sum a_jz_j^2$ (26)$'$.
+\item Let $M$ be the matrix with $y=Mz$. By (26) it is an isometry, and $(z,M^*HMz)=\sum a_jz_j^2$ gives $M^*HM=D$.
+\item Since $MM^*=I$ as well, multiplying (24) by $M$ on the left and $M^*$ on the right gives (24)$'$.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~108) says ``Setting (25) and (25)$'$ into (6)''. It means (25)$'$ and (25)$''$ into (8).
+\end{remark}
+
+\begin{gap}[Filling in Theorem 4$'$; (d) = Book Ex.~4 (solution in book appendix)]\label{gap:thm4p}
+\begin{enumerate}[(a)]
+\item Let $H$ and $a$ be real and $f=u+iv$ with $u,v$ real. Show $Hf=af$ iff $Hu=au$ and $Hv=av$.
+\item (``It follows easily.'') Let $N_a^{\R}=\{u\in\R^n:Hu=au\}$. Show that a basis of the real space $N_a^{\R}$ is
+linearly independent over $\C$ and, by (a), spans $N_a$ over $\C$. Apply Gram--Schmidt in $N_a^{\R}$ and check that the
+result is orthonormal for the complex scalar product too.
+\item Derive (26) from Ch.~7, (17)$'$ and (26)$'$ from (25)$'$, (25)$''$ and Ch.~7, (17).
+\item Show that the columns of $M$ are the eigenvectors $f_j$ of $H$: read $Me_j$ off from $y=Mz$, or compare the $j$th
+columns of $HM=MD$. Conclude from Ch.~7, Corollary~12$'$ that $M$ is orthogonal.
+\item Show $M^*HM=D$ directly: $(M^*HM)_{ij}=(HMe_j,Me_i)=(Hf_j,f_i)$. (The book's argument needs
+Ex.~\ref{gap:quadform}(c): two symmetric matrices with the same quadratic form are equal.)
+\item Why is $MM^*=I$? (Ch.~7, Book Ex.~5.)
+\item Connect with the law of inertia: $p_+$, $p_-$, $p_0$ are the numbers of positive, negative and zero eigenvalues of $H$,
+counted with multiplicity.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Spectral resolution}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[The projections of $H$]\label{w:projH}
+For $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, with eigenvalues $1$ and $3$, write the matrices of $P_1$
+and $P_2$. Verify (29), (30), (31), (32). Decompose $x=(3,1)$ as in (27)$'$ and check (28).
+\end{warm}
+
+\begin{warm}[Functions of $H$]\label{w:funcH}
+Use (33), (33)$'$ to compute $H^2$, $H^5$, $H^{-1}$, $\sqrt H$ and $e^{Ht}$ as $2\times2$ matrices. Check $H^2$ and
+$H^{-1}$ directly, and check $(\sqrt H)^2=H$.
+\end{warm}
+
+\begin{warm}[The projections of $C$]\label{w:projC}
+$C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$ has the distinct eigenvalues $2$ and $-1$. Write the
+projection $P_1$ onto the eigenspace of $2$, and get $P_2$ from (29) without choosing a basis of the other
+eigenspace. Verify (30). Compute $C^{-1}$ and $C^2$ from (33)$'$ and (33). Decompose $x=(1,2,3)$ and check (28).
+\end{warm}
+
+\begin{warm}[A function of $H$ is a polynomial in $H$]\label{w:interp}
+Find the polynomial $p$ of degree $1$ with $p(1)=1$, $p(3)=\sqrt3$, and check that $p(H)$ is the matrix $\sqrt H$
+of Warm-up~\ref{w:funcH}. Do the same for $f(a)=1/a$ and $H^{-1}$.
+\end{warm}
+
+\begin{result}{Restatement (27)--(30)}
+Let $a_1,\dots,a_k$ be the \emph{distinct} eigenvalues of $H$ and $N^{(j)}$ the eigenspace of $a_j$. Then $X$ is the
+direct sum of pairwise orthogonal eigenspaces, $X=N^{(1)}\oplus\dots\oplus N^{(k)}$ (27): every $x$ is uniquely
+$x=x^{(1)}+\dots+x^{(k)}$ (27)$'$ with $x^{(j)}\in N^{(j)}$, and $Hx=a_1x^{(1)}+\dots+a_kx^{(k)}$ (28). Writing
+$x^{(j)}=P_j(x)$, the $P_j$ are linear and
+\[
+I=\sum_jP_j\quad(29),\qquad H=\sum_ja_jP_j.\quad(30)
+\]
+\end{result}
+
+\begin{result}{Claim (31), (32)}
+(a) $P_jP_k=0$ for $j\ne k$, and $P_j^2=P_j$ (31). (b) Each $P_j$ is self-adjoint: $P_j^*=P_j$ (32).
+\end{result}
+
+\begin{outline}
+(a) is ``immediate''. (b) By (27)$'$ for $x$ and $y$ and the orthogonality of the eigenspaces,
+$(P_jx,y)=(x^{(j)},\sum_iy^{(i)})=(x^{(j)},y^{(j)})$, and similarly $(x,P_jy)=(x^{(j)},y^{(j)})$ \gapref{gap:resolution}.
+\end{outline}
+
+\begin{remark}
+The book (p.~110) says ``the orthogonality of $N^{(j)}$ to $x^{(i)}$''; it means $y^{(i)}$.
+\end{remark}
+
+\begin{defn}{Definition (resolution of the identity, spectral resolution)}
+A decomposition (29) in which the $P_j$ satisfy (31) and (32) is a \emph{resolution of the identity}. $H$ in the form (30)
+is the \emph{spectral resolution} of $H$. (A self-adjoint $P$ with $P^2=P$ is an orthogonal projection.)
+\end{defn}
+
+\begin{result}{Theorem 5}
+Let $X$ be a complex Euclidean space and $H:X\to X$ a self-adjoint linear map. Then there is a resolution of the identity,
+in the sense of (29), (31), (32), that gives a spectral resolution (30) of $H$.
+\end{result}
+
+\begin{gap}[Filling in (27)--(32)]\label{gap:resolution}
+\begin{enumerate}[(a)]
+\item Show the decomposition (27)$'$ is unique: if $\sum x^{(j)}=0$ with $x^{(j)}\in N^{(j)}$, take the scalar product
+with $x^{(i)}$. (Or use Ch.~6, Theorem~1.)
+\item Show each $P_j$ is linear, by uniqueness, as in Ch.~7, Theorem~7.
+\item Prove (31): what is the decomposition (27)$'$ of the vector $P_kx$?
+\item Show $P_j$ is the orthogonal projection onto $N^{(j)}$: its range is $N^{(j)}$ and its nullspace is
+$\bigoplus_{i\ne j}N^{(i)}=(N^{(j)})^\perp$.
+\item (Uniqueness of the spectral resolution.) Suppose $H=\sum b_jQ_j$ with distinct real $b_j$ and nonzero $Q_j$ satisfying
+(29), (31), (32). Show the $b_j$ are exactly the eigenvalues of $H$ and the range of $Q_j$ is the eigenspace of $b_j$.
+\emph{Hint:} $HQ_k=b_kQ_k$. If $Hx=bx$, apply $Q_k$ to $\sum_j(b_j-b)Q_jx=0$.
+\item Show conversely that Theorem~5 implies Theorem~4.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Functions of a self-adjoint map (33), (33)$'$}
+From (30) and (31), $H^2=\sum a_j^2P_j$, and by induction $H^m=\sum a_j^mP_j$. So for every polynomial $p$,
+$p(H)=\sum p(a_j)P_j$ (33). For any real-valued function $f$ defined on the spectrum of $H$, \emph{define}
+$f(H)=\sum f(a_j)P_j$ (33)$'$. Example: $e^{Ht}=\sum e^{a_jt}P_j$.
+\end{result}
+
+\begin{gap}[Functional calculus]\label{gap:funccalc}
+\begin{enumerate}[(a)]
+\item Do the induction for $H^m$. Which relation is the case $m=0$?
+\item Show $(f+g)(H)=f(H)+g(H)$ and $(fg)(H)=f(H)g(H)$. Show $f(H)$ is self-adjoint, commutes with $H$, and has the
+eigenvalues $f(a_j)$.
+\item Show that for every $f$ there is a polynomial $p$ with $f(H)=p(H)$. (Interpolate: choose $p$ with $p(a_j)=f(a_j)$
+for the finitely many $a_j$.)
+\item If all $a_j>0$, show $\sqrt H:=\sum\sqrt{a_j}\,P_j$ satisfies $(\sqrt H)^2=H$, and $\sum a_j^{-1}P_j=H^{-1}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Commuting, anti-self-adjoint, normal and unitary maps}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[A commuting pair]\label{w:commute2}
+Let $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ and $K=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$. Check
+$HK=KH$. With $P_1,P_2$ from Warm-up~\ref{w:projH}, find $b_1,b_2$ in (30)$'$. What are the eigenvalues of $HK$?
+\end{warm}
+
+\begin{warm}[A common resolution finer than that of either map]\label{w:commute3}
+Let $C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$ and
+$K=\begin{psmallmatrix}0&1&0\\1&0&0\\0&0&1\end{psmallmatrix}$ (the map that exchanges the first two coordinates).
+Check $CK=KC$. Find an orthonormal basis of common eigenvectors and list the eigenvalue of $C$ and of $K$ on each.
+How many projections does the common resolution have? Find an eigenvector of $C$ that is not an eigenvector of $K$.
+\end{warm}
+
+\begin{warm}[An anti-self-adjoint matrix]\label{w:antisa}
+Let $A=\begin{psmallmatrix}0&2\\-2&0\end{psmallmatrix}$. Find its eigenvalues and eigenvectors in $\C^2$ and check
+both parts of Theorem~7. Write $iA$, check that it is Hermitean, and give its eigenvalues. What is $(x,Ax)$ for
+real $x$?
+\end{warm}
+
+\begin{warm}[A normal matrix and one that is not]\label{w:normal}
+\begin{enumerate}[(a)]
+\item Let $N=\begin{psmallmatrix}2&-1\\1&2\end{psmallmatrix}$. Compute $NN^*$ and $N^*N$, and the two parts (35).
+Find the eigenvalues and eigenvectors of $N$, check that the eigenvectors are orthogonal, and find the eigenvalues
+of $N^*$ on the same vectors.
+\item Let $M=\begin{psmallmatrix}2&3\\-1&2\end{psmallmatrix}$, as in Warm-up~\ref{w:sapart}. Compute $MM^*$ and
+$M^*M$. Find the eigenvalues and eigenvectors of $M$ and the scalar product of the two eigenvectors. Compute
+$M_sM_a-M_aM_s$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Book Ex.~11 on an example: the shift on $\C^4$]\label{w:shift4}
+Let $S(a_1,a_2,a_3,a_4)=(a_4,a_1,a_2,a_3)$. Write its matrix and check $S^*S=I$. Find the four eigenvalues and an
+eigenvector for each. Check Theorem~9: the eigenvalues have absolute value $1$ and the eigenvectors are pairwise
+orthogonal.
+\end{warm}
+
+\begin{result}{Theorem 6}
+Suppose $H$ and $K$ are self-adjoint and commute: $H^*=H$, $K^*=K$, $HK=KH$. Then they have a common spectral
+resolution: there are orthogonal projections satisfying (29), (31), (32) such that (30) holds and also $K=\sum b_jP_j$
+(30)$'$.
+\end{result}
+
+\begin{outline}
+Let $N$ be an eigenspace of $H$, $Hx=ax$ for $x\in N$. Then $HKx=KHx=aKx$, so $K$ maps $N$ into itself. The restriction
+of $K$ to $N$ is self-adjoint. Apply the spectral resolution of $K$ over each $N$ and combine \gapref{gap:commute}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 6]\label{gap:commute}
+\begin{enumerate}[(a)]
+\item Why is the restriction of $K$ to $N$ self-adjoint? ($N$ is a Euclidean space with the scalar product of $X$.)
+\item Apply Theorem~4 to $K$ on each eigenspace $N^{(j)}$ of $H$. Conclude that $X$ has an orthonormal basis of common
+eigenvectors of $H$ and $K$.
+\item Let $M^{(l)}$ be the eigenspaces of $K$ and $P_{jl}$ the orthogonal projection onto $N^{(j)}\cap M^{(l)}$. Show the
+nonzero $P_{jl}$ form a resolution of the identity with $H=\sum a_jP_{jl}$ and $K=\sum b_lP_{jl}$. Note that in a common
+resolution the coefficients $a_j$ in (30) need no longer be distinct.
+\item Prove the converse: self-adjoint maps with a common spectral resolution commute.
+\item Extend Theorem~6 to any finite collection of pairwise commuting self-adjoint maps, by induction.
+\item Show that for self-adjoint $H,K$, the product $HK$ is self-adjoint iff $HK=KH$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (anti-self-adjoint)}
+A linear map $A$ of a Euclidean space into itself is \emph{anti-self-adjoint} if $A^*=-A$.
+\end{defn}
+
+\begin{result}{Identity (34)}
+For any linear map $M$ of a complex Euclidean space into itself, $(iM)^*=-iM^*$.
+\end{result}
+
+\begin{result}{Theorem 7}
+Let $A$ be an anti-self-adjoint map of a complex Euclidean space into itself. Then (a) the eigenvalues of $A$ are purely
+imaginary; (b) there is an orthonormal basis consisting of eigenvectors of $A$.
+\end{result}
+
+\begin{gap}[Theorem 7 is stated without proof]\label{gap:antisa}
+\begin{enumerate}[(a)]
+\item Prove (34) from $(x,ky)=\bar k(x,y)$.
+\item Show $iA$ is self-adjoint when $A^*=-A$, and deduce Theorem~7 from Theorem~4. How are the eigenvalues and
+eigenvectors of $A$ and $iA$ related?
+\item Let $A$ be a real antisymmetric matrix. Show $(x,Ax)=0$ for real $x$, that the nonzero eigenvalues come in pairs
+$\pm ib$, and that $\det A=0$ when $n$ is odd.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (normal)}
+A map $N$ of a complex Euclidean space into itself is \emph{normal} if it commutes with its adjoint: $NN^*=N^*N$.
+\end{defn}
+
+\begin{result}{Theorem 8}
+A normal map $N$ has an orthonormal basis consisting of eigenvectors.
+\end{result}
+
+\begin{outline}
+Put $H=\dfrac{N+N^*}2$ and $A=\dfrac{N-N^*}2$ (35). $H$ is self-adjoint, $A$ is anti-self-adjoint, and they commute because
+$N$ and $N^*$ do. By Theorem~6 applied to $H$ and $K=iA$ there is an orthonormal basis of common eigenvectors of $H$ and $A$.
+Since $N=H+A$ (35)$'$, these are eigenvectors of $N$, and of $N^*$ \gapref{gap:normal}.
+\end{outline}
+
+\begin{remark}
+The book (p.~112) says ``Clearly, $H$ is adjoint''; it means self-adjoint.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 8]\label{gap:normal}
+\begin{enumerate}[(a)]
+\item Compute $HA-AH=\tfrac12(N^*N-NN^*)$. So $H$ and $A$ commute iff $N$ is normal.
+\item If $Hf=af$ and $iAf=bf$ with $a,b$ real, show $Nf=(a-ib)f$ and $N^*f=(a+ib)f$. So the eigenvalues of $N^*$ are the
+conjugates of those of $N$, with the same eigenvectors.
+\item Prove the converse of Theorem~8: a map with an orthonormal basis of eigenvectors is normal. (Its matrix in that
+basis is diagonal.)
+\item Check that self-adjoint, anti-self-adjoint and unitary maps are normal.
+\item Show $\nrm{Nx}=\nrm{N^*x}$ for all $x$ when $N$ is normal. Deduce that eigenvectors of a normal map for distinct
+eigenvalues are orthogonal.
+\item Show $\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ is not normal, and has no basis of eigenvectors.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 9}
+Let $U$ be a unitary map of a complex Euclidean space into itself, that is, an isometric linear map. Then (a) there is an
+orthonormal basis consisting of genuine eigenvectors of $U$; (b) the eigenvalues of $U$ are complex numbers of absolute
+value $1$.
+\end{result}
+
+\begin{outline}
+$U^*U=I$ (Ch.~7, (45)), so $U^*$ is a left inverse of $U$. Hence $U$ is invertible and $UU^*=I$ (Ch.~3, Corollary~B). So
+$U$ is normal and Theorem~8 gives (a). For (b): if $Uf=uf$ then $\nrm f=\nrm{Uf}=|u|\nrm f$ \gapref{gap:unitary8}.
+\end{outline}
+
+\begin{remark}
+The book (p.~113) cites ``equation (42) of Chapter~7'' for $U^*U=I$; it is (45). It cites ``Corollary~B of Theorem~1'' of
+Ch.~3; Corollary~B belongs to Theorem~2.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 9]\label{gap:unitary8}
+\begin{enumerate}[(a)]
+\item Deduce $UU^*=I$ from $U^*U=I$: $U$ has trivial nullspace, so it is invertible (Ch.~3, Corollary~B), and then
+$U^*=U^{-1}$.
+\item Prove the converse: a normal map all of whose eigenvalues have absolute value $1$ is unitary.
+\item For the rotation $R=\begin{psmallmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{psmallmatrix}$ show the
+eigenvalues are $e^{\pm i\theta}$ with orthonormal eigenvectors $(1,\mp i)/\sqrt2$. This real orthogonal matrix has no real
+eigenvectors unless $\sin\theta=0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The Rayleigh quotient. Second proof of Theorem 4}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Values of the Rayleigh quotient]\label{w:rayvalues}
+For $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ compute $R_H(x)$ at $x=(1,0)$, $(0,1)$, $(1,1)$, $(1,-1)$,
+$(2,1)$, $(3,3)$. Then compute $R_H(\cos\theta,\sin\theta)$ as a function of $\theta$, find its minimum and maximum
+and where they are taken, and compare with (37), (37)$'$.
+\end{warm}
+
+\begin{warm}[The quotient along a line]\label{w:rayline}
+\begin{enumerate}[(a)]
+\item With $f=(1,-1)$ and $g=(1,1)$ write $R_H(f+tg)$ in the form (38) and simplify. What is its derivative at
+$t=0$, and its minimum?
+\item With $h=(1,0)$ and $g=(0,1)$ write $R_H(h+tg)$ and compute its derivative at $t=0$. Why does this not
+contradict (a)?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[The induction step on $C$]\label{w:rayinduct}
+Let $C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$.
+\begin{enumerate}[(a)]
+\item Compute $R_C$ at $(1,0,0)$, $(1,1,0)$, $(1,1,1)$, $(1,-1,0)$.
+\item The minimum of $R_C$ is $-1$, taken at $f=\frac1{\sqrt2}(1,-1,0)$. Check $Cf=-f$. The vectors
+$u_1=\frac1{\sqrt2}(1,1,0)$, $u_2=(0,0,1)$ form an orthonormal basis of $X_1$, the orthogonal complement of $f$.
+Compute $Cu_1$ and $Cu_2$ and check that they lie in $X_1$.
+\item Write the $2\times2$ matrix of $C$ restricted to $X_1$ in the basis $u_1,u_2$. Find its eigenvalues and
+eigenvectors, and translate the eigenvectors back to $\R^3$.
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Variational formulas (36)--(37)$'$}
+Assume $X$ has an orthonormal basis of eigenvectors of $H$, with eigenvalues $a_1\le a_2\le\dots\le a_n$ (36)$'$. By
+(26), (26)$'$,
+\[
+\frac{(x,Hx)}{(x,x)}=\frac{\sum a_iz_i^2}{\sum z_i^2},\tag{36}
+\]
+so
+\[
+a_1=\min_{x\ne0}\frac{(x,Hx)}{(x,x)}\quad(37),\qquad a_n=\max_{x\ne0}\frac{(x,Hx)}{(x,x)}.\quad(37)'
+\]
+The minimum and maximum are taken on at eigenvectors of $H$ with eigenvalues $a_1$ and $a_n$.
+\end{result}
+
+\begin{remark}
+The book prints (37) as ``$\min_{s\ne0}$'' and (37)$'$ as ``$a_n=\min_{x\ne0}$''. The second must be a maximum, as the next
+sentence of the book says. In a complex space read $z_i^2$ as $|z_i|^2$ in (36).
+\end{remark}
+
+\begin{defn}{Definition (Rayleigh quotient)}
+$R(x)=R_H(x)=\dfrac{q(x)}{p(x)}=\dfrac{(x,Hx)}{(x,x)}$ for $x\ne0$. For $H$ self-adjoint, $R$ is real-valued by (21)$'$, and
+it is homogeneous of degree zero: $R(kx)=R(x)$ for every scalar $k\neq0$.
+\end{defn}
+
+\begin{result}{Second proof of Theorem 4}
+Without assuming that eigenvectors exist: (i) $R$ attains its minimum on the unit sphere at some $f$; (ii) $f$ is an
+eigenvector, $Hf=af$ (39)$'$, with $a=\min R$; (iii) by induction on $\dim X$, $H$ has a full set of $n$ orthogonal
+eigenvectors.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item By homogeneity it suffices to minimize over $\nrm x=1$. By Ch.~7, Theorem~16 every sequence on the unit sphere has
+a convergent subsequence. ``It follows that'' $R$ takes on its minimum at some $f$, $\nrm f=1$ \gapref{gap:rayleigh}.
+\item For any $g$ and real $t$,
+\[
+R(f+tg)=\frac{(f,Hf)+2t\Re(g,Hf)+t^2(g,Hg)}{(f,f)+2t\Re(g,f)+t^2(g,g)}=\frac{q(t)}{p(t)}.\tag{38}
+\]
+\item The derivative at $t=0$ vanishes: $\dot R=(\dot qp-q\dot p)/p^2=0$. With $p(0)=1$ and $q(0)=a$ this is
+$\dot q-a\dot p=0$ (38)$'$.
+\item $\dot q(0)=2\Re(g,Hf)$ and $\dot p(0)=2\Re(g,f)$, so $2\Re(g,Hf-af)=0$. Replacing $g$ by $ig$ gives
+$(g,Hf-af)=0$ for all $g$ (39), hence $Hf-af=0$ (39)$'$.
+\item Let $X_1$ be the orthogonal complement of $f$: all $x$ with $(x,f)=0$ (39)$''$. Then $\dim X_1=\dim X-1$, and $H$
+maps $X_1$ into itself: $(Hx,f)=(x,Hf)=a(x,f)=0$. $H$ restricted to $X_1$ is self-adjoint, so by induction it has a full
+set of eigenvectors on $X_1$. Together with $f$ they give $n$ orthogonal eigenvectors \gapref{gap:induct}.
+\item Or argue by recursion: minimizing $R$ over $X_1$ gives $f_2$ with $Hf_2=a_2f_2$, where $a_2$ is the second smallest
+eigenvalue, and so on. The $j$th eigenvector so produced goes with the $j$th eigenvalue in increasing order.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~114) cites ``Chapter~7, Theorem~15'' for compactness; it is Theorem~16. On p.~115 it says the induction gives
+``a full set of eigenvectors on $X$''; it means on $X_1$.
+\end{remark}
+
+\begin{gap}[Filling in the minimum problem]\label{gap:rayleigh}
+\begin{enumerate}[(a)]
+\item From (36), show $a_1\le R(x)\le a_n$, with $R(x)=a_1$ iff $x$ lies in the eigenspace of $a_1$.
+\item Verify $R(kx)=R(x)$ for complex $k\neq0$.
+\item (``It follows that.'') Show $|q(x)-q(y)|\le2\nrm H\nrm{x-y}$ for unit vectors $x,y$, writing
+$q(x)-q(y)=(x-y,Hx)+(y,H(x-y))$. Show $q$ is bounded below on the unit sphere, take unit $x_k$ with
+$q(x_k)\to m=\inf q$, pass to a convergent subsequence $x_k\to f$, and conclude $\nrm f=1$ and $q(f)=m$. (Compare Ch.~7,
+claim (32)$'$.)
+\item Derive (38): expand $(f+tg,H(f+tg))$ and use $(f,Hg)=(Hf,g)=\overline{(g,Hf)}$.
+\item Why is $R(f+tg)$ differentiable at $t=0$? Derive (38)$'$ and the formulas for $\dot q(0)$, $\dot p(0)$.
+\item In step 4, show $\Re(ig,w)=-\operatorname{Im}(g,w)$, so that $\Re(g,w)=0$ for all $g$ forces $(g,w)=0$ for all $g$.
+Then take $g=w$. In a real space this step is unnecessary. Why?
+\item (A proof without derivatives.) Put $K=H-aI$. Then $(x,Kx)\ge0$ for all $x$ and $(f,Kf)=0$. Show that
+$0\le(f+tg,K(f+tg))=2t\Re(g,Kf)+t^2(g,Kg)$ for all real $t$ forces $\Re(g,Kf)=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The induction]\label{gap:induct}
+\begin{enumerate}[(a)]
+\item ``Clearly $\dim X_1=\dim X-1$'': cite Ch.~7, Theorem~6. What is the base case of the induction?
+\item Why is the restriction of $H$ to $X_1$ self-adjoint?
+\item In the recursive version, $a_j=\min\{R(x):x\ne0,\ (x,f_i)=0\text{ for }i<j\}$. Show directly that
+$a_1\le a_2\le\dots\le a_n$.
+\item Check that this proof uses neither determinants nor the fundamental theorem of algebra, and that in a real
+Euclidean space with $H$ symmetric it produces real eigenvectors. So it proves Theorem~4$'$ without complex numbers.
+\item Recover (a), (b) and (c) of the first proof from the existence of an orthonormal basis of eigenvectors with real
+eigenvalues.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The minmax principle}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Minmax in the plane]\label{w:minmax2}
+Let $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, with $a_1=1$, $a_2=3$. For $j=1$ the subspaces $S$ in (40)
+are the lines $S=\{kx\}$. What is $\max_{S}R_H$ for the lines spanned by $(1,0)$, $(1,1)$, $(2,1)$, $(1,-1)$? Which
+line gives the minimum in (40)? What does (40) say for $j=2$?
+\end{warm}
+
+\begin{warm}[Minmax for a diagonal matrix]\label{w:minmax3}
+Let $D$ be the diagonal matrix with entries $1,2,3$ on $\R^3$, so $a_j=j$ and $f_j=e_j$. Compute the maximum and
+the minimum of $R_D$ over the nonzero vectors of each of the planes
+\[
+S_1=\operatorname{span}(e_1,e_2),\quad S_2=\operatorname{span}(e_1,e_3),\quad S_3=\operatorname{span}(e_2,e_3),\quad
+S_4=\operatorname{span}(e_1+e_3,\,e_2).
+\]
+Check (41) for $j=2$ on these four planes. Which of them attain the minimum in (40)? In $S_2$, find the vector
+$x$ of (43) and check (42).
+\end{warm}
+
+\begin{warm}[Minmax with a double eigenvalue]\label{w:minmaxC}
+$C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$ has $a_1=a_2=-1$, $a_3=2$. Compute $\max R_C$ over
+$S=\operatorname{span}(e_1,e_2)$ and over the plane $y_1+y_2+y_3=0$. Which one attains $a_2$ in (40)?
+\end{warm}
+
+\begin{warm}[Second-order accuracy of the Rayleigh quotient]\label{w:rayerror}
+For $H$, the eigenvector $f=(1,1)$ has eigenvalue $a=3$. Compute $R_H(g)$ exactly for $g=(1,\frac{11}{10})$ and for
+$g=(1,\frac{101}{100})$ (use $g=(10,11)$ and $(100,101)$). By what factor does the error $3-R_H(g)$ shrink when the
+error of $g$ shrinks by the factor $10$? Compare with (45), (45)$'$.
+\end{warm}
+
+\begin{result}{Theorem 10 (minmax principle; E.~Fischer)}
+Let $H$ be a real symmetric linear map of a real Euclidean space $X$ of finite dimension, with eigenvalues
+$a_1\le\dots\le a_n$. Then
+\[
+a_j=\min_{\dim S=j}\ \max_{x\in S,\,x\ne0}\frac{(x,Hx)}{(x,x)},\tag{40}
+\]
+where $S$ ranges over the linear subspaces of $X$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Claim: for every subspace $S$ with $\dim S=j$, $\max_{x\in S,\,x\ne0}R(x)\ge a_j$ (41). It suffices to find one
+$x\ne0$ in $S$ with $R(x)\ge a_j$ (42).
+\item Take $x\in S$, $x\ne0$, with $(x,f_i)=0$ for $i=1,\dots,j-1$ (43), where $f_i$ is the $i$th eigenvector. Such $x$
+exists by Ch.~3, Corollary~A. In the expansion (25)$'$ of $x$, $z_i=0$ for $i<j$, so (42) follows from (36).
+\item For $S=\operatorname{span}(f_1,\dots,f_j)$, every $x=\sum_1^jz_if_i$ has $R(x)\le a_j$ (44), again by (36)
+\gapref{gap:minmax}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~116) cites ``Corollary~A of Theorem~1 in Chapter~3''; Corollary~A belongs to Theorem~2. It cites ``the
+expansion (25)''; it means (25)$'$. In (41) the maximum is over $x\neq0$ in $S$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 10]\label{gap:minmax}
+\begin{enumerate}[(a)]
+\item Why does the maximum of $R$ over the nonzero vectors of $S$ exist? (Ex.~\ref{gap:rayleigh}(c) inside $S$.)
+\item Set up Corollary~A: the map $S\to\R^{j-1}$, $x\mapsto((x,f_1),\dots,(x,f_{j-1}))$.
+\item Prove (42): for such $x$, $R(x)=\sum_{i\ge j}a_iz_i^2\big/\sum_{i\ge j}z_i^2\ge a_j$.
+\item Prove (44), and show the maximum over $\operatorname{span}(f_1,\dots,f_j)$ equals $a_j$. Conclude that the minimum
+in (40) is attained.
+\item (Maxmin.) Apply (40) to $-H$ to get $a_j=\max_{\dim S=n-j+1}\ \min_{x\in S,\,x\ne0}R(x)$.
+\item Check that the proof works verbatim for self-adjoint $H$ on a complex space.
+\item (Monotonicity; used in Ch.~10.) If $(x,Hx)\le(x,Kx)$ for all $x$, show $a_j(H)\le a_j(K)$ for every $j$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Properties of the Rayleigh quotient (i), (ii), (45)$'$}
+(i) Every eigenvector $h$ of $H$ is a \emph{critical point} of $R_H$: the first derivatives of $R_H(x)$ are zero when $x$
+is an eigenvector. Conversely the eigenvectors are the only critical points.
+(ii) $R_H(f)=a$ when $Hf=af$.
+Consequently, if $g$ approximates an eigenvector $f$ with $\nrm{g-f}\le\eps$ (45), then $R_H(g)$ approximates the eigenvalue
+to second order: $|R_H(g)-a|\le O(\eps^2)$ (45)$'$.
+\end{result}
+
+\begin{remark}
+The book's text says ``within $o(\eps^2)$'' and its display (45)$'$ says $O(\eps^2)$. The display is the correct one
+(Ex.~\ref{gap:critical}(c)).
+\end{remark}
+
+\begin{gap}[Critical points and the quadratic error]\label{gap:critical}
+\begin{enumerate}[(a)]
+\item For any $h\ne0$ and any $g$, show
+$\dfrac{d}{dt}R(h+tg)\Big|_{t=0}=\dfrac{2\Re\bigl(g,Hh-R(h)h\bigr)}{(h,h)}$. Deduce (i): $h$ is a critical point iff
+$Hh=R(h)h$.
+\item Prove (ii).
+\item Prove (45)$'$ without Taylor's theorem. Let $\nrm f=1$, $Hf=af$, $g=f+e$ with $\nrm e\le\eps<1$, and $K=H-aI$. Show
+$(g,Kg)=(e,Ke)$, hence
+\[
+|R(g)-a|=\frac{|(e,Ke)|}{\nrm g^2}\le\frac{2\nrm H\,\eps^2}{(1-\eps)^2}.
+\]
+\item Check on $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $f=(1,1)$, $a=3$: for $g=(1,1+\delta)$ show
+$R(g)=3-\delta^2/(2+2\delta+\delta^2)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The generalized Rayleigh quotient}
+%======================================================================
+
+\subsection*{Warm-ups}
+In this section
+\[
+H=\begin{pmatrix}5&1\\1&2\end{pmatrix},\qquad M=\begin{pmatrix}2&1\\1&2\end{pmatrix}.
+\]
+Both are positive, and $M$ is the matrix called $H$ in the warm-ups of the other sections.
+
+\begin{warm}[The generalized eigenvalue problem]\label{w:geneigen}
+Find the two numbers $b$ for which $H-bM$ is singular, and for each a vector $f$ with $Hf=bMf$. Order them
+$b_1<b_2$. Check $(f_1,Mf_2)=0$ as in (49). Is $(f_1,f_2)=0$?
+\end{warm}
+
+\begin{warm}[Values of the generalized Rayleigh quotient]\label{w:genvalues}
+Compute $R_{H,M}(x)$ at $x=(1,0)$, $(0,1)$, $(1,1)$, $(1,-1)$, $(2,-1)$. Between which two numbers do all values
+lie? At which of these vectors is the minimum (47) taken, and does (48) hold there?
+\end{warm}
+
+\begin{warm}[Theorem 11$'$ on the example]\label{w:minvh}
+Compute $M^{-1}H$. Is it symmetric? Find its eigenvalues and eigenvectors and compare with
+Warm-up~\ref{w:geneigen}.
+\end{warm}
+
+\begin{warm}[Two forms diagonalized at once]\label{w:simdiag}
+Let $F$ be the matrix with columns $f_1,f_2$ of Warm-up~\ref{w:geneigen} (not normalized). Compute $F^*MF$ and
+$F^*HF$. Then rescale the columns so that $F^*MF=I$; what is $F^*HF$ now? In the variables $z$ with $y=Fz$, write
+the two quadratic forms $(y,My)$ and $(y,Hy)$.
+\end{warm}
+
+\begin{defn}{Definition (positive mapping)}
+A self-adjoint mapping $M$ of a Euclidean space $X$ into itself is \emph{positive} if $(x,Mx)>0$ for all nonzero $x$ in $X$.
+The identity $I$ is positive.
+\end{defn}
+
+\begin{defn}{Definition (generalized Rayleigh quotient)}
+For $H$, $M$ self-adjoint and $M$ positive, $R_{H,M}(x)=\dfrac{(x,Hx)}{(x,Mx)}$ (46). For $M=I$ this is $R_H$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~5]\label{gap:genmin}
+\begin{enumerate}[(a)]
+\item Show the minimum problem $\min_{x\neq0}\dfrac{(x,Hx)}{(x,Mx)}$ (47) has a nonzero solution $f$. \emph{Hint:}
+$R_{H,M}$ is homogeneous of degree zero. On the unit sphere $(x,Mx)$ attains a minimum $m>0$, so $R_{H,M}$ is continuous and
+bounded there. Argue as in Ex.~\ref{gap:rayleigh}(c).
+\item Show a solution $f$ satisfies $Hf=bMf$ (48), where $b$ is the value of the minimum. \emph{Hint:} differentiate
+$R_{H,M}(f+tg)$ at $t=0$ as in (38) to get $\Re(g,Hf-bMf)=0$ for all $g$.
+\item Show the constrained problem $\min\dfrac{(y,Hy)}{(y,My)}$ over $y\ne0$ with $(y,Mf)=0$ (47)$'$ has a nonzero solution
+$g$. (The constraint set $Y$ is a subspace of dimension $n-1$, since $Mf\ne0$.)
+\item Show $g$ satisfies $Hg=cMg$ (48)$'$, where $c$ is the value of the minimum (47)$'$. \emph{Hint:} the derivative
+argument gives $\Re(y,Hg-cMg)=0$ only for $y\in Y$. Check separately that $(f,Hg-cMg)=0$, using (48) and $(Mf,g)=0$, and
+that $X=Y\oplus\operatorname{span}(f)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 11}
+Let $X$ be a finite-dimensional Euclidean space, and let $H$ and $M$ be self-adjoint mappings of $X$ into itself, with $M$
+positive. Then there is a basis $f_1,\dots,f_n$ of $X$ such that
+\[
+Hf_i=b_iMf_i,\quad b_i\text{ real}\quad(49),\qquad (f_i,Mf_j)=0\ \text{ for }i\ne j.
+\]
+\end{result}
+
+\begin{remark}
+The book prints ``$b_j$ real'' in (49); it means $b_i$.
+\end{remark}
+
+\begin{gap}[= Book Ex.~6: prove Theorem 11]\label{gap:thm11}
+\begin{enumerate}[(a)]
+\item (Route 1.) Continue Ex.~\ref{gap:genmin} recursively: minimize $R_{H,M}$ over
+$\{y:(y,Mf_i)=0,\ i<k\}$ to get $f_k$. Show the $f_k$ are linearly independent.
+\item (Route 2.) Show $\langle x,y\rangle:=(x,My)$ is a Euclidean structure on $X$ and that $M$ is invertible. Show
+$M^{-1}H$ is self-adjoint for $\langle\cdot,\cdot\rangle$: $\langle M^{-1}Hx,y\rangle=(Hx,y)=(x,Hy)=\langle x,M^{-1}Hy\rangle$.
+Apply Theorem~4 in $(X,\langle\cdot,\cdot\rangle)$.
+\item (Matrix form.) Normalize $(f_i,Mf_i)=1$ and let $F$ be the matrix with columns $f_i$. Show $F^*MF=I$ and
+$F^*HF=\operatorname{diag}(b_1,\dots,b_n)$: two quadratic forms, one of them positive, can be diagonalized simultaneously.
+\item Show $M^{-1}H$ need not be self-adjoint for the original scalar product: $(M^{-1}H)^*=HM^{-1}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~7]\label{gap:genminmax}
+Order $b_1\le\dots\le b_n$. Show
+$b_j=\min_{\dim S=j}\ \max_{x\in S,\,x\ne0}\dfrac{(x,Hx)}{(x,Mx)}$.
+\emph{Hint:} Theorem~10 for $M^{-1}H$ in the scalar product $\langle\cdot,\cdot\rangle$ of Ex.~\ref{gap:thm11}(b), noting
+$\langle x,M^{-1}Hx\rangle=(x,Hx)$.
+\end{gap}
+
+\begin{result}{Theorem 11$'$}
+Let $H$ and $M$ be self-adjoint, $M$ positive. Then all the eigenvalues of $M^{-1}H$ are real. If $H$ is positive, all
+eigenvalues of $M^{-1}H$ are positive.
+\end{result}
+
+\begin{gap}[= Book Ex.~8 (solution in book appendix) and Ex.~9]\label{gap:thm11p}
+\begin{enumerate}[(a)]
+\item Prove Theorem~11$'$. If $M^{-1}Hu=au$ with $u\ne0$, then $Hu=aMu$ and $a=(Hu,u)/(Mu,u)$, a quotient of real numbers
+with positive denominator.
+\item (Ex.~9.) Show Theorem~11$'$ fails if $M$ is not positive: for $M=\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$
+and $H=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, $M^{-1}H$ has eigenvalues $\pm i$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The norm of a mapping}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Norms of normal maps]\label{w:normnormal}
+\begin{enumerate}[(a)]
+\item For $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ find $\nrm H$ by (50). Compute $\nrm{Hx}$ for the unit
+vectors $x=(1,0)$ and $x=\frac1{\sqrt2}(1,1)$.
+\item For the normal matrix $N=\begin{psmallmatrix}2&-1\\1&2\end{psmallmatrix}$, with eigenvalues $2\pm i$, find
+$\nrm N$ by (50), and check it using $N^*N$.
+\item Find $\nrm C$ for $C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[A map that is not normal]\label{w:normshear}
+Let $T=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$. Compute $T^*T$, its eigenvalues, and $\nrm T$ by Theorem~13;
+simplify the square root. Compare $\nrm T$ with the largest absolute value of an eigenvalue of $T$. Which hypothesis
+of Theorem~12 fails?
+\end{warm}
+
+\begin{warm}[A rectangular matrix]\label{w:normrect}
+Let $A=\begin{psmallmatrix}1&1\\1&0\\0&1\end{psmallmatrix}$, a map of $\R^2$ into $\R^3$. Compute $A^*A$ and
+$\nrm A$. Find a unit vector $x$ with $\nrm{Ax}=\nrm A$ and verify it. Compute $AA^*$ and its eigenvalues.
+\end{warm}
+
+\begin{warm}[Book Ex.~12 on a second example]\label{w:normtri}
+Let $A=\begin{psmallmatrix}3&0\\4&5\end{psmallmatrix}$. Compute $A^*A$, its eigenvalues, and $\nrm A$. Compare
+$\nrm A$ with the eigenvalues of $A$. Check your value on the unit vector $x=\frac1{\sqrt2}(1,1)$.
+\end{warm}
+
+\begin{result}{Theorem 12}
+Suppose $N$ is a normal mapping of a Euclidean space $X$ into itself. Then $\nrm N=\max|n_j|$ (50), where the $n_j$ are the
+eigenvalues of $N$.
+\end{result}
+
+\begin{remark}
+Recall $\nrm A=\max_{\nrm x=1}\nrm{Ax}$ (Ch.~7, (32)$'$). Normal maps were defined on complex spaces, and Theorem~12 should
+be read there. For a real normal matrix the eigenvalues may be complex, and (50) still holds because the norm of a real
+matrix is the same on $\R^n$ and on $\C^n$ (Ch.~7, discussion of the spectral radius).
+\end{remark}
+
+\begin{gap}[= Book Ex.~10 (solution in book appendix)]\label{gap:thm12}
+\begin{enumerate}[(a)]
+\item Prove Theorem~12. With an orthonormal basis of eigenvectors $f_j$ (Theorem~8) and $x=\sum c_jf_j$, show
+$\nrm{Nx}^2=\sum|n_j|^2|c_j|^2\le\max|n_j|^2\,\nrm x^2$, with equality for a suitable $f_m$.
+\item Conclude $\nrm N=r(N)$ for normal $N$: equality holds in Ch.~7, (48).
+\item Show this fails without normality: $\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$ has norm $1$ and spectral
+radius $0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~11 (solution in book appendix): the cyclic shift]\label{gap:shift}
+Define $S$ on $\C^n$ by $S(a_1,a_2,\dots,a_n)=(a_n,a_1,\dots,a_{n-1})$.
+\begin{enumerate}[(a)]
+\item Show $S$ is an isometry in the Euclidean norm.
+\item Determine the eigenvalues and eigenvectors. \emph{Answer:} $Sf=sf$ forces $f_{j-1}=sf_j$ and $s^n=1$. So
+$s_k=e^{2\pi ik/n}$, $k=1,\dots,n$, with eigenvector $f^{(k)}=(1,s_k^{-1},s_k^{-2},\dots,s_k^{-(n-1)})$.
+\item Verify that the eigenvectors are orthogonal: $(f^{(k)},f^{(l)})=\sum_{j=0}^{n-1}e^{2\pi i(l-k)j/n}=0$ for
+$k\not\equiv l$, and $=n$ for $k=l$. This agrees with Theorem~9.
+\end{enumerate}
+The expansion of a vector $v$ in terms of the eigenvectors of $S$ is the \emph{finite Fourier transform} of $v$ (Appendix~9).
+\end{gap}
+
+\begin{result}{Theorem 13}
+Let $A$ be a linear mapping of a finite-dimensional Euclidean space $X$ into another finite-dimensional Euclidean space
+$U$. Then $\nrm A$ equals the square root of the largest eigenvalue of $A^*A$.
+\end{result}
+
+\begin{outline}
+$\nrm{Ax}^2=(Ax,Ax)=(x,A^*Ax)\le\nrm x\nrm{A^*Ax}$ by the Schwarz inequality, so $\nrm{Ax}^2\le\nrm{A^*Ax}$ for unit $x$
+(51). $A^*A$ is self-adjoint, and $\max_{\nrm x=1}\nrm{A^*Ax}=a_{\max}$, the largest eigenvalue of $A^*A$. With (51),
+$\nrm A^2\le a_{\max}$. For a unit eigenvector $f$, $A^*Af=a_{\max}f$, equality holds in the Schwarz inequality that gave
+(51) \gapref{gap:thm13}.
+\end{outline}
+
+\begin{remark}
+The book (p.~119) justifies $\max\nrm{A^*Ax}=a_{\max}$ by ``formula (37)$'$''. What that step needs is Theorem~12 applied to
+$A^*A$, together with the fact that the eigenvalues of $A^*A$ are nonnegative. On p.~120 it says ``Combining this with
+(50)''; it means (51). Formula (37)$'$ does give a shorter proof (Ex.~\ref{gap:thm13}(b)).
+\end{remark}
+
+\begin{gap}[Filling in Theorem 13]\label{gap:thm13}
+\begin{enumerate}[(a)]
+\item Show $A^*A:X\to X$ is self-adjoint (Ch.~7, Theorem~9) and that its eigenvalues are nonnegative: if $A^*Af=af$ then
+$a\nrm f^2=\nrm{Af}^2$. Deduce $\nrm{A^*A}=a_{\max}$ from Theorem~12.
+\item (Shorter proof.) $\nrm A^2=\max_{x\ne0}\dfrac{(x,A^*Ax)}{(x,x)}$ is the maximum of the Rayleigh quotient of $A^*A$,
+which is $a_{\max}$ by (37)$'$.
+\item In the book's proof, verify the equality case: $\nrm{Af}^2=(f,A^*Af)=a_{\max}$ for a unit eigenvector $f$.
+\item Show $A^*A$ and $AA^*$ have the same nonzero eigenvalues: if $A^*Ax=ax$ with $a\ne0$, then $Ax\ne0$ and
+$AA^*(Ax)=a(Ax)$. So $\nrm A$ may be computed from whichever of $A^*A$, $AA^*$ is smaller.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~12 and 13 (solutions in book appendix)]\label{gap:norms}
+\begin{enumerate}[(a)]
+\item (Ex.~12) For $A=\begin{psmallmatrix}1&2\\0&3\end{psmallmatrix}$ show
+$A^*A=\begin{psmallmatrix}1&2\\2&13\end{psmallmatrix}$, with characteristic equation $\lambda^2-14\lambda+9=0$ and
+largest root $7+2\sqrt{10}\approx13.325$. So $\nrm A\approx3.650$, consistent with $3\le\nrm A\le\sqrt{14}\approx3.742$
+from Ch.~7, Book Ex.~19.
+\item (Ex.~13) For $B=\begin{psmallmatrix}1&0&-1\\2&3&0\end{psmallmatrix}:\R^3\to\R^2$ show
+$BB^*=\begin{psmallmatrix}2&2\\2&13\end{psmallmatrix}$, with characteristic equation $\lambda^2-15\lambda+22=0$ and
+largest root $(15+\sqrt{137})/2\approx13.352$. So $\nrm B\approx3.654$. (Ex.~\ref{gap:thm13}(d) justifies using $BB^*$.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 8 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item Taylor's theorem (3), the formulas (5), (7), and the equality of mixed partials (calculus; assumed).
+\item ``Matrices that describe the motion of mechanical systems are self-adjoint'' (Ch.~11).
+\item The first proof of Theorem~4 rests on Ch.~6, Theorem~7, and so on the fundamental theorem of algebra. The second
+proof does not.
+\item $e^{Ht}$ and functions of matrices (Ch.~9).
+\item Positive mappings, and the systematic use of the variational characterization of eigenvalues (Ch.~10).
+\item The infinite-dimensional version of the spectral resolution (outside the book).
+\item Numerical methods based on the estimate (45)$'$ (Ch.~18).
+\item The finite Fourier transform (Appendix~9).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:sapart}(b) & 1 & yes & identity (2) \\
+\ref{gap:square}(e) & 2 & no & Theorem~1(a), as an algorithm \\
+\ref{gap:semidef} & 3 & no & law of inertia \\
+\ref{gap:thm4p}(d) & 4 & yes & Theorem~4$'$ \\
+\ref{gap:genmin} & 5 & no & Theorem~11 \\
+\ref{gap:thm11} & 6 & no & Theorem~11 \\
+\ref{gap:genminmax} & 7 & no & minmax for $R_{H,M}$ \\
+\ref{gap:thm11p}(a) & 8 & yes & Theorem~11$'$ \\
+\ref{gap:thm11p}(b) & 9 & no & Theorem~11$'$, counterexample \\
+\ref{gap:thm12} & 10 & yes & Theorem~12 \\
+\ref{gap:shift} & 11 & yes & example for Theorem~9 \\
+\ref{gap:norms} & 12, 13 & yes & Theorem~13 \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear, immediate or ``similar'', or results it states
+without proof (Theorem~7).
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images (pp.~101--120).
+\begin{itemize}
+\item p.~102: ``Let $(x_1,\dots,x_n)=f(x)$''; ``$q$, given by (4)'' should be (6); ``follows from definition (5)'' should
+be (7).
+\item p.~103: the display before (12) lacks a factor $2$ in the cross terms.
+\item p.~104: ``exceeds $p_1$'' should be $p_+$.
+\item p.~108: ``Setting (25) and (25)$'$ into (6)'' should be (25)$'$ and (25)$''$ into (8).
+\item p.~110: ``orthogonality of $N^{(j)}$ to $x^{(i)}$'' should be $y^{(i)}$.
+\item p.~112: ``$H$ is adjoint'' should be self-adjoint.
+\item p.~113: ``(42) of Chapter~7'' should be (45); ``Corollary~B of Theorem~1'' should be of Theorem~2; ``$\min_{s\ne0}$''
+in (37) should be $\min_{x\neq0}$.
+\item p.~114: (37)$'$ should be a maximum; ``Chapter~7, Theorem~15'' should be Theorem~16.
+\item p.~115: ``a full set of eigenvectors on $X$'' should be on $X_1$.
+\item p.~116: ``Corollary~A of Theorem~1'' should be of Theorem~2; ``expansion (25)'' should be (25)$'$.
+\item p.~117: ``within $o(\eps^2)$'' should be $O(\eps^2)$.
+\item p.~118: ``$b_j$ real'' in (49) should be $b_i$.
+\item p.~119--120: ``according to formula (37)$'$'' needs Theorem~12; ``Combining this with (50)'' should be (51).
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:sapart} $M_s=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $M_a=\begin{psmallmatrix}0&2\\-2&0\end{psmallmatrix}$.
+$Mx=(8,3)$, $(x,Mx)=14$; $M_sx=(4,5)$, $(x,M_sx)=14$; $M_ax=(4,-2)$, $(x,M_ax)=0$.
+
+\ans{w:hermit} $H_1$ is self-adjoint; $S$ is symmetric but not conjugate symmetric. $H_1x=(1+i,2-i)$ and
+$(x,H_1x)=3$; $Sx=(1+i,2+i)$ and $(x,Sx)=3-2i$. $S_s=\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$ and
+$(x,S_sx)=3=\Re(x,Sx)$.
+
+\ans{w:hessian} (a) $g=(0,0)$, $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $q(y)=2y_1^2+2y_1y_2+2y_2^2$.
+(b) $a=(-\frac12,\frac14)$, $f(a)=\frac1{16}$, Hessian $\begin{psmallmatrix}-1&1\\1&2\end{psmallmatrix}$,
+$q(y)=-y_1^2+2y_1y_2+2y_2^2$; $q(1,0)=-1$, $q(0,1)=2$, so $a$ is neither a minimum nor a maximum.
+(c) In both cases $f(a+y)=f(a)+\frac12q(y)+y_1^3$, with $l=0$ and remainder $y_1^3$.
+
+\ans{w:symmatrix} (a) $q(y)=y_1^2+4y_1y_2+y_2^2$, with symmetric matrix
+$B_s=\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}$. (b) $q(e_1)=q(e_2)=1$, $q(e_1+e_2)=6$, so
+$h_{12}=\frac12(6-1-1)=2$. (c) $C=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$.
+
+\ans{w:square} $q_1=2z_1^2+\frac32z_2^2$ with $z_1=y_1+\frac12y_2$, $z_2=y_2$; $(p_+,p_-,p_0)=(2,0,0)$.
+$q_2=z_1^2-3z_2^2$ with $z_1=y_1+2y_2$, $z_2=y_2$; $(p_+,p_-,p_0)=(1,1,0)$.
+
+\ans{w:square2} $q_2=\frac32z_1^2-\frac12z_2^2$. The coefficients $(\frac32,-\frac12)$ differ from $(1,-3)$, but again
+one is positive and one negative.
+
+\ans{w:nodiag} $q_3=\frac12w_1^2-\frac12w_2^2+2w_1w_3=\frac12(w_1+2w_3)^2-\frac12w_2^2-2w_3^2$. So
+$q_3=\frac12z_1^2-\frac12z_2^2-2z_3^2$ with $z_1=y_1+y_2+2y_3$, $z_2=y_1-y_2$, $z_3=y_3$; $(p_+,p_-,p_0)=(1,2,0)$.
+
+\ans{w:lemma2} (a) $q_2(1,0)=1$, so $q_2$ is positive on the line spanned by $(1,0)$; $q_2(1,-1)=-2$, so it is
+negative on the line spanned by $(1,-1)$, and therefore not positive on $\R^2$. Both maxima in (15), (15)$'$ are $1$.
+(b) $q_3(1,1,1)=6$, so the line spanned by $(1,1,1)$. On the plane $z_1=0$, that is $y_1+y_2+2y_3=0$,
+$q_3=-\frac12z_2^2-2z_3^2$; with $y=(s,t,-\frac{s+t}2)$ this is $-s^2-t^2$. (The plane $y_1+y_2+y_3=0$ also works,
+since $q_3=(y_1+y_2+y_3)^2-y_1^2-y_2^2-y_3^2$.)
+
+\ans{w:semidef} $q_4=z_1^2$ with $z_1=y_1+y_2$, $z_2=y_2$; $d=(1,0)$, $(p_+,p_-,p_0)=(1,0,1)$. Positive: dimension
+$1$ at most (for example the line spanned by $(1,0)$). $q_4\ge0$ on all of $\R^2$: dimension $2=p_++p_0$. $q_4\le0$
+only on the line spanned by $(1,-1)$: dimension $1=p_-+p_0$.
+
+\ans{w:congruence} (a) $L=\begin{psmallmatrix}1&2\\0&1\end{psmallmatrix}$, $M=\begin{psmallmatrix}1&-2\\0&1\end{psmallmatrix}$,
+$M^*\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}M=\begin{psmallmatrix}1&0\\0&-3\end{psmallmatrix}$. $M$ is not
+orthogonal: $M^*M=\begin{psmallmatrix}1&-2\\-2&5\end{psmallmatrix}$.
+(b) $L=\begin{psmallmatrix}1&1&2\\1&-1&0\\0&0&1\end{psmallmatrix}$,
+$M=\begin{psmallmatrix}1/2&1/2&-1\\1/2&-1/2&-1\\0&0&1\end{psmallmatrix}$, and $M^*CM$ is diagonal with entries
+$\frac12,-\frac12,-2$. $M$ is not orthogonal.
+
+\ans{w:spectralH} $a_1=1$, $f_1=\frac1{\sqrt2}(1,-1)$; $a_2=3$, $f_2=\frac1{\sqrt2}(1,1)$;
+$M=\frac1{\sqrt2}\begin{psmallmatrix}1&1\\-1&1\end{psmallmatrix}$, $M^*HM=\begin{psmallmatrix}1&0\\0&3\end{psmallmatrix}$.
+$z_1=\frac1{\sqrt2}(y_1-y_2)$, $z_2=\frac1{\sqrt2}(y_1+y_2)$ and $q_1=z_1^2+3z_2^2$. Completing the square gave the
+coefficients $(2,\frac32)$: also two positive ones, but that change of variables is not an isometry.
+
+\ans{w:spectralC} $\det(\lambda I-C)=\lambda^3-3\lambda-2=(\lambda-2)(\lambda+1)^2$; eigenvalues $2,-1,-1$. One
+choice: $\frac1{\sqrt3}(1,1,1)$ for $2$, and $\frac1{\sqrt2}(1,-1,0)$, $\frac1{\sqrt6}(1,1,-2)$ for $-1$. With these as
+columns of $M$, $M^*CM$ is diagonal with entries $2,-1,-1$. One positive and two negative eigenvalues, matching
+$(p_+,p_-,p_0)=(1,2,0)$.
+
+\ans{w:spectralG} $G_{12}=i=\overline{G_{21}}$. Eigenvalues $1$ and $3$; $G(1,i)=(1,i)$ and $G(1,-i)=3(1,-i)$;
+$\bigl((1,i),(1,-i)\bigr)=1+i\cdot i=0$.
+
+\ans{w:geneig} (a) $(N-I)z=(1,0)\ne0$ and $(N-I)^2z=0$: a generalized eigenvector that is not genuine. $N$ is not
+self-adjoint. (b) $H-I=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$, $(H-I)^2=\begin{psmallmatrix}2&2\\2&2\end{psmallmatrix}$;
+both have the nullspace spanned by $(1,-1)$, so $(H-I)^2z=0$ forces $(H-I)z=0$.
+
+\ans{w:projH} $P_1=\frac12\begin{psmallmatrix}1&-1\\-1&1\end{psmallmatrix}$, $P_2=\frac12\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$.
+$x^{(1)}=(1,-1)$, $x^{(2)}=(2,2)$, and $Hx=(7,5)=1\cdot(1,-1)+3\cdot(2,2)$.
+
+\ans{w:funcH} $H^2=P_1+9P_2=\begin{psmallmatrix}5&4\\4&5\end{psmallmatrix}$,
+$H^5=P_1+243P_2=\begin{psmallmatrix}122&121\\121&122\end{psmallmatrix}$,
+$H^{-1}=P_1+\frac13P_2=\frac13\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}$,
+$\sqrt H=P_1+\sqrt3P_2=\frac12\begin{psmallmatrix}\sqrt3+1&\sqrt3-1\\\sqrt3-1&\sqrt3+1\end{psmallmatrix}$,
+$e^{Ht}=\frac12\begin{psmallmatrix}e^{3t}+e^t&e^{3t}-e^t\\e^{3t}-e^t&e^{3t}+e^t\end{psmallmatrix}$.
+
+\ans{w:projC} With $J$ the $3\times3$ matrix of ones: $P_1=\frac13J$, $P_2=I-\frac13J$, and $2P_1-P_2=J-I=C$.
+$C^{-1}=\frac12P_1-P_2=\frac12J-I=\frac12\begin{psmallmatrix}-1&1&1\\1&-1&1\\1&1&-1\end{psmallmatrix}$,
+$C^2=4P_1+P_2=J+I=\begin{psmallmatrix}2&1&1\\1&2&1\\1&1&2\end{psmallmatrix}$.
+$x^{(1)}=(2,2,2)$, $x^{(2)}=(-1,0,1)$, $Cx=(5,4,3)=2(2,2,2)-(-1,0,1)$.
+
+\ans{w:interp} $p(a)=1+\frac{\sqrt3-1}2(a-1)$ and $p(H)=I+\frac{\sqrt3-1}2\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}=\sqrt H$.
+For $1/a$: $p(a)=\frac13(4-a)$ and $\frac13(4I-H)=\frac13\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}=H^{-1}$.
+
+\ans{w:commute2} $HK=KH=\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}$. $K=-P_1+P_2$, so $b_1=-1$, $b_2=1$.
+$HK=-P_1+3P_2$ has eigenvalues $-1$ and $3$.
+
+\ans{w:commute3} $CK=KC=\begin{psmallmatrix}1&0&1\\0&1&1\\1&1&0\end{psmallmatrix}$. Common eigenvectors:
+$\frac1{\sqrt3}(1,1,1)$ with eigenvalues $2$ (of $C$) and $1$ (of $K$); $\frac1{\sqrt2}(1,-1,0)$ with $-1$ and $-1$;
+$\frac1{\sqrt6}(1,1,-2)$ with $-1$ and $1$. The common resolution has three projections, although $C$ and $K$ have
+two distinct eigenvalues each. $(1,0,-1)$ is an eigenvector of $C$ but $K(1,0,-1)=(0,1,-1)$.
+
+\ans{w:antisa} $A(1,i)=2i(1,i)$ and $A(1,-i)=-2i(1,-i)$: eigenvalues $\pm2i$, purely imaginary, with orthogonal
+eigenvectors. $iA=\begin{psmallmatrix}0&2i\\-2i&0\end{psmallmatrix}$ is Hermitean with eigenvalues $-2$ on $(1,i)$ and
+$2$ on $(1,-i)$. $(x,Ax)=0$ for real $x$.
+
+\ans{w:normal} (a) $NN^*=N^*N=5I$; $H=2I$, $A=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$. $N(1,-i)=(2+i)(1,-i)$ and
+$N(1,i)=(2-i)(1,i)$; the eigenvectors are orthogonal; $N^*(1,-i)=(2-i)(1,-i)$ and $N^*(1,i)=(2+i)(1,i)$.
+(b) $MM^*=\begin{psmallmatrix}13&4\\4&5\end{psmallmatrix}\ne M^*M=\begin{psmallmatrix}5&4\\4&13\end{psmallmatrix}$. Eigenvalues
+$2\pm i\sqrt3$ with eigenvectors $(\sqrt3,\pm i)$, whose scalar product is $3+i\cdot i=2\ne0$.
+$M_sM_a-M_aM_s=\begin{psmallmatrix}-4&0\\0&4\end{psmallmatrix}$.
+
+\ans{w:shift4} $S=\begin{psmallmatrix}0&0&0&1\\1&0&0&0\\0&1&0&0\\0&0&1&0\end{psmallmatrix}$. Eigenvalues $1,i,-1,-i$ with
+eigenvectors $(1,1,1,1)$, $(1,-i,-1,i)$, $(1,-1,1,-1)$, $(1,i,-1,-i)$. Each has squared norm $4$ and the six scalar
+products of distinct ones vanish.
+
+\ans{w:rayvalues} $2,\ 2,\ 3,\ 1,\ \frac{14}5,\ 3$. $R_H(\cos\theta,\sin\theta)=2+\sin2\theta$, with minimum $1=a_1$ at
+$\theta=-\frac\pi4$ (the direction of $(1,-1)$) and maximum $3=a_2$ at $\theta=\frac\pi4$ (the direction of $(1,1)$).
+
+\ans{w:rayline} (a) $R_H(f+tg)=\dfrac{2+6t^2}{2+2t^2}=\dfrac{1+3t^2}{1+t^2}$; the derivative at $t=0$ is $0$ and the
+minimum is $1$, at $t=0$. (b) $R_H(h+tg)=\dfrac{2+2t+2t^2}{1+t^2}$, with derivative $2$ at $t=0$; $h$ is not an
+eigenvector, so $R_H$ need not be stationary there.
+
+\ans{w:rayinduct} (a) $0,\ 1,\ 2,\ -1$. (b) $Cu_1=\frac1{\sqrt2}(1,1,2)=u_1+\sqrt2\,u_2$ and
+$Cu_2=(1,1,0)=\sqrt2\,u_1$. (c) $\begin{psmallmatrix}1&\sqrt2\\\sqrt2&0\end{psmallmatrix}$, with eigenvalues $-1$ and $2$
+and eigenvectors $(1,-\sqrt2)$ and $(\sqrt2,1)$; in $\R^3$ these are $u_1-\sqrt2\,u_2=\frac1{\sqrt2}(1,1,-2)$ and
+$\sqrt2\,u_1+u_2=(1,1,1)$.
+
+\ans{w:minmax2} On a line $R_H$ is constant, so the maxima are $2,\ 3,\ \frac{14}5,\ 1$. The minimum $a_1=1$ is given
+by the line spanned by $(1,-1)$. For $j=2$ the only $S$ is $\R^2$, and (40) says $a_2=\max R_H=3$.
+
+\ans{w:minmax3} Maximum and minimum: $S_1$: $2$ and $1$; $S_2$: $3$ and $1$; $S_3$: $3$ and $2$; $S_4$: $2$ and
+$2$ ($R_D$ is constant on $S_4$). All four maxima are $\ge a_2=2$. $S_1$ and $S_4$ attain the minimum in (40). In
+$S_2$, $x=e_3$ is orthogonal to $f_1=e_1$ and $R_D(e_3)=3\ge2$.
+
+\ans{w:minmaxC} On $\operatorname{span}(e_1,e_2)$, $R_C=\dfrac{2y_1y_2}{y_1^2+y_2^2}$ with maximum $1$. On the plane
+$y_1+y_2+y_3=0$, $R_C=-1$ identically, so the maximum is $-1=a_2$; this plane attains the minimum in (40).
+
+\ans{w:rayerror} $R_H(10,11)=\frac{662}{221}=3-\frac1{221}$ and $R_H(100,101)=\frac{60602}{20201}=3-\frac1{20201}$.
+The errors are about $0.0045$ and $0.0000495$: a factor of about $91$, close to $10^2$.
+
+\ans{w:geneigen} $\det(H-bM)=3b^2-12b+9=3(b-1)(b-3)$. $b_1=1$ with $f_1=(0,1)$: $Hf_1=Mf_1=(1,2)$. $b_2=3$ with
+$f_2=(2,-1)$: $Hf_2=(9,0)=3Mf_2$. $(f_1,Mf_2)=\bigl((0,1),(3,0)\bigr)=0$, but $(f_1,f_2)=-1$.
+
+\ans{w:genvalues} $\frac52,\ 1,\ \frac32,\ \frac52,\ 3$. All lie between $b_1=1$ and $b_2=3$. The minimum is taken at
+$(0,1)=f_1$, where $Hf_1=1\cdot Mf_1$.
+
+\ans{w:minvh} $M^{-1}H=\begin{psmallmatrix}3&0\\-1&1\end{psmallmatrix}$, not symmetric. Its eigenvalues are $1$ and
+$3$, real and positive, with eigenvectors $f_1=(0,1)$ and $f_2=(2,-1)$.
+
+\ans{w:simdiag} $F=\begin{psmallmatrix}0&2\\1&-1\end{psmallmatrix}$, $F^*MF=\begin{psmallmatrix}2&0\\0&6\end{psmallmatrix}$,
+$F^*HF=\begin{psmallmatrix}2&0\\0&18\end{psmallmatrix}$. With columns $\frac1{\sqrt2}f_1$, $\frac1{\sqrt6}f_2$:
+$F^*MF=I$ and $F^*HF=\begin{psmallmatrix}1&0\\0&3\end{psmallmatrix}$; then $(y,My)=z_1^2+z_2^2$ and
+$(y,Hy)=z_1^2+3z_2^2$.
+
+\ans{w:normnormal} (a) $\nrm H=3$; $\nrm{H(1,0)}=\sqrt5\approx2.236$ and $\nrm{H\frac1{\sqrt2}(1,1)}=3$.
+(b) $\nrm N=|2\pm i|=\sqrt5$; $N^*N=5I$, so $\nrm{Nx}=\sqrt5\nrm x$ for every $x$. (c) $\nrm C=\max(|2|,|-1|)=2$.
+
+\ans{w:normshear} $T^*T=\begin{psmallmatrix}1&1\\1&2\end{psmallmatrix}$ with eigenvalues $\frac{3\pm\sqrt5}2$;
+$\nrm T=\sqrt{\frac{3+\sqrt5}2}=\frac{1+\sqrt5}2\approx1.618$. The only eigenvalue of $T$ is $1$. $T$ is not normal:
+$TT^*=\begin{psmallmatrix}2&1\\1&1\end{psmallmatrix}\ne T^*T$.
+
+\ans{w:normrect} $A^*A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}=H$, so $\nrm A=\sqrt3\approx1.732$. For
+$x=\frac1{\sqrt2}(1,1)$, $Ax=\frac1{\sqrt2}(2,1,1)$ and $\nrm{Ax}=\sqrt3$.
+$AA^*=\begin{psmallmatrix}2&1&1\\1&1&0\\1&0&1\end{psmallmatrix}$ with eigenvalues $3,1,0$.
+
+\ans{w:normtri} $A^*A=\begin{psmallmatrix}25&20\\20&25\end{psmallmatrix}$ with eigenvalues $5$ and $45$;
+$\nrm A=\sqrt{45}=3\sqrt5\approx6.708$, larger than both eigenvalues $3$ and $5$ of $A$. $Ax=\frac1{\sqrt2}(3,9)$ and
+$\nrm{Ax}=\sqrt{45}$.
+
+\end{document}

@@ -1,0 +1,960 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\lmax}{\lambda_{\max}}
+\DeclareMathOperator{\tr}{tr}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 16\\[2pt]
+\large Positive Matrices\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma and theorem of Chapter~16 is stated with Lax's own label (Theorem~1, Lemma~2,
+equation~(7)$'$, \dots). Earlier chapters are cited as ``Ch.~6, Theorem~17''. Lax's Chapter~16 has no
+subsection headings, so the sections below are topical and follow the order of the text. After each
+result the book's argument is outlined when it has steps worth separating. Every step the book skips
+(``clearly'', ``it follows'', ``it is well known'', ``it is easy to show'', ``can be handled
+similarly'', or a result stated as a book exercise) is marked \gapref{gap:order} and points to a
+numbered \emph{gap exercise}. Gap exercises are numbered consecutively through the chapter. Doing all
+of them gives complete proofs from earlier material.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)'', with ``(solution in book
+appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The chapter has two exercises
+and both have solutions there. The two sections before the answers list claims made but proved elsewhere and
+cross-reference the book's exercises.
+
+\textbf{Standing assumptions.} From analysis we assume: a nonempty, closed, bounded set of real numbers
+has a largest element; a bounded sequence in $\R^l$ has a convergent subsequence (Ch.~7, Theorem~16);
+a bounded monotone sequence of real numbers converges; and $N^kr^N\to0$ as $N\to\infty$ when
+$0\le r<1$. From Ch.~6 we use Theorem~7 (the eigenvectors and generalized eigenvectors of a matrix
+span $\C^l$), Theorem~16 (every square matrix is similar to its transpose, so $A$ and $A^T$ have the same eigenvalues), Theorem~17 (an eigenvector of $A$
+and an eigenvector of $A^T$ with different eigenvalues annihilate each other), and the fact, stated in
+Ch.~6 after (36) and proved as Ch.~9, Theorem~11, that the dimension of the generalized eigenspace of
+an eigenvalue equals its multiplicity as a root of the characteristic polynomial. The continuous
+dependence of the roots of a polynomial on its coefficients is used by the book in the proof of
+Theorem~4; Ex.~\ref{gap:thm4i} shows how to avoid it.
+
+\textbf{Notation.} All matrices are real and $l\times l$. For vectors and matrices, $x\ge y$ means
+$x_i\ge y_i$ for every $i$, and $x>y$ means $x_i>y_i$ for every $i$ (Ch.~13). A vector is
+\emph{nonnegative} if $x\ge0$ and \emph{positive} if $x>0$. Note that $x\ge0$, $x\ne0$ does not imply
+$x>0$. Column vectors are $x,y,h,\dots$; $\xi$ denotes a row vector, usually $\xi=(1,\dots,1)$, and
+$\xi x$ is the product of a row with a column, here $\sum x_i$. For a complex vector $y$, $|y|$ is
+the vector with components $|y_i|$. $E$ denotes the $l\times l$ matrix all of whose entries are $1$,
+and $e_k$ the $k$th unit vector. $P$ is a positive matrix, $S$ a stochastic matrix, $F$ a nonnegative
+matrix. The book writes both $\R^n$ and $l$ for the dimension, and in the proof of Lemma~2 it also
+uses $n$ as the index of a sequence; here the dimension is always $l$.
+
+\textbf{Misprints.} The few misprints are corrected where they occur and listed again at the end.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples
+(explicit $2\times2$ and $3\times3$ positive, stochastic and nonnegative matrices) on which you compute
+the objects the section defines and check its statements by hand. They need only the definitions and
+statements of the section, so read those first, do the warm-ups, and then start on the proofs. Answers
+are in the last section; the numerical answers were checked by machine.
+
+%======================================================================
+\section{Positive matrices and Perron's theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+The positive matrix
+\[
+P=\begin{pmatrix}1&4\\1&1\end{pmatrix}
+\]
+is used in the first five warm-ups. Column vectors are written $(x_1,x_2)$.
+
+\begin{warm}[Inequalities between vectors]\label{w:order}
+Let $x=(1,2)$, $y=(1,3)$, $z=(2,1)$. Which of $x\le y$, $x<y$, $x\le z$, $z\le x$ hold? Compute $Px$ and
+$Py$. Is $Px\le Py$? Is $Px<Py$?
+\end{warm}
+
+\begin{warm}[Perron's theorem on a $2\times2$ matrix]\label{w:perron}
+Find the eigenvalues and eigenvectors of $P$. Identify $\lambda(P)$ and $h$, and check (i)--(iv) of
+Theorem~1. Find a row vector $\xi>0$ with $\xi P=\lambda(P)\xi$, and compute the product of $\xi$ with
+the other eigenvector of $P$.
+\end{warm}
+
+\begin{warm}[The set $p(P)$]\label{w:pset}
+For each of $x=(1,1)$, $(1,0)$, $(3,1)$, $(2,1)$ compute $Px$ and the largest $\lambda$ for which (3)
+holds with this $x$. What is the bound $b$ in the proof of Lemma~2(ii)? What is $p(P)$?
+
+Now take $x=(1,1)$ and $\lambda=2$: in which component of $Px\ge2x$ is the inequality strict? Put
+$x'=x+\eps e_1$. For which $\eps>0$ is $Px'>2x'$ in both components? What happens for $\eps=1$?
+\end{warm}
+
+\begin{warm}[Book Ex.~1 on an example]\label{w:tset}
+For each of the positive vectors $x=(1,1)$, $(3,1)$, $(2,1)$ find the smallest $\lambda$ with
+$Px\le\lambda x$. Is there a $\lambda$ with $Px\le\lambda x$ for $x=(1,0)$? Put your numbers next to
+those of Warm-up~\ref{w:pset}, and compare with $\lambda(P)$ and with (12). Between which numbers do the
+row sums of $P$ place $\lambda(P)$? The column sums?
+\end{warm}
+
+\begin{warm}[Powers of $P$]\label{w:powers}
+Compute $P^2$, $P^3$ and $P^Nx$ for $x=(1,0)$, $N=1,2,3$. Write $x$ as a combination of the two
+eigenvectors of $P$ and give a formula for $P^Nx$. What is the limit of $3^{-N}P^Nx$? Compare its
+coefficient with $\xi x/\xi h$.
+\end{warm}
+
+\begin{warm}[A $3\times3$ example]\label{w:three}
+Let
+\[
+P=\begin{pmatrix}3&1&1\\1&3&1\\3&3&3\end{pmatrix}.
+\]
+Check that $h=(1,1,2)$ is an eigenvector, and find $\lambda(P)$. Check that $\xi=(3,3,2)$ is a left
+eigenvector. Compute the row sums and the column sums and compare with $\lambda(P)$. Use
+$\tr P$ and $\det P$ to find the other two eigenvalues, and check (iii). Find their eigenvectors; check
+that neither is nonnegative and that $\xi$ annihilates both.
+\end{warm}
+
+\begin{defn}{Definition (entrywise positive)}
+A real $l\times l$ matrix $P$ is \emph{entrywise positive} if all its entries $p_{ij}$ are positive real
+numbers. \emph{Caution:} this notion of positivity, used only in this chapter, is not to be confused
+with self-adjoint matrices that are positive in the sense of Ch.~10.
+\end{defn}
+
+\begin{result}{Theorem 1 (Perron)}
+Every positive matrix $P$ has a \emph{dominant eigenvalue}, denoted by $\lambda(P)$, which has the
+following properties:
+\begin{enumerate}[(i)]
+\item $\lambda(P)$ is positive and the associated eigenvector $h$ has positive entries:
+$Ph=\lambda(P)h$, $h>0$ (1).
+\item $\lambda(P)$ is a simple eigenvalue.
+\item Every other eigenvalue $\kappa$ of $P$ is less than $\lambda(P)$ in absolute value:
+$|\kappa|<\lambda(P)$ (2).
+\item $P$ has no other eigenvector $f$ with nonnegative entries.
+\end{enumerate}
+\end{result}
+
+\begin{remark}
+In (iv), ``other'' means: other than the positive multiples of $h$. So (iv) says that an eigenvector
+$f\ge0$ of $P$, for any eigenvalue, is a positive multiple of $h$.
+\end{remark}
+
+\begin{gap}[Inequalities between vectors; the caution]\label{gap:order}
+Let $P$ be a positive matrix.
+\begin{enumerate}[(a)]
+\item Show: if $x\ge y$ then $Px\ge Py$; if $x\ge y$ and $x\ne y$ then $Px>Py$. In particular $x\ge0$,
+$x\ne0$ implies $Px>0$. Which of these statements survive when $P$ is only nonnegative?
+\item Let $\xi>0$ be a row vector. Show that $x\ge y$ implies $\xi x\ge\xi y$, and that $x\ge0$, $x\ne0$
+implies $\xi x>0$.
+\item Let $u>v$ (strict in every component). Show there is a $\delta>0$ with $u\ge v+\delta|v|$, and
+hence $u>(1+\delta')v$ for all sufficiently small $\delta'\ge0$ when $v\ge0$. This is the principle
+``a strict inequality between vectors survives a small perturbation''. It uses that there are finitely
+many components.
+\item (The caution.) Show that $\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}$ is entrywise positive
+but, as a self-adjoint matrix, not positive in the sense of Ch.~10 (its eigenvalues are $3$ and $-1$),
+and that $\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}$ is positive in the sense of Ch.~10
+(eigenvalues $1$ and $3$) but not entrywise positive.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (the set $p(P)$)}
+$p(P)$ is the set of all nonnegative numbers $\lambda$ for which there is a nonnegative vector $x\ne0$
+such that
+\[
+Px\ge\lambda x,\qquad x\ge0.\tag{3}
+\]
+\end{defn}
+
+\begin{result}{Lemma 2}
+For $P$ positive, (i) $p(P)$ is nonempty and contains a positive number; (ii) $p(P)$ is bounded;
+(iii) $p(P)$ is closed.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item (i) Take any positive vector $x$. Then $Px$ is a positive vector, and ``clearly'' (3) holds for
+$\lambda$ small enough positive \gapref{gap:lemma2}.
+\item (ii) Both sides of (3) are linear in $x$, so $x$ can be normalized so that
+$\xi x=\sum x_i=1$, $\xi=(1,\dots,1)$ (4). Multiply (3) by $\xi$ on the left:
+$\xi Px\ge\lambda\xi x=\lambda$ (5). Let $b$ be the largest component of the row vector $\xi P$. Then
+$b\xi\ge\xi P$, and setting this into (5) gives $b\ge\lambda$ \gapref{gap:lemma2}.
+\item (iii) Let $\lambda_n\in p(P)$, $\lambda_n\to\lambda$. By definition there are $x_n\ne0$ with
+$Px_n\ge\lambda_nx_n$, $x_n\ge0$ (6), and we may assume $\xi x_n=1$. The set of nonnegative vectors
+normalized by (4) is closed and bounded, hence compact. So a subsequence of the $x_n$ tends to a
+nonnegative $x$ also normalized by (4). Passing to the limit in (6) shows that $x,\lambda$ satisfy
+(3) \gapref{gap:lemma2}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~238) prints (6) as ``$Px_n\ge\lambda_n,x_n.$'', with a stray comma between $\lambda_n$ and
+$x_n$.
+\end{remark}
+
+\begin{gap}[Filling in Lemma 2]\label{gap:lemma2}
+\begin{enumerate}[(a)]
+\item (``Clearly''.) For $x>0$ show that (3) holds exactly for
+$0\le\lambda\le\min_i(Px)_i/x_i$, and that this minimum is positive.
+\item Show that if $\lambda\in p(P)$ and $0\le\mu\le\lambda$ then $\mu\in p(P)$. So $p(P)$ is an interval
+starting at $0$.
+\item Why can $x$ be normalized by (4)? (What is needed about $\xi x$, and why does (3) survive
+division by a positive number?)
+\item In step 2, where is $x\ge0$ used in passing from $b\xi\ge\xi P$ to $b=b\xi x\ge\xi Px$? Identify $b$:
+it is the largest column sum of $P$. So every $\lambda\in p(P)$ satisfies
+$\lambda\le\max_j\sum_ip_{ij}$.
+\item In step 3, show that the set $\{x\in\R^l:x\ge0,\ \xi x=1\}$ is closed and bounded (each
+$0\le x_i\le1$), and that the limit $x$ of the subsequence satisfies $x\ge0$, $\xi x=1$ (hence
+$x\ne0$) and $Px\ge\lambda x$. Why is $\lambda\ge0$?
+\item Check that Lemma~2(ii), (iii) and their proofs hold verbatim for a matrix that is only
+nonnegative, and that then $0\in p(P)$ always. Show that $p(P)=\{0\}$ for
+$\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$, so (i) can fail.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition ($\lmax$)}
+Since $p(P)$ is closed and bounded, it has a maximum $\lmax$; by Lemma~2(i), $\lmax>0$. The proof of
+Theorem~1 shows that $\lmax$ is the dominant eigenvalue $\lambda(P)$.
+\end{defn}
+
+\begin{outline}
+(\emph{Theorem 1(i).})
+\begin{enumerate}[1.]
+\item Since (3) is satisfied by $\lmax$, there is a nonnegative vector $h$ with
+$Ph\ge\lmax h$, $h\ge0$, $h\ne0$ (7). Claim: equality holds in (7).
+\item Suppose not, say in the $k$th component:
+$\sum_jp_{ij}h_j\ge\lmax h_i$ for $i\ne k$, and $\sum_jp_{kj}h_j>\lmax h_k$ (7)$'$.
+\item Put $x=h+\eps e_k$ with $\eps>0$. Since $P$ is positive, replacing $h$ by $x$ increases each
+component of the left side: $Px>Ph$. Only the $k$th component of the right side is increased. So by
+(7)$'$, for $\eps$ small enough positive, $Px>\lmax x$ (8) \gapref{gap:eigen}.
+\item Since (8) is strict, $\lmax$ may be replaced by $\lmax+\delta$ for $\delta>0$ small. So
+$\lmax+\delta\in p(P)$, contrary to the maximality of $\lmax$. Hence $Ph=\lmax h$.
+\item $h$ is positive: since $P$ is positive and $h\ge0$, $Ph>0$; since $Ph=\lmax h$, $h>0$
+\gapref{gap:eigen}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~239) prints ``where $\eps>0$ end $e_k$ has $k$th component equal to $1$''; read ``and''.
+\end{remark}
+
+\begin{gap}[$\lmax$ is an eigenvalue with a positive eigenvector]\label{gap:eigen}
+\begin{enumerate}[(a)]
+\item Derive (8) from (7)$'$ componentwise. For $i\ne k$:
+$(Px)_i=(Ph)_i+\eps p_{ik}>(Ph)_i\ge\lmax h_i=\lmax x_i$, for every $\eps>0$. For $i=k$ the requirement is
+$(Ph)_k+\eps p_{kk}>\lmax(h_k+\eps)$. Show it holds for all sufficiently small $\eps>0$, and say how
+small.
+\item Carry out step 4 using Ex.~\ref{gap:order}(c).
+\item (A shorter route to the claim.) Suppose $Ph\ge\lmax h$ and $Ph\ne\lmax h$. Apply $P$ to the vector
+$Ph-\lmax h$ and use Ex.~\ref{gap:order}(a) to get $Py>\lmax y$ for $y=Ph$. Conclude as in step 4.
+\item In step 5, where is $h\ne0$ used, and where is $\lmax>0$ used?
+\item Record what steps 1--5 prove, for later use: \emph{if $x\ge0$, $x\ne0$ and $Px\ge\lmax x$, then
+$Px=\lmax x$ and $x>0$.} In particular every nonnegative eigenvector of $P$ with eigenvalue $\lmax$ is
+positive.
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+(\emph{Theorem 1(ii).})
+\begin{enumerate}[1.]
+\item All eigenvectors of $P$ with eigenvalue $\lmax$ are proportional to $h$. If $y$ were another
+eigenvector, not a multiple of $h$, we could choose $c$ so that $h+cy\ge0$ but one of the components of
+$h+cy$ is zero. This contradicts Ex.~\ref{gap:eigen}(e) \gapref{gap:simple}.
+\item $P$ has no generalized eigenvector for $\lmax$, that is, no vector $y$ with
+$Py=\lmax y+ch$ (9), $c\neq0$. Replacing $y$ by $-y$ if necessary, $c>0$. Replacing $y$ by $y+bh$ if
+necessary, $y$ is positive. Then (9) and $h>0$ give $Py>\lmax y$, so for $\delta>0$ small enough
+$Py>(\lmax+\delta)y$, contrary to $\lmax$ being the largest number in $p(P)$ \gapref{gap:simple}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in simplicity]\label{gap:simple}
+\begin{enumerate}[(a)]
+\item In step 1 the eigenvector $y$ may be complex. Show that the real and imaginary parts of $y$
+satisfy $Pu=\lmax u$, and that if $y$ is not a complex multiple of $h$ then one of them is not a real
+multiple of $h$. So $y$ may be taken real.
+\item For real $y$ not a multiple of $h$, construct $c$: replace $y$ by $-y$ if necessary so that some
+$y_i<0$, and put $c=\min\{h_i/|y_i|:y_i<0\}$. Check $h+cy\ge0$, that some component of $h+cy$ is zero,
+and that $h+cy\ne0$. Why is $h+cy$ an eigenvector, and why is this a contradiction?
+\item In step 2, explain why a generalized eigenvector that is not a genuine one may be taken to
+satisfy (9) with $c\ne0$: if $(P-\lmax I)^dy=0$ with $d\ge2$ minimal, apply step 1 to
+$(P-\lmax I)^{d-1}y$ and replace $y$ by $(P-\lmax I)^{d-2}y$. Why may $y$ be taken real?
+\item Verify that $y+bh$ still satisfies (9) with the same $c$, and that $y+bh>0$ for $b$ large.
+\item (What ``simple'' means.) Steps 1 and 2 show that the generalized eigenspace of $\lmax$ is the
+span of $h$. Conclude from the fact quoted in the standing assumptions that $\lmax$ is a simple root of
+the characteristic polynomial of $P$.
+\item Show that step 2 is needed: $\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ has a one-dimensional
+eigenspace for the eigenvalue $1$, which is a double root.
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+(\emph{Theorem 1(iii).})
+\begin{enumerate}[1.]
+\item Let $\kappa\ne\lmax$ be another eigenvalue, $y$ a corresponding eigenvector, both possibly
+complex: $Py=\kappa y$, that is $\sum_jp_{ij}y_j=\kappa y_i$. By the triangle inequality,
+\[
+\sum_jp_{ij}|y_j|\ge\Bigl|\sum_jp_{ij}y_j\Bigr|=|\kappa|\,|y_i|.\tag{10}
+\]
+\item Comparing with (3), $|\kappa|$ belongs to $p(P)$, so $|\kappa|\le\lmax$.
+\item If $|\kappa|=\lmax$, the vector $|y|$ would be an eigenvector of $P$ with eigenvalue $\lmax$, and
+thus proportional to $h$: $|y_i|=ch_i$ (11) \gapref{gap:modulus}.
+\item Furthermore equality would hold in (10). ``It is well known'' that this is the case only if all
+the $y_i$ have the same complex argument: $y_i=e^{i\theta}|y_i|$, $i=1,\dots,l$
+\gapref{gap:modulus}.
+\item With (11), $y_i=ce^{i\theta}h_i$, that is $y=(ce^{i\theta})h$. Thus $\kappa=\lmax$, a
+contradiction.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in (iii)]\label{gap:modulus}
+\begin{enumerate}[(a)]
+\item In step 2, which vector $x$ is used in (3)? Check that it is nonnegative and nonzero.
+\item In step 3, deduce that $|y|$ is an eigenvector from Ex.~\ref{gap:eigen}(e). Then (11) holds by
+part (ii) of the theorem, with $c>0$.
+\item (``It is well known''.) Let $w_1,\dots,w_l$ be nonzero complex numbers with
+$|\sum w_j|=\sum|w_j|$. Show that they all have the same argument. \emph{Hint:} write
+$\sum w_j=re^{i\theta}$ with $r>0$. Then $r=\sum\Re(e^{-i\theta}w_j)\le\sum|w_j|$, and equality forces
+$\Re(e^{-i\theta}w_j)=|w_j|$ for each $j$, that is $e^{-i\theta}w_j>0$.
+\item Apply (c) to $w_j=p_{ij}y_j$ for one fixed $i$. Where is $p_{ij}>0$ for \emph{all} $j$ used?
+(By (11) no $y_j$ is zero.)
+\item Show that steps 3--5 can fail for a nonnegative matrix: for
+$\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, $\kappa=-1$ and $y=(1,-1)$, equality holds in (10)
+for every $i$, yet $y$ is not a multiple of $|y|$.
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+(\emph{Theorem 1(iv).}) By Ch.~6, Theorem~17, the product of eigenvectors of $P$ and its transpose $P^T$
+pertaining to different eigenvalues is zero. Since $P^T$ also is positive, the eigenvector $\xi$
+pertaining to its dominant eigenvalue, which is the same as that of $P$, has positive entries. A
+positive vector $\xi$ does not annihilate a nonnegative vector $f$, so (iv) follows from $\xi f=0$
+\gapref{gap:iv}.
+\end{outline}
+
+\begin{gap}[Filling in (iv)]\label{gap:iv}
+\begin{enumerate}[(a)]
+\item Show that $\lambda(P^T)=\lambda(P)$. (Ch.~6, Theorem~16: the two matrices have the same
+eigenvalues; now use (iii) for both.)
+\item Write the eigenvector of $P^T$ as a row vector $\xi>0$ with $\xi P=\lambda(P)\xi$. Give the
+one-line proof of the needed case of Ch.~6, Theorem~17: if $Pf=\kappa f$, compute $\xi Pf$ in two ways
+to get $(\lambda(P)-\kappa)\,\xi f=0$.
+\item Conclude: if $f\ge0$, $f\ne0$ is an eigenvector of $P$, then its eigenvalue is $\lambda(P)$
+(Ex.~\ref{gap:order}(b)), and so $f$ is a positive multiple of $h$ by (ii).
+\item The proof of Theorem~1 is now complete. Check that $\lambda(P)=\lmax=\max p(P)$, and that
+$\lambda(P)$ is the spectral radius of $P$.
+\item (Worked example.) For $P=\begin{psmallmatrix}1&2\\3&2\end{psmallmatrix}$ show that the eigenvalues
+are $4$ and $-1$, that $h=(2,3)$, that the eigenvector for $-1$ is $(1,-1)$, and that
+$\xi=(1,1)$ satisfies $\xi P=4\xi$. Verify each of (i)--(iv).
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+The book notes that the above proof is due to Bohnenblust; see R.~Bellman, \emph{Introduction to Matrix
+Analysis}.
+\end{remark}
+
+\begin{gap}[= Book Ex.~1 (solution in book appendix): the minimum characterization]\label{gap:ex1}
+Denote by $t(P)$ the set of nonnegative $\lambda$ such that $Px\le\lambda x$, $x\ge0$, for some vector
+$x\ne0$.
+\begin{enumerate}[(a)]
+\item Show that the dominant eigenvalue satisfies
+\[
+\lambda(P)=\min_{\lambda\in t(P)}\lambda.\tag{12}
+\]
+\emph{Hint (the book's solution):} $\lambda(P)\in t(P)$ because of $h$. If $Px\le\lambda x$, multiply on
+the left by the positive row vector $\xi$ of Ex.~\ref{gap:iv}(b):
+$\lambda(P)\,\xi x=\xi Px\le\lambda\,\xi x$, and $\xi x>0$.
+\item Use the same device to give a second proof that $\lambda(P)=\max p(P)$, once a positive left
+eigenvector $\xi$ is known.
+\item (Bounds.) Deduce from (12) and from $\lambda(P)=\max p(P)$ that for every positive vector $x$
+\[
+\min_i\frac{(Px)_i}{x_i}\le\lambda(P)\le\max_i\frac{(Px)_i}{x_i},
+\]
+and that if the two bounds are different, both inequalities are strict. With $x=(1,\dots,1)^T$:
+$\lambda(P)$ lies between the smallest and the largest row sum of $P$. Applying this to $P^T$, it also
+lies between the smallest and the largest column sum.
+\item Check (c) on $P=\begin{psmallmatrix}1&2\\3&2\end{psmallmatrix}$: the row sums are $3$ and $5$, the
+column sums are both $4$, and $\lambda(P)=4$.
+\item Show that (12) fails for nonnegative matrices: for $F=\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$
+the number $1$ belongs to $t(F)$, although the largest eigenvalue is $2$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Stochastic matrices}
+%======================================================================
+
+\subsection*{Warm-ups}
+The first three warm-ups use
+\[
+S=\begin{pmatrix}4/5&3/5\\1/5&2/5\end{pmatrix}.
+\]
+
+\begin{warm}[A positive stochastic matrix]\label{w:stoch}
+Check (13) and (14) for $S$. Find the eigenvalues and eigenvectors of $S$, and check Theorem~3(i). What
+is the left eigenvector for the eigenvalue $1$? Compute $S^2$ and check that it is stochastic.
+\end{warm}
+
+\begin{warm}[Theorem 3(ii) on numbers]\label{w:limit}
+Let $x=(100,0)$. Compute $Sx$ and $S^2x$. Write $x$ as a combination of the eigenvectors of $S$, give a
+formula for $S^Nx$, and find the limit. What is $c$ in (15) when $h=(3,1)$?
+\end{warm}
+
+\begin{warm}[Other starting populations]\label{w:start}
+Do the same for $x=(0,100)$ and for $x=(10,30)$. What do the three limits have in common, and what
+distinguishes them?
+\end{warm}
+
+\begin{warm}[Three species]\label{w:species}
+Let
+\[
+S=\frac14\begin{pmatrix}2&1&2\\1&2&1\\1&1&1\end{pmatrix}.
+\]
+Check that $S$ is a positive stochastic matrix and that $h=(5,4,3)$ satisfies $Sh=h$. For
+$x=(120,0,0)$ compute $Sx$ and $S^2x$, and find $\lim S^Nx$ from Theorem~3 and the fact that $S$
+preserves the total population. Check that $(-1,1,0)$ and $(-1,0,1)$ are eigenvectors, and use them to
+write a formula for $S^Nx$.
+\end{warm}
+
+\begin{defn}{Definition (stochastic matrix)}
+A \emph{stochastic matrix} is an $l\times l$ matrix $S$ whose entries are nonnegative,
+$s_{ij}\ge0$ (13), and whose column sums are equal to $1$:
+\[
+\sum_is_{ij}=1,\qquad j=1,\dots,l.\tag{14}
+\]
+The $s_{ij}$ are called \emph{transition probabilities}: in a collection of $l$ species, each of which
+can change into another, $s_{ij}$ is the fraction of the population of the $j$th species that is
+replaced by the $i$th species. Condition (14) says that the total population is preserved. A
+\emph{positive stochastic matrix} is one for which (13) is a strict inequality.
+\end{defn}
+
+\begin{result}{Theorem 3}
+Let $S$ be a positive stochastic matrix.
+\begin{enumerate}[(i)]
+\item The dominant eigenvalue $\lambda(S)=1$.
+\item Let $x$ be any nonnegative vector, $x\ne0$; then
+\[
+\lim_{N\to\infty}S^Nx=ch,\tag{15}
+\]
+where $h$ is the dominant eigenvector and $c$ is some positive constant.
+\end{enumerate}
+\end{result}
+
+\begin{remark}
+The book's statement (p.~241) says ``Let $x$ be any nonnegative vector'' and ``where $h$ the dominant
+eigenvector''. The hypothesis $x\ne0$ is needed for $c>0$ and is used in the book's proof
+(p.~242: ``We have assumed that $x$ is nonnegative and not equal to $0$'').
+\end{remark}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item (i) $S^T$ is positive, and by Ch.~6, Theorem~16, $S$ and $S^T$ have the same eigenvalues, hence
+the same dominant eigenvalue. By (14), $\xi=(1,\dots,1)$ is a left eigenvector of $S$ with
+eigenvalue $1$. By part (iv) of Theorem~1 this is the dominant eigenvector, and $1$ is the dominant
+eigenvalue \gapref{gap:stoch}.
+\item (ii) Expand $x$ as a sum of eigenvectors $h_j$ of $S$: $x=\sum c_jh_j$ (16). Assuming that all
+eigenvectors of $S$ are genuine, not generalized, $S^Nx=\sum c_j\lambda_j^Nh_j$ (16)$_N$.
+\item Take the first eigenvalue to be the dominant one: $\lambda_1=\lambda=1$, $|\lambda_j|<1$ for
+$j\ne1$. From (16)$_N$, $S^Nx\to ch$ (17), where $c=c_1$, $h=h_1$.
+\item To prove $c>0$, form the scalar product of (17) with $\xi$. Since
+$\xi=S^T\xi=(S^T)^N\xi$,
+\[
+(S^Nx,\xi)=(x,(S^T)^N\xi)=(x,\xi)\to c\,(h,\xi).\tag{17$'$}
+\]
+$x$ is nonnegative and not $0$; $\xi$ and $h$ are positive. So $c$ is positive.
+\item This proves (ii) when all eigenvectors are genuine. ``The general case can be handled
+similarly'' \gapref{gap:general}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Stochastic matrices; Theorem 3(i)]\label{gap:stoch}
+\begin{enumerate}[(a)]
+\item Show that a nonnegative matrix $S$ satisfies (14) iff $\xi S=\xi$ for $\xi=(1,\dots,1)$, iff
+$S^T\xi^T=\xi^T$. Deduce that $\sum_i(Sx)_i=\sum_ix_i$ for every $x$: the total population is
+preserved.
+\item Show that a product of stochastic matrices is stochastic, and that a positive stochastic matrix
+has all entries $<1$ when $l\ge2$.
+\item In step 1, apply Theorem~1(iv) to the positive matrix $S^T$ and its positive eigenvector
+$\xi^T$ to get $\lambda(S^T)=1$. Then $\lambda(S)=1$ by Ex.~\ref{gap:iv}(a).
+\item Give a second proof of (i) from Ex.~\ref{gap:ex1}(c): all column sums of $S$ are $1$.
+\item Note that the dominant eigenvector $h$ of $S$ itself is in general not $(1,\dots,1)^T$. For $S=\begin{psmallmatrix}1/2&1/4\\1/2&3/4\end{psmallmatrix}$ show that the
+eigenvalues are $1$ and $1/4$, with eigenvectors $h=(1,2)$ and $(1,-1)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 3(ii) when the eigenvectors span]\label{gap:thm3}
+\begin{enumerate}[(a)]
+\item Derive (16)$_N$ from (16), and (17) from (16)$_N$. Where is Theorem~1(ii), (iii) used? (The
+eigenvalue $1$ occurs only once in (16), and all other $|\lambda_j|<1$.) The $c_j$ and $h_j$ may be
+complex for $j\ne1$; why does that not matter?
+\item Read (17)$'$ in the row-vector notation: $\xi S^Nx=\xi x$ for all $N$, so $\xi x=c\,\xi h$. Hence
+\[
+c=\frac{\xi x}{\xi h}=\frac{\sum x_i}{\sum h_i},
+\]
+and if $h$ is normalized by $\xi h=1$ then $c$ is the total population $\sum x_i$.
+\item For $S=\begin{psmallmatrix}1/2&1/4\\1/2&3/4\end{psmallmatrix}$ and $x=(1,0)$ show
+$x=\tfrac13(1,2)+\tfrac23(1,-1)$ and $S^Nx=\tfrac13(1,2)+\tfrac23\,4^{-N}(1,-1)$. Check $N=1$ against
+the first column of $S$.
+\item Show that (15) holds for \emph{every} real or complex vector $x$, with $c=\xi x/\xi h$, which is
+then not necessarily positive. Deduce that $S^N$ tends to the matrix $h\xi/(\xi h)$, all of whose
+columns are equal to $h/(\xi h)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[``The general case can be handled similarly'']\label{gap:general}
+Let $S$ be a positive stochastic matrix, not assumed to have a basis of eigenvectors.
+\begin{enumerate}[(a)]
+\item Let $Y=\{y:\xi y=0\}$. Show that $S$ maps $Y$ into itself, that $h\notin Y$, and that every $x$
+is uniquely $x=ch+y$ with $y\in Y$ and $c=\xi x/\xi h$. So $S^Nx=ch+S^Ny$, and (15) is equivalent to
+$S^Ny\to0$ for all $y\in Y$.
+\item (Route 1: generalized eigenvectors.) Let $(A-\lambda I)^dy=0$. Show by the binomial theorem that
+for $N\ge d$
+\[
+A^Ny=\sum_{k=0}^{d-1}\binom Nk\lambda^{N-k}(A-\lambda I)^ky,
+\]
+so $A^Ny\to0$ when $|\lambda|<1$. By Ch.~6, Theorem~7, write $x$ as a sum of a multiple of $h$ and
+of generalized eigenvectors for eigenvalues $\lambda_j\ne1$; here Theorem~1(ii) is used. Conclude
+(17), and prove $c>0$ as in step 4.
+\item (Route 2: a contraction, with no spectral theory.) Let $\delta=\min s_{ij}>0$ and
+$|y|_1=\sum|y_i|$. Show $l\delta\le1$. For $y\in Y$ show $Sy=(S-\delta E)y$, where $S-\delta E$ is
+nonnegative with all column sums $1-l\delta$, and deduce
+\[
+|Sy|_1\le(1-l\delta)\,|y|_1,\qquad |S^Ny|_1\le(1-l\delta)^N|y|_1.
+\]
+So $S^Nx\to ch$ at a geometric rate.
+\item Check (c) on $S=\begin{psmallmatrix}1/2&1/4\\1/2&3/4\end{psmallmatrix}$: $1-l\delta=1/2$, while the
+true rate from Ex.~\ref{gap:thm3}(c) is $1/4$.
+\item Show that (15) can fail for a stochastic matrix that is not positive:
+$S=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, $x=(1,0)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Population dynamics (18), (18)$'$}
+Let $x_1,\dots,x_l$ be the population sizes of the species. Suppose that during a unit of time each
+individual changes into (or gives birth to) a member of the other species according to the
+probabilities $s_{ij}$. If the population is so large that fluctuations are unimportant, the new size
+of the population of the $i$th species is $y_i=\sum_js_{ij}x_j$ (18), that is, $y=Sx$ (18)$'$. After $N$
+units of time the population vector is $S^Nx$. By Theorem~3, as $N\to\infty$ such populations tend to a
+steady distribution that does not depend on where the population started from. The book adds that
+Theorem~3 is the basis of Google's search strategy.
+\end{result}
+
+\begin{remark}
+In what sense does the limit ``not depend on where the population started from''? By
+Ex.~\ref{gap:thm3}(b) the limit is $(\sum x_i)\,h/(\xi h)$: the proportions of the species in the limit
+are those of $h$, whatever $x$ is; only the total size $\sum x_i$ is remembered. The book (p.~242)
+writes $x_1,\dots,x_n$ and $j=1,\dots,n$ here for what is $l$ elsewhere.
+\end{remark}
+
+%======================================================================
+\section{Nonnegative matrices}
+%======================================================================
+
+\subsection*{Warm-ups}
+
+\begin{warm}[The three examples in action]\label{w:action}
+Call the three matrices of the statement below $F_1$, $F_2$, $F_3$, in the order printed. For each of
+them compute $F^Nx$ for $x=(0,1)$ and $N=1,2,3,4$. Describe the behavior for large $N$ in each case.
+\end{warm}
+
+\begin{warm}[Theorem 4 on a cyclic matrix]\label{w:cyclic}
+Let
+\[
+F=\begin{pmatrix}0&0&2\\1&0&0\\0&4&0\end{pmatrix}.
+\]
+Compute $F^3$ and the characteristic polynomial of $F$. Find $\lambda(F)$ and a nonnegative eigenvector
+$h$. List the other eigenvalues and write them in the form (21).
+\end{warm}
+
+\begin{warm}[What is lost without positivity]\label{w:lost}
+For each of
+\[
+F_a=\begin{pmatrix}2&0\\1&1\end{pmatrix},\qquad F_b=\begin{pmatrix}1&0\\1&2\end{pmatrix}
+\]
+find the eigenvalues, $\lambda(F)$, and all eigenvectors with nonnegative entries. Which part of
+Theorem~1 fails for $F_a$, and which for $F_b$? Write $F_b$ in the block form (25).
+\end{warm}
+
+\begin{warm}[Approximation by positive matrices]\label{w:approx}
+Let $F=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$ and $F_n=F+\tfrac1nE$, as in the proof of
+Theorem~4(i). Write $F_n$ and its characteristic polynomial. Compute $\lambda(F_n)$ for $n=3$, $8$, $15$
+and for general $n$. Find the dominant eigenvector $h_n$ of $F_n$, normalized by $\xi h_n=1$, for $n=3$
+and for general $n$. What are the limits of $\lambda(F_n)$ and $h_n$, and what do they give for $F$?
+\end{warm}
+
+\begin{warm}[Book Ex.~2 on an example]\label{w:primitive}
+Let $F=\begin{psmallmatrix}0&2\\1&1\end{psmallmatrix}$. Compute $F^2$ and check that it is positive.
+Find the eigenvalues of $F^2$, its dominant eigenvalue $\lambda(F^2)$ and dominant eigenvector. Check
+that this vector is an eigenvector of $F$ with eigenvalue $\lambda(F^2)^{1/2}$. What is the other
+eigenvalue of $F$, and how is it related to the other eigenvalue of $F^2$?
+\end{warm}
+
+\begin{result}{Three examples}
+Theorem~1, and therefore Theorem~3, depend on the positivity of $P$. For matrices that are merely
+nonnegative, the three examples
+\[
+\begin{pmatrix}0&1\\1&1\end{pmatrix},\qquad\begin{pmatrix}0&1\\1&0\end{pmatrix},\qquad
+\begin{pmatrix}1&1\\0&1\end{pmatrix}
+\]
+show different behavior. The first has a dominant eigenvalue; the second has plus or minus $1$ as
+eigenvalues, neither dominated by the other; the third has $1$ as a double eigenvalue.
+\end{result}
+
+\begin{gap}[The examples; (b)--(d) = Book Ex.~2 (solution in book appendix)]\label{gap:examples}
+\begin{enumerate}[(a)]
+\item Verify the three statements. For the first matrix the eigenvalues are $(1\pm\sqrt5)/2$, and the
+dominant eigenvector is $(1,(1+\sqrt5)/2)$. For the third, the only eigenvectors are the multiples of
+$(1,0)$.
+\item (Book Ex.~2.) Let $P$ be a nonnegative matrix some power $P^m$ of which is positive. Show that
+$P$ has a dominant positive eigenvalue. \emph{Hint (the book's solution):} let $\mu=\lambda(P^m)$ and
+$P^mk=\mu k$, $k>0$. Then $P^m(Pk)=\mu Pk$, so $Pk$ is an eigenvector of $P^m$ with eigenvalue
+$\mu$ (or zero). Since $\mu$ is simple, $Pk=ck$. Then $c^m=\mu$, and $c$ is real and positive because
+$Pk\ge0$ and $k>0$. So $c=\mu^{1/m}$.
+\item Complete (b) by showing that $c$ has properties (i)--(iv) of Theorem~1. For (iii): if
+$Py=\kappa y$ then $P^my=\kappa^my$, so either $|\kappa|^m<\mu$, or $\kappa^m=\mu$ and then $y$ is a
+multiple of $k$ and $\kappa=c$. For (ii): $P^m-c^mI=q(P)(P-cI)$ for a polynomial $q$, so the generalized
+eigenspace of $P$ for $c$ is contained in that of $P^m$ for $\mu$. For (iv): a nonnegative eigenvector
+of $P$ is one of $P^m$.
+\item Show that the nonnegativity of $P$ is needed for the eigenvalue to be positive:
+$P=-\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$ has $P^2>0$ and eigenvalues $-2$ and $0$.
+\item Show that the square of the first example is $\begin{psmallmatrix}1&1\\1&2\end{psmallmatrix}>0$,
+with dominant eigenvalue $(3+\sqrt5)/2=\bigl((1+\sqrt5)/2\bigr)^2$, and that no power of the second
+or third example is positive.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4 (Frobenius)}
+Every nonnegative $l\times l$ matrix $F$, $F\ne0$, has an eigenvalue $\lambda(F)$ with the following
+properties:
+\begin{enumerate}[(i)]
+\item $\lambda(F)$ is nonnegative, and the associated eigenvector has nonnegative entries:
+$Fh=\lambda(F)h$, $h\ge0$ (19).
+\item Every other eigenvalue $\kappa$ is less than or equal to $\lambda(F)$ in absolute value:
+$|\kappa|\le\lambda(F)$ (20).
+\item If $|\kappa|=\lambda(F)$, then $\kappa$ is of the form
+\[
+\kappa=e^{2\pi ik/m}\lambda(F),\tag{21}
+\]
+where $k$ and $m$ are positive integers, $m\le l$.
+\end{enumerate}
+\end{result}
+
+\begin{remark}
+(Book's remark.) Theorem~4 can be used to study the asymptotically periodic behavior for large $N$ of
+$S^Nx$, where $S$ is a nonnegative stochastic matrix. This has applications to the study of cycles in
+population growth.
+\end{remark}
+
+\begin{outline}
+(\emph{Theorem 4(i), (ii).})
+\begin{enumerate}[1.]
+\item Approximate $F$ by a sequence $F_n$ of positive matrices. Since the characteristic equations of
+$F_n$ tend to the characteristic equation of $F$, the eigenvalues of $F_n$ tend to the eigenvalues of
+$F$. Define $\lambda(F)=\lim_{n\to\infty}\lambda(F_n)$.
+\item ``Clearly'', as $n\to\infty$, (20) follows from (2) for $F_n$ \gapref{gap:thm4i}.
+\item For (i), normalize the dominant eigenvector $h_n$ of $F_n$ as in (4): $\xi h_n=1$,
+$\xi=(1,\dots,1)$. By compactness a subsequence of the $h_n$ converges to a limit $h$. Being the limit
+of normalized positive vectors, $h$ is nonnegative. Letting $n\to\infty$ in
+$F_nh_n=\lambda(F_n)h_n$ gives (19).
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Theorem 4(i), (ii) without continuity of roots]\label{gap:thm4i}
+Take $F_n=F+\tfrac1nE$.
+\begin{enumerate}[(a)]
+\item (Monotonicity.) Let $P\le P'$ be positive matrices. Show $p(P)\subset p(P')$ and hence
+$\lambda(P)\le\lambda(P')$. Deduce that $\lambda(F_n)$ is a decreasing sequence of positive numbers, so
+that $\lambda(F)=\lim\lambda(F_n)$ exists and is $\ge0$.
+\item Carry out step 3 along a subsequence. Why is $h\ne0$? Conclude that $\lambda(F)$ is an eigenvalue
+of $F$ with a nonnegative eigenvector.
+\item (``It is easy to show'', p.~245.) Define $p(F)$ by (3) as before. Show that
+$\lambda(F)=\max p(F)$. \emph{Hint:} $\lambda(F)\in p(F)$ by (19). If $Fx\ge\lambda x$ with $x\ge0$,
+$x\ne0$, then $F_nx\ge\lambda x$, so $\lambda\le\lambda(F_n)$ for every $n$.
+\item Prove (20) directly: if $Fy=\kappa y$, then (10) holds with $F$ in place of $P$, so
+$|\kappa|\in p(F)$. So $\lambda(F)$ is the spectral radius of $F$; in particular it does not depend on
+how the limit was taken.
+\item (The book's route.) Assuming that every eigenvalue $\kappa$ of $F$ is the limit of eigenvalues
+$\kappa_n$ of $F_n$, deduce (20) from (2).
+\item Check that the statement also holds, trivially, for $F=0$, and
+that $\lambda(F)=0$ is possible for $F\ne0$: $F=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$, with
+$h=(1,0)$ not positive.
+\item Show by examples that none of the following parts of Theorem~1 survive for nonnegative matrices:
+$h>0$; simplicity ($F=I$); strict inequality in (2); uniqueness of the nonnegative eigenvector
+($F=\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$).
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+(\emph{Theorem 4(iii).})
+\begin{enumerate}[1.]
+\item (iii) is trivial when $\lambda(F)=0$. If $\lambda(F)>0$, multiply $F$ by a constant to get
+$\lambda(F)=1$. Let $\kappa$ be a complex eigenvalue with $|\kappa|=1$: $\kappa=e^{i\theta}$ (22). Let
+$y+iz$ be the corresponding eigenvector: $F(y+iz)=e^{i\theta}(y+iz)$ (23). Separating real and
+imaginary parts,
+\[
+Fy=\cos\theta\,y-\sin\theta\,z,\qquad Fz=\sin\theta\,y+\cos\theta\,z.\tag{23$'$}
+\]
+In the plane spanned by $y$ and $z$, $F$ is a \emph{rotation} by $\theta$.
+\item Consider the plane of all points $x=h+ay+bz$ (24), $a,b$ real, $h$ the eigenvector (19). By (19)
+and (23)$'$, $F$ acts in this plane as rotation by $\theta$ \gapref{gap:rot}.
+\item Let $Q$ be the set of all \emph{nonnegative} vectors of the form (24). If $Q$ contains an open
+subset of the plane (24), it is a \emph{polygon}. Since $F$ is nonnegative it maps $Q$ into itself;
+since it is a rotation, it maps $Q$ onto itself. Since $Q$ has $l$ vertices, the $l$th power of $F$ is
+the identity; so $F$ rotates $Q$ by an angle $\theta=2\pi k/l$ \gapref{gap:rot}.
+\item $Q$ is a polygon when all components of $h$ are positive, or when some components of $h$ are zero
+but so are the corresponding components of $y$ and $z$: then all $x$ of the form (24) with $|a|,|b|$
+small belong to $Q$.
+\item In the remaining case some components of $h$ are zero but the corresponding components of $y$ or
+$z$ are not. Arrange the components so that the first $j$ components of $h$ are zero, the rest
+positive. Then $Fh=h$ implies the block form
+\[
+F=\begin{pmatrix}F_0&0\\A&B\end{pmatrix}.\tag{25}
+\]
+\item Let $y_0,z_0$ be the vectors formed by the first $j$ components of $y,z$. By assumption
+$y_0+iz_0\ne0$, and by (23) and (25), $F_0(y_0+iz_0)=e^{i\theta}(y_0+iz_0)$.
+\item $F_0$ is a nonnegative $j\times j$ matrix, so by part (ii) $\lambda(F_0)\ge|e^{i\theta}|=1$. Claim:
+$\lambda(F_0)=1$. If not, the corresponding eigenvector $h_0$ satisfies $F_0h_0=(1+\delta)h_0$,
+$h_0\ge0$, $\delta>0$ (26). Let $k$ be the $l$-vector whose first $j$ components are those of $h_0$,
+the rest zero. Then $Fk\ge(1+\delta)k$ (26)$'$. Since $\lambda(F)$ is the largest $\lambda$ for which
+(3) can be satisfied, $\lambda(F)\ge1+\delta$, contrary to the normalization $\lambda(F)=1$.
+\item Induct: $e^{i\theta}$ is an eigenvalue of the $j\times j$ matrix $F_0$, $\lambda(F_0)=1$ and
+$j<l$, so by the induction hypothesis $\theta$ is a rational multiple of $2\pi$ with denominator
+$\le j$ \gapref{gap:block}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+Two corrections to p.~244. First, the second line of (23)$'$ is printed as
+``$Fz=\sin\theta\,z+\cos\theta\,y$''; the real and imaginary parts of (23) give
+$Fz=\sin\theta\,y+\cos\theta\,z$. Second, in step 3 the polygon $Q$ has \emph{at most} $l$ vertices, and
+the conclusion that can be drawn is $\theta=2\pi k/m$ for some $m\le l$, which is what (21) asserts;
+``$Q$ has $l$ vertices'' and ``$\theta=2\pi k/l$'' are not correct in general
+(Ex.~\ref{gap:cyc}(b)). The book also does not show that $Q$ is bounded, which the argument needs.
+Ex.~\ref{gap:rot} gives a complete argument. On p.~245 the book calls the induction one ``with
+respect to $j$''; it is an induction on the size $l$ of the matrix.
+\end{remark}
+
+\begin{gap}[The polygon case]\label{gap:rot}
+Normalize $\lambda(F)=1$ and let $\kappa=e^{i\theta}$ be an eigenvalue, with eigenvector $y+iz$.
+\begin{enumerate}[(a)]
+\item Verify the corrected (23)$'$. Dispose of real $\kappa$: $\kappa=1$ is of the form (21) with
+$k=m=1$, and $\kappa=-1$ with $k=1$, $m=2$ (why is $l\ge2$ then?). From now on $\theta$ is not a multiple
+of $\pi$.
+\item Show that $y$ and $z$ are linearly independent. (If not, $y+iz$ is a complex multiple of a real
+vector $w\ne0$, and $Fw=\kappa w$ with $F$, $w$ real forces $\kappa$ real.) Show that $h,y,z$ are
+linearly independent (the span of $y,z$ is mapped into itself by $F$, with eigenvalues
+$e^{\pm i\theta}\ne1$), so that $(a,b)\mapsto h+ay+bz$ is one-to-one.
+\item Show that $F(h+ay+bz)=h+a'y+b'z$ with
+\[
+\begin{pmatrix}a'\\b'\end{pmatrix}=R\begin{pmatrix}a\\b\end{pmatrix},\qquad
+R=\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}.
+\]
+So in the coordinates $(a,b)$, $F$ acts on the plane (24) as the rotation $R$ of $\R^2$ about the
+origin (through the angle $-\theta$; the sign is immaterial). Note that this is a rotation in the
+coordinates $(a,b)$, not in the Euclidean structure of $\R^l$.
+\item Let $Q=\{(a,b):h_i+ay_i+bz_i\ge0,\ i=1,\dots,l\}$. Show that $Q$ is closed and convex, an
+intersection of at most $l$ closed half-planes, and that $R$ maps $Q$ into $Q$. Under the assumption
+of step 4 (whenever $h_i=0$, also $y_i=z_i=0$) show that $Q$ contains a disk around the origin.
+\item ($Q$ is bounded.) Suppose not. Show that $Q$ contains a ray $\{tu:t\ge0\}$, $u\ne0$: take
+$q_n\in Q$ with $|q_n|\to\infty$ and a limit $u$ of $q_n/|q_n|$. Then $Q$ contains the rays through
+$R^Nu$ for all $N\ge0$. Since $\theta$ is not a multiple of $\pi$, the directions $R^Nu$ do not all lie
+in one closed half-plane through the origin, so their convex hull is all of $\R^2$ and $Q=\R^2$. This
+contradicts $y+iz\ne0$: some half-plane in (d) is proper.
+\item Let $r=\max\{|q|:q\in Q\}$ and let $V$ be the set of points of $Q$ at distance $r$ from the origin.
+Show that every point of $V$ is a vertex of $Q$ (a point at maximal distance cannot be an interior
+point of a segment contained in $Q$), so $V$ is finite with at most $l$ elements: different sides of
+$Q$ lie on different lines $h_i+ay_i+bz_i=0$, and a bounded convex polygon has as many vertices as
+sides.
+\item $R$ maps $V$ into $V$. For $q\in V$, the $l+1$ points $q,Rq,\dots,R^lq$ cannot be distinct. Deduce
+$R^mq=q$ for some $1\le m\le l$, and, since $q\ne0$, that $m\theta$ is a multiple of $2\pi$. This is (21).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The block case and the induction]\label{gap:block}
+\begin{enumerate}[(a)]
+\item State the induction: (iii) holds for all nonnegative nonzero matrices of size less than $l$.
+Check the base case $l=1$.
+\item Suppose $h_i=0$ for $i\le j$ and $h_i>0$ for $i>j$, where $1\le j<l$. (Why is $j<l$?) Derive (25)
+from $Fh=h$: for $i\le j$, $0=\sum_{k>j}f_{ik}h_k$ forces $f_{ik}=0$ for $k>j$.
+\item Derive $F_0(y_0+iz_0)=e^{i\theta}(y_0+iz_0)$ from (23) and (25). Why is $F_0\ne0$, so that Theorem~4
+applies to it?
+\item Verify (26)$'$: $Fk$ has first block $F_0h_0=(1+\delta)h_0$ and second block $Ah_0\ge0$. Conclude
+$\lambda(F)\ge1+\delta$ from Ex.~\ref{gap:thm4i}(c).
+\item Finish: with $\lambda(F_0)=1=|e^{i\theta}|$, the induction hypothesis gives
+$e^{i\theta}=e^{2\pi ik/m}$ with $m\le j<l$.
+\item Check that the two cases of steps 4 and 5 are exhaustive, and that the case $\lambda(F)=0$ is
+indeed trivial (which $\kappa$ are there?).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples for Theorem 4]\label{gap:cyc}
+\begin{enumerate}[(a)]
+\item Let $F$ be the cyclic shift of $\R^l$, $F(a_1,\dots,a_l)=(a_l,a_1,\dots,a_{l-1})$ (Ch.~8, Book
+Ex.~11). Show that $F$ is a nonnegative stochastic matrix, $\lambda(F)=1$, $h=(1,\dots,1)$, and that
+the eigenvalues are all the $l$th roots of unity. So $m=l$ occurs in (21), and $F^Nx$ is periodic in
+$N$ and has no limit unless $x$ is a multiple of $h$.
+\item Let $F$ be the $5\times5$ permutation matrix that permutes $e_1,e_2$ cyclically and
+$e_3,e_4,e_5$ cyclically. Show that the eigenvalues are $\pm1$ and the cube roots of unity. So for
+$l=5$ the values $m=2$ and $m=3$ occur and $m=5$ does not; in particular $F^5\ne I$ and the eigenvalues
+are not of the form $e^{2\pi ik/l}$.
+\item For $F=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, $h=(1,1)$, $\kappa=-1$, find the set of
+nonnegative vectors $h+ay$, $y=(1,-1)$, and observe that $F$ reflects it.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 16 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The meaning of inequalities between vectors (Ch.~13).
+\item $A$ and $A^T$ are similar and so have the same eigenvalues (Ch.~6, Theorem~16); eigenvectors of $A$ and $A^T$ for
+different eigenvalues annihilate each other (Ch.~6, Theorem~17); the spectral theorem (Ch.~6,
+Theorem~7); multiplicity equals the dimension of the generalized eigenspace (Ch.~9, Theorem~11).
+\item Compactness of closed bounded sets in $\R^l$ (Ch.~7, Theorem~16).
+\item ``It is well known'' when equality holds in the triangle inequality for complex numbers
+(Ex.~\ref{gap:modulus}(c)).
+\item The eigenvalues of a matrix depend continuously on its entries (analysis; not proved in the
+book; avoided in Ex.~\ref{gap:thm4i}).
+\item The proof of Theorem~1 is attributed to Bohnenblust; see Bellman, \emph{Introduction to Matrix
+Analysis}.
+\item ``Theorem~3 is the basis of Google's search strategy'' (not developed in the book).
+\item Applications in which the total population is not preserved, and the species named as examples
+(atomic nuclei, mutants sharing an ecological environment); not developed.
+\item ``Other interesting and useful criteria for nonnegative matrices to have a dominant positive
+eigenvalue'', combinatorial in nature; the book does not speak about them.
+\item The asymptotically periodic behavior of $S^Nx$ for nonnegative stochastic $S$, and cycles in
+population growth (Remark after Theorem~4; not developed).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:ex1}(a) & 1 & yes & characterization (12) of $\lambda(P)$ \\
+\ref{gap:examples}(b)--(d) & 2 & yes & nonnegative matrices with a positive power \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear, well known, easy or
+``similar'': Ex.~\ref{gap:order}--\ref{gap:iv} for Theorem~1 and Lemma~2,
+Ex.~\ref{gap:stoch}--\ref{gap:general} for Theorem~3, and
+Ex.~\ref{gap:thm4i}--\ref{gap:cyc} for Theorem~4.
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~237--245; the solutions on p.~299).
+\begin{itemize}
+\item p.~238: (6) is printed ``$Px_n\ge\lambda_n,x_n.$''; it should read $Px_n\ge\lambda_nx_n$.
+\item p.~239: ``$\eps>0$ end $e_k$'' should be ``and''.
+\item p.~241: Theorem~3(ii) omits the hypothesis $x\ne0$, which its proof uses; ``where $h$ the dominant
+eigenvector'' lacks ``is''.
+\item p.~242: the population sizes are indexed $x_1,\dots,x_n$, $j=1,\dots,n$; elsewhere the dimension is
+$l$.
+\item p.~244: the second line of (23)$'$ should be $Fz=\sin\theta\,y+\cos\theta\,z$.
+\item p.~244 (imprecision, not a misprint): ``$Q$ has $l$ vertices'', ``the $l$th power of $F$ is the
+identity'', ``$\theta=2\pi k/l$'' should be: at most $l$ vertices, and $\theta=2\pi k/m$ with $m\le l$.
+\item p.~245 (imprecision): ``induction with respect to $j$'' is an induction on the size of the matrix.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:order} $x\le y$ holds; $x<y$ does not (the first components are equal); $x$ and $z$ are not
+comparable. $Px=(9,3)$, $Py=(13,4)$, so $Px<Py$, and also $Px\le Py$.
+
+\ans{w:perron} $\det(sI-P)=s^2-2s-3$: eigenvalues $3$ and $-1$, with eigenvectors $(2,1)$ and
+$(2,-1)$. $\lambda(P)=3$, $h=(2,1)>0$. The eigenvalue $3$ is a simple root; $\lvert-1\rvert<3$; no
+multiple of $(2,-1)$ is nonnegative. $\xi=(1,2)$: $\xi P=(3,6)$. $\xi\,(2,-1)=0$.
+
+\ans{w:pset} $Px=(5,2)$, $(1,1)$, $(7,4)$, $(6,3)$; the largest $\lambda$ are $2$, $1$, $\tfrac73$,
+$3$. $b=5$, the largest column sum. $p(P)$ is the interval $[0,3]$. For $x=(1,1)$, $\lambda=2$:
+$(5,2)\ge(2,2)$ is strict in the first component. $Px'=(5+\eps,2+\eps)$ and $2x'=(2+2\eps,2)$, so
+$Px'>2x'$ iff $\eps<3$. For $\eps=1$, $x'=(2,1)=h$ and $Px'=3x'$.
+
+\ans{w:tset} The smallest $\lambda$ are $5$, $4$, $3$. For $x=(1,0)$ there is none: $Px=(1,1)$ and the
+second component would need $1\le0$. The pairs (largest $\lambda$ in (3), smallest $\lambda$ here) are
+$(2,5)$, $(\tfrac73,4)$, $(3,3)$; each encloses $\lambda(P)=3$, and the minimum in (12) is attained at
+$x=h$. The row sums are $5$ and $2$, the column sums $2$ and $5$: both give $2\le\lambda(P)\le5$.
+
+\ans{w:powers} $P^2=\begin{psmallmatrix}5&8\\2&5\end{psmallmatrix}$,
+$P^3=\begin{psmallmatrix}13&28\\7&13\end{psmallmatrix}$; $P^Nx=(1,1)$, $(5,2)$, $(13,7)$.
+$x=\tfrac14(2,1)+\tfrac14(2,-1)$, so $P^Nx=\tfrac{3^N}4(2,1)+\tfrac{(-1)^N}4(2,-1)$ and
+$3^{-N}P^Nx\to\tfrac14h$. Here $\xi x/\xi h=\tfrac14$.
+
+\ans{w:three} $Ph=(6,6,12)=6h$, so $\lambda(P)=6$. $\xi P=(18,18,12)=6\xi$. Row sums $5,5,9$ and column
+sums $7,7,5$; $6$ lies between the smallest and the largest in both cases. $\tr P=9$ and $\det P=12$, so
+the other eigenvalues have sum $3$ and product $2$: they are $1$ and $2$, both less than $6$.
+Eigenvectors: $(1,-1,0)$ for $2$ and $(1,1,-3)$ for $1$; $\xi$ annihilates both.
+
+\ans{w:stoch} The entries are positive and both column sums are $1$. Eigenvalues $1$ and $\tfrac15$, with
+eigenvectors $h=(3,1)$ and $(1,-1)$; $\lambda(S)=1$. The left eigenvector is $\xi=(1,1)$.
+$S^2=\tfrac1{25}\begin{psmallmatrix}19&18\\6&7\end{psmallmatrix}$, with column sums $1$.
+
+\ans{w:limit} $Sx=(80,20)$, $S^2x=(76,24)$. $x=25(3,1)+25(1,-1)$, so
+$S^Nx=25(3,1)+25\cdot5^{-N}(1,-1)\to(75,25)$. $c=25=\xi x/\xi h=100/4$.
+
+\ans{w:start} $x=(0,100)=25(3,1)-75(1,-1)$: $Sx=(60,40)$,
+$S^Nx=25(3,1)-75\cdot5^{-N}(1,-1)\to(75,25)$. $x=(10,30)=10(3,1)-20(1,-1)$: $Sx=(26,14)$,
+$S^Nx=10(3,1)-20\cdot5^{-N}(1,-1)\to(30,10)$. All limits are multiples of $h$, with proportions $3:1$;
+the multiple is fixed by the total population, $100$, $100$ and $40$.
+
+\ans{w:species} All entries are positive and each column sum is $1$; $Sh=\tfrac14(20,16,12)=h$.
+$Sx=(60,30,30)$, $S^2x=(52\tfrac12,37\tfrac12,30)$. The limit is $ch$ with total $120$: $c=10$, limit
+$(50,40,30)$. $S(-1,1,0)=\tfrac14(-1,1,0)$ and $S(-1,0,1)=0$. From
+$x=(50,40,30)-40(-1,1,0)-30(-1,0,1)$: $S^Nx=(50,40,30)+4^{-N}(40,-40,0)$ for $N\ge1$.
+
+\ans{w:action} $F_1$: $(1,1)$, $(1,2)$, $(2,3)$, $(3,5)$; Fibonacci numbers, growing like
+$\bigl((1+\sqrt5)/2\bigr)^N$ in a direction that tends to that of the dominant eigenvector. $F_2$:
+$(1,0)$, $(0,1)$, $(1,0)$, $(0,1)$; period $2$, no limit. $F_3$: $(1,1)$, $(2,1)$, $(3,1)$, $(4,1)$;
+$F_3^Nx=(N,1)$ grows linearly although the only eigenvalue is $1$.
+
+\ans{w:cyclic} $F^3=8I$ and $\det(sI-F)=s^3-8$. $\lambda(F)=2$, $h=(2,1,2)$. The other eigenvalues are
+$2e^{2\pi i/3}$ and $2e^{4\pi i/3}$: (21) with $m=3=l$ and $k=1,2$.
+
+\ans{w:lost} $F_a$: eigenvalues $2$ and $1$, $\lambda(F_a)=2$ with $h=(1,1)$; but $(0,1)$ is a
+nonnegative eigenvector for the eigenvalue $1$, so (iv) fails. $F_b$: eigenvalues $2$ and $1$,
+$\lambda(F_b)=2$ with $h=(0,1)$, which is not positive, so (i) fails; the eigenvector $(1,-1)$ for $1$
+is not nonnegative. In (25), $j=1$: $F_0=(1)$, $A=(1)$, $B=(2)$.
+
+\ans{w:approx} $F_n=\begin{psmallmatrix}1/n&1+1/n\\1/n&1/n\end{psmallmatrix}$,
+$\det(sI-F_n)=(s-\tfrac1n)^2-\tfrac{n+1}{n^2}$, $\lambda(F_n)=\dfrac{1+\sqrt{n+1}}n$: $1$,
+$\tfrac12$, $\tfrac13$ for $n=3,8,15$. $h_3=(\tfrac23,\tfrac13)$ and
+$h_n=\bigl(\sqrt{n+1},1\bigr)/\bigl(\sqrt{n+1}+1\bigr)$. The limits are $0$ and $(1,0)$: $\lambda(F)=0$
+with $h=(1,0)$, and indeed $F(1,0)=0$.
+
+\ans{w:primitive} $F^2=\begin{psmallmatrix}2&2\\1&3\end{psmallmatrix}>0$, with eigenvalues $4$ and $1$;
+$\lambda(F^2)=4$ with eigenvector $(1,1)$. $F(1,1)=(2,2)$, so $\lambda(F)=2=4^{1/2}$. The other
+eigenvalue of $F$ is $-1$, with eigenvector $(2,-1)$, and $(-1)^2=1$.
+
+\end{document}

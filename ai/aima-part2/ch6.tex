@@ -1,0 +1,595 @@
+% ======================================================================
+\section{Adversarial Search and Games (Chapter 6)}
+\label{sec:ch6}
+% ======================================================================
+
+Adversarial search addresses competitive multiagent environments, in which
+other agents actively work against us. Of the three possible stances (treat
+many agents as an economy, treat adversaries as environmental
+nondeterminism, or model them explicitly), this chapter takes the third, using
+game-tree search.
+
+% ----------------------------------------------------------------------
+\subsection{Two-player zero-sum games}
+
+The main class studied consists of deterministic, two-player, turn-taking,
+\emph{perfect-information} (fully observable), \emph{zero-sum} games. Zero-sum
+means what is good for one player is equally bad for the other. (Chess, with
+payoffs summing to 1, is strictly \emph{constant-sum}.) The players are
+\textsc{Max}, who moves first, and \textsc{Min}.
+
+\begin{definition}[Game]\label{def:game}
+A game consists of
+\begin{itemize}
+  \item $S_0$, the initial state;
+  \item $\fn{To-Move}(s)$, the player to move in $s$;
+  \item $\Actions(s)$, the legal moves in $s$;
+  \item $\Result(s,a)$, the transition model;
+  \item $\fn{Is-Terminal}(s)$, the terminal test;
+  \item $\fn{Utility}(s,p)$, the payoff to player $p$ at terminal state $s$
+        (chess: $1$, $0$, $\tfrac12$; backgammon: $0$ to $192$).
+\end{itemize}
+The \emph{game tree} is the search tree that follows every sequence of moves
+to a terminal state. A \emph{ply} is one move by one player.
+\end{definition}
+
+\begin{example}
+Tic-tac-toe has fewer than $9!=362{,}880$ terminal nodes and only $5{,}478$
+distinct states; the chess game tree has over $10^{40}$ nodes.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Optimal decisions in games}
+
+\begin{definition}[Minimax value]
+\[
+\fn{Minimax}(s)=\begin{cases}
+\fn{Utility}(s,\textsc{Max}) & \text{if } \fn{Is-Terminal}(s),\\
+\max_{a\in\Actions(s)}\fn{Minimax}(\Result(s,a)) & \text{if \textsc{Max} is to move},\\
+\min_{a\in\Actions(s)}\fn{Minimax}(\Result(s,a)) & \text{if \textsc{Min} is to move}.
+\end{cases}
+\]
+The \emph{minimax decision} at the root is
+$\argmax_{a\in\Actions(s)}\fn{Minimax}(\Result(s,a))$.
+\end{definition}
+
+\begin{example}[Two-ply game, Fig.~6.2]\label{ex:twoply}
+\textsc{Max} at $A$ chooses $a_1,a_2,a_3$, leading to \textsc{Min} nodes $B,C,D$
+with leaves $(3,12,8)$, $(2,4,6)$ and $(14,5,2)$. Then $B=3$, $C=2$, $D=2$ and
+$A=\max(3,2,2)=3$: the minimax decision is $a_1$.
+\end{example}
+
+\begin{proposition}
+Against an optimal \textsc{Min}, playing the minimax decision guarantees
+\textsc{Max} at least $\fn{Minimax}(S_0)$; against a suboptimal \textsc{Min},
+\textsc{Max} does at least as well.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+By induction on the height of the tree: at a \textsc{Max} node \textsc{Max}
+picks a child achieving the maximum; at a \textsc{Min} node every child, hence
+whichever \textsc{Min} picks, has value at least the minimum.
+\end{proof}
+
+\begin{remark}
+The minimax move is not necessarily best against a fallible opponent: a
+risky move whose refutation \textsc{Min} is unlikely to find may be preferable
+to a certain draw.
+\end{remark}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Minimax-Search} (Fig.~6.3)}
+\label{alg:minimax}
+\begin{algorithmic}[1]
+\Function{Minimax-Search}{$game, state$}
+  \State $player\gets game.\Call{To-Move}{state}$
+  \State $value, move\gets\Call{Max-Value}{game,state}$
+  \State \Return $move$
+\EndFunction
+\Statex
+\Function{Max-Value}{$game, state$} \Comment{returns a (utility, move) pair}
+  \If{$game.\Call{Is-Terminal}{state}$} \Return $game.\Call{Utility}{state,player}$, null \EndIf
+  \State $v\gets-\infty$
+  \For{\textbf{each} $a$ \textbf{in} $game.\Call{Actions}{state}$}
+    \State $v_2,a_2\gets\Call{Min-Value}{game,game.\textsc{Result}(state,a)}$
+    \If{$v_2>v$} $v,move\gets v_2,a$ \EndIf
+  \EndFor
+  \State \Return $v,move$
+\EndFunction
+\Statex
+\Function{Min-Value}{$game, state$}
+  \If{$game.\Call{Is-Terminal}{state}$} \Return $game.\Call{Utility}{state,player}$, null \EndIf
+  \State $v\gets+\infty$
+  \For{\textbf{each} $a$ \textbf{in} $game.\Call{Actions}{state}$}
+    \State $v_2,a_2\gets\Call{Max-Value}{game,game.\textsc{Result}(state,a)}$
+    \If{$v_2<v$} $v,move\gets v_2,a$ \EndIf
+  \EndFor
+  \State \Return $v,move$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Complexity of minimax]
+Minimax is a complete depth-first exploration of the game tree: time
+$\Oh(b^m)$, space $\Oh(bm)$ (or $\Oh(m)$ if actions are generated one at a
+time). For chess ($b\approx35$, about 80 ply) this is about $10^{123}$, which is
+infeasible.
+\end{proposition}
+
+\begin{definition}[Multiplayer games]
+With $k$ players each node carries a utility vector
+$\langle v_1,\dots,v_k\rangle$; the player to move at $n$ chooses the successor
+whose vector is best in its own component, and that vector becomes the
+\emph{backed-up value} of $n$. (In Fig.~6.4, player $C$ at node $X$ chooses
+between $\langle1,2,6\rangle$ and $\langle4,2,3\rangle$ and backs up
+$\langle1,2,6\rangle$.)
+\end{definition}
+
+\begin{remark}
+Alliances among players can emerge from purely selfish play, and break when
+they cease to be useful. In non-zero-sum games cooperation can arise even
+between two players.
+\end{remark}
+
+\subsubsection{Alpha--beta pruning}
+
+\begin{definition}[$\alpha$ and $\beta$]
+Along the current path of a depth-first search, $\alpha$ is the value of the
+best (highest) choice found so far for \textsc{Max} (``at least''), and $\beta$
+the value of the best (lowest) choice so far for \textsc{Min} (``at most'').
+Only values in the window $(\alpha,\beta)$ can affect the decision at the root.
+\end{definition}
+
+\begin{example}
+In \cref{ex:twoply}, with $x,y$ the unexamined leaves under $C$,
+\[
+\fn{Minimax}(A)=\max\big(3,\ \min(2,x,y),\ 2\big)=\max(3,z,2)=3,\qquad z\le2,
+\]
+so the root value does not depend on $x$ and $y$, which can be pruned.
+\end{example}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Alpha-Beta-Search} (Fig.~6.7)}
+\label{alg:alphabeta}
+\begin{algorithmic}[1]
+\Function{Alpha-Beta-Search}{$game, state$}
+  \State $player\gets game.\Call{To-Move}{state}$
+  \State $value, move\gets\Call{Max-Value}{game,state,-\infty,+\infty}$
+  \State \Return $move$
+\EndFunction
+\Statex
+\Function{Max-Value}{$game, state,\alpha,\beta$}
+  \If{$game.\Call{Is-Terminal}{state}$} \Return $game.\Call{Utility}{state,player}$, null \EndIf
+  \State $v\gets-\infty$
+  \For{\textbf{each} $a$ \textbf{in} $game.\Call{Actions}{state}$}
+    \State $v_2,a_2\gets\Call{Min-Value}{game,game.\textsc{Result}(state,a),\alpha,\beta}$
+    \If{$v_2>v$} $v,move\gets v_2,a$;\ $\alpha\gets\max(\alpha,v)$ \EndIf
+    \If{$v\ge\beta$} \Return $v,move$ \EndIf
+  \EndFor
+  \State \Return $v,move$
+\EndFunction
+\Statex
+\Function{Min-Value}{$game, state,\alpha,\beta$}
+  \If{$game.\Call{Is-Terminal}{state}$} \Return $game.\Call{Utility}{state,player}$, null \EndIf
+  \State $v\gets+\infty$
+  \For{\textbf{each} $a$ \textbf{in} $game.\Call{Actions}{state}$}
+    \State $v_2,a_2\gets\Call{Max-Value}{game,game.\textsc{Result}(state,a),\alpha,\beta}$
+    \If{$v_2<v$} $v,move\gets v_2,a$;\ $\beta\gets\min(\beta,v)$ \EndIf
+    \If{$v\le\alpha$} \Return $v,move$ \EndIf
+  \EndFor
+  \State \Return $v,move$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Correctness of alpha--beta]
+\fn{Alpha-Beta-Search} returns the same move and root value as
+\fn{Minimax-Search}.
+\end{theorem}
+\begin{proof}[Proof sketch]
+A subtree is abandoned only when its node's value is already known to lie
+outside $(\alpha,\beta)$: some ancestor of the opposite player already has a
+better alternative, so play never reaches the node, and its exact value cannot
+change any ancestor's choice. (Proved formally by Knuth and Moore, 1975.)
+\end{proof}
+
+\begin{example}[Alpha--beta trace, Fig.~6.5]
+Leaves 3, 12, 8 give $B=3$, so $A\ge3$. The first leaf under $C$ is 2, so
+$C\le2<3$ and $C$'s remaining two leaves are pruned. Under $D$, the leaves 14
+and then 5 keep $D$ above 3, and the final leaf 2 gives $D=2$. The decision is
+$a_1$, with value 3, and two leaves were never examined.
+\end{example}
+
+\begin{proposition}[Move ordering]
+With perfect move ordering alpha--beta examines $\Oh(b^{m/2})$ nodes, so the
+effective branching factor is $\sqrt b$ (about 6 rather than 35 for chess) and it
+searches about twice as deep as minimax in the same time. With random ordering
+it examines about $\Oh(b^{3m/4})$ nodes for moderate $b$.
+\end{proposition}
+
+\begin{definition}[Ordering and caching techniques]
+\emph{Killer moves}: moves that were best before are tried first, e.g.\ using
+the results of the previous iteration of iterative deepening. A
+\emph{transposition table} caches the values of states reached by different
+move orders (\emph{transpositions}); in chess it roughly doubles the reachable
+depth.
+\end{definition}
+
+\begin{definition}[Shannon's strategies]
+A \emph{Type A} strategy searches all moves to a fixed depth and applies an
+evaluation function (wide and shallow); a \emph{Type B} strategy ignores
+unpromising moves and follows promising lines deeply (narrow and deep).
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Heuristic alpha--beta tree search}
+
+\begin{definition}[Heuristic minimax]
+Replace \fn{Utility} by an evaluation function \fn{Eval} and
+\fn{Is-Terminal} by a cutoff test \fn{Is-Cutoff}$(s,d)$, which must be true at
+terminal states:
+\[
+\fn{H-Minimax}(s,d)=\begin{cases}
+\fn{Eval}(s,\textsc{Max}) & \text{if } \fn{Is-Cutoff}(s,d),\\
+\max_{a}\fn{H-Minimax}(\Result(s,a),d+1) & \text{if \textsc{Max} is to move},\\
+\min_{a}\fn{H-Minimax}(\Result(s,a),d+1) & \text{if \textsc{Min} is to move}.
+\end{cases}
+\]
+\end{definition}
+
+\begin{definition}[Evaluation function]
+$\fn{Eval}(s,p)$ estimates the expected utility of $s$ for $p$. It must equal
+\fn{Utility} on terminal states, lie between the utilities of a loss and a win
+elsewhere, be fast to compute, and correlate strongly with the chances of
+winning. A \emph{weighted linear} evaluation function is
+\[
+\fn{Eval}(s)=\sum_{i=1}^n w_if_i(s)
+\]
+for features $f_i$ (e.g.\ material: pawn 1, knight and bishop 3, rook 5, queen
+9) and weights $w_i$. It assumes the features contribute independently;
+nonlinear combinations capture interactions such as the bishop pair.
+\end{definition}
+
+\begin{example}[Expected-value evaluation]
+If 82\% of the states in a feature category are wins, 2\% losses and 16\%
+draws, the category's expected value is $0.82\cdot1+0.02\cdot0+0.16\cdot\tfrac12=0.90$.
+\end{example}
+
+\begin{definition}[Quiescence, horizon effect, singular extensions]
+A position is \emph{quiescent} if no pending move would swing its evaluation
+wildly; \emph{quiescence search} extends search (often only over captures)
+until quiescent positions are reached. The \emph{horizon effect} occurs when
+delaying moves push an unavoidable loss beyond the search depth (Fig.~6.9: Black
+sacrifices pawns to postpone losing a trapped bishop). A \emph{singular
+extension} continues search beyond the cutoff for a move that is clearly
+better than all others.
+\end{definition}
+
+\begin{definition}[Forward pruning]
+Pruning moves that \emph{appear} poor, at some risk of error (a Type B
+strategy). Examples: \emph{beam search} over the $n$ best moves;
+\fn{ProbCut}, which prunes nodes that are \emph{probably} outside
+$(\alpha,\beta)$ based on a shallow search and statistics from past games; and
+\emph{late move reduction}, which searches late-ordered moves to reduced depth
+and re-searches them at full depth if they score above $\alpha$.
+\end{definition}
+
+\begin{remark}
+In Othello, the \fn{ProbCut} version of \textsc{Logistello} beat the regular
+version 64\% of the time, even when the regular version had twice the time. At
+$10^6$ nodes/s, minimax reaches about 5 ply in chess; alpha--beta with a large
+transposition table reaches about 14 ply (expert level); top programs such as
+\textsc{Stockfish} often exceed 30 ply.
+\end{remark}
+
+\begin{definition}[Search versus lookup]
+Opening books replace search for the first 10--15 moves. A \emph{policy}
+maps every state to its best move; endgame tables are built by
+\emph{retrograde minimax search}: mark the terminal wins, generate
+``un-moves'', mark as won every position from which some move reaches a won
+position against all replies, and iterate. Tables exist for all endings with up
+to 7 pieces (400 trillion positions).
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Monte Carlo tree search}
+
+Go defeats heuristic alpha--beta: its branching factor starts at 361 (limiting
+search to 4--5 ply) and good evaluation functions are hard to define.
+
+\begin{definition}[Playout]
+A \emph{playout} (simulation, rollout) chooses moves for both players by a
+\emph{playout policy} until a terminal state, whose utility is given by the
+rules of the game. The value of a state is estimated by the average utility over
+many playouts (for win/loss games, the win percentage). \emph{Pure Monte Carlo
+search} runs $N$ playouts from the current state and picks the move with the
+highest win rate.
+\end{definition}
+
+\begin{definition}[MCTS]
+Monte Carlo tree search maintains a search tree and repeats four steps:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{selection}: from the root, follow the \emph{selection policy} to
+        a leaf;
+  \item \emph{expansion}: add one (or more) new children of the leaf;
+  \item \emph{simulation}: run a playout from the new child (these moves are not
+        recorded in the tree);
+  \item \emph{back-propagation}: update the win and playout counts on the path
+        back to the root.
+\end{enumerate}
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Monte-Carlo-Tree-Search} (Fig.~6.11)}
+\label{alg:mcts}
+\begin{algorithmic}[1]
+\Function{Monte-Carlo-Tree-Search}{$state$}
+  \State $tree\gets\textsc{Node}(state)$
+  \While{\Call{Is-Time-Remaining}{\,}}
+    \State $leaf\gets\Call{Select}{tree}$
+    \State $child\gets\Call{Expand}{leaf}$
+    \State $result\gets\Call{Simulate}{child}$
+    \State \Call{Back-Propagate}{$result,child$}
+  \EndWhile
+  \State \Return the move in $\Actions(state)$ whose node has the highest number of playouts
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{definition}[UCT]
+The UCT selection policy ranks children by the upper confidence bound
+\[
+\mathrm{UCB1}(n)=\frac{U(n)}{N(n)}+C\sqrt{\frac{\log N(\fn{Parent}(n))}{N(n)}},
+\]
+where $U(n)$ is the total utility of the playouts through $n$ and $N(n)$ their
+number. The first term is the \emph{exploitation} term and the second the
+\emph{exploration} term; theory suggests $C=\sqrt2$.
+\end{definition}
+
+\begin{example}[Fig.~6.10]
+Counts are wins/playouts for the player who moved into the node. Selection goes
+from the root (37/100) through 60/79 and 16/53 to the leaf 27/35; a new child is
+expanded and its playout is a win for Black. Back-propagation updates the Black
+nodes to 28/36 and 61/80 (wins and playouts) and the White nodes to 16/54 and
+37/101 (playouts only). With $C=1.4$, UCB1 prefers the 60/79 child at the root;
+with $C=1.5$ it prefers 2/11.
+\end{example}
+
+\begin{proposition}
+A playout costs time linear in the depth of the game tree. With $b=32$,
+games of 100 ply and a budget of $10^9$ states per move, minimax reaches 6 ply,
+alpha--beta with perfect ordering 12 ply, and MCTS can run $10^7$ playouts.
+\end{proposition}
+
+\begin{remark}
+MCTS is preferable when the branching factor is high or evaluation functions
+are unreliable, since an aggregate of many playouts is less sensitive to a
+single misevaluation. Its weaknesses: it may never sample a single vital line,
+and playouts can take many moves to confirm an ``obvious'' win. MCTS returns the
+most-played move (65/100 beats 2/3), and UCB1 makes this almost always the move
+with the best win rate.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Stochastic games}
+
+\begin{definition}[Expectiminimax]
+Games of chance add \emph{chance nodes}, whose branches are outcomes $r$ with
+probabilities $P(r)$:
+\[
+\fn{Expectiminimax}(s)=\begin{cases}
+\fn{Utility}(s,\textsc{Max}) & \text{if } \fn{Is-Terminal}(s),\\
+\max_a\fn{Expectiminimax}(\Result(s,a)) & \text{if \textsc{Max} is to move},\\
+\min_a\fn{Expectiminimax}(\Result(s,a)) & \text{if \textsc{Min} is to move},\\
+\sum_rP(r)\,\fn{Expectiminimax}(\Result(s,r)) & \text{if $s$ is a chance node}.
+\end{cases}
+\]
+\end{definition}
+
+\begin{example}[Backgammon dice]
+Two dice give 36 equally likely ordered rolls but 21 distinct rolls: the six
+doubles have probability $1/36$ each and the other 15 have $1/18$ each, and
+$6\cdot\frac1{36}+15\cdot\frac1{18}=1$.
+\end{example}
+
+\begin{proposition}[Scale sensitivity]
+With chance nodes, an order-preserving transformation of leaf values can
+change the best move.
+\end{proposition}
+\begin{proof}[Example (Fig.~6.14)]
+With chance probabilities $0.9/0.1$ and leaf values $1,2,3,4$, move $a_1$ is
+worth $0.9\cdot2+0.1\cdot3=2.1$ and $a_2$ is worth $0.9\cdot1+0.1\cdot4=1.3$, so
+$a_1$ is best. Replacing them by $1,20,30,400$ (same order) gives $21$ versus
+$40.9$, so $a_2$ is best.
+\end{proof}
+
+\begin{corollary}
+In games of chance, $\fn{Eval}$ should be a positive linear transformation of
+the probability of winning (more generally, of expected utility).
+\end{corollary}
+
+\begin{proposition}[Complexity]
+Expectiminimax takes $\Oh(b^mn^m)$ time, where $n$ is the number of distinct
+chance outcomes. For backgammon ($n=21$, $b\approx20$ but up to 4000 on doubles)
+only about 3 ply is feasible.
+\end{proposition}
+
+\begin{lemma}[Bounding chance nodes]
+If all utilities lie in $[U_{\min},U_{\max}]$, a chance node $C$ with
+outcomes $r_1,\dots,r_k$ of which $r_1,\dots,r_j$ have been evaluated (values
+$v_i$) satisfies
+\[
+\sum_{i\le j}P(r_i)v_i+\Big(\sum_{i>j}P(r_i)\Big)U_{\min}\ \le\ v(C)\ \le\
+\sum_{i\le j}P(r_i)v_i+\Big(\sum_{i>j}P(r_i)\Big)U_{\max},
+\]
+so alpha--beta-style pruning applies to chance nodes.
+\end{lemma}
+\begin{proof}[Proof (supplied)]
+$v(C)=\sum_iP(r_i)v_i$, and each unevaluated $v_i$ lies in
+$[U_{\min},U_{\max}]$.
+\end{proof}
+
+% ----------------------------------------------------------------------
+\subsection{Partially observable games}
+
+\begin{definition}[Kriegspiel]
+Partially observable chess: each player sees only their own pieces, and a
+referee announces illegal moves, captures (``capture on square $X$''), checks
+(by knight, rank, file, long or short diagonal), and checkmate or stalemate.
+The belief state is the set of board states consistent with all percepts so far,
+maintained by the update step of \cref{sec:ch4}; the opponent is the source of
+nondeterminism.
+\end{definition}
+
+\begin{definition}[Strategies under partial observability]
+A strategy specifies a move for every possible percept sequence. A
+\emph{guaranteed checkmate} mates in every board state of the belief state,
+whatever the opponent does; it is found by AND--OR search in belief-state space
+(midgame mates up to depth 9 are often found). A \emph{probabilistic checkmate}
+works with probability 1 (or $1-\epsilon$) over the randomization of the winner's
+moves. An \emph{accidental checkmate} succeeds only because the opponent's pieces
+happen to be in the right places.
+\end{definition}
+
+\begin{example}
+White's initial belief state is a singleton; after White's first move and
+Black's reply it has 20 states. KBNK is won by probabilistic checkmate; KBBK is
+won with probability $1-\epsilon$ for arbitrarily small (but nonzero)
+$\epsilon$.
+\end{example}
+
+\begin{remark}
+Optimal play under partial observability requires some randomness, so as not
+to reveal information. The resulting circularity (state probabilities depend on
+the strategy and vice versa) is resolved by game-theoretic equilibria (Ch.~17).
+\end{remark}
+
+\begin{definition}[Averaging over clairvoyance]
+For card games, treat the deal as a single chance node and play as if the game
+were fully observable afterwards:
+\[
+a^*=\argmax_a\sum_sP(s)\,\fn{Minimax}(\Result(s,a)).
+\]
+In practice the sum is approximated by sampling $N\approx100$--$1000$ deals,
+often combined with abstraction (treating similar hands as identical).
+\end{definition}
+
+\begin{proposition}
+Averaging over clairvoyance never chooses information-gathering actions,
+never hides information from the opponent or signals to a partner, and never
+bluffs, because it assumes every future state will be fully observable.
+\end{proposition}
+
+\begin{example}[The roads story]
+On days 1 and 2 road B leads to a fork with two pots of gold on one branch and a
+fatal bus on the other, and you can see which is which; on day 3 you are not
+told. Clairvoyant averaging chooses B on day 3 too, ignoring that at the fork you
+would not know which way to turn.
+\end{example}
+
+\begin{remark}
+In bridge each player sees two hands, leaving
+$\binom{26}{13}=10{,}400{,}600$ possible deals. \textsc{Libratus} beat top
+no-limit hold'em professionals using abstraction and about 25 million CPU-hours.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Limitations of game search}
+
+\begin{example}[Evaluation errors, Fig.~6.16]
+A \textsc{Min} node with leaves $99,1000,1000,1000$ has value 99 and one with
+leaves $100,101,102,100$ has value 100, so minimax prefers the second. If every
+evaluation has independent Gaussian error with standard deviation $\sigma$, the
+first is actually better 58\% of the time for $\sigma=2$ and 71\% for $\sigma=5$.
+\end{example}
+
+\begin{remark}
+Further limitations: both alpha--beta and MCTS spend effort on moves that
+are obviously best or symmetric instead of reasoning about the value of
+computation (\emph{metareasoning}); they reason only at the level of individual
+moves rather than abstract goals; and they rely on hand-crafted knowledge unless
+it is learned (as by \textsc{AlphaZero}).
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Chapter summary}
+\begin{itemize}
+  \item A game is defined by its initial state, legal actions, transition
+        model, terminal test and utility function.
+  \item Minimax selects optimal moves in deterministic, turn-taking, two-player
+        zero-sum games of perfect information; alpha--beta computes the same
+        move far more efficiently.
+  \item Search is cut off and heuristic evaluation functions estimate cutoff
+        states; MCTS instead averages playouts to the end of the game.
+  \item Opening books and endgame tables replace search by lookup.
+  \item Games of chance use expectiminimax; imperfect-information games
+        require reasoning about belief states, approximated by averaging over
+        clairvoyance.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+\begin{exercise}[H]
+Draw the complete game tree for tic-tac-toe after the moves X in the centre,
+O in a corner, X in the opposite corner, down to terminal states (use symmetry).
+Compute the minimax value of the position.
+\end{exercise}
+
+\begin{exercise}[H]
+Run alpha--beta on \cref{ex:twoply} with the children of $D$ in the order
+$2,5,14$. Which leaves are pruned now? Compare with Fig.~6.5.
+\end{exercise}
+
+\begin{exercise}[H]
+For a uniform tree of depth 4 and branching factor 3 whose leaves, from left
+to right, are $1,2,\dots,81$, count the leaves examined by alpha--beta with
+left-to-right ordering, and with the best possible ordering.
+\end{exercise}
+
+\begin{exercise}
+Show that with perfect ordering alpha--beta examines
+$b^{\lceil m/2\rceil}+b^{\lfloor m/2\rfloor}-1$ leaves of a uniform tree of
+depth $m$ (Knuth and Moore, 1975).
+\end{exercise}
+
+\begin{exercise}
+Prove that applying a strictly increasing transformation to all leaf values
+never changes the minimax decision in a deterministic game, and contrast this
+with the Fig.~6.14 example.
+\end{exercise}
+
+\begin{exercise}[H]
+Compute UCB1 for the three children of the root in Fig.~6.10 (60/79, 1/10,
+2/11, parent 100 playouts) for $C=1.4$ and $C=1.5$, and verify which child is
+selected in each case.
+\end{exercise}
+
+\begin{exercise}[H]
+Compute the expectiminimax value of a two-ply backgammon-like tree of your
+choice with three chance outcomes, and show where the bounds of the chance-node
+lemma allow pruning when utilities lie in $[-2,2]$.
+\end{exercise}
+
+\begin{exercise}
+Give a multiplayer game tree in which the backed-up vectors induce an
+``alliance'' between two weaker players against a stronger one.
+\end{exercise}
+
+\begin{exercise}
+Explain why a Type A program suffers from the horizon effect and how
+singular extensions mitigate it. Construct a small game tree illustrating the
+effect.
+\end{exercise}
+
+\begin{exercise}
+Formalize the roads story as a partially observable game and show that the
+optimal day-3 action is A, while averaging over clairvoyance chooses B.
+\end{exercise}
+
+\paragraph{Historical notes.} Minimax is traced to Zermelo (1912); Shannon
+(1950) set out the main ideas of computer chess; alpha--beta is due to McCarthy
+(1956), analysed by Knuth and Moore (1975). Expectiminimax is due to Michie
+(1966); UCT to Kocsis and Szepesv\'ari (2006). \textsc{Deep Blue} beat Kasparov
+in 1997; checkers was solved as a draw in 2007. \textsc{AlphaGo} beat Lee Sedol
+4--1 (March 2016) and Ke Jie 3--0 (May 2017); the book dates these 2015 and
+2016. \textsc{AlphaZero} (2017) learned chess, shogi and Go from self-play alone.

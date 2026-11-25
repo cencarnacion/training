@@ -1,0 +1,1320 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\Htwo}{H_2}
+\newcommand{\T}{\mathsf{T}}
+\newcommand{\GT}{G^{\T}}
+\newcommand{\bs}[1]{\ensuremath{\mathtt{#1}}}
+\newcommand{\shat}{\hat s}
+\newcommand{\pb}{p_{\mathrm b}}
+\newcommand{\pB}{p_{\mathrm B}}
+\newcommand{\E}{\mathcal E}
+\newcommand{\var}{\operatorname{var}}
+\newcommand{\Rep}[1]{\mathrm{R}_{#1}}
+% the three-circle picture of the (7,4) Hamming code: #1..#7 are the labels of bits 1..7
+\newcommand{\hamcircles}[7]{%
+\begin{tikzpicture}[scale=1.15,baseline=(current bounding box.center),font=\small]
+\draw[semithick] (0,0.6) circle (1);
+\draw[semithick] (0.52,-0.3) circle (1);
+\draw[semithick] (-0.52,-0.3) circle (1);
+\node at (-0.6,0.35) {#1};
+\node at (0.6,0.35) {#2};
+\node at (0,0) {#3};
+\node at (0,-0.7) {#4};
+\node at (0,1.15) {#5};
+\node at (1.0,-0.65) {#6};
+\node at (-1.0,-0.65) {#7};
+\end{tikzpicture}}
+
+% Book items keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's argument, step by step.}\ }{\par\smallskip}
+
+\title{MacKay, \emph{Information Theory, Inference, and Learning Algorithms}\\
+(Draft 2.3.5, February 2002), Chapter 1\\[2pt]
+\large Introduction to Information Theory\\[2pt]
+\normalsize Every definition, example and result, with exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, example, exercise result and claim of Chapter~1 is stated with the book's label
+(Example~0.1, equation (1.7), Figure~1.9, Algorithm~1.2, \dots). Claims the book makes in running text
+get a descriptive tag. Section~$k$ here is the book's \S1.$k$. Section~0 covers the two-page preface
+``About Chapter~1'' (the binomial distribution and Stirling's approximation), whose examples and
+equations the book itself numbers $0.n$. Gap exercises are numbered by section, so Exercise~2.5
+belongs to \S1.2.
+
+The numbering is that of the February 2002 draft. The published 2003 edition renumbers some
+exercises, figures and equations, and from Chapter~4 onward its chapters are in a different order.
+
+After each result you get the book's argument as an outline when it has steps worth separating. Every
+step the book skips, asserts, or leaves to one of its own exercises is marked \gapref{gap:map} and
+points to a numbered \emph{gap exercise}. To keep the two kinds of exercise apart, the book's
+exercises are always called ``Book Ex.~1.$n$''; ``Ex.''\ and ``Exercise'' alone mean a gap exercise
+of this document. Where a gap exercise is a book exercise, that is noted as ``(= Book Ex.~1.$n$)''.
+The book prints solutions for all nine of its Chapter~1 exercises; where it does, the final answer is
+stated here so that you can check yours. Numbers that go beyond the book's solutions (exact error
+probabilities, exact polynomials, counts) were computed by machine, and are marked ``by machine''.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete computations
+that need only the definitions of that section. Read the definitions, do the warm-ups, then start on
+the arguments. Answers are in the last section; all of them were computed by machine.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item \textbf{Probability.} Elementary discrete probability: joint and conditional probability,
+independence, expectation and variance, and Bayes' theorem
+$P(s\mid r)=P(r\mid s)P(s)/P(r)$. The book reviews this notation in Chapter~2.
+\item \textbf{Logarithms.} $\ln$ is the natural logarithm and $\log$ is $\log_2$, as in the book.
+In the book's solution to Book Ex.~1.2, ``log'' in a ratio of two logarithms can be read in any base;
+its numbers there ($-15$, $1.7$, $-0.44$) are base~10.
+\item \textbf{Binary arithmetic.} Bits are added modulo 2: $\bs1+\bs1=\bs0$. Vectors of bits are added
+componentwise, and matrices act on them modulo 2. The \emph{weight} of a binary vector is its number
+of $\bs1$s. The \emph{(Hamming) distance} between two vectors of the same length is the number of
+positions where they differ, which is the weight of their sum.
+\item \textbf{Approximation signs.} The book writes $\simeq$ loosely. Here $a\simeq b$ always comes
+with a statement of what is meant: equality of leading terms as $f\to0$, a ratio tending to $1$ as
+$N\to\infty$, or agreement of logarithms to leading order in $N$.
+\item \textbf{The channel.} Unless said otherwise the channel is the binary symmetric channel with
+noise level $f$, and $0<f<1/2$.
+\end{itemize}
+
+\subsection*{Text notes}
+The PDF text is reliable. The quirks of extraction are these. Binomial coefficients come out as
+an inverted exclamation mark and a cent sign around ``$N$'', or as an accented ``A !'', with $N$ and
+$r$ on separate lines.
+Exponents and subscripts are flattened, so ``$f\ 2$'' is $f^2$, ``R23'' is $\Rep3^2$, and
+``$2N\,H2(r/N)$'' is $2^{N\Htwo(r/N)}$. ``$6=$'' is $\ne$, ``d$N/2$e'' is $\lceil N/2\rceil$, and
+``GTs'' is $\GT s$. Figures 1.9 and 1.11 (the three circles) were read from the page images and are
+redrawn below; Figures 1.2, 1.7 and 1.12 are pictures of a noisy image and are described only by
+their captions. The PDF page is the book page $+1$.
+
+%======================================================================
+\setcounter{section}{-1}
+\section{Preliminaries: the binomial distribution and Stirling's approximation (About Chapter 1)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[A small binomial]\label{w:binsmall}
+A coin with $f=1/4$ is tossed $N=4$ times. Write down $P(r\mid f,N)$ for $r=0,\dots,4$ as fractions,
+check that they add up to $1$, and compute the mean and variance directly from the five numbers.
+Compare with $Nf$ and $Nf(1-f)$.
+\end{warm}
+
+\begin{warm}[Figure 0.1]\label{w:binfig}
+For $f=0.3$, $N=10$ compute $P(r=3)$, the mean and the standard deviation of $r$. Which value of $r$ is
+most probable?
+\end{warm}
+
+\begin{warm}[Three tosses]\label{w:binthree}
+For $f=0.1$, $N=3$ compute the four probabilities $P(r)$. What is $P(r\ge2)$? (You will meet this
+number again in \S1.2.)
+\end{warm}
+
+\begin{warm}[Stirling at $x=10$]\label{w:stirling}
+Compute $10!$, then $x^xe^{-x}$ and $x^xe^{-x}\sqrt{2\pi x}$ at $x=10$. Give the ratio of each
+approximation to $10!$.
+\end{warm}
+
+\begin{warm}[Binary entropy]\label{w:h2}
+Compute $\Htwo(x)$ to three decimals for $x=0.1,\ 0.25,\ 1/3,\ 0.5$. Which $x<1/2$ has
+$\Htwo(x)\approx1/2$: is it nearer $0.11$ or $0.25$?
+\end{warm}
+
+\begin{warm}[Approximating a binomial coefficient]\label{w:binapprox}
+Compute $\binom{10}{3}$ and $\log\binom{10}{3}$. Compare with $N\Htwo(r/N)$ from (0.15) and with the
+corrected value from (0.17). Do the same for $\binom{100}{10}$.
+\end{warm}
+
+\begin{warm}[Poisson against Gaussian]\label{w:poisson}
+For $\lambda=15$ (Figure~0.2) compute $P(r=15\mid\lambda)$ and the right-hand side of (0.9) at $r=15$.
+Do the same at $r=10$.
+\end{warm}
+
+\begin{defn}{Example 0.1 (binomial distribution)}
+A bent coin has probability $f$ of coming up heads and is tossed $N$ times independently. The number
+of heads $r$ has the \emph{binomial distribution}
+\[
+P(r\mid f,N)=\binom Nr f^r(1-f)^{N-r},\qquad r=0,1,\dots,N. \tag{0.1}
+\]
+The mean and variance are defined by $\E[r]=\sum_r P(r\mid f,N)\,r$ (0.2) and
+$\var[r]=\E[(r-\E[r])^2]=\E[r^2]-(\E[r])^2$ (0.3, 0.4).
+\end{defn}
+
+\begin{result}{Equations (0.5)--(0.7)}
+For any random variables $x,y$, $\E[x+y]=\E[x]+\E[y]$; if $x$ and $y$ are independent,
+$\var[x+y]=\var[x]+\var[y]$ (0.5). Consequently
+\[
+\E[r]=Nf,\qquad \var[r]=Nf(1-f). \tag{0.7}
+\]
+\end{result}
+
+\begin{outline}
+Write $r$ as the sum of $N$ independent indicator variables, one per toss. Each has mean $f$ and
+variance $f\cdot1^2+(1-f)\cdot0^2-f^2=f(1-f)$ (0.6). Add, using (0.5) \gapref{gap:binom}.
+\end{outline}
+
+\begin{gap}[``In general'' and the form of (0.1)]\label{gap:binom}
+\begin{enumerate}[(a)]
+\item Derive (0.1): show that each particular sequence of tosses with $r$ heads has probability
+$f^r(1-f)^{N-r}$ and count the sequences. Check that the probabilities sum to $1$.
+\item Prove both halves of (0.5) for random variables taking finitely many values. Where is
+independence used? Give two dependent variables for which the variances do not add.
+\item Prove the second equality in (0.3)--(0.4).
+\item Obtain $\E[r]=Nf$ a second way, directly from the sum (0.2), using
+$r\binom Nr=N\binom{N-1}{r-1}$. Obtain $\E[r(r-1)]=N(N-1)f^2$ the same way and recover $\var[r]$.
+\item Show that $P(r+1\mid f,N)/P(r\mid f,N)=\dfrac{N-r}{r+1}\cdot\dfrac f{1-f}$. Deduce that the
+probabilities increase up to $r=\lfloor (N+1)f\rfloor$ and decrease afterwards, so a most probable
+value is $\lfloor(N+1)f\rfloor$. This ratio is used again in Ex.~\ref{gap:binbound} and
+Ex.~\ref{gap:rn}.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (Poisson distribution), equation (0.8)}
+For $\lambda>0$,
+$P(r\mid\lambda)=e^{-\lambda}\lambda^r/r!$ for $r\in\{0,1,2,\dots\}$.
+\end{defn}
+
+\begin{result}{Claim (Stirling's approximation), equations (0.9)--(0.12)}
+For large $\lambda$ the Poisson distribution is well approximated near $r\simeq\lambda$ by a Gaussian
+with mean $\lambda$ and variance $\lambda$:
+\[
+e^{-\lambda}\frac{\lambda^r}{r!}\simeq\frac1{\sqrt{2\pi\lambda}}\,e^{-(r-\lambda)^2/2\lambda}. \tag{0.9}
+\]
+Setting $r=\lambda$ gives
+\[
+x!\simeq x^xe^{-x}\sqrt{2\pi x}\quad\Longleftrightarrow\quad
+\ln x!\simeq x\ln x-x+\tfrac12\ln2\pi x. \tag{0.12}
+\]
+\end{result}
+
+\begin{outline}
+(1) Assert (0.9). (2) Put $r=\lambda$: $e^{-\lambda}\lambda^\lambda/\lambda!\simeq1/\sqrt{2\pi\lambda}$
+(0.10). (3) Rearrange to (0.11) and rename $\lambda$ as $x$. Step (1) is not proved
+\gapref{gap:stirling}.
+\end{outline}
+
+\begin{gap}[The Gaussian approximation is asserted]\label{gap:stirling}
+\begin{enumerate}[(a)]
+\item Show that the Poisson distribution is normalized and has mean $\lambda$ and variance $\lambda$,
+so the Gaussian in (0.9) is the one with matching mean and variance.
+\item Show that the sum of independent Poisson variables with parameters $\lambda_1,\lambda_2$ is
+Poisson with parameter $\lambda_1+\lambda_2$. So for integer $\lambda$ a Poisson($\lambda$) variable
+is a sum of $\lambda$ independent Poisson($1$) variables. Say which theorem then makes (0.9)
+plausible, and why that theorem (a statement about probabilities of intervals) does not by itself
+give the value of a single probability $P(r=\lambda)$. The derivation is therefore a heuristic.
+\item Prove the leading-order statement honestly: by comparing $\ln x!=\sum_{k=1}^x\ln k$ with
+$\int\ln t\,dt$, show $x\ln x-x+1\le\ln x!\le (x+1)\ln(x+1)-x$ for integers $x\ge1$, and deduce
+$\ln x!=x\ln x-x+O(\ln x)$.
+\item The true statement behind (0.12) is $x!\big/\bigl(x^xe^{-x}\sqrt{2\pi x}\bigr)\to1$ as
+$x\to\infty$. Check it numerically at $x=5,10,20$. (By machine the ratios
+$x^xe^{-x}\sqrt{2\pi x}/x!$ are $0.9835$, $0.9917$, $0.9958$; without the factor $\sqrt{2\pi x}$ they
+are $0.175$, $0.125$, $0.089$.) Guess the form of the next correction from the three numbers.
+\item The preface begins by recalling ``$x!\simeq x^xe^{-x}$''. In what sense is that true, given
+that the ratio in (d) tends to $0$?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equation (0.13)}
+\[
+\ln\binom Nr\simeq (N-r)\ln\frac N{N-r}+r\ln\frac Nr. \tag{0.13}
+\]
+\end{result}
+
+\begin{defn}{Definition (binary entropy function), equation (0.14)}
+\[
+\Htwo(x)\equiv x\log\frac1x+(1-x)\log\frac1{1-x},\qquad 0\le x\le1, \tag{0.14}
+\]
+with $\log=\log_2$ and the convention $0\log(1/0)=0$. Figure~0.3 is its graph: it rises from
+$\Htwo(0)=0$ to $\Htwo(1/2)=1$ and falls symmetrically to $\Htwo(1)=0$.
+\end{defn}
+
+\begin{result}{Equations (0.15)--(0.17)}
+\[
+\log\binom Nr\simeq N\Htwo(r/N),\qquad\text{equivalently}\qquad \binom Nr\simeq2^{N\Htwo(r/N)},
+\tag{0.15, 0.16}
+\]
+and to the next order
+\[
+\log\binom Nr\simeq N\Htwo(r/N)-\tfrac12\log\Bigl[2\pi N\,\frac{N-r}N\,\frac rN\Bigr]. \tag{0.17}
+\]
+\end{result}
+
+\begin{gap}[The steps from (0.12) to (0.17) are omitted]\label{gap:binapprox}
+\begin{enumerate}[(a)]
+\item Substitute $\ln x!\simeq x\ln x-x$ into $\ln\binom Nr=\ln N!-\ln(N-r)!-\ln r!$ and obtain (0.13).
+Note which terms cancel.
+\item Divide (0.13) by $\ln2$ and rewrite it as (0.15). Why is it legitimate to ``rewrite in any
+base''?
+\item Repeat (a) with the full approximation (0.12) and obtain (0.17).
+\item In what sense is (0.16) ``equivalent'' to (0.15)? Using (0.17), show that the ratio
+$\binom Nr\big/2^{N\Htwo(r/N)}$ does \emph{not} tend to $1$ when $r/N$ is held fixed in $(0,1)$;
+it behaves like $1/\sqrt{2\pi N(r/N)(1-r/N)}$. So $\simeq$ in (0.16) means agreement of logarithms to
+leading order in $N$.
+\item Prove the properties of $\Htwo$ visible in Figure~0.3: $\Htwo(x)=\Htwo(1-x)$;
+$\Htwo'(x)=\log\frac{1-x}x$ (use the margin note $\partial\log_2x/\partial x=1/(x\ln2)$); $\Htwo$ is
+strictly concave; its maximum is $\Htwo(1/2)=1$. Show also $\Htwo(x)\to0$ as $x\to0$, which justifies
+the convention at the endpoints.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equation (1.21) (used in the book's solution to Book Ex.~1.2)}
+For integers $0\le K\le N$,
+\[
+\frac1{N+1}\,2^{N\Htwo(K/N)}\le\binom NK\le2^{N\Htwo(K/N)}. \tag{1.21}
+\]
+\end{result}
+
+\begin{gap}[Stated without proof]\label{gap:binbound}
+Let $p=K/N$ and consider the binomial distribution $P(k\mid p,N)$.
+\begin{enumerate}[(a)]
+\item Show that $P(K\mid p,N)=\binom NK2^{-N\Htwo(K/N)}$.
+\item The upper bound: a single probability is at most $1$.
+\item The lower bound: by Ex.~\ref{gap:binom}(e), $k=K$ is a most probable value when $f=K/N$ and
+$K<N$ (the case $K=N$ is trivial). There are $N+1$ values, so the largest probability is at least
+$1/(N+1)$.
+\item The book says the approximation $\binom NK\simeq2^{N\Htwo(K/N)}$ ``introduces an error of order
+$\sqrt N$, as shown in equation (0.17)''. Make this precise: for $K/N$ fixed, the true factor between
+the two sides grows like a constant times $\sqrt N$, which lies between the factors $1$ and $N+1$
+allowed by (1.21).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{How can we achieve perfect communication over an imperfect, noisy communication channel? (\S1.1)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Adding noise]\label{w:addnoise}
+All arithmetic is modulo 2. (i) The transmitted vector is $t=\bs{1011001}$ and the noise vector is
+$n=\bs{0100100}$. Find the received vector $r=t+n$. (ii) The transmitted vector is $t=\bs{1110001}$
+and the received vector is $r=\bs{1010011}$. Find $n$.
+\end{warm}
+
+\begin{warm}[Seven bits through the channel]\label{w:seven}
+With $f=0.1$, seven bits are sent. Find the probability that all seven arrive correctly, that
+exactly one is flipped, and that two or more are flipped.
+\end{warm}
+
+\begin{warm}[The probability of a noise vector]\label{w:pn}
+With $f=0.1$, what is the probability of the particular noise vector $n=\bs{0010010001}$? Is it more
+or less probable than $n=\bs{0000000000}$? Than the event ``exactly three flips''?
+\end{warm}
+
+\begin{warm}[Figure 1.2]\label{w:tenk}
+$10\,000$ bits are sent with $f=0.1$. Find the mean and standard deviation of the number of flipped
+bits.
+\end{warm}
+
+\begin{warm}[Inferring the input]\label{w:bscpost}
+A single bit $x$ is sent with $f=0.1$ and $y=\bs1$ is received. Compute $P(y=\bs1)$ and
+$P(x=\bs1\mid y=\bs1)$ when (i) $P(x=\bs1)=1/2$; (ii) $P(x=\bs1)=0.2$.
+\end{warm}
+
+\begin{warm}[A gigabyte a day]\label{w:gigabyte}
+Count the bits read in ten years at one gigabyte ($8\times10^9$ bits) per day. If each bit is wrong
+with probability $10^{-15}$ independently, what is the expected number of errors?
+\end{warm}
+
+\begin{defn}{Definition (noisy channels; examples of \S1.1)}
+A \emph{noisy channel} carries a message from one point to another, or from one time to a later
+time, and may corrupt it. The book's examples: an analogue telephone line between two modems; the
+radio link from the Galileo spacecraft to earth; reproducing cells (parent DNA to daughter DNA); a
+disc drive (write now, read later). A \emph{bit} is a binary digit, $\bs0$ or $\bs1$.
+\end{defn}
+
+\begin{defn}{Definition (binary symmetric channel), Figure 1.1}
+The transmitted symbol is $x\in\{\bs0,\bs1\}$ and the received symbol is $y\in\{\bs0,\bs1\}$. Each bit
+is transmitted correctly with probability $1-f$ and flipped with probability $f$, independently of
+all other bits:
+\begin{align*}
+P(y=\bs0\mid x=\bs0)&=1-f, & P(y=\bs0\mid x=\bs1)&=f,\\
+P(y=\bs1\mid x=\bs0)&=f, & P(y=\bs1\mid x=\bs1)&=1-f.
+\end{align*}
+$f$ is the \emph{noise level}. Equivalently (\S1.2), the channel adds modulo 2 a \emph{noise vector}
+$n$ to the transmitted vector $t$, giving $r=t+n$, where the bits of $n$ are independent and each is
+$\bs1$ with probability $f$.
+\end{defn}
+
+\begin{gap}[The two descriptions agree]\label{gap:bsc}
+\begin{enumerate}[(a)]
+\item Show that the description by transition probabilities and the description $r=t+n$ are the
+same, provided $n$ is independent of $t$.
+\item Show that a particular noise vector of length $N$ and weight $w$ has probability
+$f^w(1-f)^{N-w}$, and that for $f<1/2$ this is strictly decreasing in $w$. So ``more flips'' always
+means ``less probable''. This is the fact behind every decoder in the chapter.
+\item Show that $P(r\mid t)=f^{d}(1-f)^{N-d}$, where $d$ is the distance between $r$ and $t$.
+\item What happens to (b) when $f>1/2$? Show that a channel with noise level $f>1/2$ followed by a
+device that flips every bit is a binary symmetric channel with noise level $1-f$, so the assumption
+$f<1/2$ loses nothing. What can be communicated when $f=1/2$? (Show $y$ is independent of $x$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (the required reliability, \S1.1)}
+A useful disc drive would flip no bits in its lifetime. Reading and writing a gigabyte per day for
+ten years requires a bit error probability of the order of $10^{-15}$ or smaller.
+\end{result}
+
+\begin{gap}\label{gap:fifteen}
+Reproduce the estimate. Let $M$ be the number of bits handled in the lifetime and $p$ the bit error
+probability. Show that the probability of at least one error is at most $Mp$ and is
+$1-(1-p)^M\approx Mp$ when $Mp$ is small. With $M\approx3\times10^{13}$ (Warm-up~\ref{w:gigabyte}),
+which $p$ gives one expected error, and which gives a $97\%$ chance of none?
+\end{gap}
+
+\begin{defn}{Definition (the physical solution and the system solution), Figure 1.3}
+The \emph{physical solution} improves the channel itself (better components, evacuating the
+enclosure, a larger magnetic patch per bit, more power or cooling), at increasing cost. The
+\emph{system solution} keeps the channel and adds an \emph{encoder} before it and a \emph{decoder}
+after it:
+\[
+s\ \xrightarrow{\ \text{encoder}\ }\ t\ \xrightarrow{\ \text{noisy channel}\ }\ r\
+\xrightarrow{\ \text{decoder}\ }\ \shat .
+\]
+The encoder turns the \emph{source message} $s$ into the \emph{transmitted message} $t$ by adding
+redundancy. The channel delivers the \emph{received message} $r$. The decoder uses the known
+redundancy to infer both $s$ and the noise. \emph{Information theory} studies the theoretical limits
+of such systems; \emph{coding theory} constructs practical encoders and decoders.
+\end{defn}
+
+\begin{gap}[``infer both the original signal and the added noise'']\label{gap:both}
+Suppose the encoder is a one-to-one map $s\mapsto t(s)$ and the channel is $r=t+n$. Show that, given
+$r$, choosing a value for $s$ is the same as choosing a value for $n$: the hypotheses about $s$
+correspond one-to-one to the noise vectors $n=r+t(s)$. So a decoder that names $\shat$ has
+implicitly named the noise.
+\end{gap}
+
+%======================================================================
+\section{Error-correcting codes for the binary symmetric channel (\S1.2)}
+%======================================================================
+
+\subsection*{Warm-ups}
+The (7,4) Hamming code is used through its picture: the seven bits sit in three circles, and each
+circle must contain an even number of $\bs1$s. The top circle holds bits $1,2,3,5$, the right
+circle bits $2,3,4,6$, the left circle bits $1,3,4,7$.
+\begin{center}
+\hamcircles{$t_1$}{$t_2$}{$t_3$}{$t_4$}{$t_5$}{$t_6$}{$t_7$}
+\qquad\qquad
+\hamcircles{\bs1}{\bs0}{\bs0}{\bs0}{\bs1}{\bs0}{\bs1}
+\end{center}
+On the right is the codeword $\bs{1000101}$ for $s=\bs{1000}$ (Figure~1.9(b)).
+
+\begin{warm}[$\Rep3$ end to end]\label{w:r3run}
+Encode $s=\bs{1011001}$ with $\Rep3$. Add the noise vector
+$n=\bs{000\,010\,110\,000\,001\,111\,000}$ and decode by majority vote. Which source bits are decoded
+wrongly? Which errors were corrected?
+\end{warm}
+
+\begin{warm}[Likelihood ratios and posteriors]\label{w:lr}
+Take $f=0.1$, so $\gamma=(1-f)/f=9$. For each of $r=\bs{011}$, $\bs{111}$ and $\bs{010}$ find the
+likelihood ratio $P(r\mid s=\bs1)/P(r\mid s=\bs0)$ and the posterior probability $P(s=\bs1\mid r)$ when
+$P(s=\bs1)=1/2$.
+\end{warm}
+
+\begin{warm}[When the majority is wrong]\label{w:prior}
+Repeat Warm-up~\ref{w:lr} for $r=\bs{011}$ with prior $P(s=\bs1)=1/100$, and again with
+$P(s=\bs1)=1/10$. What should the decoder guess in each case?
+\end{warm}
+
+\begin{warm}[Error probabilities of repetition codes]\label{w:rnvalues}
+With $f=0.1$ compute the probability that a majority vote is wrong for $\Rep3$, $\Rep5$ and $\Rep7$.
+Compute it for $\Rep3$ with $f=0.01$ and with $f=1/4$.
+\end{warm}
+
+\begin{warm}[Hamming encoding]\label{w:hamenc}
+Encode $s=\bs{1011}$, $\bs{0110}$, $\bs{1101}$ and $\bs{0011}$ with the (7,4) Hamming code, by filling in
+the circles. Check your answers against Figure~1.10 and against $t=\GT s$.
+\end{warm}
+
+\begin{warm}[Syndromes]\label{w:syndrome}
+For each received vector compute the syndrome $z$ (the parities of the top, right and left circles,
+in that order), name the bit that the decoder of Algorithm~1.2 unflips, and give $\shat$:
+\[
+\bs{1100101},\qquad \bs{1000001},\qquad\bs{0111110},\qquad\bs{1011011},\qquad\bs{0010011}.
+\]
+\end{warm}
+
+\begin{warm}[Two flips]\label{w:twoflips}
+The codeword $\bs{0000000}$ is sent and the first two bits are flipped. Find the syndrome and the
+decoder's output. How many of the seven bits of the output are wrong, and how many of the four
+source bits? Repeat when the last two bits are flipped instead.
+\end{warm}
+
+\begin{warm}[Weights]\label{w:weights}
+From Figure~1.10, count the codewords of each weight. What is the smallest distance between
+$\bs{1000101}$ and another codeword? Add $\bs{1000101}$ and $\bs{0100110}$ modulo 2 and check that the
+sum is in the table.
+\end{warm}
+
+\subsection*{Repetition codes}
+
+\begin{defn}{Definition (repetition code $\Rep3$), Figure 1.4}
+Each source bit is transmitted three times: $\bs0\mapsto\bs{000}$ and $\bs1\mapsto\bs{111}$. More
+generally $\Rep N$ repeats each bit $N$ times. Retransmission is not allowed: there is one chance to
+encode, transmit and decode.
+\end{defn}
+
+\begin{defn}{Example (Figures 1.5 and 1.6)}
+With $s=\bs{0010110}$ and noise
+$n=\bs{000\,001\,000\,000\,101\,000\,000}$ the received vector is
+$r=\bs{000\,001\,111\,000\,010\,111\,000}$. Majority vote gives $\shat=\bs{0010010}$: the single flip in
+the second block is corrected, and the two flips in the fifth block cause an undetected error.
+\end{defn}
+
+\begin{defn}{Definition (optimal decoder, posterior, likelihood), equations (1.1)--(1.3)}
+The \emph{optimal} decoder is the one with the smallest probability of being wrong. For one source
+bit $s$ encoded as $t(s)$ and received as $r=r_1r_2r_3$,
+\[
+P(s\mid r_1r_2r_3)=\frac{P(r_1r_2r_3\mid s)\,P(s)}{P(r_1r_2r_3)}. \tag{1.1}
+\]
+$P(s)$ is the \emph{prior probability}, $P(r\mid s)$, as a function of $s$, is the \emph{likelihood},
+and $P(s\mid r)$ is the \emph{posterior probability}. The optimal decision is $\shat=\bs0$ if
+$P(s=\bs0\mid r)>P(s=\bs1\mid r)$ and $\shat=\bs1$ otherwise.
+\end{defn}
+
+\begin{result}{Claim (majority vote is optimal for $\Rep3$), equations (1.4)--(1.6), Algorithm 1.1}
+Assume $P(s=\bs0)=P(s=\bs1)=1/2$ and a binary symmetric channel with $f<1/2$. Then
+\[
+P(r\mid s)=\prod_{n=1}^NP(r_n\mid t_n(s)),\qquad
+P(r_n\mid t_n)=\begin{cases}1-f&r_n=t_n\\ f&r_n\ne t_n,\end{cases} \tag{1.4, 1.5}
+\]
+with $N=3$, and the likelihood ratio is
+\[
+\frac{P(r\mid s=\bs1)}{P(r\mid s=\bs0)}=\prod_{n=1}^N\frac{P(r_n\mid t_n(\bs1))}{P(r_n\mid t_n(\bs0))}
+=\gamma^{\,(\#\bs1\text{s in }r)-(\#\bs0\text{s in }r)},\qquad \gamma\equiv\frac{1-f}f>1. \tag{1.6}
+\]
+So the optimal decoder takes a majority vote. Algorithm~1.1 lists the eight cases: $\bs{000}$ has
+ratio $\gamma^{-3}$; $\bs{001},\bs{010},\bs{100}$ have $\gamma^{-1}$; $\bs{101},\bs{110},\bs{011}$ have
+$\gamma^{1}$; $\bs{111}$ has $\gamma^{3}$; the decoded bit is $\bs1$ exactly when the ratio exceeds $1$.
+\end{result}
+
+\begin{outline}
+(1) The optimal decision picks the more probable value of $s$ given $r$ \gapref{gap:map}.
+(2) The denominator $P(r)$ is common to (1.2) and (1.3), so it does not affect the decision.
+(3) With equal priors, comparing posteriors is comparing likelihoods. (4) The likelihood factorizes
+(1.4), each factor of the ratio is $\gamma$ if $r_n=\bs1$ and $1/\gamma$ if $r_n=\bs0$, and
+$\gamma>1$, so the hypothesis with more ``votes'' wins.
+\end{outline}
+
+\begin{gap}[``optimal in the sense of having the smallest probability of being wrong'']\label{gap:map}
+\begin{enumerate}[(a)]
+\item Let a decoder be any function $r\mapsto\shat(r)$. Write its probability of being right as
+$\sum_rP(r)\,P(s=\shat(r)\mid r)$ and deduce that it is maximized by choosing, for each $r$, a value
+of $s$ with the largest posterior probability. This is step (1), which the book states as a
+definition of ``optimal decision'' without proof.
+\item Where does (1.4) use the definition of the channel? Derive each factor of (1.6).
+\item Show that with $N$ odd there are no ties, and that the posterior is
+$P(s=\bs1\mid r)=\gamma^{k}/(1+\gamma^{k})$ with $k=(\#\bs1\text{s})-(\#\bs0\text{s})$ when the priors
+are equal.
+\item Drop the assumption of equal priors. Show that the optimal decoder guesses $\bs1$ exactly when
+$\gamma^{k}>P(s=\bs0)/P(s=\bs1)$. For $\Rep3$ and $f=0.1$, how small must $P(s=\bs1)$ be before the
+optimal decoder outputs $\bs0$ on $r=\bs{011}$? Before it outputs $\bs0$ on $r=\bs{111}$? (By machine:
+below $1/10$; below $1/730$.)
+\item What is the optimal decoder for $\Rep3$ if $f>1/2$? If $f=1/2$?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Book Ex.~1.1, equation (1.19)}
+For $\Rep3$ with majority-vote decoding on a binary symmetric channel with noise level $f$,
+\[
+\pb=\pB=3f^2(1-f)+f^3=3f^2-2f^3. \tag{1.19}
+\]
+For small $f$ this is dominated by $3f^2$. With $f=0.1$, $\pb\simeq0.03$ (exactly $0.028$), and the
+rate has fallen to $1/3$ (Figure~1.7).
+\end{result}
+
+\begin{gap}[= Book Ex.~1.1]\label{gap:r3}
+\begin{enumerate}[(a)]
+\item Derive (1.19): the decoder errs exactly when two or three of the three bits are flipped, and
+these are the binomial probabilities $P(r=2\mid f,3)$ and $P(r=3\mid f,3)$.
+\item The exercise asks you to show that the error probability \emph{is reduced}. Prove
+$3f^2-2f^3<f$ for $0<f<1/2$, with equality at $f=0$ and $f=1/2$, and the opposite inequality for
+$1/2<f<1$. (Factor $f-3f^2+2f^3$.)
+\item Why is $\pb=\pB$ for this code, when blocks are one source bit long?
+\item Define the \emph{rate} of a code as source bits per transmitted bit and check the rate $1/3$.
+Justify the book's remark that three noisy gigabyte drives make one gigabyte drive with $\pb=0.03$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Book Ex.~1.2, equations (1.7), (1.20)--(1.29)}
+(a) For odd $N$ the repetition code $\Rep N$ has
+\[
+\pb=\sum_{n=(N+1)/2}^{N}\binom Nnf^n(1-f)^{N-n}. \tag{1.7}
+\]
+(b) The largest term is the first, $n=(N+1)/2$ (1.20). (c) Using $\binom N{N/2}\simeq2^N$,
+\[
+\pb\simeq2^N\bigl(f(1-f)\bigr)^{N/2}=\bigl(4f(1-f)\bigr)^{N/2}, \tag{1.22}
+\]
+and more carefully, using $\binom N{N/2}\simeq2^N/\sqrt{2\pi N/4}$ (1.23),
+\[
+\pb\simeq\binom N{(N+1)/2}f^{(N+1)/2}(1-f)^{(N-1)/2}
+\simeq\frac1{\sqrt{\pi N/8}}\,f\,\bigl[4f(1-f)\bigr]^{(N-1)/2}. \tag{1.25--1.27}
+\]
+(d) For $f=0.1$, setting (1.22) equal to $10^{-15}$ gives $N\simeq68$; solving (1.27) iteratively
+gives $N\simeq61$. So a rate of about $1/60$ is needed, that is, sixty noisy drives per reliable
+drive (Figure~1.8).
+\end{result}
+
+\begin{gap}[= Book Ex.~1.2]\label{gap:rn}
+\begin{enumerate}[(a)]
+\item Prove (1.7), using that majority vote is optimal for every odd $N$ (the proof for $N=3$ does
+not use $N=3$).
+\item Show that the ratio of the term $n$ of (1.7) to the term $n+1$ is
+$\dfrac{n+1}{N-n}\cdot\dfrac{1-f}f>1$ for $n\ge(N+1)/2$, so the terms decrease and the first is the
+largest. Show that the first is $\dfrac{N+3}{N-1}\cdot\dfrac{1-f}f$ times the second. For $f=0.1$
+this is $9(N+3)/(N-1)$: $27$ for $N=3$, $18$ for $N=5$, tending to $9$. (The book's solution does not
+answer this part.)
+\item Derive (1.22) from the largest term and (1.21). State what $\simeq$ means here: which factors
+have been dropped, and how large are they?
+\item Derive (1.23) from (0.17) with $r=N/2$. Then follow the book's alternative: explain each
+$\simeq$ in
+\[
+1=\sum_K\binom NK2^{-N}\simeq2^{-N}\binom N{N/2}\sum_{r=-N/2}^{N/2}e^{-r^2/2\sigma^2}
+\simeq2^{-N}\binom N{N/2}\sqrt{2\pi}\,\sigma,\qquad\sigma=\sqrt{N/4}. \tag{1.24}
+\]
+Where does $\sigma^2=N/4$ come from? Which step is the same unproved Gaussian approximation as in
+Ex.~\ref{gap:stirling}(b)?
+\item Derive (1.26) and (1.27) from (1.25) and (1.23), treating $\binom N{(N+1)/2}$ as
+$\binom N{N/2}$. Why is that harmless?
+\item Reproduce (d). First $N\simeq2\log10^{-15}/\log\bigl(4f(1-f)\bigr)$ (by machine: $67.6$).
+Then iterate (1.28),
+\[
+\frac{N-1}2\simeq\frac{\log10^{-15}+\log\bigl(\sqrt{\pi N/8}\,/f\bigr)}{\log 4f(1-f)},
+\]
+from $N=68$. With base-10 logarithms the numbers are $(-15+1.71)/(-0.444)$, and the iteration
+settles at $N\approx61.0$.
+\item Check against exact values of (1.7), computed by machine for $f=0.1$: $\pb(\Rep{59})=3.1\times10^{-15}$,
+$\pb(\Rep{61})=1.10\times10^{-15}$, $\pb(\Rep{63})=3.9\times10^{-16}$. The approximation (1.27) gives
+$1.00\times10^{-15}$ at $N=61$, which is the size of the largest term alone ($0.99\times10^{-15}$).
+Explain the remaining $10\%$ from part (b): the tail is roughly a geometric series with ratio $1/9.6$.
+The first odd $N$ with $\pb\le10^{-15}$ is $63$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Block codes: the (7,4) Hamming code}
+
+\begin{defn}{Definition (block code, linear block code, parity-check bits)}
+A \emph{block code} is a rule converting a sequence $s$ of $K$ source bits into a transmitted
+sequence $t$ of $N$ bits, with $N>K$ to add redundancy. In a \emph{linear} block code the extra
+$N-K$ bits are linear functions (modulo 2) of the $K$ source bits; they are called
+\emph{parity-check bits}. The \emph{rate} is $R=K/N$.
+\end{defn}
+
+\begin{defn}{Definition ((7,4) Hamming code), Figures 1.9 and 1.10}
+$N=7$, $K=4$. The seven transmitted bits are arranged in three intersecting circles as drawn at the
+start of this section. Set $t_1t_2t_3t_4=s_1s_2s_3s_4$ and choose $t_5,t_6,t_7$ so that each circle
+contains an even number of $\bs1$s:
+\[
+t_5=s_1+s_2+s_3,\qquad t_6=s_2+s_3+s_4,\qquad t_7=s_1+s_3+s_4\pmod 2 .
+\]
+The sixteen codewords (Figure~1.10) are
+\begin{center}
+\begin{tabular}{cc@{\qquad}cc@{\qquad}cc@{\qquad}cc}
+$s$&$t$&$s$&$t$&$s$&$t$&$s$&$t$\\ \hline
+\bs{0000}&\bs{0000000}&\bs{0100}&\bs{0100110}&\bs{1000}&\bs{1000101}&\bs{1100}&\bs{1100011}\\
+\bs{0001}&\bs{0001011}&\bs{0101}&\bs{0101101}&\bs{1001}&\bs{1001110}&\bs{1101}&\bs{1101000}\\
+\bs{0010}&\bs{0010111}&\bs{0110}&\bs{0110001}&\bs{1010}&\bs{1010010}&\bs{1110}&\bs{1110100}\\
+\bs{0011}&\bs{0011100}&\bs{0111}&\bs{0111010}&\bs{1011}&\bs{1011001}&\bs{1111}&\bs{1111111}
+\end{tabular}
+\end{center}
+Any two codewords differ in at least three bits (caption of Figure~1.10).
+\end{defn}
+
+\begin{defn}{Definition (generator matrix), equations (1.8)--(1.11)}
+With $s$ and $t$ as column vectors, $t=\GT s$ modulo 2 (1.8), where
+\[
+\GT=\begin{pmatrix}1&0&0&0\\0&1&0&0\\0&0&1&0\\0&0&0&1\\1&1&1&0\\0&1&1&1\\1&0&1&1\end{pmatrix},
+\qquad
+G=\begin{pmatrix}1&0&0&0&1&0&1\\0&1&0&0&1&1&0\\0&0&1&0&1&1&1\\0&0&0&1&0&1&1\end{pmatrix}.
+\tag{1.9, 1.11}
+\]
+With row vectors the same code is $t=sG$ (1.10). The four rows of $G$ are basis vectors in the
+seven-dimensional binary space, and the sixteen codewords are all their linear combinations.
+\end{defn}
+
+\begin{gap}[The table, linearity and the caption of Figure 1.10]\label{gap:hamlinear}
+\begin{enumerate}[(a)]
+\item Check that $t=\GT s$ reproduces the circle rule, and that the four rows of $G$ are the
+codewords of $s=\bs{1000},\bs{0100},\bs{0010},\bs{0001}$.
+\item Show that the set of codewords of any linear code is closed under addition modulo 2, and that
+the map $s\mapsto t$ is one-to-one here. Deduce that there are exactly $2^4$ codewords.
+\item Show that for a linear code the smallest distance between two distinct codewords equals the
+smallest weight of a non-zero codeword. (Distance is the weight of the sum.)
+\item Using (c), prove the caption: no non-zero codeword has weight $1$ or $2$. Argue from the
+circles, by cases on the number of $\bs1$s among $s_1,\dots,s_4$, or read it off the table. The
+weights are: one codeword of weight $0$, seven of weight $3$, seven of weight $4$, one of weight $7$
+(by machine).
+\item Show that if $t$ is a codeword then so is its complement $t+\bs{1111111}$. This explains the
+symmetry of the list of weights.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (optimal decoding is nearest-codeword decoding, \S1.2)}
+If the channel is binary symmetric with $f<1/2$ and all source vectors are equiprobable, the optimal
+decoder outputs the $s$ whose codeword $t(s)$ differs from $r$ in the fewest bits. The book says
+``refer to the likelihood function (1.6) to see why''.
+\end{result}
+
+\begin{gap}[``Refer to (1.6)'']\label{gap:nearest}
+\begin{enumerate}[(a)]
+\item Use Ex.~\ref{gap:map}(a) for the sixteen hypotheses: with equal priors the best guess
+maximizes $P(r\mid s)$. This decoder minimizes the probability of \emph{block} error.
+\item By Ex.~\ref{gap:bsc}(c), $P(r\mid s)=(1-f)^N\gamma^{-d(r,t(s))}$ with $\gamma=(1-f)/f>1$.
+Conclude.
+\item If two codewords are equally near, either choice is optimal. Show from
+Ex.~\ref{gap:perfect}(b) that this never happens for the (7,4) Hamming code.
+\item The book's ``more efficient way'' replaces sixteen comparisons by three parity checks. How
+many comparisons would the brute-force method need for a code with $K=100$?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (syndrome; syndrome decoding), Figure 1.11, Algorithm 1.2}
+Write the received bits $r_1,\dots,r_7$ into the circles. A circle with odd parity is \emph{violated}
+(``unhappy''). The \emph{syndrome} is $z=(z_1,z_2,z_3)$, where $z_i=\bs1$ if circle $i$ is violated,
+taking the circles in the order of the parity bits $r_5,r_6,r_7$ (top, right, left). The decoder
+looks for the single bit that lies inside every violated circle and outside every satisfied circle,
+and unflips it:
+\begin{center}
+\begin{tabular}{l|cccccccc}
+Syndrome $z$&\bs{000}&\bs{001}&\bs{010}&\bs{011}&\bs{100}&\bs{101}&\bs{110}&\bs{111}\\ \hline
+Unflip this bit&none&$r_7$&$r_6$&$r_4$&$r_5$&$r_1$&$r_2$&$r_3$
+\end{tabular}
+\end{center}
+The book's examples all start from $t=\bs{1000101}$. (a) Bit 2 flipped: $r=\bs{1100101}$,
+$z=\bs{110}$, suspect $r_2$. (b) The parity bit $t_5$ flipped: $z=\bs{100}$, suspect $r_5$. (c) The
+central bit flipped: $z=\bs{111}$, suspect $r_3$. (d) Bits $3$ and $7$ flipped: $r=\bs{1010100}$,
+$z=\bs{110}$, the decoder unflips $r_2$ and outputs $\bs{1110100}$, which has three errors (e).
+\end{defn}
+
+\begin{result}{Claim (syndrome decoding is optimal; two flips give three errors, \S1.2)}
+Each of the seven single-bit flips produces a different non-zero syndrome, and the only other
+syndrome is zero. For a binary symmetric channel with small $f$ the optimal decoder is
+Algorithm~1.2. Any other noise pattern with the same syndrome has more flips and so is less
+probable. With this decoder, any two-bit error pattern leads to a decoded seven-bit vector that
+contains three errors.
+\end{result}
+
+\begin{gap}[``If you try flipping any one of the seven bits, you'll find\dots'']\label{gap:syndrome}
+\begin{enumerate}[(a)]
+\item Show that the syndrome of $r=t+n$ depends only on $n$ (the circles of a codeword are all
+even, and parities add). So the syndrome of a single flip of bit $j$ is the list of circles
+containing bit $j$.
+\item Read the seven lists off the picture and check that they are the seven non-zero vectors of
+length 3, each once, and that they agree with Algorithm~1.2.
+\item Prove optimality for every $f<1/2$, not only for small $f$: by Ex.~\ref{gap:nearest} the
+optimal decoder outputs the codeword nearest to $r$, equivalently the lowest-weight $n$ with the
+observed syndrome. Show that the lowest-weight $n$ is unique and has weight $0$ or $1$.
+\item Prove the last sentence of the claim. Let $n$ have weight $2$ and let $e$ be the single bit
+the decoder unflips. Show $n+e$ is a non-zero codeword of weight at most $3$, hence exactly $3$, and
+that $n+e$ is the difference between the decoder's output and $t$.
+\item More generally, show that the decoder's output is always a codeword, and that it equals $t$
+if and only if $n$ has weight at most $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (parity-check matrix), equations (1.12)--(1.15)}
+Write $\GT=\begin{pmatrix}I_4\\P\end{pmatrix}$ (1.12) with $P$ the $3\times4$ block of (1.9). The
+\emph{parity-check matrix} is $H=\begin{pmatrix}-P&I_3\end{pmatrix}$, which modulo 2 is
+\[
+H=\begin{pmatrix}P&I_3\end{pmatrix}=
+\begin{pmatrix}1&1&1&0&1&0&0\\0&1&1&1&0&1&0\\1&0&1&1&0&0&1\end{pmatrix}. \tag{1.13}
+\]
+The syndrome is $z=Hr$. In words: recompute the three parity bits from $r_1r_2r_3r_4$ and compare
+them with $r_5r_6r_7$. Every codeword satisfies $Ht=0$ (1.14). Since $r=\GT s+n$, the
+\emph{syndrome-decoding problem} is to find the most probable $n$ with
+\[
+Hn=z. \tag{1.15}
+\]
+A decoder that solves it is a \emph{maximum-likelihood decoder}.
+\end{defn}
+
+\begin{gap}[= Book Ex.~1.3, and the sentences around it]\label{gap:hgt}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~1.3) Evaluate the $3\times4$ matrix $H\GT$ modulo 2 and show it is zero. Do it once
+by multiplying out and once in block form: $H\GT=P\,I_4+I_3P=P+P$. Deduce (1.14).
+\item Show that $z=Hr$ is the syndrome defined by the circles, and that $Hr=Hn$. Show that the
+columns of $H$ are the syndromes of the single flips (compare Ex.~\ref{gap:syndrome}(b)).
+\item Show the converse of (1.14): if $Ht=0$ then $t$ is a codeword. (Count: the solutions of
+$Ht=0$ form a space of dimension $7-\operatorname{rank}H$.) So the codewords are exactly the vectors
+with zero syndrome.
+\item Show that the vectors $n$ with a given syndrome $z$ are $n_0+c$, with $n_0$ one solution of
+(1.15) and $c$ ranging over the sixteen codewords.
+\item The same construction for $\Rep3$: write its $\GT$ ($3\times1$) and $H$ ($2\times3$), list the
+syndromes of the eight received vectors, and check that syndrome decoding is majority vote.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (summary of the (7,4) Hamming code's properties, \S1.2)}
+Every vector of length 7 is either a codeword or one flip away from a codeword. There are
+$2\times2\times2=8$ syndromes: seven non-zero ones, one for each one-bit error pattern, and the zero
+syndrome for the zero-noise case. A decoding error occurs whenever the noise has flipped more than
+one bit in a block of seven.
+\end{result}
+
+\begin{gap}[The first sentence is asserted]\label{gap:perfect}
+\begin{enumerate}[(a)]
+\item Prove it from Ex.~\ref{gap:syndrome}: given $r$, unflipping the bit named by its syndrome
+gives a vector with zero syndrome.
+\item Prove it again by counting. The sixteen sets ``codeword plus its seven neighbours'' are
+disjoint (why?) and each has $8$ elements. $16\times8=2^7$.
+\item Deduce that each vector that is not a codeword is one flip away from \emph{exactly one}
+codeword.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (block error and bit error), equations (1.16), (1.17)}
+The \emph{probability of block error} is the probability that one or more decoded bits in a block
+fail to match the source bits, and the \emph{probability of bit error} is the average probability
+that a decoded bit fails to match the corresponding source bit:
+\[
+\pB=P(\shat\ne s),\qquad \pb=\frac1K\sum_{k=1}^KP(\shat_k\ne s_k). \tag{1.16, 1.17}
+\]
+\end{defn}
+
+\begin{gap}\label{gap:pbpB}
+Show that $\pB/K\le\pb\le\pB$ for any block code with $K$ source bits, and that $\pb$ is the expected
+fraction of source bits decoded wrongly. When is $\pb=\pB$?
+\end{gap}
+
+\begin{result}{Book Ex.~1.4}
+For the (7,4) Hamming code the received strings (a) $\bs{1101011}$, (b) $\bs{0110110}$,
+(c) $\bs{0100111}$, (d) $\bs{1111111}$ decode to $\shat=$ (a) $\bs{1100}$, (b) $\bs{0100}$,
+(c) $\bs{0100}$, (d) $\bs{1111}$.
+\end{result}
+
+\begin{gap}[= Book Ex.~1.4]\label{gap:decode}
+Decode the four strings. For each give the syndrome and the bit unflipped. (By machine the syndromes
+are $\bs{011}$, $\bs{111}$, $\bs{001}$, $\bs{000}$.) In (b) and (c) the answers agree; how far apart are
+the two received strings, and why is that consistent?
+\end{gap}
+
+\begin{result}{Book Ex.~1.5, equations (1.30)--(1.32)}
+For the (7,4) Hamming code on a binary symmetric channel,
+\[
+\pB=\sum_{r=2}^7\binom7rf^r(1-f)^{7-r}\simeq\binom72f^2=21f^2,\qquad
+\pb\simeq\tfrac37\,\pB\simeq9f^2 \tag{1.30--1.32}
+\]
+to leading order in $f$. With $f=0.1$ about $7\%$ of the decoded bits are in error (Figure~1.12),
+and the errors are correlated: often two or three successive decoded bits are flipped.
+\end{result}
+
+\begin{outline}
+(a) A block error occurs exactly when two or more bits are flipped. (b) In the most probable bad
+case the noise has weight $2$ and the decoder flips a third bit, so three of the seven bits of the
+decoded block are wrong. The code protects all seven bits symmetrically, so each bit is wrong with
+probability $3/7$ of $\pB$; the book says the symmetry ``can be proved by showing that the role of a
+parity bit can be exchanged with a source bit and the resulting code is still a (7,4) Hamming
+code'' \gapref{gap:hampb}.
+\end{outline}
+
+\begin{gap}[= Book Ex.~1.5, with the symmetry claim proved by counting]\label{gap:hampb}
+\begin{enumerate}[(a)]
+\item Derive (1.30) from Ex.~\ref{gap:syndrome}(e), and expand it to get the leading term
+$21f^2$. By machine the exact polynomial is
+\[
+\pB=21f^2-70f^3+105f^4-84f^5+35f^6-6f^7 .
+\]
+Check it against $1-(1-f)^7-7f(1-f)^6$.
+\item Avoid the symmetry argument. By Ex.~\ref{gap:syndrome}(d) each of the $21$ weight-2 noise
+patterns $\{i,j\}$ is completed by the decoder to a weight-3 codeword containing $i$ and $j$. Show
+that two different weight-3 codewords share at most one position, so each pair $\{i,j\}$ lies in
+exactly one of the seven weight-3 codewords, and each such codeword accounts for three pairs
+($7\times3=21$).
+\item From Figure~1.10 check that each of the seven positions lies in exactly three weight-3
+codewords. Deduce that each bit is corrupted by exactly $9$ of the $21$ weight-2 patterns, and hence
+$\pb=9f^2+O(f^3)$.
+\item By machine, enumerating all $128$ noise vectors, the exact bit error probability is
+\[
+\pb=9f^2-26f^3+30f^4-12f^5 ,
+\]
+and the same polynomial is obtained if the average is taken over all seven bits rather than the
+four source bits. At $f=0.1$: $\pB=0.1497$ and $\pb=0.0669$, the book's ``about $7\%$''. The leading
+terms alone give $0.21$ and $0.09$; why are they so far off at $f=0.1$?
+\item Explain the correlation of errors seen in Figure~1.12 from (b).
+\item (The book's symmetry remark.) Show that exchanging positions $3\leftrightarrow5$ and, at the
+same time, $6\leftrightarrow7$ maps the set of sixteen codewords to itself. It moves the parity bit
+$t_5$ to a source position, as the book's remark requires. Permuting the three circles is also a
+symmetry; which positions can it exchange? By machine the code has $168$ such symmetries, and they
+carry every position to every other. Because of (c), that full statement is not needed here.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Book Ex.~1.6}
+The noise vectors that give the all-zero syndrome are exactly the sixteen codewords. Fifteen of them
+are non-zero.
+\end{result}
+
+\begin{gap}[= Book Ex.~1.6]\label{gap:zerosyn}
+Prove it from Ex.~\ref{gap:hgt}(c). What does the decoder output when the noise vector is a
+non-zero codeword, and how many of the source bits are then wrong at least? Show that the
+probability that a block error goes entirely unnoticed by the parity checks is
+$7f^3(1-f)^4+7f^4(1-f)^3+f^7$.
+\end{gap}
+
+\begin{result}{Book Ex.~1.7}
+Whenever two or more bits are flipped in a block, a block decoding error results: at least one of
+the four \emph{source} bits is decoded wrongly. More generally, if any linear code is decoded with
+its optimal decoder and the decoded vector differs from the transmitted one anywhere in the block,
+some source bits are in error.
+\end{result}
+
+\begin{outline}
+The decoded pattern is a codeword. If it agreed with $t$ on the source bits and differed on the
+parity bits, there would be two codewords with the same source bits; but the parity bits are a
+function of the source bits.
+\end{outline}
+
+\begin{gap}[= Book Ex.~1.7]\label{gap:sourcebits}
+\begin{enumerate}[(a)]
+\item Write out the argument, quoting Ex.~\ref{gap:syndrome}(e) for ``the decoded pattern is a
+codeword different from $t$''.
+\item The general statement needs two hypotheses that the book leaves implicit: the code is
+\emph{systematic} (the source bits appear among the transmitted bits) and the decoder always outputs
+a codeword. Where is each used? Is linearity used?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Book Ex.~1.8, equations (1.33), (1.34)}
+Let $\Rep3^2$ be $\Rep3$ concatenated with $\Rep3$, decoded in two stages: majority vote on each of
+three triples, then majority vote on the three results. To leading order
+\[
+\pb(\Rep3^2)\simeq3\bigl[\pb(\Rep3)\bigr]^2\simeq27f^4,\qquad
+\pb(\Rep9)\simeq\binom95f^5(1-f)^4\simeq126f^5 . \tag{1.33, 1.34}
+\]
+So the two-stage decoder is suboptimal: some noise vectors of weight four cause it to fail. Its
+advantage is that it needs less computation (remember three bits and count to three, rather than
+count to nine). Concatenation lets large codes be implemented with simple hardware.
+\end{result}
+
+\begin{gap}[= Book Ex.~1.8]\label{gap:concat}
+\begin{enumerate}[(a)]
+\item Show that as a code $\Rep3^2$ is $\Rep9$; only the decoders differ.
+\item Show that the outputs of the three first-stage decoders are independent and each is wrong
+with probability $p=3f^2-2f^3$, so that exactly $\pb(\Rep3^2)=3p^2-2p^3$. Expand to get $27f^4$.
+By machine,
+\begin{align*}
+\pb(\Rep3^2)&=27f^4-36f^5-42f^6+108f^7-72f^8+16f^9,\\
+\pb(\Rep9)&=126f^5-420f^6+540f^7-315f^8+70f^9 .
+\end{align*}
+\item Count the weight-4 noise vectors that defeat the two-stage decoder and check that the count
+is the coefficient $27$ (out of $\binom94=126$ vectors of weight four).
+\item At $f=0.1$ the values are $\pb(\Rep3^2)=2.31\times10^{-3}$ and $\pb(\Rep9)=8.9\times10^{-4}$ (by
+machine). Why must the second be the smaller for every $f<1/2$, without any computation?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (summary of codes' performances), Figure 1.13}
+Figure~1.13 plots $(R,\pb)$ at $f=0.1$ for the repetition codes, the (7,4) Hamming code and the BCH
+codes $(15,7)$, $(31,16)$, $(511,76)$, $(1023,101)$. Linear block codes can do better than repetition
+codes, but ``the asymptotic situation still looks grim'': the codes with very small $\pb$ have small
+rates.
+\end{result}
+
+\begin{result}{Book Ex.~1.9, Figures 1.15--1.17, equation (1.35)}
+(The exercise asks you to design a code; the book's solution is one example.) A linear code can be
+described by a bipartite graph with \emph{bit nodes} and \emph{parity-check nodes}: check node $i$ is
+joined to bit node $j$ exactly when $H_{ij}=1$. For the (7,4) Hamming code this is Figure~1.15, with
+$7$ bit nodes and $3$ check nodes. The \emph{dodecahedron code} puts a bit on each of the $30$ edges
+of a dodecahedron and a parity check at each of its $20$ vertices. Then:
+\begin{itemize}
+\item every column of $H$ has weight $2$ and every row weight $3$;
+\item only $M=19$ of the $20$ checks are independent, so $K=N-M=11$ and the code is a $(30,11)$ code;
+\item flipping the five bits round a face satisfies all checks, so there are $12$ codewords of
+weight $5$; the lowest weight is $5$, so the \emph{distance} is $d=5$;
+\item a code with distance $5$ corrects all double bit-flips but not all triple bit-flips, so for
+small $f$ the error probability is dominated by a term of order $f^3$, ``perhaps something like''
+\[
+12\binom53f^3(1-f)^{27}. \tag{1.35}
+\]
+\end{itemize}
+The best linear codes have graphs that are more tangled, like the $(16,4)$ low-density parity-check
+code of Figure~1.17 ($N=16$, $M=12$, each bit in three checks). Nonlinear codes can also be good but
+are harder to encode and decode.
+\end{result}
+
+\begin{gap}[The claims in the book's solution to Book Ex.~1.9]\label{gap:dodeca}
+\begin{enumerate}[(a)]
+\item Draw the bipartite graph of the (7,4) Hamming code from (1.13) and check the degrees of all
+ten nodes.
+\item For the dodecahedron code, show that the sum of all $20$ rows of $H$ is zero, so the twentieth
+check is implied by the other nineteen. Show that no smaller set of rows sums to zero, using that
+the dodecahedron is connected, and conclude $\operatorname{rank}H=19$. (By machine: rank $19$,
+and any $19$ rows are independent.)
+\item Show that a set of edges is a codeword exactly when every vertex meets an even number of
+them. Deduce that a non-zero codeword contains a cycle, hence has weight at least the length of the
+shortest cycle, which is $5$; and that the codewords of weight $5$ are the $12$ faces. By machine
+the weights that occur are $0,5,8,9,10,\dots,20$, with $1,12,30,20,72,\dots$ codewords.
+\item Define the distance $d$ of a code as the smallest distance between distinct codewords. Show
+that nearest-codeword decoding corrects every pattern of at most $\lfloor(d-1)/2\rfloor$ flips, and
+that some pattern of $\lfloor(d-1)/2\rfloor+1$ flips is not corrected. Check $d=3$ for the Hamming
+code against Ex.~\ref{gap:syndrome}.
+\item Justify (1.35) as a count: the weight-3 patterns that lie inside a face are nearer to that
+face's codeword than to zero. By machine these $12\binom53=120$ patterns (of $\binom{30}3=4060$) are
+the only weight-3 patterns that nearest-codeword decoding gets wrong, and there are no ties. So
+(1.35) is exactly the leading term of the block error probability of the optimal decoder. Its value
+at $f=0.1$ is $0.0070$; why is that not a good estimate of $\pB$ at $f=0.1$? (How many flips are
+expected in $30$ bits?)
+\item Check the parameters of Figure~1.17: with $N=16$ bits each in $j=3$ checks and $M=12$ checks,
+how many bits does each check involve? What rate results if all checks are independent?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{What performance can the best codes achieve? (\S1.3)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Capacities]\label{w:cap}
+Compute $C(f)=1-\Htwo(f)$ for $f=0,\ 0.01,\ 0.1,\ 0.25,\ 0.5$ and $0.9$.
+\end{warm}
+
+\begin{warm}[Which side of the capacity?]\label{w:rates}
+With $f=0.1$, give the rate of each of $\Rep3$, $\Rep5$, the (7,4) Hamming code, BCH$(15,7)$,
+BCH$(31,16)$ and BCH$(511,76)$, and say whether it is below $C$.
+\end{warm}
+
+\begin{warm}[Disc drives]\label{w:drives}
+With $f=0.1$, compute $1/C$. How many noisy one-gigabyte drives per reliable gigabyte does a code of
+rate $R$ use, and what is the smallest whole number that the theorem permits?
+\end{warm}
+
+\begin{warm}[Points on the Shannon limit]\label{w:limit}
+With $f=0.1$, the boundary in Figure~1.14 is $R=C/(1-\Htwo(\pb))$. Compute the largest achievable
+rate when the tolerated bit error probability is $\pb=0.028$ (what $\Rep3$ delivers), $\pb=0.0669$
+(what the Hamming code delivers), $\pb=0.01$ and $\pb=0.1$. Compare the first two with the rates
+$1/3$ and $4/7$.
+\end{warm}
+
+\begin{warm}[The limit read the other way]\label{w:limitinv}
+With $f=0.1$, find the smallest bit error probability that the Shannon limit allows at rate
+$R=4/7$, and at rate $R=3/4$. What does it allow at $R=1/3$?
+\end{warm}
+
+\begin{defn}{Definition (achievable points; capacity)}
+A point $(R,\pb)$ is \emph{achievable} for a channel if some encoder and decoder of rate $R$ have bit
+error probability $\pb$. The \emph{capacity} $C$ of the channel is the maximum rate at which
+communication is possible with arbitrarily small $\pb$.
+\end{defn}
+
+\begin{result}{Claim (the belief before 1948, \S1.3)}
+It was widely believed that the boundary between achievable and non-achievable points in the
+$(R,\pb)$ plane passes through the origin, so that $\pb\to0$ forces $R\to0$.
+\end{result}
+
+\begin{gap}[Repetition codes fit the old belief]\label{gap:belief}
+Show from (1.7) that $\pb(\Rep N)\to0$ as $N\to\infty$ through odd values, while the rate $1/N\to0$.
+(Use Ex.~\ref{gap:rn}(b) to bound the sum by a geometric series times its first term, and (1.21).)
+Show also that $\pb(\Rep N)$ is decreasing in odd $N$ for $f=0.1$, at least for the values in
+Warm-up~\ref{w:rnvalues}.
+\end{gap}
+
+\begin{result}{Shannon's noisy-channel coding theorem (statement only), Figure 1.14, equation (1.18)}
+The boundary between achievable and non-achievable points meets the $R$ axis at a non-zero value
+$R=C$. For any channel there are codes that communicate with arbitrarily small $\pb$ at non-zero
+rates. For the binary symmetric channel with noise level $f$,
+\[
+C(f)=1-\Htwo(f)=1-\Bigl[f\log_2\frac1f+(1-f)\log_2\frac1{1-f}\Bigr], \tag{1.18}
+\]
+and the boundary (the solid curve of Figure~1.14, the \emph{Shannon limit}) is
+$R=C/(1-\Htwo(\pb))$. For $f=0.1$, $C\simeq0.53$.
+\end{result}
+
+\begin{gap}[Properties of the two formulas]\label{gap:capacity}
+The theorem itself is deferred to the book's Chapter~11. These parts need only
+Ex.~\ref{gap:binapprox}(e).
+\begin{enumerate}[(a)]
+\item Show $C(f)=C(1-f)$, $C(0)=C(1)=1$, $C(1/2)=0$, and that $C$ is strictly decreasing on
+$[0,1/2]$. Relate the first and third statements to Ex.~\ref{gap:bsc}(d).
+\item Check $C(0.1)\simeq0.53$.
+\item Show that along the Shannon limit $R$ increases from $C$ at $\pb=0$ to $1$ at $\pb=f$. What
+simple scheme achieves the endpoint $(R,\pb)=(1,f)$? Why is no point with $\pb>f$ and $R\le1$ of
+interest?
+\item Show that the curve leaves the point $(C,0)$ tangentially to the $R$ axis: $d\pb/dR=0$ there
+when $\pb$ is regarded as a function of $R$. (Use $\Htwo'(x)\to\infty$ as $x\to0$.) This is why the
+boundary in the left-hand panel of Figure~1.14 seems to stick to the axis just beyond $C$.
+\item The (7,4) Hamming code has rate $4/7>C(0.1)$. Explain why this does not contradict the
+theorem, and locate the code's point $(0.571,0.067)$ relative to the limit using
+Warm-up~\ref{w:limitinv}.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (``Example: $f=0.1$'', \S1.3)}
+$\Rep3$ makes one gigabyte drive with $\pb=0.03$ from three noisy ones, and $\Rep{61}$ makes one with
+$\pb\simeq10^{-15}$ from about sixty. By the theorem the same performance, or $\pb=10^{-18}$ or
+$10^{-24}$, is possible with just two drives, since $1/2<0.53$. Strictly, the required blocklength
+might exceed a gigabyte, in which case two larger noisy drives are needed to make one larger
+reliable drive.
+\end{result}
+
+\begin{gap}\label{gap:twodrives}
+\begin{enumerate}[(a)]
+\item Translate ``rate $R$'' into ``$1/R$ noisy drives per reliable drive'' and justify ``two
+drives'' from $1/2<C$.
+\item Show that no scheme using fewer than $1/C\approx1.88$ noisy drives per reliable drive can
+have arbitrarily small $\pb$, assuming the theorem. So two is also the least whole number.
+\item Explain the caveat in the last sentence of the claim: what in the definition of capacity
+(``arbitrarily small'') allows the blocklength to depend on the target $\pb$?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Summary (\S1.4)}
+%======================================================================
+
+\subsection*{Warm-ups}
+These look back over the whole chapter.
+
+\begin{warm}[The chapter in one table]\label{w:table}
+For $f=0.1$ tabulate the rate, $\pB$ and $\pb$ of: no coding ($\Rep1$), $\Rep3$, $\Rep5$, and the
+(7,4) Hamming code. For the repetition codes a block is one source bit.
+\end{warm}
+
+\begin{warm}[$\Rep3$ as a linear code]\label{w:r3linear}
+Take $H=\begin{pmatrix}1&1&0\\1&0&1\end{pmatrix}$ for $\Rep3$. List the syndrome of each of the eight
+received vectors, and for each syndrome the bit that majority vote unflips.
+\end{warm}
+
+\begin{warm}[Sphere counting]\label{w:spheres}
+A code with $2^K$ codewords of length $N$ that corrects $t$ flips needs
+$2^K\sum_{i=0}^t\binom Ni\le2^N$. Evaluate both sides for $(N,K,t)=(7,4,1)$, $(3,1,1)$, $(5,1,2)$,
+$(9,1,4)$, $(15,11,1)$ and $(15,7,2)$. For which is there equality?
+\end{warm}
+
+\begin{warm}[Detection instead of correction]\label{w:detect}
+Use the (7,4) Hamming code only to \emph{detect} errors: accept $r$ if its syndrome is zero. With
+$f=0.1$, what is the probability that a block is accepted although it contains errors?
+\end{warm}
+
+\begin{result}{Summary statement 1 (the (7,4) Hamming code)}
+By including three parity-check bits in a block of $7$ bits it is possible to detect and correct any
+single bit error in each block.
+\end{result}
+
+\begin{result}{Summary statement 2 (Shannon's noisy-channel coding theorem)}
+Information can be communicated over a noisy channel at a non-zero rate with arbitrarily small error
+probability. The theorem, proved in the book's Chapter~11, asserts both that reliable communication
+at any rate beyond the capacity is impossible and that reliable communication at all rates up to
+capacity is possible.
+\end{result}
+
+\begin{gap}[Reading the summary carefully]\label{gap:summary}
+\begin{enumerate}[(a)]
+\item Point to the gap exercises that together prove statement 1.
+\item ``Detect and correct'': show that the Hamming code used for detection only
+(Warm-up~\ref{w:detect}) detects every pattern of one or two flips, but that it cannot both
+correct single flips and detect double flips. (What does the decoder of Algorithm~1.2 do with a
+double flip?)
+\item Show that three parity bits are the fewest that can correct every single flip in a block
+with four source bits: a single-error-correcting code with $2^K$ codewords of length $N$ needs
+$2^K(N+1)\le2^N$ (Warm-up~\ref{w:spheres}); test $N=5$ and $N=6$ with $K=4$.
+\item ``Reliable communication at any rate beyond the capacity is impossible.'' Using the Shannon
+limit of Figure~1.14, state what \emph{is} possible at a rate $R>C$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these. They need no gap exercise here.
+\begin{itemize}
+\item Shannon's noisy-channel coding theorem, the capacity formula (1.18) and the equation
+$R=C/(1-\Htwo(\pb))$ of the Shannon limit: the book's Chapters~10 and~11.
+\item The Gaussian approximation (0.9) to the Poisson distribution, and with it Stirling's
+approximation with the factor $\sqrt{2\pi x}$: the book gives a heuristic only
+(Ex.~\ref{gap:stirling}). The leading-order statement is proved in Ex.~\ref{gap:stirling}(c).
+\item The performance of BCH codes plotted in Figure~1.13, and the remark that BCH codes
+generalize Hamming codes.
+\item ``Some of the best known practical codes are concatenated codes'', and the remarks on
+low-density parity-check (Gallager) codes with Figure~1.17: the book's later chapters on sparse
+graph codes.
+\item ``We will discuss decoding problems like this in later chapters'' (maximum-likelihood decoding
+of general linear codes).
+\item The full symmetry of the (7,4) Hamming code (every bit can be exchanged with every other by a
+symmetry of the code). Ex.~\ref{gap:hampb}(b),(c) replaces it by a count.
+\end{itemize}
+
+\begin{remark}[Places where the text needs care]
+(1) Book Ex.~1.2(d) says ``rate about $1/60$''. The exact error probability of $\Rep{61}$ at $f=0.1$
+is $1.10\times10^{-15}$, just above the target, and $\Rep{63}$ is the first to get below $10^{-15}$
+(Ex.~\ref{gap:rn}(g)). The book's ``about'' covers this.
+(2) The book's solution to Book Ex.~1.2 does not answer part (b); see Ex.~\ref{gap:rn}(b).
+(3) ``$\simeq$'' in (0.16), (1.21) and (1.22) is not asymptotic equality; factors polynomial in $N$
+are dropped (Ex.~\ref{gap:binapprox}(d), Ex.~\ref{gap:binbound}(d)).
+(4) The claim that Algorithm~1.2 is optimal is made ``for small $f$''; it holds for all $f<1/2$
+(Ex.~\ref{gap:syndrome}(c)).
+(5) The general statement at the end of the solution to Book Ex.~1.7 needs the code to be
+systematic (Ex.~\ref{gap:sourcebits}(b)).
+I found no mathematical error in the chapter.
+\end{remark}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book item} & \textbf{Used in} \\ \hline
+\ref{gap:binom} & Example 0.1, (0.5)--(0.7) & (1.7), (1.19), (1.30) \\
+\ref{gap:stirling} & (0.9)--(0.12) & (0.13), (1.23) \\
+\ref{gap:binapprox} & (0.13)--(0.17) & (1.18), (1.23) \\
+\ref{gap:binbound} & (1.21) & Book Ex.~1.2 \\
+\ref{gap:map} & (1.1)--(1.6), Algorithm 1.1 & all decoders \\
+\ref{gap:r3} & Book Ex.~1.1 & Figure 1.7 \\
+\ref{gap:rn} & Book Ex.~1.2 & Figure 1.8, \S1.3 \\
+\ref{gap:hgt}(a) & Book Ex.~1.3 & (1.14) \\
+\ref{gap:decode} & Book Ex.~1.4 & Algorithm 1.2 \\
+\ref{gap:hampb} & Book Ex.~1.5 & Figure 1.12 \\
+\ref{gap:zerosyn} & Book Ex.~1.6 & linearity \\
+\ref{gap:sourcebits} & Book Ex.~1.7 & (1.30) \\
+\ref{gap:concat} & Book Ex.~1.8 & concatenation \\
+\ref{gap:dodeca} & Book Ex.~1.9 (book's solution) & Figures 1.15--1.17 \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text asserts, omits, or leaves to the reader:
+Ex.~\ref{gap:bsc}, \ref{gap:fifteen}, \ref{gap:both} (\S1.1); Ex.~\ref{gap:hamlinear},
+\ref{gap:nearest}, \ref{gap:syndrome}, \ref{gap:perfect}, \ref{gap:pbpB} (\S1.2);
+Ex.~\ref{gap:belief}, \ref{gap:capacity}, \ref{gap:twodrives} (\S1.3); Ex.~\ref{gap:summary} (\S1.4).
+All nine book exercises of Chapter~1 are used. Book Ex.~1.9 is open-ended (``design a code'');
+only the claims in the book's sample solution are treated, and designing your own code is left as
+the book intends. Ex.~\ref{gap:stirling}(c), \ref{gap:hampb}(b)--(d), \ref{gap:concat}(c),
+\ref{gap:dodeca}(b),(c),(e) and \ref{gap:capacity}(d) go beyond what the book states.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:binsmall} $P(r)=\frac{81}{256},\ \frac{108}{256},\ \frac{54}{256},\ \frac{12}{256},\ \frac1{256}$
+for $r=0,\dots,4$. Mean $1=Nf$, variance $\frac34=Nf(1-f)$.
+
+\ans{w:binfig} $P(r=3)=0.2668$, mean $3$, variance $2.1$, standard deviation $1.449$. The most
+probable value is $r=3$ ($P(2)=0.2335$, $P(4)=0.2001$).
+
+\ans{w:binthree} $0.729,\ 0.243,\ 0.027,\ 0.001$. $P(r\ge2)=0.028$, the error probability of $\Rep3$.
+
+\ans{w:stirling} $10!=3\,628\,800$. $x^xe^{-x}=453\,999.3$, ratio $0.1251$.
+$x^xe^{-x}\sqrt{2\pi x}=3\,598\,695.6$, ratio $0.9917$.
+
+\ans{w:h2} $\Htwo(0.1)=0.469$, $\Htwo(0.25)=0.811$, $\Htwo(1/3)=0.918$, $\Htwo(0.5)=1$.
+$\Htwo(0.11)=0.4999$, so $x\approx0.11$.
+
+\ans{w:binapprox} $\binom{10}3=120$, $\log\binom{10}3=6.907$. $N\Htwo(r/N)=8.813$ (that is,
+$2^{8.813}=449.7$); with the correction of (0.17), $6.952$ (that is, $123.8$).
+$\binom{100}{10}=1.731\times10^{13}$, $\log=43.977$; $N\Htwo=46.900$; corrected $43.989$ (that is,
+$1.746\times10^{13}$).
+
+\ans{w:poisson} At $r=15$: $P=0.10244$, Gaussian $0.10301$. At $r=10$: $P=0.04861$, Gaussian
+$0.04477$.
+
+\ans{w:addnoise} (i) $r=\bs{1111101}$. (ii) $n=\bs{0100010}$.
+
+\ans{w:seven} $0.9^7=0.4783$; $7(0.1)(0.9)^6=0.3720$; the rest, $0.1497$.
+
+\ans{w:pn} $f^3(1-f)^7=4.78\times10^{-4}$. The all-zero vector is more probable: $0.9^{10}=0.3487$.
+``Exactly three flips'' is $\binom{10}3=120$ times as probable, $0.0574$.
+
+\ans{w:tenk} Mean $1000$, standard deviation $\sqrt{10\,000\times0.1\times0.9}=30$.
+
+\ans{w:bscpost} (i) $P(y=\bs1)=0.5$, $P(x=\bs1\mid y=\bs1)=0.9$. (ii) $P(y=\bs1)=0.26$,
+$P(x=\bs1\mid y=\bs1)=0.18/0.26=0.692$.
+
+\ans{w:gigabyte} $8\times10^9\times3650=2.92\times10^{13}$ bits; expected number of errors $0.029$.
+
+\ans{w:r3run} $t=\bs{111\,000\,111\,111\,000\,000\,111}$,
+$r=\bs{111\,010\,001\,111\,001\,111\,111}$, $\shat=\bs{1001011}$. Source bits $3$ and $6$ are decoded
+wrongly (blocks with two and three flips). The single flips in blocks $2$ and $5$ are corrected.
+
+\ans{w:lr} $\bs{011}$: ratio $9$, posterior $0.9$. $\bs{111}$: ratio $729$, posterior
+$729/730=0.99863$. $\bs{010}$: ratio $1/9$, posterior $0.1$.
+
+\ans{w:prior} Prior $1/100$: posterior $P(s=\bs1\mid\bs{011})=1/12=0.083$, so guess $\bs0$ against the
+majority. Prior $1/10$: posterior exactly $1/2$, a tie.
+
+\ans{w:rnvalues} $f=0.1$: $\Rep3$ $0.028$; $\Rep5$ $0.00856$; $\Rep7$ $0.002728$. $\Rep3$ with
+$f=0.01$: $2.98\times10^{-4}$; with $f=1/4$: $5/32=0.156$.
+
+\ans{w:hamenc} $\bs{1011}\mapsto\bs{1011001}$, $\bs{0110}\mapsto\bs{0110001}$,
+$\bs{1101}\mapsto\bs{1101000}$, $\bs{0011}\mapsto\bs{0011100}$.
+
+\ans{w:syndrome}
+\begin{center}
+\begin{tabular}{ccccc}
+$r$&$z$&unflip&decoded vector&$\shat$\\ \hline
+\bs{1100101}&\bs{110}&$r_2$&\bs{1000101}&\bs{1000}\\
+\bs{1000001}&\bs{100}&$r_5$&\bs{1000101}&\bs{1000}\\
+\bs{0111110}&\bs{100}&$r_5$&\bs{0111010}&\bs{0111}\\
+\bs{1011011}&\bs{010}&$r_6$&\bs{1011001}&\bs{1011}\\
+\bs{0010011}&\bs{100}&$r_5$&\bs{0010111}&\bs{0010}
+\end{tabular}
+\end{center}
+
+\ans{w:twoflips} $r=\bs{1100000}$: $z=\bs{011}$, the decoder unflips $r_4$ and outputs $\bs{1101000}$,
+with three wrong bits, all three of them source bits. $r=\bs{0000011}$: $z=\bs{011}$ again, output
+$\bs{0001011}$, three wrong bits, one of them a source bit.
+
+\ans{w:weights} Weight $0$: one; weight $3$: seven; weight $4$: seven; weight $7$: one. The smallest
+distance from $\bs{1000101}$ to another codeword is $3$.
+$\bs{1000101}+\bs{0100110}=\bs{1100011}$, the codeword of $s=\bs{1100}$.
+
+\ans{w:cap} $C(0)=1$, $C(0.01)=0.919$, $C(0.1)=0.531$, $C(0.25)=0.189$, $C(0.5)=0$, $C(0.9)=0.531$.
+
+\ans{w:rates} $\Rep3$: $0.333$, below. $\Rep5$: $0.2$, below. Hamming: $0.571$, above. BCH$(15,7)$:
+$0.467$, below. BCH$(31,16)$: $0.516$, below. BCH$(511,76)$: $0.149$, below. ($C=0.531$.)
+
+\ans{w:drives} $1/C=1.883$. A code of rate $R$ uses $1/R$ drives; the smallest whole number is $2$.
+
+\ans{w:limit} $\pb=0.028$: $R=0.651$ (against $1/3$). $\pb=0.0669$: $R=0.822$ (against $4/7=0.571$).
+$\pb=0.01$: $R=0.578$. $\pb=0.1$: $R=1$.
+
+\ans{w:limitinv} At $R=4/7$: $\pb=0.0085$. At $R=3/4$: $\pb=0.051$. At $R=1/3<C$: arbitrarily small
+$\pb$.
+
+\ans{w:table}
+\begin{center}
+\begin{tabular}{lccc}
+code&rate&$\pB$&$\pb$\\ \hline
+$\Rep1$&$1$&$0.1$&$0.1$\\
+$\Rep3$&$0.333$&$0.028$&$0.028$\\
+$\Rep5$&$0.2$&$0.00856$&$0.00856$\\
+Hamming (7,4)&$0.571$&$0.1497$&$0.0669$
+\end{tabular}
+\end{center}
+
+\ans{w:r3linear} Syndrome $\bs{00}$: $\bs{000},\bs{111}$, unflip nothing. $\bs{11}$:
+$\bs{100},\bs{011}$, unflip bit 1. $\bs{10}$: $\bs{010},\bs{101}$, unflip bit 2. $\bs{01}$:
+$\bs{001},\bs{110}$, unflip bit 3.
+
+\ans{w:spheres} $(7,4,1)$: $128=128$. $(3,1,1)$: $8=8$. $(5,1,2)$: $32=32$. $(9,1,4)$: $512=512$.
+$(15,11,1)$: $32\,768=32\,768$. $(15,7,2)$: $15\,488<32\,768$. Equality in all but the last.
+
+\ans{w:detect} $7f^3(1-f)^4+7f^4(1-f)^3+f^7=0.0051$ at $f=0.1$.
+
+\end{document}

@@ -1,0 +1,656 @@
+% ======================================================================
+\section{Search in Complex Environments (Chapter 4)}
+\label{sec:ch4}
+% ======================================================================
+
+This chapter relaxes the assumptions of \cref{sec:ch3}: Sections 4.1--4.2
+seek a good \emph{state} rather than a path (in discrete and continuous
+spaces); Section 4.3 allows nondeterministic actions, Section 4.4 partial
+observability, and Section 4.5 unknown environments.
+
+% ----------------------------------------------------------------------
+\subsection{Local search and optimization problems}
+
+\begin{definition}[Local search]
+A \emph{local search} algorithm keeps one (or a few) current states and
+moves to neighbouring states, without recording paths or reached states. It
+uses little (usually constant) memory and can work in very large or continuous
+spaces, but it is not systematic.
+\end{definition}
+
+\begin{definition}[Optimization problem, landscape]
+An \emph{optimization problem} seeks $s^*\in\argmax_s f(s)$ for an
+\emph{objective function} $f$ (or $\argmin$ for a cost). In the
+\emph{state-space landscape} each state has ``elevation'' $f(s)$. A
+\emph{global maximum} is a highest peak; a \emph{local maximum} is higher than
+all its neighbours but not globally highest; a \emph{plateau} is a flat region,
+either a \emph{flat local maximum} (no uphill exit) or a \emph{shoulder}
+(progress possible); a \emph{ridge} is a sequence of local maxima not directly
+connected to each other.
+\end{definition}
+
+\subsubsection{Hill climbing}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Hill-Climbing} (Fig.~4.2)}
+\label{alg:hill}
+\begin{algorithmic}[1]
+\Function{Hill-Climbing}{$problem$} \Comment{returns a local maximum}
+  \State $current\gets problem.\textsc{Initial}$
+  \Loop
+    \State $neighbor\gets$ a highest-valued successor state of $current$
+    \If{$\Call{Value}{neighbor}\le\Call{Value}{current}$} \Return $current$ \EndIf
+    \State $current\gets neighbor$
+  \EndLoop
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Hill climbing (steepest ascent, \emph{greedy local search}) uses a
+\emph{complete-state formulation}: every state has all components of a
+solution, possibly in the wrong places. Taking $f=-h$ climbs toward states of
+small heuristic cost.
+
+\begin{example}[8-queens]
+States: one queen per column ($8^8\approx1.7\times10^7$ states); successors:
+move one queen within its column ($8\times7=56$ successors); cost $h$ = number of
+attacking pairs. The state of Fig.~4.3(b) has $h=17$ and its best successors have
+$h=12$. Five steps lead to the state of Fig.~4.3(a) with $h=1$, a local minimum.
+\end{example}
+
+\begin{proposition}[Empirical behaviour on 8-queens]
+From random starts, steepest-ascent hill climbing solves 14\% of instances
+(4 steps on average when it succeeds, 3 when it gets stuck). Allowing up to
+100 consecutive \emph{sideways moves} raises this to 94\% (about 21 steps per
+success, 64 per failure).
+\end{proposition}
+
+\begin{definition}[Variants]
+\emph{Stochastic} hill climbing chooses randomly among uphill moves;
+\emph{first-choice} hill climbing generates random successors until one is
+better; \emph{random-restart} hill climbing runs hill climbing from random
+initial states until a goal is found.
+\end{definition}
+
+\begin{proposition}[Random restarts]\label{prop:restart}
+If each run succeeds independently with probability $p>0$, random-restart
+hill climbing is complete with probability 1, the expected number of runs is
+$1/p$, and the expected number of steps is
+$C_{\mathrm{succ}}+\frac{1-p}{p}\,C_{\mathrm{fail}}$, where $C_{\mathrm{succ}}$
+and $C_{\mathrm{fail}}$ are the expected steps of a successful and a failed run.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+The number of runs is geometric with parameter $p$, with mean $1/p$; it
+consists of $(1-p)/p$ failures on average followed by one success.
+\end{proof}
+
+\begin{example}
+For 8-queens without sideways moves: $p\approx0.14$, about 7 runs and
+$4+\frac{0.86}{0.14}\cdot3\approx22$ steps. With sideways moves:
+$21+\frac{0.06}{0.94}\cdot64\approx25$ steps. Even three million queens are
+solved in seconds.
+\end{example}
+
+\subsubsection{Simulated annealing}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Simulated-Annealing} (Fig.~4.5)}
+\label{alg:sa}
+\begin{algorithmic}[1]
+\Function{Simulated-Annealing}{$problem, schedule$}
+  \State $current\gets problem.\textsc{Initial}$
+  \For{$t=1$ \textbf{to} $\infty$}
+    \State $T\gets schedule(t)$
+    \If{$T=0$} \Return $current$ \EndIf
+    \State $next\gets$ a randomly selected successor of $current$
+    \State $\Delta E\gets\Call{Value}{next}-\Call{Value}{current}$
+    \If{$\Delta E>0$} $current\gets next$
+    \Else\ $current\gets next$ only with probability $e^{\Delta E/T}$
+    \EndIf
+  \EndFor
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{remark}
+The printed Fig.~4.5 has $\Delta E\gets\textsc{Value}(current)-\textsc{Value}(next)$,
+which would accept only worsening moves and contradicts the text; the sign
+above follows the text (improving moves are always accepted, worsening ones with
+probability $e^{\Delta E/T}<1$).
+\end{remark}
+
+\begin{proposition}[Convergence]
+If the schedule lowers $T$ to 0 slowly enough, then by a property of the
+Boltzmann distribution $e^{\Delta E/T}$ all the probability concentrates on the
+global maxima, which the algorithm finds with probability approaching 1.
+\end{proposition}
+
+\subsubsection{Local beam search and evolutionary algorithms}
+
+\begin{definition}[Local beam search]
+Keep $k$ states. At each step generate all successors of all $k$ states; halt
+if one is a goal; otherwise keep the $k$ best successors. \emph{Stochastic beam
+search} chooses the $k$ successors with probability proportional to their value,
+which preserves diversity.
+\end{definition}
+
+\begin{remark}
+Unlike $k$ independent random restarts, beam search passes information
+between threads and concentrates effort where progress is made. It can lose
+diversity and degenerate into a $k$-times-slower hill climbing.
+\end{remark}
+
+\begin{definition}[Evolutionary algorithm]
+A stochastic beam search over a \emph{population} in which offspring are
+produced by \emph{recombination} of $\rho$ parents (the \emph{mixing number};
+$\rho=1$ is stochastic beam search). Design choices: representation
+(\emph{genetic algorithms}: strings over a finite alphabet; \emph{evolution
+strategies}: real vectors; \emph{genetic programming}: programs); selection
+(fitness-proportionate,
+$P(x_i)=\mathrm{fitness}(x_i)/\sum_j\mathrm{fitness}(x_j)$, or tournament);
+recombination by a random \emph{crossover point}; the \emph{mutation rate}; and
+the make-up of the next generation (\emph{elitism} keeps top parents;
+\emph{culling} discards individuals below a threshold).
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Genetic-Algorithm} and \fn{Reproduce} (Fig.~4.8)}
+\label{alg:ga}
+\begin{algorithmic}[1]
+\Function{Genetic-Algorithm}{$population, fitness$}
+  \Repeat
+    \State $weights\gets\Call{Weighted-By}{population,fitness}$
+    \State $population_2\gets$ empty list
+    \For{$i=1$ \textbf{to} \Call{Size}{$population$}}
+      \State $parent_1,parent_2\gets\Call{Weighted-Random-Choices}{population,weights,2}$
+      \State $child\gets\Call{Reproduce}{parent_1,parent_2}$
+      \If{(small random probability)} $child\gets\Call{Mutate}{child}$ \EndIf
+      \State add $child$ to $population_2$
+    \EndFor
+    \State $population\gets population_2$
+  \Until{some individual is fit enough, or enough time has elapsed}
+  \State \Return the best individual in $population$
+\EndFunction
+\Statex
+\Function{Reproduce}{$parent_1,parent_2$}
+  \State $n\gets\Call{Length}{parent_1}$;\quad $c\gets$ random number from 1 to $n$
+  \State \Return $\Call{Append}{\textsc{Substring}(parent_1,1,c),\textsc{Substring}(parent_2,c+1,n)}$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{example}[8-queens as digit strings, Fig.~4.6]
+Digit $c$ gives the row of the queen in column $c$; fitness is the number of
+non-attacking pairs (28 for a solution). The population 24748552, 32752411,
+24415124, 32543213 has fitness 24, 23, 20, 11 and selection probabilities 31\%,
+29\%, 26\%, 14\%. Crossing 32752411 with 24748552 after the third digit gives
+32748552.
+\end{example}
+
+\begin{definition}[Schema]
+A \emph{schema} is a string with unspecified positions (e.g.\
+\texttt{246*****}); strings matching it are its \emph{instances}.
+\end{definition}
+
+\begin{proposition}[Schema theorem, informal]
+If the average fitness of a schema's instances exceeds the population mean,
+the number of instances of that schema in the population grows over time.
+Crossover therefore helps only when schemas correspond to meaningful
+components of solutions.
+\end{proposition}
+
+% ----------------------------------------------------------------------
+\subsection{Local search in continuous spaces}
+
+\begin{example}[Three airports in Romania]
+State $\mathbf x=(x_1,y_1,x_2,y_2,x_3,y_3)\in\mathbb R^6$. With $C_i$ the set of
+cities whose nearest airport is $i$, minimize
+\begin{equation}\label{eq:airports}
+f(\mathbf x)=\sum_{i=1}^3\sum_{c\in C_i}\big[(x_i-x_c)^2+(y_i-y_c)^2\big].
+\end{equation}
+This expression is correct only locally, since the sets $C_i$ change as the
+airports move.
+\end{example}
+
+\begin{definition}[Discretization, empirical gradient]
+\emph{Discretization} restricts moves to $\pm\delta$ in each coordinate (12
+successors here). An \emph{empirical gradient} measures progress by the change in
+$f$ between nearby points.
+\end{definition}
+
+\begin{definition}[Gradient methods]
+The gradient is $\nabla f=\big(\partial f/\partial x_1,\dots,\partial f/\partial y_3\big)$;
+in the example $\partial f/\partial x_1=2\sum_{c\in C_1}(x_1-x_c)$.
+\emph{Gradient ascent} updates $\mathbf x\gets\mathbf x+\alpha\nabla f(\mathbf x)$
+(descent uses $-$) with \emph{step size} $\alpha$; \emph{line search} doubles
+$\alpha$ until $f$ starts to decrease. \emph{Newton--Raphson} solves
+$\nabla f=\mathbf 0$ by
+\[
+\mathbf x\gets\mathbf x-\mathbf H_f^{-1}(\mathbf x)\,\nabla f(\mathbf x),\qquad
+(\mathbf H_f)_{ij}=\frac{\partial^2 f}{\partial x_i\,\partial x_j}.
+\]
+\end{definition}
+
+\begin{proposition}
+For \eqref{eq:airports}, $\mathbf H_f$ is diagonal with entries $2|C_i|$, and a
+single Newton step moves each airport to the centroid of $C_i$, the exact
+minimizer of the local quadratic.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+$\partial^2 f/\partial x_i^2=2|C_i|$ and the mixed partials vanish, so
+$x_i\gets x_i-\frac{2\sum_{c\in C_i}(x_i-x_c)}{2|C_i|}=\frac{1}{|C_i|}\sum_{c\in C_i}x_c$,
+and likewise for $y_i$.
+\end{proof}
+
+\begin{definition}[Convexity; LP]
+A set $S$ is \emph{convex} if $\lambda a+(1-\lambda)b\in S$ for all $a,b\in S$
+and $\lambda\in[0,1]$; a function is convex if the region above its graph is
+convex. \emph{Linear programming} optimizes a linear objective over a convex
+polytope given by linear inequalities; \emph{convex optimization} optimizes a
+convex objective over a convex region.
+\end{definition}
+
+\begin{proposition}
+A convex function has no local minimum that is not global. Linear programs
+are solvable in time polynomial in the number of variables, and convex
+optimization problems are polynomially solvable under mild conditions.
+\end{proposition}
+
+% ----------------------------------------------------------------------
+\subsection{Search with nondeterministic actions}
+
+\begin{definition}[Nondeterministic transition model]
+$\fn{Results}(s,a)\subseteq S$ is the set of possible outcomes of $a$ in $s$.
+A solution is a \emph{conditional plan} (contingency plan, strategy) whose steps
+may branch on what is observed.
+\end{definition}
+
+\begin{example}[Erratic vacuum world]
+On a dirty square \textit{Suck} cleans it and sometimes the adjacent square
+too; on a clean square it sometimes deposits dirt. Thus
+$\fn{Results}(1,\mathit{Suck})=\{5,7\}$, and from state 1 the plan
+\begin{equation}\label{eq:condplan}
+[\mathit{Suck},\ \textbf{if } State=5 \textbf{ then } [\mathit{Right},\mathit{Suck}] \textbf{ else } [\,]]
+\end{equation}
+reaches a goal (state 7 or 8) whatever happens.
+\end{example}
+
+\begin{definition}[AND--OR tree; solution]
+\emph{OR nodes} branch on the agent's choice of action; \emph{AND nodes}
+branch on the environment's choice of outcome. A \emph{solution} is a subtree
+that (i) has a goal at every leaf, (ii) specifies one action at each OR node,
+and (iii) includes every outcome branch at each AND node.
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{And-Or-Search} (Fig.~4.11)}
+\label{alg:andor}
+\begin{algorithmic}[1]
+\Function{And-Or-Search}{$problem$}
+  \State \Return \Call{Or-Search}{$problem, problem.\textsc{Initial}, [\,]$}
+\EndFunction
+\Statex
+\Function{Or-Search}{$problem, state, path$}
+  \If{$problem.\Call{Is-Goal}{state}$} \Return the empty plan \EndIf
+  \If{\Call{Is-Cycle}{$path$}} \Return \textit{failure} \EndIf
+  \For{\textbf{each} $action$ \textbf{in} $problem.\Call{Actions}{state}$}
+    \State $plan\gets\Call{And-Search}{problem,\textsc{Results}(state,action),[state]+path}$
+    \If{$plan\neq\textit{failure}$} \Return $[action]+plan$ \EndIf
+  \EndFor
+  \State \Return \textit{failure}
+\EndFunction
+\Statex
+\Function{And-Search}{$problem, states, path$}
+  \For{\textbf{each} $s_i$ \textbf{in} $states$}
+    \State $plan_i\gets\Call{Or-Search}{problem,s_i,path}$
+    \If{$plan_i=\textit{failure}$} \Return \textit{failure} \EndIf
+  \EndFor
+  \State \Return $[\textbf{if } s_1 \textbf{ then } plan_1 \textbf{ else} \dots$
+  \Statex \hspace{2\algorithmicindent}$\textbf{if } s_{n-1} \textbf{ then } plan_{n-1} \textbf{ else } plan_n]$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}
+\fn{And-Or-Search} terminates on every finite state space, since every path
+reaches a goal, a dead end, or a repeated state. Returning failure on a
+repeated state loses no acyclic solution: any acyclic solution must be
+reachable from the earlier occurrence of that state.
+\end{proposition}
+
+\begin{definition}[Cyclic solution]
+In the \emph{slippery} vacuum world movement sometimes fails
+($\fn{Results}(1,\mathit{Right})=\{1,2\}$) and no acyclic solution exists. A \emph{cyclic plan} such as
+\begin{gather*}
+[\mathit{Suck},\ L_1{:}\ \mathit{Right},\ \textbf{if } State=5 \textbf{ then } L_1 \textbf{ else } \mathit{Suck}]\\
+\text{or}\quad[\mathit{Suck},\ \textbf{while } State=5 \textbf{ do } \mathit{Right},\ \mathit{Suck}]
+\end{gather*}
+is a solution if every leaf is a goal and a leaf is reachable from every point
+of the plan.
+\end{definition}
+
+\begin{remark}
+A cyclic plan eventually succeeds only if failures are random and
+independent. If failure is due to an unobserved fixed fact, repetition never
+helps, and the problem is better modelled as partially observable.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Search in partially observable environments}
+
+\begin{definition}[Belief state]
+A \emph{belief state} $b\subseteq S$ is the set of physical states the agent
+considers possible.
+\end{definition}
+
+\begin{definition}[Belief-state problem]\label{def:beliefproblem}
+Given a physical problem $P$ with $N$ states, the \emph{sensorless}
+(conformant) belief-state problem has
+\begin{itemize}
+  \item states: subsets of $S$ ($2^N$ in total), with initial state usually $S$;
+  \item actions: $\Actions(b)=\bigcup_{s\in b}\Actions_P(s)$ if illegal actions
+        are harmless, or $\bigcap_{s\in b}\Actions_P(s)$ if they may be dangerous;
+  \item transition model (\emph{prediction}):
+        $\fn{Result}(b,a)=\bigcup_{s\in b}\fn{Results}_P(s,a)$, which for
+        deterministic actions is $\{\Result_P(s,a):s\in b\}$;
+  \item goal test: $b$ \emph{necessarily} achieves the goal if every $s\in b$
+        is a goal (\emph{possibly}, if some $s\in b$ is);
+  \item action costs carried over from $P$ (assumed equal across states).
+\end{itemize}
+\end{definition}
+
+\begin{proposition}
+For deterministic actions $|\fn{Result}(b,a)|\le|b|$; nondeterministic
+actions may enlarge the belief state. A sensorless problem is fully observable
+in belief space, and its solution is an action \emph{sequence}, even in
+nondeterministic environments.
+\end{proposition}
+
+\begin{example}[Sensorless vacuum world]
+From $b=\{1,\dots,8\}$: $[\mathit{Right}]$ gives $\{2,4,6,8\}$,
+$[\mathit{Right},\mathit{Suck}]$ gives $\{4,8\}$, and
+$[\mathit{Right},\mathit{Suck},\mathit{Left},\mathit{Suck}]$ gives $\{7\}$: the
+agent \emph{coerces} the world into state 7. Only 12 of the $2^8=256$ belief
+states are reachable.
+\end{example}
+
+\begin{lemma}[Subset pruning]
+If $b_1\subseteq b_2$, every solution for $b_2$ is a solution for $b_1$.
+Hence a newly reached superset of an already reached belief state can be
+pruned, and if $b_2$ is solvable so is every subset of it.
+\end{lemma}
+\begin{proof}[Proof (supplied)]
+A plan that necessarily achieves the goal from every state of $b_2$ does so
+from every state of $b_1\subseteq b_2$.
+\end{proof}
+
+\begin{remark}
+\emph{Incremental belief-state search} builds one plan that works for state 1,
+checks it on state 2, backtracks if needed, and so on. It detects failure early,
+since small subsets of unsolvable belief states are usually unsolvable too.
+\end{remark}
+
+\begin{definition}[Percepts and belief update]
+$\fn{Percept}(s)$ is the percept received in $s$ ($=s$ if fully observable,
+$\mathit{null}$ if sensorless). A belief-state transition has three stages:
+\begin{align*}
+\hat b&=\fn{Predict}(b,a)=\fn{Result}(b,a),\\
+\fn{Possible-Percepts}(\hat b)&=\{o: o=\fn{Percept}(s),\ s\in\hat b\},\\
+b_o&=\fn{Update}(\hat b,o)=\{s: o=\fn{Percept}(s),\ s\in\hat b\},
+\end{align*}
+so that
+\begin{equation}\label{eq:beliefresults}
+\fn{Results}(b,a)=\big\{\fn{Update}(\fn{Predict}(b,a),o):\ o\in\fn{Possible-Percepts}(\fn{Predict}(b,a))\big\}.
+\end{equation}
+\end{definition}
+
+\begin{proposition}
+$b_o\subseteq\hat b$ (observation never increases uncertainty), and with
+deterministic sensing the sets $b_o$ partition $\hat b$.
+\end{proposition}
+
+\begin{example}[Local-sensing vacuum world]
+The agent senses its position and whether its square is dirty. With percept
+$[L,\mathit{Dirty}]$, $b=\{1,3\}$. After \textit{Right} the deterministic world
+gives $\hat b=\{2,4\}$, split by $[R,\mathit{Dirty}]$ and $[R,\mathit{Clean}]$ into
+$\{2\}$ and $\{4\}$; the slippery world gives $\hat b=\{1,2,3,4\}$, split into
+$\{1,3\}$, $\{2\}$, $\{4\}$. With \eqref{eq:beliefresults}, \fn{And-Or-Search}
+finds the plan
+$[\mathit{Suck},\mathit{Right},\ \textbf{if } Rstate=\{6\}\textbf{ then }\mathit{Suck}\textbf{ else }[\,]]$,
+whose tests are on \emph{belief} states.
+\end{example}
+
+\begin{definition}[State estimation]
+An agent that executes a plan updates its belief state after each action $a$
+and percept $o$ by the \emph{recursive state estimator}
+\[
+b'=\fn{Update}(\fn{Predict}(b,a),o),
+\]
+also called monitoring or filtering. \emph{Localization} is state estimation of a
+robot's position given a map.
+\end{definition}
+
+\begin{example}[Localization, Fig.~4.18]
+With four noiseless sonar bits (N, E, S, W) and a \textit{Right} action that
+moves to a random adjacent square, $\fn{Update}(b,1011)$ leaves 4 possible
+locations, and
+$\fn{Update}(\fn{Predict}(\fn{Update}(b,1011),\mathit{Right}),1010)$ is a
+single location.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Online search agents and unknown environments}
+
+\begin{definition}[Online search]
+An \emph{online} agent interleaves computation and action. It knows
+$\Actions(s)$, $\IsGoal(s)$, possibly an admissible $h(s)$, and $\Cost(s,a,s')$
+only after observing $s'$; it learns $\Result(s,a)$ only by executing $a$ in $s$.
+\end{definition}
+
+\begin{definition}[Competitive ratio]
+The ratio of the path cost actually incurred by the online agent to the cost
+of the optimal path had the space been known in advance.
+\end{definition}
+
+\begin{definition}[Dead ends; safe explorability]
+A \emph{dead end} is a state from which no goal is reachable; an action is
+\emph{irreversible} if the previous state cannot be reached again. A space is
+\emph{safely explorable} if some goal is reachable from every reachable state.
+\end{definition}
+
+\begin{proposition}[Adversary arguments]
+\begin{enumerate}[label=(\roman*)]
+  \item No online algorithm avoids dead ends in all state spaces.
+  \item Even in safely explorable spaces, no bounded competitive ratio is
+        possible if paths can have unbounded cost.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof sketch]
+(i) Two spaces that look identical to the agent so far can differ in which
+action leads to a dead end, so any agent fails in one of them. (ii) An adversary
+can keep extending walls, forcing arbitrarily long detours relative to the
+optimal path.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Online-DFS-Agent} (Fig.~4.21)}
+\label{alg:onlinedfs}
+\begin{algorithmic}[1]
+\Function{Online-DFS-Agent}{$problem, s'$}
+  \Statex \hspace{\algorithmicindent}\textbf{persistent:} $s,a$ (previous state and action, initially null); $result$, a table mapping $(s,a)$ to $s'$; $untried$, mapping $s$ to a list of untried actions; $unbacktracked$, mapping $s$ to a list of states never backtracked to
+  \If{$problem.\Call{Is-Goal}{s'}$} \Return \textit{stop} \EndIf
+  \If{$s'$ is a new state (not in $untried$)} $untried[s']\gets problem.\Call{Actions}{s'}$ \EndIf
+  \If{$s$ is not null}
+    \State $result[s,a]\gets s'$; add $s$ to the front of $unbacktracked[s']$
+  \EndIf
+  \If{$untried[s']$ is empty}
+    \If{$unbacktracked[s']$ is empty} \Return \textit{stop} \EndIf
+    \State $a\gets$ an action $b$ such that $result[s',b]=\Call{Pop}{unbacktracked[s']}$
+    \State $s'\gets$ null
+  \Else\ $a\gets\Call{Pop}{untried[s']}$
+  \EndIf
+  \State $s\gets s'$
+  \State \Return $a$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}
+In a space with reversible actions, \fn{Online-DFS-Agent} traverses every link
+at most twice, which is optimal for exploration; for goal finding its
+competitive ratio can be arbitrarily bad. An online form of iterative deepening
+has a constant competitive ratio on uniform trees.
+\end{proposition}
+
+\begin{proposition}[Random walk]
+A random walk eventually finds a goal or completes exploration in any finite,
+safely explorable space, but it can take exponentially many steps. (On infinite
+1-D and 2-D grids it returns to its start with probability 1; on a 3-D grid the
+probability is only about $0.3405$.)
+\end{proposition}
+
+\begin{definition}[LRTA*]
+\emph{Learning real-time A*} stores an estimate $H(s)$ of the cost to the goal,
+initially $h(s)$, and applies \emph{optimism under uncertainty}: an untried
+action is assumed to reach the goal at cost $h(s)$. With
+\[
+\fn{LRTA*-Cost}(s,a,s',H)=\begin{cases} h(s) & \text{if $s'$ is undefined},\\
+\Cost(s,a,s')+H[s'] & \text{otherwise,}\end{cases}
+\]
+the agent updates $H[s]\gets\min_{b\in\Actions(s)}\fn{LRTA*-Cost}(s,b,result[s,b],H)$
+for the state it just left and moves by
+$\argmin_{b\in\Actions(s')}\fn{LRTA*-Cost}(s',b,result[s',b],H)$.
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{LRTA*-Agent} (Fig.~4.24)}
+\label{alg:lrta}
+\begin{algorithmic}[1]
+\Function{LRTA*-Agent}{$problem, s', h$}
+  \Statex \hspace{\algorithmicindent}\textbf{persistent:} $s,a$ (initially null); $result$; $H$, a table mapping $s$ to a cost estimate
+  \If{$\Call{Is-Goal}{s'}$} \Return \textit{stop} \EndIf
+  \If{$s'$ is a new state (not in $H$)} $H[s']\gets h(s')$ \EndIf
+  \If{$s$ is not null}
+    \State $result[s,a]\gets s'$
+    \State $H[s]\gets\min_{b\in\Actions(s)}\Call{LRTA*-Cost}{problem,s,b,result[s,b],H}$
+  \EndIf
+  \State $a\gets\argmin_{b\in\Actions(s')}\Call{LRTA*-Cost}{problem,s',b,result[s',b],H}$
+  \State $s\gets s'$
+  \State \Return $a$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{example}[Escaping a local minimum, Fig.~4.23]
+On a 1-D chain with unit costs, an agent at a state with $H=2$ sees neighbours
+with $H=9$ and $H=2$, so it moves right (estimated cost $1+2$ versus $1+9$) and
+raises the old state's estimate to $H=3$. Moving back and forth, it raises the
+estimates until the local minimum is ``filled in'' and it escapes to the right.
+\end{example}
+
+\begin{proposition}
+LRTA* finds a goal in any finite, safely explorable environment, in $\Oh(n^2)$
+steps in the worst case for $n$ states. It is not complete on infinite spaces.
+\end{proposition}
+
+\begin{remark}
+Online agents learn a map (the outcomes of actions) and more accurate cost
+estimates; with exact estimates, pure hill climbing is optimal. Generalizing
+from experience (e.g.\ ``\textit{Up} increases $y$ unless there is a wall'')
+requires explicit rule representations (Ch.~8--11) and rule learning (Ch.~19).
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Chapter summary}
+\begin{itemize}
+  \item Local search (hill climbing, simulated annealing, beam search,
+        evolutionary algorithms) keeps few states in memory and suits optimization
+        problems where only the final state matters; simulated annealing finds
+        optimal solutions given a suitable cooling schedule.
+  \item In continuous spaces, gradient methods and Newton--Raphson apply;
+        linear programming and convex optimization are polynomial-time.
+  \item Nondeterminism requires contingent plans, found by AND--OR search.
+  \item Partial observability is handled by searching belief-state space,
+        using \fn{Predict}/\fn{Update}; incremental algorithms often help.
+  \item In unknown, safely explorable environments online agents (online DFS,
+        LRTA*) build a map and reach a goal, learning heuristic estimates to
+        escape local minima.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+\begin{exercise}[H]
+For the 8-queens state ``1 6 2 5 7 4 8 3'' (row of the queen in each column),
+compute $h$ (attacking pairs) and the $h$-value of all 56 successors in one
+column of your choice. Is the state a local minimum?
+\end{exercise}
+
+\begin{exercise}
+Prove \cref{prop:restart} and use it to reproduce the 22- and 25-step figures
+for 8-queens.
+\end{exercise}
+
+\begin{exercise}
+Show that as $T\to0$ simulated annealing behaves like first-choice hill
+climbing, and as $T\to\infty$ like a random walk.
+\end{exercise}
+
+\begin{exercise}[H]
+Perform one generation of the genetic algorithm by hand on the population of
+Fig.~4.6, using fitness-proportionate selection with the given probabilities, a
+crossover point of your choice and no mutation. Compute the fitness of each
+child.
+\end{exercise}
+
+\begin{exercise}
+Show that with crossover-free reproduction ($\rho=1$) and a mutation rate of
+zero, a genetic algorithm reduces to stochastic beam search.
+\end{exercise}
+
+\begin{exercise}
+For $f(x)=x^4-3x^2+2$, perform two steps of gradient descent with
+$\alpha=0.1$ from $x_0=2$, and two Newton--Raphson steps for $f'(x)=0$ from the
+same point. Which converges faster, and to what?
+\end{exercise}
+
+\begin{exercise}[H]
+Draw the AND--OR tree for the erratic vacuum world from state 1 to depth 3
+and mark the solution subtree corresponding to \eqref{eq:condplan}.
+\end{exercise}
+
+\begin{exercise}[H]
+Compute the sequence of belief states for the sensorless vacuum world under
+$[\mathit{Right},\mathit{Suck},\mathit{Left},\mathit{Suck}]$, and find another
+sequence of length 4 that also coerces the world into a single state.
+\end{exercise}
+
+\begin{exercise}
+Show that the union and intersection definitions of $\Actions(b)$ coincide in
+the vacuum world, and give a domain in which they differ.
+\end{exercise}
+
+\begin{exercise}
+Prove that with deterministic sensing the belief states $b_o$ obtained from
+the possible percepts $o$ partition the predicted belief state $\hat b$.
+\end{exercise}
+
+\begin{exercise}[H]
+Run \fn{LRTA*-Agent} on a 1-D chain of six states $s_1,\dots,s_6$ with goal
+$s_6$, unit costs and $h=(3,2,1,4,1,0)$, starting at $s_1$. Record $H$ after
+every step.
+\end{exercise}
+
+\begin{exercise}
+Construct a state space in which \fn{Online-DFS-Agent} has a competitive ratio
+of at least $k$ for any given $k$.
+\end{exercise}
+
+\paragraph{Historical notes.} Simulated annealing was introduced by
+Kirkpatrick et al.\ (1983), building on the Metropolis algorithm (1953); beam
+search originated in the HARPY speech system (Lowerre, 1976). Holland (1975)
+championed genetic algorithms and Rechenberg (1965) evolution strategies.
+Dantzig's simplex method (1949) and Karmarkar's interior-point method (1984)
+underpin linear programming. AO* is due to Nilsson (1971) and Martelli and
+Montanari (1973); belief-state search goes back to Astrom (1965) and Genesereth
+and Nourbakhsh (1993); LRTA* is due to Korf (1990).

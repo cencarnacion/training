@@ -1,0 +1,1293 @@
+% ======================================================================
+\section{Calculus Foundations for Continuous-Time Generative Modelling (Chapter 5)}
+\label{sec:ch5}
+% ======================================================================
+
+Chapter~4 described denoising diffusion in \emph{discrete} time, as a finite
+sequence of noising and denoising steps. This chapter asks what happens when
+the step size shrinks, so that the evolution is better viewed as continuous in
+time. Many methods in machine learning are repeated local updates of the form
+$x_{t+\Delta t}\approx x_t+\text{small update}$, for instance
+$x_{t+\Delta t}=x_t+\alpha f(x_t)\Delta t+\beta\,\text{noise}$, where the next
+state is the current one plus a structured change and, sometimes, a random
+perturbation. In continuous time the same idea is expressed through
+\emph{infinitesimal motion}: how the state changes over an arbitrarily small
+interval, and how randomness enters that motion. The chapter therefore
+develops the progression
+\[
+  \text{discrete updates}\;\longrightarrow\;\text{continuous motion}
+  \;\longrightarrow\;\text{density evolution}.
+\]
+
+Concretely: deterministic contraction (one-dimensional, then
+multidimensional via the matrix exponential) shows how a differential
+equation determines a trajectory; Brownian motion supplies the canonical
+model of continuous-time random fluctuation, with Gaussian increments whose
+variance grows linearly in time; the Ornstein--Uhlenbeck process combines
+drift and noise in a single mean-reverting system. Passing from one particle
+to a cloud of particles, probability conservation under a flow map yields the
+finite-time change-of-variable formula, whose infinitesimal version is the
+Liouville equation (with its trajectory-wise log-density form); in several
+dimensions the Jacobian, its determinant and the divergence measure local
+volume change. Finally, adding Brownian diffusion produces the diffusion
+equation and, with drift, the Fokker--Planck equation. The chapter's summary
+diagram reads: small discrete update $\xrightarrow{\ \text{limit}\ }$
+particle-level motion (ODE $\dd\mathbf{X}_t=\mathbf{f}(\mathbf{X}_t,t)\dd t$,
+SDE $\dd\mathbf{X}_t=\mathbf{f}\dd t+\sigma\dd\mathbf{W}_t$)
+$\xrightarrow{\ \text{ensemble}\ }$ density-level evolution (Liouville:
+transport; Fokker--Planck: transport $+$ diffusion) $\longrightarrow$ the
+score $\grad_{\mathbf{x}}\log p_t(\mathbf{x})$ of Chapter~6.
+
+% ----------------------------------------------------------------------
+\subsection{From discrete updates to continuous motion (\S5.1)}
+
+\subsubsection{Basic language for continuous-time motion (\S5.1.1)}
+
+\begin{definition}[Trajectory, velocity, acceleration]\label{def:ch5-trajectory}
+Let $x(t)$ denote the position of a quantity at time $t$: a scalar-valued
+function of time in one dimension, a vector $\mathbf{x}(t)\in\R^d$ whose
+coordinates all evolve with time in several dimensions. The first derivative
+$\frac{\dd x}{\dd t}$, also written $\dot x(t)$, measures the instantaneous
+rate of change of $x$ with respect to time and is interpreted as
+\emph{velocity}. The second derivative $\frac{\dd^2x}{\dd t^2}=\ddot x(t)$
+measures the rate of change of velocity and is interpreted as
+\emph{acceleration}.
+\end{definition}
+
+\begin{definition}[Infinitesimal change]\label{def:ch5-infinitesimal}
+The symbols $\dd x$ and $\dd t$ are read informally as an infinitesimal change
+in position and in time. If $\frac{\dd x}{\dd t}$ is the rate of change, then
+over an extremely small time interval the corresponding change in position is
+\[
+  \dd x=\frac{\dd x}{\dd t}\,\dd t,
+  \qquad\text{i.e.}\qquad
+  \text{change}=\text{rate}\times\text{duration}.
+\]
+\end{definition}
+
+\begin{definition}[Differential equation, vector field]\label{def:ch5-ode}
+An equation describing how the position changes over time is a
+\emph{differential equation}. In the simplest case it specifies the velocity
+of the state at each possible location as a function of the current position
+and, sometimes, of time: $\dot x(t)=f(x(t),t)$. In higher dimensions
+$\dot{\mathbf{x}}(t)=\mathbf{v}(\mathbf{x}(t),t)$ assigns to each point of
+space a direction of motion; the differential equation is a \emph{rule of
+motion} and the \emph{vector field} $\mathbf{v}$ is the picture formed by all
+the local arrows indicating how a particle placed at each location would move.
+\end{definition}
+
+\begin{definition}[Taylor expansion; first-order approximation]\label{def:ch5-taylor}
+For a smooth scalar function $f$ and a small displacement $\Delta x$, the
+\emph{Taylor expansion} of $f$ about $x$ is
+\[
+  f(x+\Delta x)=\sum_{k=0}^{\infty}\frac{f^{(k)}(x)}{k!}(\Delta x)^k
+  = f(x)+f'(x)\Delta x+\frac{f''(x)}{2!}(\Delta x)^2
+    +\frac{f^{(3)}(x)}{3!}(\Delta x)^3+\cdots.
+\]
+The \emph{first-order Taylor approximation} keeps only the constant and
+linear terms, $f(x+\Delta x)\approx f(x)+f'(x)\Delta x$; the discarded terms
+involve $(\Delta x)^2,(\Delta x)^3,\dots$ and become much smaller than the
+linear term when $\Delta x$ is very small.
+\end{definition}
+
+\begin{proposition}[Local update as a first-order step]\label{prop:ch5-euler}
+If $x(t)$ is a smooth trajectory, then for a small time increment $\Delta t$
+\begin{equation}\label{eq:ch5-euler}
+  x(t+\Delta t)=x(t)+\frac{\dd x}{\dd t}\Big|_t\,\Delta t+\Oh(\Delta t^2),
+  \qquad\text{so}\qquad
+  x(t+\Delta t)\approx x(t)+\frac{\dd x}{\dd t}\Big|_t\,\Delta t .
+\end{equation}
+The value at a slightly later time is the current value plus velocity times
+a small time increment: this is the continuous-time analogue of a discrete
+update rule.
+\end{proposition}
+\begin{proof}
+Apply \cref{def:ch5-taylor} with the trajectory $x(\cdot)$ as the function,
+time as the expansion variable and $\Delta t$ as the displacement; the
+remainder collects the terms in $(\Delta t)^2,(\Delta t)^3,\dots$
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Euler integration of $\dot{\mathbf{x}}=\mathbf{v}(\mathbf{x},t)$ (\S5.1.1)}
+\label{alg:ch5-euler}
+\begin{algorithmic}[1]
+\Require initial state $\mathbf{x}_0$, velocity field $\mathbf{v}$, step $\Delta t$, number of steps $n$
+\Ensure approximate trajectory $\mathbf{x}_0,\mathbf{x}_1,\dots,\mathbf{x}_n$ with $\mathbf{x}_k\approx\mathbf{x}(k\Delta t)$
+\For{$k=0,1,\dots,n-1$}
+  \State $\mathbf{x}_{k+1}\gets\mathbf{x}_k+\mathbf{v}(\mathbf{x}_k,k\Delta t)\,\Delta t$
+  \Comment{first-order step \eqref{eq:ch5-euler}}
+\EndFor
+\State \Return $(\mathbf{x}_0,\dots,\mathbf{x}_n)$
+\end{algorithmic}
+\end{algorithm}
+
+Read in the other direction, \cref{alg:ch5-euler} is exactly how a discrete
+update rule $x_{t+\Delta t}=x_t+\alpha f(x_t)\Delta t$ is reinterpreted as a
+continuous motion law $\dot x=\alpha f(x)$ as $\Delta t\to0$.
+
+\subsubsection{Deterministic contraction (\S5.1.2)}
+
+Deterministic motion is motion whose future evolution is fully specified once
+the current state is known. The simplest example is \emph{contraction}, in
+which the state is continuously pulled back toward the origin.
+
+\begin{definition}[One-dimensional contraction]\label{def:ch5-contraction1d}
+One-dimensional contraction toward the origin is the differential equation
+\begin{equation}\label{eq:ch5-contraction1d}
+  \frac{\dd x}{\dd t}=-\alpha x,\qquad \alpha>0 .
+\end{equation}
+The velocity is proportional to the current position with the opposite sign:
+if $x>0$ then $\dot x<0$ and the state moves left toward the origin; if $x<0$
+then $\dot x>0$ and it moves right. The motion is always directed inward, and
+the further the state is from the origin, the stronger the pull back.
+\end{definition}
+
+\begin{proposition}[Solution of one-dimensional contraction]\label{prop:ch5-contraction1d}
+The solution of \eqref{eq:ch5-contraction1d} with initial condition
+$x(0)=x_0$ is
+\begin{equation}\label{eq:ch5-contraction-sol}
+  x(t)=x_0e^{-\alpha t}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Separating variables (for $x\neq0$),
+\begin{align*}
+  \frac{\dd x}{\dd t}=-\alpha x
+  &\;\Longrightarrow\; \frac{1}{x}\frac{\dd x}{\dd t}=-\alpha
+  \;\Longrightarrow\; \frac{\dd}{\dd t}\log|x|=-\alpha
+  \quad\text{(chain rule)}\\
+  &\;\Longrightarrow\; \log|x(t)|=-\alpha t+C
+  \;\Longrightarrow\; x(t)=Ce^{-\alpha t}
+  \quad\text{(integrate; absorb the sign into $C$)}.
+\end{align*}
+The initial condition gives $C=x_0$. (If $x_0=0$ the constant solution
+$x\equiv0$ is also of the form \eqref{eq:ch5-contraction-sol}.)
+\end{proof}
+
+\begin{corollary}[Exponential decay; the role of $\alpha$]\label{cor:ch5-decay}
+Under \eqref{eq:ch5-contraction1d}, $|x(t)|=|x_0|e^{-\alpha t}$ is strictly
+decreasing and tends to $0$ as $t\to\infty$; the parameter $\alpha$ controls
+the speed of contraction, larger $\alpha$ giving faster decay. The
+differential equation specifies the local direction and speed of motion,
+while its solution reveals the resulting trajectory over time.
+\end{corollary}
+
+\begin{definition}[Multidimensional linear contraction]\label{def:ch5-contraction-nd}
+For a state vector $\mathbf{x}(t)\in\R^2$, $\mathbf{x}(t)=(x_1(t),x_2(t))^\T$,
+a multidimensional contraction model is
+\begin{equation}\label{eq:ch5-linear-ode}
+  \frac{\dd}{\dd t}\mathbf{x}(t)=\mathbf{A}\mathbf{x}(t),
+\end{equation}
+with $\mathbf{A}$ a constant matrix. Independent contraction along each
+coordinate axis is represented by the diagonal choice
+\[
+  \mathbf{A}=\begin{bmatrix}-\alpha_1&0\\0&-\alpha_2\end{bmatrix},
+  \qquad \alpha_1,\alpha_2>0 .
+\]
+More generally, $\mathbf{A}=\diag(-\alpha_1,\dots,-\alpha_d)$ on $\R^d$.
+\end{definition}
+
+\begin{proposition}[Coordinatewise solution of diagonal contraction]\label{prop:ch5-diag-sol}
+With diagonal $\mathbf{A}$ as in \cref{def:ch5-contraction-nd}, the system
+\eqref{eq:ch5-linear-ode} is equivalent to the pair of scalar equations
+$\dot x_1(t)=-\alpha_1x_1(t)$, $\dot x_2(t)=-\alpha_2x_2(t)$, and hence
+\[
+  x_1(t)=x_1(0)e^{-\alpha_1t},\qquad x_2(t)=x_2(0)e^{-\alpha_2t}.
+\]
+Each coordinate contracts independently at its own rate, and there is no
+interaction between coordinates.
+\end{proposition}
+\begin{proof}
+Writing out \eqref{eq:ch5-linear-ode},
+\[
+  \frac{\dd}{\dd t}\begin{bmatrix}x_1(t)\\x_2(t)\end{bmatrix}
+  =\begin{bmatrix}-\alpha_1&0\\0&-\alpha_2\end{bmatrix}
+   \begin{bmatrix}x_1(t)\\x_2(t)\end{bmatrix}
+  =\begin{bmatrix}-\alpha_1x_1(t)\\-\alpha_2x_2(t)\end{bmatrix},
+\]
+and each row is an instance of \eqref{eq:ch5-contraction1d}; apply
+\cref{prop:ch5-contraction1d} to each.
+\end{proof}
+
+\begin{definition}[Maclaurin series; matrix exponential]\label{def:ch5-matexp}
+The Taylor expansion of a smooth scalar function about zero is its
+\emph{Maclaurin series},
+$f(u)=\sum_{k\ge0}\frac{f^{(k)}(0)}{k!}u^k
+ =f(0)+f'(0)u+\frac{f''(0)}{2!}u^2+\frac{f^{(3)}(0)}{3!}u^3+\cdots$.
+For the exponential all derivatives are again $e^u$, equal to $1$ at $u=0$,
+so
+\[
+  e^u=1+u+\frac{u^2}{2!}+\frac{u^3}{3!}+\cdots=\sum_{k=0}^{\infty}\frac{u^k}{k!}.
+\]
+The \emph{matrix exponential} is defined by the same series with the scalar
+$u$ replaced by the matrix $\mathbf{A}t$ and the scalar $1$ by the identity
+$\bI$ (the multiplicative identity for matrices):
+\begin{equation}\label{eq:ch5-matexp}
+  e^{\mathbf{A}t}=\bI+\mathbf{A}t+\frac{(\mathbf{A}t)^2}{2!}
+  +\frac{(\mathbf{A}t)^3}{3!}+\cdots .
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Matrix exponential of a diagonal matrix]\label{prop:ch5-matexp-diag}
+For $\mathbf{A}=\diag(-\alpha_1,-\alpha_2)$,
+\[
+  e^{\mathbf{A}t}=\begin{bmatrix}e^{-\alpha_1t}&0\\0&e^{-\alpha_2t}\end{bmatrix},
+\]
+and likewise $e^{\mathbf{A}t}=\diag(e^{-\alpha_1t},\dots,e^{-\alpha_dt})$ for
+$\mathbf{A}=\diag(-\alpha_1,\dots,-\alpha_d)$: the matrix exponential of a
+diagonal matrix applies the scalar exponential to each diagonal entry.
+\end{proposition}
+\begin{proof}
+Here $\mathbf{A}t=\diag(-\alpha_1t,-\alpha_2t)$, and powers of a diagonal
+matrix remain diagonal, $(\mathbf{A}t)^k=\diag((-\alpha_1t)^k,(-\alpha_2t)^k)$.
+Substituting into the series \eqref{eq:ch5-matexp},
+\[
+  e^{\mathbf{A}t}
+  =\begin{bmatrix}\sum_{k\ge0}\frac{(-\alpha_1t)^k}{k!}&0\\[0.4em]
+     0&\sum_{k\ge0}\frac{(-\alpha_2t)^k}{k!}\end{bmatrix}
+  =\begin{bmatrix}e^{-\alpha_1t}&0\\0&e^{-\alpha_2t}\end{bmatrix},
+\]
+using the scalar Maclaurin series of \cref{def:ch5-matexp} in each entry.
+The $d$-dimensional case is identical entry by entry.
+\end{proof}
+
+\begin{theorem}[Compact solution of the linear system]\label{thm:ch5-matexp-sol}
+The solution of \eqref{eq:ch5-linear-ode} with initial state $\mathbf{x}(0)$
+is
+\begin{equation}\label{eq:ch5-matexp-sol}
+  \mathbf{x}(t)=e^{\mathbf{A}t}\mathbf{x}(0).
+\end{equation}
+For diagonal $\mathbf{A}$ this is exactly the coordinatewise solution of
+\cref{prop:ch5-diag-sol}.
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book verifies the diagonal case only.) For diagonal
+$\mathbf{A}$, \cref{prop:ch5-matexp-diag} shows that
+$e^{\mathbf{A}t}\mathbf{x}(0)$ has coordinates $x_i(0)e^{-\alpha_it}$, which is
+\cref{prop:ch5-diag-sol}. For general constant $\mathbf{A}$, differentiate the
+series \eqref{eq:ch5-matexp} term by term (it converges absolutely, as it is
+dominated by the scalar series for $e^{\norm{\mathbf{A}}t}$):
+\[
+  \frac{\dd}{\dd t}e^{\mathbf{A}t}
+  =\sum_{k\ge1}\frac{k\,\mathbf{A}^kt^{k-1}}{k!}
+  =\mathbf{A}\sum_{k\ge1}\frac{(\mathbf{A}t)^{k-1}}{(k-1)!}
+  =\mathbf{A}e^{\mathbf{A}t},
+\]
+so $\mathbf{x}(t)=e^{\mathbf{A}t}\mathbf{x}(0)$ satisfies
+$\dot{\mathbf{x}}=\mathbf{A}\mathbf{x}$ with $\mathbf{x}(0)=e^{\mathbf{0}}\mathbf{x}(0)=\mathbf{x}(0)$.
+\end{proof}
+
+\begin{example}[Anisotropic contraction]\label{ex:ch5-anisotropic}
+If $\alpha_1>\alpha_2$ in \cref{def:ch5-contraction-nd}, the first
+coordinate decays more quickly than the second, so the state contracts faster
+in the $x_1$-direction than in the $x_2$-direction. The motion still heads
+toward the origin, but the contraction need not be uniform in all directions:
+for instance with $\alpha_1=2$, $\alpha_2=1$ and $\mathbf{x}(0)=(1,1)^\T$,
+$\mathbf{x}(t)=(e^{-2t},e^{-t})^\T$, which approaches the origin tangentially
+to the $x_2$-axis. The diagonal form also shows that the coordinates never
+interact. Diagonal contraction is thus the simplest matrix-based continuous
+motion, bridging scalar differential equations and vector-valued dynamics.
+\end{example}
+
+\subsubsection{Brownian motion (\S5.1.3)}
+
+The discussion so far has been entirely deterministic. Many continuous-time
+generative models also involve randomness: at each small time interval the
+state may receive a random perturbation, so the motion is no longer
+predictable from its initial condition alone.
+
+\begin{definition}[Brownian motion]\label{def:ch5-brownian}
+\emph{Brownian motion} (also \emph{Wiener motion}), denoted
+$\{W_t\}_{t\ge0}$, is characterised by three properties:
+\begin{enumerate}[label=(\roman*)]
+  \item $W_0=0$;
+  \item increments over disjoint time intervals are independent;
+  \item for any $\Delta t>0$,
+  \begin{equation}\label{eq:ch5-bm-increment}
+    W_{t+\Delta t}-W_t\sim\Normal(0,\Delta t).
+  \end{equation}
+\end{enumerate}
+Property (iii) says that over a short interval of length $\Delta t$ the random
+increment has mean zero and variance $\Delta t$: the fluctuations are unbiased
+on average, but their uncertainty grows with elapsed time. The Gaussian
+assumption is natural: if the motion over a short interval is the accumulated
+effect of many tiny, approximately independent random perturbations, their
+total is well modelled by a Gaussian (the intuition of the central limit
+theorem).
+\end{definition}
+
+\begin{lemma}[Telescoping decomposition]\label{lem:ch5-telescope}
+Divide $[0,t]$ into $n$ equal pieces of length $\Delta t=t/n$ and set
+$\Delta W_k:=W_{(k+1)\Delta t}-W_{k\Delta t}$. Then
+\[
+  W_t-W_0=\sum_{k=0}^{n-1}\bigl(W_{(k+1)\Delta t}-W_{k\Delta t}\bigr)
+  =\sum_{k=0}^{n-1}\Delta W_k,
+  \qquad\text{hence}\qquad W_t=\sum_{k=0}^{n-1}\Delta W_k,
+\]
+where the $\Delta W_k$ are independent with $\Delta W_k\sim\Normal(0,\Delta t)$.
+\end{lemma}
+\begin{proof}
+The sum telescopes; $W_0=0$ by (i); the increments are over disjoint intervals
+so they are independent by (ii), and each is $\Normal(0,\Delta t)$ by (iii).
+\end{proof}
+
+\begin{proposition}[Mean and variance of Brownian motion]\label{prop:ch5-bm-moments}
+For every fixed $t\ge0$,
+\[
+  \E[W_t]=0,\qquad \Var(W_t)=t .
+\]
+Brownian motion is centred at zero, but its spread grows linearly with time:
+it does not pull the state toward any preferred location, but describes
+random wandering whose uncertainty increases as time passes.
+\end{proposition}
+\begin{proof}
+By \cref{lem:ch5-telescope}, each increment satisfies $\E[\Delta W_k]=0$ and
+$\Var(\Delta W_k)=\Delta t=t/n$. Therefore
+\begin{align*}
+  \E[W_t]&=\sum_{k=0}^{n-1}\E[\Delta W_k]=0,\\
+  \Var(W_t)&=\sum_{k=0}^{n-1}\Var(\Delta W_k)
+  \quad\text{(independence of the increments)}\\
+  &=\sum_{k=0}^{n-1}\frac{t}{n}=t .\qedhere
+\end{align*}
+\end{proof}
+
+\begin{corollary}[Marginal law]\label{cor:ch5-bm-gaussian}
+$W_t\sim\Normal(0,t)$ for every $t>0$; more generally
+$W_t-W_s\sim\Normal(0,t-s)$ for $s<t$.
+\end{corollary}
+\begin{proof}
+(Proof supplied; the book states the moments only.) A sum of independent
+Gaussians is Gaussian, so by \cref{lem:ch5-telescope,prop:ch5-bm-moments}
+$W_t$ is Gaussian with mean $0$ and variance $t$. The second claim is
+\eqref{eq:ch5-bm-increment} with $\Delta t=t-s$.
+\end{proof}
+
+\begin{proposition}[Square-root scaling]\label{prop:ch5-sqrt-scaling}
+For $\Delta t>0$,
+\begin{equation}\label{eq:ch5-sqrt}
+  W_{t+\Delta t}-W_t\overset{d}{=}\sqrt{\Delta t}\,\varepsilon_t,
+  \qquad \varepsilon_t\sim\Normal(0,1),
+\end{equation}
+so the typical size of an increment is of order $\sqrt{\Delta t}$, not
+$\Delta t$. This square-root scaling is one of the most characteristic
+features of stochastic continuous-time motion and reappears in diffusion
+models.
+\end{proposition}
+\begin{proof}
+If $\varepsilon\sim\Normal(0,1)$ then $\sqrt{\Delta t}\,\varepsilon$ is
+Gaussian with mean $0$ and variance $\Delta t$, which is the law
+\eqref{eq:ch5-bm-increment}.
+\end{proof}
+
+\begin{definition}[The differential $\dd W_t$]\label{def:ch5-dW}
+Brownian motion is written informally in differential form as $\dd W_t$, an
+infinitesimal random increment with $\E[\dd W_t]=0$ and $\Var(\dd W_t)=\dd t$.
+Although $\dd W_t$ is not an ordinary differential in the deterministic sense,
+the notation allows stochastic motion to be written in a form parallel to
+ordinary differential equations.
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{Simulating a Brownian path on a grid (\S5.1.3)}
+\label{alg:ch5-brownian}
+\begin{algorithmic}[1]
+\Require horizon $t$, number of steps $n$
+\Ensure samples $W_0,W_{\Delta t},\dots,W_{n\Delta t}$ with $\Delta t=t/n$
+\State $W_0\gets0$
+\For{$k=0,1,\dots,n-1$}
+  \State draw $\varepsilon_k\sim\Normal(0,1)$
+  \State $W_{(k+1)\Delta t}\gets W_{k\Delta t}+\sqrt{\Delta t}\,\varepsilon_k$
+  \Comment{\cref{prop:ch5-sqrt-scaling}}
+\EndFor
+\State \Return $(W_0,\dots,W_{n\Delta t})$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{The Ornstein--Uhlenbeck process (\S5.1.4)}
+
+\begin{definition}[Ornstein--Uhlenbeck process]\label{def:ch5-ou}
+The \emph{Ornstein--Uhlenbeck} (OU) process combines deterministic
+contraction with Brownian noise:
+\begin{equation}\label{eq:ch5-ou}
+  \dd X_t=-\alpha X_t\dd t+\sigma\dd W_t,\qquad \alpha>0,\ \sigma>0 .
+\end{equation}
+The \emph{drift} term $-\alpha X_t\dd t$ pulls the state back toward the
+origin, as in \cref{def:ch5-contraction1d}; the \emph{noise} term
+$\sigma\dd W_t$ injects random perturbations driven by Brownian motion. The
+process balances two competing tendencies: deterministic pull toward the
+origin and stochastic fluctuation away from it.
+\end{definition}
+
+\begin{proposition}[Euler--Maruyama update of the OU process]\label{prop:ch5-ou-euler}
+Over a small time interval $\Delta t$ the OU process is updated heuristically
+by
+\begin{equation}\label{eq:ch5-ou-euler}
+  X_{t+\Delta t}\approx X_t-\alpha X_t\Delta t+\sigma\sqrt{\Delta t}\,\varepsilon_t,
+  \qquad\varepsilon_t\sim\Normal(0,1):
+\end{equation}
+the next state is the current one plus a deterministic correction of size
+$\Delta t$ and a random perturbation of size $\sqrt{\Delta t}$. This is the
+drift-plus-noise structure that later appears in Langevin dynamics and in
+diffusion models.
+\end{proposition}
+\begin{proof}
+Integrate \eqref{eq:ch5-ou} over $[t,t+\Delta t]$, freeze the drift at its
+left endpoint value $-\alpha X_t$ (the first-order step of
+\cref{prop:ch5-euler}), and write the Brownian increment via
+\cref{prop:ch5-sqrt-scaling}.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Euler--Maruyama simulation of $\dd X_t=f(X_t,t)\dd t+\sigma\dd W_t$ (\S5.1.4)}
+\label{alg:ch5-euler-maruyama}
+\begin{algorithmic}[1]
+\Require initial state $X_0$, drift $f$, noise level $\sigma$, step $\Delta t$, number of steps $n$
+\Ensure approximate sample path $X_0,X_{\Delta t},\dots,X_{n\Delta t}$
+\For{$k=0,1,\dots,n-1$}
+  \State draw $\varepsilon_k\sim\Normal(0,1)$
+  \State $X_{(k+1)\Delta t}\gets X_{k\Delta t}+f(X_{k\Delta t},k\Delta t)\,\Delta t
+         +\sigma\sqrt{\Delta t}\,\varepsilon_k$
+  \Comment{for OU, $f(x,t)=-\alpha x$ as in \eqref{eq:ch5-ou-euler}}
+\EndFor
+\State \Return $(X_0,\dots,X_{n\Delta t})$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Explicit solution of the OU process]\label{thm:ch5-ou-solution}
+The OU process \eqref{eq:ch5-ou} started at $X_0$ has the explicit solution
+\begin{equation}\label{eq:ch5-ou-solution}
+  X_t=X_0e^{-\alpha t}+\sigma\int_0^te^{-\alpha(t-s)}\dd W_s .
+\end{equation}
+The first term is exactly the deterministic exponential contraction
+\eqref{eq:ch5-contraction-sol} of the initial state. The second accumulates
+all past random perturbations, each weighted by the decay factor
+$e^{-\alpha(t-s)}$: older noise contributions gradually lose influence while
+recent ones matter more. This is why the OU process is called
+\emph{mean-reverting}: it remains random while retaining a stable restoring
+tendency.
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book states the formula without proof.) Put
+$Y_t=e^{\alpha t}X_t$. Since $e^{\alpha t}$ is a deterministic, continuously
+differentiable function, the product rule applies to $Y_t$ with no
+correction term:
+\begin{align*}
+  \dd Y_t&=\alpha e^{\alpha t}X_t\dd t+e^{\alpha t}\dd X_t\\
+  &=\alpha e^{\alpha t}X_t\dd t+e^{\alpha t}\bigl(-\alpha X_t\dd t+\sigma\dd W_t\bigr)
+  \quad\text{(by \eqref{eq:ch5-ou})}\\
+  &=\sigma e^{\alpha t}\dd W_t .
+\end{align*}
+Integrating from $0$ to $t$, $e^{\alpha t}X_t=X_0+\sigma\int_0^te^{\alpha s}\dd W_s$;
+multiply by $e^{-\alpha t}$.
+\end{proof}
+
+\begin{corollary}[Moments and stationary variance of the OU process]\label{cor:ch5-ou-moments}
+If $X_0=x_0$ is deterministic, then
+\[
+  X_t\sim\Normal\!\Bigl(x_0e^{-\alpha t},\ \frac{\sigma^2}{2\alpha}\bigl(1-e^{-2\alpha t}\bigr)\Bigr),
+\]
+so the mean reverts toward zero and the variance increases monotonically to
+the \emph{stationary} value $\sigma^2/(2\alpha)$ (the quantity whose square
+root is drawn as the dashed lines in the book's Fig.~5.1(c)).
+\end{corollary}
+\begin{proof}
+(Proof supplied; the book quotes the stationary variance $\sigma^2/(2\alpha)$
+in its figure captions.) The stochastic integral in
+\eqref{eq:ch5-ou-solution} is a limit of linear combinations of independent
+Gaussian increments (\cref{lem:ch5-telescope}), hence Gaussian with mean $0$;
+by the It\^o isometry its variance is
+$\int_0^te^{-2\alpha(t-s)}\dd s=\frac{1-e^{-2\alpha t}}{2\alpha}$. Multiply by
+$\sigma^2$ and add the deterministic term.
+\end{proof}
+
+\begin{example}[Three fundamental motion laws (Fig.~5.1)]\label{ex:ch5-fig51}
+The book's Fig.~5.1 plots sample trajectories of the three motions on
+$t\in[0,3]$:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Motion & Law & Paths\\
+\midrule
+Contraction & $\dot X_t=-\alpha X_t$ & smooth curves decaying to $0$\\
+Brownian & $W_{t+\Delta t}-W_t\sim\Normal(0,\Delta t)$ &
+  wander with spread $\propto\sqrt t$, envelope $\pm2\sqrt t$\\
+OU & $\dd X_t=-\alpha X_t\dd t+\sigma\dd W_t$ &
+  fluctuate about $0$, envelope $\pm2\sqrt{\sigma^2/(2\alpha)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The envelopes are two standard deviations, by \cref{prop:ch5-bm-moments} and
+\cref{cor:ch5-ou-moments}.
+\end{example}
+
+So far motion has been described only at the level of individual particles;
+the next step is to understand how such motion reshapes an entire probability
+density over time.
+
+% ----------------------------------------------------------------------
+\subsection{Deterministic density evolution (\S5.2)}
+
+For generative modelling, what matters is how a whole collection of particles
+changes its probability density. This section passes from trajectory dynamics
+to density dynamics:
+particle motion $\to$ transport of probability mass $\to$ deterministic
+density evolution.
+
+\subsubsection{Finite-time density transformation (\S5.2.1)}
+
+\begin{definition}[Flow map; conservation of probability]\label{def:ch5-flowmap}
+Suppose that at time $0$ a particle has position $x_0$ distributed with
+density $p_0(x_0)$, and that the deterministic dynamics transport it to
+\[
+  x_t=\varphi_t(x_0),
+\]
+where $\varphi_t$ is the \emph{flow map} from time $0$ to time $t$. A very
+small interval around $x_0$ of length $\dd x_0$ carries probability mass
+$p_0(x_0)\dd x_0$; it is transported to an interval around $x_t$ of length
+$\dd x_t$. Since deterministic motion merely transports particles and neither
+creates nor destroys probability mass,
+\begin{equation}\label{eq:ch5-conservation}
+  p_0(x_0)\dd x_0=p_t(x_t)\dd x_t .
+\end{equation}
+\end{definition}
+
+\begin{theorem}[One-dimensional change-of-variable formula]\label{thm:ch5-cov1d}
+If $\varphi_t$ is differentiable, the density transported by the flow is
+\begin{equation}\label{eq:ch5-cov1d}
+  p_t(x_t)=p_0(x_0)\left|\frac{\dd x_t}{\dd x_0}\right|^{-1},
+  \qquad \frac{\dd x_t}{\dd x_0}=\frac{\dd\varphi_t(x_0)}{\dd x_0}.
+\end{equation}
+(The book writes the factor without the absolute value; for a contraction the
+derivative is positive.)
+\end{theorem}
+\begin{proof}
+Track not only $x_0$ but a nearby point $x_0+\dd x_0$. Under the same flow
+map $x_t=\varphi_t(x_0)$ and $x_t+\dd x_t=\varphi_t(x_0+\dd x_0)$, so
+$\dd x_t=\varphi_t(x_0+\dd x_0)-\varphi_t(x_0)$. Because $\dd x_0$ is very
+small, the first-order Taylor expansion (\cref{def:ch5-taylor}) of
+$\varphi_t$ around $x_0$ gives
+\[
+  \varphi_t(x_0+\dd x_0)\approx\varphi_t(x_0)+\frac{\dd\varphi_t(x_0)}{\dd x_0}\dd x_0,
+  \qquad\text{hence}\qquad
+  \dd x_t\approx\frac{\dd\varphi_t(x_0)}{\dd x_0}\dd x_0=\frac{\dd x_t}{\dd x_0}\dd x_0 .
+\]
+Substituting into \eqref{eq:ch5-conservation},
+$p_0(x_0)\dd x_0=p_t(x_t)\frac{\dd x_t}{\dd x_0}\dd x_0$ (with lengths taken
+positive, whence the absolute value), and cancelling $\dd x_0$ yields
+\eqref{eq:ch5-cov1d}.
+\end{proof}
+
+\begin{corollary}[Stretching lowers density]\label{cor:ch5-stretch}
+If the flow stretches an interval ($|\dd x_t/\dd x_0|>1$) the same
+probability is spread over a larger region and the density decreases; if it
+compresses ($|\dd x_t/\dd x_0|<1$) the mass is squeezed into a smaller region
+and the density increases. The derivative measures the change of local
+length; its reciprocal is the density rescaling.
+\end{corollary}
+
+\begin{example}[Density under contraction]\label{ex:ch5-cov-contraction}
+For the contraction \eqref{eq:ch5-contraction1d}, $\varphi_t(x_0)=x_0e^{-\alpha t}$
+(\cref{prop:ch5-contraction1d}), so $\dd x_t/\dd x_0=e^{-\alpha t}<1$ and
+\[
+  p_t(x)=p_0\bigl(xe^{\alpha t}\bigr)e^{\alpha t}.
+\]
+In particular, if $p_0=\Normal(0,s_0^2)$ then
+$p_t=\Normal(0,s_0^2e^{-2\alpha t})$: every interval is compressed by
+$e^{-\alpha t}$, so the density is scaled up by $e^{\alpha t}$ and the
+variance shrinks, as in the book's Fig.~5.3(a).
+\end{example}
+
+\begin{theorem}[Multidimensional change-of-variable formula]\label{thm:ch5-covnd}
+Let $\mathbf{x}_t=\varphi_t(\mathbf{x}_0)$ with $\varphi_t:\R^d\to\R^d$
+differentiable and invertible. Then
+\begin{equation}\label{eq:ch5-covnd}
+  p_t(\mathbf{x}_t)=p_0(\mathbf{x}_0)\left|\det\frac{\partial\mathbf{x}_t}{\partial\mathbf{x}_0}\right|^{-1},
+\end{equation}
+where $\partial\mathbf{x}_t/\partial\mathbf{x}_0$ is the Jacobian matrix of
+$\varphi_t$. The determinant plays in $d$ dimensions the role that
+$\dd x_t/\dd x_0$ plays in one dimension: it measures how much a tiny local
+$d$-dimensional volume element (length, area, volume, \dots) has been
+stretched or compressed by the flow.
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book states this by analogy with the one-dimensional
+case.) A tiny box at $\mathbf{x}_0$ with edges $\dd x_0\,\mathbf{e}_i$ has
+volume $\dd V_0=(\dd x_0)^d$ and carries mass $p_0(\mathbf{x}_0)\dd V_0$. By
+the first-order Taylor expansion
+$\varphi_t(\mathbf{x}_0+\mathbf{h})\approx\varphi_t(\mathbf{x}_0)+\mathbf{J}_t\mathbf{h}$,
+$\mathbf{J}_t=\partial\mathbf{x}_t/\partial\mathbf{x}_0$, the box is mapped to
+a parallelepiped with edges $\mathbf{J}_t\mathbf{e}_i\dd x_0$, whose volume
+is $\dd V_t=|\det\mathbf{J}_t|\dd V_0$ (the determinant is the signed volume
+of the image of the unit cube). Conservation of probability
+$p_0(\mathbf{x}_0)\dd V_0=p_t(\mathbf{x}_t)\dd V_t$ gives
+\eqref{eq:ch5-covnd}.
+\end{proof}
+
+\eqref{eq:ch5-covnd} describes a \emph{finite-time} deterministic
+transformation between times $0$ and $t$; it does not yet give the
+infinitesimal rate of density change, for which we next derive a
+local-in-time continuity equation.
+
+\subsubsection{Infinitesimal density evolution in one dimension: the Liouville equation (\S5.2.2)}
+
+\begin{definition}[Velocity field and probability flux]\label{def:ch5-flux}
+Suppose particles move according to the one-dimensional ODE
+\begin{equation}\label{eq:ch5-ode1d}
+  \frac{\dd x}{\dd t}=f(x,t),
+\end{equation}
+with $f(x,t)$ the local velocity field, and let $p(x,t)$ be the density at
+time $t$. The \emph{probability flux} is density times velocity,
+\[
+  p(x,t)f(x,t),
+\]
+the amount of probability mass crossing location $x$ per unit time.
+\end{definition}
+
+\begin{theorem}[One-dimensional Liouville equation]\label{thm:ch5-liouville1d}
+Under \eqref{eq:ch5-ode1d}, the density satisfies the \emph{Liouville
+equation} (the \emph{continuity equation} of the deterministic setting)
+\begin{equation}\label{eq:ch5-liouville1d}
+  \partial_tp(x,t)=-\partial_x\bigl(p(x,t)f(x,t)\bigr):
+\end{equation}
+density changes according to the net outflow of probability flux. If more
+probability flows out of a region than into it, the density there decreases;
+if more flows in than out, it increases.
+\end{theorem}
+\begin{proof}
+Adopt a fixed-space viewpoint: stand at a short interval $[x,x+\Delta x]$ and
+watch mass flow through it. The mass inside at time $t$ is approximately
+$p(x,t)\Delta x$, and over an infinitesimal time it can change only because
+probability flows in through the left boundary, at rate $p(x,t)f(x,t)$, or
+out through the right boundary, at rate $p(x+\Delta x,t)f(x+\Delta x,t)$.
+Conservation of probability says rate of change equals inflow minus outflow:
+\begin{align*}
+  \partial_tp(x,t)\,\Delta x
+  &=p(x,t)f(x,t)-p(x+\Delta x,t)f(x+\Delta x,t)\\
+  \partial_tp(x,t)
+  &=\frac{p(x,t)f(x,t)-p(x+\Delta x,t)f(x+\Delta x,t)}{\Delta x}
+  \quad\text{(divide by $\Delta x$)}\\
+  &=-\frac{p(x+\Delta x,t)f(x+\Delta x,t)-p(x,t)f(x,t)}{\Delta x}
+  \quad\text{(rearrange)}\\
+  &\xrightarrow[\Delta x\to0]{}-\partial_x\bigl(p(x,t)f(x,t)\bigr)
+  \quad\text{(difference quotient $\to$ spatial derivative)}.\qedhere
+\end{align*}
+\end{proof}
+
+\begin{corollary}[Transport and deformation]\label{cor:ch5-transport-deformation}
+Expanding \eqref{eq:ch5-liouville1d} with the product rule,
+\begin{equation}\label{eq:ch5-liouville-expanded}
+  \partial_tp=-\bigl(f\,\partial_xp+p\,\partial_xf\bigr).
+\end{equation}
+The term $-f\partial_xp$ depends on the spatial slope of the density and
+describes \emph{transport}: the existing profile is carried through space by
+the velocity field (if particles keep their relative spacing, the whole
+profile shifts). The term $-p\,\partial_xf$ depends on the spatial slope of
+the velocity field and describes \emph{deformation}: nearby particles move at
+different speeds. If $\partial_xf>0$ the velocity increases with position, so
+nearby particles separate and the density decreases; if $\partial_xf<0$ they
+compress and the density increases.
+\end{corollary}
+
+\begin{example}[Liouville equation for contraction]\label{ex:ch5-liouville-contraction}
+With $f(x,t)=-\alpha x$ the Liouville equation reads
+$\partial_tp=\alpha\,\partial_x(xp)=\alpha x\,\partial_xp+\alpha p$. The density
+$p_t(x)=e^{\alpha t}p_0(xe^{\alpha t})$ of \cref{ex:ch5-cov-contraction}
+satisfies it: $\partial_tp_t=\alpha e^{\alpha t}p_0(xe^{\alpha t})
++e^{\alpha t}p_0'(xe^{\alpha t})\,\alpha xe^{\alpha t}=\alpha p_t+\alpha x\,\partial_xp_t$.
+Here $\partial_xf=-\alpha<0$: the flow compresses, and the deformation term
+$+\alpha p$ raises the density everywhere.
+\end{example}
+
+\subsubsection{Density change along a trajectory (\S5.2.3)}
+
+\begin{definition}[Total derivative along a trajectory]\label{def:ch5-total-derivative}
+Let $x(t)$ follow $\dot x(t)=f(x(t),t)$ and consider the density evaluated
+along the particle path, $p(x(t),t)$. Because both position and time change,
+the chain rule gives the \emph{total derivative}
+\begin{equation}\label{eq:ch5-total-derivative}
+  \frac{\dd}{\dd t}p(x(t),t)
+  =\partial_tp(x(t),t)+\frac{\dd x(t)}{\dd t}\,\partial_xp(x(t),t)
+  =\partial_tp+f\,\partial_xp ,
+\end{equation}
+combining the explicit change in time with the implicit change due to the
+particle moving through space.
+\end{definition}
+
+\begin{theorem}[Log-density change along a trajectory]\label{thm:ch5-logdensity1d}
+Along a trajectory of \eqref{eq:ch5-ode1d}, with $p$ solving the Liouville
+equation \eqref{eq:ch5-liouville1d} and $p>0$,
+\begin{equation}\label{eq:ch5-logdensity1d}
+  \frac{\dd}{\dd t}\log p(x(t),t)=-\partial_xf(x(t),t).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Substitute the expanded Liouville equation
+$\partial_tp=-(f\partial_xp+p\,\partial_xf)$ of
+\cref{cor:ch5-transport-deformation} into
+\eqref{eq:ch5-total-derivative}:
+\begin{align*}
+  \frac{\dd}{\dd t}p(x(t),t)
+  &=-(f\,\partial_xp+p\,\partial_xf)+f\,\partial_xp
+  \quad\text{(Liouville)}\\
+  &=-p(x(t),t)\,\partial_xf(x(t),t)
+  \quad\text{(transport terms cancel)}.
+\end{align*}
+Dividing by $p(x(t),t)$ gives $\frac{\dd}{\dd t}\log p(x(t),t)=-\partial_xf(x(t),t)$.
+\end{proof}
+
+\begin{corollary}[Moving-particle viewpoint]\label{cor:ch5-moving-viewpoint}
+Once we move with the particle, the transport part disappears: the particle
+travels with the flow and no longer observes the profile being carried past.
+What remains is the local expansion or compression effect: if
+$\partial_xf>0$ the density along the trajectory decreases, if
+$\partial_xf<0$ it increases. Integrating \eqref{eq:ch5-logdensity1d},
+\[
+  p(x(t),t)=p(x_0,0)\exp\Bigl(-\int_0^t\partial_xf(x(s),s)\dd s\Bigr),
+\]
+which for $f=-\alpha x$ gives $p(x(t),t)=p(x_0,0)e^{\alpha t}$, in agreement
+with the finite-time factor $|\dd x_t/\dd x_0|^{-1}=e^{\alpha t}$ of
+\cref{ex:ch5-cov-contraction}. The Liouville equation describes how the whole
+density field changes across space; \eqref{eq:ch5-logdensity1d} describes the
+density experienced by an individual trajectory.
+\end{corollary}
+
+\subsubsection{Divergence and the multidimensional Liouville equation (\S5.2.4)}
+
+In several dimensions both the motion and the probability flux are
+vector-valued; the scalar derivative $\partial_x$ is replaced by the
+\emph{divergence}, which measures the net outflow of a vector field from a
+tiny region of space.
+
+\begin{definition}[Multidimensional flow and velocity field]\label{def:ch5-vfield}
+Let $\mathbf{x}(t)\in\R^d$ evolve according to
+\begin{equation}\label{eq:ch5-odend}
+  \frac{\dd\mathbf{x}}{\dd t}=\mathbf{v}(\mathbf{x},t),
+  \qquad
+  \mathbf{v}(\mathbf{x},t)=\bigl(v_1(\mathbf{x},t),\dots,v_d(\mathbf{x},t)\bigr)^\T .
+\end{equation}
+Over a very small step $t\to t+\dd t$ the motion is
+$\mathbf{x}(t+\dd t)=\mathbf{x}(t)+\mathbf{v}(\mathbf{x}(t),t)\dd t$, so the
+\emph{infinitesimal transformation} is
+$\mathbf{x}\mapsto\mathbf{x}+\mathbf{v}(\mathbf{x},t)\dd t$.
+\end{definition}
+
+\begin{definition}[Jacobian of the velocity field; Jacobian of the infinitesimal map]\label{def:ch5-jacobian}
+The Jacobian matrix of the velocity field is
+$\mathbf{J}_{\mathbf{v}}(\mathbf{x},t)=\partial\mathbf{v}/\partial\mathbf{x}$,
+with entries $(\mathbf{J}_{\mathbf{v}})_{ij}=\partial v_i/\partial x_j$.
+Differentiating the infinitesimal map with respect to $\mathbf{x}$ gives the
+Jacobian of the transformation,
+\begin{equation}\label{eq:ch5-jac-infinitesimal}
+  \frac{\partial\mathbf{x}(t+\dd t)}{\partial\mathbf{x}}
+  =\bI+\frac{\partial\mathbf{v}}{\partial\mathbf{x}}\dd t
+  =\bI+\mathbf{J}_{\mathbf{v}}(\mathbf{x},t)\dd t,
+\end{equation}
+which tells how a small displacement changes under the flow.
+\end{definition}
+
+\begin{lemma}[First-order expansion of a determinant]\label{lem:ch5-det-expansion}
+For any $d\times d$ matrix $\mathbf{A}$ and small $\dd t$,
+\begin{equation}\label{eq:ch5-det-expansion}
+  \det(\bI+\mathbf{A}\dd t)=1+\tr(\mathbf{A})\dd t+\Oh(\dd t^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states the expansion without proof.) Expanding the
+determinant as a sum over permutations, the identity permutation contributes
+$\prod_i(1+a_{ii}\dd t)=1+\sum_ia_{ii}\dd t+\Oh(\dd t^2)$; every other
+permutation moves at least two indices, so its product contains at least two
+off-diagonal factors $a_{ij}\dd t$ and is $\Oh(\dd t^2)$.
+\end{proof}
+
+\begin{definition}[Divergence]\label{def:ch5-divergence}
+The trace of the Jacobian of a vector field is its \emph{divergence},
+\begin{equation}\label{eq:ch5-divergence}
+  \tr\bigl(\mathbf{J}_{\mathbf{v}}(\mathbf{x},t)\bigr)
+  =\grad\cdot\mathbf{v}(\mathbf{x},t)
+  =\sum_{i=1}^d\frac{\partial v_i}{\partial x_i}(\mathbf{x},t).
+\end{equation}
+\end{definition}
+
+\begin{proposition}[Local volume scaling]\label{prop:ch5-volume-scaling}
+Under the flow \eqref{eq:ch5-odend}, a small volume element evolves, to
+first order in $\dd t$, as
+\begin{equation}\label{eq:ch5-volume-scaling}
+  \dd V(t+\dd t)=\bigl(1+(\grad\cdot\mathbf{v}(\mathbf{x},t))\dd t\bigr)\dd V(t).
+\end{equation}
+Thus the divergence is the instantaneous rate at which a tiny volume expands
+($\grad\cdot\mathbf{v}>0$) or contracts ($\grad\cdot\mathbf{v}<0$) under the
+flow.
+\end{proposition}
+\begin{proof}
+The local volume scaling of the infinitesimal map is the determinant of its
+Jacobian \eqref{eq:ch5-jac-infinitesimal} (as in \cref{thm:ch5-covnd}).
+Applying \cref{lem:ch5-det-expansion} with $\mathbf{A}=\mathbf{J}_{\mathbf{v}}(\mathbf{x},t)$,
+\[
+  \det\bigl(\bI+\mathbf{J}_{\mathbf{v}}(\mathbf{x},t)\dd t\bigr)
+  =1+\tr(\mathbf{J}_{\mathbf{v}}(\mathbf{x},t))\dd t+\Oh(\dd t^2)
+  =1+(\grad\cdot\mathbf{v}(\mathbf{x},t))\dd t+\Oh(\dd t^2)
+\]
+by \cref{def:ch5-divergence}.
+\end{proof}
+
+\begin{lemma}[Multivariable first-order Taylor expansion]\label{lem:ch5-taylor-nd}
+For a smooth function $p(\mathbf{x},t)$ of position and time,
+\[
+  p(\mathbf{x}+\Delta\mathbf{x},t+\Delta t)
+  \approx p(\mathbf{x},t)+\grad p(\mathbf{x},t)\cdot\Delta\mathbf{x}+\partial_tp(\mathbf{x},t)\Delta t .
+\]
+In particular, for $\Delta\mathbf{x}=\mathbf{v}(\mathbf{x},t)\dd t$ and $\Delta t=\dd t$,
+\begin{equation}\label{eq:ch5-taylor-flow}
+  p(\mathbf{x}+\mathbf{v}\dd t,t+\dd t)
+  =p(\mathbf{x},t)+(\mathbf{v}\cdot\grad p)\dd t+(\partial_tp)\dd t+\Oh(\dd t^2).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The first statement is \cref{def:ch5-taylor} applied in each of the $d+1$
+variables; substituting the displacements gives
+$\grad p\cdot(\mathbf{v}\dd t)=(\mathbf{v}\cdot\grad p)\dd t$ and the
+remainder is quadratic in $\dd t$.
+\end{proof}
+
+\begin{lemma}[Product rule for the divergence]\label{lem:ch5-div-product}
+$\grad\cdot(p\mathbf{v})=\mathbf{v}\cdot\grad p+p\,(\grad\cdot\mathbf{v})$.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book uses the identity without proof.)
+$\sum_i\partial_{x_i}(pv_i)=\sum_i(v_i\partial_{x_i}p+p\,\partial_{x_i}v_i)$.
+\end{proof}
+
+\begin{theorem}[Multidimensional Liouville equation]\label{thm:ch5-liouvillend}
+Under the flow \eqref{eq:ch5-odend}, the density satisfies
+\begin{equation}\label{eq:ch5-liouvillend}
+  \partial_tp(\mathbf{x},t)=-\grad\cdot\bigl(p(\mathbf{x},t)\mathbf{v}(\mathbf{x},t)\bigr).
+\end{equation}
+Instead of the scalar derivative $\partial_x(pf)$ we have the divergence of
+the vector-valued probability flux $p\mathbf{v}$: the density changes
+according to the net outflow of probability from a small region.
+\end{theorem}
+\begin{proof}
+The probability mass inside a small \emph{moving} volume is conserved:
+\[
+  p(\mathbf{x},t)\dd V(t)=p(\mathbf{x}+\mathbf{v}(\mathbf{x},t)\dd t,\ t+\dd t)\,\dd V(t+\dd t).
+\]
+Substituting the volume scaling \eqref{eq:ch5-volume-scaling} and the Taylor
+expansion \eqref{eq:ch5-taylor-flow},
+\begin{align*}
+  p&=p(\mathbf{x}+\mathbf{v}\dd t,t+\dd t)\bigl(1+(\grad\cdot\mathbf{v})\dd t\bigr)\\
+   &=\bigl[p+(\partial_tp)\dd t+(\mathbf{v}\cdot\grad p)\dd t\bigr]
+     \bigl[1+(\grad\cdot\mathbf{v})\dd t\bigr]+\Oh(\dd t^2)\\
+   &=p+(\partial_tp)\dd t+(\mathbf{v}\cdot\grad p)\dd t+p(\grad\cdot\mathbf{v})\dd t+\Oh(\dd t^2).
+\end{align*}
+Subtracting $p$, dividing by $\dd t$ and letting $\dd t\to0$,
+\[
+  0=\partial_tp+\mathbf{v}\cdot\grad p+p(\grad\cdot\mathbf{v})
+  =\partial_tp+\grad\cdot(p\mathbf{v})
+  \quad\text{(\cref{lem:ch5-div-product})},
+\]
+which is \eqref{eq:ch5-liouvillend}.
+\end{proof}
+
+\begin{theorem}[Trajectory-wise form in $d$ dimensions]\label{thm:ch5-logdensitynd}
+Along a path with $\dot{\mathbf{x}}(t)=\mathbf{v}(\mathbf{x}(t),t)$, with $p$
+solving \eqref{eq:ch5-liouvillend} and $p>0$,
+\begin{equation}\label{eq:ch5-logdensitynd}
+  \frac{\dd}{\dd t}\log p(\mathbf{x}(t),t)=-\grad\cdot\mathbf{v}(\mathbf{x}(t),t).
+\end{equation}
+Once we move with the particle the transport part disappears, and the
+remaining density change is governed by local expansion or compression of
+the flow.
+\end{theorem}
+\begin{proof}
+(Proof supplied, mirroring the one-dimensional argument of
+\cref{thm:ch5-logdensity1d}.) By the chain rule and
+\cref{lem:ch5-div-product},
+\begin{align*}
+  \frac{\dd}{\dd t}p(\mathbf{x}(t),t)
+  &=\partial_tp+\dot{\mathbf{x}}\cdot\grad p
+   =\partial_tp+\mathbf{v}\cdot\grad p\\
+  &=-\mathbf{v}\cdot\grad p-p(\grad\cdot\mathbf{v})+\mathbf{v}\cdot\grad p
+  \quad\text{(Liouville \eqref{eq:ch5-liouvillend})}\\
+  &=-p\,(\grad\cdot\mathbf{v}),
+\end{align*}
+and dividing by $p$ gives \eqref{eq:ch5-logdensitynd}.
+\end{proof}
+
+\begin{example}[Divergence of diagonal contraction]\label{ex:ch5-div-contraction}
+For $\mathbf{v}(\mathbf{x})=\mathbf{A}\mathbf{x}$ with
+$\mathbf{A}=\diag(-\alpha_1,\dots,-\alpha_d)$, the Jacobian is
+$\mathbf{J}_{\mathbf{v}}=\mathbf{A}$ and
+$\grad\cdot\mathbf{v}=\tr\mathbf{A}=-(\alpha_1+\dots+\alpha_d)<0$: volume is
+compressed at the constant rate $\sum_i\alpha_i$. Along any trajectory
+\eqref{eq:ch5-logdensitynd} gives
+$p(\mathbf{x}(t),t)=p(\mathbf{x}_0,0)e^{(\alpha_1+\dots+\alpha_d)t}$, which
+agrees with the finite-time formula \eqref{eq:ch5-covnd}, since
+$\det e^{\mathbf{A}t}=\prod_ie^{-\alpha_it}=e^{-\sum_i\alpha_it}$ by
+\cref{prop:ch5-matexp-diag}.
+\end{example}
+
+\begin{example}[Volume change controls density (Fig.~5.2)]\label{ex:ch5-fig52}
+The book's Fig.~5.2 summarises the section: a flow map $F_t$ carries an
+initial local region of volume $\Delta V_0$ around $\mathbf{x}_0$, with density
+$p_0(\mathbf{x}_0)$, to a region of volume $\Delta V_t$ around
+$\mathbf{x}_t=F_t(\mathbf{x}_0)$; with $\mathbf{J}_t=\partial F_t/\partial\mathbf{x}_0$,
+local volume scaling gives $\Delta V_t\approx|\det\mathbf{J}_t|\Delta V_0$,
+probability conservation gives $p_t(F_t(\mathbf{x}_0))=p_0(\mathbf{x}_0)/|\det\mathbf{J}_t|$
+(\cref{thm:ch5-covnd}), and the infinitesimal limit along a trajectory is
+$\frac{\dd}{\dd t}\log p(\mathbf{x}(t),t)=-\grad\cdot\mathbf{v}(\mathbf{x}(t),t)$
+(\cref{thm:ch5-logdensitynd}): local expansion lowers density, compression
+raises it.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Stochastic density evolution and the Fokker--Planck equation (\S5.3)}
+
+Once random perturbations are added, density no longer changes only through
+transport and local expansion or compression; it also \emph{spreads} through
+space. This leads from the Liouville equation to the Fokker--Planck equation.
+
+\subsubsection{Pure Brownian diffusion as Gaussian smoothing (\S5.3.1)}
+
+\begin{definition}[Pure Brownian diffusion]\label{def:ch5-pure-diffusion}
+Pure Brownian diffusion in one dimension is
+\begin{equation}\label{eq:ch5-pure-diffusion}
+  \dd X_t=\sigma\dd W_t,
+  \qquad\text{so that}\qquad
+  X_{t+\Delta t}-X_t\sim\Normal(0,\sigma^2\Delta t)
+\end{equation}
+over a small interval $\Delta t$ (by \eqref{eq:ch5-bm-increment}).
+\end{definition}
+
+\begin{definition}[Short-time Gaussian kernel]\label{def:ch5-kernel}
+Let $\eta\sim\Normal(0,\sigma^2\Delta t)$ denote the Gaussian increment, with
+density
+\[
+  G_{\Delta t}(\eta)=\frac{1}{\sqrt{2\pi\sigma^2\Delta t}}
+  \exp\Bigl(-\frac{\eta^2}{2\sigma^2\Delta t}\Bigr),
+  \qquad \int G_{\Delta t}(\eta)\dd\eta=1 .
+\]
+\end{definition}
+
+\begin{proposition}[Density update as Gaussian smoothing]\label{prop:ch5-smoothing}
+Under \eqref{eq:ch5-pure-diffusion},
+\begin{equation}\label{eq:ch5-convolution}
+  p(x,t+\Delta t)=\int p(y,t)\frac{1}{\sqrt{2\pi\sigma^2\Delta t}}
+  \exp\Bigl(-\frac{(x-y)^2}{2\sigma^2\Delta t}\Bigr)\dd y
+  =\int p(x-\eta,t)\,G_{\Delta t}(\eta)\dd\eta
+  =\E_\eta\bigl[p(x-\eta,t)\bigr].
+\end{equation}
+The density at $x$ after a short time is a weighted average of the previous
+density around $x$ with weights given by the short-time Gaussian transition
+kernel: a convolution with a narrow Gaussian. Probability mass diffuses into
+$x$ from nearby locations while some mass near $x$ diffuses away; the net
+result is smoothing and spreading of the density.
+\end{proposition}
+\begin{proof}
+A particle previously at $y$ arrives near $x$ with probability described by
+the Gaussian kernel centred at $y$ with variance $\sigma^2\Delta t$; collecting
+contributions from all previous locations $y$ (the law of total probability)
+gives the first integral. The change of variable $\eta=x-y$, $y=x-\eta$,
+$\dd y=\dd\eta$ (up to orientation) gives the second; since $G_{\Delta t}$
+integrates to one, the integral is the expectation over $\eta\sim G_{\Delta t}$.
+\end{proof}
+
+\subsubsection{From Brownian diffusion to the Fokker--Planck equation (\S5.3.2)}
+
+\begin{lemma}[Taylor expansion of the shifted density]\label{lem:ch5-shift-taylor}
+For $p(\cdot,t)$ sufficiently smooth,
+\begin{equation}\label{eq:ch5-shift-taylor}
+  p(x-\eta,t)=p(x,t)-\eta\,\partial_xp(x,t)+\frac{\eta^2}{2}\partial_{xx}p(x,t)+\Oh(\eta^3).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $f(\cdot)=p(\cdot,t)$ and $h=-\eta$ in
+$f(x+h)=\sum_{k\ge0}\frac{f^{(k)}(x)}{k!}h^k$ (\cref{def:ch5-taylor}):
+\begin{align*}
+  p(x-\eta,t)&=\sum_{k=0}^\infty\frac{\partial_x^kp(x,t)}{k!}(-\eta)^k\\
+  &=p(x,t)-\eta\,\partial_xp(x,t)+\frac{(-\eta)^2}{2!}\partial_{xx}p(x,t)
+    +\frac{(-\eta)^3}{3!}\partial_{xxx}p(x,t)+\cdots\\
+  &=p(x,t)-\eta\,\partial_xp(x,t)+\frac{\eta^2}{2}\partial_{xx}p(x,t)+\Oh(\eta^3).\qedhere
+\end{align*}
+\end{proof}
+
+\begin{theorem}[Diffusion equation]\label{thm:ch5-diffusion-eq}
+Under pure Brownian diffusion \eqref{eq:ch5-pure-diffusion}, the density
+satisfies the \emph{diffusion equation}
+\begin{equation}\label{eq:ch5-diffusion-eq}
+  \partial_tp(x,t)=\frac{\sigma^2}{2}\partial_{xx}p(x,t).
+\end{equation}
+This is the density-level signature of random spreading: whereas the
+Liouville equation moves density by deterministic transport, the diffusion
+equation smooths and spreads it through space.
+\end{theorem}
+\begin{proof}
+Take the expectation of \eqref{eq:ch5-shift-taylor} with respect to
+$\eta\sim\Normal(0,\sigma^2\Delta t)$ and use \cref{prop:ch5-smoothing}:
+\begin{align*}
+  p(x,t+\Delta t)&=\E_\eta[p(x-\eta,t)]
+  =p(x,t)-\E[\eta]\,\partial_xp(x,t)+\tfrac12\E[\eta^2]\,\partial_{xx}p(x,t)+\cdots\\
+  &=p(x,t)+\frac{\sigma^2\Delta t}{2}\partial_{xx}p(x,t)+o(\Delta t),
+\end{align*}
+since $\E[\eta]=0$, $\E[\eta^2]=\sigma^2\Delta t$, odd moments vanish and
+$\E[\eta^4]=\Oh(\Delta t^2)$.
+The first-order term vanishes because the increment has mean zero, and the
+second-order term survives. Subtracting $p(x,t)$, dividing by $\Delta t$ and
+letting $\Delta t\to0$ gives \eqref{eq:ch5-diffusion-eq}.
+\end{proof}
+
+\begin{example}[Gaussian solution of the diffusion equation]\label{ex:ch5-heat-gaussian}
+If $p(\cdot,0)=\Normal(m,s_0^2)$, then
+$p(\cdot,t)=\Normal(m,s_0^2+\sigma^2t)$ solves \eqref{eq:ch5-diffusion-eq}:
+the mean is fixed while the variance grows linearly, as in the book's
+Fig.~5.3(b). Indeed, for a Gaussian $g_v(x)=\Normal(x\mid m,v)$ one checks
+$\partial_vg_v=\frac12\partial_{xx}g_v$, so with $v(t)=s_0^2+\sigma^2t$,
+$\partial_tp=\sigma^2\partial_vg_v=\frac{\sigma^2}{2}\partial_{xx}p$. (This
+is also the convolution of \cref{prop:ch5-smoothing} iterated: convolving
+Gaussians adds variances.)
+\end{example}
+
+\begin{definition}[Drift-plus-diffusion dynamics]\label{def:ch5-drift-diffusion}
+Including deterministic drift with pure Brownian diffusion gives the
+stochastic differential equation
+\begin{equation}\label{eq:ch5-sde1d}
+  \dd X_t=f(X_t,t)\dd t+\sigma\dd W_t .
+\end{equation}
+Over a short interval the particle undergoes a deterministic displacement of
+order $\Delta t$ due to the drift $f$ and a random Gaussian displacement of
+order $\sqrt{\Delta t}$ due to the Brownian term (\cref{alg:ch5-euler-maruyama}).
+\end{definition}
+
+\begin{theorem}[One-dimensional Fokker--Planck equation]\label{thm:ch5-fp1d}
+Under \eqref{eq:ch5-sde1d} with constant diffusion coefficient $\sigma$, the
+density evolves by the \emph{Fokker--Planck equation}
+\begin{equation}\label{eq:ch5-fp1d}
+  \partial_tp(x,t)=-\partial_x\bigl(f(x,t)p(x,t)\bigr)+\frac{\sigma^2}{2}\partial_{xx}p(x,t),
+\end{equation}
+the sum of the Liouville transport term \eqref{eq:ch5-liouville1d} and the
+diffusion term \eqref{eq:ch5-diffusion-eq}.
+\end{theorem}
+\begin{proof}
+(The book obtains \eqref{eq:ch5-fp1d} by combining the two first-order
+effects; we make that combination explicit.) Over $[t,t+\Delta t]$ the
+Euler--Maruyama step of \cref{alg:ch5-euler-maruyama} is the composition of
+a drift step $x\mapsto x+f(x,t)\Delta t$ and an independent Gaussian
+perturbation $\eta\sim\Normal(0,\sigma^2\Delta t)$. By
+\cref{thm:ch5-liouville1d}, the drift step alone produces the density
+$\tilde p(x)=p(x,t)-\Delta t\,\partial_x(fp)(x,t)+o(\Delta t)$. By
+\cref{prop:ch5-smoothing} and the expansion in the proof of
+\cref{thm:ch5-diffusion-eq}, the Gaussian step then gives
+\begin{align*}
+  p(x,t+\Delta t)&=\E_\eta[\tilde p(x-\eta)]
+  =\tilde p(x)+\frac{\sigma^2\Delta t}{2}\partial_{xx}\tilde p(x)+o(\Delta t)\\
+  &=p(x,t)-\Delta t\,\partial_x(fp)(x,t)+\frac{\sigma^2\Delta t}{2}\partial_{xx}p(x,t)+o(\Delta t)
+  \quad\text{($\partial_{xx}\tilde p=\partial_{xx}p+\Oh(\Delta t)$)}.
+\end{align*}
+Subtract $p(x,t)$, divide by $\Delta t$ and let $\Delta t\to0$.
+\end{proof}
+
+\begin{corollary}[Flux form and stationary densities]\label{cor:ch5-fp-flux}
+\eqref{eq:ch5-fp1d} can be written as $\partial_tp=-\partial_xJ$ with the
+\emph{probability current} $J=fp-\frac{\sigma^2}{2}\partial_xp$. A density
+with $J\equiv0$ is stationary. For the OU drift $f(x)=-\alpha x$ the
+stationary density is
+\[
+  p_\infty(x)=\Normal\!\Bigl(x\,\Big|\,0,\frac{\sigma^2}{2\alpha}\Bigr),
+\]
+matching the long-time limit in \cref{cor:ch5-ou-moments}.
+\end{corollary}
+\begin{proof}
+(Proof supplied; the book quotes the stationary variance in its Fig.~5.3
+caption.) The rewriting is immediate. For
+$p_\infty\propto\exp(-\alpha x^2/\sigma^2)$ we have
+$\partial_xp_\infty=-\frac{2\alpha x}{\sigma^2}p_\infty$, so
+$J=-\alpha xp_\infty-\frac{\sigma^2}{2}\bigl(-\frac{2\alpha x}{\sigma^2}\bigr)p_\infty=0$
+and hence $\partial_tp_\infty=0$.
+\end{proof}
+
+\begin{example}[Drift, diffusion and their combination (Fig.~5.3)]\label{ex:ch5-fig53}
+Starting from the same Gaussian density $\Normal(m_0,v_0)$, the book's
+Fig.~5.3 plots exact Gaussian solutions at $t=0,0.5,1,2$ of the three
+equations:
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Panel & Equation & Mean $m(t)$ & Variance $v(t)$\\
+\midrule
+(a) drift only ($f=-\alpha x$) & $\partial_tp=-\partial_x(fp)$ & $m_0e^{-\alpha t}$ & $v_0e^{-2\alpha t}$\\
+(b) diffusion only & $\partial_tp=\frac{\sigma^2}{2}\partial_{xx}p$ & $m_0$ & $v_0+\sigma^2t$\\
+(c) drift $+$ diffusion (OU) & $\partial_tp=-\partial_x(fp)+\frac{\sigma^2}{2}\partial_{xx}p$ &
+  $m_0e^{-\alpha t}$ & $v_0e^{-2\alpha t}+\frac{\sigma^2}{2\alpha}(1-e^{-2\alpha t})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Drift transports probability (mean toward the origin, variance shrinking);
+diffusion spreads it (mean fixed, variance growing); the OU process combines
+both, its mean reverting toward zero while its variance approaches the
+stationary value $\sigma^2/(2\alpha)$. Rows (a) and (b) are
+\cref{ex:ch5-cov-contraction,ex:ch5-heat-gaussian}; row (c) is
+\cref{cor:ch5-ou-moments} with a Gaussian initial state (the variances add
+because the stochastic integral is independent of $X_0$).
+\end{example}
+
+\subsubsection{Multidimensional form and interpretation (\S5.3.3)}
+
+\begin{definition}[Laplacian]\label{def:ch5-laplacian}
+The \emph{Laplacian} of $p(\mathbf{x},t)$, $\mathbf{x}\in\R^d$, is the
+divergence of its gradient,
+\begin{equation}\label{eq:ch5-laplacian}
+  \Lap p=\grad\cdot(\grad p)=\sum_{i=1}^d\frac{\partial^2p}{\partial x_i^2}.
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Multidimensional Fokker--Planck equation]\label{thm:ch5-fpnd}
+For $\dd\mathbf{X}_t=\mathbf{v}(\mathbf{X}_t,t)\dd t+\sigma\dd\mathbf{W}_t$
+with $\mathbf{W}_t$ a $d$-dimensional Brownian motion (independent
+coordinates) and constant isotropic diffusion coefficient $\sigma$, the
+deterministic part of the density evolution is
+$-\grad\cdot(p(\mathbf{x},t)\mathbf{v}(\mathbf{x},t))$, the diffusion part is
+$\frac{\sigma^2}{2}\Lap p(\mathbf{x},t)$, and
+\begin{equation}\label{eq:ch5-fpnd}
+  \partial_tp(\mathbf{x},t)=-\grad\cdot\bigl(p(\mathbf{x},t)\mathbf{v}(\mathbf{x},t)\bigr)
+  +\frac{\sigma^2}{2}\Lap p(\mathbf{x},t).
+\end{equation}
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book states the form by analogy.) The argument of
+\cref{thm:ch5-fp1d} applies verbatim with the multidimensional Liouville
+equation \eqref{eq:ch5-liouvillend} for the drift step and the
+$d$-dimensional Gaussian increment $\boldsymbol\eta\sim\Normal(\mathbf{0},\sigma^2\Delta t\,\bI)$
+for the diffusion step. The second-order term of the multivariable Taylor
+expansion of $p(\mathbf{x}-\boldsymbol\eta,t)$ is
+$\frac12\boldsymbol\eta^\T(\grad^2p)\boldsymbol\eta$, whose expectation is
+$\frac12\tr\bigl(\sigma^2\Delta t\,\bI\,\grad^2p\bigr)=\frac{\sigma^2\Delta t}{2}\Lap p$,
+since $\E[\eta_i\eta_j]=\sigma^2\Delta t\,\delta_{ij}$.
+\end{proof}
+
+\begin{corollary}[Liouville as the noiseless limit]\label{cor:ch5-fp-limit}
+Setting $\sigma=0$ in \eqref{eq:ch5-fpnd} recovers the Liouville equation
+\eqref{eq:ch5-liouvillend}; setting $\mathbf{v}=\mathbf{0}$ recovers the
+$d$-dimensional diffusion equation $\partial_tp=\frac{\sigma^2}{2}\Lap p$. The
+Liouville equation describes how densities move under deterministic flow;
+the Fokker--Planck equation extends that picture by adding stochastic
+diffusion, and together they bridge elementary continuous-time motion and the
+density dynamics underlying fully continuous diffusion models.
+\end{corollary}
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+The chapter introduced the language of continuous motion (derivatives,
+differential equations, infinitesimal change, first-order Taylor
+approximation) and three core motion patterns: deterministic contraction,
+solved in one dimension by $x_0e^{-\alpha t}$ and in several by the matrix
+exponential $e^{\mathbf{A}t}$; Brownian motion, with independent Gaussian
+increments of variance $\Delta t$ and hence $\Var(W_t)=t$; and the
+mean-reverting Ornstein--Uhlenbeck process, whose solution weights past noise
+by $e^{-\alpha(t-s)}$. Passing from particles to densities, conservation of
+probability under a flow map gave the finite-time change-of-variable formula
+(derivative, then Jacobian determinant), the Liouville equation
+$\partial_tp=-\grad\cdot(p\mathbf{v})$ and its trajectory-wise form
+$\frac{\dd}{\dd t}\log p=-\grad\cdot\mathbf{v}$, with the divergence as the
+rate of local volume change. Adding Brownian diffusion, Gaussian smoothing
+produced the diffusion equation $\partial_tp=\frac{\sigma^2}{2}\Lap p$ and,
+with drift, the Fokker--Planck equation combining transport and spreading.
+Chapter~6 links this density evolution to the gradient of the log-density,
+score-based learning and fully continuous diffusion. The book's references
+are Bishop and Murphy for background, {\O}ksendal for SDEs and Brownian
+motion, Evans for the continuity equation and PDE viewpoint, and Risken for
+the Fokker--Planck equation.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Verify directly that $x(t)=x_0e^{-\alpha t}$ satisfies
+\eqref{eq:ch5-contraction1d}, and compute the half-life $t_{1/2}$ at which
+$|x(t_{1/2})|=|x_0|/2$. Then run three steps of \cref{alg:ch5-euler} with
+$\alpha=1$, $x_0=1$, $\Delta t=0.5$ and compare $x_3$ with $x(1.5)$. What
+happens to the Euler iterates if $\Delta t>2/\alpha$?
+\end{exercise}
+
+\begin{exercise}[H]
+Compute $e^{\mathbf{A}t}$ for $\mathbf{A}=\diag(-1,-3)$ at $t=\log2$ and
+apply it to $\mathbf{x}(0)=(4,8)^\T$. Then compute $e^{\mathbf{N}t}$ from the
+series \eqref{eq:ch5-matexp} for the non-diagonal matrix
+$\mathbf{N}=\begin{bmatrix}0&1\\0&0\end{bmatrix}$ (note $\mathbf{N}^2=\mathbf{0}$)
+and check that $\mathbf{x}(t)=e^{\mathbf{N}t}\mathbf{x}(0)$ solves
+$\dot{\mathbf{x}}=\mathbf{N}\mathbf{x}$ as in \cref{thm:ch5-matexp-sol}.
+\end{exercise}
+
+\begin{exercise}[H]
+Using only the three properties of \cref{def:ch5-brownian}, show that
+$\Cov(W_s,W_t)=\min(s,t)$. (Hint: for $s<t$ write $W_t=W_s+(W_t-W_s)$ and use
+\cref{prop:ch5-bm-moments}.) Deduce $\Var(W_t-W_s)=t-s$ independently of
+\cref{cor:ch5-bm-gaussian}.
+\end{exercise}
+
+\begin{exercise}
+Differentiate $Y_t=e^{\alpha t}X_t$ with $X_t$ given by
+\eqref{eq:ch5-ou-solution} to confirm that it satisfies
+$\dd Y_t=\sigma e^{\alpha t}\dd W_t$, and hence that
+\eqref{eq:ch5-ou-solution} solves \eqref{eq:ch5-ou}. Using
+\cref{cor:ch5-ou-moments}, find the time at which $\Var(X_t)$ reaches
+$90\%$ of its stationary value $\sigma^2/(2\alpha)$.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $p_0=\Normal(0,1)$ and $\varphi_t(x_0)=x_0e^{-\alpha t}$. Compute
+$p_t$ from \cref{thm:ch5-cov1d} and verify by direct differentiation that it
+satisfies the Liouville equation \eqref{eq:ch5-liouville1d} with
+$f(x,t)=-\alpha x$ (cf.\ \cref{ex:ch5-liouville-contraction}). Identify the
+transport and deformation terms of \eqref{eq:ch5-liouville-expanded} at
+$x=0$.
+\end{exercise}
+
+\begin{exercise}[H]
+Compute the Jacobian $\mathbf{J}_{\mathbf{v}}$ and the divergence
+$\grad\cdot\mathbf{v}$ for (a) the shear-contraction field
+$\mathbf{v}(\mathbf{x})=(-\alpha x_1+\beta x_2,\,-\alpha x_2)^\T$ and (b) the
+rotation field $\mathbf{v}(\mathbf{x})=(-x_2,\,x_1)^\T$. For each, state what
+\cref{prop:ch5-volume-scaling} says about a small volume element, and what
+\cref{thm:ch5-logdensitynd} says about the density along a trajectory.
+\end{exercise}
+
+\begin{exercise}[H]
+Prove \cref{lem:ch5-det-expansion} for a general $2\times2$ matrix
+$\mathbf{A}$ by expanding $\det(\bI+\mathbf{A}\,\dd t)$ explicitly, and
+identify the coefficient of $\dd t^2$. Then give a second proof for
+diagonalisable $\mathbf{A}$ with eigenvalues $\lambda_1,\dots,\lambda_d$ using
+$\det(\bI+\mathbf{A}\,\dd t)=\prod_i(1+\lambda_i\dd t)$.
+\end{exercise}
+
+\begin{exercise}[H]
+Verify by direct differentiation that
+$p(x,t)=\Normal(x\mid m,s_0^2+\sigma^2t)$ satisfies the diffusion equation
+\eqref{eq:ch5-diffusion-eq} (\cref{ex:ch5-heat-gaussian}), and that
+$p(x,t)=\Normal(x\mid m_0e^{-\alpha t},v(t))$ with
+$v(t)=v_0e^{-2\alpha t}+\frac{\sigma^2}{2\alpha}(1-e^{-2\alpha t})$ satisfies
+the Fokker--Planck equation \eqref{eq:ch5-fp1d} with $f(x)=-\alpha x$
+(\cref{ex:ch5-fig53}).
+\end{exercise}
+
+\begin{exercise}
+Let $p$ solve the Fokker--Planck equation \eqref{eq:ch5-fp1d} and assume $p$
+and its derivatives vanish fast enough at $\pm\infty$. (a) Show that total
+mass $\int p(x,t)\dd x$ is conserved. (b) Multiplying by $x$ and $x^2$ and
+integrating by parts, derive the moment equations
+$\frac{\dd}{\dd t}\E[X_t]=\E[f(X_t,t)]$ and, for $f=-\alpha x$,
+$\frac{\dd}{\dd t}\Var(X_t)=-2\alpha\Var(X_t)+\sigma^2$; solve them and
+recover \cref{cor:ch5-ou-moments} and the stationary variance of
+\cref{cor:ch5-fp-flux}.
+\end{exercise}
+
+\begin{exercise}
+Show that \eqref{eq:ch5-fpnd} can be written as $\partial_tp=-\grad\cdot\mathbf{J}$
+with current $\mathbf{J}=p\mathbf{v}-\frac{\sigma^2}{2}\grad p$, and that a
+density $p$ is stationary with $\mathbf{J}\equiv\mathbf{0}$ precisely when
+$\mathbf{v}=\frac{\sigma^2}{2}\grad\log p$. Relate this to the score
+$\grad_{\mathbf{x}}\log p$ that opens Chapter~6, and check the claim for the
+OU field $\mathbf{v}(\mathbf{x})=-\alpha\mathbf{x}$ and
+$p=\Normal(\mathbf{0},\frac{\sigma^2}{2\alpha}\bI)$.
+\end{exercise}

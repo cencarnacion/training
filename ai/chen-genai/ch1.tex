@@ -1,0 +1,1334 @@
+% ======================================================================
+\section{Linear Algebra Foundations: From PCA to Autoencoders (Chapter 1)}
+\label{sec:ch1}
+% ======================================================================
+
+% chapter-local macros (prefix ChOne to avoid collisions)
+\providecommand{\ChOneLam}{\boldsymbol{\Lambda}}
+\providecommand{\ChOneProj}{\operatorname{proj}}
+\providecommand{\ChOneSpan}{\operatorname{Span}}
+\providecommand{\ChOneRange}{\mathcal{R}}
+\providecommand{\ChOneEVR}{\operatorname{EVR}}
+
+\emph{Principal Component Analysis} (PCA) is the book's entry point for two
+reasons. First, it is a bridge to probabilistic and generative models: its
+reconstruction formulation leads to autoencoders, and its probabilistic
+extension (PPCA, Chapter~2) reframes the same deterministic method as a
+latent-variable generative model, a progression---algebraic projection, then
+reconstruction, then probabilistic latent variables---that reappears in VAEs
+(Chapter~3) and diffusion models (Chapter~4). Second, PCA exercises the linear
+algebra that underpins the rest of the book: projections, changes of basis,
+eigenvalues and eigenvectors, covariance matrices and matrix decompositions.
+
+The chapter proceeds from matrices as transformations (basis images determine
+the map; the column-combination and row--dot-product views of
+multiplication), to eigenvectors and eigenvalues as a matrix's natural
+coordinate system, to PCA as variance maximisation solved by
+eigen-decomposition of the covariance, to projection, reconstruction and the
+explained variance ratio, to PCA as a similarity transformation that
+diagonalises covariance while preserving total variance (and the SVD as its
+generalisation), and finally to PCA as an encoder--decoder minimising
+reconstruction error, from which linear and nonlinear autoencoders follow.
+
+% ----------------------------------------------------------------------
+\subsection{Matrices as linear transformations: basis directions, projections, and composition}
+\label{sec:ch1-lintrans}
+
+Matrices are best understood not as tables of numbers but as representations
+of transformations acting on vectors.
+
+\subsubsection{Matrices as transformations of basis directions}
+
+\begin{definition}[Linear transformation]\label{def:ch1-lintrans}
+A map $T:\R^n\to\R^m$ is a \emph{linear transformation} if it preserves
+addition and scaling: $T(\mathbf{x}+\mathbf{y})=T(\mathbf{x})+T(\mathbf{y})$
+and $T(c\mathbf{x})=c\,T(\mathbf{x})$ for all $\mathbf{x},\mathbf{y}\in\R^n$,
+$c\in\R$. A matrix $\mathbf{A}\in\R^{m\times n}$ specifies the linear
+transformation $\mathbf{x}\mapsto\mathbf{A}\mathbf{x}$.
+\end{definition}
+
+\begin{definition}[Standard basis and identity matrix]\label{def:ch1-stdbasis}
+In two dimensions the \emph{standard} (or identity) basis vectors are
+\[
+  \hat{\mathbf{e}}_1=\begin{bmatrix}1\\0\end{bmatrix},\qquad
+  \hat{\mathbf{e}}_2=\begin{bmatrix}0\\1\end{bmatrix},
+\]
+and every $\mathbf{x}\in\R^2$ is uniquely a linear combination
+$\mathbf{x}=a\,\hat{\mathbf{e}}_1+b\,\hat{\mathbf{e}}_2$. Placing the basis
+vectors as columns produces the \emph{identity matrix}
+$\bI=\begin{bmatrix}1&0\\0&1\end{bmatrix}$, the transformation that leaves
+every vector unchanged and therefore preserves directions, lengths and angles.
+In $\R^d$ the standard basis is $\hat{\mathbf{e}}_1,\dots,\hat{\mathbf{e}}_d$
+with $\bI=[\hat{\mathbf{e}}_1\cdots\hat{\mathbf{e}}_d]$.
+\end{definition}
+
+\begin{example}[A $90^\circ$ rotation]\label{ex:ch1-rotation}
+Let $\mathbf{R}=\begin{bmatrix}0&-1\\1&0\end{bmatrix}$. Its columns show
+where the basis vectors go:
+\[
+  \hat{\mathbf{e}}_1\mapsto\begin{bmatrix}0\\1\end{bmatrix},\qquad
+  \hat{\mathbf{e}}_2\mapsto\begin{bmatrix}-1\\0\end{bmatrix}.
+\]
+Each basis direction is rotated by $90^\circ$ counterclockwise; since every
+vector is built from the basis vectors, the same rotation is applied uniformly
+to the whole plane.
+\end{example}
+
+\begin{proposition}[Basis images determine the map]\label{prop:ch1-basis-determines}
+A linear transformation is completely determined by where it sends the basis
+vectors: if $\mathbf{A}\hat{\mathbf{e}}_j=\mathbf{a}_j$ for $j=1,\dots,n$,
+then for every $\mathbf{x}=\sum_j x_j\hat{\mathbf{e}}_j$,
+$\mathbf{A}\mathbf{x}=\sum_{j=1}^n x_j\mathbf{a}_j$. In particular the
+$j$-th column of $\mathbf{A}$ is the image of $\hat{\mathbf{e}}_j$.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) By linearity
+(\cref{def:ch1-lintrans}),
+$\mathbf{A}\mathbf{x}=\mathbf{A}\big(\sum_j x_j\hat{\mathbf{e}}_j\big)
+=\sum_j x_j\mathbf{A}\hat{\mathbf{e}}_j=\sum_j x_j\mathbf{a}_j$. Taking
+$\mathbf{x}=\hat{\mathbf{e}}_j$ shows $\mathbf{A}\hat{\mathbf{e}}_j$ is the
+$j$-th column.
+\end{proof}
+
+\begin{example}[A shear]\label{ex:ch1-shear}
+A matrix need not describe a rotation; its columns need be neither orthogonal
+nor of unit length. For $\mathbf{A}=\begin{bmatrix}1&1\\0&1\end{bmatrix}$ the
+first basis vector is unchanged while the second is sent from
+$\begin{bmatrix}0\\1\end{bmatrix}$ to $\begin{bmatrix}1\\1\end{bmatrix}$:
+one axis is tilted while the other stays fixed, a \emph{shear}. Rotation and
+shear are described in exactly the same way, by specifying the images of the
+basis vectors. (The book's Fig.~1.1 draws the original coordinate grid dashed
+and the transformed grid solid, with arrows $\mathbf{A}\hat{\mathbf{e}}_1$,
+$\mathbf{A}\hat{\mathbf{e}}_2$: a rotation preserves the square grid, a shear
+tilts one family of grid lines, and every other vector follows by linear
+combination.)
+\end{example}
+
+\subsubsection{Two views of matrix multiplication}
+
+\begin{definition}[Matrix--vector product: the column-combination view]
+\label{def:ch1-colview}
+Let $\mathbf{A}$ have columns $\mathbf{v}_1,\mathbf{v}_2$ and let
+$\mathbf{x}=\begin{bmatrix}a\\b\end{bmatrix}$. Then
+\[
+  \mathbf{A}\mathbf{x}=a\,\mathbf{v}_1+b\,\mathbf{v}_2 .
+\]
+The columns of the matrix define a new set of directions and the entries of
+the vector specify how to combine them: multiplication replaces the standard
+basis directions in $\mathbf{x}=a\hat{\mathbf{e}}_1+b\hat{\mathbf{e}}_2$ by
+the transformed directions encoded in the columns. In general, with
+$\mathbf{a}_j$ the $j$-th column of $\mathbf{A}\in\R^{m\times n}$,
+\begin{equation}\label{eq:ch1-colview}
+  \mathbf{A}\mathbf{x}=\sum_{j=1}^n x_j\,\mathbf{a}_j .
+\end{equation}
+\end{definition}
+
+\begin{definition}[Cosine similarity, scalar and vector projection]
+\label{def:ch1-projection}
+For nonzero $\mathbf{v}_1,\mathbf{v}_2\in\R^d$ with angle $\theta$ between
+them, the \emph{cosine similarity} is
+\[
+  \cos\theta=\frac{\mathbf{v}_1^\T\mathbf{v}_2}{\norm{\mathbf{v}_1}\,\norm{\mathbf{v}_2}} .
+\]
+The \emph{scalar projection} of $\mathbf{v}_1$ onto the direction of
+$\mathbf{v}_2$ is
+\[
+  \ChOneProj_{\mathbf{v}_2}(\mathbf{v}_1)
+  =\frac{\mathbf{v}_1^\T\mathbf{v}_2}{\norm{\mathbf{v}_2}}
+  =\norm{\mathbf{v}_1}\cos\theta ,
+\]
+which measures how much of $\mathbf{v}_1$ lies along $\mathbf{v}_2$. The
+\emph{vector projection} multiplies the scalar projection by the unit
+direction $\mathbf{v}_2/\norm{\mathbf{v}_2}$:
+\[
+  \ChOneProj_{\mathbf{v}_2}(\mathbf{v}_1)\,\frac{\mathbf{v}_2}{\norm{\mathbf{v}_2}}
+  =\frac{\mathbf{v}_1^\T\mathbf{v}_2}{\norm{\mathbf{v}_2}^2}\,\mathbf{v}_2 ,
+\]
+the component of $\mathbf{v}_1$ lying along $\mathbf{v}_2$.
+\end{definition}
+
+\begin{proposition}[The dot product encodes projection]\label{prop:ch1-dot-projection}
+The dot product is a scaled projection,
+\[
+  \mathbf{v}_1^\T\mathbf{v}_2=\norm{\mathbf{v}_2}\times
+  (\text{scalar projection of }\mathbf{v}_1\text{ onto }\mathbf{v}_2).
+\]
+If
+$\mathbf{v}_2$ has unit length, the dot product \emph{equals} the scalar
+projection, and the vector projection is
+$(\mathbf{v}_1^\T\mathbf{v}_2)\,\mathbf{v}_2$.
+\end{proposition}
+\begin{proof}
+Rearranging the scalar projection of \cref{def:ch1-projection} gives
+$\mathbf{v}_1^\T\mathbf{v}_2=\norm{\mathbf{v}_2}\,\ChOneProj_{\mathbf{v}_2}(\mathbf{v}_1)$;
+with $\norm{\mathbf{v}_2}=1$ both formulas reduce as stated.
+\end{proof}
+
+\begin{proposition}[Matrix--vector product: the row-by-column view]
+\label{prop:ch1-rowview}
+Let $\mathbf{r}_i^\T$ denote the $i$-th row of $\mathbf{A}\in\R^{m\times n}$.
+Then the $i$-th entry of $\mathbf{A}\mathbf{x}$ is the dot product
+$(\mathbf{A}\mathbf{x})_i=\mathbf{r}_i^\T\mathbf{x}$. By
+\cref{prop:ch1-dot-projection}, each entry of $\mathbf{A}\mathbf{x}$ records
+how strongly the input aligns with a particular row direction of $\mathbf{A}$
+(a scaled projection of $\mathbf{x}$ onto $\mathbf{r}_i$).
+\end{proposition}
+\begin{proof}
+(Proof supplied.) Reading the $i$-th coordinate of \eqref{eq:ch1-colview},
+$(\mathbf{A}\mathbf{x})_i=\sum_j x_j (\mathbf{a}_j)_i=\sum_j A_{ij}x_j
+=\mathbf{r}_i^\T\mathbf{x}$.
+\end{proof}
+
+\begin{proposition}[Matrix--matrix product as composition]\label{prop:ch1-composition}
+For $\mathbf{A}\in\R^{m\times n}$ and $\mathbf{B}=[\mathbf{b}_1\cdots\mathbf{b}_p]\in\R^{n\times p}$,
+\[
+  \mathbf{A}\mathbf{B}=\big[\,\mathbf{A}\mathbf{b}_1\ \ \mathbf{A}\mathbf{b}_2\ \cdots\ \mathbf{A}\mathbf{b}_p\,\big],
+\]
+i.e.\ each column of $\mathbf{B}$ is transformed individually by $\mathbf{A}$;
+equivalently, for every $\mathbf{v}\in\R^p$,
+$(\mathbf{A}\mathbf{B})\mathbf{v}=\mathbf{A}(\mathbf{B}\mathbf{v})$: the
+vector is first transformed by $\mathbf{B}$, then the result by $\mathbf{A}$.
+\end{proposition}
+\begin{proof}
+(Proof supplied.) By \cref{prop:ch1-basis-determines} the $j$-th column of
+$\mathbf{A}\mathbf{B}$ is $(\mathbf{A}\mathbf{B})\hat{\mathbf{e}}_j
+=\mathbf{A}(\mathbf{B}\hat{\mathbf{e}}_j)=\mathbf{A}\mathbf{b}_j$, and
+associativity of the product gives the second statement; each stage can be
+read through the column-combination or row-by-column view.
+\end{proof}
+
+Together: columns describe how a transformation reshapes space; column
+combinations explain how transformed vectors are constructed; row-wise dot
+products reveal how projections are extracted; and matrix--matrix
+multiplication chains transformations together.
+
+% ----------------------------------------------------------------------
+\subsection{Eigenvectors, eigenvalues, and a matrix's natural coordinate system}
+\label{sec:ch1-eigen}
+
+Having seen matrices mix, stretch and project along directions, we seek
+directions along which a transformation becomes as simple as possible.
+
+\begin{definition}[Eigenvector, eigenvalue]\label{def:ch1-eigen}
+Given a square matrix $\mathbf{A}\in\R^{d\times d}$, a nonzero vector
+$\mathbf{v}\in\R^d$ is an \emph{eigenvector} of $\mathbf{A}$ if
+\[
+  \mathbf{A}\mathbf{v}=\lambda\mathbf{v}
+\]
+for some scalar $\lambda\in\R$, the corresponding \emph{eigenvalue}. The
+output remains on the line spanned by $\mathbf{v}$; its magnitude is scaled by
+$|\lambda|$, and if $\lambda<0$ its orientation is reversed. Eigenvectors are
+directions of pure scaling under $\mathbf{A}$, not mixed with other
+directions.
+\end{definition}
+
+\begin{proposition}[Eigen-decomposition]\label{prop:ch1-eigendecomp}
+Suppose $\mathbf{A}\in\R^{d\times d}$ has $d$ linearly independent
+eigenvectors $\mathbf{v}_1,\dots,\mathbf{v}_d$ with eigenvalues
+$\lambda_1,\dots,\lambda_d$. Let
+$\mathbf{V}=[\mathbf{v}_1\cdots\mathbf{v}_d]$ and
+$\ChOneLam=\diag(\lambda_1,\dots,\lambda_d)$. Then
+\[
+  \mathbf{A}\mathbf{V}=\mathbf{V}\ChOneLam
+  \qquad\text{and}\qquad
+  \mathbf{A}=\mathbf{V}\ChOneLam\mathbf{V}^{-1}.
+\]
+\end{proposition}
+\begin{proof}
+By \cref{prop:ch1-composition},
+\[
+  \mathbf{A}[\mathbf{v}_1\ \cdots\ \mathbf{v}_d]
+  =[\mathbf{A}\mathbf{v}_1\ \cdots\ \mathbf{A}\mathbf{v}_d]
+  =[\lambda_1\mathbf{v}_1\ \cdots\ \lambda_d\mathbf{v}_d]
+  =\mathbf{V}\ChOneLam ,
+\]
+since multiplying $\mathbf{V}$ on the right by a diagonal matrix scales its
+columns. Linear independence makes $\mathbf{V}$ invertible, and multiplying
+on the right by $\mathbf{V}^{-1}$ gives the decomposition.
+\end{proof}
+
+\begin{definition}[Eigenvector coordinates]\label{def:ch1-eigcoords}
+With $\mathbf{V}$ as in \cref{prop:ch1-eigendecomp}, the columns of
+$\mathbf{V}$ define a new set of coordinate axes, the \emph{eigenvector
+basis}. For $\mathbf{x}$ in standard coordinates, its coordinates in this
+basis are
+\[
+  \mathbf{x}_{\mathrm{eig}}=\mathbf{V}^{-1}\mathbf{x},
+\]
+so that $\mathbf{x}=\mathbf{V}\mathbf{x}_{\mathrm{eig}}$. This does not change
+the vector, only how it is represented.
+\end{definition}
+
+\begin{proposition}[Eigen-decomposition as a change of basis]
+\label{prop:ch1-changebasis}
+Under the hypotheses of \cref{prop:ch1-eigendecomp}, applying $\mathbf{A}$ is
+the composition
+\[
+  \mathbf{x}\ \xrightarrow{\ \mathbf{V}^{-1}\ }\ \text{change of basis}
+  \ \xrightarrow{\ \ChOneLam\ }\ \text{independent scaling}
+  \ \xrightarrow{\ \mathbf{V}\ }\ \text{return to original basis},
+\]
+i.e.\ $\mathbf{A}\mathbf{x}=\mathbf{V}\big(\ChOneLam(\mathbf{V}^{-1}\mathbf{x})\big)$:
+in the eigenbasis each coordinate is scaled independently by its eigenvalue,
+$\mathbf{x}_{\mathrm{eig}}\mapsto\ChOneLam\mathbf{x}_{\mathrm{eig}}$, and
+$\mathbf{x}'=\mathbf{V}(\ChOneLam\mathbf{x}_{\mathrm{eig}})$ reconstructs the
+result in standard coordinates. A matrix acts as simple scaling once the
+right coordinate system is chosen.
+\end{proposition}
+\begin{proof}
+Immediate from $\mathbf{A}=\mathbf{V}\ChOneLam\mathbf{V}^{-1}$ and
+\cref{prop:ch1-composition}.
+\end{proof}
+
+\begin{example}[Rotation and shear have no real eigenbasis]\label{ex:ch1-noeig}
+For a general square matrix an eigen-decomposition may fail to exist over the
+reals. The rotation $\mathbf{R}$ of \cref{ex:ch1-rotation} has characteristic
+polynomial $\lambda^2+1$, so its eigenvalues $\pm i$ are complex and no real
+direction is mapped to a multiple of itself. The shear $\mathbf{A}$ of
+\cref{ex:ch1-shear} has the single eigenvalue $\lambda=1$ (twice), but
+$\mathbf{A}-\bI=\begin{bmatrix}0&1\\0&0\end{bmatrix}$ has a one-dimensional
+null space spanned by $\hat{\mathbf{e}}_1$: there is an insufficient set of
+linearly independent eigenvectors, so $\mathbf{A}$ is not diagonalisable.
+\end{example}
+
+\begin{lemma}[Real symmetric matrices]\label{lem:ch1-sym-real}
+Let $\mathbf{A}=\mathbf{A}^\T\in\R^{d\times d}$. Then every eigenvalue of
+$\mathbf{A}$ is real, and eigenvectors belonging to distinct eigenvalues are
+orthogonal.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states this without proof.) Let
+$\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$ with $\mathbf{v}\neq\mathbf{0}$,
+possibly complex, and let $\bar{\mathbf{v}}$ be the entrywise conjugate.
+Then $\bar{\mathbf{v}}^\T\mathbf{A}\mathbf{v}=\lambda\,\bar{\mathbf{v}}^\T\mathbf{v}$,
+while transposing and conjugating (using $\mathbf{A}$ real symmetric) gives
+$\bar{\mathbf{v}}^\T\mathbf{A}\mathbf{v}=\bar\lambda\,\bar{\mathbf{v}}^\T\mathbf{v}$;
+since $\bar{\mathbf{v}}^\T\mathbf{v}=\sum_i|v_i|^2>0$, $\lambda=\bar\lambda$.
+If $\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$ and
+$\mathbf{A}\mathbf{w}=\mu\mathbf{w}$ with $\lambda\neq\mu$, then
+$\lambda\,\mathbf{w}^\T\mathbf{v}=\mathbf{w}^\T\mathbf{A}\mathbf{v}
+=(\mathbf{A}\mathbf{w})^\T\mathbf{v}=\mu\,\mathbf{w}^\T\mathbf{v}$, so
+$\mathbf{w}^\T\mathbf{v}=0$.
+\end{proof}
+
+\begin{theorem}[Orthogonal diagonalisation of symmetric matrices]
+\label{thm:ch1-spectral}
+If $\mathbf{A}\in\R^{d\times d}$ is real symmetric, then all its eigenvalues
+are real and there exists an \emph{orthogonal} matrix $\mathbf{U}$, whose
+columns are eigenvectors of $\mathbf{A}$ of unit length and mutually
+orthogonal ($\mathbf{U}^\T\mathbf{U}=\bI$, hence
+$\mathbf{U}^{-1}=\mathbf{U}^\T$ and $\mathbf{U}\mathbf{U}^\T=\bI$), such that
+\[
+  \mathbf{A}=\mathbf{U}\ChOneLam\mathbf{U}^\T ,\qquad
+  \ChOneLam=\diag(\lambda_1,\dots,\lambda_d).
+\]
+Symmetric matrices can therefore always be diagonalised by an orthonormal
+change of basis.
+\end{theorem}
+\begin{proof}[Proof sketch]
+(Supplied; the book states this without proof.) Reality of the eigenvalues is
+\cref{lem:ch1-sym-real}. For the orthonormal eigenbasis, induct on $d$: pick
+a unit eigenvector $\mathbf{u}_1$ (a real eigenvalue exists). For
+$\mathbf{w}\perp\mathbf{u}_1$,
+$\mathbf{u}_1^\T\mathbf{A}\mathbf{w}=(\mathbf{A}\mathbf{u}_1)^\T\mathbf{w}
+=\lambda_1\mathbf{u}_1^\T\mathbf{w}=0$, so $\mathbf{A}$ maps the
+$(d-1)$-dimensional subspace $\mathbf{u}_1^\perp$ into itself and is
+symmetric there; the inductive hypothesis supplies an orthonormal eigenbasis
+of $\mathbf{u}_1^\perp$, which together with $\mathbf{u}_1$ gives
+$\mathbf{U}$. Then $\mathbf{A}\mathbf{U}=\mathbf{U}\ChOneLam$ as in
+\cref{prop:ch1-eigendecomp}, and $\mathbf{U}^{-1}=\mathbf{U}^\T$.
+\end{proof}
+
+\begin{corollary}[Orthonormal changes of basis preserve lengths and angles]
+\label{cor:ch1-orth-preserve}
+If $\mathbf{U}^\T\mathbf{U}=\bI$ then for all $\mathbf{x},\mathbf{y}$,
+$(\mathbf{U}^\T\mathbf{x})^\T(\mathbf{U}^\T\mathbf{y})=\mathbf{x}^\T\mathbf{y}$
+when $\mathbf{U}$ is square, and $\norm{\mathbf{U}^\T\mathbf{x}}=\norm{\mathbf{x}}$;
+likewise $\norm{\mathbf{U}\mathbf{z}}=\norm{\mathbf{z}}$. In particular the
+change of coordinates $\mathbf{x}\mapsto\mathbf{U}^\T\mathbf{x}$ in
+\cref{thm:ch1-spectral} preserves lengths and angles.
+\end{corollary}
+\begin{proof}
+$(\mathbf{U}^\T\mathbf{x})^\T(\mathbf{U}^\T\mathbf{y})
+=\mathbf{x}^\T\mathbf{U}\mathbf{U}^\T\mathbf{y}=\mathbf{x}^\T\mathbf{y}$
+using $\mathbf{U}\mathbf{U}^\T=\bI$ (square orthogonal), and
+$(\mathbf{U}\mathbf{z})^\T(\mathbf{U}\mathbf{z})=\mathbf{z}^\T\mathbf{U}^\T\mathbf{U}\mathbf{z}=\mathbf{z}^\T\mathbf{z}$.
+\end{proof}
+
+This property is crucial for PCA because the empirical covariance matrix is
+always symmetric.
+
+% ----------------------------------------------------------------------
+\subsection{Principal component analysis via variance maximisation}
+\label{sec:ch1-pca}
+
+PCA (Pearson; Hotelling) reduces dimensionality by introducing a new
+coordinate system adapted to the data: axes along which the data vary the
+most. Two principles guide it. \emph{Variance as informativeness}:
+directions of high variance separate data points more clearly and carry more
+structural information. \emph{Sequential orthogonal maximisation}: PCA first
+finds the single direction of largest variance, then further directions
+capturing as much remaining variance as possible while orthogonal to those
+already chosen.
+
+\subsubsection{Formulating PCA}
+
+\begin{definition}[Centred data]\label{def:ch1-centred}
+Data points $\{\mathbf{x}^{(i)}\}_{i=1}^n\subset\R^d$ are \emph{centred} if
+\[
+  \frac1n\sum_{i=1}^n\mathbf{x}^{(i)}=\mathbf{0}.
+\]
+Centring positions the data cloud at the origin so that variability is
+measured relative to the centre of the data rather than an arbitrary offset.
+Throughout this chapter the data are assumed centred.
+\end{definition}
+
+\begin{definition}[Projected variance]\label{def:ch1-projvar}
+Let $\mathbf{v}\in\R^d$ be a unit vector, $\norm{\mathbf{v}}=1$, a candidate
+direction. The scalar projection of $\mathbf{x}^{(i)}$ onto $\mathbf{v}$ is
+$\mathbf{v}^\T\mathbf{x}^{(i)}$ and the vector projection is
+$(\mathbf{v}^\T\mathbf{x}^{(i)})\,\mathbf{v}$ (\cref{prop:ch1-dot-projection}).
+The \emph{variance of the data projected along $\mathbf{v}$} is
+\[
+  \Var(\mathbf{v}^\T X)=\frac1n\sum_{i=1}^n\big(\mathbf{v}^\T\mathbf{x}^{(i)}\big)^2 .
+\]
+Directions with larger, more widely dispersed projections have higher
+variance.
+\end{definition}
+
+\begin{lemma}[Projected mean is zero]\label{lem:ch1-projmean}
+For centred data and any $\mathbf{v}$, the mean of the projected values is
+zero, so $\Var(\mathbf{v}^\T X)$ in \cref{def:ch1-projvar} is indeed the
+variance about the mean.
+\end{lemma}
+\begin{proof}
+$\displaystyle\frac1n\sum_{i=1}^n\mathbf{v}^\T\mathbf{x}^{(i)}
+=\mathbf{v}^\T\Big(\frac1n\sum_{i=1}^n\mathbf{x}^{(i)}\Big)=\mathbf{v}^\T\mathbf{0}=0$.
+\end{proof}
+
+\begin{definition}[Empirical covariance matrix]\label{def:ch1-cov}
+For centred data the \emph{empirical covariance matrix} is
+\[
+  \Sigmab=\frac1n\sum_{i=1}^n\mathbf{x}^{(i)}(\mathbf{x}^{(i)})^\T\ \in\R^{d\times d}.
+\]
+\end{definition}
+
+\begin{proposition}[Covariance form of the projected variance]
+\label{prop:ch1-covform}
+$\Var(\mathbf{v}^\T X)=\mathbf{v}^\T\Sigmab\,\mathbf{v}$.
+\end{proposition}
+\begin{proof}
+\begin{align*}
+  \Var(\mathbf{v}^\T X)
+  &=\frac1n\sum_{i=1}^n\big(\mathbf{v}^\T\mathbf{x}^{(i)}\big)^2
+   =\frac1n\sum_{i=1}^n\mathbf{v}^\T\mathbf{x}^{(i)}(\mathbf{x}^{(i)})^\T\mathbf{v}
+   &&\text{(a scalar equals its transpose)}\\
+  &=\mathbf{v}^\T\Big(\frac1n\sum_{i=1}^n\mathbf{x}^{(i)}(\mathbf{x}^{(i)})^\T\Big)\mathbf{v}
+   =\mathbf{v}^\T\Sigmab\,\mathbf{v}.
+   &&\text{(\cref{def:ch1-cov})}
+\end{align*}
+\end{proof}
+
+\begin{lemma}[$\Sigmab$ is symmetric positive semidefinite]\label{lem:ch1-cov-psd}
+$\Sigmab=\Sigmab^\T$, and $\mathbf{v}^\T\Sigmab\mathbf{v}\ge0$ for all
+$\mathbf{v}$. Hence by \cref{thm:ch1-spectral}
+\[
+  \Sigmab=\mathbf{U}\ChOneLam\mathbf{U}^\T,\qquad
+  \ChOneLam=\diag(\lambda_1,\dots,\lambda_d),\qquad
+  \lambda_1\ge\lambda_2\ge\dots\ge\lambda_d\ge0,
+\]
+with $\mathbf{U}=[\mathbf{u}_1\cdots\mathbf{u}_d]$ orthogonal and the
+eigenvalues ordered decreasingly.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book asserts symmetry ``by construction'' and the
+ordering $\lambda_d\ge0$.) Each term $\mathbf{x}^{(i)}(\mathbf{x}^{(i)})^\T$
+is symmetric, so their average is. By \cref{prop:ch1-covform},
+$\mathbf{v}^\T\Sigmab\mathbf{v}=\frac1n\sum_i(\mathbf{v}^\T\mathbf{x}^{(i)})^2\ge0$;
+taking $\mathbf{v}=\mathbf{u}_j$ gives $\lambda_j=\mathbf{u}_j^\T\Sigmab\mathbf{u}_j\ge0$.
+The columns of $\mathbf{U}$ may be reordered so the eigenvalues decrease.
+\end{proof}
+
+\begin{definition}[The PCA problem]\label{def:ch1-pca-problem}
+Find the direction maximising projected variance under a unit-length
+constraint:
+\[
+  \max_{\mathbf{v}\in\R^d}\ \mathbf{v}^\T\Sigmab\,\mathbf{v}
+  \qquad\text{subject to}\qquad \mathbf{v}^\T\mathbf{v}=1 .
+\]
+\end{definition}
+
+\subsubsection{Solving the PCA optimisation problem}
+
+\begin{theorem}[First principal component]\label{thm:ch1-pca1}
+Let $\Sigmab=\mathbf{U}\ChOneLam\mathbf{U}^\T$ as in \cref{lem:ch1-cov-psd}.
+Then
+\[
+  \max_{\mathbf{v}^\T\mathbf{v}=1}\mathbf{v}^\T\Sigmab\mathbf{v}=\lambda_1,
+\]
+attained at $\mathbf{v}=\mathbf{u}_1$, the eigenvector of the largest
+eigenvalue. Thus the direction of maximal projected variance is the leading
+eigenvector of the covariance matrix and the maximal variance equals
+$\lambda_1$.
+\end{theorem}
+\begin{proof}
+\emph{Step 1 (change of basis to eigenvector coordinates).} Write
+$\tilde{\mathbf{v}}=\mathbf{U}^\T\mathbf{v}$; since
+$\mathbf{U}^\T=\mathbf{U}^{-1}$ this only changes the coordinates of
+$\mathbf{v}$ from the standard to the eigenvector basis. Orthogonal
+transformations preserve length (\cref{cor:ch1-orth-preserve}):
+\[
+  \tilde{\mathbf{v}}^\T\tilde{\mathbf{v}}
+  =(\mathbf{U}^\T\mathbf{v})^\T(\mathbf{U}^\T\mathbf{v})
+  =\mathbf{v}^\T\mathbf{U}\mathbf{U}^\T\mathbf{v}=\mathbf{v}^\T\mathbf{v},
+\]
+so the constraint $\mathbf{v}^\T\mathbf{v}=1$ becomes
+$\tilde{\mathbf{v}}^\T\tilde{\mathbf{v}}=1$.
+
+\emph{Step 2 (diagonalising the objective).}
+\begin{align*}
+  \mathbf{v}^\T\Sigmab\mathbf{v}
+  &=\mathbf{v}^\T\mathbf{U}\ChOneLam\mathbf{U}^\T\mathbf{v}
+   =(\mathbf{U}^\T\mathbf{v})^\T\ChOneLam(\mathbf{U}^\T\mathbf{v})
+   =\tilde{\mathbf{v}}^\T\ChOneLam\tilde{\mathbf{v}}
+   &&\text{(eigen-decomposition)}\\
+  &=\sum_{i=1}^d\lambda_i\tilde v_i^2 .
+   &&\text{($\ChOneLam$ diagonal)}
+\end{align*}
+The variance along $\mathbf{v}$ is a weighted sum of the eigenvalues, with
+weights given by how strongly $\mathbf{v}$ aligns with each eigenvector.
+
+\emph{Step 3 (bounding the variance).} Since $\tilde v_i^2\ge0$ and
+$\sum_i\tilde v_i^2=1$, the objective is a weighted average of the
+eigenvalues:
+\[
+  \sum_{i=1}^d\lambda_i\tilde v_i^2\ \le\ \lambda_1\sum_{i=1}^d\tilde v_i^2=\lambda_1 .
+\]
+No combination of smaller eigenvalues can exceed the largest one.
+
+\emph{Step 4 (optimal direction).} The bound is achieved when all weight is
+on the largest eigenvalue, $\tilde{\mathbf{v}}=[1,0,\dots,0]^\T$; transforming
+back, $\mathbf{v}=\mathbf{U}\tilde{\mathbf{v}}=\mathbf{u}_1$.
+\end{proof}
+
+\begin{proposition}[Subsequent principal components]\label{prop:ch1-pck}
+The \emph{$k$-th principal component} is obtained by repeating the
+optimisation of \cref{def:ch1-pca-problem} under the additional constraint
+$\mathbf{u}_k^\T\mathbf{u}_j=0$ for all $j<k$ (orthogonality to the
+previously selected directions). Its solution is the eigenvector
+$\mathbf{u}_k$ of the $k$-th largest eigenvalue, with maximal remaining
+variance $\lambda_k$.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states the result without proof.) Let
+$\mathbf{v}$ be a unit vector with $\mathbf{v}\perp\mathbf{u}_1,\dots,\mathbf{u}_{k-1}$
+and $\tilde{\mathbf{v}}=\mathbf{U}^\T\mathbf{v}$. Then
+$\tilde v_j=\mathbf{u}_j^\T\mathbf{v}=0$ for $j<k$, so by Step~2 of
+\cref{thm:ch1-pca1}
+\[
+  \mathbf{v}^\T\Sigmab\mathbf{v}=\sum_{i=k}^d\lambda_i\tilde v_i^2
+  \le\lambda_k\sum_{i=k}^d\tilde v_i^2=\lambda_k ,
+\]
+with equality at $\tilde{\mathbf{v}}=\hat{\mathbf{e}}_k$, i.e.\
+$\mathbf{v}=\mathbf{u}_k$.
+\end{proof}
+
+Each new principal direction captures as much remaining variability as
+possible while orthogonal to the earlier ones; because the directions are
+orthogonal eigenvectors of $\Sigmab$, the principal-component coordinates are
+uncorrelated (\cref{thm:ch1-pca-similarity}). The eigen-decomposition
+delivers exactly this ordered orthonormal set.
+
+\begin{example}[PCA of a $2\times2$ covariance]\label{ex:ch1-pca2d}
+Let $\Sigmab=\begin{bmatrix}2&1\\1&2\end{bmatrix}$. The characteristic
+polynomial $(2-\lambda)^2-1$ gives $\lambda_1=3$, $\lambda_2=1$, with unit
+eigenvectors $\mathbf{u}_1=\tfrac1{\sqrt2}[1,1]^\T$ and
+$\mathbf{u}_2=\tfrac1{\sqrt2}[1,-1]^\T$. The projected variance along the
+unit direction $\mathbf{v}=[\cos\phi,\sin\phi]^\T$ is
+$\mathbf{v}^\T\Sigmab\mathbf{v}=2+2\cos\phi\sin\phi=2+\sin2\phi$, maximal
+($=3=\lambda_1$) at $\phi=\pi/4$, i.e.\ at $\mathbf{u}_1$, and minimal
+($=1=\lambda_2$) at $\mathbf{u}_2$, as \cref{thm:ch1-pca1,prop:ch1-pck}
+predict.
+\end{example}
+
+\subsubsection{PCA for dimensionality reduction}
+
+\begin{definition}[Projection and reconstruction with $k$ components]
+\label{def:ch1-encode-decode}
+Let
+\[
+  \mathbf{U}_k=[\mathbf{u}_1\ \mathbf{u}_2\ \cdots\ \mathbf{u}_k]\in\R^{d\times k}
+\]
+collect the top $k$ principal components, the eigenvectors of $\Sigmab$ for
+$\lambda_1\ge\dots\ge\lambda_k$. For $\mathbf{x}\in\R^d$:
+\begin{itemize}
+  \item \emph{Projection (encoding):}
+        $\mathbf{z}=\mathbf{U}_k^\T\mathbf{x}\in\R^k$, the coordinates of
+        $\mathbf{x}$ along the principal directions, the compressed
+        representation.
+  \item \emph{Reconstruction (decoding):}
+        $\hat{\mathbf{x}}=\mathbf{U}_k\mathbf{z}=\mathbf{U}_k\mathbf{U}_k^\T\mathbf{x}$,
+        the vector in the original space obtained by combining the principal
+        directions in $\mathbf{U}_k$ with coefficients $\mathbf{z}$.
+\end{itemize}
+Because only $k$ components are retained, some information is in general
+lost.
+\end{definition}
+
+\begin{proposition}[Exactness when $k=d$]\label{prop:ch1-exact}
+If $k=d$ then $\mathbf{U}_k=\mathbf{U}\in\R^{d\times d}$ satisfies
+$\mathbf{U}_k\mathbf{U}_k^\T=\bI$ and the reconstruction is exact,
+$\hat{\mathbf{x}}=\mathbf{x}$. If $k<d$, $\mathbf{U}_k\mathbf{U}_k^\T$ is not
+the identity and $\hat{\mathbf{x}}$ is only an approximation of $\mathbf{x}$.
+\end{proposition}
+\begin{proof}
+For square $\mathbf{U}$ with $\mathbf{U}^\T\mathbf{U}=\bI$,
+$\mathbf{U}^\T=\mathbf{U}^{-1}$ and so $\mathbf{U}\mathbf{U}^\T=\bI$. For
+$k<d$, $\mathbf{U}_k\mathbf{U}_k^\T$ has rank $k<d$ (supplied), so it cannot
+be the identity; e.g.\ $\mathbf{U}_k\mathbf{U}_k^\T\mathbf{u}_d=\mathbf{0}$.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{\fn{PCA} for dimensionality reduction (Section~1.3.3)}
+\label{alg:ch1-pca}
+\begin{algorithmic}[1]
+\Require data $\{\mathbf{x}^{(i)}\}_{i=1}^n\subset\R^d$; number of components $k\le d$
+\Ensure codes $\mathbf{z}^{(i)}\in\R^k$, reconstructions $\hat{\mathbf{x}}^{(i)}$, explained variance ratio
+\State $\mub\gets\frac1n\sum_i\mathbf{x}^{(i)}$;\quad $\mathbf{x}^{(i)}\gets\mathbf{x}^{(i)}-\mub$ for all $i$ \Comment{centre (\cref{def:ch1-centred})}
+\State $\Sigmab\gets\frac1n\sum_i\mathbf{x}^{(i)}(\mathbf{x}^{(i)})^\T$ \Comment{\cref{def:ch1-cov}}
+\State compute $\Sigmab=\mathbf{U}\ChOneLam\mathbf{U}^\T$ with $\lambda_1\ge\dots\ge\lambda_d$ \Comment{\cref{lem:ch1-cov-psd}}
+\State $\mathbf{U}_k\gets[\mathbf{u}_1\cdots\mathbf{u}_k]$
+\For{$i=1,\dots,n$}
+  \State $\mathbf{z}^{(i)}\gets\mathbf{U}_k^\T\mathbf{x}^{(i)}$;\quad $\hat{\mathbf{x}}^{(i)}\gets\mathbf{U}_k\mathbf{z}^{(i)}$ \Comment{encode, decode}
+\EndFor
+\State \Return $\{\mathbf{z}^{(i)}\}$, $\{\hat{\mathbf{x}}^{(i)}+\mub\}$, $\ \sum_{i\le k}\lambda_i\big/\sum_{i\le d}\lambda_i$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{definition}[Total variance, captured variance, explained variance ratio]
+\label{def:ch1-evr}
+The \emph{total variance} of the dataset is $\sum_{i=1}^d\lambda_i$; the
+variance \emph{captured} by the top $k$ principal components is
+$\sum_{i=1}^k\lambda_i$. The \emph{explained variance ratio} of the
+$k$-dimensional representation is
+\[
+  \ChOneEVR(k)=\frac{\sum_{i=1}^k\lambda_i}{\sum_{i=1}^d\lambda_i},
+\]
+a principled, data-driven criterion for choosing the number of components.
+(That $\sum_i\lambda_i$ is the total variance is proved in
+\cref{thm:ch1-pca-similarity}.)
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{PCA as a change of basis: similarity transformations and SVD}
+\label{sec:ch1-basis}
+
+PCA can also be understood as a change of basis that diagonalises the
+covariance matrix and reorganises variance along orthogonal directions. This
+explains why total variance is preserved, why eigenvalues quantify the
+variance along principal directions, and why PCA produces uncorrelated
+coordinates; it also leads to the SVD. Two tools are needed: the trace and
+similarity transformations.
+
+\subsubsection{Trace, similarity transformations, and variance preservation}
+
+\begin{definition}[Trace]\label{def:ch1-trace}
+For $\mathbf{A}\in\R^{d\times d}$, $\tr(\mathbf{A})=\sum_{i=1}^d a_{ii}$.
+\end{definition}
+
+\begin{proposition}[Trace of a covariance matrix is total variance]
+\label{prop:ch1-trace-var}
+For a covariance matrix $\Sigmab$, each diagonal entry $\sigma_{ii}$ is the
+variance of the $i$-th coordinate, so
+\[
+  \tr(\Sigmab)=\sum_{i=1}^d\Sigma_{ii}=\sum_{i=1}^d\Var(X_i),
+\]
+the total variance of the dataset across all coordinates.
+\end{proposition}
+\begin{proof}
+By \cref{def:ch1-cov}, $\Sigma_{ii}=\frac1n\sum_j (x^{(j)}_i)^2$, the
+variance of the (centred) $i$-th coordinate; now sum over $i$.
+\end{proof}
+
+\begin{definition}[Change of coordinates; similarity transformation]
+\label{def:ch1-similarity}
+Let $\mathbf{A}\in\R^{d\times d}$ be invertible, its columns defining a new
+basis. The coordinates of $\mathbf{v}$ in this basis are
+$\mathbf{v}_A=\mathbf{A}^{-1}\mathbf{v}$. The matrix of a linear
+transformation $\mathbf{T}$ expressed in the new basis is
+\[
+  \mathbf{T}_A=\mathbf{A}^{-1}\mathbf{T}\mathbf{A},
+\]
+the \emph{similarity transformation} of $\mathbf{T}$ by $\mathbf{A}$: the same
+linear transformation written in a different coordinate system.
+\end{definition}
+
+\begin{proposition}[Why $\mathbf{T}_A=\mathbf{A}^{-1}\mathbf{T}\mathbf{A}$]
+\label{prop:ch1-why-similarity}
+If $\mathbf{v}_A=\mathbf{A}^{-1}\mathbf{v}$ are the new coordinates, the
+unique matrix $\mathbf{T}_A$ such that applying $\mathbf{T}_A$ to
+$\mathbf{v}_A$ gives the new coordinates of $\mathbf{T}\mathbf{v}$ for every
+$\mathbf{v}$ is $\mathbf{A}^{-1}\mathbf{T}\mathbf{A}$.
+\end{proposition}
+\begin{proof}
+Both procedures must yield the same vector in $A$-coordinates:
+\[
+  \mathbf{v}'_A=\mathbf{T}_A\mathbf{v}_A,\qquad
+  \mathbf{v}'_A=\mathbf{A}^{-1}(\mathbf{T}\mathbf{v}).
+\]
+Substituting $\mathbf{v}_A=\mathbf{A}^{-1}\mathbf{v}$ gives
+$\mathbf{T}_A\mathbf{A}^{-1}\mathbf{v}=\mathbf{A}^{-1}\mathbf{T}\mathbf{v}$
+for all $\mathbf{v}$, i.e.\ $\mathbf{T}_A\mathbf{A}^{-1}=\mathbf{A}^{-1}\mathbf{T}$.
+Multiplying on the left by $\mathbf{A}$ and on the right by $\mathbf{A}$
+yields $\mathbf{A}\mathbf{T}_A\mathbf{A}^{-1}=\mathbf{T}$, hence
+$\mathbf{T}_A=\mathbf{A}^{-1}\mathbf{T}\mathbf{A}$.
+\end{proof}
+
+\begin{lemma}[Cyclic identity of the trace]\label{lem:ch1-cyclic}
+$\tr(\mathbf{B}\mathbf{C})=\tr(\mathbf{C}\mathbf{B})$ whenever both products
+are defined ($\mathbf{B}\in\R^{m\times n}$, $\mathbf{C}\in\R^{n\times m}$).
+\end{lemma}
+\begin{proof}
+(Proof supplied.) $\tr(\mathbf{B}\mathbf{C})=\sum_{i=1}^m\sum_{j=1}^n B_{ij}C_{ji}
+=\sum_{j=1}^n\sum_{i=1}^m C_{ji}B_{ij}=\tr(\mathbf{C}\mathbf{B})$.
+\end{proof}
+
+\begin{corollary}[Trace invariance under change of basis]\label{cor:ch1-trace-inv}
+$\tr(\mathbf{T}_A)=\tr(\mathbf{A}^{-1}\mathbf{T}\mathbf{A})=\tr(\mathbf{T})$.
+Hence although a change of basis may redistribute variance across
+coordinates, it preserves the total amount of variance.
+\end{corollary}
+\begin{proof}
+$\tr(\mathbf{A}^{-1}(\mathbf{T}\mathbf{A}))=\tr((\mathbf{T}\mathbf{A})\mathbf{A}^{-1})=\tr(\mathbf{T})$
+by \cref{lem:ch1-cyclic}.
+\end{proof}
+
+\subsubsection{PCA as a similarity transformation}
+
+\begin{definition}[Data matrix and PCA as a linear transformation of the dataset]
+\label{def:ch1-datamatrix}
+Collect the centred data points row-wise in $\mathbf{X}\in\R^{n\times d}$
+(row $i$ is $(\mathbf{x}^{(i)})^\T$). With $\mathbf{U}$ the orthogonal matrix
+of eigenvectors of $\Sigmab$, PCA of the whole dataset is the linear
+transformation
+\[
+  \mathbf{Z}=\mathbf{X}\mathbf{U},
+\]
+whose row $i$ is $(\mathbf{U}^\T\mathbf{x}^{(i)})^\T$ (for a single point,
+$\mathbf{z}=\mathbf{U}_k^\T\mathbf{x}$ with the first $k$ columns).
+\end{definition}
+
+\begin{definition}[Covariance of a random row vector]\label{def:ch1-covrv}
+For a random row vector $Y$,
+\[
+  \Cov(Y)=\E\big[(Y-\E[Y])^\T(Y-\E[Y])\big],
+\]
+where for the empirical distribution over the rows of $\mathbf{X}$ this is
+$\Cov(X)=\frac1n\mathbf{X}^\T\mathbf{X}=\Sigmab$ (\cref{def:ch1-cov}) and
+$\E[X]=\mathbf{0}$ by centring.
+\end{definition}
+
+\begin{theorem}[PCA diagonalises the covariance and preserves total variance]
+\label{thm:ch1-pca-similarity}
+Let $\tilde{\Sigmab}=\Cov(Z)=\Cov(XU)$ be the covariance of the transformed
+data. Then
+\[
+  \Cov(X)=\Sigmab,\qquad
+  \Cov(Z)=\mathbf{U}^\T\Sigmab\,\mathbf{U}=\ChOneLam=\diag(\lambda_1,\dots,\lambda_d),
+\]
+so PCA acts on the covariance by the similarity transformation
+$\Sigmab\mapsto\mathbf{U}^\T\Sigmab\mathbf{U}$ (with
+$\mathbf{U}^{-1}=\mathbf{U}^\T$). Consequently (i) the transformed
+coordinates are uncorrelated and the variance along each principal direction
+is the corresponding eigenvalue; and (ii)
+\[
+  \tr(\Sigmab)=\tr(\mathbf{U}^\T\Sigmab\mathbf{U})=\tr(\ChOneLam)=\sum_{i=1}^d\lambda_i ,
+\]
+so the total variance is preserved: PCA neither creates nor destroys
+variance but re-expresses it in a coordinate system aligned with the natural
+directions of the data.
+\end{theorem}
+\begin{proof}
+Since $\E[X]=\mathbf{0}$ and $\mathbf{U}$ is a fixed linear map,
+$\E[Z]=\E[XU]=\E[X]\mathbf{U}=\mathbf{0}$. Hence
+\begin{align*}
+  \tilde{\Sigmab}
+  &=\E\big[(Z-\E[Z])^\T(Z-\E[Z])\big]=\E[Z^\T Z]
+    &&\text{($\E[Z]=\mathbf{0}$)}\\
+  &=\E[(XU)^\T(XU)]=\mathbf{U}^\T\E[X^\T X]\mathbf{U}=\mathbf{U}^\T\Sigmab\mathbf{U}
+    &&\text{($Z=XU$; $\mathbf{U}$ fixed)}\\
+  &=\mathbf{U}^\T(\mathbf{U}\ChOneLam\mathbf{U}^\T)\mathbf{U}=\ChOneLam .
+    &&\text{($\Sigmab=\mathbf{U}\ChOneLam\mathbf{U}^\T$, $\mathbf{U}^\T\mathbf{U}=\bI$)}
+\end{align*}
+Before PCA, $\Sigmab$ may contain off-diagonal terms reflecting correlations
+between coordinates; after the change to the eigenvector basis the covariance
+is diagonal, giving (i). Statement (ii) is \cref{cor:ch1-trace-inv} with
+$\mathbf{A}=\mathbf{U}$ together with \cref{prop:ch1-trace-var}.
+\end{proof}
+
+\begin{corollary}[Meaning of the explained variance ratio]\label{cor:ch1-evr-meaning}
+Retaining the first $k$ principal components preserves variance
+$\sum_{i=1}^k\lambda_i$ out of the total $\sum_{i=1}^d\lambda_i=\tr(\Sigmab)$;
+hence $\ChOneEVR(k)$ of \cref{def:ch1-evr} is exactly the proportion of total
+variance retained after discarding the remaining $d-k$ directions.
+\end{corollary}
+\begin{proof}
+By \cref{thm:ch1-pca-similarity} the variance along $\mathbf{u}_i$ is
+$\lambda_i$ and the total variance is $\sum_i\lambda_i$.
+\end{proof}
+
+The book's Fig.~1.2 shows the same data cloud in original coordinates (with
+$\mathbf{u}_1,\mathbf{u}_2$ drawn) and in principal-component coordinates
+$(z_1,z_2)$: the principal directions become the axes, covariance between
+coordinates vanishes, and total variance is preserved.
+
+\subsubsection{From eigen-decomposition to singular value decomposition}
+
+Eigen-decomposition rests on $\mathbf{A}\mathbf{v}=\lambda\mathbf{v}$, which
+applies only to square matrices and needs extra conditions for a full real
+decomposition. The SVD asks a more flexible question: which orthogonal input
+directions are mapped to which orthogonal output directions, and by how much
+are they stretched?
+
+\begin{theorem}[Singular value decomposition]\label{thm:ch1-svd}
+Every real matrix $\mathbf{A}\in\R^{m\times n}$ can be written as
+\[
+  \mathbf{A}=\mathbf{U}\mathbf{S}\mathbf{V}^\T ,
+\]
+where $\mathbf{V}\in\R^{n\times n}$ is orthogonal (orthonormal \emph{input}
+directions, the \emph{right singular vectors} $\mathbf{v}_i$),
+$\mathbf{U}\in\R^{m\times m}$ is orthogonal (orthonormal \emph{output}
+directions, the \emph{left singular vectors} $\mathbf{u}_i$), and
+$\mathbf{S}\in\R^{m\times n}$ is diagonal in the rectangular sense with
+nonnegative \emph{singular values} $\sigma_1\ge\sigma_2\ge\dots\ge0$ on its
+main diagonal.
+\end{theorem}
+\begin{proof}[Proof sketch]
+(Supplied; the book states existence without proof.) $\mathbf{A}^\T\mathbf{A}$
+is symmetric positive semidefinite, so by \cref{thm:ch1-spectral}
+$\mathbf{A}^\T\mathbf{A}=\mathbf{V}\diag(\sigma_1^2,\dots,\sigma_n^2)\mathbf{V}^\T$
+with $\sigma_i\ge0$ ordered decreasingly. For $\sigma_i>0$ put
+$\mathbf{u}_i=\mathbf{A}\mathbf{v}_i/\sigma_i$; these are orthonormal since
+$\mathbf{u}_i^\T\mathbf{u}_j=\mathbf{v}_i^\T\mathbf{A}^\T\mathbf{A}\mathbf{v}_j/(\sigma_i\sigma_j)=\delta_{ij}$.
+Extend them to an orthonormal basis of $\R^m$ to form $\mathbf{U}$; for
+$\sigma_i=0$, $\norm{\mathbf{A}\mathbf{v}_i}^2=\sigma_i^2=0$. Then
+$\mathbf{A}\mathbf{V}=\mathbf{U}\mathbf{S}$, and multiplying by
+$\mathbf{V}^\T$ gives the decomposition.
+\end{proof}
+
+\begin{proposition}[Singular pairs]\label{prop:ch1-svd-pairs}
+With $\mathbf{A}=\mathbf{U}\mathbf{S}\mathbf{V}^\T$,
+\[
+  \mathbf{A}\mathbf{v}_i=\sigma_i\mathbf{u}_i,\qquad
+  \mathbf{A}^\T\mathbf{u}_i=\sigma_i\mathbf{v}_i .
+\]
+Geometrically each orthogonal input direction $\mathbf{v}_i$ is mapped to the
+orthogonal output direction $\mathbf{u}_i$, scaled by $\sigma_i$. Input and
+output directions need not coincide, which is why the SVD exists for any real
+matrix, rectangular or non-symmetric.
+\end{proposition}
+\begin{proof}
+(Proof supplied.) $\mathbf{A}\mathbf{V}=\mathbf{U}\mathbf{S}$ (right-multiply
+by $\mathbf{V}$, $\mathbf{V}^\T\mathbf{V}=\bI$), whose $i$-th column reads
+$\mathbf{A}\mathbf{v}_i=\sigma_i\mathbf{u}_i$. Transposing,
+$\mathbf{A}^\T=\mathbf{V}\mathbf{S}^\T\mathbf{U}^\T$, so
+$\mathbf{A}^\T\mathbf{U}=\mathbf{V}\mathbf{S}^\T$, whose $i$-th column is
+$\mathbf{A}^\T\mathbf{u}_i=\sigma_i\mathbf{v}_i$.
+\end{proof}
+
+\begin{proposition}[Eigen-decomposition as a special case]\label{prop:ch1-svd-symmetric}
+If $\mathbf{A}$ is symmetric with $\mathbf{A}=\mathbf{Q}\ChOneLam\mathbf{Q}^\T$
+(\cref{thm:ch1-spectral}), the input and output directions coincide (up to
+sign) and the singular values are the absolute values of the eigenvalues:
+$\sigma_i=|\lambda_i|$.
+\end{proposition}
+\begin{proof}
+(Proof supplied.) Write $\lambda_i=s_i|\lambda_i|$ with $s_i\in\{\pm1\}$ and
+$\mathbf{D}_s=\diag(s_1,\dots,s_d)$. Then
+$\mathbf{A}=(\mathbf{Q}\mathbf{D}_s)\,\diag(|\lambda_1|,\dots,|\lambda_d|)\,\mathbf{Q}^\T$
+with $\mathbf{Q}\mathbf{D}_s$ orthogonal, which is an SVD (after reordering
+by $|\lambda_i|$) with $\mathbf{U}=\mathbf{Q}\mathbf{D}_s$,
+$\mathbf{V}=\mathbf{Q}$; for $\lambda_i\ge0$, $\mathbf{U}=\mathbf{V}$.
+\end{proof}
+
+\begin{proposition}[Rank-one expansion]\label{prop:ch1-rankone}
+If $\mathbf{A}$ has rank $r$ (the number of independent directions needed to
+build it, equal to the number of nonzero singular values), then
+\[
+  \mathbf{A}=\sum_{i=1}^r\sigma_i\,\mathbf{u}_i\mathbf{v}_i^\T .
+\]
+Each term $\sigma_i\mathbf{u}_i\mathbf{v}_i^\T$ is a rank-one transformation
+(an outer product) acting by
+\[
+  \text{project onto }\mathbf{v}_i\ \to\ \text{scale by }\sigma_i\ \to\ \text{reorient along }\mathbf{u}_i ,
+\]
+and any matrix is a superposition of such elementary transformations, each
+capturing one independent mode of action.
+\end{proposition}
+\begin{proof}
+By \cref{prop:ch1-composition} applied column-by-column,
+$\mathbf{U}\mathbf{S}\mathbf{V}^\T=\sum_{i}\sigma_i\mathbf{u}_i\mathbf{v}_i^\T$,
+and terms with $\sigma_i=0$ vanish. For a single term,
+$(\sigma_i\mathbf{u}_i\mathbf{v}_i^\T)\mathbf{x}=\sigma_i(\mathbf{v}_i^\T\mathbf{x})\,\mathbf{u}_i$:
+$\mathbf{v}_i^\T\mathbf{x}$ is a scalar (the projection onto $\mathbf{v}_i$,
+\cref{prop:ch1-dot-projection}), so every output is a scalar multiple of the
+single vector $\mathbf{u}_i$; all outputs lie along one fixed direction, the
+transformation spans a one-dimensional output space, and hence has rank one.
+\end{proof}
+
+PCA achieves simplicity for covariance matrices by rotating into the
+eigenvector basis; the SVD extends the same philosophy---choose the right
+coordinate system and complicated operations decompose into simpler
+components---to arbitrary matrices.
+
+% ----------------------------------------------------------------------
+\subsection{From PCA to autoencoders: reconstruction, subspaces, and manifolds}
+\label{sec:ch1-ae}
+
+Instead of asking which directions capture the most variance, one may ask a
+reconstruction question: if the data are compressed into a $k$-dimensional
+representation and then reconstructed, which representation loses the least
+information? This turns PCA from an eigenvalue problem into an approximation
+problem, and reconstruction becomes the organising principle behind
+autoencoders.
+
+\subsubsection{From variance maximisation to reconstruction}
+
+Here the book indexes data points as $\mathbf{x}_i$ rather than
+$\mathbf{x}^{(i)}$; we follow it.
+
+\begin{lemma}[$\mathbf{U}_k\mathbf{U}_k^\T$ is an orthogonal projection]
+\label{lem:ch1-projector}
+Let $\mathbf{U}_k\in\R^{d\times k}$ have orthonormal columns,
+$\mathbf{U}_k^\T\mathbf{U}_k=\bI_k$, and let $\mathbf{P}=\mathbf{U}_k\mathbf{U}_k^\T$.
+Then $\mathbf{P}^2=\mathbf{P}=\mathbf{P}^\T$,
+$\mathbf{P}\mathbf{x}\in\ChOneSpan(\mathbf{u}_1,\dots,\mathbf{u}_k)$ and
+$(\mathbf{x}-\mathbf{P}\mathbf{x})\perp\mathbf{P}\mathbf{y}$ for all
+$\mathbf{x},\mathbf{y}$: $\hat{\mathbf{x}}=\mathbf{P}\mathbf{x}$ is the
+orthogonal projection of $\mathbf{x}$ onto the $k$-dimensional subspace
+spanned by the columns of $\mathbf{U}_k$, and
+\[
+  \norm{\mathbf{x}-\mathbf{P}\mathbf{x}}^2=\norm{\mathbf{x}}^2-\norm{\mathbf{U}_k^\T\mathbf{x}}^2 .
+\]
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book asserts the projection property.)
+$\mathbf{P}^2=\mathbf{U}_k(\mathbf{U}_k^\T\mathbf{U}_k)\mathbf{U}_k^\T=\mathbf{P}$
+and symmetry is clear. $\mathbf{P}\mathbf{x}=\mathbf{U}_k\mathbf{z}$ is a
+combination of the columns. Then
+$(\mathbf{P}\mathbf{y})^\T(\mathbf{x}-\mathbf{P}\mathbf{x})
+=\mathbf{y}^\T(\mathbf{P}-\mathbf{P}^2)\mathbf{x}=0$, and by Pythagoras
+$\norm{\mathbf{x}}^2=\norm{\mathbf{P}\mathbf{x}}^2+\norm{\mathbf{x}-\mathbf{P}\mathbf{x}}^2$
+with $\norm{\mathbf{P}\mathbf{x}}^2=\mathbf{x}^\T\mathbf{P}\mathbf{x}=\norm{\mathbf{U}_k^\T\mathbf{x}}^2$.
+\end{proof}
+
+\begin{definition}[Reconstruction error and total reconstruction loss]
+\label{def:ch1-reconloss}
+With $\mathbf{z}_i=\mathbf{U}_k^\T\mathbf{x}_i$ and
+$\hat{\mathbf{x}}_i=\mathbf{U}_k\mathbf{z}_i=\mathbf{U}_k\mathbf{U}_k^\T\mathbf{x}_i$
+(the orthogonal projection of $\mathbf{x}_i$ onto the column space of
+$\mathbf{U}_k$, \cref{lem:ch1-projector}), the \emph{squared reconstruction
+error} of $\mathbf{x}_i$ is
+$\norm{\mathbf{x}_i-\hat{\mathbf{x}}_i}^2=\norm{\mathbf{x}_i-\mathbf{U}_k\mathbf{U}_k^\T\mathbf{x}_i}^2$,
+and the \emph{total reconstruction loss} is
+\[
+  L(\mathbf{U}_k)=\sum_{i=1}^n\norm{\mathbf{x}_i-\mathbf{U}_k\mathbf{U}_k^\T\mathbf{x}_i}^2 .
+\]
+\end{definition}
+
+\begin{definition}[PCA as reconstruction]\label{def:ch1-pca-recon}
+The reconstruction formulation of PCA is
+\[
+  \min_{\mathbf{U}_k^\T\mathbf{U}_k=\bI_k}\ \sum_{i=1}^n\norm{\mathbf{x}_i-\mathbf{U}_k\mathbf{U}_k^\T\mathbf{x}_i}^2 :
+\]
+which orthonormal $k$-dimensional subspace minimises the distortion caused by
+compressing the data and then reconstructing it?
+\end{definition}
+
+\begin{theorem}[Equivalence of reconstruction and variance maximisation]
+\label{thm:ch1-equiv}
+For centred data, the reconstruction problem of \cref{def:ch1-pca-recon} is
+equivalent to maximising the variance captured,
+$\sum_{j=1}^k\mathbf{w}_j^\T\Sigmab\mathbf{w}_j$ over orthonormal
+$\mathbf{W}=[\mathbf{w}_1\cdots\mathbf{w}_k]$; both are solved by
+$\mathbf{W}=\mathbf{U}_k$, the leading eigenvectors of $\Sigmab$, with
+\[
+  \min_{\mathbf{W}^\T\mathbf{W}=\bI_k}L(\mathbf{W})=n\sum_{i=k+1}^d\lambda_i ,
+  \qquad
+  \max_{\mathbf{W}^\T\mathbf{W}=\bI_k}\tr(\mathbf{W}^\T\Sigmab\mathbf{W})=\sum_{i=1}^k\lambda_i .
+\]
+Both formulations recover the same optimal $k$-dimensional subspace (closely
+related to the classical best low-rank approximation).
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book states the equivalence without proof.) By
+\cref{lem:ch1-projector}, for orthonormal $\mathbf{W}$,
+\begin{align*}
+  L(\mathbf{W})
+  &=\sum_{i=1}^n\big(\norm{\mathbf{x}_i}^2-\norm{\mathbf{W}^\T\mathbf{x}_i}^2\big)
+   =\sum_{i=1}^n\norm{\mathbf{x}_i}^2-\sum_{i=1}^n\mathbf{x}_i^\T\mathbf{W}\mathbf{W}^\T\mathbf{x}_i
+   &&\text{(\cref{lem:ch1-projector})}\\
+  &=\sum_{i=1}^n\norm{\mathbf{x}_i}^2-\tr\Big(\mathbf{W}^\T\Big(\sum_{i=1}^n\mathbf{x}_i\mathbf{x}_i^\T\Big)\mathbf{W}\Big)
+   &&\text{(\cref{lem:ch1-cyclic})}\\
+  &=\sum_{i=1}^n\norm{\mathbf{x}_i}^2-n\,\tr(\mathbf{W}^\T\Sigmab\mathbf{W}).
+   &&\text{(\cref{def:ch1-cov})}
+\end{align*}
+The first term does not depend on $\mathbf{W}$, so minimising $L$ is
+maximising $\tr(\mathbf{W}^\T\Sigmab\mathbf{W})=\sum_j\mathbf{w}_j^\T\Sigmab\mathbf{w}_j$,
+the variance captured by the $k$ directions. With
+$\Sigmab=\sum_{i=1}^d\lambda_i\mathbf{u}_i\mathbf{u}_i^\T$,
+\[
+  \tr(\mathbf{W}^\T\Sigmab\mathbf{W})=\sum_{i=1}^d\lambda_i\norm{\mathbf{W}^\T\mathbf{u}_i}^2=\sum_{i=1}^d\lambda_ic_i,
+  \qquad c_i=\norm{\mathbf{W}^\T\mathbf{u}_i}^2 .
+\]
+Here $0\le c_i\le\norm{\mathbf{u}_i}^2=1$ (\cref{lem:ch1-projector} with
+$\mathbf{P}=\mathbf{W}\mathbf{W}^\T$) and
+$\sum_ic_i=\tr(\mathbf{U}^\T\mathbf{W}\mathbf{W}^\T\mathbf{U})=\tr(\mathbf{W}^\T\mathbf{W})=k$.
+A weighted sum $\sum_i\lambda_ic_i$ with decreasing $\lambda_i$, weights in
+$[0,1]$ summing to $k$, is at most $\sum_{i=1}^k\lambda_i$ (moving weight
+from a later to an earlier index never decreases it), and this value is
+attained by $\mathbf{W}=\mathbf{U}_k$ ($c_1=\dots=c_k=1$). Substituting back
+and using $\sum_i\norm{\mathbf{x}_i}^2=n\tr(\Sigmab)=n\sum_i\lambda_i$
+(\cref{thm:ch1-pca-similarity}) gives the minimal loss.
+\end{proof}
+
+The book's Fig.~1.3 illustrates the equivalence in two dimensions: projected
+onto a non-principal direction the data have lower projected variance and
+larger orthogonal residuals, while the leading principal direction gives the
+widest projected coordinates and the smallest residuals simultaneously.
+
+\begin{definition}[PCA as an encoder--decoder pair]\label{def:ch1-pca-encdec}
+PCA is the pair of linear, analytically determined maps
+\[
+  \mathbf{x}\ \longrightarrow\ \mathbf{z}=\mathbf{U}_k^\T\mathbf{x}\ \longrightarrow\ \hat{\mathbf{x}}=\mathbf{U}_k\mathbf{z},
+\]
+an \emph{encoder} followed by a \emph{decoder}.
+\end{definition}
+
+\begin{definition}[Autoencoder]\label{def:ch1-autoencoder}
+An \emph{autoencoder} consists of two parameterised mappings. For
+$\mathbf{x}\in\R^d$:
+\begin{itemize}
+  \item the \emph{encoder} compresses the input into a latent representation
+        $\mathbf{z}=q_\phi(\mathbf{x})\in\R^k$, $k<d$, with parameters $\phi$;
+  \item the \emph{decoder} reconstructs the input from the latent code,
+        $\hat{\mathbf{x}}=p_\theta(\mathbf{z})$, with parameters $\theta$.
+\end{itemize}
+Together they form the pipeline
+$\mathbf{x}\to\mathbf{z}=q_\phi(\mathbf{x})\to\hat{\mathbf{x}}=p_\theta(\mathbf{z})$.
+The parameters $(\phi,\theta)$ are learned by minimising reconstruction
+error, e.g.\
+\[
+  \min_{\phi,\theta}\ \norm{p_\theta(q_\phi(\mathbf{x}))-\mathbf{x}}^2
+  \qquad\text{or, over a dataset,}\qquad
+  \min_{\phi,\theta}\ \sum_{i=1}^n\norm{p_\theta(q_\phi(\mathbf{x}_i))-\mathbf{x}_i}^2 .
+\]
+\end{definition}
+
+\begin{proposition}[PCA is an autoencoder with fixed linear maps]
+\label{prop:ch1-pca-as-ae}
+The autoencoder objective parallels the reconstruction formulation of PCA,
+$\min_{\mathbf{U}_k^\T\mathbf{U}_k=\bI_k}\sum_{i=1}^n\norm{\mathbf{U}_k\mathbf{U}_k^\T\mathbf{x}_i-\mathbf{x}_i}^2$:
+PCA is the special case $q_\phi(\mathbf{x})=\mathbf{U}_k^\T\mathbf{x}$,
+$p_\theta(\mathbf{z})=\mathbf{U}_k\mathbf{z}$ in which encoder and decoder
+are fixed linear maps tied to orthonormal eigenvectors, whereas in an
+autoencoder they are learnable functions.
+\end{proposition}
+\begin{proof}
+Substitute the PCA maps into the dataset objective of
+\cref{def:ch1-autoencoder} and compare with \cref{def:ch1-pca-recon}.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Autoencoder training by minimising reconstruction error (Section~1.5.1)}
+\label{alg:ch1-ae-train}
+\begin{algorithmic}[1]
+\Require data $\{\mathbf{x}_i\}_{i=1}^n$; encoder $q_\phi$, decoder $p_\theta$; step size $\eta$
+\Ensure parameters $(\phi,\theta)$ minimising $\sum_i\norm{p_\theta(q_\phi(\mathbf{x}_i))-\mathbf{x}_i}^2$
+\State initialise $\phi,\theta$
+\Repeat
+  \State draw a mini-batch $B\subseteq\{1,\dots,n\}$
+  \State $\mathbf{z}_i\gets q_\phi(\mathbf{x}_i)$;\quad $\hat{\mathbf{x}}_i\gets p_\theta(\mathbf{z}_i)$ for $i\in B$ \Comment{encode, decode}
+  \State $\mathcal{L}\gets\sum_{i\in B}\norm{\hat{\mathbf{x}}_i-\mathbf{x}_i}^2$ \Comment{reconstruction loss}
+  \State $\phi\gets\phi-\eta\grad_\phi\mathcal{L}$;\quad $\theta\gets\theta-\eta\grad_\theta\mathcal{L}$
+\Until{converged}
+\State \Return $(\phi,\theta)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{When does a linear autoencoder recover PCA?}
+
+The connection between linear autoencoders and PCA is classical (Baldi and
+Hornik), but does not by itself guarantee that PCA is recovered; two
+structural ingredients matter: linearity, and subspace versus basis.
+
+\begin{definition}[Linear autoencoder]\label{def:ch1-linear-ae}
+A \emph{linear autoencoder} has linear encoder and decoder,
+\[
+  q_\phi(\mathbf{x})=\mathbf{W}_q\mathbf{x},\qquad p_\theta(\mathbf{z})=\mathbf{W}_p\mathbf{z},
+  \qquad \mathbf{W}_q\in\R^{k\times d},\ \mathbf{W}_p\in\R^{d\times k},
+\]
+so that the reconstruction is $\hat{\mathbf{x}}=\mathbf{W}_p\mathbf{W}_q\mathbf{x}$.
+\end{definition}
+
+\begin{definition}[Span and column space]\label{def:ch1-span}
+For $\{\mathbf{v}_1,\dots,\mathbf{v}_k\}\subset\R^d$,
+\[
+  \ChOneSpan(\mathbf{v}_1,\dots,\mathbf{v}_k)=\Big\{\sum_{i=1}^k\alpha_i\mathbf{v}_i:\alpha_i\in\R\Big\}.
+\]
+When the vectors are the columns of $\mathbf{A}\in\R^{d\times k}$, their span
+is the \emph{column space} (or \emph{range}) of $\mathbf{A}$,
+\[
+  \ChOneRange(\mathbf{A})=\{\mathbf{A}\mathbf{z}:\mathbf{z}\in\R^k\}.
+\]
+Different sets of vectors may span the same subspace; the subspace, not a
+particular basis, is the geometric object that matters for dimensionality
+reduction.
+\end{definition}
+
+\begin{example}[Two bases of $\R^2$]\label{ex:ch1-span}
+\[
+  \ChOneSpan\!\left(\begin{bmatrix}1\\0\end{bmatrix},\begin{bmatrix}0\\1\end{bmatrix}\right)
+  =\ChOneSpan\!\left(\begin{bmatrix}1\\1\end{bmatrix},\begin{bmatrix}1\\-1\end{bmatrix}\right)
+  =\R^2 ,
+\]
+since $[a,b]^\T=\frac{a+b}{2}[1,1]^\T+\frac{a-b}{2}[1,-1]^\T$. PCA identifies
+the optimal subspace with the orthonormal basis $\mathbf{U}_k$; a linear
+autoencoder may identify the same subspace with a different, generally
+non-orthogonal basis.
+\end{example}
+
+\begin{proposition}[Linear reconstructions lie in a $k$-dimensional subspace]
+\label{prop:ch1-linear-subspace}
+For a linear autoencoder every reconstruction lies in the column space of the
+decoder, $\hat{\mathbf{x}}=\mathbf{W}_p\mathbf{W}_q\mathbf{x}\in\ChOneRange(\mathbf{W}_p)$,
+a linear subspace of $\R^d$ of dimension at most $k$. The model thus stays
+within the geometric setting of PCA; if nonlinear activations are introduced
+this restriction disappears and curved structure can be represented, so
+linearity is essential to remain within the classical PCA framework.
+\end{proposition}
+\begin{proof}
+$\hat{\mathbf{x}}=\mathbf{W}_p(\mathbf{W}_q\mathbf{x})$ with
+$\mathbf{W}_q\mathbf{x}\in\R^k$, which is in $\ChOneRange(\mathbf{W}_p)$ by
+\cref{def:ch1-span}; the range of a $d\times k$ matrix has dimension at most
+$k$.
+\end{proof}
+
+\begin{proposition}[Orthogonalising a learned decoder]\label{prop:ch1-qr}
+If $\mathbf{W}_p\in\R^{d\times k}$ has full column rank, its QR decomposition
+$\mathbf{W}_p=\mathbf{Q}\mathbf{R}$ with $\mathbf{Q}^\T\mathbf{Q}=\bI_k$ and
+$\mathbf{R}\in\R^{k\times k}$ upper triangular and invertible produces a
+matrix $\mathbf{Q}$ whose columns form an orthonormal basis of exactly the
+same subspace: $\ChOneRange(\mathbf{Q})=\ChOneRange(\mathbf{W}_p)$.
+Orthogonalisation (Gram--Schmidt, QR, or related factorisations) changes the
+basis used to represent the subspace, not the subspace itself.
+\end{proposition}
+\begin{proof}
+(Proof supplied.) $\mathbf{W}_p\mathbf{z}=\mathbf{Q}(\mathbf{R}\mathbf{z})\in\ChOneRange(\mathbf{Q})$
+and $\mathbf{Q}\mathbf{y}=\mathbf{W}_p(\mathbf{R}^{-1}\mathbf{y})\in\ChOneRange(\mathbf{W}_p)$.
+\end{proof}
+
+\begin{theorem}[Subspace recovery under reconstruction loss]\label{thm:ch1-subspace-recovery}
+Let $\lambda_k>\lambda_{k+1}$. If a linear autoencoder
+$(\mathbf{W}_p,\mathbf{W}_q)$ is trained optimally under the squared
+reconstruction error $\sum_i\norm{\mathbf{W}_p\mathbf{W}_q\mathbf{x}_i-\mathbf{x}_i}^2$,
+then its decoder column space recovers the optimal PCA subspace,
+\[
+  \ChOneRange(\mathbf{W}_p)=\ChOneSpan(\mathbf{u}_1,\dots,\mathbf{u}_k),
+\]
+even though the basis vectors (the columns of $\mathbf{W}_p$) need not be
+orthonormal or equal to $\mathbf{u}_1,\dots,\mathbf{u}_k$. Minimising
+reconstruction error alone does not impose orthogonality; from the viewpoint
+of reconstruction, recovering the subspace is sufficient.
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book states this without proof.) Fix $\mathbf{W}_p$ of
+rank $k$ (a rank-deficient decoder spans a smaller subspace and, by the
+argument below, cannot do better) and let $\mathbf{W}_p=\mathbf{Q}\mathbf{R}$
+as in \cref{prop:ch1-qr}. Every reconstruction lies in
+$\ChOneRange(\mathbf{W}_p)=\ChOneRange(\mathbf{Q})$
+(\cref{prop:ch1-linear-subspace}), and the closest point of that subspace to
+$\mathbf{x}_i$ is the orthogonal projection $\mathbf{Q}\mathbf{Q}^\T\mathbf{x}_i$
+(\cref{lem:ch1-projector}: the residual is orthogonal to the subspace, so by
+Pythagoras any other point of the subspace is farther). Hence
+\[
+  \sum_i\norm{\mathbf{W}_p\mathbf{W}_q\mathbf{x}_i-\mathbf{x}_i}^2
+  \ \ge\ \sum_i\norm{\mathbf{Q}\mathbf{Q}^\T\mathbf{x}_i-\mathbf{x}_i}^2=L(\mathbf{Q}),
+\]
+with equality for $\mathbf{W}_q=\mathbf{R}^{-1}\mathbf{Q}^\T$. The minimum
+over all linear autoencoders therefore equals
+$\min_{\mathbf{Q}^\T\mathbf{Q}=\bI_k}L(\mathbf{Q})$, which by
+\cref{thm:ch1-equiv} is attained exactly when
+$\tr(\mathbf{Q}^\T\Sigmab\mathbf{Q})=\sum_{i\le k}\lambda_i$; with
+$\lambda_k>\lambda_{k+1}$ the weight argument there forces
+$c_1=\dots=c_k=1$, i.e.\ $\ChOneRange(\mathbf{Q})=\ChOneSpan(\mathbf{u}_1,\dots,\mathbf{u}_k)$.
+\end{proof}
+
+\subsubsection{From linear subspaces to nonlinear manifolds}
+
+\begin{definition}[Reconstruction set; manifold]\label{def:ch1-manifold}
+For a decoder $p_\theta$, the set of possible reconstructions is
+\[
+  \mathcal{M}_\theta=\{p_\theta(\mathbf{z}):\mathbf{z}\in\R^k\}.
+\]
+For a linear decoder $p_\theta(\mathbf{z})=\mathbf{W}_p\mathbf{z}$ this is
+the single flat subspace $\{\mathbf{W}_p\mathbf{z}:\mathbf{z}\in\R^k\}$: however
+$\mathbf{z}$ varies, the output stays on one flat $k$-dimensional surface in
+$\R^d$. For a nonlinear decoder, $\mathcal{M}_\theta$ is no longer restricted
+to a linear subspace and may form a curved low-dimensional surface embedded in
+the ambient space; such a surface is called a \emph{manifold}.
+\end{definition}
+
+\begin{definition}[Nonlinear autoencoder]\label{def:ch1-nonlinear-ae}
+A \emph{nonlinear autoencoder} implements the encoder $\mathbf{z}=q_\phi(\mathbf{x})$
+and decoder $\hat{\mathbf{x}}=p_\theta(\mathbf{z})$ as neural networks, i.e.\
+compositions of affine maps and nonlinear activations. The structure
+$\mathbf{x}\to\mathbf{z}\to\hat{\mathbf{x}}$ is unchanged, but the class of
+admissible transformations is much richer than in PCA: rather than a single
+flat subspace it can learn a curved manifold adapted to the intrinsic
+structure of the data. PCA is the simplest member of this family of
+reconstruction-based models: linear, orthogonal and analytically solvable.
+\end{definition}
+
+The book's Fig.~1.4 separates two ideas: (a) PCA represents a plane in
+$\R^3$ with an orthonormal basis $\mathbf{u}_1,\mathbf{u}_2$; (b) a linear
+autoencoder represents the \emph{same} plane with a different, generally
+non-orthogonal basis $\mathbf{w}_1,\mathbf{w}_2$; (c) a nonlinear decoder
+changes the geometry itself, producing a curved reconstruction manifold.
+
+\begin{remark}[Why deterministic autoencoders are not yet generative models]
+A deterministic autoencoder maps each input $\mathbf{x}$ to a single code
+$\mathbf{z}$ and a single reconstruction $\hat{\mathbf{x}}$. It lacks a
+probabilistic description of how latent variables generate data, and so has
+no principled way to assign probabilities to latent representations, to
+generate new samples by drawing latent variables from a specified
+distribution, or to train by likelihood-based principles. Obtaining these
+capabilities requires probabilistic latent-variable models: probabilistic PCA
+(Chapter~2) and the VAE (Chapter~3), where reconstruction is retained but
+embedded in a probabilistic framework.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+\label{sec:ch1-summary}
+
+Matrices are linear transformations determined by the images of the basis
+vectors; the column-combination and row--dot-product views of multiplication
+express construction and projection, and matrix products compose
+transformations. Eigenvectors are directions of pure scaling, and a symmetric
+matrix is orthogonally diagonalisable. PCA was developed first as variance
+maximisation---the leading eigenvector of the covariance maximises projected
+variance, subsequent eigenvectors maximise the remaining variance
+orthogonally---and then as a similarity transformation
+$\Sigmab\mapsto\mathbf{U}^\T\Sigmab\mathbf{U}=\ChOneLam$ that diagonalises the
+covariance while preserving its trace, which justifies the explained variance
+ratio; the SVD extends the same change-of-basis idea to arbitrary matrices.
+Recasting PCA as a linear encoder--decoder minimising reconstruction error
+builds the bridge to autoencoders: linear autoencoders recover the same
+optimal subspace as PCA (with a possibly non-orthogonal basis), nonlinear
+autoencoders extend flat subspaces to curved manifolds, and the absence of a
+probabilistic latent description motivates PPCA and the VAE. (References in
+the book: Strang for linear algebra; Jolliffe and Cadima for PCA; Pearson and
+Hotelling for its origins; Baldi and Hornik for linear autoencoders; Hinton
+and Salakhutdinov for deep autoencoders.)
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+For the rotation $\mathbf{R}$ and shear $\mathbf{A}$ of
+\cref{ex:ch1-rotation,ex:ch1-shear}, compute $\mathbf{R}\mathbf{A}$ and
+$\mathbf{A}\mathbf{R}$ column by column as in \cref{prop:ch1-composition},
+and describe each product as ``first \dots, then \dots''. Verify on
+$\mathbf{x}=[1,2]^\T$ that $(\mathbf{R}\mathbf{A})\mathbf{x}=\mathbf{R}(\mathbf{A}\mathbf{x})$
+using the column-combination view for one product and the row-by-column view
+for the other.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $\mathbf{v}_1=[3,1]^\T$ and $\mathbf{v}_2=[2,2]^\T$. Compute the cosine
+similarity, the scalar projection of $\mathbf{v}_1$ onto $\mathbf{v}_2$ and
+the vector projection (\cref{def:ch1-projection}), and check
+\cref{prop:ch1-dot-projection}. Show that
+$\mathbf{v}_1-\ChOneProj_{\mathbf{v}_2}(\mathbf{v}_1)\,\mathbf{v}_2/\norm{\mathbf{v}_2}$
+is orthogonal to $\mathbf{v}_2$.
+\end{exercise}
+
+\begin{exercise}[H]
+Compute the eigen-decomposition $\mathbf{A}=\mathbf{V}\ChOneLam\mathbf{V}^{-1}$
+of $\mathbf{A}=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ and verify
+$\mathbf{A}\mathbf{V}=\mathbf{V}\ChOneLam$. For $\mathbf{x}=[1,0]^\T$
+compute $\mathbf{x}_{\mathrm{eig}}=\mathbf{V}^{-1}\mathbf{x}$,
+$\ChOneLam\mathbf{x}_{\mathrm{eig}}$ and
+$\mathbf{V}(\ChOneLam\mathbf{x}_{\mathrm{eig}})$, and check that the result
+equals $\mathbf{A}\mathbf{x}$ (\cref{prop:ch1-changebasis}). Why can
+$\mathbf{V}^{-1}$ be replaced by $\mathbf{V}^\T$ here?
+\end{exercise}
+
+\begin{exercise}[H]
+Take the four centred points $\pm[1,1]^\T$, $\pm[1,-1]^\T/2$ in $\R^2$. Compute
+$\Sigmab$ (\cref{def:ch1-cov}), its eigenvalues and eigenvectors, the first
+principal component, the codes $z_i=\mathbf{u}_1^\T\mathbf{x}_i$, the
+reconstructions $\hat{\mathbf{x}}_i=\mathbf{u}_1z_i$, the total
+reconstruction loss $L(\mathbf{u}_1)$ and the explained variance ratio
+$\ChOneEVR(1)$. Check that $L(\mathbf{u}_1)=n\lambda_2$ as in
+\cref{thm:ch1-equiv} and that $\tr(\Sigmab)=\lambda_1+\lambda_2$.
+\end{exercise}
+
+\begin{exercise}
+Prove directly, without \cref{thm:ch1-spectral}, that for a symmetric
+positive semidefinite $\Sigmab$ and any unit vector $\mathbf{v}$ one has
+$\mathbf{v}^\T\Sigmab\mathbf{v}\le\lambda_1$ by expanding $\mathbf{v}$ in an
+orthonormal eigenbasis, and show that equality forces $\mathbf{v}$ to lie in
+the eigenspace of $\lambda_1$ (so the maximiser of \cref{thm:ch1-pca1} is
+unique up to sign iff $\lambda_1>\lambda_2$).
+\end{exercise}
+
+\begin{exercise}[H]
+Verify the cyclic identity \cref{lem:ch1-cyclic} for
+$\mathbf{B}=\begin{bmatrix}1&2\\3&4\end{bmatrix}$ and
+$\mathbf{C}=\begin{bmatrix}0&1\\1&0\end{bmatrix}$, and for a $2\times3$
+$\mathbf{B}$ and $3\times2$ $\mathbf{C}$ of your choice (where
+$\mathbf{B}\mathbf{C}$ and $\mathbf{C}\mathbf{B}$ have different sizes). Then
+show that $\tr(\mathbf{A}^{-1}\mathbf{T}\mathbf{A})=\tr(\mathbf{T})$ for
+$\mathbf{T}=\begin{bmatrix}2&1\\1&2\end{bmatrix}$ and
+$\mathbf{A}=\begin{bmatrix}1&1\\0&1\end{bmatrix}$ by explicit computation.
+\end{exercise}
+
+\begin{exercise}[H]
+Compute the SVD of the rank-one matrix $\mathbf{A}=\begin{bmatrix}1&2\\2&4\end{bmatrix}$
+via the eigen-decomposition of $\mathbf{A}^\T\mathbf{A}$ as in the proof of
+\cref{thm:ch1-svd}, verify $\mathbf{A}\mathbf{v}_1=\sigma_1\mathbf{u}_1$ and
+$\mathbf{A}^\T\mathbf{u}_1=\sigma_1\mathbf{v}_1$, and write $\mathbf{A}$ as
+its rank-one expansion (\cref{prop:ch1-rankone}). Since $\mathbf{A}$ is
+symmetric, compare $\sigma_1$ with its eigenvalues
+(\cref{prop:ch1-svd-symmetric}).
+\end{exercise}
+
+\begin{exercise}
+Prove the identity $\norm{\mathbf{x}-\mathbf{U}_k\mathbf{U}_k^\T\mathbf{x}}^2=\norm{\mathbf{x}}^2-\norm{\mathbf{U}_k^\T\mathbf{x}}^2$
+of \cref{lem:ch1-projector} by direct expansion of the left-hand side, and
+deduce that for a single data point the direction $\mathbf{u}$ ($k=1$)
+minimising reconstruction error is the one maximising $(\mathbf{u}^\T\mathbf{x})^2$.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $\mathbf{W}_p=\begin{bmatrix}1&1\\1&-1\\0&0\end{bmatrix}$ be a learned
+linear decoder in $\R^3$ with $k=2$. Find its QR decomposition
+$\mathbf{W}_p=\mathbf{Q}\mathbf{R}$ (\cref{prop:ch1-qr}), check
+$\mathbf{Q}^\T\mathbf{Q}=\bI_2$, and show that
+$\ChOneRange(\mathbf{W}_p)=\ChOneRange(\mathbf{Q})=\ChOneSpan(\hat{\mathbf{e}}_1,\hat{\mathbf{e}}_2)$.
+For data with $\Sigmab=\diag(3,2,1)$, is this decoder optimal in the sense of
+\cref{thm:ch1-subspace-recovery}? Which encoder $\mathbf{W}_q$ attains the
+optimal loss?
+\end{exercise}
+
+\begin{exercise}
+Let $p_\theta(z)=[\cos z,\sin z]^\T$ for $z\in\R$ ($k=1$, $d=2$). Describe the
+reconstruction set $\mathcal{M}_\theta$ of \cref{def:ch1-manifold} and
+explain why no linear decoder $\mathbf{W}_p\in\R^{2\times1}$ can have the same
+reconstruction set. Then explain, using \cref{prop:ch1-linear-subspace},
+why a linear autoencoder trained on points lying on this curve cannot achieve
+zero reconstruction loss.
+\end{exercise}

@@ -1,0 +1,1438 @@
+% ======================================================================
+\section{Beyond Likelihoods: Generative Adversarial Networks and Energy-Based Models (Chapter 8)}
+\label{sec:ch8}
+% ======================================================================
+
+% chapter-local macros (prefix ChEight to avoid collisions)
+\providecommand{\ChEightJS}[2]{\mathrm{JS}\!\left(#1\,\|\,#2\right)}
+\providecommand{\ChEightW}{W}
+\providecommand{\ChEightLip}[1]{\left\lVert #1\right\rVert_{L}}
+\providecommand{\ChEightsig}{\sigma}
+\providecommand{\ChEightx}{\mathbf{x}}
+\providecommand{\ChEightz}{\mathbf{z}}
+\providecommand{\ChEightxh}{\hat{\mathbf{x}}}
+\providecommand{\ChEighty}{\mathbf{y}}
+\providecommand{\ChEightpt}{p_{t}}
+
+The models of Chapters~1--7 all represent the data distribution through an
+explicit (exact or approximated) likelihood: PPCA and VAEs through latent
+variables and approximate inference, diffusion and score-based models through
+sequential noising and learned score fields, normalising flows and
+autoregressive models through invertible maps or ordered factorisations. This
+final chapter asks what happens when a tractable, pointwise-evaluable
+normalised density is no longer the central object. Three routes are
+developed. \emph{Generative adversarial networks} (GANs) learn by
+\emph{comparison}: a generator produces samples and a discriminator supplies
+the signal that tells real from generated; for a fixed generator the optimal
+discriminator is a local density ratio, and substituting it into the
+objective reveals the Jensen--Shannon divergence. \emph{Wasserstein GANs}
+replace overlap-based classification by the \emph{geometric} 1-Wasserstein
+distance, estimated through a Lipschitz critic. \emph{Energy-based models}
+(EBMs) assign every configuration a scalar energy $E_\theta(\ChEightx)$; low
+energy marks plausible regions, the Boltzmann form
+$\ptheta(\ChEightx)\propto e^{-E_\theta(\ChEightx)}$ defines an unnormalised
+density, maximum likelihood becomes a contrastive rule (lower energy on data,
+raise it on model samples), and the identity
+$\score\ptheta(\ChEightx)=-\grad_{\ChEightx}E_\theta(\ChEightx)$ connects
+energies back to the score fields and multi-scale diffusion of Chapter~6.
+The book's ``at a glance'' figure lists the three routes side by side:
+GAN comparison (generator samples vs.\ discriminator feedback; optimal
+discriminator = local density-ratio information), WGAN geometry (transport
+distance instead of classification), and EBM landscapes (energy assigns
+relative plausibility; unnormalised density
+$\ptheta(\ChEightx)\propto e^{-E_\theta(\ChEightx)}$ with a global partition
+function; back to scores via $\score\ptheta=-\grad_{\ChEightx}E_\theta$).
+
+% ----------------------------------------------------------------------
+\subsection{Generative adversarial networks: learning by comparison}
+\label{sec:ch8-gan}
+
+Likelihood-based learning assigns high probability to observed data, which is
+principled but imposes strong structural constraints on model design. GANs
+start instead from the question: \emph{do we need probabilities at all to
+generate realistic data?} If the goal is only to produce samples that look
+like the data, it may suffice to learn by comparison---asking not how likely a
+sample is but whether it is indistinguishable from real data.
+
+\subsubsection{The generator as an implicit sampling mechanism}
+
+\begin{definition}[Generator, latent prior]\label{def:ch8-generator}
+A GAN begins with a \emph{generator}, a parameterised (typically neural)
+function $G_\theta:\R^{k}\to\R^{d}$ and a simple fixed \emph{latent prior}
+$p(\ChEightz)$ on $\R^{k}$ (a standard Gaussian or a uniform distribution).
+A sample is produced by
+\begin{equation}\label{eq:ch8-gen}
+  \ChEightx = G_\theta(\ChEightz),\qquad \ChEightz\sim p(\ChEightz).
+\end{equation}
+\end{definition}
+
+\begin{definition}[Implicit generator distribution]\label{def:ch8-implicit}
+The map $\ChEightz\mapsto G_\theta(\ChEightz)$ applied to
+$\ChEightz\sim p(\ChEightz)$ induces a distribution over $\ChEightx$, denoted
+$\ptheta(\ChEightx)$ (the push-forward of $p(\ChEightz)$ through
+$G_\theta$). It is defined only \emph{implicitly}: one can draw samples from
+it by \eqref{eq:ch8-gen}, but one cannot in general evaluate its density at a
+given point.
+\end{definition}
+
+\begin{proposition}[Expectations under the implicit distribution]
+\label{prop:ch8-lotus}
+For any function $f$ for which the expectations exist,
+\[
+  \E_{\ChEightx\sim\ptheta}\big[f(\ChEightx)\big]
+  = \E_{\ChEightz\sim p(\ChEightz)}\big[f(G_\theta(\ChEightz))\big].
+\]
+In particular every expectation under $\ptheta$ can be estimated by Monte
+Carlo without ever evaluating $\ptheta(\ChEightx)$.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) By
+\cref{def:ch8-implicit}, $\ChEightx=G_\theta(\ChEightz)$ in distribution,
+so $f(\ChEightx)$ and $f(G_\theta(\ChEightz))$ have the same law and hence
+the same mean.
+\end{proof}
+
+This distinguishes GANs from the earlier models. Unlike VAEs, $\ChEightz$ is
+not inferred from data and no posterior is learned; unlike diffusion models,
+$\ChEightz$ does not arise from a forward noising process; unlike flows or
+autoregressive models, $G_\theta$ need not be invertible and no Jacobian
+determinant or normalisation of $\ptheta$ is required. The generator is a
+deterministic simulator: it specifies how to generate data but not how likely
+a data point is. After training, sampling is direct---draw
+$\ChEightz\sim p(\ChEightz)$ and return $G_\theta(\ChEightz)$; the
+discriminator is used only as a training signal. GANs thus provide direct
+sampling but not direct likelihood evaluation.
+
+\subsubsection{The discriminator and the adversarial game}
+
+If a model produces only samples, how can we tell whether those samples are
+good? Likelihood-based models answer with probability; a GAN has no tractable
+$\ptheta(\ChEightx)$ to evaluate, so it introduces a second learned component
+that compares the two sources of samples
+$\ChEightx\sim\pdata(\ChEightx)$ and $\ChEightx=G_\theta(\ChEightz)$,
+$\ChEightz\sim p(\ChEightz)$.
+
+\begin{definition}[Discriminator]\label{def:ch8-discriminator}
+The \emph{discriminator} is a function $D_\phi:\R^{d}\to(0,1)$ with
+parameters $\phi$. The value $D_\phi(\ChEightx)$ is read as the
+discriminator's confidence that $\ChEightx$ came from the data distribution
+rather than from the generator, so it is trained as a binary classifier:
+\[
+  D_\phi(\ChEightx)\approx 1 \text{ for real data},\qquad
+  D_\phi(G_\theta(\ChEightz))\approx 0 \text{ for generated data}.
+\]
+The discriminator does not define a density and is not the object wanted
+after training; it supplies a moving, adaptive notion of discrepancy between
+real and generated samples through which the generator learns.
+\end{definition}
+
+\begin{definition}[Minimax GAN objective; value function]\label{def:ch8-minimax}
+The interaction is formalised by the \emph{minimax objective}
+\begin{equation}\label{eq:ch8-minimax}
+  \min_\theta\max_\phi\;
+  \E_{\ChEightx\sim\pdata}\big[\log D_\phi(\ChEightx)\big]
+  +\E_{\ChEightz\sim p(\ChEightz)}\big[\log\big(1-D_\phi(G_\theta(\ChEightz))\big)\big].
+\end{equation}
+For a generator $G_\theta$ (with induced $\ptheta$) and any discriminator
+$D$, the \emph{value function} is
+\begin{equation}\label{eq:ch8-value}
+  V(G_\theta,D)
+  = \E_{\ChEightx\sim\pdata}\big[\log D(\ChEightx)\big]
+   +\E_{\ChEightx\sim\ptheta}\big[\log(1-D(\ChEightx))\big],
+\end{equation}
+which by \cref{prop:ch8-lotus} equals the objective in
+\eqref{eq:ch8-minimax} when $D=D_\phi$. The discriminator maximises $V$ by
+assigning high scores to real and low scores to generated samples; the
+generator minimises $V$ by producing samples for which
+$D_\phi(G_\theta(\ChEightz))$ is large.
+\end{definition}
+
+\emph{Reading the minimax objective.} $\min_\theta\max_\phi L(\theta,\phi)$
+is a two-player game. For fixed $\theta$ the inner maximisation asks for the
+best discriminator against the current generator; with that discriminator
+held fixed, the outer minimisation asks how the generator should change to
+make real and generated samples harder to tell apart. In practice the two
+steps are interleaved, alternating between improving the discriminator and
+improving the generator (\cref{alg:ch8-gan}). Although the objective looks
+like a classification loss, its role is generative: the discriminator defines
+a learned comparison between two distributions, and the generator reshapes
+its output distribution so that the comparison gradually disappears.
+
+\begin{algorithm}[htbp]
+\caption{\fn{GAN-Train}: alternating discriminator/generator updates
+(Sec.~8.1.2, with the generator losses of Sec.~8.2.1)}
+\label{alg:ch8-gan}
+\begin{algorithmic}[1]
+\Function{GAN-Train}{$\pdata$, $p(\ChEightz)$, $G_\theta$, $D_\phi$, $k$, $m$}
+  \Statex \hspace{\algorithmicindent}\Comment{$k$ discriminator steps per
+          generator step; minibatch size $m$; step sizes $\alpha_D,\alpha_G$}
+  \While{not converged}
+    \For{$j=1$ \textbf{to} $k$} \Comment{inner maximisation over $\phi$}
+      \State sample $\ChEightx^{(1)},\dots,\ChEightx^{(m)}\sim\pdata$ and
+             $\ChEightz^{(1)},\dots,\ChEightz^{(m)}\sim p(\ChEightz)$
+      \State $\hat V\gets \frac1m\sum_{i=1}^m\Big[\log D_\phi(\ChEightx^{(i)})
+             +\log\big(1-D_\phi(G_\theta(\ChEightz^{(i)}))\big)\Big]$
+      \State $\phi\gets\phi+\alpha_D\,\grad_\phi\hat V$
+             \Comment{ascend: separate real from generated}
+    \EndFor
+    \State sample $\ChEightz^{(1)},\dots,\ChEightz^{(m)}\sim p(\ChEightz)$
+           \Comment{outer minimisation over $\theta$}
+    \State $\hat L_G\gets\frac1m\sum_{i=1}^m
+           \log\big(1-D_\phi(G_\theta(\ChEightz^{(i)}))\big)$
+           \Comment{minimax loss, \eqref{eq:ch8-minimax}}
+    \Statex \hspace{\algorithmicindent}\hspace{\algorithmicindent}
+           \textbf{or} $\hat L_G\gets\frac1m\sum_{i=1}^m
+           \big[-\log D_\phi(G_\theta(\ChEightz^{(i)}))\big]$
+           \Comment{non-saturating loss, \cref{def:ch8-nonsat}}
+    \State $\theta\gets\theta-\alpha_G\,\grad_\theta\hat L_G$
+           \Comment{descend: make generated samples harder to tell apart}
+  \EndWhile
+  \State \Return $G_\theta$ \Comment{$D_\phi$ is discarded at generation time}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{The optimal discriminator}
+
+Consider the idealised setting in which the generator is fixed, so the
+discriminator's task is binary classification between $\pdata(\ChEightx)$
+and $\ptheta(\ChEightx)$. Writing the expectations in \eqref{eq:ch8-value} as
+integrals,
+\begin{equation}\label{eq:ch8-value-int}
+  V(G_\theta,D)=\int\pdata(\ChEightx)\log D(\ChEightx)\dd\ChEightx
+  +\int\ptheta(\ChEightx)\log\big(1-D(\ChEightx)\big)\dd\ChEightx,
+\end{equation}
+which decomposes over $\ChEightx$, so the optimum can be found pointwise.
+
+\begin{lemma}[Pointwise maximisation]\label{lem:ch8-pointwise}
+Let $a,b\ge0$ with $a+b>0$ and define
+$\varphi(D)=a\log D+b\log(1-D)$ on $D\in(0,1)$. Then $\varphi$ is strictly
+concave and its supremum over $[0,1]$ (with $0\log0=0$) is attained uniquely
+at
+\[
+  D^\ast=\frac{a}{a+b}.
+\]
+\end{lemma}
+\begin{proof}
+Differentiating,
+\[
+  \varphi'(D)=\frac{a}{D}-\frac{b}{1-D},\qquad
+  \varphi''(D)=-\frac{a}{D^2}-\frac{b}{(1-D)^2}<0,
+\]
+so $\varphi$ is strictly concave. Setting $\varphi'(D)=0$ gives
+$a/D=b/(1-D)$, i.e.\ $a(1-D)=bD$, whence $D=a/(a+b)$. If $a>0$ and $b>0$
+this is interior and strict concavity makes it the unique maximiser; if
+$b=0$ (resp.\ $a=0$) $\varphi$ is increasing (resp.\ decreasing) and the
+supremum is at $D=1=a/(a+b)$ (resp.\ $D=0=a/(a+b)$).
+\end{proof}
+
+\begin{theorem}[Optimal discriminator for a fixed generator]
+\label{thm:ch8-optD}
+Fix $G_\theta$ with induced distribution $\ptheta$. The discriminator
+maximising $V(G_\theta,D)$ in \eqref{eq:ch8-value} is, for every
+$\ChEightx$ with $\pdata(\ChEightx)+\ptheta(\ChEightx)>0$,
+\begin{equation}\label{eq:ch8-Dstar}
+  D^\ast(\ChEightx)=\frac{\pdata(\ChEightx)}{\pdata(\ChEightx)+\ptheta(\ChEightx)}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By \eqref{eq:ch8-value-int} the objective is an integral of the pointwise
+quantity $\pdata(\ChEightx)\log D(\ChEightx)+\ptheta(\ChEightx)\log(1-D(\ChEightx))$,
+so it is maximised by maximising, for each fixed $\ChEightx$, this scalar
+function of $D(\ChEightx)$. Differentiating with respect to $D(\ChEightx)$
+gives
+\[
+  \frac{\pdata(\ChEightx)}{D(\ChEightx)}-\frac{\ptheta(\ChEightx)}{1-D(\ChEightx)},
+\]
+and setting it to zero yields
+$\pdata(\ChEightx)/D(\ChEightx)=\ptheta(\ChEightx)/(1-D(\ChEightx))$.
+Solving for $D(\ChEightx)$ gives \eqref{eq:ch8-Dstar}; by
+\cref{lem:ch8-pointwise} (with $a=\pdata(\ChEightx)$, $b=\ptheta(\ChEightx)$)
+this stationary point is the unique maximiser.
+\end{proof}
+
+The optimal discriminator is a \emph{local density-ratio object}, even
+though neither density is available to the model. Its output moves toward
+one where the data density dominates, toward zero where the generator
+density dominates, and equals one half where the two densities are equal
+(the book's Fig.~8.1 plots two overlapping 1-D densities and the resulting
+sigmoid-shaped $D^\ast$).
+
+\begin{example}[Optimal discriminator between two Gaussians]
+\label{ex:ch8-Dstar-gauss}
+Let $\pdata=\Normal(x\mid 1,1)$ and $\ptheta=\Normal(x\mid-1,1)$ in one
+dimension (an instance of Fig.~8.1). Then
+\[
+  \frac{\ptheta(x)}{\pdata(x)}
+  =\exp\!\Big(-\tfrac{(x+1)^2}{2}+\tfrac{(x-1)^2}{2}\Big)=e^{-2x},
+  \qquad
+  D^\ast(x)=\frac{1}{1+\ptheta(x)/\pdata(x)}=\frac{1}{1+e^{-2x}}=\ChEightsig(2x),
+\]
+where $\ChEightsig$ is the logistic sigmoid. $D^\ast\to1$ as
+$x\to+\infty$ (data dominates), $D^\ast\to0$ as $x\to-\infty$ (generator
+dominates), and $D^\ast(0)=\tfrac12$ where the densities cross.
+\end{example}
+
+\subsubsection{From the optimal discriminator to Jensen--Shannon divergence}
+
+Evaluating the value function at the best discriminator identifies the
+distributional discrepancy the generator is implicitly minimising. This
+requires a new divergence, built from the KL divergence of Chapter~3.
+
+\begin{definition}[Kullback--Leibler divergence (recalled)]\label{def:ch8-kl}
+For densities $p,q$,
+\[
+  \KL{p}{q}=\int p(\ChEightx)\log\frac{p(\ChEightx)}{q(\ChEightx)}\dd\ChEightx ,
+\]
+the cost of using $q$ as an approximation to $p$.
+\end{definition}
+
+\begin{proposition}[Asymmetry and support sensitivity of KL]
+\label{prop:ch8-kl-props}
+(a) In general $\KL{p}{q}\ne\KL{q}{p}$. (b) If $q(\ChEightx)=0$ on a set
+$A$ with $\int_A p(\ChEightx)\dd\ChEightx>0$, then $\KL{p}{q}=+\infty$.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) (b) On $A$ the
+integrand $p\log(p/q)=+\infty$ on a set of positive $p$-mass, while on the
+complement the integrand is bounded below by $p\log p-p\log q$ whose
+negative part is integrable; hence the integral diverges to $+\infty$.
+(a) Take $p=\Normal(0,1)$ and $q$ uniform on $[-1,1]$: $\KL{p}{q}=\infty$
+by (b) while $\KL{q}{p}<\infty$ since $p>0$ everywhere and $q$ is bounded.
+\end{proof}
+
+\begin{definition}[Mixture; Jensen--Shannon divergence]\label{def:ch8-js}
+Given two distributions $p$ and $q$, their \emph{mixture} is
+\[
+  m(\ChEightx)=\tfrac12\big(p(\ChEightx)+q(\ChEightx)\big),
+\]
+the distribution obtained by choosing $p$ or $q$ with equal probability and
+then sampling from the chosen one. The \emph{Jensen--Shannon divergence} is
+\begin{equation}\label{eq:ch8-js}
+  \ChEightJS{p}{q}=\tfrac12\KL{p}{m}+\tfrac12\KL{q}{m}.
+\end{equation}
+Rather than asking one distribution to explain the other, JS asks how far
+each is from their shared mixture.
+\end{definition}
+
+\begin{proposition}[Symmetry and boundedness of JS]\label{prop:ch8-js-bounds}
+For all $p,q$: $\ChEightJS{p}{q}=\ChEightJS{q}{p}$ and
+\[
+  0\le\ChEightJS{p}{q}\le\log2,
+\]
+with $\ChEightJS{p}{q}=0$ iff $p=q$ and $\ChEightJS{p}{q}=\log2$ iff $p$ and
+$q$ have disjoint supports.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states the bounds without proof.) Symmetry is
+immediate from \eqref{eq:ch8-js} since $m$ is symmetric in $(p,q)$.
+Non-negativity follows from $\KL{\cdot}{\cdot}\ge0$, with equality iff
+$p=m$ and $q=m$, i.e.\ $p=q$. For the upper bound, $m\ge p/2$ pointwise, so
+$\log(p/m)\le\log2$ wherever $p>0$ and
+$\KL{p}{m}=\int p\log(p/m)\le\log2$; likewise $\KL{q}{m}\le\log2$, giving
+$\ChEightJS{p}{q}\le\log2$. Equality requires $p/m=2$ $p$-a.e.\ and $q/m=2$
+$q$-a.e., i.e.\ $q=0$ wherever $p>0$ and $p=0$ wherever $q>0$: disjoint
+supports.
+\end{proof}
+
+\begin{theorem}[GAN value at the optimal discriminator]\label{thm:ch8-js}
+For a fixed generator $G_\theta$, with $D^\ast$ as in \eqref{eq:ch8-Dstar},
+\begin{equation}\label{eq:ch8-VDstar}
+  V(G_\theta,D^\ast)=-\log4+2\,\ChEightJS{\pdata}{\ptheta}.
+\end{equation}
+The constant $-\log4$ does not depend on the generator, so in the idealised
+setting of an optimal discriminator, GAN training minimises the
+Jensen--Shannon divergence between $\pdata$ and $\ptheta$.
+\end{theorem}
+\begin{proof}
+Substituting \eqref{eq:ch8-Dstar} into \eqref{eq:ch8-value-int} and writing
+$m=\tfrac12(\pdata+\ptheta)$, so that
+$\pdata/(\pdata+\ptheta)=\tfrac12\,\pdata/m$ and
+$\ptheta/(\pdata+\ptheta)=\tfrac12\,\ptheta/m$:
+\begin{align*}
+  V(G_\theta,D^\ast)
+  &=\int\pdata\log\frac{\pdata}{\pdata+\ptheta}\dd\ChEightx
+    +\int\ptheta\log\frac{\ptheta}{\pdata+\ptheta}\dd\ChEightx
+    \quad\text{(as $1-D^\ast=\tfrac{\ptheta}{\pdata+\ptheta}$)}\\
+  &=\int\pdata\Big[\log\tfrac12+\log\frac{\pdata}{m}\Big]\dd\ChEightx
+    +\int\ptheta\Big[\log\tfrac12+\log\frac{\ptheta}{m}\Big]\dd\ChEightx\\
+  &=-\log2+\KL{\pdata}{m}-\log2+\KL{\ptheta}{m}
+    \quad\text{(densities integrate to one)}\\
+  &=-\log4+2\Big[\tfrac12\KL{\pdata}{m}+\tfrac12\KL{\ptheta}{m}\Big]\\
+  &=-\log4+2\,\ChEightJS{\pdata}{\ptheta}.\qedhere
+\end{align*}
+\end{proof}
+
+\begin{corollary}[Global optimum of the adversarial game]\label{cor:ch8-global}
+$\min_\theta V(G_\theta,D^\ast)$ is attained iff $\ptheta=\pdata$, in which
+case $D^\ast(\ChEightx)=\tfrac12$ everywhere and $V(G_\theta,D^\ast)=-\log4$:
+real and generated samples are indistinguishable.
+\end{corollary}
+\begin{proof}
+By \cref{thm:ch8-js,prop:ch8-js-bounds}, $V(G_\theta,D^\ast)\ge-\log4$ with
+equality iff $\ChEightJS{\pdata}{\ptheta}=0$ iff $\ptheta=\pdata$; then
+\eqref{eq:ch8-Dstar} gives $D^\ast=\pdata/(2\pdata)=\tfrac12$.
+\end{proof}
+
+This is the distributional meaning of adversarial training: GANs do not
+construct an explicit density; they perform distribution matching through
+comparison. The discriminator estimates how distinguishable the two
+distributions are, and the generator learns by reducing that
+distinguishability.
+
+% ----------------------------------------------------------------------
+\subsection{Geometric optimisation and Wasserstein GANs}
+\label{sec:ch8-wgan}
+
+The JS interpretation also exposes a limitation: when $\pdata$ and $\ptheta$
+have little or no overlap the JS divergence saturates
+(\cref{prop:ch8-js-bounds}), so the discriminator can separate the two
+almost perfectly while giving the generator little guidance on how to move
+toward the data. Wasserstein GANs replace the question \emph{are the two
+distributions distinguishable?} by \emph{how far must probability mass be
+moved to turn one into the other?}
+
+\subsubsection{Generator optimisation and the non-saturating loss}
+
+\begin{proposition}[Generator's share of the minimax objective]
+\label{prop:ch8-gen-term}
+For fixed $\phi$, the only term of \eqref{eq:ch8-minimax} depending on
+$\theta$ is
+\[
+  \E_{\ChEightz\sim p(\ChEightz)}\big[\log\big(1-D_\phi(G_\theta(\ChEightz))\big)\big],
+\]
+so the minimax generator step asks the generator to reduce the
+discriminator's confidence that generated samples are fake.
+\end{proposition}
+\begin{proof}
+The first term of \eqref{eq:ch8-minimax} involves only $\pdata$ and $\phi$.
+\end{proof}
+
+\begin{proposition}[Saturation of the minimax generator loss]
+\label{prop:ch8-saturation}
+Early in training the discriminator often identifies generated samples
+confidently, $D_\phi(G_\theta(\ChEightz))\approx0$; then
+$1-D_\phi(G_\theta(\ChEightz))\approx1$ and
+$\log(1-D_\phi(G_\theta(\ChEightz)))\approx0$, so the generator objective
+is nearly flat in this region. Precisely, write
+$D_\phi=\ChEightsig(a_\phi)$ with logit $a_\phi(\ChEightx)\in\R$ and
+$\ChEightsig(a)=1/(1+e^{-a})$. Then
+\[
+  \grad_\theta\log\big(1-D_\phi(G_\theta(\ChEightz))\big)
+  =-\,D_\phi(G_\theta(\ChEightz))\;\grad_\theta a_\phi(G_\theta(\ChEightz)),
+\]
+which vanishes as $D_\phi(G_\theta(\ChEightz))\to0$ even though the samples
+are still poor.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states the vanishing-gradient behaviour without
+the logit computation.) Since $1-\ChEightsig(a)=\ChEightsig(-a)$ and
+$\ChEightsig'(a)=\ChEightsig(a)(1-\ChEightsig(a))$,
+\[
+  \frac{\dd}{\dd a}\log(1-\ChEightsig(a))
+  =\frac{-\ChEightsig(a)(1-\ChEightsig(a))}{1-\ChEightsig(a)}=-\ChEightsig(a),
+\]
+and the chain rule through $a_\phi(G_\theta(\ChEightz))$ gives the claim.
+\end{proof}
+
+\begin{definition}[Non-saturating generator loss]\label{def:ch8-nonsat}
+GANs are commonly trained with the \emph{non-saturating} generator objective
+\begin{equation}\label{eq:ch8-nonsat}
+  \min_\theta\;\E_{\ChEightz\sim p(\ChEightz)}\big[-\log D_\phi(G_\theta(\ChEightz))\big].
+\end{equation}
+It is not an algebraic simplification of the minimax term; it changes the
+generator's goal from reducing the discriminator's ``fake'' confidence to
+increasing its ``real'' confidence.
+\end{definition}
+
+\begin{proposition}[Same equilibrium, different gradients]
+\label{prop:ch8-nonsat-props}
+(a) Both $\ell_{\mathrm{mm}}(D)=\log(1-D)$ and $\ell_{\mathrm{ns}}(D)=-\log D$
+are strictly decreasing on $(0,1)$, so both generator losses push
+$D_\phi(G_\theta(\ChEightz))$ upward and share the desired equilibrium
+$\ptheta=\pdata$, $D^\ast\equiv\tfrac12$ (\cref{cor:ch8-global}), where
+both losses are constant in $\theta$.
+(b) In the logit parameterisation of \cref{prop:ch8-saturation},
+\[
+  \grad_\theta\big[-\log D_\phi(G_\theta(\ChEightz))\big]
+  =-\big(1-D_\phi(G_\theta(\ChEightz))\big)\,\grad_\theta a_\phi(G_\theta(\ChEightz)),
+\]
+so when $D_\phi(G_\theta(\ChEightz))\approx0$ the non-saturating term
+$-\log D_\phi(G_\theta(\ChEightz))$ is large and its gradient has full
+magnitude: the generator receives a much stronger learning signal.
+\end{proposition}
+\begin{proof}
+(Proof supplied.) (a) $\ell_{\mathrm{mm}}'(D)=-1/(1-D)<0$ and
+$\ell_{\mathrm{ns}}'(D)=-1/D<0$. If $D\equiv\tfrac12$ then both
+expectations are constants independent of $\theta$.
+(b) $\frac{\dd}{\dd a}[-\log\ChEightsig(a)]=-(1-\ChEightsig(a))$, and the
+chain rule. As $D\to0$ the prefactor tends to $1$, versus $0$ in
+\cref{prop:ch8-saturation}.
+\end{proof}
+
+The non-saturating loss is therefore preferred in practice, although the
+minimax objective gives the cleaner link to JS divergence. This behaviour
+explains both the strength and the weakness of GANs. On the positive side the
+discriminator penalises features that make generated samples look
+unrealistic, encouraging sharp outputs rather than blurry averages. On the
+negative side it can give rise to \emph{mode collapse}.
+
+\begin{definition}[Mode collapse]\label{def:ch8-modecollapse}
+\emph{Mode collapse} is the failure mode in which the generator, trained only
+to fool the discriminator, models convincingly only a subset of the modes of
+$\pdata$; if that subset suffices to confuse the discriminator, the other
+modes are ignored.
+\end{definition}
+
+\begin{proposition}[Mode coverage: likelihood versus distinguishability]
+\label{prop:ch8-coverage}
+Suppose $\ptheta$ assigns zero density to a set $A$ with
+$\int_A\pdata>0$ (a dropped mode). Then the maximum-likelihood objective
+$\E_{\pdata}[\log\ptheta]=-\infty$ and $\KL{\pdata}{\ptheta}=+\infty$,
+whereas $\ChEightJS{\pdata}{\ptheta}\le\log2$ remains finite.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states the contrast in words.) The first claim is
+\cref{prop:ch8-kl-props}(b) together with
+$\E_{\pdata}[\log\ptheta]=-\KL{\pdata}{\ptheta}-\mathcal H(\pdata)$; the
+second is \cref{prop:ch8-js-bounds}.
+\end{proof}
+
+Likelihood-based models are thus penalised when they fail to cover observed
+modes, because likelihood requires mass on the data; GANs optimise
+distinguishability, not coverage. The non-saturating loss improves the
+generator's gradients but does not change the geometry of the comparison:
+when two distributions barely overlap, a classification-based discrepancy
+says mainly \emph{that} they are distinguishable, not \emph{how} one should
+move toward the other.
+
+\subsubsection{From overlap to Wasserstein geometry}
+
+Think of a distribution's probability mass as something that can be moved
+through space: if transforming one distribution into another requires only
+small displacements, the distributions are close; if much mass must travel
+far, they are far apart.
+
+\begin{definition}[Lipschitz norm]\label{def:ch8-lipschitz}
+For $f:\R^d\to\R$, the \emph{Lipschitz norm} is
+\[
+  \ChEightLip{f}=\sup_{\ChEightx_1\ne\ChEightx_2}
+  \frac{|f(\ChEightx_1)-f(\ChEightx_2)|}{\norm{\ChEightx_1-\ChEightx_2}},
+\]
+and $f$ is \emph{$1$-Lipschitz}, written $\ChEightLip{f}\le1$, iff
+$|f(\ChEightx_1)-f(\ChEightx_2)|\le\norm{\ChEightx_1-\ChEightx_2}$ for all
+$\ChEightx_1,\ChEightx_2$: its value cannot change faster than unit rate with
+respect to distance in input space.
+\end{definition}
+
+\begin{definition}[1-Wasserstein (Earth Mover's) distance]\label{def:ch8-wass}
+For probability distributions $p,q$ on $\R^d$, the \emph{1-Wasserstein
+distance} $\ChEightW(p,q)$ is the minimal cost of transporting the mass of
+$p$ onto $q$ when moving a unit of mass from $\ChEightx$ to $\ChEighty$
+costs $\norm{\ChEightx-\ChEighty}$; formally
+$\ChEightW(p,q)=\inf_{\gamma}\E_{(\ChEightx,\ChEighty)\sim\gamma}\norm{\ChEightx-\ChEighty}$
+over all couplings $\gamma$ with marginals $p$ and $q$.
+\end{definition}
+
+\begin{theorem}[Kantorovich--Rubinstein duality]\label{thm:ch8-kr}
+For probability distributions $p,q$ on $\R^d$ (with finite first moments),
+\begin{equation}\label{eq:ch8-kr}
+  \ChEightW(p,q)=\sup_{\ChEightLip{f}\le1}
+  \Big(\E_{\ChEightx\sim p}[f(\ChEightx)]-\E_{\ChEightx\sim q}[f(\ChEightx)]\Big).
+\end{equation}
+Here $f$ is a real-valued \emph{scoring function}; the expression
+$\E_p[f]-\E_q[f]$ measures how strongly $f$ separates the two distributions
+on average, and the supremum chooses the scoring function that separates
+them as much as possible subject to the Lipschitz constraint.
+\end{theorem}
+The book quotes this duality without proof, as the practical form of the
+Wasserstein distance; it is the form used throughout.
+
+\begin{proposition}[The Lipschitz constraint is essential]
+\label{prop:ch8-lip-needed}
+If $p\ne q$ then $\sup_{f}\big(\E_p[f]-\E_q[f]\big)=+\infty$ over
+unconstrained $f$. The constraint $\ChEightLip{f}\le1$ forces score
+differences to reflect the geometry of the data space: large score
+differences are allowed only between points that are far apart.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book argues this in words.) Since $p\ne q$ there is a
+bounded $g$ with $\E_p[g]-\E_q[g]=\delta\ne0$; replacing $g$ by $-g$ if
+necessary, $\delta>0$. For $f=cg$, $\E_p[f]-\E_q[f]=c\delta\to\infty$ as
+$c\to\infty$.
+\end{proof}
+
+The WGAN \emph{score} $f_\phi(\ChEightx)$ is a real-valued scalar used for
+comparison and constrained through its Lipschitz behaviour, not a
+probability; it must not be confused with the score
+$\score p(\ChEightx)$ of Chapter~6, which is the gradient of a log-density.
+
+\begin{example}[Wasserstein distance between two point masses]
+\label{ex:ch8-pointmass}
+Let $p$ place all its mass at $x=0$ and $q$ all its mass at $x=10$ in one
+dimension. Sampling from $p$ always returns $0$ and from $q$ always $10$, so
+\[
+  \E_{x\sim p}[f(x)]=f(0),\qquad \E_{x\sim q}[f(x)]=f(10),\qquad
+  \ChEightW(p,q)=\sup_{\ChEightLip{f}\le1}\big(f(0)-f(10)\big).
+\]
+The constraint means $|f(x_1)-f(x_2)|\le|x_1-x_2|$ for all $x_1,x_2$, hence
+every admissible $f$ satisfies $f(0)-f(10)\le|0-10|=10$. The bound is
+achieved by $f(x)=-x$, since $f(0)-f(10)=0-(-10)=10$. Therefore
+$\ChEightW(p,q)=10$, matching the transport intuition: all mass must be
+moved a distance $10$.
+\end{example}
+
+\begin{proposition}[Point masses: Wasserstein versus JS]
+\label{prop:ch8-pointmass-general}
+Let $p=\delta_{a}$ and $q=\delta_{b}$ be point masses at $a,b\in\R$. Then
+$\ChEightW(p,q)=|a-b|$, which varies continuously with $b$, whereas
+$\ChEightJS{p}{q}=\log2$ for every $b\ne a$ and $0$ for $b=a$.
+\end{proposition}
+\begin{proof}
+(Proof supplied; this generalises the book's worked example.) As in
+\cref{ex:ch8-pointmass}, $f(a)-f(b)\le|a-b|$ for $1$-Lipschitz $f$, with
+equality for $f(x)=-\operatorname{sgn}(b-a)\,x$. For $b\ne a$ the supports
+$\{a\}$ and $\{b\}$ are disjoint, so \cref{prop:ch8-js-bounds} (applied to
+the discrete distributions) gives $\log2$.
+\end{proof}
+
+This is why the Wasserstein distance stays informative when distributions do
+not overlap: an overlap-based divergence can detect that supports are
+disjoint but not whether they are one unit or ten units apart. The book's
+Fig.~8.2 shows the same for equal-variance Gaussians whose means move apart
+by a separation $\Delta$: the JS divergence approaches its upper bound
+$\log2$ and becomes insensitive to further separation, while
+$\ChEightW_1=\Delta$ keeps measuring how far mass must move.
+
+\begin{proposition}[Translated distributions]\label{prop:ch8-translation}
+Let $q$ be $p$ translated by $\Delta\in\R$ in one dimension, i.e.\
+$q(x)=p(x-\Delta)$ (if $X\sim p$ then $X+\Delta\sim q$). Then
+$\ChEightW(p,q)=|\Delta|$.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states $W_1=\Delta$ in the caption of Fig.~8.2.)
+For $1$-Lipschitz $f$,
+$\E_p[f]-\E_q[f]=\E_{X\sim p}[f(X)-f(X+\Delta)]\le|\Delta|$,
+and $f(x)=-\operatorname{sgn}(\Delta)\,x$ gives
+$\E_{X\sim p}[-\operatorname{sgn}(\Delta)X+\operatorname{sgn}(\Delta)(X+\Delta)]=|\Delta|$.
+\end{proof}
+
+\subsubsection{The Wasserstein GAN objective}
+
+\begin{definition}[Wasserstein GAN objective; critic]\label{def:ch8-wgan}
+With the generator inducing $\ptheta$, \eqref{eq:ch8-kr} gives
+\begin{equation}\label{eq:ch8-W-gen}
+  \ChEightW(\pdata,\ptheta)=\sup_{\ChEightLip{f}\le1}
+  \Big(\E_{\ChEightx\sim\pdata}[f(\ChEightx)]-\E_{\ChEightx\sim\ptheta}[f(\ChEightx)]\Big),
+\end{equation}
+and since samples from $\ptheta$ are $G_\theta(\ChEightz)$,
+$\ChEightz\sim p(\ChEightz)$, \cref{prop:ch8-lotus} gives
+$\E_{\ChEightx\sim\ptheta}[f(\ChEightx)]=\E_{\ChEightz\sim p(\ChEightz)}[f(G_\theta(\ChEightz))]$.
+A \emph{Wasserstein GAN} represents the scoring function by a neural network
+$f_\phi$, called the \emph{critic}, and optimises
+\begin{equation}\label{eq:ch8-wgan}
+  \min_\theta\;\max_{\phi\in\mathcal L}\;
+  \E_{\ChEightx\sim\pdata}[f_\phi(\ChEightx)]
+  -\E_{\ChEightz\sim p(\ChEightz)}[f_\phi(G_\theta(\ChEightz))],
+\end{equation}
+where $\mathcal L$ is the set of parameter values for which $f_\phi$ satisfies
+the Lipschitz constraint. The maximisation over $\phi$ seeks a scoring
+function separating real and generated samples as strongly as possible while
+respecting the geometry of data space; the minimisation over $\theta$ then
+makes that separation smaller.
+\end{definition}
+
+\begin{definition}[Discriminator versus critic]\label{def:ch8-critic}
+In the original GAN the sample-evaluating network is a \emph{discriminator}
+with output $D_\phi(\ChEightx)\in(0,1)$ interpreted as the probability that
+$\ChEightx$ is real. In a WGAN the corresponding network is a \emph{critic}
+with real-valued output $f_\phi(\ChEightx)\in\R$: no sigmoid, no binary
+classification interpretation, no normalisation. The critic approximates the
+optimal scoring function in the Wasserstein distance; its purpose is not a
+hard real/fake decision but scores whose average difference reflects the
+geometric separation of the two distributions.
+\end{definition}
+
+\begin{proposition}[Only critic differences matter]\label{prop:ch8-shift}
+Replacing $f_\phi$ by $f_\phi+c$ for a constant $c$ leaves the objective
+\eqref{eq:ch8-wgan} and the Lipschitz norm unchanged.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) The constant cancels
+in $\E_{\pdata}[f+c]-\E_{\ptheta}[f+c]$, and $\ChEightLip{f+c}=\ChEightLip{f}$
+since differences $f(\ChEightx_1)-f(\ChEightx_2)$ are unchanged.
+\end{proof}
+
+Because the Wasserstein distance changes continuously as the generator
+distribution moves (cf.\ \cref{prop:ch8-pointmass-general,prop:ch8-translation}),
+the generator receives useful gradients even when $\ptheta$ and $\pdata$ do
+not overlap: optimisation is guided by geometric proximity rather than
+overlap. As before, the critic is used only during training; sampling is
+$\ChEightz\sim p(\ChEightz)$, $\ChEightx=G_\theta(\ChEightz)$.
+
+\subsubsection{Enforcing the Lipschitz constraint}
+
+Neural networks are not automatically Lipschitz-bounded, so the constraint
+must be enforced during training.
+
+\begin{definition}[Weight clipping]\label{def:ch8-clipping}
+The original WGAN enforced the constraint by \emph{weight clipping}:
+after each critic update every parameter of $f_\phi$ is projected onto a
+fixed interval $[-c,c]$. This is a crude control of the Lipschitz constant:
+it can reduce the critic's capacity and lead to unstable optimisation.
+\end{definition}
+
+\begin{definition}[Gradient penalty (WGAN-GP)]\label{def:ch8-gp}
+The \emph{gradient penalty} constrains the critic's input--output behaviour
+rather than its parameters: the term
+\begin{equation}\label{eq:ch8-gp}
+  \lambda\,\E_{\ChEightxh}\Big[\big(\norm{\grad_{\ChEightxh}f_\phi(\ChEightxh)}_2-1\big)^2\Big]
+\end{equation}
+is added to the critic's training objective, where $\ChEightxh$ is sampled
+along straight-line interpolations
+$\ChEightxh=\epsilon\,\ChEightx+(1-\epsilon)\,G_\theta(\ChEightz)$,
+$\epsilon\sim\mathrm{Uniform}[0,1]$, between real and generated samples.
+$\grad_{\ChEightxh}f_\phi(\ChEightxh)$ measures the critic's sensitivity to
+infinitesimal input changes; its Euclidean norm is the local rate of change
+(local slope) at $\ChEightxh$. The coefficient $\lambda$ sets the strength of
+the penalty.
+\end{definition}
+
+\begin{proposition}[Gradient norm and the Lipschitz constraint]
+\label{prop:ch8-gradlip}
+A differentiable $f:\R^d\to\R$ satisfies $\ChEightLip{f}\le1$ (Euclidean
+norm) iff $\norm{\grad f(\ChEightx)}_2\le1$ for all $\ChEightx$. Hence
+penalising deviations of $\norm{\grad_{\ChEightxh}f_\phi(\ChEightxh)}_2$
+from one on the segments between real and generated samples encourages the
+critic to change at a controlled, unit rate exactly in the regions where it
+must compare the two distributions.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book motivates the penalty in words.)
+($\Leftarrow$) By the fundamental theorem of calculus along the segment,
+$f(\ChEighty)-f(\ChEightx)=\int_0^1\grad f(\ChEightx+t(\ChEighty-\ChEightx))^\T(\ChEighty-\ChEightx)\dd t$,
+whose absolute value is at most $\norm{\ChEighty-\ChEightx}$ by
+Cauchy--Schwarz. ($\Rightarrow$) For a unit vector $\mathbf u$,
+$|\grad f(\ChEightx)^\T\mathbf u|=\lim_{h\to0}|f(\ChEightx+h\mathbf u)-f(\ChEightx)|/h\le1$;
+taking $\mathbf u=\grad f(\ChEightx)/\norm{\grad f(\ChEightx)}$ gives
+$\norm{\grad f(\ChEightx)}\le1$.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{\fn{WGAN-Train}: critic/generator alternation with weight clipping
+or gradient penalty (Secs.~8.2.3--8.2.4)}
+\label{alg:ch8-wgan}
+\begin{algorithmic}[1]
+\Function{WGAN-Train}{$\pdata$, $p(\ChEightz)$, $G_\theta$, $f_\phi$, $n_{\mathrm{critic}}$, $m$, $\lambda$ or $c$}
+  \While{not converged}
+    \For{$j=1$ \textbf{to} $n_{\mathrm{critic}}$} \Comment{maximisation over $\phi\in\mathcal L$}
+      \State sample $\ChEightx^{(i)}\sim\pdata$, $\ChEightz^{(i)}\sim p(\ChEightz)$,
+             $\epsilon^{(i)}\sim\mathrm{Uniform}[0,1]$, $i=1,\dots,m$
+      \State $\ChEightxh^{(i)}\gets\epsilon^{(i)}\ChEightx^{(i)}+(1-\epsilon^{(i)})G_\theta(\ChEightz^{(i)})$
+      \State $\hat L_C\gets\frac1m\sum_{i=1}^m\Big[f_\phi(G_\theta(\ChEightz^{(i)}))-f_\phi(\ChEightx^{(i)})
+             +\lambda\big(\norm{\grad_{\ChEightxh}f_\phi(\ChEightxh^{(i)})}_2-1\big)^2\Big]$
+      \Statex \hspace{\algorithmicindent}\hspace{\algorithmicindent}\hspace{\algorithmicindent}
+             \Comment{$\lambda=0$ for the clipped variant}
+      \State $\phi\gets\phi-\alpha_C\,\grad_\phi\hat L_C$
+      \If{weight clipping} $\phi\gets\mathrm{clip}(\phi,-c,c)$ \textbf{componentwise} \EndIf
+    \EndFor
+    \State sample $\ChEightz^{(1)},\dots,\ChEightz^{(m)}\sim p(\ChEightz)$
+    \State $\hat L_G\gets-\frac1m\sum_{i=1}^m f_\phi(G_\theta(\ChEightz^{(i)}))$
+           \Comment{minimise the estimated $\ChEightW(\pdata,\ptheta)$ over $\theta$}
+    \State $\theta\gets\theta-\alpha_G\,\grad_\theta\hat L_G$
+  \EndWhile
+  \State \Return $G_\theta$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Enforcing the constraint along the interpolation paths stabilises training
+while preserving the transport-based meaning of the Wasserstein distance.
+More broadly, WGANs show that generative learning need not rely on explicit
+likelihoods or normalised densities: it can be guided by a learned
+real-valued function whose geometry pushes generated samples toward the data.
+This is the bridge to energy-based models, which also use real-valued
+functions to compare, rank or guide samples---but define distributions
+through unnormalised energy landscapes rather than an adversarial game.
+
+% ----------------------------------------------------------------------
+\subsection{Energy-based models: foundations and learning}
+\label{sec:ch8-ebm}
+
+GANs and WGANs avoid likelihood evaluation by learning relative assessments
+of samples. Energy-based models go one step further: rather than a
+generator, a discriminator or an explicit likelihood, they begin with a single
+scalar function over data space.
+
+\subsubsection{Energy as a modelling primitive}
+
+\begin{definition}[Energy function; energy landscape]\label{def:ch8-energy}
+An \emph{energy function} is a parameterised scalar map
+$E_\theta:\R^d\to\R$ assigning to each configuration $\ChEightx$ a value
+$E_\theta(\ChEightx)\in\R$. Lower energy indicates greater compatibility
+with the structure of the data; higher energy indicates implausibility:
+\[
+  \text{low energy}\iff\text{plausible configurations},\qquad
+  \text{high energy}\iff\text{implausible configurations}.
+\]
+The energy is deliberately unconstrained---it need not be positive, bounded
+or normalised---and by itself defines no probability distribution; it is a
+measure of preference, cost or compatibility. The function viewed over data
+space is the model's \emph{energy landscape}; learning means shaping it so
+that observed data occupy valleys while regions away from data are assigned
+higher energy.
+\end{definition}
+
+Unlike flows or autoregressive models the energy need not give an exact
+density; unlike VAEs it needs no latent posterior; unlike GANs it needs no
+adversarially trained discriminator. The question an EBM asks is: \emph{where
+should the model place low-energy regions in data space?} The answer is
+learned from data.
+
+\begin{proposition}[Only relative energies matter]\label{prop:ch8-shift-energy}
+If $\tilde E_\theta(\ChEightx)=E_\theta(\ChEightx)+c$ for a constant $c$,
+then every configuration is shifted by the same amount, the ordering of
+points from low to high energy is unchanged, and the induced Boltzmann
+density (\cref{def:ch8-boltzmann}) is unchanged:
+$\tilde Z_\theta=e^{-c}Z_\theta$ and $\tilde p_\theta=\ptheta$.
+\end{proposition}
+\begin{proof}
+The ordering claim is immediate. For the density,
+$\tilde Z_\theta=\int e^{-E_\theta(\ChEightx)-c}\dd\ChEightx=e^{-c}Z_\theta$,
+so $\tilde p_\theta(\ChEightx)=e^{-E_\theta(\ChEightx)-c}/(e^{-c}Z_\theta)
+=\ptheta(\ChEightx)$ (the book's Fig.~8.3: adding a constant rescales the
+unnormalised weights and $Z_\theta$ by the same factor).
+\end{proof}
+
+\subsubsection{From energies to unnormalised distributions}
+
+\begin{definition}[Boltzmann form; partition function]\label{def:ch8-boltzmann}
+An energy function is connected to a probability distribution through the
+\emph{Boltzmann form}
+\begin{equation}\label{eq:ch8-boltzmann}
+  \ptheta(\ChEightx)=\frac{1}{Z_\theta}\exp\big(-E_\theta(\ChEightx)\big),
+  \qquad
+  Z_\theta=\int\exp\big(-E_\theta(\ChEightx)\big)\dd\ChEightx,
+\end{equation}
+where $Z_\theta$ is the \emph{normalising constant} or \emph{partition
+function}. The negative exponential converts low energy into large positive
+weight and the partition function performs one global normalisation (the
+book's Fig.~8.3 shows the three stages: scalar energy landscape, unnormalised
+weight $e^{-E_\theta}$ which reverses the landscape, and division by
+$Z_\theta$ which normalises without changing the shape).
+\end{definition}
+
+\begin{proposition}[When the Boltzmann form is a density]
+\label{prop:ch8-Zfinite}
+$\ptheta$ in \eqref{eq:ch8-boltzmann} is a probability density iff
+$Z_\theta<\infty$; then $\ptheta>0$ everywhere and
+$\log\ptheta(\ChEightx)=-E_\theta(\ChEightx)-\log Z_\theta$.
+\end{proposition}
+\begin{proof}
+(Proof supplied.) $e^{-E_\theta}>0$, so $Z_\theta>0$ and $\ptheta\ge0$
+integrates to $Z_\theta/Z_\theta=1$ precisely when $Z_\theta$ is finite.
+Taking logarithms of \eqref{eq:ch8-boltzmann} gives the last identity.
+\end{proof}
+
+\begin{example}[Quadratic energy gives a Gaussian]\label{ex:ch8-quadratic}
+Let $E(\ChEightx)=\norm{\ChEightx-\mub}^2/(2s^2)$ on $\R^d$. Then
+$Z=\int e^{-\norm{\ChEightx-\mub}^2/(2s^2)}\dd\ChEightx=(2\pi s^2)^{d/2}$
+(the Gaussian integral of Appendix~A), so
+$p(\ChEightx)=\Normal(\ChEightx\mid\mub,s^2\bI)$: the single energy valley
+at $\mub$ becomes the Gaussian mode, and the energy
+$E(\ChEightx)+c$ gives the same Gaussian for any $c$
+(\cref{prop:ch8-shift-energy}).
+\end{example}
+
+The difficulty is that $Z_\theta$ is usually intractable: computing it
+requires integrating over all configurations, which for images, audio, text
+representations or other high-dimensional data is generally impossible
+exactly. This is the central trade-off of energy-based modelling: avoiding
+the structural constraints of exact-density models makes energies very
+flexible, at the cost of normalisation.
+
+\begin{definition}[Unnormalised density]\label{def:ch8-unnormalised}
+An EBM usually defines only the \emph{unnormalised density}
+\[
+  \ptheta(\ChEightx)\propto\exp\big(-E_\theta(\ChEightx)\big),
+\]
+rather than a tractable normalised likelihood. Relative energy differences
+and energy gradients remain useful even when $Z_\theta$ is unknown.
+\end{definition}
+
+\subsubsection{Learning energy landscapes}
+
+Given samples $\ChEightx\sim\pdata$, a desirable energy should be small on
+them: $E_\theta(\ChEightx)$ small for $\ChEightx\sim\pdata$. This alone is
+not enough---lowering the energy everywhere would not distinguish data-like
+configurations from implausible ones.
+
+\begin{definition}[Contrastive shaping of the energy]\label{def:ch8-contrastive}
+Energy-based learning is \emph{contrastive}: it must lower the energy on data
+samples while raising the energy elsewhere,
+\[
+  E_\theta(\ChEightx)\ \text{low on data},\qquad
+  E_\theta(\ChEightx)\ \text{high away from data}.
+\]
+The model must not merely reward observed data; it must also learn which
+alternative configurations to discourage.
+\end{definition}
+
+\begin{definition}[Energy gradient; direction of improvement]
+\label{def:ch8-energygrad}
+The \emph{energy gradient} $\grad_{\ChEightx}E_\theta(\ChEightx)$ describes
+how the energy changes locally in data space. Moving in the direction
+$-\grad_{\ChEightx}E_\theta(\ChEightx)$ decreases energy and guides a
+configuration toward regions the model considers more plausible; the
+landscape thus defines both a scalar preference and a local direction of
+improvement.
+\end{definition}
+
+This connects EBMs to the geometric viewpoint of GANs and score-based
+models: a WGAN critic assigns real-valued scores whose differences guide the
+generator, an energy assigns scalar values whose gradients define how
+configurations should move. The two are related but not identical: a critic
+is trained to separate two distributions, whereas an energy is meant to
+define a landscape of plausibility.
+
+\subsubsection{Maximum likelihood and the contrastive gradient}
+
+Although EBMs are unnormalised, the Boltzmann form still gives a principled
+objective: maximise $\E_{\ChEightx\sim\pdata}[\log\ptheta(\ChEightx)]$.
+
+\begin{proposition}[EBM log-likelihood]\label{prop:ch8-ebm-ll}
+Under \eqref{eq:ch8-boltzmann},
+\begin{equation}\label{eq:ch8-ebm-ll}
+  \E_{\ChEightx\sim\pdata}\big[\log\ptheta(\ChEightx)\big]
+  =-\E_{\ChEightx\sim\pdata}\big[E_\theta(\ChEightx)\big]-\log Z_\theta .
+\end{equation}
+Maximising the first term lowers the energy of data samples; the second
+prevents the trivial solution of lowering energy everywhere, because the
+partition function increases when too much of the space is assigned low
+energy. Maximum likelihood balances \emph{lower energy on data} against
+\emph{control energy elsewhere}.
+\end{proposition}
+\begin{proof}
+Take expectations of $\log\ptheta(\ChEightx)=-E_\theta(\ChEightx)-\log Z_\theta$
+(\cref{prop:ch8-Zfinite}); $\log Z_\theta$ does not depend on $\ChEightx$.
+\end{proof}
+
+\begin{lemma}[Gradient of the log-partition function]\label{lem:ch8-logZ}
+Assuming differentiation under the integral sign is permitted,
+\begin{equation}\label{eq:ch8-gradlogZ}
+  \grad_\theta\log Z_\theta=-\E_{\ChEightx\sim\ptheta}\big[\grad_\theta E_\theta(\ChEightx)\big],
+  \qquad\text{hence}\qquad
+  -\grad_\theta\log Z_\theta=\E_{\ChEightx\sim\ptheta}\big[\grad_\theta E_\theta(\ChEightx)\big].
+\end{equation}
+\end{lemma}
+\begin{proof}
+\begin{align*}
+  \grad_\theta\log Z_\theta
+  &=\frac{1}{Z_\theta}\grad_\theta\int\exp(-E_\theta(\ChEightx))\dd\ChEightx
+   \quad\text{(chain rule for $\log$)}\\
+  &=\frac{1}{Z_\theta}\int\exp(-E_\theta(\ChEightx))\big(-\grad_\theta E_\theta(\ChEightx)\big)\dd\ChEightx
+   \quad\text{(differentiate under the integral)}\\
+  &=-\int\ptheta(\ChEightx)\,\grad_\theta E_\theta(\ChEightx)\dd\ChEightx
+   =-\E_{\ChEightx\sim\ptheta}\big[\grad_\theta E_\theta(\ChEightx)\big]
+   \quad\text{(by \eqref{eq:ch8-boltzmann})}.
+\end{align*}
+The second form follows by changing sign.
+\end{proof}
+
+\begin{theorem}[Contrastive maximum-likelihood gradient]\label{thm:ch8-contrastive}
+Under \eqref{eq:ch8-boltzmann} and the conditions of \cref{lem:ch8-logZ},
+\begin{equation}\label{eq:ch8-contrastive}
+  \grad_\theta\,\E_{\ChEightx\sim\pdata}\big[\log\ptheta(\ChEightx)\big]
+  =-\E_{\ChEightx\sim\pdata}\big[\grad_\theta E_\theta(\ChEightx)\big]
+   +\E_{\ChEightx\sim\ptheta}\big[\grad_\theta E_\theta(\ChEightx)\big].
+\end{equation}
+\end{theorem}
+\begin{proof}
+Differentiate \eqref{eq:ch8-ebm-ll}. The gradient of the data term is
+$-\grad_\theta\E_{\pdata}[E_\theta(\ChEightx)]=-\E_{\pdata}[\grad_\theta E_\theta(\ChEightx)]$
+(the data distribution does not depend on $\theta$). Since the
+log-likelihood contains $-\log Z_\theta$, its contribution is
+$-\grad_\theta\log Z_\theta=\E_{\ptheta}[\grad_\theta E_\theta(\ChEightx)]$
+by \cref{lem:ch8-logZ}. Adding the two terms gives
+\eqref{eq:ch8-contrastive}.
+\end{proof}
+
+\begin{definition}[Positive and negative phase]\label{def:ch8-phases}
+The two parts of \eqref{eq:ch8-contrastive} are the
+\emph{data term} $-\E_{\pdata}[\grad_\theta E_\theta(\ChEightx)]$, which
+lowers the energy of observed samples (the \emph{positive phase}: makes data
+more preferred), and the \emph{model term}
+$+\E_{\ptheta}[\grad_\theta E_\theta(\ChEightx)]$, which raises the energy
+of samples drawn from the current model (the \emph{negative phase}: pushes
+back against configurations to which the model currently assigns too much
+mass).
+\end{definition}
+
+\begin{corollary}[Stationarity condition]\label{cor:ch8-stationary}
+At a stationary point of the EBM likelihood,
+$\E_{\ChEightx\sim\pdata}[\grad_\theta E_\theta(\ChEightx)]
+=\E_{\ChEightx\sim\ptheta}[\grad_\theta E_\theta(\ChEightx)]$: the model's
+expected energy gradient matches the data's.
+\end{corollary}
+\begin{proof}
+(Proof supplied.) Set \eqref{eq:ch8-contrastive} to zero.
+\end{proof}
+
+\begin{example}[Contrastive gradient for a precision parameter]
+\label{ex:ch8-precision}
+Let $d=1$ and $E_\theta(x)=\theta x^2/2$ with $\theta>0$. Then
+$Z_\theta=\int e^{-\theta x^2/2}\dd x=\sqrt{2\pi/\theta}$, so
+$\ptheta=\Normal(0,1/\theta)$ and $\grad_\theta E_\theta(x)=x^2/2$. By
+\eqref{eq:ch8-contrastive},
+\[
+  \grad_\theta\E_{\pdata}[\log\ptheta(x)]
+  =-\tfrac12\E_{\pdata}[x^2]+\tfrac12\E_{\ptheta}[x^2]
+  =\tfrac12\Big(\frac1\theta-\E_{\pdata}[x^2]\Big),
+\]
+which vanishes at $\theta^\ast=1/\E_{\pdata}[x^2]$ (\cref{cor:ch8-stationary}
+matches second moments). The positive phase pushes $\theta$ down (lower
+energy on data); the negative phase, which required $\E_{\ptheta}[x^2]$
+under the current model, pushes it up. Here the model expectation is
+analytic; in general it must be estimated by sampling from $\ptheta$.
+\end{example}
+
+The contrastive gradient exposes the central practical difficulty: the data
+expectation is easy to approximate from the training set, but the model
+expectation $\E_{\ChEightx\sim\ptheta}[\grad_\theta E_\theta(\ChEightx)]$
+requires samples from $\ptheta\propto e^{-E_\theta}$, itself a nontrivial
+problem. Learning and sampling are coupled: improving the energy needs
+samples from the current model, and good samples need an already
+well-shaped landscape. Since an EBM provides no direct sampler, generation is
+formulated as movement on the landscape (\cref{sec:ch8-scores}), and the
+negative phase is approximated with such samples
+(\cref{alg:ch8-cd}).
+
+\begin{algorithm}[htbp]
+\caption{\fn{EBM-ML-Train}: contrastive maximum-likelihood with Langevin
+negative samples (contrastive-divergence style; Secs.~8.3.4 and 8.4.1)}
+\label{alg:ch8-cd}
+\begin{algorithmic}[1]
+\Function{EBM-ML-Train}{$\pdata$, $E_\theta$, $m$, $K$, $\eta$, $\alpha$}
+  \Statex \hspace{\algorithmicindent}\Comment{$m$ batch size; $K$ Langevin
+          steps of size $\eta$ for the negative phase; learning rate $\alpha$}
+  \While{not converged}
+    \State sample positive batch $\ChEightx^{+(1)},\dots,\ChEightx^{+(m)}\sim\pdata$
+    \State initialise $\ChEightx^{-(i)}_0$, $i=1,\dots,m$ \Comment{from
+           noise, from a persistent buffer, or from the data batch (CD-$K$)}
+    \For{$i=1$ \textbf{to} $m$}
+      \State $\ChEightx^{-(i)}\gets$ \Call{Langevin-Sample}{$E_\theta$, $\ChEightx^{-(i)}_0$, $K$, $\eta$}
+             \Comment{\cref{alg:ch8-langevin}: approximate $\ptheta$ samples}
+    \EndFor
+    \State $\hat{\mathbf g}\gets-\frac1m\sum_{i=1}^m\grad_\theta E_\theta(\ChEightx^{+(i)})
+           +\frac1m\sum_{i=1}^m\grad_\theta E_\theta(\ChEightx^{-(i)})$
+           \Comment{estimate of \eqref{eq:ch8-contrastive}}
+    \State $\theta\gets\theta+\alpha\,\hat{\mathbf g}$
+           \Comment{ascent: lower energy on data, raise it on model samples}
+  \EndWhile
+  \State \Return $E_\theta$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+% ----------------------------------------------------------------------
+\subsection{Energy gradients, score fields, and diffusion}
+\label{sec:ch8-scores}
+
+An EBM defines its distribution indirectly through
+$\ptheta(\ChEightx)\propto\exp(-E_\theta(\ChEightx))$, which gives
+flexibility but no direct sampling mechanism: to generate, one must move
+through the landscape, and the negative energy gradient acts as the local
+driving force. The main point of this section is that for
+$p(\ChEightx)\propto\exp(-E(\ChEightx))$ the score is exactly the negative
+energy gradient, $\score p(\ChEightx)=-\grad_{\ChEightx}E(\ChEightx)$: EBMs
+and score-based models differ less in the local direction they use than in
+how that direction is parameterised, learned and used.
+
+\subsubsection{Sampling as energy-guided dynamics}
+
+Unlike a flow there is no invertible map from a base distribution, and unlike
+an autoregressive model no left-to-right product of conditionals; sampling is
+an iterative dynamical process.
+
+\begin{definition}[Deterministic energy descent in data space]
+\label{def:ch8-descent}
+Starting from a configuration $\ChEightx_0$, the update
+\[
+  \ChEightx_{t+1}=\ChEightx_t-\eta\,\grad_{\ChEightx}E_\theta(\ChEightx_t),
+  \qquad\eta>0,
+\]
+moves the configuration itself toward lower energy. It resembles gradient
+descent, but performed in data space rather than parameter space.
+\end{definition}
+
+Deterministic descent alone does not sample: it may collapse into a local
+minimum and fail to explore several plausible regions. Randomness is added.
+
+\begin{definition}[Discrete Langevin update for an EBM]\label{def:ch8-langevin}
+The \emph{Langevin-style update} associated with the energy is
+\begin{equation}\label{eq:ch8-langevin}
+  \ChEightx_{t+1}=\ChEightx_t-\eta\,\grad_{\ChEightx}E_\theta(\ChEightx_t)
+  +\sqrt{2\eta}\,\boldsymbol\xi_t,\qquad
+  \boldsymbol\xi_t\sim\Normal(\mathbf 0,\bI).
+\end{equation}
+The deterministic term $-\eta\grad_{\ChEightx}E_\theta(\ChEightx_t)$ moves
+toward lower energy; the noise term $\sqrt{2\eta}\,\boldsymbol\xi_t$ prevents
+collapse to a single minimum and lets the dynamics explore the broader
+landscape.
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Langevin-Sample}: energy-guided Langevin sampling (Sec.~8.4.1)}
+\label{alg:ch8-langevin}
+\begin{algorithmic}[1]
+\Function{Langevin-Sample}{$E_\theta$, $\ChEightx_0$, $K$, $\eta$}
+  \For{$t=0$ \textbf{to} $K-1$}
+    \State $\boldsymbol\xi_t\sim\Normal(\mathbf 0,\bI)$
+    \State $\ChEightx_{t+1}\gets\ChEightx_t-\eta\,\grad_{\ChEightx}E_\theta(\ChEightx_t)+\sqrt{2\eta}\,\boldsymbol\xi_t$
+           \Comment{\eqref{eq:ch8-langevin}; drift $=-\grad_{\ChEightx}E_\theta=\score\ptheta$}
+  \EndFor
+  \State \Return $\ChEightx_K$ \Comment{approximate sample from $\ptheta\propto e^{-E_\theta}$}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Stationarity of energy-driven Langevin dynamics]
+\label{prop:ch8-stationary}
+Under suitable regularity conditions, the continuous-time Langevin diffusion
+\[
+  \dd\ChEightx_t=-\grad_{\ChEightx}E_\theta(\ChEightx_t)\dd t+\sqrt2\,\dd\mathbf W_t
+\]
+has $\ptheta\propto e^{-E_\theta}$ as a stationary distribution, and
+\eqref{eq:ch8-langevin} is its Euler--Maruyama discretisation with time step
+$\eta$. This is the Langevin idea of Chapter~6 with the drift written as
+$-\grad_{\ChEightx}E_\theta$ instead of $\score p$.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this ``under suitable conditions and with an
+appropriate continuous-time interpretation''.) By the Fokker--Planck equation
+of Chapter~5, for drift $\mathbf b=-\grad E_\theta$ and diffusion coefficient
+$\sqrt2$ the density evolves as
+$\partial_t p=-\grad\cdot(p\,\mathbf b)+\Lap p=\grad\cdot\big(p\grad E_\theta+\grad p\big)$.
+For $p=\ptheta\propto e^{-E_\theta}$, $\grad p=-p\grad E_\theta$, so the
+probability flux $p\grad E_\theta+\grad p$ vanishes identically and
+$\partial_t p=0$. Discretising over a step $\eta$ gives drift
+$-\eta\grad E_\theta$ and noise $\sqrt2\,\sqrt\eta\,\boldsymbol\xi_t=\sqrt{2\eta}\,\boldsymbol\xi_t$.
+\end{proof}
+
+\subsubsection{Energy gradients and scores}
+
+\begin{definition}[Score of a density (recalled)]\label{def:ch8-score}
+The \emph{score} of a density $p$ is $\mathbf s(\ChEightx)=\score p(\ChEightx)$.
+A \emph{score model} parameterises this vector field directly,
+$\mathbf s_\theta(\ChEightx)\approx\score p(\ChEightx)$.
+\end{definition}
+
+\begin{theorem}[Score of an energy-based model]\label{thm:ch8-score-energy}
+For $\ptheta(\ChEightx)=\exp(-E_\theta(\ChEightx))/Z_\theta$,
+\begin{equation}\label{eq:ch8-score-energy}
+  \score\ptheta(\ChEightx)=-\grad_{\ChEightx}E_\theta(\ChEightx).
+\end{equation}
+The score field of an EBM is exactly the negative gradient of its energy;
+the local direction toward higher probability is the direction toward lower
+energy.
+\end{theorem}
+\begin{proof}
+Taking logarithms, $\log\ptheta(\ChEightx)=-E_\theta(\ChEightx)-\log Z_\theta$.
+The partition function depends on $\theta$ but not on $\ChEightx$, so
+$\grad_{\ChEightx}\log Z_\theta=\mathbf 0$, and differentiating with respect
+to $\ChEightx$ gives \eqref{eq:ch8-score-energy}.
+\end{proof}
+
+The difference between the two model classes is representational. A
+classical EBM parameterises a scalar $E_\theta(\ChEightx)$ and obtains the
+driving vector field by differentiation,
+$\ChEightx\mapsto-\grad_{\ChEightx}E_\theta(\ChEightx)$; a score-based model
+often parameterises the vector field $\mathbf s_\theta(\ChEightx)$ itself.
+
+\begin{proposition}[Energy scores are conservative fields]
+\label{prop:ch8-conservative}
+A score derived from a (twice continuously differentiable) scalar energy,
+$\mathbf s=-\grad_{\ChEightx}E_\theta$, is a \emph{conservative} vector
+field: its Jacobian $\grad_{\ChEightx}\mathbf s=-\grad^2_{\ChEightx}E_\theta$
+is symmetric. A directly learned score network $\mathbf s_\theta$ is a more
+flexible vector field but need not be the gradient of any scalar energy
+unless additional structure is imposed.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states the distinction without proof.) The
+Jacobian of a gradient is the Hessian, which is symmetric by equality of
+mixed partials; a general network's Jacobian has no such constraint.
+\end{proof}
+
+\subsubsection{Score matching as energy-gradient learning}
+
+Maximum likelihood for EBMs needs model samples for the negative phase. Score
+matching (Chapter~6, via the Fisher divergence and integration by parts)
+offers a different route: match local score fields rather than normalised
+probabilities. The goal is $\mathbf s_\theta(\ChEightx)\approx\score\pdata(\ChEightx)$,
+and for an EBM $\mathbf s_\theta(\ChEightx)=\score\ptheta(\ChEightx)=-\grad_{\ChEightx}E_\theta(\ChEightx)$,
+so score matching learns an energy landscape whose negative gradient agrees
+with the data score.
+
+\begin{definition}[Classical score-matching objective (recalled)]
+\label{def:ch8-jsm}
+Up to constants independent of $\theta$,
+\begin{equation}\label{eq:ch8-jsm}
+  J_{\mathrm{SM}}(\theta)=\E_{\ChEightx\sim\pdata}\Big[
+  \tfrac12\norm{\mathbf s_\theta(\ChEightx)}_2^2+\grad_{\ChEightx}\cdot\mathbf s_\theta(\ChEightx)\Big].
+\end{equation}
+\end{definition}
+
+\begin{definition}[Laplacian]\label{def:ch8-laplacian}
+The \emph{Laplacian} of $E_\theta$ is
+$\grad^2_{\ChEightx}E_\theta(\ChEightx)=\Lap E_\theta(\ChEightx)
+=\sum_{j=1}^d\partial^2E_\theta(\ChEightx)/\partial x_j^2$, the divergence
+of its gradient.
+\end{definition}
+
+\begin{proposition}[Energy form of score matching]\label{prop:ch8-jsm-energy}
+Substituting $\mathbf s_\theta=-\grad_{\ChEightx}E_\theta$ into
+\eqref{eq:ch8-jsm} gives
+\begin{equation}\label{eq:ch8-jsm-energy}
+  J_{\mathrm{SM}}(\theta)=\E_{\ChEightx\sim\pdata}\Big[
+  \tfrac12\norm{\grad_{\ChEightx}E_\theta(\ChEightx)}_2^2-\grad^2_{\ChEightx}E_\theta(\ChEightx)\Big].
+\end{equation}
+The objective involves only derivatives of the energy at data points and
+never the partition function, because $\grad_{\ChEightx}\log Z_\theta=\mathbf0$.
+\end{proposition}
+\begin{proof}
+$\norm{-\grad E_\theta}^2=\norm{\grad E_\theta}^2$ and
+$\grad_{\ChEightx}\cdot(-\grad_{\ChEightx}E_\theta)=-\Lap E_\theta$ by
+\cref{def:ch8-laplacian}. The last remark is \cref{thm:ch8-score-energy}.
+\end{proof}
+
+\begin{example}[Score matching for a Gaussian energy]\label{ex:ch8-sm-gauss}
+Let $d=1$, $E_\theta(x)=(x-\mu)^2/(2v)$ with $\theta=(\mu,v)$, $v>0$, and
+let the data have mean $m$ and variance $s^2$. Then
+$E_\theta'(x)=(x-\mu)/v$ and $E_\theta''(x)=1/v$, so by
+\eqref{eq:ch8-jsm-energy}
+\[
+  J_{\mathrm{SM}}(\mu,v)=\E_{\pdata}\Big[\frac{(x-\mu)^2}{2v^2}-\frac1v\Big]
+  =\frac{s^2+(m-\mu)^2}{2v^2}-\frac1v .
+\]
+Minimising over $\mu$ gives $\mu=m$; then
+$\partial_v J=-s^2/v^3+1/v^2=0$ gives $v=s^2$ (a minimum, since
+$\partial_v^2J=3s^2/v^4-2/v^3=1/s^6>0$ there), with
+$J_{\mathrm{SM}}=-1/(2s^2)$. Score matching recovers the data mean and
+variance without ever computing $Z_\theta=\sqrt{2\pi v}$.
+\end{example}
+
+What changes is \emph{what is matched}: maximum likelihood compares
+normalised distributions and produces a model-expectation term; score
+matching compares local gradients of the log-density, learning the shape of
+the landscape near data through derivatives. It does not ask for the
+probability of a data point but for the local direction in which probability
+should increase---equivalently, energy should decrease.
+
+\subsubsection{Diffusion as multi-scale energy-gradient learning}
+
+By \cref{thm:ch8-score-energy}, the local direction used in Langevin
+sampling (\cref{alg:ch8-langevin}) is the object score-based models learn
+directly. Score-based diffusion models can be viewed as learning
+time-dependent energy-gradient-like directions across a hierarchy of noisy
+distributions.
+
+\begin{definition}[Time-dependent score field; implicit energy family]
+\label{def:ch8-implicit-energy}
+Let $\ChEightpt(\ChEightx)$ be the distribution obtained by corrupting the
+data with noise up to time $t$ (Chapter~6). A diffusion model learns a
+time-dependent score field
+$\mathbf s_\theta(\ChEightx,t)\approx\score\ChEightpt(\ChEightx)$. Each
+noisy distribution is associated with an \emph{implicit energy landscape}
+\begin{equation}\label{eq:ch8-Et}
+  E_t(\ChEightx)=-\log\ChEightpt(\ChEightx)+C_t,
+\end{equation}
+where $C_t$ is an arbitrary constant.
+\end{definition}
+
+\begin{proposition}[Diffusion learns a family of energy gradients]
+\label{prop:ch8-diffusion-energy}
+For every $t$, $\score\ChEightpt(\ChEightx)=-\grad_{\ChEightx}E_t(\ChEightx)$,
+independently of $C_t$; hence a diffusion model can be interpreted as
+learning
+\[
+  \mathbf s_\theta(\ChEightx,t)\approx-\grad_{\ChEightx}E_t(\ChEightx),
+\]
+the negative gradients of a whole family of energy landscapes indexed by
+noise level.
+\end{proposition}
+\begin{proof}
+Differentiate \eqref{eq:ch8-Et} with respect to $\ChEightx$; the constant
+$C_t$ drops out, and $\ChEightpt\propto e^{-E_t}$ is the Boltzmann form, so
+\cref{thm:ch8-score-energy} applies.
+\end{proof}
+
+\begin{example}[Implicit energies of a Gaussian under additive noise]
+\label{ex:ch8-multiscale}
+Let $\pdata=\Normal(\mub,s^2\bI)$ and let the forward process add
+independent Gaussian noise of variance $\sigma_t^2$ (increasing in $t$), so
+$\ChEightpt=\Normal(\mub,(s^2+\sigma_t^2)\bI)$. Then
+\[
+  E_t(\ChEightx)=\frac{\norm{\ChEightx-\mub}^2}{2(s^2+\sigma_t^2)}+C_t,
+  \qquad
+  -\grad_{\ChEightx}E_t(\ChEightx)=-\frac{\ChEightx-\mub}{s^2+\sigma_t^2}
+  =\score\ChEightpt(\ChEightx).
+\]
+At large noise the curvature $1/(s^2+\sigma_t^2)$ is small: the landscape is
+broad and regular. As $t\to0$ the curvature increases to $1/s^2$: the
+landscape sharpens toward the data-level energy of \cref{ex:ch8-quadratic}.
+\end{example}
+
+The forward noising process thus creates a multi-scale hierarchy: at large
+noise levels $\ChEightpt$ is smooth and close to a simple distribution and
+the energy is broad; at small noise levels $\ChEightpt$ is close to the data
+and the energy has fine structure. Diffusion training learns the local
+geometry of this sequence,
+\[
+  \text{coarse energy landscapes}\;\longrightarrow\;\text{fine data-level energy landscape},
+\]
+with high-noise levels providing global guidance and low-noise levels
+detailed refinement. This is why diffusion avoids some traditional
+difficulties of EBMs: classical EBM maximum likelihood needs samples from the
+current model for the negative phase (\cref{alg:ch8-cd}), whereas diffusion
+creates noisy training pairs through a known forward corruption and learns
+denoising directions across noise levels---still deeply connected to energy
+gradients, but far more stable to train. EBMs provide the broad landscape
+view: distributions described through scalar compatibility functions, with
+score-based diffusion one particularly effective way to learn and use the
+corresponding energy-gradient directions along a multi-scale path from noise
+to data.
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+This chapter moved beyond likelihood-based modelling to learning through
+comparison, geometry and unnormalised landscapes. GANs train a generator
+adversarially; the optimal discriminator
+$D^\ast=\pdata/(\pdata+\ptheta)$ (\cref{thm:ch8-optD}) connects the minimax
+objective to $-\log4+2\,\mathrm{JS}(\pdata\|\ptheta)$ (\cref{thm:ch8-js}),
+while practice uses the non-saturating loss for stronger generator
+gradients. Wasserstein GANs replace overlap-based classification by the
+1-Wasserstein distance, estimated through its Kantorovich--Rubinstein dual
+(\cref{thm:ch8-kr}) with a real-valued Lipschitz critic whose score
+differences reflect how mass must move; the constraint is enforced by weight
+clipping or a gradient penalty. Energy-based models assign a scalar energy
+$E_\theta(\ChEightx)$ with $\ptheta\propto\exp(-E_\theta)$; maximum
+likelihood yields the contrastive gradient of \cref{thm:ch8-contrastive}
+(lower energy on data, raise it on model samples), whose negative phase
+requires sampling from the model, e.g.\ by Langevin dynamics. Finally
+$\score\ptheta=-\grad_{\ChEightx}E_\theta$ (\cref{thm:ch8-score-energy})
+shows that EBMs and score-based models share the same local geometry, score
+matching learns energies through derivatives without $Z_\theta$, and
+diffusion learns energy-gradient-like directions across a hierarchy of noisy
+distributions. (GANs: Goodfellow et al.; WGAN: Arjovsky et al.; WGAN-GP:
+Gulrajani et al.; EBMs: LeCun et al., with Hopfield networks and Boltzmann
+machines as classical examples; score matching: Hyv\"arinen, connected to
+denoising by Vincent; score-based diffusion: Song and Ermon, Song et al.)
+
+\paragraph{Closing remarks.} The book's path ran from linear
+representation (matrices, PCA, autoencoders) through PPCA's prior,
+likelihood, marginal likelihood and posterior, to the VAE's evidence lower
+bound and reparameterisation, then to diffusion as a learned reverse of
+gradual noising; the continuous-time and score-based chapters recast
+generation as motion through probability space (Liouville and Fokker--Planck
+equations, Langevin dynamics, score matching, reverse-time diffusion); flows
+and autoregressive models preserved exact likelihoods by design; and this
+chapter showed how learning proceeds without tractable likelihoods. The
+recurring ideas---representation, transformation, marginalisation,
+approximation, noising and denoising, density evolution, score fields,
+likelihood construction, distributional comparison and energy shaping---also
+underlie newer frameworks such as flow matching and rectified flows (vector
+fields transporting mass from a simple distribution to the data) and
+consistency models (iterative-denoising quality with fewer sampling steps),
+which the reader is now equipped to place on a common conceptual map.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Verify \cref{thm:ch8-optD} directly: for fixed $a=\pdata(\ChEightx)>0$ and
+$b=\ptheta(\ChEightx)>0$, differentiate $a\log D+b\log(1-D)$ twice, confirm
+strict concavity, and solve for $D^\ast$. Then redo
+\cref{ex:ch8-Dstar-gauss} with $\pdata=\Normal(x\mid\mu,1)$ and
+$\ptheta=\Normal(x\mid-\mu,1)$, showing $D^\ast(x)=\ChEightsig(2\mu x)$, and
+describe what happens to $D^\ast$ as $\mu\to\infty$ (no overlap).
+\end{exercise}
+
+\begin{exercise}[H]
+Carry out the ``algebraic simplification'' of \cref{thm:ch8-js} in full:
+starting from \eqref{eq:ch8-value-int} with $D=D^\ast$, show that each
+integral equals $-\log2$ plus a KL term to the mixture $m$, and conclude
+\eqref{eq:ch8-VDstar}. Check the value $-\log4$ at $\ptheta=\pdata$.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $p=\delta_0$ and $q=\delta_\Delta$ on $\R$. Compute $m$, $\KL{p}{m}$,
+$\KL{q}{m}$ and $\ChEightJS{p}{q}$ for $\Delta\ne0$ and for $\Delta=0$, and
+compute $\ChEightW(p,q)$ from \eqref{eq:ch8-kr}. Which quantity could guide
+a generator that must move its mass from $\Delta$ toward $0$?
+\end{exercise}
+
+\begin{exercise}
+Prove \cref{prop:ch8-js-bounds} in the discrete case (finite sample space)
+without appealing to the continuous proof, and give an example of two
+distributions on $\{1,2,3\}$ with $\ChEightJS{p}{q}$ strictly between $0$
+and $\log2$, computing its value.
+\end{exercise}
+
+\begin{exercise}[H]
+With $D_\phi=\ChEightsig(a_\phi)$, tabulate the two generator-loss
+derivatives $\frac{\dd}{\dd a}\log(1-\ChEightsig(a))$ and
+$\frac{\dd}{\dd a}[-\log\ChEightsig(a)]$ at $D\in\{0.01,0.5,0.99\}$.
+Explain, using \cref{prop:ch8-saturation,prop:ch8-nonsat-props}, why the
+non-saturating loss helps early in training and whether it could saturate
+late in training.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $p$ be uniform on $[0,1]$ and $q$ uniform on $[\Delta,1+\Delta]$ with
+$\Delta>0$. Using \cref{prop:ch8-translation}, give $\ChEightW(p,q)$ and
+exhibit a $1$-Lipschitz $f$ attaining the supremum in \eqref{eq:ch8-kr}.
+For $\Delta\ge1$ compute $\ChEightJS{p}{q}$; for $0<\Delta<1$ compute it as a
+function of $\Delta$ and verify that it increases to $\log2$ as $\Delta\to1$.
+\end{exercise}
+
+\begin{exercise}
+Prove \cref{prop:ch8-gradlip} and extend it: show that a differentiable $f$
+with $\norm{\grad f}_2\le L$ everywhere is $L$-Lipschitz, so that a critic
+satisfying the gradient penalty's target $\norm{\grad f_\phi}_2=1$ only on
+the interpolation segments is $1$-Lipschitz along those segments. Explain
+why \eqref{eq:ch8-gp} is two-sided (penalising norms below $1$ as well).
+\end{exercise}
+
+\begin{exercise}[H]
+For the energy $E_\theta(x)=\theta x^2/2$ of \cref{ex:ch8-precision},
+compute $Z_\theta$ explicitly, verify \cref{lem:ch8-logZ} by differentiating
+$\log Z_\theta$ directly, and show that one step of \cref{alg:ch8-cd} with
+exact negative samples increases $\theta$ when $\theta<\theta^\ast$ and
+decreases it when $\theta>\theta^\ast$. Then repeat for the location energy
+$E_\theta(x)=(x-\theta)^2/2$ and explain why the negative phase contributes
+zero in that case.
+\end{exercise}
+
+\begin{exercise}[H]
+Verify \cref{prop:ch8-stationary} in one dimension for
+$E(x)=x^2/2$: write the Fokker--Planck equation for
+$\dd x_t=-x_t\dd t+\sqrt2\dd W_t$, substitute $p(x)\propto e^{-x^2/2}$ and
+check that the flux $pE'+p'$ vanishes. Then run two steps of
+\eqref{eq:ch8-langevin} by hand from $x_0=3$ with $\eta=0.1$ and
+$\xi_0=1$, $\xi_1=-1$.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $d=2$, $E_\theta(\ChEightx)=\tfrac12\ChEightx^\T\mathbf A\ChEightx$ with
+$\mathbf A=\begin{pmatrix}2&0\\0&\tfrac12\end{pmatrix}$. Compute
+$\grad_{\ChEightx}E_\theta$, $\grad^2_{\ChEightx}E_\theta$ and the
+energy-form score-matching integrand of \eqref{eq:ch8-jsm-energy} at
+$\ChEightx=(1,1)^\T$; identify $\ptheta$ as a Gaussian and confirm that
+$\score\ptheta(\ChEightx)=-\mathbf A\ChEightx$ agrees with
+\cref{thm:ch8-score-energy}. Finally write the implicit energy $E_t$ of
+\cref{def:ch8-implicit-energy} when this Gaussian is corrupted by noise of
+variance $\sigma_t^2$, and verify \cref{prop:ch8-diffusion-energy}.
+\end{exercise}

@@ -1,0 +1,1005 @@
+% ======================================================================
+\section{First-Order Logic (Chapter 8)}
+\label{sec:ch8}
+% ======================================================================
+\providecommand{\chviiiAskVars}{\fn{AskVars}}
+\providecommand{\chviiiRef}[1]{[\![#1]\!]}
+
+Propositional logic is declarative and compositional but, as a
+\emph{factored} representation, it cannot concisely describe a world with
+many objects: the wumpus rule $B_{1,1}\Leftrightarrow(P_{1,2}\lor P_{2,1})$
+must be repeated for every square. \emph{First-order logic} (FOL, also
+\emph{first-order predicate calculus}, FOPC) is a \emph{structured}
+representation built around objects and relations, in which ``squares
+adjacent to pits are breezy'' is a single sentence.
+
+% ----------------------------------------------------------------------
+\subsection{Representation revisited}
+\label{sec:ch8-repr}
+
+\begin{definition}[Desirable properties of a representation language]
+A representation language is
+\begin{itemize}
+  \item \emph{declarative} if knowledge and inference are separate and
+        inference is domain-independent (contrast the \emph{procedural}
+        approach of programming languages, where each update is a
+        domain-specific procedure);
+  \item able to express \emph{partial information} (e.g.\ ``a pit in
+        $[2,2]$ or $[3,1]$''), via disjunction and negation;
+  \item \emph{compositional} if the meaning of a sentence is a function
+        of the meanings of its parts;
+  \item \emph{context-independent} and \emph{unambiguous}.
+\end{itemize}
+\end{definition}
+
+\paragraph{The language of thought.} Natural language is expressive but
+serves mainly for \emph{communication}: meaning depends on context
+(``Look!'') and words are ambiguous. Experiments related to the
+Sapir--Whorf hypothesis show measurable but small effects of language on
+thought. Formally, two representations of the same knowledge license the
+same conclusions, but they can differ in inference cost, and for learning
+(which prefers succinct theories) the language unavoidably matters.
+
+\paragraph{Combining formal and natural languages.} FOL keeps the
+declarative, compositional, context-independent, unambiguous semantics of
+propositional logic and borrows from natural language the elements
+\emph{objects} (nouns), \emph{relations} (verbs, adjectives; unary
+relations are \emph{properties}) and \emph{functions} (relations with
+exactly one ``value'' per ``input''). E.g.\ ``One plus two equals three'':
+objects \emph{one}, \emph{two}, \emph{three}, \emph{one plus two};
+relation \emph{equals}; function \emph{plus}.
+
+\begin{definition}[Ontological and epistemological commitment]
+\label{def:ch8-commit}
+The \emph{ontological commitment} of a logic is what it assumes about the
+nature of reality, expressed by the kind of formal models with respect to
+which truth is defined. Its \emph{epistemological commitment} is the set
+of possible states of knowledge an agent may have about each fact.
+\end{definition}
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Language & Ontological commitment & Epistemological commitment\\
+\midrule
+Propositional logic & facts & true/false/unknown\\
+First-order logic & facts, objects, relations & true/false/unknown\\
+Temporal logic & facts, objects, relations, times & true/false/unknown\\
+Probability theory & facts & degree of belief $\in[0,1]$\\
+Fuzzy logic & facts with degree of truth $\in[0,1]$ & known interval value\\
+\bottomrule
+\end{tabular}
+\caption{Formal languages and their commitments (Fig.~8.1).}
+\label{tab:ch8-commit}
+\end{table}
+
+\begin{remark}
+Logic suits domains whose propositions have crisp boundaries (mathematics,
+the wumpus world) but struggles with vague ones (``Vienna is a large
+city''). Remedies: refine the vocabulary (e.g.\ a $\mathit{Population}$
+function), \emph{fuzzy logic} (degrees of truth, which make inference
+domain-dependent), or embedding concepts in a metric space. Degree of
+\emph{truth} (fuzzy logic) must not be confused with degree of
+\emph{belief} (probability). \emph{Temporal logic} makes times first-class;
+\emph{higher-order logic} treats relations and functions as objects and is
+strictly more expressive than FOL: some higher-order sentences have no
+equivalent finite set of first-order sentences.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Syntax and semantics of first-order logic}
+\label{sec:ch8-syntax}
+
+\subsubsection{Models}
+
+\begin{definition}[Domain, tuple, relation, total function]
+\label{def:ch8-domain}
+The \emph{domain} $D$ of a model is the nonempty set of objects
+(\emph{domain elements}) it contains. A \emph{tuple}
+$\langle d_1,\dots,d_n\rangle\in D^n$ is an ordered collection of objects.
+An $n$-ary \emph{relation} is a set $R\subseteq D^n$ of tuples (unary
+relations are \emph{properties}). An $n$-ary \emph{function} is a mapping
+$F:D^n\to D$; FOL models require \emph{total} functions, i.e.\ $F$ has a
+value for every input tuple.
+\end{definition}
+
+\begin{example}[Richard and John; Fig.~8.2]
+\label{ex:ch8-richard}
+Let $D=\{R,J,\ell_R,\ell_J,c\}$: Richard the Lionheart, his younger
+brother King John, their left legs, and a crown. Relations:
+\begin{align*}
+\text{brother} &= \{\langle R,J\rangle,\langle J,R\rangle\},
+  & \text{on-head} &= \{\langle c,J\rangle\},\\
+\text{person} &= \{R,J\},\quad \text{king}=\{J\},
+  & \text{crown} &= \{c\},
+\end{align*}
+and the unary function left-leg with $\langle R\rangle\mapsto\ell_R$,
+$\langle J\rangle\mapsto\ell_J$. Totality forces left-leg to be defined
+on $c$, $\ell_R$, $\ell_J$ too; one may add an ``invisible'' object that is
+the left leg of everything lacking one. Provided nothing is asserted about
+such legs, this is harmless.
+\end{example}
+
+\subsubsection{Symbols and interpretations}
+
+\begin{definition}[Symbols, arity, signature]
+\label{def:ch8-symbols}
+The nonlogical symbols of FOL are \emph{constant symbols} (standing for
+objects), \emph{predicate symbols} (for relations) and \emph{function
+symbols} (for functions), conventionally capitalized. Each predicate and
+function symbol has an \emph{arity} $n\ge0$ fixing its number of
+arguments. A \emph{signature} is a set of such symbols with their
+arities. \emph{Variables} are written in lower case.
+\end{definition}
+
+\begin{definition}[Syntax of FOL with equality; Fig.~8.3]
+\label{def:ch8-bnf}
+In Backus--Naur form:
+\begin{center}
+\begin{tabular}{@{}r@{\;}c@{\;}l@{}}
+$\mathit{Sentence}$ & $\to$ & $\mathit{AtomicSentence}\mid\mathit{ComplexSentence}$\\[2pt]
+$\mathit{AtomicSentence}$ & $\to$ & $\mathit{Predicate}\mid
+   \mathit{Predicate}(\mathit{Term},\dots)\mid\mathit{Term}=\mathit{Term}$\\[2pt]
+$\mathit{ComplexSentence}$ & $\to$ & $(\,\mathit{Sentence}\,)\mid
+   \lnot\,\mathit{Sentence}$\\
+ & $\mid$ & $\mathit{Sentence}\land\mathit{Sentence}\mid
+   \mathit{Sentence}\lor\mathit{Sentence}$\\
+ & $\mid$ & $\mathit{Sentence}\Rightarrow\mathit{Sentence}\mid
+   \mathit{Sentence}\Leftrightarrow\mathit{Sentence}$\\
+ & $\mid$ & $\mathit{Quantifier}\ \mathit{Variable},\dots\
+   \mathit{Sentence}$\\[2pt]
+$\mathit{Term}$ & $\to$ & $\mathit{Function}(\mathit{Term},\dots)\mid
+   \mathit{Constant}\mid\mathit{Variable}$\\[2pt]
+$\mathit{Quantifier}$ & $\to$ & $\forall\mid\exists$\\
+$\mathit{Constant}$ & $\to$ & $A\mid X_1\mid \mathit{John}\mid\cdots$\\
+$\mathit{Variable}$ & $\to$ & $a\mid x\mid s\mid\cdots$\\
+$\mathit{Predicate}$ & $\to$ & $\mathit{True}\mid\mathit{False}\mid
+   \mathit{After}\mid\mathit{Loves}\mid\mathit{Raining}\mid\cdots$\\
+$\mathit{Function}$ & $\to$ & $\mathit{Mother}\mid\mathit{LeftLeg}\mid\cdots$
+\end{tabular}
+\end{center}
+Operator precedence, highest to lowest: $\lnot,\ =,\ \land,\ \lor,\
+\Rightarrow,\ \Leftrightarrow$. A quantifier extends over everything to
+its right.
+\end{definition}
+
+\begin{definition}[Interpretation, model]
+\label{def:ch8-model}
+An \emph{interpretation} $I$ over a domain $D$ maps each constant symbol
+$C$ to an object $C^I\in D$, each $n$-ary predicate symbol $P$ to a
+relation $P^I\subseteq D^n$, and each $n$-ary function symbol $f$ to a
+total function $f^I:D^n\to D$. A \emph{model} is a pair $M=(D,I)$. The
+interpretation a designer has in mind is the \emph{intended
+interpretation}.
+\end{definition}
+
+\begin{example}[Intended interpretation]
+For \cref{ex:ch8-richard}: $\mathit{Richard}^I=R$, $\mathit{John}^I=J$,
+$\mathit{Brother}^I=\text{brother}$, $\mathit{OnHead}^I=\text{on-head}$,
+$\mathit{Person}^I,\mathit{King}^I,\mathit{Crown}^I$ the corresponding
+properties, and $\mathit{LeftLeg}^I=\text{left-leg}$. Other
+interpretations exist: with five objects there are $5^2=25$ ways to
+interpret $\mathit{Richard}$ and $\mathit{John}$ alone. Objects may be
+unnamed (the crown) or have several names (both constants may denote the
+crown); it is the knowledge base's job to rule out unintended models.
+\end{example}
+
+\begin{proposition}[Models cannot be enumerated]
+\label{prop:ch8-unbounded}
+For any signature, the set of models is unbounded: domains may have any
+cardinality from $1$ to infinity. Hence entailment in FOL cannot, in
+general, be decided by enumerating models as in propositional logic. Even
+restricting the domain size, the count explodes: for a signature with two
+constants and one binary predicate there are $137{,}506{,}194{,}466$
+models with six or fewer objects (as counted in the book).
+\end{proposition}
+
+\subsubsection{Terms}
+
+\begin{definition}[Term, ground term]
+\label{def:ch8-term}
+A \emph{term} is a logical expression referring to an object: a
+constant, a variable, or a \emph{complex term} $f(t_1,\dots,t_n)$ with $f$
+an $n$-ary function symbol and $t_i$ terms. A term with no variables is a
+\emph{ground term}. Given a model and an assignment $\sigma$ of objects to
+variables, the referent is defined by
+\[
+  \chviiiRef{C}=C^I,\qquad
+  \chviiiRef{x}=\sigma(x),\qquad
+  \chviiiRef{f(t_1,\dots,t_n)}
+    = f^I\bigl(\chviiiRef{t_1},\dots,\chviiiRef{t_n}\bigr).
+\]
+\end{definition}
+
+\begin{remark}
+A complex term such as $\mathit{LeftLeg}(\mathit{John})$ is just a
+complicated \emph{name}, not a subroutine call: one can reason about left
+legs without ever defining $\mathit{LeftLeg}$. $\lambda$-expressions such
+as $(\lambda x: x\times x)$ build function or predicate symbols on the fly
+but add no expressive power, since they can be eliminated by substituting
+their arguments.
+\end{remark}
+
+\subsubsection{Atomic and complex sentences}
+
+\begin{definition}[Atomic sentence]
+\label{def:ch8-atomic}
+An \emph{atomic sentence} (\emph{atom}) is $P(t_1,\dots,t_n)$ with $P$ an
+$n$-ary predicate symbol and $t_i$ terms, or an equality $t_1=t_2$. It is
+true in a model (under $\sigma$) iff
+$\langle\chviiiRef{t_1},\dots,\chviiiRef{t_n}\rangle\in
+P^I$, respectively iff $\chviiiRef{t_1}=\chviiiRef{t_2}$.
+\end{definition}
+By convention $P(x,y)$ reads ``$x$ is a $P$ of $y$'', e.g.\
+$\mathit{Brother}(\mathit{Richard},\mathit{John})$. Arguments may be
+complex: $\mathit{Married}(\mathit{Father}(\mathit{Richard}),
+\mathit{Mother}(\mathit{John}))$.
+
+\begin{definition}[Complex sentence]
+Complex sentences are built with $\lnot,\land,\lor,\Rightarrow,
+\Leftrightarrow$ with exactly the propositional truth-table semantics.
+\end{definition}
+
+\begin{example}
+In the intended model of \cref{ex:ch8-richard} all of the following are
+true:
+\begin{gather*}
+\lnot\mathit{Brother}(\mathit{LeftLeg}(\mathit{Richard}),\mathit{John}),
+\qquad
+\mathit{Brother}(\mathit{Richard},\mathit{John})\land
+\mathit{Brother}(\mathit{John},\mathit{Richard}),\\
+\mathit{King}(\mathit{Richard})\lor\mathit{King}(\mathit{John}),
+\qquad
+\lnot\mathit{King}(\mathit{Richard})\Rightarrow\mathit{King}(\mathit{John}).
+\end{gather*}
+\end{example}
+
+\subsubsection{Quantifiers}
+
+\begin{definition}[Extended interpretation; semantics of quantifiers]
+\label{def:ch8-quant}
+Let $M=(D,I)$ and $\sigma$ an assignment of objects to variables. For
+$d\in D$, the \emph{extended interpretation} $\sigma[x\mapsto d]$ agrees
+with $\sigma$ except that $x$ refers to $d$. Then
+\begin{align*}
+M,\sigma\models\forall x\,P &\iff M,\sigma[x\mapsto d]\models P
+   \text{ for every } d\in D,\\
+M,\sigma\models\exists x\,P &\iff M,\sigma[x\mapsto d]\models P
+   \text{ for at least one } d\in D.
+\end{align*}
+$\forall$ (``for all'') is the \emph{universal} and $\exists$ (``there
+exists'') the \emph{existential} quantifier. $\forall x,y\,P$ abbreviates
+$\forall x\,\forall y\,P$ (likewise for $\exists$). An occurrence of a
+variable belongs to the \emph{innermost} quantifier that mentions it; a
+sentence's truth depends only on $M$ when it has no free variables.
+\end{definition}
+
+\begin{example}[``All kings are persons'']
+$\forall x\ \mathit{King}(x)\Rightarrow\mathit{Person}(x)$ holds in
+\cref{ex:ch8-richard} iff $\mathit{King}(x)\Rightarrow\mathit{Person}(x)$
+holds under each of the five extensions $x\mapsto R,J,\ell_R,\ell_J,c$.
+Only $J$ is a king, and he is a person; the other four implications have
+false premises and are vacuously true, so the rule asserts nothing about
+legs, crowns, or Richard. Similarly
+$\exists x\ \mathit{Crown}(x)\land\mathit{OnHead}(x,\mathit{John})$ is
+true because the extension $x\mapsto c$ satisfies the body.
+\end{example}
+
+\begin{proposition}[Natural connectives for quantifiers]
+\label{prop:ch8-connectives}
+In any model:
+\begin{enumerate}[label=(\alph*)]
+  \item $\forall x\ (P\land Q)$ requires \emph{every} object to satisfy
+        both $P$ and $Q$; thus $\forall x\ \mathit{King}(x)\land
+        \mathit{Person}(x)$ is false in \cref{ex:ch8-richard} (the crown is
+        not a king), far stronger than intended.
+  \item $\exists x\ (P\Rightarrow Q)$ is true whenever some object fails
+        $P$; thus $\exists x\ \mathit{Crown}(x)\Rightarrow
+        \mathit{OnHead}(x,\mathit{John})$ is satisfied by $x\mapsto R$ and
+        says almost nothing.
+\end{enumerate}
+Hence $\Rightarrow$ is the natural connective under $\forall$ and $\land$
+under $\exists$.
+\end{proposition}
+
+\paragraph{Nested quantifiers.} ``Brothers are siblings'':
+$\forall x\,\forall y\ \mathit{Brother}(x,y)\Rightarrow
+\mathit{Sibling}(x,y)$; ``siblinghood is symmetric'':
+$\forall x,y\ \mathit{Sibling}(x,y)\Leftrightarrow\mathit{Sibling}(y,x)$.
+
+\begin{proposition}[Commuting quantifiers]
+\label{prop:ch8-commute}
+For every sentence $P$:
+\begin{enumerate}[label=(\alph*)]
+  \item $\forall x\,\forall y\,P\equiv\forall y\,\forall x\,P$ and
+        $\exists x\,\exists y\,P\equiv\exists y\,\exists x\,P$;
+  \item $\exists y\,\forall x\,P\models\forall x\,\exists y\,P$;
+  \item the converse of (b) fails in general: $\forall x\,\exists y\,P
+        \not\models\exists y\,\forall x\,P$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+(a) Both sides of the first equivalence hold iff $P$ holds under
+$\sigma[x\mapsto d][y\mapsto e]$ for all pairs $(d,e)\in D^2$ (for
+distinct $x,y$); dually for $\exists$. (b) If $e$ witnesses
+$\exists y\,\forall x\,P$, the same $e$ witnesses $\exists y\,P$ for every
+choice of $x$. (c) Take $D=\{a,b\}$ and
+$\mathit{Loves}^I=\{\langle a,a\rangle,\langle b,b\rangle\}$:
+$\forall x\,\exists y\ \mathit{Loves}(x,y)$ holds, but no $y$ is loved by
+both, so $\exists y\,\forall x\ \mathit{Loves}(x,y)$ fails.
+\end{proof}
+
+\begin{example}[Order of quantifiers]
+\label{ex:ch8-loves}
+``Everybody loves somebody'' is $\forall x\,(\exists y\ \mathit{Loves}(x,y))$:
+everyone has the property of loving someone. ``There is someone who is
+loved by everyone'' is $\exists y\,(\forall x\ \mathit{Loves}(x,y))$: some
+individual has the property of being loved by all. By
+\cref{prop:ch8-commute} the second entails the first but not conversely.
+\end{example}
+
+\begin{remark}
+In $\forall x\,(\mathit{Crown}(x)\lor(\exists x\ \mathit{Brother}(
+\mathit{Richard},x)))$ the $x$ in $\mathit{Brother}$ is bound by the inner
+$\exists$; the subformula is a statement about Richard and could be written
+$\exists z\ \mathit{Brother}(\mathit{Richard},z)$. To avoid confusion we
+always use distinct variable names for nested quantifiers.
+\end{remark}
+
+\paragraph{Connections between $\forall$ and $\exists$.} Since $\forall$
+behaves like a conjunction over the domain and $\exists$ like a
+disjunction, they obey De Morgan's laws.
+
+\begin{proposition}[Quantifier De Morgan laws]
+\label{prop:ch8-demorgan}
+For every sentence $P$ (and, alongside, the propositional analogues):
+\begin{align*}
+\lnot\exists x\,P &\equiv \forall x\,\lnot P,
+  & \lnot(P\lor Q) &\equiv \lnot P\land\lnot Q,\\
+\lnot\forall x\,P &\equiv \exists x\,\lnot P,
+  & \lnot(P\land Q) &\equiv \lnot P\lor\lnot Q,\\
+\forall x\,P &\equiv \lnot\exists x\,\lnot P,
+  & P\land Q &\equiv \lnot(\lnot P\lor\lnot Q),\\
+\exists x\,P &\equiv \lnot\forall x\,\lnot P,
+  & P\lor Q &\equiv \lnot(\lnot P\land\lnot Q).
+\end{align*}
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+$M,\sigma\models\lnot\exists x\,P$ iff there is no $d$ with
+$M,\sigma[x\mapsto d]\models P$ iff for every $d$,
+$M,\sigma[x\mapsto d]\models\lnot P$ iff $M,\sigma\models\forall x\,\lnot P$.
+Applying this to $\lnot P$ and negating both sides gives the second line;
+the last two follow by negating the first two (double negation).
+\end{proof}
+
+\begin{example}
+$\forall x\ \lnot\mathit{Likes}(x,\mathit{Parsnips})\equiv\lnot\exists x\
+\mathit{Likes}(x,\mathit{Parsnips})$, and $\forall x\
+\mathit{Likes}(x,\mathit{IceCream})\equiv\lnot\exists x\ \lnot
+\mathit{Likes}(x,\mathit{IceCream})$. Thus one quantifier suffices, though
+both are kept for readability.
+\end{example}
+
+\subsubsection{Equality}
+
+\begin{definition}[Equality]
+\label{def:ch8-eq}
+The \emph{equality symbol} forms atoms $t_1=t_2$, true iff $t_1$ and
+$t_2$ refer to the same object (\cref{def:ch8-atomic}); $t_1\neq t_2$
+abbreviates $\lnot(t_1=t_2)$. Variant quantifier: $\exists!x\,P$ (or
+$\exists_1$), ``there exists exactly one'', is definable with equality.
+\end{definition}
+
+\begin{example}[Counting with equality]
+$\mathit{Father}(\mathit{John})=\mathit{Henry}$ states a fact about the
+function $\mathit{Father}$. ``Richard has at least two brothers'' is
+\[
+  \exists x,y\ \mathit{Brother}(x,\mathit{Richard})\land
+  \mathit{Brother}(y,\mathit{Richard})\land\lnot(x=y).
+\]
+Without $\lnot(x=y)$ the sentence is true in \cref{ex:ch8-richard}, where
+Richard has only one brother, via $x,y\mapsto J$.
+\end{example}
+
+\subsubsection{Database semantics}
+
+Under standard semantics, ``Richard's brothers are John and Geoffrey''
+requires
+\begin{multline*}
+\mathit{Brother}(\mathit{John},\mathit{Richard})\land
+\mathit{Brother}(\mathit{Geoffrey},\mathit{Richard})\land
+\mathit{John}\neq\mathit{Geoffrey}\\
+\land\ \forall x\ \mathit{Brother}(x,\mathit{Richard})\Rightarrow
+(x=\mathit{John}\lor x=\mathit{Geoffrey}),
+\end{multline*}
+whereas the shorter $\mathit{Brother}(\mathit{John},\mathit{Richard})
+\land\mathit{Brother}(\mathit{Geoffrey},\mathit{Richard})$ (8.3) admits
+models with one brother, or with many.
+
+\begin{definition}[Database semantics]
+\label{def:ch8-dbsem}
+\emph{Database semantics} adopts three assumptions:
+\begin{enumerate}[label=(\arabic*)]
+  \item \emph{Unique-names assumption}: distinct constant symbols refer to
+        distinct objects;
+  \item \emph{Closed-world assumption}: atomic sentences not known to be
+        true are false;
+  \item \emph{Domain closure}: each model contains no domain elements
+        other than those named by constant symbols.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Model count under database semantics]
+\label{prop:ch8-dbcount}
+Under database semantics, with $k$ constant symbols and a single binary
+predicate, the domain and the interpretation of constants are fixed, and
+the models correspond exactly to the subsets of $D^2$; there are
+$2^{k^2}$ of them. For $k=2$: $2^4=16$ models, versus infinitely many
+under standard semantics. Under database semantics, (8.3) states that
+Richard has exactly two brothers.
+\end{proposition}
+
+\begin{remark}
+There is no single ``correct'' semantics. Database semantics (also used in
+logic programming, Chapter~9) is convenient when all objects and facts are
+known; otherwise it is awkward. The rest of the chapter uses standard
+semantics.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Using first-order logic}
+\label{sec:ch8-using}
+
+A \emph{domain} in knowledge representation is a part of the world about
+which we wish to express knowledge.
+
+\subsubsection{Assertions and queries}
+
+\begin{definition}[Assertion, query, substitution]
+\label{def:ch8-tellask}
+Sentences added with $\Tell(\KB,\alpha)$ are \emph{assertions}. Questions
+$\Ask(\KB,\alpha)$ are \emph{queries} or \emph{goals}; the answer should
+be $\true$ iff $\KB\entails\alpha$. A \emph{substitution} or \emph{binding
+list} $\theta=\{x_1/t_1,\dots,x_n/t_n\}$ maps variables to terms;
+$\chviiiAskVars(\KB,\alpha)$ returns a stream of substitutions $\theta$
+with $\KB\entails\Subst(\theta,\alpha)$.
+\end{definition}
+
+\begin{example}
+After
+\[
+\Tell(\KB,\mathit{King}(\mathit{John})),\quad
+\Tell(\KB,\mathit{Person}(\mathit{Richard})),\quad
+\Tell(\KB,\forall x\ \mathit{King}(x)\Rightarrow\mathit{Person}(x)),
+\]
+the queries $\Ask(\KB,\mathit{King}(\mathit{John}))$,
+$\Ask(\KB,\mathit{Person}(\mathit{John}))$ and
+$\Ask(\KB,\exists x\ \mathit{Person}(x))$ all return $\true$, and
+$\chviiiAskVars(\KB,\mathit{Person}(x))$ yields $\{x/\mathit{John}\}$ and
+$\{x/\mathit{Richard}\}$.
+\end{example}
+
+\begin{remark}
+$\chviiiAskVars$ is usually reserved for Horn-clause KBs. If
+$\KB=\{\mathit{King}(\mathit{John})\lor\mathit{King}(\mathit{Richard})\}$
+then $\KB\entails\exists x\ \mathit{King}(x)$, yet no single binding for
+$x$ is entailed.
+\end{remark}
+
+\subsubsection{The kinship domain}
+
+Objects are people; unary predicates $\mathit{Male},\mathit{Female}$;
+binary predicates $\mathit{Parent}$, $\mathit{Sibling}$, $\mathit{Brother}$,
+$\mathit{Sister}$, $\mathit{Child}$, $\mathit{Daughter}$, $\mathit{Son}$,
+$\mathit{Spouse}$, $\mathit{Wife}$, $\mathit{Husband}$,
+$\mathit{Grandparent}$, $\mathit{Grandchild}$, $\mathit{Cousin}$,
+$\mathit{Aunt}$, $\mathit{Uncle}$; functions $\mathit{Mother}$,
+$\mathit{Father}$ (each person has exactly one of each).
+
+\begin{example}[Kinship axioms]
+\label{ex:ch8-kinship}
+\begin{align}
+&\forall m,c\ \ \mathit{Mother}(c)=m\Leftrightarrow
+   \mathit{Female}(m)\land\mathit{Parent}(m,c)\notag\\
+&\forall w,h\ \ \mathit{Husband}(h,w)\Leftrightarrow
+   \mathit{Male}(h)\land\mathit{Spouse}(h,w)\notag\\
+&\forall p,c\ \ \mathit{Parent}(p,c)\Leftrightarrow\mathit{Child}(c,p)\notag\\
+&\forall g,c\ \ \mathit{Grandparent}(g,c)\Leftrightarrow
+   \exists p\ \mathit{Parent}(g,p)\land\mathit{Parent}(p,c)\notag\\
+&\forall x,y\ \ \mathit{Sibling}(x,y)\Leftrightarrow
+   x\neq y\land\exists p\ \mathit{Parent}(p,x)\land\mathit{Parent}(p,y)
+   \label{eq:ch8-sibling}
+\end{align}
+\end{example}
+
+\begin{definition}[Axiom, definition, theorem]
+\label{def:ch8-axiom}
+An \emph{axiom} is a sentence taken as basic factual information about a
+domain. A \emph{definition} is an axiom of the form
+$\forall x_1,\dots,x_n\ P(x_1,\dots,x_n)\Leftrightarrow\varphi$, defining
+$P$ in terms of other symbols; definitions ``bottom out'' in a (not
+necessarily unique) set of primitive predicates. A \emph{theorem} is a
+sentence entailed by the axioms. A \emph{partial specification} gives only
+necessary ($\forall x\ \mathit{Person}(x)\Rightarrow\dots$) or sufficient
+($\forall x\ \dots\Rightarrow\mathit{Person}(x)$) conditions. Ground
+axioms such as $\mathit{Male}(\mathit{Jim})$ and
+$\mathit{Spouse}(\mathit{Jim},\mathit{Laura})$ describe problem instances.
+\end{definition}
+
+\begin{proposition}[Symmetry of siblinghood]
+\label{prop:ch8-sibsym}
+From axiom \eqref{eq:ch8-sibling},
+$\forall x,y\ \mathit{Sibling}(x,y)\Leftrightarrow\mathit{Sibling}(y,x)$ is
+a theorem.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+The right-hand side of \eqref{eq:ch8-sibling} is symmetric in $x,y$:
+$x\neq y\iff y\neq x$ and $\land$ is commutative. Hence in any model of the
+axiom, $\mathit{Sibling}(x,y)$ and $\mathit{Sibling}(y,x)$ have the same
+truth value under every assignment.
+\end{proof}
+
+\begin{remark}
+Logically a KB needs only axioms, since theorems add no new consequences;
+practically, stored theorems save re-derivation. Missing expected answers
+signal a missing axiom: from $\mathit{Spouse}(\mathit{Jim},\mathit{Laura})$
+and $\mathit{Jim}\neq\mathit{George}$ the axioms above do not yield
+$\lnot\mathit{Spouse}(\mathit{George},\mathit{Laura})$.
+\end{remark}
+
+\subsubsection{Numbers, sets and lists}
+
+\begin{definition}[Peano axioms]
+\label{def:ch8-peano}
+With predicate $\mathit{NatNum}$, constant $0$ and function $S$
+(successor), the natural numbers and addition are axiomatized by
+\begin{align*}
+&\mathit{NatNum}(0),\qquad
+ \forall n\ \ \mathit{NatNum}(n)\Rightarrow\mathit{NatNum}(S(n)),\\
+&\forall n\ \ 0\neq S(n),\qquad
+ \forall m,n\ \ m\neq n\Rightarrow S(m)\neq S(n),\\
+&\forall m\ \ \mathit{NatNum}(m)\Rightarrow +(0,m)=m,\\
+&\forall m,n\ \ \mathit{NatNum}(m)\land\mathit{NatNum}(n)\Rightarrow
+  +(S(m),n)=S(+(m,n)).
+\end{align*}
+The natural numbers are thus $0,S(0),S(S(0)),\dots$. In \emph{infix}
+notation (vs.\ the standard \emph{prefix}) with $S(n)$ written $n+1$, the
+last axiom reads $(m+1)+n=(m+n)+1$, reducing addition to repeated
+successor.
+\end{definition}
+
+\begin{remark}
+The book's prose refers to the term ``$+(m,0)$'' while its axiom reads
+$+(0,m)=m$; we follow the axiom, which is the base case consistent with
+the recursion on the first argument in the next axiom. The full Peano axioms
+include the induction principle, which is second-order. Multiplication,
+exponentiation, division, primes, and thus all of number theory build on
+this kernel.
+\end{remark}
+
+\begin{definition}[Syntactic sugar]
+\emph{Syntactic sugar} is an extension or abbreviation of the standard
+syntax that does not change the semantics; any sugared sentence can be
+desugared into ordinary FOL. Examples: infix notation, square brackets,
+collapsing $\forall x\,\forall y$ into $\forall x,y$.
+\end{definition}
+
+\begin{definition}[Axioms for sets]
+\label{def:ch8-sets}
+Vocabulary: constant $\{\}$ (empty set); unary predicate $\mathit{Set}$;
+binary predicates $x\in s$, $s_1\subseteq s_2$; binary functions
+$s_1\cap s_2$, $s_1\cup s_2$, $\mathit{Add}(x,s)$. Axioms:
+\begin{align*}
+&1.\ \forall s\ \ \mathit{Set}(s)\Leftrightarrow(s=\{\})\lor
+   (\exists x,s_2\ \mathit{Set}(s_2)\land s=\mathit{Add}(x,s_2))\\
+&2.\ \lnot\exists x,s\ \ \mathit{Add}(x,s)=\{\}\\
+&3.\ \forall x,s\ \ x\in s\Leftrightarrow s=\mathit{Add}(x,s)\\
+&4.\ \forall x,s\ \ x\in s\Leftrightarrow\exists y,s_2\
+   (s=\mathit{Add}(y,s_2)\land(x=y\lor x\in s_2))\\
+&5.\ \forall s_1,s_2\ \ s_1\subseteq s_2\Leftrightarrow
+   (\forall x\ x\in s_1\Rightarrow x\in s_2)\\
+&6.\ \forall s_1,s_2\ \ (s_1=s_2)\Leftrightarrow
+   (s_1\subseteq s_2\land s_2\subseteq s_1)\\
+&7.\ \forall x,s_1,s_2\ \ x\in(s_1\cap s_2)\Leftrightarrow
+   (x\in s_1\land x\in s_2)\\
+&8.\ \forall x,s_1,s_2\ \ x\in(s_1\cup s_2)\Leftrightarrow
+   (x\in s_1\lor x\in s_2)
+\end{align*}
+\end{definition}
+
+\begin{definition}[Lists]
+Lists are ordered and may repeat elements. Vocabulary (from Lisp):
+constant $\mathit{Nil}$ (sugar $[\,]$); functions $\mathit{Cons}$,
+$\mathit{Append}$, $\mathit{First}$, $\mathit{Rest}$; predicates
+$\mathit{Find}$ (membership) and $\mathit{List}$. Sugar:
+$[x]=\mathit{Cons}(x,\mathit{Nil})$ and
+$[A,B,C]=\mathit{Cons}(A,\mathit{Cons}(B,\mathit{Cons}(C,\mathit{Nil})))$.
+\end{definition}
+
+\subsubsection{The wumpus world}
+
+\begin{definition}[Percept and action terms]
+A percept is stored with its time step, e.g.\
+$\mathit{Percept}([\mathit{Stench},\mathit{Breeze},\mathit{Glitter},
+\mathit{None},\mathit{None}],5)$, where $\mathit{Percept}$ is a binary
+predicate and the percept is a list of constants. Actions are terms:
+$\mathit{Turn}(\mathit{Right})$, $\mathit{Turn}(\mathit{Left})$,
+$\mathit{Forward}$, $\mathit{Shoot}$, $\mathit{Grab}$, $\mathit{Climb}$.
+The agent chooses by $\chviiiAskVars(\KB,\mathit{BestAction}(a,5))$, which
+returns e.g.\ $\{a/\mathit{Grab}\}$.
+\end{definition}
+
+\begin{example}[Perception and reflex rules]
+\begin{align*}
+&\forall t,s,g,w,c\ \ \mathit{Percept}([s,\mathit{Breeze},g,w,c],t)
+   \Rightarrow\mathit{Breeze}(t)\\
+&\forall t,s,g,w,c\ \ \mathit{Percept}([s,\mathit{None},g,w,c],t)
+   \Rightarrow\lnot\mathit{Breeze}(t)\\
+&\forall t,s,b,w,c\ \ \mathit{Percept}([s,b,\mathit{Glitter},w,c],t)
+   \Rightarrow\mathit{Glitter}(t)\\
+&\forall t,s,b,w,c\ \ \mathit{Percept}([s,b,\mathit{None},w,c],t)
+   \Rightarrow\lnot\mathit{Glitter}(t)\\
+&\forall t\ \ \mathit{Glitter}(t)\Rightarrow\mathit{BestAction}(\mathit{Grab},t)
+\end{align*}
+From the percept above these entail $\mathit{BestAction}(\mathit{Grab},5)$.
+Quantifying over $t$ replaces one propositional copy per time step.
+\end{example}
+
+\begin{example}[Environment axioms]
+Squares are list terms $[x,y]$, so adjacency is defined once:
+\begin{multline*}
+\forall x,y,a,b\ \ \mathit{Adjacent}([x,y],[a,b])\Leftrightarrow\\
+(x=a\land(y=b-1\lor y=b+1))\lor(y=b\land(x=a-1\lor x=a+1)).
+\end{multline*}
+Pits are a unary predicate $\mathit{Pit}$ on squares (individual pits need
+not be distinguished); $\mathit{Wumpus}$ is a constant. Location:
+$\mathit{At}(\mathit{Agent},s,t)$; the wumpus is fixed by
+$\forall t\ \mathit{At}(\mathit{Wumpus},[1,3],t)$, and
+\begin{align}
+&\forall x,s_1,s_2,t\ \ \mathit{At}(x,s_1,t)\land\mathit{At}(x,s_2,t)
+   \Rightarrow s_1=s_2\notag\\
+&\forall s,t\ \ \mathit{At}(\mathit{Agent},s,t)\land\mathit{Breeze}(t)
+   \Rightarrow\mathit{Breezy}(s)\notag\\
+&\forall s\ \ \mathit{Breezy}(s)\Leftrightarrow\exists r\
+   \mathit{Adjacent}(r,s)\land\mathit{Pit}(r)\label{eq:ch8-breezy}\\
+&\forall t\ \ \mathit{HaveArrow}(t+1)\Leftrightarrow
+   (\mathit{HaveArrow}(t)\land\lnot\mathit{Action}(\mathit{Shoot},t))
+   \notag
+\end{align}
+$\mathit{Breezy}$ has no time argument since pits do not move.
+\eqref{eq:ch8-breezy} replaces one propositional axiom per square, and a
+single successor-state axiom per fluent replaces one copy per time step.
+\end{example}
+
+\begin{definition}[Diagnostic and causal rules]
+A \emph{diagnostic} rule infers hidden causes from observed effects (e.g.\
+$\forall s\ \mathit{Smelly}(s)\Rightarrow
+\mathit{Adjacent}(\mathit{Home}(\mathit{Wumpus}),s)$); a \emph{causal}
+rule states how hidden properties produce percepts (e.g.\
+$\forall r\ \mathit{Pit}(r)\Rightarrow
+[\forall s\ \mathit{Adjacent}(r,s)\Rightarrow\mathit{Breezy}(s)]$). A
+one-directional diagnostic rule is too weak to prove the \emph{absence}
+of the wumpus; the biconditional \eqref{eq:ch8-breezy} supports inference
+both ways. (The chapter mentions diagnostic rules only in passing; the
+causal example is supplied.)
+\end{definition}
+
+
+% ----------------------------------------------------------------------
+\subsection{Knowledge engineering in first-order logic}
+\label{sec:ch8-ke}
+
+\begin{definition}[Knowledge engineering]
+\emph{Knowledge engineering} is the process of building a knowledge base:
+a \emph{knowledge engineer} investigates a domain, learns its important
+concepts, and creates a formal representation of its objects and
+relations. The \emph{ontology} of a domain is the chosen vocabulary of
+predicates, functions and constants; it fixes what kinds of things exist
+but not their properties and interrelations.
+\end{definition}
+
+\subsubsection{The knowledge engineering process}
+
+\begin{definition}[Seven-step process]
+\label{def:ch8-ke-steps}
+\begin{enumerate}[label=(\arabic*)]
+  \item \textbf{Identify the questions} the KB must answer and the facts
+        available per instance (analogous to PEAS).
+  \item \textbf{Assemble the relevant knowledge}, possibly from experts
+        (\emph{knowledge acquisition}); not yet formal.
+  \item \textbf{Decide on a vocabulary} of predicates, functions and
+        constants (the ontology); e.g.\ should pits be objects or a unary
+        predicate?
+  \item \textbf{Encode general knowledge} about the domain as axioms;
+        often reveals gaps requiring a return to step (3).
+  \item \textbf{Encode the problem instance} as atomic sentences over the
+        ontology (supplied by sensors for an agent).
+  \item \textbf{Pose queries} to the inference procedure, avoiding an
+        application-specific algorithm.
+  \item \textbf{Debug and evaluate} the KB.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}
+With sound inference, answers are correct for the KB \emph{as written}.
+Missing or too-weak axioms show up where reasoning stops unexpectedly.
+Incorrect axioms are false statements about the world, detectable in
+isolation (e.g.\ $\forall x\ \mathit{NumOfLegs}(x,4)\Rightarrow
+\mathit{Mammal}(x)$ fails for tables), unlike a program bug such as
+$\mathit{offset}=\mathit{position}+1$, which can only be judged in
+context. Evaluate formally on a test suite of queries.
+\end{remark}
+
+\subsubsection{The electronic circuits domain}
+
+We follow the seven steps for the one-bit full adder $C_1$ of Fig.~8.6:
+inputs 1, 2 are the bits to add and input 3 a carry; output 1 is the sum
+and output 2 the carry. It contains XOR gates $X_1,X_2$, AND gates
+$A_1,A_2$ and an OR gate $O_1$.
+
+\paragraph{Questions and knowledge.} Functionality (does $C_1$ add? what
+is $A_2$'s output when all inputs are high?) and structure (which gates
+are connected to the first input? are there feedback loops?). Circuits
+consist of gates and wires; AND, OR, XOR gates have two inputs, NOT one,
+all have one output. Only connections between terminals matter, not wires,
+paths, size, colour or cost (for fault diagnosis wires would be needed; for
+timing, gate delays).
+
+\begin{definition}[Circuit vocabulary]
+\label{def:ch8-circuit-vocab}
+Constants name gates ($X_1,\dots$), circuits ($C_1$), gate types
+$\mathit{AND},\mathit{OR},\mathit{XOR},\mathit{NOT}$, and signal values
+$1,0$. Predicates: $\mathit{Gate}(g)$, $\mathit{Circuit}(c)$,
+$\mathit{Terminal}(t)$, $\mathit{Arity}(c,i,j)$ ($c$ has $i$ inputs and
+$j$ outputs), $\mathit{Connected}(t_1,t_2)$. Functions:
+$\mathit{Type}(g)$, $\mathit{In}(n,c)$, $\mathit{Out}(n,c)$ ($n$-th input
+or output terminal of $c$), $\mathit{Signal}(t)$. Signals are objects with
+a function, rather than a predicate $\mathit{On}(t)$, so that one can
+query for signal \emph{values}.
+\end{definition}
+
+\begin{definition}[General circuit axioms]
+\label{def:ch8-circuit-axioms}
+\begin{align*}
+&1.\ \forall t_1,t_2\ \ \mathit{Terminal}(t_1)\land\mathit{Terminal}(t_2)
+   \land\mathit{Connected}(t_1,t_2)\Rightarrow
+   \mathit{Signal}(t_1)=\mathit{Signal}(t_2)\\
+&2.\ \forall t\ \ \mathit{Terminal}(t)\Rightarrow
+   \mathit{Signal}(t)=1\lor\mathit{Signal}(t)=0\\
+&3.\ \forall t_1,t_2\ \ \mathit{Connected}(t_1,t_2)\Leftrightarrow
+   \mathit{Connected}(t_2,t_1)\\
+&4.\ \forall g,k\ \ \mathit{Gate}(g)\land k=\mathit{Type}(g)\Rightarrow
+   k=\mathit{AND}\lor k=\mathit{OR}\lor k=\mathit{XOR}\lor k=\mathit{NOT}\\
+&5.\ \forall g\ \ \mathit{Gate}(g)\land\mathit{Type}(g)=\mathit{AND}
+   \Rightarrow\bigl(\mathit{Signal}(\mathit{Out}(1,g))=0\Leftrightarrow
+   \exists n\ \mathit{Signal}(\mathit{In}(n,g))=0\bigr)\\
+&6.\ \forall g\ \ \mathit{Gate}(g)\land\mathit{Type}(g)=\mathit{OR}
+   \Rightarrow\bigl(\mathit{Signal}(\mathit{Out}(1,g))=1\Leftrightarrow
+   \exists n\ \mathit{Signal}(\mathit{In}(n,g))=1\bigr)\\
+&7.\ \forall g\ \ \mathit{Gate}(g)\land\mathit{Type}(g)=\mathit{XOR}
+   \Rightarrow\bigl(\mathit{Signal}(\mathit{Out}(1,g))=1\Leftrightarrow\\
+&\hspace{14em}\mathit{Signal}(\mathit{In}(1,g))\neq
+   \mathit{Signal}(\mathit{In}(2,g))\bigr)\\
+&8.\ \forall g\ \ \mathit{Gate}(g)\land\mathit{Type}(g)=\mathit{NOT}
+   \Rightarrow\mathit{Signal}(\mathit{Out}(1,g))\neq
+   \mathit{Signal}(\mathit{In}(1,g))\\
+&9.\ \forall g\ \ \mathit{Gate}(g)\land\mathit{Type}(g)=\mathit{NOT}
+   \Rightarrow\mathit{Arity}(g,1,1)\\
+&\phantom{9.}\ \forall g,k\ \ \mathit{Gate}(g)\land k=\mathit{Type}(g)\land
+   (k=\mathit{AND}\lor k=\mathit{OR}\lor k=\mathit{XOR})\Rightarrow
+   \mathit{Arity}(g,2,1)\\
+&10.\ \forall c,i,j\ \ \mathit{Circuit}(c)\land\mathit{Arity}(c,i,j)
+   \Rightarrow\\
+&\qquad\forall n\ (n\le i\Rightarrow\mathit{Terminal}(\mathit{In}(n,c)))
+   \land(n>i\Rightarrow\mathit{In}(n,c)=\mathit{Nothing})\ \land\\
+&\qquad\forall n\ (n\le j\Rightarrow\mathit{Terminal}(\mathit{Out}(n,c)))
+   \land(n>j\Rightarrow\mathit{Out}(n,c)=\mathit{Nothing})\\
+&11.\ \forall g,t,s\ \ \mathit{Gate}(g)\land\mathit{Terminal}(t)\land
+   \mathit{Signal}(s)\Rightarrow g\neq t\land g\neq s\land t\neq s\\
+&12.\ \forall g\ \ \mathit{Gate}(g)\Rightarrow\mathit{Circuit}(g)
+\end{align*}
+Axiom 10 states that a circuit has exactly the terminals its arity allows.
+\end{definition}
+
+\begin{remark}
+Corrections to the source: in axioms 4 and 9 the book leaves $k$ free; we
+quantify it universally. In axioms 5--7 we add parentheses to make the
+intended scope of $\Leftrightarrow$ explicit (under the stated
+precedences the unparenthesized form would parse as
+$(\dots\Rightarrow\dots)\Leftrightarrow\dots$). Axiom 11 uses $\mathit{Signal}$ as a
+predicate although it is declared as a function; it is reproduced as in
+the book and should be read as ``$s$ is a signal value''.
+\end{remark}
+
+\begin{example}[Problem instance $C_1$]
+\label{ex:ch8-adder}
+\begin{gather*}
+\mathit{Circuit}(C_1)\land\mathit{Arity}(C_1,3,2),\qquad
+\mathit{Gate}(O_1)\land\mathit{Type}(O_1)=\mathit{OR},\\
+\mathit{Gate}(X_1)\land\mathit{Type}(X_1)=\mathit{XOR},\qquad
+\mathit{Gate}(X_2)\land\mathit{Type}(X_2)=\mathit{XOR},\\
+\mathit{Gate}(A_1)\land\mathit{Type}(A_1)=\mathit{AND},\qquad
+\mathit{Gate}(A_2)\land\mathit{Type}(A_2)=\mathit{AND},
+\end{gather*}
+with connections
+\begin{align*}
+&\mathit{Connected}(\mathit{Out}(1,X_1),\mathit{In}(1,X_2))
+ &&\mathit{Connected}(\mathit{In}(1,C_1),\mathit{In}(1,X_1))\\
+&\mathit{Connected}(\mathit{Out}(1,X_1),\mathit{In}(2,A_2))
+ &&\mathit{Connected}(\mathit{In}(1,C_1),\mathit{In}(1,A_1))\\
+&\mathit{Connected}(\mathit{Out}(1,A_2),\mathit{In}(1,O_1))
+ &&\mathit{Connected}(\mathit{In}(2,C_1),\mathit{In}(2,X_1))\\
+&\mathit{Connected}(\mathit{Out}(1,A_1),\mathit{In}(2,O_1))
+ &&\mathit{Connected}(\mathit{In}(2,C_1),\mathit{In}(2,A_1))\\
+&\mathit{Connected}(\mathit{Out}(1,X_2),\mathit{Out}(1,C_1))
+ &&\mathit{Connected}(\mathit{In}(3,C_1),\mathit{In}(2,X_2))\\
+&\mathit{Connected}(\mathit{Out}(1,O_1),\mathit{Out}(2,C_1))
+ &&\mathit{Connected}(\mathit{In}(3,C_1),\mathit{In}(1,A_2)).
+\end{align*}
+Writing $i_1,i_2,i_3$ for the inputs, the axioms entail
+$\text{sum}=i_1\oplus i_2\oplus i_3$ (via $X_1,X_2$) and
+$\text{carry}=(i_1\land i_2)\lor((i_1\oplus i_2)\land i_3)$ (via
+$A_1,A_2,O_1$).
+\end{example}
+
+\begin{example}[Queries]
+\label{ex:ch8-adder-query}
+Which inputs give sum $0$ and carry $1$?
+\begin{multline*}
+\exists i_1,i_2,i_3\ \ \mathit{Signal}(\mathit{In}(1,C_1))=i_1\land
+\mathit{Signal}(\mathit{In}(2,C_1))=i_2\land
+\mathit{Signal}(\mathit{In}(3,C_1))=i_3\\
+\land\ \mathit{Signal}(\mathit{Out}(1,C_1))=0\land
+\mathit{Signal}(\mathit{Out}(2,C_1))=1.
+\end{multline*}
+$\chviiiAskVars$ returns exactly three substitutions:
+\[
+\{i_1/1,i_2/1,i_3/0\},\qquad\{i_1/1,i_2/0,i_3/1\},\qquad
+\{i_1/0,i_2/1,i_3/1\},
+\]
+i.e.\ the input patterns with exactly two 1s. The query with additional
+variables $o_1,o_2$ for both outputs returns the complete input--output
+table, which can be checked against binary addition: \emph{circuit
+verification}. Larger circuits can be built and verified the same way.
+\end{example}
+
+\begin{example}[Debugging]
+Suppose the assertion $1\neq0$ is omitted (cf.\ the unique-names
+assumption). The system then proves outputs only for inputs $000$ and
+$110$. Asking for $X_1$'s output,
+\[
+\exists i_1,i_2,o\ \ \mathit{Signal}(\mathit{In}(1,C_1))=i_1\land
+\mathit{Signal}(\mathit{In}(2,C_1))=i_2\land
+\mathit{Signal}(\mathit{Out}(1,X_1))=o,
+\]
+shows nothing is known for inputs $10$ and $01$. For inputs $1,0$, axiom 7
+reduces to $\mathit{Signal}(\mathit{Out}(1,X_1))=1\Leftrightarrow1\neq0$,
+which cannot fire without $1\neq0$; adding it fixes the KB.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Chapter summary}
+\begin{itemize}
+  \item Representation languages should be declarative, compositional,
+        expressive, context-independent and unambiguous.
+  \item Logics differ in ontological and epistemological commitments;
+        FOL commits to objects and relations, gaining expressive power
+        for domains such as the wumpus world and circuits.
+  \item Propositional and first-order logic both struggle with vague
+        propositions.
+  \item FOL syntax adds terms (constants, variables, function
+        applications) and the quantifiers $\forall,\exists$ to
+        propositional syntax.
+  \item A model is a nonempty domain plus an interpretation mapping
+        constants to objects, predicates to relations and function symbols
+        to total functions; atoms are true when the named relation holds,
+        and extended interpretations define quantified truth.
+  \item Database semantics (unique names, closed world, domain closure)
+        gives concise encodings when all objects and facts are known.
+  \item Building a KB follows a knowledge-engineering process: identify
+        questions, assemble knowledge, choose a vocabulary, encode general
+        and instance knowledge, query, and debug.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+In the model of \cref{ex:ch8-richard} with the intended interpretation,
+determine the truth value of: (a) $\forall x\ \mathit{Person}(x)
+\Rightarrow\mathit{King}(x)$; (b) $\exists x\ \mathit{King}(x)\land
+\lnot\mathit{Person}(x)$; (c) $\forall x\,\exists y\
+\mathit{Brother}(x,y)$; (d) $\exists x\ \mathit{OnHead}(x,
+\mathit{LeftLeg}(\mathit{John}))$. Justify each via extended
+interpretations.
+\end{exercise}
+
+\begin{exercise}[H]
+Translate into FOL: (a) ``Every king has a crown on his head''; (b) ``No
+crown is a person''; (c) ``Richard has exactly one brother''; (d) ``Some
+person is a brother of every king''. Use the natural connective for each
+quantifier.
+\end{exercise}
+
+\begin{exercise}[H]
+Using \cref{prop:ch8-demorgan}, push all negations inward in
+$\lnot\forall x\,(\mathit{King}(x)\Rightarrow\exists y\
+\mathit{Loves}(y,x))$.
+\end{exercise}
+
+\begin{exercise}
+Prove that $\forall x\,(P\land Q)\equiv\forall x\,P\land\forall x\,Q$ and
+$\exists x\,(P\lor Q)\equiv\exists x\,P\lor\exists x\,Q$, and give
+counterexamples showing $\forall$ does not distribute over $\lor$ nor
+$\exists$ over $\land$.
+\end{exercise}
+
+\begin{exercise}
+Explain why the domain of a FOL model is required to be nonempty. Show
+that $\forall x\,P(x)\models\exists x\,P(x)$ holds under standard
+semantics but would fail if empty domains were allowed.
+\end{exercise}
+
+\begin{exercise}[H]
+For a signature with two constants $R,J$ and one binary predicate, count
+the models with a one-element domain and with a two-element domain
+(counting distinct domain/interpretation pairs over fixed domains
+$\{1\}$ and $\{1,2\}$). Compare with the 16 models under database
+semantics.
+\end{exercise}
+
+\begin{exercise}[H]
+Write definitions for $\mathit{Brother}$, $\mathit{Aunt}$,
+$\mathit{FirstCousin}$ and $\mathit{Grandchild}$ in terms of
+$\mathit{Parent}$, $\mathit{Male}$, $\mathit{Female}$ and
+$\mathit{Sibling}$, in the style of \cref{ex:ch8-kinship}.
+\end{exercise}
+
+\begin{exercise}
+Supply the missing kinship axiom that lets one derive
+$\lnot\mathit{Spouse}(\mathit{George},\mathit{Laura})$ from
+$\mathit{Spouse}(\mathit{Jim},\mathit{Laura})$ and
+$\mathit{Jim}\neq\mathit{George}$.
+\end{exercise}
+
+\begin{exercise}[H]
+Using the Peano axioms (in infix form), prove $S(0)+S(0)=S(S(0))$, i.e.\
+$1+1=2$, citing each axiom used.
+\end{exercise}
+
+\begin{exercise}
+Write axioms for lists using $\mathit{Nil}$, $\mathit{Cons}$,
+$\mathit{First}$, $\mathit{Rest}$, $\mathit{Append}$, $\mathit{Find}$ and
+$\mathit{List}$, analogous to the set axioms of \cref{def:ch8-sets}.
+\end{exercise}
+
+\begin{exercise}
+Write first-order successor-state axioms for the wumpus agent's location
+and orientation, quantifying over both squares and time.
+\end{exercise}
+
+\begin{exercise}[H]
+For the full adder $C_1$, propagate signals gate by gate for each of the
+eight input combinations and confirm that the outputs implement binary
+addition and that the query of \cref{ex:ch8-adder-query} has exactly the
+three stated answers.
+\end{exercise}
+
+\begin{exercise}
+Using $C_1$ as a component, write the instance description of a
+four-bit ripple-carry adder and state the query that verifies it.
+\end{exercise}
+
+\paragraph{Historical notes.} De Morgan (1864) gave the first systematic
+treatment of relations (``the head of a horse is the head of an animal''),
+studied further by Peirce. True first-order logic dates from the
+quantifiers of Frege's \emph{Begriffsschrift} (1879); the modern notation is
+largely Peano's (1889), whose axioms owe much to Grassmann (1861) and
+Dedekind (1888). L\"owenheim (1915) gave a systematic model theory,
+extended by Skolem (1920), and Tarski (1935) gave an explicit set-theoretic
+definition of truth. McCarthy (1958) introduced FOL as a tool for AI, and
+Robinson's (1965) resolution gave a complete procedure for first-order
+inference; Genesereth (1984) applied FOL to reasoning about circuits.

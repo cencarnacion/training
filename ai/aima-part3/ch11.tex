@@ -1,0 +1,1366 @@
+% ======================================================================
+\section{Automated Planning (Chapter 11)}
+\label{sec:ch11}
+% ======================================================================
+\providecommand{\ChElPre}{\textsc{Precond}\colon}
+\providecommand{\ChElEff}{\textsc{Effect}\colon}
+\providecommand{\ChElPos}{\fn{Pos}}
+\providecommand{\ChElNeg}{\fn{Neg}}
+\providecommand{\ChElReach}{\fn{Reach}}
+\providecommand{\ChElPoss}[1]{\tilde{\mathord{#1}}}
+\providecommand{\ChElES}{\mathit{ES}}
+\providecommand{\ChElLS}{\mathit{LS}}
+
+Planning is the construction of a course of action by an agent that exploits
+the \emph{factored} structure of states and actions. Compared with the atomic
+problem-solving agent of Chapter~3 and the propositional hybrid agent of
+Chapter~7, a planner needs no domain-specific heuristic written by hand, and
+it avoids writing one axiom per orientation, time step and location (the
+$4Tn^2$ wumpus-world move axioms collapse into a single action schema).
+
+% ----------------------------------------------------------------------
+\subsection{Definition of classical planning}
+
+\begin{definition}[Classical planning]\label{def:ch11-classical}
+\emph{Classical planning} is the task of finding a sequence of actions that
+accomplishes a goal in a discrete, deterministic, static, fully observable
+environment.
+\end{definition}
+
+\begin{definition}[PDDL state; database semantics]\label{def:ch11-state}
+In PDDL (the \emph{Planning Domain Definition Language}) a \emph{state} is a
+conjunction of \emph{ground atomic fluents}: each conjunct is a single
+predicate applied to constants only (no variables, no negation, no function
+symbols). Equivalently, a state is a finite set $s$ of ground atoms. PDDL uses
+\emph{database semantics}: the \emph{closed-world assumption} (every fluent not
+in $s$ is false) and the \emph{unique-names assumption} (distinct constants
+denote distinct objects).
+\end{definition}
+
+\begin{example}
+$\mathit{Poor}\land\mathit{Unknown}$ and
+$\mathit{At}(\mathit{Truck}_1,\mathit{Melbourne})\land
+\mathit{At}(\mathit{Truck}_2,\mathit{Sydney})$ are states. Not allowed:
+$\mathit{At}(x,y)$ (variables), $\lnot\mathit{Poor}$ (negation),
+$\mathit{At}(\mathit{Spouse}(\mathit{Ali}),\mathit{Sydney})$ (function symbol).
+\end{example}
+
+\begin{definition}[Action schema; ground action]\label{def:ch11-schema}
+An \emph{action schema}
+\[
+\mathit{Action}(\alpha(x_1,\dots,x_k),\ \ChElPre\,\Precond,\ \ChElEff\,\Effect)
+\]
+consists of a name $\alpha$, the list
+of variables used, a \emph{precondition} and an \emph{effect}, each a
+conjunction of literals (positive or negated atoms). Every variable of the
+effect must occur in the precondition. Substituting constants for all
+variables yields a \emph{ground action}~$a$. For a ground action write
+\[
+\Add(a)=\{\,p : p \text{ a positive literal of } \Effect(a)\},\qquad
+\Del(a)=\{\,p : \lnot p \text{ a literal of } \Effect(a)\},
+\]
+the \emph{add list} and \emph{delete list}; $\ChElPos(\phi)$ and
+$\ChElNeg(\phi)$ denote the atoms occurring positively and negatively in a
+conjunction~$\phi$.
+\end{definition}
+
+\begin{definition}[Applicability and result]\label{def:ch11-result}
+A ground action $a$ is \emph{applicable} in $s$ iff $s\entails\Precond(a)$,
+i.e.\ $\ChElPos(\Precond(a))\subseteq s$ and
+$\ChElNeg(\Precond(a))\cap s=\emptyset$. The result of an applicable action is
+\begin{equation}\label{eq:ch11-result}
+\Result(s,a) = (s-\Del(a))\cup\Add(a).
+\end{equation}
+For a sequence, $\Result(s,[a_1,\dots,a_n])=\Result(\Result(s,a_1),[a_2,\dots,a_n])$.
+\end{definition}
+
+\begin{example}[Fly]
+The schema
+\begin{align*}
+&\mathit{Action}(\mathit{Fly}(p,\mathit{from},\mathit{to}),\\
+&\quad\ChElPre \mathit{At}(p,\mathit{from})\land\mathit{Plane}(p)
+   \land\mathit{Airport}(\mathit{from})\land\mathit{Airport}(\mathit{to})\\
+&\quad\ChElEff \lnot\mathit{At}(p,\mathit{from})\land\mathit{At}(p,\mathit{to}))
+\end{align*}
+grounds to $\mathit{Fly}(P_1,\mathit{SFO},\mathit{JFK})$, with
+$\Del=\{\mathit{At}(P_1,\mathit{SFO})\}$ and
+$\Add=\{\mathit{At}(P_1,\mathit{JFK})\}$.
+\end{example}
+
+\begin{definition}[Planning domain, problem, solution]\label{def:ch11-problem}
+A \emph{planning domain} is a set of action schemas. A \emph{planning problem}
+adds an \emph{initial state} $I$ (a conjunction of ground fluents, keyword
+\textit{Init}, closed-world) and a \emph{goal} $G$ (keyword \textit{Goal}): a
+conjunction of literals, possibly with variables, interpreted like a
+precondition, so $s$ satisfies $G$ iff some substitution $\theta$ makes
+$s\entails\Subst(\theta,G)$. A \emph{solution} (plan) is a sequence of ground
+actions, each applicable in turn, with $\Result(I,[a_1,\dots,a_n])$
+satisfying~$G$.
+\end{definition}
+
+For instance $\mathit{At}(C_1,\mathit{SFO})\land\lnot\mathit{At}(C_2,\mathit{SFO})
+\land\mathit{At}(p,\mathit{SFO})$ denotes every state in which $C_1$ but not
+$C_2$ is at SFO and some plane is at SFO.
+
+\subsubsection{Example domain: air cargo transport}
+
+\begin{example}[Air cargo, Fig.~11.1]\label{ex:ch11-cargo}
+$\mathit{In}(c,p)$: cargo $c$ is in plane $p$; $\mathit{At}(x,a)$: object $x$ is
+at airport $a$.
+\begin{align*}
+&\mathit{Init}(\mathit{At}(C_1,\mathit{SFO})\land\mathit{At}(C_2,\mathit{JFK})
+  \land\mathit{At}(P_1,\mathit{SFO})\land\mathit{At}(P_2,\mathit{JFK})\\
+&\qquad\land\mathit{Cargo}(C_1)\land\mathit{Cargo}(C_2)\land\mathit{Plane}(P_1)
+  \land\mathit{Plane}(P_2)\land\mathit{Airport}(\mathit{JFK})
+  \land\mathit{Airport}(\mathit{SFO}))\\
+&\mathit{Goal}(\mathit{At}(C_1,\mathit{JFK})\land\mathit{At}(C_2,\mathit{SFO}))\\[2pt]
+&\mathit{Action}(\mathit{Load}(c,p,a),\\
+&\quad\ChElPre\mathit{At}(c,a)\land\mathit{At}(p,a)\land\mathit{Cargo}(c)
+   \land\mathit{Plane}(p)\land\mathit{Airport}(a)\\
+&\quad\ChElEff\lnot\mathit{At}(c,a)\land\mathit{In}(c,p))\\
+&\mathit{Action}(\mathit{Unload}(c,p,a),\\
+&\quad\ChElPre\mathit{In}(c,p)\land\mathit{At}(p,a)\land\mathit{Cargo}(c)
+   \land\mathit{Plane}(p)\land\mathit{Airport}(a)\\
+&\quad\ChElEff\mathit{At}(c,a)\land\lnot\mathit{In}(c,p))\\
+&\mathit{Action}(\mathit{Fly}(p,\mathit{from},\mathit{to}),\\
+&\quad\ChElPre\mathit{At}(p,\mathit{from})\land\mathit{Plane}(p)
+   \land\mathit{Airport}(\mathit{from})\land\mathit{Airport}(\mathit{to})\\
+&\quad\ChElEff\lnot\mathit{At}(p,\mathit{from})\land\mathit{At}(p,\mathit{to}))
+\end{align*}
+Since PDDL has no universal quantifier (``all cargo in the plane moves with
+it''), cargo stops being $\mathit{At}$ anywhere while it is $\mathit{In}$ a plane;
+$\mathit{At}$ means ``available for use at a location''. A solution is
+\begin{align*}
+[&\mathit{Load}(C_1,P_1,\mathit{SFO}),\ \mathit{Fly}(P_1,\mathit{SFO},\mathit{JFK}),
+  \ \mathit{Unload}(C_1,P_1,\mathit{JFK}),\\
+ &\mathit{Load}(C_2,P_2,\mathit{JFK}),\ \mathit{Fly}(P_2,\mathit{JFK},\mathit{SFO}),
+  \ \mathit{Unload}(C_2,P_2,\mathit{SFO})].
+\end{align*}
+\end{example}
+
+\subsubsection{Example domain: the spare tire problem}
+
+\begin{example}[Spare tire, Fig.~11.2]\label{ex:ch11-tire}
+Mount a good spare on the axle; initially the flat is on the axle and the spare
+is in the trunk. Leaving the car overnight makes the tires disappear.
+\begin{align*}
+&\mathit{Init}(\mathit{Tire}(\mathit{Flat})\land\mathit{Tire}(\mathit{Spare})
+ \land\mathit{At}(\mathit{Flat},\mathit{Axle})\land\mathit{At}(\mathit{Spare},\mathit{Trunk}))\\
+&\mathit{Goal}(\mathit{At}(\mathit{Spare},\mathit{Axle}))\\[2pt]
+&\mathit{Action}(\mathit{Remove}(\mathit{obj},\mathit{loc}),\
+ \ChElPre\mathit{At}(\mathit{obj},\mathit{loc}),\
+ \ChElEff\lnot\mathit{At}(\mathit{obj},\mathit{loc})\land\mathit{At}(\mathit{obj},\mathit{Ground}))\\
+&\mathit{Action}(\mathit{PutOn}(t,\mathit{Axle}),\\
+&\quad\ChElPre\mathit{Tire}(t)\land\mathit{At}(t,\mathit{Ground})
+  \land\lnot\mathit{At}(\mathit{Flat},\mathit{Axle})\land\lnot\mathit{At}(\mathit{Spare},\mathit{Axle})\\
+&\quad\ChElEff\lnot\mathit{At}(t,\mathit{Ground})\land\mathit{At}(t,\mathit{Axle}))\\
+&\mathit{Action}(\mathit{LeaveOvernight},\ \ChElPre\ \text{(none)},\\
+&\quad\ChElEff\lnot\mathit{At}(\mathit{Spare},\mathit{Ground})
+  \land\lnot\mathit{At}(\mathit{Spare},\mathit{Axle})\land\lnot\mathit{At}(\mathit{Spare},\mathit{Trunk})\\
+&\qquad\qquad\land\lnot\mathit{At}(\mathit{Flat},\mathit{Ground})
+  \land\lnot\mathit{At}(\mathit{Flat},\mathit{Axle})\land\lnot\mathit{At}(\mathit{Flat},\mathit{Trunk}))
+\end{align*}
+Solution: $[\mathit{Remove}(\mathit{Flat},\mathit{Axle}),\
+\mathit{Remove}(\mathit{Spare},\mathit{Trunk}),\ \mathit{PutOn}(\mathit{Spare},\mathit{Axle})]$.
+\end{example}
+
+\subsubsection{Example domain: the blocks world}
+
+Cube-shaped blocks sit on an arbitrarily large table; at most one block fits
+directly on another; a robot arm moves one clear block at a time.
+$\mathit{On}(b,x)$ means block $b$ is on $x$ (a block or the table). Since
+basic PDDL has no quantifiers, $\lnot\exists x\,\mathit{On}(x,b)$ is replaced
+by a fluent $\mathit{Clear}(b)$.
+
+\begin{example}[Blocks world, Figs.~11.3--11.4]\label{ex:ch11-blocks}
+\begin{align*}
+&\mathit{Init}(\mathit{On}(A,\mathit{Table})\land\mathit{On}(B,\mathit{Table})\land\mathit{On}(C,A)\\
+&\qquad\land\mathit{Block}(A)\land\mathit{Block}(B)\land\mathit{Block}(C)
+  \land\mathit{Clear}(B)\land\mathit{Clear}(C)\land\mathit{Clear}(\mathit{Table}))\\
+&\mathit{Goal}(\mathit{On}(A,B)\land\mathit{On}(B,C))\\[2pt]
+&\mathit{Action}(\mathit{Move}(b,x,y),\\
+&\quad\ChElPre\mathit{On}(b,x)\land\mathit{Clear}(b)\land\mathit{Clear}(y)
+  \land\mathit{Block}(b)\land\mathit{Block}(y)\land(b\neq x)\land(b\neq y)\land(x\neq y)\\
+&\quad\ChElEff\mathit{On}(b,y)\land\mathit{Clear}(x)\land\lnot\mathit{On}(b,x)
+  \land\lnot\mathit{Clear}(y))\\
+&\mathit{Action}(\mathit{MoveToTable}(b,x),\\
+&\quad\ChElPre\mathit{On}(b,x)\land\mathit{Clear}(b)\land\mathit{Block}(b)\land\mathit{Block}(x)\\
+&\quad\ChElEff\mathit{On}(b,\mathit{Table})\land\mathit{Clear}(x)\land\lnot\mathit{On}(b,x))
+\end{align*}
+One solution: $[\mathit{MoveToTable}(C,A),\ \mathit{Move}(B,\mathit{Table},C),\
+\mathit{Move}(A,\mathit{Table},B)]$.
+\end{example}
+
+\begin{remark}
+A first-attempt $\mathit{Move}$ without $\mathit{Block}$ preconditions
+mishandles the table: with $x=\mathit{Table}$ it asserts
+$\mathit{Clear}(\mathit{Table})$, and with $y=\mathit{Table}$ it requires it.
+The fix is (i) the separate $\mathit{MoveToTable}$ action and (ii) reading
+$\mathit{Clear}(x)$ as ``there is room on $x$ for a block'', so
+$\mathit{Clear}(\mathit{Table})$ is always true. Without $\mathit{Block}(b)\land
+\mathit{Block}(y)$ the planner could still use $\mathit{Move}(b,x,\mathit{Table})$:
+the search space grows, but answers stay correct.
+\end{remark}
+
+\begin{example}[Sussman anomaly]\label{ex:ch11-sussman}
+The problem of \cref{ex:ch11-blocks} is the \emph{Sussman anomaly}. A
+\emph{linear planner} that solves subgoals one at a time and concatenates the
+subplans fails: achieving $\mathit{On}(A,B)$ first (unstack $C$, put $A$ on $B$)
+must be undone to achieve $\mathit{On}(B,C)$; achieving $\mathit{On}(B,C)$ first
+buries $A$ under $B$ and $C$. Only interleaving steps of the two subplans gives
+the three-step solution above.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Algorithms for classical planning}
+
+\subsubsection{Forward state-space search}
+
+\begin{definition}[Forward (progression) search]\label{def:ch11-forward}
+\emph{Progression search} applies a standard search algorithm (Chapters~3--4)
+to the space of ground states: the initial state is $I$,
+$\Actions(s)$ is the set of ground actions applicable in $s$ (found by unifying
+$s$ against each schema's precondition and applying each successful
+substitution), transitions are given by \eqref{eq:ch11-result}, and the goal
+test checks that $s$ contains all positive and none of the negative goal
+fluents.
+\end{definition}
+
+In the spare tire problem the precondition $\mathit{At}(\mathit{obj},\mathit{loc})$
+of $\mathit{Remove}$ unifies with $I$ in two ways,
+$\{\mathit{obj}/\mathit{Flat},\mathit{loc}/\mathit{Axle}\}$ and
+$\{\mathit{obj}/\mathit{Spare},\mathit{loc}/\mathit{Trunk}\}$, giving two ground
+actions.
+
+\begin{example}[Branching in air cargo]
+With 10 airports, each initially holding 5 planes and 20 pieces of cargo, and
+the goal of moving all cargo at $A$ to $B$, there is a 41-step solution (load
+20, fly, unload 20). But each of the 50 planes can fly to 9 airports and each of
+the 200 packages can be loaded or unloaded, so a state has between 450 and
+10{,}450 applicable actions; with about 2000 on average the search graph to
+depth 41 has about $2000^{41}$ nodes. Forward search is hopeless without an
+accurate heuristic---but strong domain-independent heuristics can be derived
+automatically (\cref{sec:ch11-heur}).
+\end{example}
+
+\subsubsection{Backward (regression) search}
+
+\begin{definition}[Relevant action]\label{def:ch11-relevant}
+Let $g$ be a goal description containing a literal $g_i$ and $A$ an action
+schema with effect literal $e'_j$ (variables standardized apart). If
+$\Unify(g_i,e'_j)=\theta$ and $A'=\Subst(\theta,A)$ has no effect that is the
+negation of a literal of $g$, then $A'$ is \emph{relevant} towards~$g$
+(it is \emph{consistent} with~$g$: it undoes no goal literal).
+\end{definition}
+
+\begin{definition}[Regression]\label{def:ch11-regression}
+The \emph{regression} of goal $g$ over a relevant action $a$ is the description
+$g'$ with
+\begin{align}
+\ChElPos(g') &= (\ChElPos(g)-\Add(a))\cup\ChElPos(\Precond(a)),\label{eq:ch11-regpos}\\
+\ChElNeg(g') &= (\ChElNeg(g)-\Del(a))\cup\ChElNeg(\Precond(a)).\label{eq:ch11-regneg}
+\end{align}
+\emph{Regression search} starts from $G$ and regresses until reaching a
+description satisfied by $I$; the actions, read in reverse, form a plan.
+\end{definition}
+
+Preconditions must have held before $a$; literals added/deleted by $a$ need not
+have. With the goal $\lnot\mathit{Poor}\land\mathit{Famous}$, an action with sole
+effect $\mathit{Famous}$ is relevant, but one with effect
+$\mathit{Poor}\land\mathit{Famous}$ is not.
+
+\begin{example}[Regression in air cargo]\label{ex:ch11-regress}
+Goal $\mathit{At}(C_2,\mathit{SFO})$. The effect $\mathit{At}(c,a)$ of
+$\mathit{Unload}$ unifies with $\theta=\{c/C_2,a/\mathit{SFO}\}$; standardizing
+$p$ apart as $p'$ gives
+\begin{align*}
+&\mathit{Action}(\mathit{Unload}(C_2,p',\mathit{SFO}),\\
+&\quad\ChElPre\mathit{In}(C_2,p')\land\mathit{At}(p',\mathit{SFO})\land\mathit{Cargo}(C_2)
+  \land\mathit{Plane}(p')\land\mathit{Airport}(\mathit{SFO})\\
+&\quad\ChElEff\mathit{At}(C_2,\mathit{SFO})\land\lnot\mathit{In}(C_2,p')),
+\end{align*}
+and the regressed goal (any plane at SFO will do)
+\[
+g'=\mathit{In}(C_2,p')\land\mathit{At}(p',\mathit{SFO})\land\mathit{Cargo}(C_2)
+\land\mathit{Plane}(p')\land\mathit{Airport}(\mathit{SFO}).
+\]
+\end{example}
+
+\begin{example}[Buying a book]
+Goal $\mathit{Own}(9780134610993)$ with the single schema
+$\mathit{Action}(\mathit{Buy}(i),\ChElPre\mathit{ISBN}(i),\ChElEff\mathit{Own}(i))$
+over $10^{13}$ ISBNs. Forward search without a heuristic enumerates ground
+$\mathit{Buy}$ actions; regression unifies the goal with $\mathit{Own}(i')$,
+$\theta=\{i'/9780134610993\}$, and yields $\mathit{ISBN}(9780134610993)$, which
+is in $I$: one action considered instead of a trillion.
+\end{example}
+
+\begin{remark}
+Regression usually has the lower branching factor, but its states contain
+variables, which makes good heuristics harder to devise; hence most current
+systems use forward search.
+\end{remark}
+
+\subsubsection{Planning as Boolean satisfiability}
+
+\begin{definition}[SATPlan translation]\label{def:ch11-satplan}
+For a horizon $T$, a PDDL problem is propositionalized as follows (action
+propositions carry the time step as superscript):
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Propositionalize actions}: one proposition $A^t$ per ground action
+      $A$ and step~$t$ (e.g.\ $\mathit{FlyP_1SFOJFK}^1$).
+\item \emph{Action exclusion}: $\lnot(A^t\land B^t)$ for distinct $A,B$, e.g.\
+      $\lnot(\mathit{FlyP_1SFOJFK}^1\land\mathit{FlyP_1SFOBUH}^1)$.
+\item \emph{Preconditions}: $A^t\Rightarrow\Precond(A)^t$.
+\item \emph{Initial state}: $F^0$ for each $F\in I$, $\lnot F^0$ for every other
+      fluent.
+\item \emph{Goal}: the disjunction of all ground instances of $G$ at step $T$;
+      e.g.\ $\mathit{On}(A,x)\land\mathit{Block}(x)$ over $\{A,B,C\}$ becomes
+      $\bigvee_{x\in\{A,B,C\}}(\mathit{On}(A,x)\land\mathit{Block}(x))$.
+\item \emph{Successor-state axioms}: for each fluent $F$,
+\begin{equation}\label{eq:ch11-ssa}
+F^{t+1}\iff \mathit{ActionCausesF}^t\lor(F^t\land\lnot\mathit{ActionCausesNotF}^t),
+\end{equation}
+where $\mathit{ActionCausesF}$ ($\mathit{ActionCausesNotF}$) is the disjunction of
+the ground actions that add (delete)~$F$.
+\end{enumerate}
+A model of the resulting formula assigns true to exactly the actions of a
+plan of length~$T$.
+\end{definition}
+
+The translation is much larger than the PDDL, but modern SAT solvers usually
+more than compensate.
+
+\subsubsection{Other classical planning approaches}
+
+\begin{definition}[Planning graph]
+\emph{Graphplan} uses a \emph{planning graph}: alternating levels of literals
+and actions that encode which actions' preconditions can be achieved at each
+level and which pairs of actions or literals are \emph{mutually exclusive}.
+\end{definition}
+
+\emph{Situation calculus} describes planning problems in first-order logic,
+with successor-state axioms like \eqref{eq:ch11-ssa}; it has shaped theory more
+than practice, first-order provers being less developed than SAT solvers.
+
+\begin{definition}[CSP encoding]
+A \emph{bounded} planning problem (plan of length $k$) can be encoded as a CSP
+like the SAT encoding but with a single variable $\mathit{Action}^t$ per step,
+whose domain is the set of ground actions; neither one variable per action nor
+exclusion axioms are needed.
+\end{definition}
+
+\paragraph{Partial-order planning.}
+The approaches above build \emph{totally ordered} plans. \emph{Partial-order
+planning} instead searches the space of plans, inserting actions to satisfy
+conditions. The book only sketches it; the standard formalization is as
+follows.
+
+\begin{definition}[Partial-order plan]\label{def:ch11-pop}
+A \emph{partial-order plan} is a tuple $\langle\mathcal{A},\prec,\mathcal{L},
+\mathcal{O}\rangle$: a set $\mathcal{A}$ of actions including dummy actions
+$\mathit{Start}$ (effect $I$) and $\mathit{Finish}$ (precondition $G$);
+\emph{ordering constraints} $A\prec B$ ($A$ before $B$); \emph{causal links}
+$A\xrightarrow{p}B$ meaning $A$ achieves precondition $p$ of $B$, which
+requires $A\prec B$; and the set $\mathcal{O}$ of \emph{open preconditions},
+those not yet supported by a causal link. An action $C$ \emph{threatens}
+$A\xrightarrow{p}B$ if $C$ has effect $\lnot p$ and $C$ could be ordered
+between $A$ and $B$; the threat is resolved by \emph{demotion} ($C\prec A$)
+or \emph{promotion} ($B\prec C$). A plan is \emph{consistent} if $\prec$ is
+acyclic and no causal link is threatened; a consistent plan with
+$\mathcal{O}=\emptyset$ is a \emph{solution}: every linearization of it solves
+the problem.
+\end{definition}
+
+\begin{example}
+For the spare tire, $\mathit{Remove}(\mathit{Spare},\mathit{Trunk})\prec
+\mathit{PutOn}(\mathit{Spare},\mathit{Axle})$ and
+$\mathit{Remove}(\mathit{Flat},\mathit{Axle})\prec
+\mathit{PutOn}(\mathit{Spare},\mathit{Axle})$, with no order between the two
+$\mathit{Remove}$ steps. $\mathit{LeaveOvernight}$ would threaten every
+causal link supporting $\mathit{At}(\cdot,\cdot)$.
+\end{example}
+
+\begin{remark}
+Partial-order planning dominated the 1980s--90s, but forward search with
+good heuristics (which discovers independent subproblems automatically) and
+SATPlan (helped by $10^4\times$ more memory) overtook it on fully automated
+classical problems. It remains the technology of choice in operations
+scheduling with domain-specific heuristics and where humans must check plans
+(e.g.\ spacecraft and Mars-rover operations).
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Heuristics for planning}\label{sec:ch11-heur}
+
+An admissible heuristic is the exact cost of a \emph{relaxed} problem. Viewing
+a search problem as a graph, one may relax by \emph{adding edges} (making paths
+easier to find) or by \emph{grouping nodes} into an abstraction with fewer
+states.
+
+\begin{definition}[Ignore-preconditions heuristic]\label{def:ch11-ignpre}
+The \emph{ignore-preconditions} relaxation drops all preconditions, so every
+action is applicable everywhere. Its refined form also drops all effects except
+goal literals; $h(s)$ is then the minimum number of actions whose effects
+together cover the unsatisfied goal literals---a \emph{set-cover} problem.
+\end{definition}
+
+\begin{proposition}\label{prop:ch11-ignpre}
+The ignore-preconditions (set-cover) heuristic is admissible; computing it
+exactly is NP-hard. The greedy set-cover algorithm runs in polynomial time and
+returns a cover at most a factor $\log n$ larger than optimal ($n$ = number of
+goal literals), but is no longer admissible.
+\end{proposition}
+
+\begin{proof}[Proof (supplied)]
+Any plan for the original problem from $s$ is a sequence of actions whose
+goal-literal effects together include every unsatisfied goal literal (each must
+be added by some step), so its length is at least the minimum cover.
+NP-hardness: reduce set cover by making one precondition-free action per set,
+adding exactly that set's elements as goal literals. The greedy bound is the
+classical $H_n\le 1+\ln n$ approximation; it may overestimate.
+\end{proof}
+
+\begin{example}[Sliding-tile puzzle]
+With
+\begin{align*}
+&\mathit{Action}(\mathit{Slide}(t,s_1,s_2),\\
+&\quad\ChElPre\mathit{On}(t,s_1)\land\mathit{Tile}(t)\land\mathit{Blank}(s_2)
+   \land\mathit{Adjacent}(s_1,s_2)\\
+&\quad\ChElEff\mathit{On}(t,s_2)\land\mathit{Blank}(s_1)\land\lnot\mathit{On}(t,s_1)
+   \land\lnot\mathit{Blank}(s_2)),
+\end{align*}
+dropping $\mathit{Blank}(s_2)\land\mathit{Adjacent}(s_1,s_2)$ gives the
+misplaced-tiles heuristic; dropping only $\mathit{Blank}(s_2)$ gives Manhattan
+distance. Both are derived mechanically from the schema---the key advantage of
+factored representations.
+\end{example}
+
+\begin{definition}[Ignore-delete-lists heuristic $h^{+}$]\label{def:ch11-hplus}
+Assume all goals and preconditions are positive (otherwise replace each
+negative literal $\lnot P$ by a new positive fluent $P'$ and adjust the
+initial state and effects). Removing every delete list gives the relaxed
+action $a^{+}$ with $\Result(s,a^{+})=s\cup\Add(a)$. The \emph{ignore-delete-lists}
+heuristic $h^{+}(s)$ is the length of an optimal plan for the relaxed problem
+from~$s$.
+\end{definition}
+
+\begin{lemma}[Monotonicity]\label{lem:ch11-mono}
+Under positive preconditions, if $s\subseteq\hat s$ and $a$ is applicable in
+$s$, then $a^{+}$ is applicable in $\hat s$ and
+$\Result(s,a)\subseteq\Result(\hat s,a^{+})$.
+\end{lemma}
+
+\begin{proof}[Proof (supplied)]
+$\Precond(a)\subseteq s\subseteq\hat s$, and
+$(s-\Del(a))\cup\Add(a)\subseteq\hat s\cup\Add(a)$.
+\end{proof}
+
+\begin{proposition}\label{prop:ch11-hplus}
+With positive goals and preconditions, $h^{+}$ is admissible. Computing $h^{+}$
+exactly is NP-hard; a (generally inadmissible) approximation is computable in
+polynomial time.
+\end{proposition}
+
+\begin{proof}[Proof (supplied)]
+By induction with \cref{lem:ch11-mono}, every plan $a_1,\dots,a_n$ for the
+original problem from $s$ yields relaxed states that are supersets of the real
+ones, so $a_1^{+},\dots,a_n^{+}$ reaches a superset of a goal state, which
+satisfies the positive goal; hence $h^{+}(s)\le n$. NP-hardness: the
+set-cover reduction of \cref{prop:ch11-ignpre} uses no deletes.
+\end{proof}
+
+Progress in the relaxed problem is monotonic: no action undoes another. On many
+benchmark state spaces $h^{+}$ has no local minima or dead ends (Fig.~11.6,
+after Hoffmann 2005), so hill climbing finds a (not necessarily optimal)
+solution without backtracking.
+
+\subsubsection{Domain-independent pruning}
+
+\begin{definition}[Symmetry reduction; preferred action]
+\emph{Symmetry reduction} prunes all but one of a set of symmetric branches of
+the search tree. A \emph{preferred action} is defined from a relaxed plan: an
+action that is a step of the relaxed plan or achieves a precondition of it.
+Restricting search to preferred actions is \emph{forward pruning} (it may lose
+optimal solutions).
+\end{definition}
+
+\begin{example}
+Twelve blocks on a table; goal: $A$ on top of a three-block tower. Placing some
+$x$ on $y$ (with $x,y,A$ distinct) gives $11\cdot10=110$ choices, all
+symmetric; only one need be considered.
+\end{example}
+
+\begin{definition}[Serializable subgoals]\label{def:ch11-serial}
+A goal has \emph{serializable subgoals} if there is an order of the subgoals
+in which a planner can achieve them without undoing any previously achieved
+subgoal.
+\end{definition}
+
+\begin{example}
+Building a tower ($A$ on $B$ on $C$ on $\mathit{Table}$) is serializable
+bottom-to-top; using that order a planner solves any blocks-world problem
+without backtracking (not always optimally). With $n$ independent light
+switches, plans may flip switches in ascending order. NASA's Remote Agent
+exploited serializability of spacecraft-commanding propositions to eliminate
+most search and control Deep Space One in real time.
+\end{example}
+
+\subsubsection{State abstraction in planning}
+
+\begin{definition}[State abstraction]
+A \emph{state abstraction} is a many-to-one map from ground states to abstract
+states; the simplest drops some fluents.
+\end{definition}
+
+\begin{example}
+An air cargo problem with 10 airports, 50 planes and 200 packages has
+$10^{50}\times(50+10)^{200}\approx10^{405}$ states. If all packages are at 5
+airports and all packages at an airport share a destination, keep only the
+$\mathit{At}$ fluents of one plane and one package per such airport:
+$10^{5}\times(5+10)^{5}\approx10^{11}$ states. Abstract solutions are shorter
+(hence admissible) and easily extended with extra $\mathit{Load}$/$\mathit{Unload}$
+actions.
+\end{example}
+
+\begin{definition}[Decomposition; subgoal independence]\label{def:ch11-decomp}
+\emph{Decomposition} splits the goal $G$ into disjoint parts $G_1,\dots,G_n$,
+solves each optimally with plans $P_1,\dots,P_n$, and combines the costs. The
+\emph{subgoal independence assumption} estimates the cost of $G$ by
+$\sum_i\fn{Cost}(P_i)$. It is \emph{optimistic} when subplans interact
+negatively (one deletes a goal achieved by another) and \emph{pessimistic}
+(inadmissible) when subplans contain redundant actions that one action could
+replace in the merged plan. $G_i,G_j$ are \emph{independent} if plans for one
+cannot reduce the cost of plans for the other.
+\end{definition}
+
+\begin{proposition}[Combining decomposed estimates]\label{prop:ch11-decomp}
+$\max_i\fn{Cost}(P_i)$ is admissible (and exact when, say, $P_1$
+serendipitously achieves all $G_i$). $\sum_i\fn{Cost}(P_i)$ is in general
+inadmissible; if $G_i$ and $G_j$ are independent, then
+$\fn{Cost}(P_i)+\fn{Cost}(P_j)$ is admissible and at least as accurate
+as the maximum.
+\end{proposition}
+
+\begin{proof}[Proof (supplied)]
+An optimal plan $P^*$ for $G$ achieves each $G_i$, so
+$\fn{Cost}(P^*)\ge\fn{Cost}(P_i)$ for all~$i$. Under independence, the
+actions of $P^*$ serving $G_i$ cannot also lower the cost of achieving $G_j$,
+so $P^*$ contains disjoint subsets of cost $\ge\fn{Cost}(P_i)$ and
+$\ge\fn{Cost}(P_j)$; and $a+b\ge\max(a,b)$ for nonnegative costs.
+\end{proof}
+
+Pattern databases (Chapter~3) amortize the cost of abstraction over many
+instances. The \emph{FF} (Fast Forward) planner is a forward searcher that
+estimates $h^{+}$ with a planning graph and uses a modified hill climbing that
+escapes plateaus and local maxima by breadth-first search from the current
+state until a better state is found, switching to greedy best-first search if
+this fails.
+
+% ----------------------------------------------------------------------
+\subsection{Hierarchical planning}
+
+\emph{Hierarchical decomposition} reduces a task at each level to a few
+activities at the next lower level, so the cost of arranging them is small.
+
+\subsubsection{High-level actions}
+
+\begin{definition}[HTN concepts]\label{def:ch11-hla}
+In \emph{hierarchical task network} (HTN) planning (assuming full
+observability and determinism), \emph{primitive actions} have standard
+precondition--effect schemas. A \emph{high-level action} (HLA) $h$ has one or
+more \emph{refinements}, each a (possibly preconditioned) sequence of actions,
+each an HLA or primitive. A refinement containing only primitive actions is an
+\emph{implementation} of $h$. An implementation of a high-level plan
+$[h_1,\dots,h_n]$ is a concatenation of implementations of the $h_i$. A
+high-level plan \emph{achieves the goal} from $s$ iff \emph{at least one} of its
+implementations achieves the goal from~$s$.
+\end{definition}
+
+The ``at least one'' is crucial: the agent, not nature, chooses the
+implementation (contrast nondeterministic planning, where a plan must work for
+all outcomes).
+
+\begin{example}[Go to SFO; Navigate, Fig.~11.7]\label{ex:ch11-sfo}
+\begin{align*}
+&\mathit{Refinement}(\mathit{Go}(\mathit{Home},\mathit{SFO}),\
+ \textsc{Steps}\colon[\mathit{Drive}(\mathit{Home},\mathit{SFOLongTermParking}),\\
+&\qquad\qquad\mathit{Shuttle}(\mathit{SFOLongTermParking},\mathit{SFO})])\\
+&\mathit{Refinement}(\mathit{Go}(\mathit{Home},\mathit{SFO}),\
+ \textsc{Steps}\colon[\mathit{Taxi}(\mathit{Home},\mathit{SFO})])\\
+&\mathit{Refinement}(\mathit{Navigate}([a,b],[x,y]),\
+ \ChElPre a=x\land b=y,\ \textsc{Steps}\colon[\,])\\
+&\mathit{Refinement}(\mathit{Navigate}([a,b],[x,y]),\
+ \ChElPre\mathit{Connected}([a,b],[a-1,b]),\\
+&\qquad\qquad\textsc{Steps}\colon[\mathit{Left},\mathit{Navigate}([a-1,b],[x,y])])\\
+&\mathit{Refinement}(\mathit{Navigate}([a,b],[x,y]),\
+ \ChElPre\mathit{Connected}([a,b],[a+1,b]),\\
+&\qquad\qquad\textsc{Steps}\colon[\mathit{Right},\mathit{Navigate}([a+1,b],[x,y])])\
+ \ \dots
+\end{align*}
+The $\mathit{Navigate}$ refinements are recursive and preconditioned. In a grid,
+$[\mathit{Right},\mathit{Right},\mathit{Down}]$ and
+$[\mathit{Down},\mathit{Right},\mathit{Right}]$ both implement
+$\mathit{Navigate}([1,3],[3,2])$.
+\end{example}
+
+An HLA with exactly one implementation can be given the precondition and
+effects of that implementation and treated as primitive. The right collection
+of such HLAs can reduce blind search from exponential to linear in the
+solution depth.
+
+\subsubsection{Searching for primitive solutions}
+
+HTN planning is often posed with a single top-level HLA $\mathit{Act}$; the
+aim is an implementation of $\mathit{Act}$ achieving the goal. Classical
+planning is the special case: for each primitive $a_i$ give $\mathit{Act}$ the
+refinement $[a_i,\mathit{Act}]$, plus one refinement with empty steps and
+precondition equal to the goal.
+
+\begin{algorithm}[htbp]
+\caption{\fn{Hierarchical-Search} (Fig.~11.8)}
+\label{alg:ch11-hsearch}
+\begin{algorithmic}[1]
+\Function{Hierarchical-Search}{$problem, hierarchy$} \Comment{returns a solution or failure}
+  \State $frontier\gets$ a FIFO queue with $[\mathit{Act}]$ as the only element
+  \While{$\true$}
+    \If{\Call{Is-Empty}{$frontier$}} \Return $failure$ \EndIf
+    \State $plan\gets\Call{Pop}{frontier}$ \Comment{chooses the shallowest plan}
+    \State $hla\gets$ the first HLA in $plan$, or $null$ if none
+    \State $prefix, suffix\gets$ the action subsequences before and after $hla$ in $plan$
+    \State $outcome\gets\Call{Result}{problem.\textsc{Initial}, prefix}$
+    \If{$hla$ is $null$} \Comment{$plan$ is primitive; $outcome$ is its result}
+      \If{$problem.\Call{Is-Goal}{outcome}$} \Return $plan$ \EndIf
+    \Else
+      \For{\textbf{each} $sequence$ \textbf{in} \Call{Refinements}{$hla, outcome, hierarchy$}}
+        \State add $\textsc{Append}(prefix, sequence, suffix)$ to $frontier$
+      \EndFor
+    \EndIf
+  \EndWhile
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\fn{Refinements} returns one action sequence per refinement of $hla$ whose
+precondition is satisfied in $outcome$. Plans are explored in order of depth of
+refinement nesting, not number of primitive steps; graph-search, depth-first
+and iterative-deepening versions are straightforward. O-Plan, combining HTN
+planning with scheduling, produced 30-day, three-shift production schedules
+for Hitachi (350 products, 35 machines, over 2000 operations, tens of millions
+of steps).
+
+\begin{proposition}[Hierarchical vs.\ flat search]\label{prop:ch11-hcount}
+Suppose a solution has $d$ primitive actions. A flat forward planner with $b$
+actions per state costs $\Oh(b^d)$. If every nonprimitive action has $r$
+refinements, each into $k$ actions at the next lower level, the number of
+possible decomposition trees is
+\[
+r^{(d-1)/(k-1)}.
+\]
+\end{proposition}
+
+\begin{proof}
+With $d$ primitive leaves there are $\log_k d$ levels below the root, so the
+number of internal refinement nodes is
+$1+k+k^2+\dots+k^{\log_k d-1}=(d-1)/(k-1)$; each has $r$ choices.
+\end{proof}
+
+Hence small $r$ and large $k$ (few refinements, each a long sequence) take
+roughly the $k$th root of the flat cost when $b\approx r$. Such libraries are
+rare; one way to build them is to learn generalized methods from experience.
+
+\subsubsection{Searching for abstract solutions}
+
+\begin{definition}[Downward refinement property]
+HLA descriptions have the \emph{downward refinement property} if every
+high-level plan that claims to achieve the goal according to the descriptions
+has at least one implementation that achieves the goal.
+\end{definition}
+
+Including only the positive effects achieved by \emph{every} implementation (and
+negative effects of \emph{any}) is safe but too conservative: if $\mathit{Taxi}$
+requires $\mathit{Cash}$, $\mathit{Go}(\mathit{Home},\mathit{SFO})$ could not
+assert $\mathit{At}(\mathit{Agent},\mathit{SFO})$, although an agent without cash
+would simply drive. This is \emph{demonic nondeterminism} (an adversary
+chooses); for HLAs the agent chooses: \emph{angelic nondeterminism}.
+
+\begin{definition}[Reachable set; angelic semantics]\label{def:ch11-reach}
+$\ChElReach(s,h)$ is the set of states reachable from $s$ by some
+implementation of~$h$. For sequences,
+\[
+\ChElReach(s,[h_1,h_2])=\bigcup_{s'\in\ChElReach(s,h_1)}\ChElReach(s',h_2).
+\]
+Under \emph{angelic semantics} a high-level plan $p$ achieves goal $G$ from $s$
+iff $\ChElReach(s,p)\cap G\neq\emptyset$ (demonic semantics would require
+$\ChElReach(s,p)\subseteq G$).
+\end{definition}
+
+\begin{definition}[Angelic effect notation]
+Besides $+A$ and $-A$, an HLA effect may contain $\ChElPoss{+}A$ (possibly add:
+leave $A$ unchanged or make it true), $\ChElPoss{-}A$ (possibly delete) and
+$\ChElPoss{\pm}A$ (possibly add or delete), the choice being the agent's.
+\end{definition}
+
+An HLA can thus have nine effects on a fluent: from true it can keep, make
+false, or choose; from false it can keep, make true, or choose; any
+combination of the two. $\mathit{Go}(\mathit{Home},\mathit{SFO})$ has effect
+$\ChElPoss{-}\mathit{Cash}$ (if the agent takes a taxi): HLA descriptions are
+derivable from those of their refinements.
+
+\begin{example}[Angelic plan]\label{ex:ch11-angelic}
+\begin{align*}
+&\mathit{Action}(h_1,\ \ChElPre\lnot A,\ \ChElEff A\land\ChElPoss{-}B),\\
+&\mathit{Action}(h_2,\ \ChElPre\lnot B,\ \ChElEff\ChElPoss{+}A\land\ChElPoss{\pm}C).
+\end{align*}
+If only $B$ is true initially and the goal is $A\land C$, then $[h_1,h_2]$ works:
+choose an implementation of $h_1$ that makes $B$ false, then one of $h_2$ that
+leaves $A$ true and makes $C$ true.
+\end{example}
+
+\begin{definition}[Optimistic and pessimistic descriptions]\label{def:ch11-optpes}
+Exact reachable sets may be ``wiggly'' and indescribable fluent-by-fluent
+($\mathit{Go}(\mathit{Home},\mathit{SFO})$ either deletes $\mathit{Cash}$ or adds
+$\mathit{At}(\mathit{Car},\mathit{SFOLongTermParking})$, exactly one). An
+\emph{optimistic} description $\ChElReach^{+}$ may overstate and a
+\emph{pessimistic} description $\ChElReach^{-}$ may understate:
+\[
+\ChElReach^{-}(s,h)\subseteq\ChElReach(s,h)\subseteq\ChElReach^{+}(s,h).
+\]
+\end{definition}
+
+\begin{proposition}[Approximate goal test]\label{prop:ch11-approx}
+For a high-level plan $p$: if $\ChElReach^{+}(s,p)\cap G=\emptyset$ then $p$
+does not achieve $G$; if $\ChElReach^{-}(s,p)\cap G\neq\emptyset$ then $p$
+achieves $G$. Otherwise the test is inconclusive and $p$ must be refined.
+\end{proposition}
+
+\begin{proof}[Proof (supplied)]
+Immediate from the sandwich inclusions and \cref{def:ch11-reach}.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Angelic-Search} and \fn{Decompose} (Fig.~11.11)}
+\label{alg:ch11-angelic}
+\begin{algorithmic}[1]
+\Function{Angelic-Search}{$problem, hierarchy, initialPlan$} \Comment{solution or fail}
+  \State $frontier\gets$ a FIFO queue with $initialPlan$ as the only element
+  \While{$\true$}
+    \If{\Call{Is-Empty}{$frontier$}} \Return $fail$ \EndIf
+    \State $plan\gets\Call{Pop}{frontier}$ \Comment{chooses the shallowest node}
+    \If{$\ChElReach^{+}(problem.\textsc{Initial}, plan)$ intersects $problem.\textsc{Goal}$}
+      \If{$plan$ is primitive} \Return $plan$ \Comment{$\ChElReach^{+}$ exact for primitive plans}
+      \EndIf
+      \State $guaranteed\gets\ChElReach^{-}(problem.\textsc{Initial}, plan)\cap problem.\textsc{Goal}$
+      \If{$guaranteed\neq\{\}$ \textbf{and} \Call{Making-Progress}{$plan, initialPlan$}}
+        \State $finalState\gets$ any element of $guaranteed$
+        \State \Return \Call{Decompose}{$hierarchy, problem.\textsc{Initial}, plan, finalState$}
+      \EndIf
+      \State $hla\gets$ some HLA in $plan$
+      \State $prefix, suffix\gets$ the action subsequences before and after $hla$ in $plan$
+      \State $outcome\gets\Call{Result}{problem.\textsc{Initial}, prefix}$
+      \For{\textbf{each} $sequence$ \textbf{in} \Call{Refinements}{$hla, outcome, hierarchy$}}
+        \State add $\textsc{Append}(prefix, sequence, suffix)$ to $frontier$
+      \EndFor
+    \EndIf
+  \EndWhile
+\EndFunction
+\Statex
+\Function{Decompose}{$hierarchy, s_0, plan, s_f$} \Comment{returns a solution}
+  \State $solution\gets$ an empty plan
+  \While{$plan$ is not empty}
+    \State $action\gets\Call{Remove-Last}{plan}$
+    \State $s_i\gets$ a state in $\ChElReach^{-}(s_0, plan)$ such that
+           $s_f\in\ChElReach^{-}(s_i, action)$
+    \State $problem\gets$ a problem with $\textsc{Initial}=s_i$ and $\textsc{Goal}=s_f$
+    \State $solution\gets\Call{Append}{\textsc{Angelic-Search}(problem, hierarchy, action), solution}$
+    \State $s_f\gets s_i$
+  \EndWhile
+  \State \Return $solution$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+At top level \fn{Angelic-Search} is called with $[\mathit{Act}]$.
+\fn{Making-Progress} prevents infinite regression of refinements. Once a
+workable abstract plan is found, \fn{Decompose} creates one subproblem per step
+by regressing a guaranteed-reachable goal state backwards through the steps.
+
+\begin{example}[Vacuum rooms]
+For rooms of $w\times h$ squares joined by corridors, with HLAs
+$\mathit{Navigate}$ and $\mathit{CleanWholeRoom}$: breadth-first search costs
+$5^d$ ($d\approx$ twice the number of squares; it cannot handle two $3\times3$
+rooms); \fn{Hierarchical-Search} is still exponential, trying every
+hierarchy-consistent way of cleaning; \fn{Angelic-Search} scales roughly
+linearly in the number of squares by committing to one high-level sequence.
+\end{example}
+
+\begin{remark}
+Generalizing reachability to costs (infinite for unreachable states), with
+optimistic/pessimistic cost bounds, lets angelic search find provably optimal
+abstract plans and yields hierarchical look-ahead algorithms in the style of
+LRTA*.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Planning and acting in nondeterministic domains}
+
+\begin{example}[Paint chair and table]\label{ex:ch11-paint}
+Goal: chair and table have the same colour; colours of furniture and of the two
+paint cans are unknown; only the table is in view.
+\begin{align*}
+&\mathit{Init}(\mathit{Object}(\mathit{Table})\land\mathit{Object}(\mathit{Chair})
+  \land\mathit{Can}(C_1)\land\mathit{Can}(C_2)\land\mathit{InView}(\mathit{Table}))\\
+&\mathit{Goal}(\mathit{Color}(\mathit{Chair},c)\land\mathit{Color}(\mathit{Table},c))\\
+&\mathit{Action}(\mathit{RemoveLid}(\mathit{can}),\ \ChElPre\mathit{Can}(\mathit{can}),\
+  \ChElEff\mathit{Open}(\mathit{can}))\\
+&\mathit{Action}(\mathit{Paint}(x,\mathit{can}),\\
+&\quad\ChElPre\mathit{Object}(x)\land\mathit{Can}(\mathit{can})\land\mathit{Color}(\mathit{can},c)
+  \land\mathit{Open}(\mathit{can}),\ \ChElEff\mathit{Color}(x,c))\\
+&\mathit{Percept}(\mathit{Color}(x,c),\ \ChElPre\mathit{Object}(x)\land\mathit{InView}(x))\\
+&\mathit{Percept}(\mathit{Color}(\mathit{can},c),\
+  \ChElPre\mathit{Can}(\mathit{can})\land\mathit{InView}(\mathit{can})\land\mathit{Open}(\mathit{can}))\\
+&\mathit{Action}(\mathit{LookAt}(x),\ \ChElPre\mathit{InView}(y)\land(x\neq y),\
+  \ChElEff\mathit{InView}(x)\land\lnot\mathit{InView}(y))
+\end{align*}
+Under partial observability, schemas may mention variables (here $c$) absent
+from the action's argument list.
+\end{example}
+
+\begin{definition}[Percept schema]
+A \emph{percept schema} $\mathit{Percept}(p,\ChElPre c)$ states that whenever
+$c$ holds the agent learns the truth value of $p$ (for all instantiations of
+its free variables). A fully observable agent has a precondition-free percept
+schema for every fluent; a sensorless agent has none.
+\end{definition}
+
+\begin{definition}[Three approaches]
+\emph{Sensorless} (\emph{conformant}) planning finds plans that work without
+observation; \emph{contingent} planning builds plans that branch on percepts
+(for partial observability and/or nondeterminism); \emph{online planning}
+interleaves planning and execution, \emph{replanning} when things go wrong.
+\end{definition}
+
+For the paint problem: a sensorless agent opens a can and paints both pieces
+(coercion); a contingent agent first looks at the furniture and cans; an
+online agent may omit unlikely branches and replan, and can also catch
+incorrect schemas (e.g.\ paint not covering). Agents should plan ahead only for
+contingencies with important consequences and nonnegligible probability.
+
+\subsubsection{Sensorless planning}
+
+\begin{definition}[Belief state; open-world assumption]
+A \emph{belief state} is represented by a logical formula; it denotes the set of
+possible worlds satisfying it. Under the \emph{open-world assumption}, a state
+description may contain positive and negative literals, and a fluent that does
+not appear is \emph{unknown}. The belief update for an action applicable in
+every state of $b$ (deterministic world) is
+\[
+b'=\Result(b,a)=\{s' : s'=\Result_P(s,a),\ s\in b\},
+\]
+with $\Result_P$ the physical transition model.
+\end{definition}
+
+\begin{proposition}[1-CNF closure]\label{prop:ch11-1cnf}
+If $b$ is a conjunction of literals (1-CNF) and $a$ is a PDDL action without
+conditional effects, applicable in $b$, then $\Result(b,a)$ is the 1-CNF
+formula obtained from $b$ by setting every atom of $\Del(a)$ false and every
+atom of $\Add(a)$ true; informally $b'=(b-\Del(a))\cup\Add(a)$. Hence with $n$
+fluents every reachable belief state has a representation of size $\Oh(n)$,
+although there are $2^{n}$ states.
+\end{proposition}
+
+\begin{proof}
+Consider each literal $\ell$. If $a$ adds $\ell$, it is true in $b'$ whatever
+its prior value; if $a$ deletes it, it is false; otherwise it keeps its value:
+known literals stay as they were, unknown ones stay unknown and are absent from
+$b'$. The result is again a conjunction of literals (the set notation must avoid
+containing both $\ell$ and $\lnot\ell$ and must handle unbound variables).
+\end{proof}
+
+\begin{example}[Sensorless painting]
+Taking the unchanging facts as given and Skolemizing $\forall x\,\exists c\,
+\mathit{Color}(x,c)$:
+\begin{align*}
+b_0&=\mathit{Color}(x,C(x)),\\
+b_1&=\Result(b_0,\mathit{RemoveLid}(\mathit{Can}_1))
+     =\mathit{Color}(x,C(x))\land\mathit{Open}(\mathit{Can}_1),\\
+b_2&=\Result(b_1,\mathit{Paint}(\mathit{Chair},\mathit{Can}_1))
+     =b_1\land\mathit{Color}(\mathit{Chair},C(\mathit{Can}_1)),\\
+b_3&=\Result(b_2,\mathit{Paint}(\mathit{Table},\mathit{Can}_1))
+     =b_2\land\mathit{Color}(\mathit{Table},C(\mathit{Can}_1)).
+\end{align*}
+At step 2 the precondition $\mathit{Color}(\mathit{Can}_1,c)$ is satisfied by
+$\{x/\mathit{Can}_1,c/C(\mathit{Can}_1)\}$; $b_3$ satisfies the goal with
+$c=C(\mathit{Can}_1)$.
+\end{example}
+
+\begin{definition}[Conditional effect]
+A \emph{conditional effect} ``$\mathbf{when}\ \mathit{condition}\colon
+\mathit{effect}$'' applies $\mathit{effect}$ only in states satisfying
+$\mathit{condition}$. Unlike an unsatisfied precondition (action inapplicable,
+result undefined), unsatisfied conditions leave the state unchanged.
+\end{definition}
+
+\begin{example}[Vacuum world]
+\[
+\mathit{Action}(\mathit{Suck},\ \ChElEff\mathbf{when}\ \mathit{AtL}\colon
+\mathit{CleanL}\land\mathbf{when}\ \mathit{AtR}\colon\mathit{CleanR})
+\]
+applied to
+$b=\true$ gives $(\mathit{AtL}\land\mathit{CleanL})\lor(\mathit{AtR}\land
+\mathit{CleanR})$, not 1-CNF; in general conditional effects can make belief
+states exponentially large. Splitting into $\mathit{SuckL}$
+($\ChElPre\mathit{AtL}$) and $\mathit{SuckR}$ ($\ChElPre\mathit{AtR}$) keeps
+1-CNF, but neither is applicable in $\true$. Conservative 1-CNF approximation
+is sound but incomplete: it misses the solution $[\mathit{Suck}]$ for the goal
+``on a clean square''. Choosing actions that keep belief states simple works:
+$[\mathit{Right},\mathit{Suck},\mathit{Left},\mathit{Suck}]$ gives
+\[
+\true,\ \ \mathit{AtR},\ \ \mathit{AtR}\land\mathit{CleanR},\ \
+\mathit{AtL}\land\mathit{CleanR},\ \ \mathit{AtL}\land\mathit{CleanR}\land\mathit{CleanL}.
+\]
+\end{example}
+
+\begin{remark}[Lazy belief states]
+Representing a belief state as ``$b_0$ then $[a_1,\dots,a_m]$'' takes
+$\Oh(n+m)$ space. Goal and applicability tests become entailment tests: with
+$A_m$ the successor-state axioms for the $m$ actions and $G_m$ the goal after
+$m$ steps, the plan works iff $b_0\land A_m\entails G_m$, i.e.\ iff
+$b_0\land A_m\land\lnot G_m$ is unsatisfiable---a SAT call, aided by caching
+fluents known true or false.
+\end{remark}
+
+\begin{proposition}[Heuristics for belief states]\label{prop:ch11-beliefh}
+If $b_1\subseteq b_2$ then $h^*(b_1)\le h^*(b_2)$. Consequently, for any
+admissible $h$ and any $s_1,\dots,s_N\in b$, $H(b)=\max\{h(s_1),\dots,h(s_N)\}$ is
+admissible.
+\end{proposition}
+
+\begin{proof}[Proof (supplied)]
+A plan that achieves the goal from every state of $b_2$ does so from every
+state of $b_1$. For each $s_i\in b$, $h(s_i)\le h^*(\{s_i\})\le h^*(b)$.
+\end{proof}
+
+Inadmissible heuristics such as ignore-delete-lists also work well in
+practice.
+
+\subsubsection{Contingent planning}
+
+\begin{example}[Contingent painting plan]
+Variables are existentially quantified:
+\begin{align*}
+[&\mathit{LookAt}(\mathit{Table}),\ \mathit{LookAt}(\mathit{Chair}),\\
+ &\mathbf{if}\ \mathit{Color}(\mathit{Table},c)\land\mathit{Color}(\mathit{Chair},c)\
+  \mathbf{then}\ \mathit{NoOp}\\
+ &\mathbf{else}\ [\mathit{RemoveLid}(\mathit{Can}_1),\mathit{LookAt}(\mathit{Can}_1),
+   \mathit{RemoveLid}(\mathit{Can}_2),\mathit{LookAt}(\mathit{Can}_2),\\
+ &\qquad\mathbf{if}\ \mathit{Color}(\mathit{Table},c)\land\mathit{Color}(\mathit{can},c)\
+   \mathbf{then}\ \mathit{Paint}(\mathit{Chair},\mathit{can})\\
+ &\qquad\mathbf{else\ if}\ \mathit{Color}(\mathit{Chair},c)\land\mathit{Color}(\mathit{can},c)\
+   \mathbf{then}\ \mathit{Paint}(\mathit{Table},\mathit{can})\\
+ &\qquad\mathbf{else}\ [\mathit{Paint}(\mathit{Chair},\mathit{Can}_1),
+   \mathit{Paint}(\mathit{Table},\mathit{Can}_1)]]]
+\end{align*}
+During execution the agent evaluates a branch condition by checking whether its
+belief state entails the condition or its negation; if several substitutions
+satisfy it (both cans match the table), any may be chosen.
+\end{example}
+
+\begin{definition}[Belief update with percepts]
+After action $a$, predict $\hat b=(b-\Del(a))\cup\Add(a)$. On receiving percept
+literals $p_1,\dots,p_k$, add them; if $p$ has a unique percept schema
+$\mathit{Percept}(p,\ChElPre c)$, also add the literals of $c$; if several
+schemas might apply in $\hat b$, add the disjunction of their preconditions
+(leaving 1-CNF).
+\end{definition}
+
+Contingent plans are found by AND--OR search over belief states (Chapter~4);
+nondeterministic actions (disjunctive effects) need only a modified belief
+update. Cyclic solutions need a loopy variant such as LAO*.
+
+\subsubsection{Online planning}
+
+\begin{definition}[Execution monitoring]\label{def:ch11-monitor}
+\emph{Execution monitoring} detects the need for a new plan. Before executing
+each action the agent performs
+\begin{itemize}
+\item \emph{action monitoring}: check that the action's preconditions still hold;
+\item \emph{plan monitoring}: check that the remaining plan will still succeed,
+      i.e.\ the preconditions of every remaining step not achieved by an
+      earlier remaining step;
+\item \emph{goal monitoring}: check whether a better set of goals is available.
+\end{itemize}
+\end{definition}
+
+Replanning is needed when contingent plans are left incomplete (branches
+labelled \fn{Replan}) or the model is wrong: a \emph{missing precondition}
+(lid removal needs a screwdriver), \emph{missing effect} (paint on the floor),
+\emph{missing fluent} (amount of paint), or \emph{exogenous events}
+(someone knocks over the can; the goal changes). After executing part of the
+\emph{whole plan} from $S$, expecting state $E$ but observing $O$, the agent
+seeks a point $P$ of the original plan (possibly the goal $G$) minimizing the
+cost of the \emph{repair} ($O\to P$) plus the \emph{continuation} ($P\to G$)
+(Fig.~11.12).
+
+\begin{example}[Repair loop]
+Plan:
+\begin{align*}
+[&\mathit{LookAt}(\mathit{Table}),\ \mathit{LookAt}(\mathit{Chair}),\\
+ &\mathbf{if}\ \mathit{Color}(\mathit{Table},c)\land\mathit{Color}(\mathit{Chair},c)\
+  \mathbf{then}\ \mathit{NoOp}\\
+ &\mathbf{else}\ [\mathit{RemoveLid}(\mathit{Can}_1),\ \mathit{LookAt}(\mathit{Can}_1),\\
+ &\qquad\mathbf{if}\ \mathit{Color}(\mathit{Table},c)\land\mathit{Color}(\mathit{Can}_1,c)\
+  \mathbf{then}\ \mathit{Paint}(\mathit{Chair},\mathit{Can}_1)\ \mathbf{else}\ \fn{Replan}]].
+\end{align*}
+Table and can are white, chair black; after painting, the chair
+looks mottled gray. The current state equals the precondition of
+$\mathit{Paint}(\mathit{Chair},\mathit{Can}_1)$, so the repair is empty and
+$\mathit{Paint}$ is retried until the chair is fully painted: a loop arising from
+plan--execute--replan, not from the plan.
+\end{example}
+
+Action monitoring can be unintelligent: with red paint for only the chair, it
+paints the chair, runs out, then replans (perhaps green for both); plan
+monitoring stops the doomed plan immediately, and also exploits
+\emph{serendipity} (someone else paints the table). Partial-order planners
+already record the needed structure; state-space planners can obtain it by
+regressing goal fluents through the plan.
+
+\begin{proposition}[When replanning succeeds]
+Replanning cannot guarantee success (dead ends). If no dead ends exist (a plan
+to the goal exists from every state) and actions are genuinely
+nondeterministic (every such plan has positive success probability on each
+attempt), the agent eventually reaches the goal.
+\end{proposition}
+
+If failure depends on a hidden precondition (an empty can) retrying is futile;
+randomizing among repairs or learning a better model is required.
+
+% ----------------------------------------------------------------------
+\subsection{Time, schedules, and resources}
+
+\emph{Scheduling} adds when actions occur and how long they take;
+\emph{resource constraints} limit concurrent use. We follow ``plan first,
+schedule later''.
+
+\begin{definition}[Job-shop scheduling]\label{def:ch11-jobshop}
+A \emph{job-shop scheduling problem} consists of \emph{jobs}, each a set of
+actions with ordering constraints $A\prec B$; each action has a
+\emph{duration} and resource requirements, each naming a resource type, an
+amount, and whether it is \emph{consumable} (used up, e.g.\ bolts) or
+\emph{reusable} (occupied during the action and then released, e.g.\ a pilot).
+Actions may also produce resources. A \emph{solution} assigns start times
+satisfying all ordering and resource constraints; here the cost is the
+\emph{makespan}, the total duration.
+\end{definition}
+
+\begin{definition}[Aggregation]
+\emph{Aggregation} represents indistinguishable objects as numerical
+quantities, e.g.\ $\mathit{Inspectors}(2)$ instead of
+$\mathit{Inspector}(I_1),\mathit{Inspector}(I_2)$. With 10 concurrent
+$\mathit{Inspect}$ actions and 9 inspectors, failure is detected at once
+rather than after trying all $9!$ assignments.
+\end{definition}
+
+\begin{example}[Car assembly, Fig.~11.13]\label{ex:ch11-cars}
+\begin{align*}
+&\mathit{Jobs}(\{\mathit{AddEngine1}\prec\mathit{AddWheels1}\prec\mathit{Inspect1}\},
+  \{\mathit{AddEngine2}\prec\mathit{AddWheels2}\prec\mathit{Inspect2}\})\\
+&\mathit{Resources}(\mathit{EngineHoists}(1),\mathit{WheelStations}(1),
+  \mathit{Inspectors}(2),\mathit{LugNuts}(500))\\
+&\mathit{Action}(\mathit{AddEngine1},\ \textsc{Duration}\colon30,\
+  \textsc{Use}\colon\mathit{EngineHoists}(1))\\
+&\mathit{Action}(\mathit{AddEngine2},\ \textsc{Duration}\colon60,\
+  \textsc{Use}\colon\mathit{EngineHoists}(1))\\
+&\mathit{Action}(\mathit{AddWheels1},\ \textsc{Duration}\colon30,\
+  \textsc{Consume}\colon\mathit{LugNuts}(20),\ \textsc{Use}\colon\mathit{WheelStations}(1))\\
+&\mathit{Action}(\mathit{AddWheels2},\ \textsc{Duration}\colon15,\
+  \textsc{Consume}\colon\mathit{LugNuts}(20),\ \textsc{Use}\colon\mathit{WheelStations}(1))\\
+&\mathit{Action}(\mathit{Inspect}_i,\ \textsc{Duration}\colon10,\
+  \textsc{Use}\colon\mathit{Inspectors}(1))
+\end{align*}
+Lug nuts are consumed; the other resources are borrowed and released.
+\end{example}
+
+\begin{definition}[Critical path method]\label{def:ch11-cpm}
+View the ordering constraints as a DAG from $\mathit{Start}$ to $\mathit{Finish}$.
+A \emph{path} is a linearly ordered chain of actions from $\mathit{Start}$ to
+$\mathit{Finish}$; the \emph{critical path} is a path of greatest total
+duration. Each action has an \emph{earliest start} $\ChElES$ and \emph{latest
+start} $\ChElLS$, given by
+\begin{align}
+\ChElES(\mathit{Start})&=0, &
+\ChElES(B)&=\max_{A\prec B}\ \ChElES(A)+\mathit{Duration}(A),\label{eq:ch11-es}\\
+\ChElLS(\mathit{Finish})&=\ChElES(\mathit{Finish}), &
+\ChElLS(A)&=\min_{B\succ A}\ \ChElLS(B)-\mathit{Duration}(A),\label{eq:ch11-ls}
+\end{align}
+where the max/min range over immediate predecessors/successors. The
+\emph{slack} of $A$ is $\ChElLS(A)-\ChElES(A)$; the $[\ChElES,\ChElLS]$ pairs
+form a \emph{schedule}.
+\end{definition}
+
+\begin{proposition}[Properties of CPM]\label{prop:ch11-cpm}
+Without resource constraints: (i) \eqref{eq:ch11-es}--\eqref{eq:ch11-ls} are
+computed in $\Oh(Nb)$ time, $N$ the number of actions and $b$ the maximum
+in- or out-degree; (ii) $\ChElES(\mathit{Finish})$ is the minimum makespan and
+equals the duration of the critical path; (iii) every action has slack $\ge0$,
+and the actions with zero slack are exactly those on a critical path; delaying
+any of them delays the whole plan.
+\end{proposition}
+
+\begin{proof}[Proof (supplied)]
+(i) Process actions in topological order for $\ChElES$ and in reverse for
+$\ChElLS$; each value is computed once and scans at most $b$ neighbours.
+(ii) By induction, $\ChElES(B)$ is the longest-path length from $\mathit{Start}$
+to $B$, a lower bound on $B$'s start in any feasible schedule; starting every
+action at $\ChElES$ is feasible. (iii) Symmetrically
+$\ChElES(\mathit{Finish})-\ChElLS(A)$ is the longest-path length from $A$ to
+$\mathit{Finish}$, so $\ChElLS(A)-\ChElES(A)=0$ iff some longest
+$\mathit{Start}$--$\mathit{Finish}$ path passes through~$A$.
+\end{proof}
+
+\begin{example}[CPM for the car assembly, Fig.~11.14]\label{ex:ch11-cpmcars}
+\[
+\begin{array}{lcccc}
+\toprule
+\text{Action} & \text{Duration} & \ChElES & \ChElLS & \text{Slack}\\
+\midrule
+\mathit{Start} & 0 & 0 & 0 & 0\\
+\mathit{AddEngine1} & 30 & 0 & 15 & 15\\
+\mathit{AddWheels1} & 30 & 30 & 45 & 15\\
+\mathit{Inspect1} & 10 & 60 & 75 & 15\\
+\mathit{AddEngine2} & 60 & 0 & 0 & 0\\
+\mathit{AddWheels2} & 15 & 60 & 60 & 0\\
+\mathit{Inspect2} & 10 & 75 & 75 & 0\\
+\mathit{Finish} & 0 & 85 & 85 & 0\\
+\bottomrule
+\end{array}
+\]
+The makespan is 85 minutes; the critical path is
+$\mathit{Start}\to\mathit{AddEngine2}\to\mathit{AddWheels2}\to\mathit{Inspect2}
+\to\mathit{Finish}$; each action of job~1 has 15 minutes of slack.
+\end{example}
+
+\begin{proposition}
+Scheduling with resource constraints is NP-hard.
+\end{proposition}
+
+\begin{proof}[Reason]
+CPM constraints are a conjunction of linear inequalities on start/end times. A
+reusable resource adds ``cannot overlap'' constraints---a disjunction of two
+linear inequalities, one per ordering (e.g.\ the two $\mathit{AddEngine}$
+actions share the hoist)---and these disjunctions make the problem NP-hard.
+\end{proof}
+
+\begin{example}[Resource-constrained car assembly, Fig.~11.15]
+The fastest schedule takes 115 minutes (30 more than 85): $\mathit{AddEngine1}$
+$[0,30]$, $\mathit{AddWheels1}$ $[30,60]$, $\mathit{Inspect1}$ $[60,70]$,
+$\mathit{AddEngine2}$ $[30,90]$, $\mathit{AddWheels2}$ $[90,105]$,
+$\mathit{Inspect2}$ $[105,115]$. Both inspectors are never needed at once, so
+one can be reassigned. The \emph{minimum-slack} heuristic (repeatedly schedule,
+at its earliest start, the unscheduled action with all predecessors scheduled
+and least slack, then update $\ChElES$/$\ChElLS$; cf.\ MRV) gives 130 minutes
+here, since it puts $\mathit{AddEngine2}$ (slack 0) on the hoist first.
+\end{example}
+
+\begin{remark}
+The interval list above is reconstructed from the stated makespan and
+durations (the book shows it only as a timeline figure). With fixed actions and
+orderings, any problem whose actions are individually feasible is solvable by a
+nonoverlapping sequence; but integrating planning with scheduling (reconsidering
+actions in light of durations and overlaps) can yield much easier schedules.
+A 1963 challenge (10 machines, 10 jobs of 100 actions) stayed unsolved for 23
+years.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Analysis of planning approaches}
+
+Planning unites search and logic: a planner either searches for a solution or
+constructively proves one exists. With $n$ propositions there are $2^n$
+states; full decomposability gives an exponential speedup, and negative
+interactions destroy it. SATPlan encodes interactions logically; forward search
+finds covering patterns heuristically, working even with imperfect
+independence. \emph{Portfolio} planners choose among algorithms per problem,
+run them in parallel, or interleave them on a schedule.
+
+\begin{definition}[PlanSAT, Bounded PlanSAT]
+\emph{PlanSAT}: does a given planning problem have a solution?
+\emph{Bounded PlanSAT}: does it have a solution of length at most~$k$? (The
+latter yields optimal plans by varying $k$.)
+\end{definition}
+
+\begin{theorem}[Complexity of planning]\label{thm:ch11-plansat}
+For classical planning both problems are decidable (finitely many states).
+With function symbols the state space is infinite and PlanSAT is only
+semidecidable. For propositionalized problems both lie in PSPACE (and are
+PSPACE-complete in general; Bylander 1994).
+\end{theorem}
+
+\begin{proof}[Proof sketch (supplied)]
+Membership: a nondeterministic procedure stores the current state ($n$ bits)
+and a step counter up to $\min(k,2^n)$, guessing applicable actions; this is
+NPSPACE${}={}$PSPACE by Savitch's theorem. Semidecidability: enumerate plans by
+length; a solution is found if one exists, but nonexistence cannot be detected
+in general.
+\end{proof}
+
+\begin{proposition}[Restricted cases]\label{prop:ch11-restrict}
+With no negative effects, both problems remain NP-hard. With neither negative
+effects nor negative preconditions (and a positive goal), PlanSAT is in~P,
+while Bounded PlanSAT remains NP-hard.
+\end{proposition}
+
+\begin{proof}[Proof (supplied)]
+Without deletes and negative preconditions, the set of true fluents only grows
+and applicability is monotone (\cref{lem:ch11-mono}); applying all applicable
+actions until a fixpoint takes at most $n$ rounds, and a positive goal is
+achievable iff it holds at the fixpoint. Bounded PlanSAT is NP-hard by the
+set-cover reduction of \cref{prop:ch11-ignpre}.
+\end{proof}
+
+\begin{remark}
+\Cref{prop:ch11-restrict} is not in the 4th edition's text (whose
+bibliographical notes give only the PSPACE result); it follows the
+3rd edition and Bylander (1994). In practice the problems of interest are much
+easier than the worst case; the real benefit of the classical formalism is
+accurate domain-independent heuristics.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Chapter summary}
+\begin{itemize}
+  \item Planners operate on explicit factored representations of states and
+        actions, enabling domain-independent heuristics and flexible
+        algorithms.
+  \item PDDL describes initial and goal states as conjunctions of literals and
+        actions by preconditions and effects;
+        $\Result(s,a)=(s-\Del(a))\cup\Add(a)$. Extensions cover time,
+        resources, percepts, contingent and hierarchical plans.
+  \item State-space search runs forward (progression) or backward
+        (regression); heuristics come from relaxations (ignore preconditions,
+        ignore delete lists), abstraction and subgoal independence.
+  \item Other approaches: SAT and CSP encodings, planning graphs, and search in
+        the space of partially ordered plans.
+  \item HTN planning uses HLAs with refinements supplied by the domain
+        designer; angelic semantics with optimistic/pessimistic reachable sets
+        lets provably correct abstract plans be found and committed to.
+  \item Sensorless (conformant) and contingent plans are found by search in
+        belief-state space; 1-CNF belief states are closed under
+        unconditional PDDL updates.
+  \item Online agents use action, plan and goal monitoring and replan when
+        actions fail, exogenous events occur, or the model is wrong.
+  \item Resources are aggregated into numeric pools; scheduling without
+        resource constraints is solved by CPM in $\Oh(Nb)$, while resource
+        constraints make it NP-hard.
+  \item PlanSAT and Bounded PlanSAT are PSPACE-complete for propositional
+        planning.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+For the air cargo problem (\cref{ex:ch11-cargo}), compute the state after each
+step of the six-step solution using \eqref{eq:ch11-result}, checking
+applicability at each step. Which step would become inapplicable if
+$\mathit{Load}(C_2,P_2,\mathit{JFK})$ were moved to the front?
+\end{exercise}
+
+\begin{exercise}[H]
+Regress the goal $\mathit{At}(C_1,\mathit{JFK})\land\mathit{At}(C_2,\mathit{SFO})$
+of \cref{ex:ch11-cargo} over $\mathit{Unload}(C_2,p',\mathit{SFO})$, then over a
+relevant $\mathit{Fly}$ action, using
+\eqref{eq:ch11-regpos}--\eqref{eq:ch11-regneg}. Is $\mathit{Load}(C_1,p,\mathit{JFK})$
+relevant to the original goal? Why not?
+\end{exercise}
+
+\begin{exercise}[H]
+For the Sussman anomaly (\cref{ex:ch11-sussman}), write out the plans a
+linear planner produces for each subgoal order and show where each must undo
+an achieved subgoal. Then give a partial-order plan with causal links for the
+three-step solution and identify the threat that forces
+$\mathit{MoveToTable}(C,A)\prec\mathit{Move}(B,\mathit{Table},C)$.
+\end{exercise}
+
+\begin{exercise}[H]
+Compute $h^{+}$ and the ignore-preconditions (set-cover) heuristic for the
+initial state of the blocks-world problem (\cref{ex:ch11-blocks}). Compare
+both with the true cost~3.
+\end{exercise}
+
+\begin{exercise}
+Write the SATPlan encoding (\cref{def:ch11-satplan}) of the spare tire
+problem for $T=3$, including the successor-state axiom for
+$\mathit{At}(\mathit{Spare},\mathit{Axle})$, and verify that the solution of
+\cref{ex:ch11-tire} gives a model.
+\end{exercise}
+
+\begin{exercise}
+Give an example of two subgoals for which $\fn{Cost}(P_1)+\fn{Cost}(P_2)$
+overestimates the optimal joint cost, and one where it underestimates it
+(\cref{def:ch11-decomp}).
+\end{exercise}
+
+\begin{exercise}
+Show how to compute the precondition and effect of an HLA that has exactly one
+implementation $[a_1,\dots,a_m]$ of primitive actions (all literals positive
+in preconditions), so that the HLA can be treated as a primitive action.
+\end{exercise}
+
+\begin{exercise}[H]
+For $h_1,h_2$ of \cref{ex:ch11-angelic}, list $\ChElReach(s,[h_1,h_2])$ for
+each of the four initial states over $\{A,B\}$ with $C$ false, and decide for
+which of them $[h_1,h_2]$ achieves $A\land C$.
+\end{exercise}
+
+\begin{exercise}
+Given optimistic and pessimistic descriptions of each step, show how to
+compute $\ChElReach^{+}$ and $\ChElReach^{-}$ of a sequence, and prove that the
+resulting sets bound $\ChElReach$ of the sequence.
+\end{exercise}
+
+\begin{exercise}
+Using \cref{prop:ch11-hcount}, compare $b^d$ with $r^{(d-1)/(k-1)}$ for
+$b=r=10$, $d=1000$ and $k\in\{2,10,1000\}$. What does $k=d$ mean?
+\end{exercise}
+
+\begin{exercise}[H]
+In the sensorless vacuum world, progress the belief state $\true$ through
+$[\mathit{Suck},\mathit{Right},\mathit{Suck}]$ and show that it leaves 1-CNF
+after the first step but returns to 1-CNF later. Does the sequence achieve
+$\mathit{CleanL}\land\mathit{CleanR}$?
+\end{exercise}
+
+\begin{exercise}[H]
+Recompute the $[\ChElES,\ChElLS]$ table of \cref{ex:ch11-cpmcars} when
+$\mathit{AddWheels1}$ takes 50 minutes. Which path is now critical and what is
+the makespan?
+\end{exercise}
+
+\begin{exercise}[H]
+For Fig.~11.13 with resource constraints, enumerate both engine-hoist orders,
+schedule every other action as early as possible, and confirm the makespans
+115 and 130. Trace the minimum-slack heuristic to show it picks the worse one.
+\end{exercise}
+
+\begin{exercise}
+Prove that Bounded PlanSAT for propositional problems with no preconditions
+and no delete lists is NP-complete.
+\end{exercise}
+
+\paragraph{Historical notes.}
+STRIPS (Fikes and Nilsson, 1971), the planner of SRI's Shakey robot, ran in
+192\,KB and was modelled on GPS; its language evolved via ADL (Pednault, 1986)
+into PDDL (Ghallab et al., 1998), used in the International Planning
+Competition since 1998. Linear planning was shown incomplete by the Sussman
+anomaly (found by Allen Brown with HACKER); partial-order planning (NOAH,
+NONLIN, UCPOP) then dominated for two decades. Graphplan (Blum and Furst, 1997)
+was orders of magnitude faster than its predecessors, and heuristic state-space
+search (UNPOP, HSP, FF, Fast Downward) won the competitions of the 2000s; the
+portfolio planner Fast Downward Stone Soup won in 2018. HTN planning grew from
+Tate (1975) and Sacerdoti (1977); the angelic semantics is due to Marthi et
+al.\ (2007, 2008). Remote Agent became the first autonomous planner--scheduler
+to control a spacecraft, aboard Deep Space One in 1999.

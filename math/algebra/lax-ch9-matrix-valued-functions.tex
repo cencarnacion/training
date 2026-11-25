@@ -1,0 +1,1691 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\ddt}{\frac{d}{dt}}
+\DeclareMathOperator{\tr}{tr}
+\renewcommand{\Re}{\operatorname{Re}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 9\\[2pt]
+\large Calculus of Vector- and Matrix-Valued Functions\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma and theorem of Chapter~9 is stated with Lax's own label
+(Theorem~5, Lemma~10, equation~(13)$'$, \dots). Earlier chapters are cited as
+``Ch.~7, Theorem~16''. The chapter has five numbered sections, and they are the sections below; the
+chapter's unnumbered introduction comes first. After each result the book's
+argument is outlined when it has steps worth separating. Every step the book skips (``the proof is the
+same as in scalar calculus'', ``easily verified'', ``clearly'', ``a similar argument shows'', or a
+result stated as a book exercise) is marked
+\gapref{gap:conv} and points to a numbered \emph{gap exercise}. Gap exercises
+are numbered consecutively through the chapter. Doing all of them gives complete proofs from
+earlier material and the calculus facts listed next.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Warm-ups.} Each numbered section opens with warm-ups, numbered W$k$.$n$: small concrete examples
+(explicit $2\times2$ and $3\times3$ matrix functions) on which you compute the objects the section defines
+and check its statements by hand. They need only the definitions and statements of that section and
+earlier material, so read those first, do the warm-ups, and then start on the proofs. Answers are in the
+last section; the numerical answers were checked by machine.
+
+\textbf{Standing assumptions.} From calculus of real-valued functions of one real variable we assume
+the mean value theorem, the product and chain rules, the convergence of $\sum c^k/k!$ to $e^c$, and the
+existence of a convergent subsequence in every bounded sequence of complex numbers. A complex-valued
+function is differentiated through its real and imaginary parts. The implicit function theorem (used by
+the book for Theorem~7) and the theory of algebraic singularities (used in Section~4) are not proved in
+the book. Ex.~\ref{gap:thm7} replaces the first by a direct argument, and the second stays an assumption.
+From earlier chapters we use the norm of a matrix and its properties (Ch.~7, Theorem~14), compactness
+(Ch.~7, Theorem~16), the determinant as a multilinear function of the columns (Ch.~5), the spectral
+theorem (Ch.~6, Theorem~7), and the spectral resolution of self-adjoint maps (Ch.~8).
+
+Notation: $\nrm x$ is the Euclidean length of a vector (Ch.~7, (1)) and
+$\nrm A=\max_{\nrm x=1}\nrm{Ax}$ the norm of a matrix (Ch.~7, (32)). A dot denotes $d/dt$. The scalars
+are real or complex in Section~1, complex in Section~2, and the matrices are self-adjoint in
+Sections~3--5. The symbol $\eps(t)$ stands for any scalar, vector or matrix function that tends to zero
+as $t\to0$; as in the book, it is not the same function at each occurrence. In Section~2, $(l,h)$ is
+the \emph{bilinear} pairing $\sum l_ih_i$ of Ch.~3, with no complex conjugate; in Section~3, $(x,y)$ is
+the scalar product.
+
+\textbf{Misprints.} Several of the book's cross-references to earlier chapters carry wrong numbers, and
+there are a few misprinted formulas. Each is corrected in the statement or outline where it occurs and
+is listed again in the final section.
+
+%======================================================================
+\section*{Introduction: convergence of vectors and matrices}
+%======================================================================
+
+\begin{defn}{Definition (convergence; (i), (ii) of p.~121)}
+(i) A sequence $x_k$ of vectors in $\R^n$ \emph{converges} to the vector $x$ if
+$\lim_{k\to\infty}\nrm{x_k-x}=0$.
+(ii) A sequence $A_k$ of $n\times n$ matrices \emph{converges} to $A$ if
+$\lim_{k\to\infty}\nrm{A_k-A}=0$.
+\end{defn}
+
+\begin{result}{Claim (convergence by components)}
+The same notion of convergence results from requiring that each component of $x_k$ tend to the
+corresponding component of $x$ and, for matrices, that each entry of $A_k$ tend to the corresponding
+entry of $A$.
+\end{result}
+
+\begin{gap}[Norm convergence is entrywise convergence]\label{gap:conv}
+\begin{enumerate}[(a)]
+\item For a vector $x$ with components $x_i$ show $|x_i|\le\nrm x\le\sum_i|x_i|$. Deduce the claim for
+vectors.
+\item For a matrix $A=(a_{ij})$ show $|a_{ij}|\le\nrm A\le\bigl(\sum_{i,j}|a_{ij}|^2\bigr)^{1/2}$. Deduce the
+claim for matrices. \emph{Hint:} the first inequality is Ch.~7, Book Ex.~6: $a_{ij}=(Ae_j,e_i)$. For the
+second apply the Schwarz inequality to each component $\sum_ja_{ij}x_j$ of $Ax$.
+\item Show limits are unique, and that $A_k\to A$, $B_k\to B$ imply $A_k+B_k\to A+B$ and $A_kB_k\to AB$.
+\emph{Hint:} $A_kB_k-AB=A_k(B_k-B)+(A_k-A)B$ and Ch.~7, Theorem~14. A convergent sequence is bounded in norm.
+\item (Completeness.) Call $A_k$ a Cauchy sequence if $\nrm{A_m-A_l}\to0$ as $l,m\to\infty$. Show every
+Cauchy sequence of matrices converges. (By (b) each entry is a Cauchy sequence of numbers.)
+\item Show that $A\mapsto\det A$ and $A\mapsto\tr A$ are continuous: $A_k\to A$ implies
+$\det A_k\to\det A$. (They are polynomials in the entries.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The calculus of vector- and matrix-valued functions}
+%======================================================================
+
+\subsection*{Warm-ups}
+The first three warm-ups use the matrix function
+\[
+A(t)=\begin{pmatrix}1&t\\t^2&0\end{pmatrix}.
+\]
+
+\begin{warm}[Derivative and product rule (ii)]\label{w:prodrule}
+Compute $\dot A$. For $x(t)=(t,1)$ compute $A(t)x(t)$ and differentiate it. Compare with $\dot Ax+A\dot x$.
+Check (2)$'$ on $A$.
+\end{warm}
+
+\begin{warm}[The chain rule fails, its trace survives]\label{w:chainfail}
+Compute $A\dot A$ and $\dot AA$. Compute $A^2$ and differentiate it entry by entry. Compare the result with
+$A\dot A+\dot AA$ and with $2A\dot A$. Then check (6)$'$ for $p(s)=s^2$.
+\end{warm}
+
+\begin{warm}[Theorems 2 and 4]\label{w:invdet}
+For $t\ne0$ compute $\det A$ and $A^{-1}$, and differentiate $A^{-1}$ entry by entry. At $t=1$ compare with
+$-A^{-1}\dot AA^{-1}$. Compute $A^{-1}\dot A$ and its trace for general $t$, and check (10) in the form
+$\ddt\det A=\det A\cdot\tr(A^{-1}\dot A)$.
+\end{warm}
+
+\begin{warm}[Book Ex.~6 and 7 on triangular examples]\label{w:exptri}
+Let $N=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$.
+(a) Compute $N^2$ and $e^{tN}$ from (11)$'$.
+(b) For $I+N=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ compute $e^{I+N}$ by Theorem~5(a).
+(c) For $B=\begin{psmallmatrix}1&1\\0&2\end{psmallmatrix}$ compute $B^2$, $B^3$, guess $B^k$, and sum (11)$'$.
+In (b) and (c) compare the determinant of the exponential with $e^{\tr}$, and its eigenvalues with those of
+the exponent.
+\end{warm}
+
+\begin{warm}[Theorem 5(a), (b) on a pair that does not commute]\label{w:expnoncomm}
+Let $F=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$ and $N$ as above. Compute $FN$ and $NF$. Compute
+$e^F$ (note $F^2=F$), then $e^Fe^N$ and $e^Ne^F$. Check that $(F+N)^2=F+N$ and compute $e^{F+N}$. Which of the
+three matrices agree?
+\end{warm}
+
+\begin{warm}[Theorem 5(d), (e) on a rotation]\label{w:exprot}
+Let $J=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$, so $J^*=-J$. Compute $J^2,J^3,J^4$ and sum (11)$'$
+for $e^{tJ}$. Check that $e^{tJ}$ is orthogonal, and that $\ddt e^{tJ}=e^{tJ}J$. What are $e^{tJ}$ for
+$t=\pi/2$, $\pi$, $2\pi$?
+\end{warm}
+
+\begin{defn}{Definition (continuity and differentiability; (1), (1)$'$)}
+Let $x(t)$ be a vector-valued function of the real variable $t$, defined, say, for $t$ in $(0,1)$.
+$x(t)$ is \emph{continuous} at $t_0$ if
+$\lim_{t\to t_0}\nrm{x(t)-x(t_0)}=0$ (1). It is \emph{differentiable} at $t_0$, with derivative
+$\dot x(t_0)$, if
+\[
+\lim_{h\to0}\Bigl\lVert\frac{x(t_0+h)-x(t_0)}{h}-\dot x(t_0)\Bigr\rVert=0.\tag{1$'$}
+\]
+The dot abbreviates $\dot x(t)=\ddt x(t)$. Continuity and differentiability of matrix-valued functions
+are defined similarly.
+\end{defn}
+
+\begin{gap}[The definitions, in components]\label{gap:defs}
+\begin{enumerate}[(a)]
+\item Write out the ``similar'' definitions for a matrix-valued function $A(t)$.
+\item Show $x(t)$ is continuous (differentiable) at $t_0$ iff each component $x_i(t)$ is, and that the
+components of $\dot x$ are the $\dot x_i$. Show the same for the entries of $A(t)$.
+(Ex.~\ref{gap:conv}(a),(b), which hold verbatim for limits $t\to t_0$.)
+\item Show that a function differentiable at $t_0$ is continuous at $t_0$, and that the derivative is
+unique.
+\item Show $\bigl|\nrm{x(t)}-\nrm{x(t_0)}\bigr|\le\nrm{x(t)-x(t_0)}$. So $\nrm{x(t)}$ and $\nrm{A(t)}$ are
+continuous functions of $t$ when $x$ and $A$ are, and they are bounded on every closed subinterval.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1 (the fundamental lemma of differentiation)}
+If $\dot x(t)=0$ for all $t$ in $(0,1)$, then $x(t)$ is constant. The same holds for matrix-valued
+functions.
+\end{result}
+
+\begin{gap}[= Book Ex.~1: prove Theorem 1]\label{gap:fundlemma}
+\begin{enumerate}[(a)]
+\item (Lax's hint.) Fix a vector $y$ and put $\phi(t)=(x(t),y)$. Show $\phi$ is differentiable with
+$\dot\phi=(\dot x,y)$. \emph{Hint:} by the Schwarz inequality
+$\bigl|\tfrac{\phi(t+h)-\phi(t)}h-(\dot x(t),y)\bigr|\le\bigl\lVert\tfrac{x(t+h)-x(t)}h-\dot x(t)\bigr\rVert\,\nrm y$.
+\item So $\dot\phi=0$ on $(0,1)$. Apply the mean value theorem to the real and imaginary parts of $\phi$ to
+get $\phi(t)=\phi(s)$ for all $s,t$.
+\item Conclude: $(x(t)-x(s),y)=0$ for every $y$; take $y=x(t)-x(s)$.
+\item Prove the matrix version, either from (c) applied to $A(t)x$ for each fixed vector $x$, or entry by
+entry.
+\item (Mean value inequality; used in Ex.~\ref{gap:limitderiv}.) If $\nrm{\dot x(t)}\le c$ on an interval,
+show $\nrm{x(t)-x(s)}\le c\,|t-s|$. \emph{Hint:} with $y=x(t)-x(s)$, apply the mean value theorem to
+$\Re(x(\cdot),y)$. Show by the example $x(t)=(\cos t,\sin t)$ on $[0,2\pi]$ that the mean value
+\emph{equality} $x(t)-x(s)=(t-s)\dot x(\tau)$ can fail for vector-valued functions.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Rules of differentiation: linearity (i)--(iv)}
+(i) The sum of two differentiable functions is differentiable, and $\ddt(x+y)=\ddt x+\ddt y$.
+(ii) A constant multiple of a differentiable function is differentiable, and $\ddt(kx(t))=k\ddt x(t)$.
+(iii) Similarly for matrix-valued functions, $\ddt(A(t)+B(t))=\ddt A(t)+\ddt B(t)$.
+(iv) If $A$ is independent of $t$, then $\ddt AB(t)=A\ddt B(t)$.
+\end{result}
+
+\begin{result}{Linear functions (2), (2)$'$}
+Let $l$ be a fixed linear function defined on $\R^n$ and $x(t)$ a differentiable vector-valued function.
+Then $l(x(t))$ is differentiable, and
+\[
+\ddt\,l(x(t))=l\Bigl(\ddt x(t)\Bigr).\tag{2}
+\]
+The same holds for linear functions of matrices. In particular, for the trace (Ch.~5, (35)) and every
+differentiable matrix function $A(t)$,
+\[
+\ddt\tr(A(t))=\tr\Bigl(\ddt A(t)\Bigr).\tag{2$'$}
+\]
+\end{result}
+
+\begin{result}{Product rules (i)--(v)}
+All functions are assumed differentiable.
+\begin{enumerate}[(i)]
+\item Scalar times vector: $\ddt[k(t)x(t)]=\bigl(\tfrac{dk}{dt}\bigr)x(t)+k(t)\ddt x(t)$.
+\item Matrix times vector: $\ddt[A(t)x(t)]=\bigl(\ddt A(t)\bigr)x(t)+A(t)\ddt x(t)$.
+\item Matrix times matrix: $\ddt[A(t)B(t)]=\bigl[\ddt A(t)\bigr]B(t)+A(t)\bigl[\ddt B(t)\bigr]$.
+\item Scalar times matrix: $\ddt[k(t)A(t)]=\bigl[\tfrac{dk}{dt}\bigr]A(t)+k(t)\ddt A(t)$.
+\item Scalar product of two vector functions:
+$\ddt(y(t),x(t))=\bigl(\ddt y(t),x(t)\bigr)+\bigl(y(t),\ddt x(t)\bigr)$.
+\end{enumerate}
+\end{result}
+
+\begin{gap}[``The proof is the same as in scalar calculus'']\label{gap:rules}
+\begin{enumerate}[(a)]
+\item Prove the linearity rules (i)--(iv) from (1)$'$, the triangle inequality and $\nrm{AB}\le\nrm A\nrm B$.
+\item Prove (2). \emph{Hint:} a linear function on $\R^n$ is $l(x)=\sum l_ix_i$, so $|l(x)|\le c\nrm x$ with
+$c=(\sum|l_i|^2)^{1/2}$. Apply $l$ to the difference quotient. Then prove (2)$'$, either the same way or
+from Ex.~\ref{gap:defs}(b).
+\item Prove product rule (iii). \emph{Hint:}
+\[
+A(t+h)B(t+h)-A(t)B(t)=\bigl[A(t+h)-A(t)\bigr]B(t+h)+A(t)\bigl[B(t+h)-B(t)\bigr].
+\]
+Divide by $h$. Where is the continuity of $B$ at $t$ (Ex.~\ref{gap:defs}(c)) used?
+\item Prove (i), (ii), (iv) and (v) by the same splitting. In the complex case the scalar product is
+conjugate-linear in one argument. Check that rule (v) is unaffected. (Each of the five products is
+additive in each factor and satisfies $\nrm{\text{product}}\le\nrm{\text{factor}}\cdot\nrm{\text{factor}}$,
+and that is all the proof uses.)
+\item Note the order of the factors in (iii). Show that $\ddt(AB)=\dot BA+B\dot A$ is \emph{false} for
+$A(t)=\begin{psmallmatrix}0&t\\0&0\end{psmallmatrix}$, $B=\begin{psmallmatrix}0&0\\1&0\end{psmallmatrix}$.
+\item From (v) show $\ddt\nrm{x(t)}^2=2\Re(\dot x,x)$. Deduce that a real vector function of constant
+length is orthogonal to its derivative.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+Let $A(t)$ be a matrix-valued function, differentiable and invertible. Then $A^{-1}(t)$ is also
+differentiable, and
+\[
+\ddt A^{-1}=-A^{-1}\Bigl(\ddt A\Bigr)A^{-1}.\tag{3}
+\]
+\end{result}
+
+\begin{outline}
+The identity $A^{-1}(t+h)-A^{-1}(t)=A^{-1}(t+h)\bigl[A(t)-A(t+h)\bigr]A^{-1}(t)$ is ``easily verified''.
+Divide both sides by $h$ and let $h\to0$ \gapref{gap:inverse}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 2; (c) = Book Ex.~2 (solution in book appendix)]\label{gap:inverse}
+\begin{enumerate}[(a)]
+\item Verify the identity by multiplying out the right side.
+\item Letting $h\to0$ needs $A^{-1}(t+h)\to A^{-1}(t)$, which the book does not mention. Prove it.
+\emph{Hint:} by Ch.~5, Theorem~7 each entry of $A^{-1}$ is a quotient of polynomials in the entries of $A$,
+with denominator $\det A\neq0$. (Or sharpen Ch.~7, Theorem~15 to the bound
+$\nrm{B^{-1}}\le\nrm{A^{-1}}/(1-\nrm{A^{-1}}\nrm{A-B})$ for $\nrm{A-B}<1/\nrm{A^{-1}}$, and use the identity
+with $B=A(t+h)$.)
+\item (Ex.~2.) Derive (3) by differentiating $A^{-1}A=I$ with product rule (iii) and solving for
+$\ddt A^{-1}$. This derivation assumes that $A^{-1}(t)$ is differentiable. Which of (a), (b) proves that?
+\item (The ``subtle twist''.) For $1\times1$ matrices (3) is $-\dot a/a^2$. Show that (3) equals
+$-A^{-2}\dot A$ when $A$ and $\dot A$ commute, but not in general: for
+$A(t)=\begin{psmallmatrix}1&t\\0&2\end{psmallmatrix}$ at $t=0$,
+$-A^{-1}\dot AA^{-1}=\begin{psmallmatrix}0&-1/2\\0&0\end{psmallmatrix}$ while
+$-A^{-2}\dot A=\begin{psmallmatrix}0&-1\\0&0\end{psmallmatrix}$. Check the first against
+$A^{-1}(t)=\begin{psmallmatrix}1&-t/2\\0&1/2\end{psmallmatrix}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The chain rule and its failure (4), (5)}
+For scalar-valued differentiable $f$ and $a$, the composite $f(a(t))$ is differentiable and
+$\ddt f(a(t))=f'(a)\tfrac{da}{dt}$ (4). This rule \emph{fails} for matrix-valued functions: for
+$f(a)=a^2$ the product rule gives $\ddt A^2=A\ddt A+\bigl(\ddt A\bigr)A$, which is not of the form (4).
+More generally, for any positive integer $k$,
+\[
+\ddt A^k=\dot AA^{k-1}+A\dot AA^{k-2}+\dots+A^{k-1}\dot A.\tag{5}
+\]
+\end{result}
+
+\begin{outline}
+Induction on $k$: write $A^k=AA^{k-1}$ and apply the product rule, $\ddt A^k=\dot AA^{k-1}+A\ddt A^{k-1}$
+\gapref{gap:powers}.
+\end{outline}
+
+\begin{gap}[Formula (5)]\label{gap:powers}
+\begin{enumerate}[(a)]
+\item Carry out the induction. In sum notation, (5) reads
+$\ddt A^k=\sum_{j=0}^{k-1}A^j\dot AA^{k-1-j}$.
+\item Let $A(t)=\begin{psmallmatrix}0&1\\t&0\end{psmallmatrix}$. Show that $A^2=tI$, and that
+$A\dot A=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$, $\dot AA=\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix}$.
+So $\ddt A^2=I=A\dot A+\dot AA$, and this differs from $2A\dot A$.
+\item For invertible $A(t)$ and $k\ge1$ show $\ddt A^{-k}=-\sum_{j=1}^{k}A^{-j}\dot AA^{-(k+1-j)}$, from (5)
+applied to $A^{-1}$ and (3).
+\item (The algebraic identity behind (5); used in Ex.~\ref{gap:expdiff}.) For any square matrices $A,B$ show
+$B^k-A^k=\sum_{j=0}^{k-1}B^j(B-A)A^{k-1-j}$, and deduce
+$\nrm{B^k-A^k}\le kc^{k-1}\nrm{B-A}$ when $\nrm A,\nrm B\le c$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3}
+Let $p$ be any polynomial and $A(t)$ a differentiable square matrix-valued function with derivative
+$\dot A$.
+\begin{enumerate}[(a)]
+\item If for a particular value of $t$ the matrices $A(t)$ and $\dot A(t)$ commute, then the chain rule
+in the form (4) holds at $t$:
+\[
+\ddt p(A)=p'(A)\dot A.\tag{6}
+\]
+\item Even if $A(t)$ and $\dot A(t)$ do not commute, a trace of the chain rule remains:
+\[
+\ddt\tr p(A)=\tr\bigl(p'(A)\dot A\bigr).\tag{6$'$}
+\]
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item If $A$ and $\dot A$ commute, (5) becomes $\ddt A^k=kA^{k-1}\dot A$. This is (6) for $p(s)=s^k$, and
+(6) for all polynomials follows by linearity of differentiation.
+\item In general take the trace of (5). Since the trace is commutative,
+$\tr(A^j\dot AA^{k-j-1})=\tr(A^{k-j-1}A^j\dot A)=\tr(A^{k-1}\dot A)$, so
+$\tr\ddt A^k=k\tr(A^{k-1}\dot A)$.
+\item Trace and differentiation commute by (2)$'$. This gives (6)$'$ for $p(s)=s^k$, and then for all
+polynomials as before \gapref{gap:chain}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~125) prints ``holds as $t$'' for ``holds at $t$'' in part (a). It cites ``Theorem~6 of
+Chapter~5'' for the commutativity of the trace; that is Ch.~5, Theorem~8(b), equation (36). (Ch.~5,
+Theorem~6 is the Laplace expansion.)
+\end{remark}
+
+\begin{gap}[Filling in Theorem 3]\label{gap:chain}
+\begin{enumerate}[(a)]
+\item If $A\dot A=\dot AA$, show $A^j\dot A=\dot AA^j$ for all $j$, and rewrite (5).
+\item Write out the ``linearity'' step for $p(s)=\sum c_ks^k$. What happens to the constant term?
+\item Justify step 2: which two matrices are interchanged under the trace?
+\item In (6), show $p'(A)\dot A=\dot Ap'(A)$ when $A$ and $\dot A$ commute.
+\item Check (6)$'$ on Ex.~\ref{gap:powers}(b) with $p(s)=s^2$: $\tr A^2=2t$ and $\tr(2A\dot A)=2$.
+\item For invertible $A(t)$ show $\ddt\tr A^{-1}=-\tr(A^{-2}\dot A)$, the case ``$p(s)=s^{-1}$'' of (6)$'$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Multilinear functions (7)}
+Let $M(a_1,\dots,a_k)$ be a multilinear function and $x_1(t),\dots,x_k(t)$ differentiable vector
+functions. Then $M(x_1,\dots,x_k)$ is differentiable, and
+\[
+\ddt M(x_1,\dots,x_k)=M(\dot x_1,x_2,\dots,x_k)+\dots+M(x_1,\dots,x_{k-1},\dot x_k).\tag{7}
+\]
+\end{result}
+
+\begin{outline}
+Since $M$ is multilinear, $M(x_1(t+h),\dots,x_k(t+h))-M(x_1(t),\dots,x_k(t))$ equals
+\begin{align*}
+&M\bigl(x_1(t+h)-x_1(t),\,x_2(t+h),\dots,x_k(t+h)\bigr)\\
+&\quad{}+M\bigl(x_1(t),\,x_2(t+h)-x_2(t),\,x_3(t+h),\dots,x_k(t+h)\bigr)\\
+&\quad{}+\dots+M\bigl(x_1(t),\dots,x_{k-1}(t),\,x_k(t+h)-x_k(t)\bigr).
+\end{align*}
+Divide by $h$ and let $h\to0$ \gapref{gap:multilinear}.
+\end{outline}
+
+\begin{gap}[``The proof is straightforward'']\label{gap:multilinear}
+\begin{enumerate}[(a)]
+\item Verify the telescoping identity, first for $k=2$.
+\item The limit $h\to0$ needs the continuity of $M$: if $y_j(h)\to y_j$ for each $j$, then
+$M(y_1(h),\dots,y_k(h))\to M(y_1,\dots,y_k)$. Prove it. \emph{Hint:} expanding each argument in the unit
+vectors shows that $M$ is a polynomial in the components of its arguments.
+\item Recover product rules (i)--(iii) as the case $k=2$ of (7), with vectors or matrices as arguments.
+\item Show (7) also holds when $M$ is only real-multilinear (additive in each argument and homogeneous for
+real factors), and recover product rule (v) in the complex case.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Derivative of a determinant (8), (8)$'$}
+For the determinant $D$ as a function of the columns $x_1,\dots,x_n$ of a differentiable matrix $X(t)$,
+\[
+\ddt D(x_1,\dots,x_n)=D(\dot x_1,x_2,\dots,x_n)+\dots+D(x_1,\dots,x_{n-1},\dot x_n).\tag{8}
+\]
+If $X(0)=I$, that is $x_j(0)=e_j$, then
+$D(e_1,\dots,e_{j-1},\dot x_j(0),e_{j+1},\dots,e_n)=\dot x_{jj}(0)$, and so
+\[
+\ddt\det X(t)\Big|_{t=0}=\tr\dot X(0).\tag{8$'$}
+\]
+\end{result}
+
+\begin{result}{Theorem 4}
+Let $Y(t)$ be a differentiable square matrix-valued function. Then for those values of $t$ for which
+$Y(t)$ is invertible,
+\[
+\ddt\log\det Y=\tr\Bigl(Y^{-1}\ddt Y\Bigr).\tag{10}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Let $Y(0)$ be invertible, define $X(t)=Y(0)^{-1}Y(t)$, so that $Y(t)=Y(0)X(t)$ (9) and $X(0)=I$.
+\item By the product rule for determinants, $\det Y(t)=\det Y(0)\det X(t)$ (9)$'$.
+\item Setting (9) and (9)$'$ into (8)$'$:
+$[\det Y(0)]^{-1}\ddt\det Y(t)\big|_{t=0}=\tr\bigl[Y^{-1}(0)\dot Y(0)\bigr]$, that is
+$\ddt\log\det Y(t)\big|_{t=0}=\tr\bigl[Y^{-1}(t)\dot Y(t)\bigr]_{t=0}$.
+\item There is nothing special about $t=0$, so the relation holds for all $t$ \gapref{gap:logdet}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in (8)$'$ and Theorem 4]\label{gap:logdet}
+\begin{enumerate}[(a)]
+\item (``Easily evaluated.'') Write $\dot x_j(0)=\sum_i\dot x_{ij}(0)e_i$ and use multilinearity. Why do
+the terms with $i\ne j$ vanish? (Ch.~5, Property~(i).) Deduce (8)$'$.
+\item In step 3, compute $\dot X(0)=Y(0)^{-1}\dot Y(0)$ (linearity rule (iv)) and derive the displayed
+relation.
+\item (``Nothing special about $t=0$.'') For fixed $t_0$ with $Y(t_0)$ invertible, apply steps 1--3 to
+$Z(t)=Y(t_0+t)$.
+\item For real $Y$ the determinant may be negative, and for complex $Y$ it is complex. Show that in all
+cases the content of (10) is
+\[
+\ddt\det Y=\det Y\cdot\tr\bigl(Y^{-1}\dot Y\bigr),
+\]
+and that this is what steps 1--3 prove.
+\item Check on $Y(t)=\begin{psmallmatrix}1&t\\t&2\end{psmallmatrix}$: $\det Y=2-t^2$, and
+$\tr(Y^{-1}\dot Y)=-2t/(2-t^2)$.
+\item (A form valid without invertibility.) From (8) and the Laplace expansion (Ch.~5, Theorem~6) show
+$\ddt\det Y=\sum_{i,j}(-1)^{i+j}\det Y_{ij}\,\dot y_{ij}$, where $Y_{ij}$ is the $(ij)$th minor. Using Ch.~5,
+Theorem~7, show this agrees with (d) when $Y$ is invertible.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The matrix exponential (11)--(13)$'$}
+The Taylor series $e^s=\sum_0^\infty\dfrac{s^k}{k!}$ (11) also serves to define $e^A$ for any square
+matrix $A$:
+\[
+e^A=\sum_{k=0}^\infty\frac{A^k}{k!}.\tag{11$'$}
+\]
+With the partial sums $e_m(A)=\sum_{k=0}^m\dfrac{A^k}{k!}$ (12), for $l<m$
+\[
+e_m(A)-e_l(A)=\sum_{k=l+1}^m\frac{A^k}{k!}\quad(13),\qquad
+\nrm{e_m(A)-e_l(A)}\le\sum_{k=l+1}^m\frac{\nrm A^k}{k!}.\quad(13)'
+\]
+The right side of (13)$'$ tends to zero as $l,m\to\infty$, uniformly for all matrices whose norm is less
+than any preassigned constant.
+\end{result}
+
+\begin{remark}
+The book (p.~127) prints the lower limit of the sums in (13) and (13)$'$ as $j+1$; it must be $l+1$. On
+p.~128 it says ``the right-hand side of (13) tends to zero'' where the scalar estimate refers to
+(13)$'$.
+\end{remark}
+
+\begin{gap}[Convergence of the exponential series]\label{gap:expconv}
+\begin{enumerate}[(a)]
+\item Derive (13)$'$ from (13) with Ch.~7, Theorem~14: $\nrm{A^k}\le\nrm A^k$ and the triangle inequality.
+\item (``It boils down to showing that the difference of the partial sums tends to zero.'') Conclude from
+(13)$'$ that $e_m(A)$ is a Cauchy sequence, and from Ex.~\ref{gap:conv}(d) that it converges. Show
+\[
+\nrm{e^A}\le e^{\nrm A},\qquad\nrm{e^A-e_m(A)}\le\sum_{k>m}\frac{c^k}{k!}\quad\text{whenever }\nrm A\le c.
+\]
+The second bound is the uniformity statement.
+\item Show $e^0=I$, that $e^D$ is diagonal with entries $e^{d_i}$ when $D$ is diagonal with entries $d_i$, and
+that $e^{SAS^{-1}}=Se^AS^{-1}$.
+\item For a self-adjoint $H$ with spectral resolution $H=\sum a_jP_j$, show that (11)$'$ agrees with the
+definition $e^H=\sum e^{a_j}P_j$ of Ch.~8, (33)$'$. \emph{Hint:} $e_m(H)=\sum_je_m(a_j)P_j$ by Ch.~8, (33).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 5}
+\begin{enumerate}[(a)]
+\item If $A$ and $B$ are commuting square matrices, $e^{A+B}=e^Ae^B$.
+\item If $A$ and $B$ do not commute, then in general $e^{A+B}\ne e^Ae^B$.
+\item If $A(t)$ depends differentiably on $t$, so does $e^{A(t)}$.
+\item If for a particular value of $t$, $A(t)$ and $\dot A(t)$ commute, then $\ddt e^A=e^A\dot A$.
+\item If $A$ is anti-self-adjoint, $A^*=-A$, then $e^A$ is unitary.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[(a)]
+\item Follows from the definition (11)$'$ of $e^{A+B}$ after $(A+B)^k$ is expressed as
+$\sum\binom kjA^jB^{k-j}$, valid for commuting variables \gapref{gap:expsum}.
+\item A single example: $A=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$,
+$B=\begin{psmallmatrix}0&0\\1&0\end{psmallmatrix}$. Then $A^2=0=B^2$,
+$e^A=I+A=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$, $e^B=I+B=\begin{psmallmatrix}1&0\\1&1\end{psmallmatrix}$,
+\[
+e^Ae^B=\begin{pmatrix}2&1\\1&1\end{pmatrix},\qquad e^Be^A=\begin{pmatrix}1&1\\1&2\end{pmatrix}.
+\]
+These differ, so at least one differs from $e^{A+B}$; actually both do \gapref{gap:expexample}.
+\item Uses the following principle. Let $E_m(t)$ be differentiable matrix-valued functions on an interval
+such that (i) $E_m(t)$ converges uniformly to a limit $E(t)$, and (ii) the derivatives $\dot E_m(t)$ converge
+uniformly to a limit $F(t)$. \emph{Conclusion:} $E$ is differentiable and $\dot E=F$
+\gapref{gap:limitderiv}. Apply it to $E_m(t)=e_m(A(t))$. It was shown that $E_m(t)\to e^{A(t)}$ uniformly;
+``a similar argument'' shows $\dot E_m(t)$ converges \gapref{gap:expdiff}.
+\item Follows from the explicit formula for $\ddt e^{A(t)}$ obtained by differentiating (11)$'$ termwise
+\gapref{gap:expdiff}.
+\item Forming the adjoint is linear and continuous, so the adjoint of (11)$'$ can be taken term by term:
+$(e^A)^*=\sum\bigl(\tfrac{A^k}{k!}\bigr)^*=\sum\tfrac{(A^*)^k}{k!}=e^{A^*}=e^{-A}$. By part (a),
+$(e^A)^*e^A=e^{-A}e^A=e^0=I$. By Ch.~7, (45), $e^A$ is unitary \gapref{gap:expunitary}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Theorem 5(a)]\label{gap:expsum}
+Let $AB=BA$, and put $\alpha=\nrm A$, $\beta=\nrm B$.
+\begin{enumerate}[(a)]
+\item Prove the binomial formula $(A+B)^k=\sum_j\binom kjA^jB^{k-j}$ by induction. Where is $AB=BA$ used?
+Show the formula fails for the pair in Theorem~5(b) with $k=2$.
+\item Deduce $e_m(A+B)=\sum_{j+l\le m}\dfrac{A^jB^l}{j!\,l!}$, while
+$e_m(A)e_m(B)=\sum_{j\le m,\ l\le m}\dfrac{A^jB^l}{j!\,l!}$.
+\item Show $\nrm{e_m(A)e_m(B)-e_m(A+B)}\le e_m(\alpha)e_m(\beta)-e_m(\alpha+\beta)$, and that the right side
+tends to $e^\alpha e^\beta-e^{\alpha+\beta}=0$. \emph{Hint:} the difference in (b) is a sum over the pairs
+with $j,l\le m<j+l$; the same pairs occur in the scalar difference, with nonnegative terms.
+\item Conclude with Ex.~\ref{gap:conv}(c): $e_m(A)e_m(B)\to e^Ae^B$.
+\item Deduce that $e^A$ is always invertible, with inverse $e^{-A}$, and that $e^{(s+t)A}=e^{sA}e^{tA}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 5(b); (b) = Book Ex.~3 (solution in book appendix)]\label{gap:expexample}
+\begin{enumerate}[(a)]
+\item Do the ``easy to see'' and ``brief calculation'' steps of the example: $A^2=B^2=0$, the values of
+$e^A$, $e^B$, and the two products.
+\item (Ex.~3.) Calculate $e^{A+B}=\exp\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$. \emph{Answer:} with
+$C=A+B$, $C^2=I$, so $C^k=C$ for odd $k$ and $=I$ for even $k$, and
+\[
+e^C=(\cosh1)\,I+(\sinh1)\,C=\begin{pmatrix}\cosh1&\sinh1\\\sinh1&\cosh1\end{pmatrix}
+\approx\begin{pmatrix}1.543&1.175\\1.175&1.543\end{pmatrix}.
+\]
+(The appendix rounds to $1.54$ and $1.17$.) This differs from both $e^Ae^B$ and $e^Be^A$.
+\item Show $\exp\begin{psmallmatrix}0&-t\\t&0\end{psmallmatrix}
+=\begin{psmallmatrix}\cos t&-\sin t\\\sin t&\cos t\end{psmallmatrix}$. \emph{Hint:} the square of
+$J=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$ is $-I$.
+\item Show that $e^{A+B}=e^Ae^B$ does not imply $AB=BA$: take
+$A=\begin{psmallmatrix}0&0\\0&2\pi i\end{psmallmatrix}$ and
+$B=\begin{psmallmatrix}0&1\\0&2\pi i\end{psmallmatrix}$. Show $AB\ne BA$, and that $e^A=e^B=e^{A+B}=I$.
+\emph{Hint:} $B$ and $A+B$ each have two distinct eigenvalues, all of them integer multiples of $2\pi i$;
+use Ex.~\ref{gap:expconv}(c).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~4: differentiating a limit]\label{gap:limitderiv}
+Prove the Conclusion: if $E_m\to E$ uniformly and $\dot E_m\to F$ uniformly on an interval, then $E$ is
+differentiable and $\dot E=F$.
+\begin{enumerate}[(a)]
+\item Fix $t$ in the interval. For $s\ne t$ put $\Phi_m(s)=\dfrac{E_m(s)-E_m(t)}{s-t}$ and
+$\Phi(s)=\dfrac{E(s)-E(t)}{s-t}$. Apply the mean value inequality of Ex.~\ref{gap:fundlemma}(e) to the vector
+functions $(E_m(\cdot)-E_l(\cdot))x$, $\nrm x=1$, and get
+\[
+\nrm{\Phi_m(s)-\Phi_l(s)}\le\sup_\tau\nrm{\dot E_m(\tau)-\dot E_l(\tau)}.
+\]
+\item Let $l\to\infty$: $\nrm{\Phi_m(s)-\Phi(s)}\le\sup_\tau\nrm{\dot E_m(\tau)-F(\tau)}=:\eta_m$, for all
+$s\ne t$, and $\eta_m\to0$.
+\item Given $\eta>0$ choose $m$ with $\eta_m<\eta$ and $\nrm{\dot E_m(t)-F(t)}<\eta$. Then choose $\delta$
+with $\nrm{\Phi_m(s)-\dot E_m(t)}<\eta$ for $0<|s-t|<\delta$. Conclude $\nrm{\Phi(s)-F(t)}<3\eta$.
+\item Where was hypothesis (i) used? Show that it can be weakened to convergence of $E_m(t_0)$ at a single
+point $t_0$ of a bounded interval.
+\item Show that (i) alone is not enough: $E_m(t)=m^{-1}\sin(m^2t)$ tends uniformly to $0$, and
+$\dot E_m(0)=m$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~5: the derivative of $e^{A(t)}$; Theorem 5(c), (d)]\label{gap:expdiff}
+Let $E_m(t)=e_m(A(t))$.
+\begin{enumerate}[(a)]
+\item By (5), $\dot E_m=\sum_{k=1}^m\dfrac1{k!}\sum_{j=0}^{k-1}A^j\dot AA^{k-1-j}$. Show the $k$th term has
+norm at most $\dfrac{\nrm A^{k-1}\nrm{\dot A}}{(k-1)!}$.
+\item (Lax's ``similar argument''.) Suppose $\nrm{A(t)}\le c$ and $\nrm{\dot A(t)}\le c'$ on the interval.
+Show $\nrm{\dot E_m(t)-\dot E_l(t)}\le c'\sum_{k=l+1}^m\dfrac{c^{k-1}}{(k-1)!}$, so that $\dot E_m$ converges
+uniformly. With Ex.~\ref{gap:expconv}(b) and Ex.~\ref{gap:limitderiv} conclude that $e^{A(t)}$ is
+differentiable and
+\[
+\ddt e^{A(t)}=\sum_{k=1}^\infty\frac1{k!}\sum_{j=0}^{k-1}A^j\dot AA^{k-1-j}.
+\]
+\item The bound $\nrm{A(t)}\le c$ holds on every closed subinterval (Ex.~\ref{gap:defs}(d)). The bound on
+$\nrm{\dot A}$ holds there if $\dot A$ is continuous, but the derivative of a function that is merely
+differentiable can be unbounded near a point (scalar example: $t^2\sin(t^{-2})$ near $0$). The next part
+proves (c) of Theorem~5 with no extra hypothesis.
+\item (Direct proof at a point $t_0$.) Write $A=A(t_0)$, $B=A(t_0+h)$. For $|h|$ small, $\nrm B\le c$ and
+$\nrm{(B-A)/h}\le c'$. By Ex.~\ref{gap:powers}(d),
+\[
+\frac{e^B-e^A}{h}=\sum_{k=1}^\infty\frac1{k!}\sum_{j=0}^{k-1}B^j\,\frac{B-A}{h}\,A^{k-1-j}.
+\]
+The $k$th term is bounded in norm by $c'c^{k-1}/(k-1)!$ independently of $h$, and it tends to
+$\frac1{k!}\sum_jA^j\dot AA^{k-1-j}$ as $h\to0$. Deduce that the left side tends to the series in (b).
+\emph{Hint:} given $\eta>0$, first choose $K$ so that the tail $k>K$ of the bounding series is $<\eta$.
+\item (Theorem~5(d).) If $A$ and $\dot A$ commute at $t$, show the series in (b) equals
+$\sum_{k\ge1}\frac{A^{k-1}}{(k-1)!}\dot A=e^A\dot A=\dot Ae^A$.
+\item Deduce $\ddt e^{tA}=Ae^{tA}=e^{tA}A$ for a constant matrix $A$.
+\item Show (d) of Theorem~5 fails without commutativity. For $A,B$ as in Theorem~5(b), compute
+$\ddt e^{A+tB}\big|_{t=0}$ from the series: only $k=1,2,3$ contribute, giving
+$B+\tfrac12(AB+BA)+\tfrac16ABA=\begin{psmallmatrix}1/2&1/6\\1&1/2\end{psmallmatrix}$, whereas
+$e^AB=\begin{psmallmatrix}1&0\\1&0\end{psmallmatrix}$ and $Be^A=\begin{psmallmatrix}0&0\\1&1\end{psmallmatrix}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 5(e)]\label{gap:expunitary}
+\begin{enumerate}[(a)]
+\item (``Forming the adjoint is a linear and continuous operation.'') Show $(A^k)^*=(A^*)^k$,
+$e_m(A)^*=e_m(A^*)$, and that $A_m\to A$ implies $A_m^*\to A^*$ (Ch.~7, Theorem~14(iv)). Conclude
+$(e^A)^*=e^{A^*}$.
+\item Why does part (a) of Theorem~5 apply to $-A$ and $A$?
+\item Show conversely: if $e^{tA}$ is unitary for all real $t$, then $A^*=-A$. \emph{Hint:} differentiate
+$(e^{tA})^*e^{tA}=I$ at $t=0$ with Ex.~\ref{gap:expdiff}(f).
+\item Show that for self-adjoint $H$, $e^H$ is self-adjoint and positive, and $e^{iH}$ is unitary.
+\item For a real antisymmetric $A$ show $e^A$ is orthogonal with determinant $1$ (use
+Ex.~\ref{gap:detexp}). Ex.~\ref{gap:expexample}(c) is an example.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~6 (solution in book appendix): $\det e^A=e^{\tr A}$]\label{gap:detexp}
+\begin{enumerate}[(a)]
+\item Put $Y(t)=e^{At}$. Show $\dot Y=AY=YA$, that $Y(t)$ is invertible, and that $Y^{-1}\dot Y=A$.
+\item Apply (10) in the form of Ex.~\ref{gap:logdet}(d): $f(t)=\det Y(t)$ satisfies $\dot f=(\tr A)f$,
+$f(0)=1$. Show $\ddt\bigl(f(t)e^{-t\tr A}\bigr)=0$ and conclude $\det e^{At}=e^{t\tr A}$. Set $t=1$.
+\item Check on Ex.~\ref{gap:expexample}(b): $\cosh^21-\sinh^21=1=e^0$. Check on a diagonal matrix.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+The book (p.~129) prints the formula of Exercise~6 as ``$\det e^A=eA$''. The appendix solution (p.~290)
+has the intended statement $\det\exp A=\exp(\tr A)$.
+\end{remark}
+
+\begin{gap}[= Book Ex.~7 (solution in book appendix): the eigenvalues of $e^A$]\label{gap:expeig}
+Prove that all eigenvalues of $e^A$ are of the form $e^a$, $a$ an eigenvalue of $A$.
+\begin{enumerate}[(a)]
+\item (The easy half.) If $Ah=ah$, show $e_m(A)h=e_m(a)h$ and $e^Ah=e^ah$. So every $e^a$ is an
+eigenvalue of $e^A$.
+\item (Lax's route.) By Ch.~6, Theorem~4 the eigenvalues of $e_m(A)$ are the numbers $e_m(a)$, $a$ an
+eigenvalue of $A$. Now $e_m(A)\to e^A$ and $e_m(a)\to e^a$. Let $b$ be an eigenvalue of $e^A$. Theorem~6
+below is stated for the eigenvalues of the approximating matrices; here one needs that every eigenvalue
+of the \emph{limit} is a limit of eigenvalues of $e_m(A)$. Get this from Ex.~\ref{gap:roots}(e), and
+conclude $b=e^a$ for one of the finitely many $a$.
+\item (A second route, with multiplicities.) Let $N_i$ be the space of generalized eigenvectors of $A$ for
+the eigenvalue $a_i$. Show $N_i$ is mapped into itself by $e^A$, that $e^A=e^{a_i}e^{A-a_iI}$, and that
+$e^N-I=NC$ with $C$ commuting with $N$, so that $e^N-I$ is nilpotent when $N$ is. Conclude that every
+vector of $N_i$ is a generalized eigenvector of $e^A$ for $e^{a_i}$. With $\C^n=N_1\oplus\dots\oplus N_j$
+(Ch.~6, Theorem~7) and Theorem~11 below, deduce that the multiplicity of $b$ as a root of the
+characteristic polynomial of $e^A$ is the sum of the multiplicities of those $a_i$ with $e^{a_i}=b$.
+\item Different eigenvalues of $A$ can give the same eigenvalue of $e^A$: for
+$A=\begin{psmallmatrix}0&-2\pi\\2\pi&0\end{psmallmatrix}$ the eigenvalues are $\pm2\pi i$ and $e^A=I$.
+\item Derive $\det e^A=e^{\tr A}$ from (c), given that $\det$ and $\tr$ are the product and the sum of
+the eigenvalues counted with multiplicity.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Reminder}
+For \emph{self-adjoint} matrices $H$, $f(H)$ was defined in Ch.~8, (33)$'$ for a broad class of functions.
+\end{result}
+
+%======================================================================
+\section{Simple eigenvalues of a matrix}
+%======================================================================
+
+\subsection*{Warm-ups}
+Several warm-ups use the matrix function
+\[
+A(t)=\begin{pmatrix}1&2\\t&3\end{pmatrix},\qquad\dot A=\begin{pmatrix}0&0\\1&0\end{pmatrix},
+\]
+for which $A(0)$ has the simple eigenvalues $1$ and $3$.
+
+\begin{warm}[Theorem 6 on a sequence]\label{w:eigconv}
+Let $A_m=\begin{psmallmatrix}0&1\\m^{-2}&0\end{psmallmatrix}$, which converges to
+$\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$. Find the eigenvalues of $A_m$ and of the limit. For
+$\eps=\frac1{100}$, which $k$ does Theorem~6 need? For which $m$ do the entries of $A_m$ differ from those of
+the limit by less than $\frac1{100}$?
+\end{warm}
+
+\begin{warm}[Theorem 7 on $A(t)$]\label{w:eigsimple}
+Compute $p(s,t)=\det(sI-A(t))$ and its two roots. Let $a(t)$ be the root with $a(0)=1$. Compute $\dot a(0)$
+from the explicit formula, and again as $-\dfrac{\partial p/\partial t}{\partial p/\partial s}$ at $s=1$, $t=0$.
+\end{warm}
+
+\begin{warm}[Lemma 9 and (15) on a $3\times3$ matrix]\label{w:lemma9}
+Let $A=\begin{psmallmatrix}1&1&0\\0&2&1\\0&0&3\end{psmallmatrix}$, with characteristic polynomial
+$p(s)=(s-1)(s-2)(s-3)$, and take $a=2$. Write $A-2I$ and compute the determinants of its three $2\times2$
+principal minors. Compare their sum with $p'(2)$. For the $i$ whose minor is invertible, find the
+eigenvector with $h_i=1$ from (15), and check $Ah=2h$.
+\end{warm}
+
+\begin{warm}[Formula (16) on $A(t)$]\label{w:eigvec}
+For $A(t)$ and the eigenvalue $a(t)$ of \ref{w:eigsimple}, take $i=1$. Write $A_{11}(t)-a(t)I$ and $c^{(1)}(t)$,
+both $1\times1$, and compute $h(t)$ from (16). Check that the first row of $(A(t)-a(t)I)h(t)=0$ holds as
+well. Compute $\dot h(0)$.
+\end{warm}
+
+\begin{warm}[Lemma 10 and Theorem 11 on two matrices]\label{w:multiplicity}
+Let $A=\begin{psmallmatrix}2&1&0\\0&2&0\\0&0&3\end{psmallmatrix}$ and
+$B=\begin{psmallmatrix}2&0&0\\0&2&0\\0&0&3\end{psmallmatrix}$. Both have characteristic polynomial
+$(s-2)^2(s-3)$, so $a=2$ has multiplicity $k=2$. Find the nullspaces of $A-2I$, $(A-2I)^2$ and $B-2I$ and
+their dimensions. What is the index $d$ of the eigenvalue $2$ of $A$?
+\end{warm}
+
+\begin{warm}[Formulas (24) and (26) on $A(t)$]\label{w:eigderiv}
+At $t=0$, for each of the eigenvalues $1$ and $3$ of $A(0)$ find $h$ with $A(0)h=ah$ and $l$ with
+$A(0)^Tl=al$. Compute $(l,h)$ and $(l,\dot Ah)$, and $\dot a(0)$ from (24). Compare with the exact roots of
+\ref{w:eigsimple}, and the sum of the two derivatives with $\tr\dot A$. For $a=1$ solve (26) for $\dot h$ and
+compare with \ref{w:eigvec}.
+\end{warm}
+
+The field of scalars is $\C$.
+
+\begin{result}{Theorem 6}
+The eigenvalues depend continuously on the matrix in the following sense. If $\{A_m\}$ is a convergent
+sequence of square matrices, in the sense that all entries of $A_m$ converge to the corresponding entry
+of $A$, then the set of eigenvalues of $A_m$ converges to the set of eigenvalues of $A$. That is, for
+every $\eps>0$ there is a $k$ such that all eigenvalues of $A_m$ are, for $m>k$, contained in discs of
+radius $\eps$ centered at the eigenvalues of $A$.
+\end{result}
+
+\begin{outline}
+The eigenvalues of $A_m$ are the roots of $p_m(s)=\det(sI-A_m)$. Since $A_m\to A$ entrywise, the
+coefficients of $p_m$ tend to the coefficients of $p$. ``Since the roots of polynomials depend
+continuously on the coefficients'', the theorem follows \gapref{gap:roots}.
+\end{outline}
+
+\begin{gap}[The roots of a polynomial depend continuously on the coefficients]\label{gap:roots}
+Let $p_m(s)=s^n+c_1^{(m)}s^{n-1}+\dots+c_n^{(m)}$ and $p(s)=s^n+c_1s^{n-1}+\dots+c_n$ with
+$c_j^{(m)}\to c_j$ for each $j$.
+\begin{enumerate}[(a)]
+\item Show the coefficients of $\det(sI-A)$ are polynomials in the entries of $A$, so that $A_m\to A$
+gives $c_j^{(m)}\to c_j$.
+\item Show every root $s$ of $s^n+c_1s^{n-1}+\dots+c_n$ satisfies $|s|\le\max\bigl(1,\sum|c_j|\bigr)$. So
+the roots of all the $p_m$ lie in one bounded set.
+\item (Theorem~6.) Suppose the conclusion fails: for some $\eps>0$ and infinitely many $m$, $p_m$ has a
+root $s_m$ at distance $\ge\eps$ from every root of $p$. Pass to a convergent subsequence $s_m\to s_*$
+and show $p(s_*)=\lim p_m(s_m)=0$, a contradiction.
+\item (With multiplicities.) Let $a$ be a root of $p$ of multiplicity $k$ and let $\eps>0$ be less than
+half the distance from $a$ to the other roots of $p$. Show that for $m$ large, $p_m$ has
+\emph{exactly} $k$ roots, counted with multiplicity, in the disc $|s-a|<\eps$. \emph{Hint:} write
+$p_m(s)=\prod_{i=1}^n(s-s_i^{(m)})$. If the count were $\ne k$ for infinitely many $m$, pass to a
+subsequence along which every $s_i^{(m)}$ converges, say to $\sigma_i$. The coefficients of $p_m$ are
+polynomials in the $s_i^{(m)}$, so $p(s)=\prod(s-\sigma_i)$, and exactly $k$ of the $\sigma_i$ equal $a$.
+\item Deduce the two-sided statement: every eigenvalue of $A$ is a limit of eigenvalues of $A_m$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 7}
+Let $A(t)$ be a differentiable square matrix-valued function of the real variable $t$. Suppose that
+$A(0)$ has an eigenvalue $a_0$ of multiplicity one, in the sense that $a_0$ is a simple root of the
+characteristic polynomial of $A(0)$. Then for $t$ small enough, $A(t)$ has an eigenvalue $a(t)$ that
+depends differentiably on $t$ and equals $a_0$ at zero: $a(0)=a_0$.
+\end{result}
+
+\begin{outline}
+The characteristic polynomial $\det(sI-A(t))=p(s,t)$ is a polynomial of degree $n$ in $s$ whose
+coefficients are differentiable functions of $t$. That $a_0$ is a simple root of $A(0)$ means
+$p(a_0,0)=0$ and $\dfrac{\partial}{\partial s}p(s,0)\big|_{s=a_0}\ne0$. By the implicit function theorem
+the equation $p(s,t)=0$ has a solution $s=a(t)$ in a neighborhood of $t=0$ that depends differentiably on
+$t$ \gapref{gap:thm7}.
+\end{outline}
+
+\begin{gap}[Theorem 7 without the implicit function theorem]\label{gap:thm7}
+The usual implicit function theorem asks for continuous partial derivatives and real variables; here $s$
+is complex and $A$ is only assumed differentiable. The following argument uses only Theorem~6.
+\begin{enumerate}[(a)]
+\item Show the coefficients of $p(s,t)$ are differentiable in $t$, and that $a_0$ is a simple root of a
+polynomial $p$ iff $p(a_0)=0\ne p'(a_0)$.
+\item By Ex.~\ref{gap:roots}(d) with $k=1$: there are $\eps,\delta>0$ such that for $|t|<\delta$,
+$A(t)$ has exactly one eigenvalue $a(t)$ in the disc $|s-a_0|<\eps$, it is a simple root, and $a(t)\to a_0$
+as $t\to0$. (Apply Ex.~\ref{gap:roots} along arbitrary sequences $t_m\to0$.)
+\item Write $p(s,t)-p(a_0,t)=(s-a_0)\,q(s,t)$, where $q$ is a polynomial in $s$ with coefficients continuous
+in $t$ and $q(a_0,0)=\partial p/\partial s(a_0,0)\ne0$. Setting $s=a(t)$ and using $p(a_0,0)=0$:
+\[
+\frac{a(t)-a_0}{t}=-\frac{p(a_0,t)-p(a_0,0)}{t}\cdot\frac1{q(a(t),t)}
+\ \longrightarrow\ -\frac{\partial p/\partial t\,(a_0,0)}{\partial p/\partial s\,(a_0,0)}.
+\]
+So $a$ is differentiable at $0$.
+\item Why is $a$ differentiable at every $t$ with $|t|<\delta$, not only at $0$?
+\item Check the formula in (c) on $A(t)=\begin{psmallmatrix}1&1\\t&2\end{psmallmatrix}$, $a_0=1$:
+$p=s^2-3s+2-t$, $\dot a(0)=-1$, and indeed $a(t)=\tfrac12\bigl(3-\sqrt{1+4t}\bigr)$.
+\item Show simplicity is needed: $A(t)=\begin{psmallmatrix}0&1\\t&0\end{psmallmatrix}$ has eigenvalues
+$\pm\sqrt t$, which are not differentiable at $t=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 8}
+Let $A(t)$ be a differentiable matrix-valued function of $t$, $a(t)$ an eigenvalue of $A(t)$ of
+multiplicity one. Then we can choose an eigenvector $h(t)$ of $A(t)$ pertaining to the eigenvalue $a(t)$
+to depend differentiably on $t$.
+\end{result}
+
+``Can be chosen'', because an eigenvector is determined only up to a scalar factor: inserting a
+nondifferentiable factor $k(t)$ spoils differentiability, and even continuity.
+
+\begin{result}{Lemma 9}
+Let $A$ be an $n\times n$ matrix, $p$ its characteristic polynomial, $a$ some simple root of $p$. Then at
+least one of the $(n-1)\times(n-1)$ principal minors of $A-aI$ has nonzero determinant, where the $i$th
+principal minor is the matrix remaining when the $i$th row and $i$th column of $A$ are removed.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Subtracting $aI$ from $A$, take the eigenvalue to be zero. Then $p(0)=0$ and $(dp/ds)(0)\ne0$.
+\item Let $c_1,\dots,c_n$ be the columns of $A$ and $e_1,\dots,e_n$ the unit vectors, so
+$sI-A=(se_1-c_1,\dots,se_n-c_n)$. By (8),
+\[
+\frac{dp}{ds}(0)=\frac{d}{ds}\det(sI-A)\Big|_{s=0}
+=\det(e_1,-c_2,\dots,-c_n)+\dots+\det(-c_1,-c_2,\dots,-c_{n-1},e_n).
+\]
+\item By Ch.~5, Lemma~4 and Corollary~5, the $i$th determinant on the right is $(-1)^{n-1}$ times the
+determinant of the $i$th principal minor. So $(dp/ds)(0)$ is $(-1)^{n-1}$ times the sum of the determinants
+of the $(n-1)\times(n-1)$ principal minors, and at least one of them is nonzero \gapref{gap:lemma9}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~131) cites ``Lemma~2 of Chapter~5'' for step 3. The result about a determinant with a unit
+vector as a column is Ch.~5, Lemma~4, extended to any column in Corollary~5. On the same page, the proof
+of Theorem~8 opens ``We need the following lemma'' and is closed by an end-of-proof box; the actual proof
+of Theorem~8 follows Lemma~9.
+\end{remark}
+
+\begin{gap}[Filling in Lemma 9]\label{gap:lemma9}
+\begin{enumerate}[(a)]
+\item (Step 1.) Show the characteristic polynomial of $A-aI$ is $p(s+a)$, so $a$ is a simple root of $p$
+iff $0$ is a simple root for $A-aI$. The principal minors in the statement are those of $A-aI$.
+\item (Step 2.) Apply (8) with $s$ in place of $t$. What is the derivative of the column $se_j-c_j$?
+\item (Step 3.) Show $\det(-c_1,\dots,e_i,\dots,-c_n)=(-1)^{n-1}\det A_{ii}$, with $e_i$ in the $i$th place.
+\emph{Hint:} by Ch.~5, Corollary~5 with $j=i$ the sign $(-1)^{i+i}$ is $+1$ and the determinant is that of
+the $(ii)$th minor of the matrix, which is $-A_{ii}$, of order $n-1$.
+\item Conclude the general formula $p'(s)=\sum_{i=1}^n\det\,(sI-A)_{ii}$. Check it for $n=2$.
+\item Show the converse of Lemma~9 fails: for $A=\begin{psmallmatrix}1&1\\-1&-1\end{psmallmatrix}$ and
+$a=0$ the two $1\times1$ principal minors are $-1$ and $1$, both nonzero, yet $0$ is a double root of
+$p(s)=s^2$, because the minors sum to zero.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Consequences of Lemma 9: (14)--(16)}
+Let $A$ be as in Lemma~9 with eigenvalue $a=0$, and let the $i$th principal minor $A_{ii}$ have nonzero
+determinant. Let $h$ be an eigenvector, $Ah=0$, and $h^{(i)}$ the vector obtained from $h$ by omitting the
+$i$th component. If the $i$th component of $h$ were zero, then
+\[
+A_{ii}h^{(i)}=0,\tag{14}
+\]
+and since $A_{ii}$ is invertible, $h^{(i)}=0$ and $h=0$, a contradiction. So the $i$th component of $h$ is
+not zero. Normalize it to be $1$. The remaining components satisfy
+\[
+A_{ii}h^{(i)}=c^{(i)},\tag{14$'$}
+\]
+where $c^{(i)}$ is $-1$ times the $i$th column of $A$ with the $i$th component removed. So
+\[
+h^{(i)}=A_{ii}^{-1}c^{(i)}.\tag{15}
+\]
+\end{result}
+
+\begin{outline}
+(\emph{Proof of Theorem 8.}) $A(0)$ and $a(0)$ satisfy the hypothesis of Lemma~9, so some
+$A_{ii}(0)-a(0)I$ is invertible. Since $A(t)$ and $a(t)$ depend continuously on $t$,
+$A_{ii}(t)-a(t)I$ is invertible for $t$ small. For such $t$ set the $i$th component of $h(t)$ equal to $1$
+and determine the rest by (15):
+\[
+h^{(i)}(t)=\bigl(A_{ii}(t)-a(t)I\bigr)^{-1}c^{(i)}(t).\tag{16}
+\]
+All terms on the right depend differentiably on $t$, so $h(t)$ does \gapref{gap:thm8}.
+\end{outline}
+
+\begin{remark}
+On p.~131 the sentence introducing (14) has lost some words (``Suppose it were denote by $h^{(i)}$
+\dots''); the meaning is ``suppose it were zero; denote by $h^{(i)}$ \dots''. The book cites ``Theorem~5
+of Chapter~5'' for ``nonzero determinant implies invertible''; that is Ch.~5, Corollary~3. On p.~132 the
+book writes ``a matrix $A_{ii}(0)$ is invertible'' and prints (16) as $h^i(t)=A_{ii}^{-1}(t)c^i(t)$. Since
+the eigenvalue $a(t)$ is no longer zero, the matrix to invert is $A_{ii}(t)-a(t)I$, as the book's own
+preceding sentence says, and (16) is stated above in that form.
+\end{remark}
+
+\begin{gap}[Filling in (14)--(16) and Theorem 8]\label{gap:thm8}
+\begin{enumerate}[(a)]
+\item Write $Ah=0$ row by row. Show that the rows $j\ne i$ give (14) when $h_i=0$ and (14)$'$ when $h_i=1$.
+\item For $t\neq0$ the eigenvalue is $a(t)$. Show the rows $j\ne i$ of $(A(t)-a(t)I)h=0$ with $h_i=1$ read
+$\bigl(A_{ii}(t)-a(t)I\bigr)h^{(i)}=c^{(i)}(t)$, where $c^{(i)}(t)$ is formed from the $i$th column of
+$A(t)$ itself. (Subtracting $a(t)I$ changes only diagonal entries.)
+\item (``It follows from Theorem~6.'') Show $\det\bigl(A_{ii}(t)-a(t)I\bigr)$ is a continuous function of $t$,
+nonzero at $t=0$, hence nonzero for $t$ small.
+\item The vector $h(t)$ defined by $h_i=1$ and (16) satisfies $n-1$ of the $n$ equations
+$(A(t)-a(t)I)h=0$. Show it satisfies the $i$th as well. \emph{Hint:} $a(t)$ is an eigenvalue, so there is
+an eigenvector $k\ne0$. By the argument for (14), $k_i\ne0$; normalize $k_i=1$. Then $k^{(i)}$ solves the
+same invertible system as $h^{(i)}$.
+\item Show the right side of (16) is differentiable (Theorems~2 and~7, product rule (ii)).
+\item Show every other differentiable choice is $k(t)h(t)$ with $k$ a differentiable nonvanishing scalar
+function, for $t$ small.
+\item Compute $h(t)$ for Ex.~\ref{gap:thm7}(e) with $a(t)$ the eigenvalue near $1$: with $i=1$,
+$h(t)=\bigl(1,\ t/(a(t)-2)\bigr)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 10}
+Let $A$ be an $n\times n$ matrix, $p$ its characteristic polynomial. Let $a$ be some root of $p$ of
+multiplicity $k$. Then the nullspace of $(A-aI)$ is at most $k$-dimensional.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Take $a=0$. Then $p(0)=\dots=\dfrac{d^{k-1}}{ds^{k-1}}p(0)=0$ and $\dfrac{d^k}{ds^k}p(0)\ne0$.
+\item Differentiating $\det(sI-A)$ $k$ times as in Lemma~9, the $k$th derivative of $p$ at $0$ is a sum of
+determinants of principal minors of order $(n-k)\times(n-k)$. So at least one of these is nonzero, say
+the minor $A^{(k)}$ obtained by removing from $A$ the $i$th rows and columns, $i=1,\dots,k$.
+\item Claim: the nullspace $N$ of $A$ contains no nonzero vector whose first $k$ components are all zero.
+If $h$ is such a vector and $h^{(k)}$ is $h$ with the first $k$ components removed, then $Ah=0$ gives
+$A^{(k)}h^{(k)}=0$ (17). Since $\det A^{(k)}\ne0$, $h^{(k)}=0$, so $h=0$.
+\item If $\dim N>k$, then by Ch.~3, Corollary~A the $k$ linear conditions $h_1=0,\dots,h_k=0$ would be
+satisfied by some nonzero $h$ in $N$. So $\dim N\le k$ \gapref{gap:lemma10}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~132) cites ``Corollary~A of Theorem~1 in Chapter~3''; Corollary~A belongs to Ch.~3,
+Theorem~2.
+\end{remark}
+
+\begin{gap}[Filling in Lemma 10]\label{gap:lemma10}
+For a set $J\subseteq\{1,\dots,n\}$ let $M_J$ denote the matrix $M$ with the rows and columns in $J$
+removed.
+\begin{enumerate}[(a)]
+\item Show $\dfrac{d^k}{ds^k}\det(sI-A)=k!\sum_{|J|=k}\det\,(sI-A)_J$. \emph{Hint:} apply (8) $k$ times. A
+column $se_j-c_j$ differentiated twice is zero, so only $k$ distinct columns are differentiated, and each
+set $J$ of $k$ columns arises in $k!$ orders. A determinant whose columns $j\in J$ are $e_j$ equals the
+determinant with those rows and columns removed (Ch.~5, Corollary~5, applied $k$ times with sign $+1$).
+\item Deduce $p^{(k)}(0)=k!\,(-1)^{n-k}\sum_{|J|=k}\det A_J$, and more generally that the coefficient of $s^k$
+in $p$ is $(-1)^{n-k}$ times the sum of the principal minors of $A$ of order $n-k$. Check $k=n-1$
+(trace) and $k=0$ (determinant).
+\item (``Say the minor obtained by removing the first $k$ rows and columns.'') Justify this normalization:
+renumbering the coordinates replaces $A$ by $QAQ^{-1}$ with $Q$ a permutation matrix, which changes neither
+$p$ nor the dimension of the nullspace.
+\item Derive (17): which rows of $Ah=0$ are used?
+\item Give the last step without Corollary~A: the linear map $N\to\C^k$, $h\mapsto(h_1,\dots,h_k)$ has
+trivial nullspace by step 3, so $\dim N\le k$ (Ch.~3, Theorem~2).
+\item Show the inequality can be strict: $A=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$ has $k=2$ and
+$\dim N=1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 11}
+Let $A$ be an $n\times n$ matrix, $p$ its characteristic polynomial, $a$ some root of $p$ of multiplicity
+$k$. The dimension of the space of generalized eigenvectors of $A$ pertaining to the eigenvalue $a$ is
+$k$.
+\end{result}
+
+This is the statement announced in Ch.~6 (after (36)).
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item By Ch.~6 the space of generalized eigenvectors is the nullspace of $(A-aI)^d$, where $d$ is the index
+of the eigenvalue $a$. Take $a=0$.
+\item The characteristic polynomial $p_d$ of $A^d$ is expressed through $p$: with $\omega$ a primitive
+$d$th root of unity, $sI-A^d=\prod_{j=0}^{d-1}\bigl(s^{1/d}I-\omega^jA\bigr)$, so
+\[
+p_d(s)=\det(sI-A^d)=\prod_{j=0}^{d-1}\det\bigl(s^{1/d}I-\omega^jA\bigr)
+=\pm\prod_{j=0}^{d-1}\det\bigl(\omega^{-j}s^{1/d}I-A\bigr)=\pm\prod_{j=0}^{d-1}p\bigl(\omega^{-j}s^{1/d}\bigr).\tag{18}
+\]
+\item Since $0$ is a root of $p$ of multiplicity $k$, $p(s)\sim\mathrm{const.}\,s^k$ as $s\to0$. By (18),
+$p_d(s)\sim\mathrm{const.}\,s^k$ as $s\to0$, so $p_d$ also has a root of multiplicity $k$ at $0$. By
+Lemma~10 the nullspace of $A^d$ is \emph{at most} $k$-dimensional.
+\item Equality: let $a_1,\dots,a_j$ be the roots of $p$ with multiplicities $k_1,\dots,k_j$. Then
+$\sum k_i=n$ (19). Let $N_i$ be the space of generalized eigenvectors for $a_i$. By the spectral theorem
+(Ch.~6, Theorem~7), $\C^n=N_1\oplus\dots\oplus N_j$, so $n=\sum\dim N_i$ (20). $N_i$ is the nullspace of
+$(A-a_iI)^{d_i}$, and we have shown $\dim N_i\le k_i$ (21). Setting this into (20), $n\le\sum k_i$.
+Comparing with (19), equality holds in every inequality (21) \gapref{gap:thm11}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 11]\label{gap:thm11}
+\begin{enumerate}[(a)]
+\item Prove $x^d-y^d=\prod_{j=0}^{d-1}(x-\omega^jy)$ for commuting $x,y$, and apply it with $x=\sigma I$,
+$y=A$, where $\sigma$ is any fixed $d$th root of $s$. (Compare the roots of $x^d-y^d$ as a polynomial in $x$.)
+\item Justify the sign in (18): $\det(\sigma I-\omega^jA)=\omega^{jn}\det(\omega^{-j}\sigma I-A)$, and
+$\prod_{j=0}^{d-1}\omega^{jn}=\bigl(\omega^{d(d-1)/2}\bigr)^n=\pm1$.
+\item (Step 3, made precise.) Write $p(s)=s^kr(s)$ with $r(0)\ne0$. Show from (18), with $s=\sigma^d$, that
+$p_d(s)=\pm s^k\prod_jr(\omega^{-j}\sigma)$, and that the product tends to $r(0)^d\ne0$ as $s\to0$. Why does
+this show that the polynomial $p_d$ has a root of multiplicity exactly $k$ at $0$?
+\item Check (18) on $A=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$, $d=2$.
+\item For general $a$, apply the case $a=0$ to $A-aI$ (Ex.~\ref{gap:lemma9}(a)).
+\item Write out step 4. Where is the fundamental theorem of algebra used, and where the directness of the
+sum in Ch.~6, Theorem~7 (Ch.~6, (36))?
+\item (The corollary used below.) If $a$ is a simple root of $p$, show the eigenspace of $a$ is
+one-dimensional and there are no generalized eigenvectors for $a$ other than eigenvectors: if
+$(A-aI)^2m=0$ then $(A-aI)m=0$.
+\item Deduce that a self-adjoint matrix has an eigenvalue $a$ of multiplicity $k$ (as a root of $p$) iff
+its eigenspace for $a$ has dimension $k$ (Ch.~8, Theorem~4).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The derivatives of a simple eigenvalue and its eigenvector (22)--(26)}
+Let $a(t)$ be a simple root of the characteristic polynomial of $A(t)$ and $h(t)$ the eigenvector:
+\[
+Ah=ah.\tag{22}
+\]
+$A$ and $A^T$ have the same characteristic polynomial, so $a$ is also an eigenvalue of $A^T$:
+\[
+A^Tl=al.\tag{22$'$}
+\]
+By Theorem~11 the space of solutions of (22)$'$ is one-dimensional, and $A^T$ has no generalized
+eigenvectors for $a$. Differentiating (22),
+\[
+\dot Ah+A\dot h=\dot ah+a\dot h.\tag{23}
+\]
+Let $l$ act on (23): $(l,\dot Ah)+(l,A\dot h)=\dot a(l,h)+a(l,\dot h)$ (23)$'$. By the definition of the
+transpose (Ch.~3, (9)) and (22)$'$, $(l,A\dot h)=(A^Tl,\dot h)=a(l,\dot h)$, and after cancellation
+\[
+(l,\dot Ah)=\dot a\,(l,h).\tag{24}
+\]
+\emph{Claim:} $(l,h)\ne0$, so (24) determines $\dot a$. Then $\dot h$ is determined from (23), rearranged as
+\[
+(A-aI)\dot h=(\dot a-\dot A)h,\tag{26}
+\]
+up to a multiple of $h$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Suppose $(l,h)=0$. Claim: then $(A^T-aI)m=l$ (25) has a solution $m$. By Ch.~3, Theorem~5$'$, the
+range of $T=A^T-aI$ consists of the vectors annihilated by the nullspace of $T^T=A-aI$. That nullspace
+consists of the multiples of $h$. So if $(l,h)=0$, $l$ is in the range of $A^T-aI$.
+\item Such an $m$ would be a generalized eigenvector of $A^T$, contrary to the fact that there are none.
+\item (26) has a solution $\dot h$ if its right side is annihilated by the nullspace of $A^T-aI$ (Ch.~3,
+Theorem~5$'$ again). That nullspace consists of the multiples of $l$, and (24) is precisely this
+requirement \gapref{gap:deriv}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~135) cites ``Theorem~2$'$ of Chapter~3'' twice; the result on the range of a map and the
+nullspace of its transpose is Ch.~3, Theorem~5$'$.
+\end{remark}
+
+\begin{gap}[Filling in (22)--(26)]\label{gap:deriv}
+\begin{enumerate}[(a)]
+\item Show $\det(sI-A^T)=\det(sI-A)$ (Ch.~5: a matrix and its transpose have the same determinant).
+\item Differentiating (22) presupposes that $a$ and $h$ are differentiable. Which theorems provide this?
+\item Derive (23)$'$ and (24). Check that with the bilinear pairing $(l,x)=\sum l_ix_i$ one has
+$(l,Ax)=(A^Tl,x)$ for complex matrices, with no conjugation.
+\item (Step 2.) If $(A^T-aI)m=l$ with $l\ne0$ satisfying (22)$'$, show $m$ and $l$ are linearly independent
+vectors in the nullspace of $(A^T-aI)^2$. Why does this contradict Theorem~11 for $A^T$?
+(Ex.~\ref{gap:thm11}(g).)
+\item So $\dot a=\dfrac{(l,\dot Ah)}{(l,h)}$. Check on Ex.~\ref{gap:thm7}(e): $h=(1,0)$, $l=(1,-1)$,
+$\dot A=\begin{psmallmatrix}0&0\\1&0\end{psmallmatrix}$, giving $\dot a(0)=-1$.
+\item Let $A(t)$ be self-adjoint with a simple eigenvalue $a$ (which is real). Show $l=\bar h$ satisfies
+(22)$'$, and that the formula in (e) becomes $\dot a=\dfrac{(\dot Ah,h)}{(h,h)}$ in the scalar product of
+$\C^n$. Check on $A(t)=\begin{psmallmatrix}2+t&1\\1&2\end{psmallmatrix}$, $a(0)=3$: $\dot a(0)=\tfrac12$,
+in agreement with $a(t)=\tfrac12\bigl(4+t+\sqrt{t^2+4}\bigr)$.
+\item (Step 3.) Show the solutions of (26) are $\dot h+kh$, $k$ a scalar. Show this is consistent with
+replacing $h(t)$ by $k(t)h(t)$.
+\item (Connection with Ch.~6.) Deduce $(l,h)\ne0$ also from Ch.~6, Theorem~17, which extends to generalized
+eigenvectors: $l$ annihilates the generalized eigenvectors of $A$ for every eigenvalue other than $a$. If
+also $(l,h)=0$, then $l$ annihilates all of $\C^n$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Multiple eigenvalues}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[The $2\times2$ formulas on numbers]\label{w:twobytwo}
+Take $b=1$, $c=2$, $d=4$, so $A=\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$. Compute the two eigenvalues
+from the formula for $a$. Compute $k$ and the ratio $y/x$ for the larger eigenvalue, and check that the
+resulting $h$ is an eigenvector. Find $y/x$ for the smaller eigenvalue and check that the two eigenvectors
+are orthogonal.
+\end{warm}
+
+\begin{warm}[The data of Theorem 12]\label{w:thm12data}
+Let
+\[
+A(t)=\begin{pmatrix}1&t&t\\t&1&t\\t&t&3\end{pmatrix}.
+\]
+Find the multiple eigenvalue $a_0$ of $A(0)$, its multiplicity $k$, the eigenspace $N$, and the matrices of
+$P$, $\dot A(0)$ and $P\dot A(0)P$. Find the eigenvalues $d_i$ of $P\dot A(0)P$ on $N$ and normalized
+eigenvectors $w_i$. Does the hypothesis of Theorem~12 hold?
+\end{warm}
+
+\begin{warm}[The conclusions of Theorem 12, checked exactly]\label{w:thm12exact}
+For the same $A(t)$:
+(a) Check that $(1,-1,0)$ is an eigenvector of $A(t)$ for every $t$. What is its eigenvalue, and which
+$d_i$, $w_i$ does it match?
+(b) Compute $A(t)(x,x,y)$. Deduce that the other two eigenvalues are the roots of
+$s^2-(4+t)s+3+3t-2t^2$. Let $a_1(t)$ be the root with $a_1(0)=1$. Compute $\dot a_1(0)$.
+(c) The eigenvector for $a_1(t)$ is $(1,1,\beta(t))$. Find $\beta(t)$ from the first row of $A(t)h=a_1(t)h$
+and show $\beta(t)\to0$ as $t\to0$, as (31) and part (iii) require.
+\end{warm}
+
+\begin{warm}[The hypothesis is sufficient, not necessary]\label{w:thm12fail}
+Let $A(t)=\begin{psmallmatrix}1+t^2&t^2\\t^2&1+t^2\end{psmallmatrix}$. Compute $\dot A(0)$ and say why
+Theorem~12 does not apply at $t=0$. Find the eigenvalues and eigenvectors of $A(t)$ anyway. Are they
+differentiable in $t$?
+\end{warm}
+
+Generalized eigenvectors are hard to avoid for general matrices, so this section treats only
+self-adjoint matrices, which have none. Even then additional assumptions are needed for the
+eigenvectors to depend continuously on a parameter.
+
+\begin{result}{Example ($2\times2$; discontinuous eigenvectors)}
+Let $A=\begin{pmatrix}b&c\\c&d\end{pmatrix}$ with $b,c,d$ real functions of $t$, $c(0)=0$,
+$b(0)=d(0)=1$, so that $A(0)=I$ has $1$ as a double eigenvalue. The eigenvalues are
+\[
+a=\frac{b+d\pm\sqrt{(b-d)^2+4c^2}}{2}.
+\]
+For the eigenvector $h=\binom xy$, the first component of $Ah=ah$ is $bx+cy=ax$, so
+$\dfrac yx=\dfrac{a-b}{c}$. With the abbreviation $(d-b)/c=k$,
+\[
+\frac yx=\frac{a-b}{c}=\frac{k+\sqrt{k^2+4}}{2}.
+\]
+Choose $k(t)=\sin(t^{-1})$, $c(t)=\exp(-|t|^{-1})$, $b\equiv1$, $d=1+ck$. The entries of $A(t)$ are
+$C^\infty$ functions, yet $y/x$ is discontinuous as $t\to0$.
+\end{result}
+
+\begin{gap}[The example]\label{gap:example}
+\begin{enumerate}[(a)]
+\item Derive the formula for $a$, and the formula for $y/x$ for the larger eigenvalue (the $+$ sign;
+$c>0$). What is $y/x$ for the smaller eigenvalue? Check that the two eigenvectors are orthogonal.
+\item Show $c(t)=\exp(-|t|^{-1})$, $c(0)=0$, is $C^\infty$ with all derivatives zero at $0$, and that
+$c(t)\sin(t^{-1})$ is $C^\infty$ too. \emph{Hint:} every derivative for $t\ne0$ is $c(t)$ times a
+polynomial in $t^{-1}$, $\sin(t^{-1})$, $\cos(t^{-1})$, and $c(t)t^{-m}\to0$ for every $m$.
+\item Show $y/x$ takes the value $\tfrac12(1+\sqrt5)$ at $t=1/(2\pi m+\pi/2)$ and $\tfrac12(-1+\sqrt5)$
+at $t=1/(2\pi m-\pi/2)$, so it has no limit as $t\to0$. No normalization of $h(t)$ is continuous at $0$.
+\item Show the two eigenvalues $a(t)=1+c\,\tfrac12\bigl(k\pm\sqrt{k^2+4}\bigr)$ are nevertheless
+differentiable at $t=0$, with derivative $0$.
+\item Show the hypothesis of Theorem~12 below fails here: $\dot A(0)=0$, so $P\dot A(0)P=0$ has a double
+eigenvalue on $N=\R^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Heuristic derivation (27)--(29)}
+Let $A(t)$ be differentiable with self-adjoint values, and let $A(0)$ have the eigenvalue $a_0$ of
+multiplicity $k>1$. By Theorem~11 the generalized eigenspace has dimension $k$, and since $A(0)$ is
+self-adjoint the eigenvectors $A(0)h=a_0h$ form a $k$-dimensional space $N$. Take eigenvectors $h(t)$ and
+eigenvalues $a(t)$ of $A(t)$, $a(0)=a_0$, \emph{presumed} to depend differentiably on $t$. Then (23) holds;
+at $t=0$,
+\[
+\dot Ah+A\dot h=\dot ah+a\dot h.\tag{27}
+\]
+Let $P$ be the orthogonal projection onto $N$ (Ch.~8, (29)--(32)). Then
+\[
+PA=aP\quad(28),\qquad Ph=h\ \text{ for }h\in N.\quad(28)'
+\]
+Applying $P$ to (27) gives $P\dot Ah+PA\dot h=\dot aPh+aP\dot h$, and with (28), (28)$'$,
+$P\dot APh+aP\dot h=\dot ah+aP\dot h$, so
+\[
+P\dot APh=\dot ah.\tag{29}
+\]
+$\dot A$ is self-adjoint, hence so is $P\dot AP$, and $P\dot AP$ maps $N$ into itself. Equation (29) says
+that $\dot a(0)$ must be one of the eigenvalues of $P\dot AP$ on $N$, and $h(0)$ an eigenvector.
+\end{result}
+
+\begin{gap}[Filling in (27)--(29)]\label{gap:heuristic}
+\begin{enumerate}[(a)]
+\item Prove (28), where $A=A(0)$ and $a=a_0$: from the spectral resolution $A=\sum a_jP_j$ and Ch.~8, (31),
+$PA=AP=aP$.
+\item Derive (29) from (27), noting where $h=h(0)\in N$ is used.
+\item Show $\dot A(t)$ is self-adjoint (the adjoint is continuous and linear, Ex.~\ref{gap:expunitary}(a)),
+that $(P\dot AP)^*=P\dot AP$, and that $P\dot AP$ maps $N$ into $N$ and $N^\perp$ to $0$.
+\item In the example of Ex.~\ref{gap:example}, with $c(t)=t$, $b\equiv1$, $d\equiv1$ instead, compute
+$P\dot A(0)P$, its eigenvalues $\pm1$ and eigenvectors $(1,\pm1)$, and compare with the exact eigenvalues
+$1\pm t$ of $A(t)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 12}
+Let $A(t)$ be a differentiable function of the real variable $t$ whose values are self-adjoint matrices.
+Suppose that at $t=0$, $A(0)$ has an eigenvalue $a_0$ of multiplicity $k>1$. Denote by $N$ the eigenspace
+of $A(0)$ with eigenvalue $a_0$, and by $P$ the orthogonal projection onto $N$. Assume that the
+self-adjoint mapping $P\dot A(0)P$ of $N$ into $N$ has $k$ \emph{distinct} eigenvalues $d_i$,
+$i=1,\dots,k$. Denote by $w_i$ corresponding normalized eigenvectors. Then for $t$ small enough, $A(t)$
+has $k$ eigenvalues $a_j(t)$, $j=1,\dots,k$, near $a_0$, with the following properties:
+\begin{enumerate}[(i)]
+\item $a_j(t)$ depend differentiably on $t$ and tend to $a_0$ as $t\to0$.
+\item For $t\ne0$, the $a_j(t)$ are distinct.
+\item The corresponding eigenvector $h_j(t)$,
+\[
+A(t)h_j(t)=a_j(t)h_j(t),\tag{30}
+\]
+can be so normalized that $h_j(t)$ tends to $w_j$ as $t\to0$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item For $t$ small the characteristic polynomial of $A(t)$ differs little from that of $A(0)$, which has a
+$k$-fold root at $a_0$. So the former has exactly $k$ roots that approach $a_0$ as $t\to0$. These are the
+$a_j(t)$. By Ch.~8, Theorem~4 the corresponding eigenvectors $h_j(t)$ can be chosen to form an orthonormal
+set \gapref{gap:setup}.
+\item Lemma~13: $\nrm{(I-P)h_j(t)}\to0$.
+\item Subtract (32)$'$ below from (30) and divide by $t$; dropping the subscript $j$,
+\[
+\frac{A(t)-A(0)}{t}h(t)+A(0)\frac{h(t)-Ph(t)}{t}=\frac{a(t)-a(0)}{t}h(t)+a(0)\frac{h(t)-Ph(t)}{t}.
+\]
+Apply $P$. By (28), $PA(0)=aP$, and since $P^2=P$ the second terms on the two sides are zero:
+\[
+P\frac{A(t)-A(0)}{t}h(t)=\frac{a(t)-a(0)}{t}Ph(t).\tag{34}
+\]
+\item Since $\dfrac{A(t)-A(0)}t=\dot A(0)+\eps(t)$ and, by (31), $h(t)=Ph(t)+\eps(t)$,
+\[
+P\dot A(0)P\,Ph(t)=\frac{a(t)-a(0)}{t}Ph(t)+\eps(t).\tag{35}
+\]
+\item With $P\dot A(0)Pw_i=d_iw_i$, expand $Ph(t)=\sum x_iw_i$ (36), the $x_i$ functions of $t$. Then
+\[
+\sum x_i\Bigl(d_i-\frac{a(t)-a(0)}{t}\Bigr)w_i=\eps(t).\tag{35$'$}
+\]
+\item The $w_i$ are an orthonormal basis of $N$, so $\nrm{Ph(t)}^2=\sum|x_i|^2$. By (31) and
+$\nrm{h(t)}=1$,
+\[
+\nrm{Ph(t)}^2=\sum|x_i(t)|^2=1-\eps(t)\quad(37),\qquad
+\sum\Bigl|d_i-\frac{a(t)-a(0)}{t}\Bigr|^2|x_i(t)|^2=\eps(t).\quad(37)'
+\]
+\item Combining (37) and (37)$'$: for each small $t$ there is an index $j$ such that
+\[
+\text{(i) }\Bigl|d_j-\frac{a(t)-a(0)}{t}\Bigr|\le\eps(t),\qquad
+\text{(ii) }|x_i(t)|\le\eps(t)\ \text{ for }i\ne j,\qquad
+\text{(iii) }|x_j(t)|=1-\eps(t).\tag{38}
+\]
+The index $j$ is independent of $t$ for $t$ small.
+\item The normalization $\nrm{h(t)}=1$ leaves open a factor of absolute value $1$; choose it so that
+$x_j=1-\eps(t)$ (38)$'$. Combining (31), (36), (38)(ii) and (38)$'$:
+$\nrm{h(t)-w_j}\le\eps(t)$ (39).
+\item Distinct eigenvectors $h_j(t)$ of the orthonormal set are assigned to distinct $w_j$, for two
+orthogonal unit vectors cannot both differ by less than $\eps$ from the same vector.
+\item (39) is part (iii). (38)(i) shows $a_j(t)$ is differentiable at $t=0$ with derivative $d_j$. It
+follows that for $t$ small but not zero the eigenvalues near $a_0$ are simple \gapref{gap:finish}.
+\end{enumerate}
+\end{outline}
+
+\begin{result}{Lemma 13}
+As $t\to0$, the distance of each of the normalized eigenvectors $h_j(t)$ from the eigenspace $N$ tends to
+zero:
+\[
+\lim_{t\to0}\nrm{(I-P)h_j(t)}=0,\qquad j=1,\dots,k.\tag{31}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item As $t\to0$, $A(t)\to A(0)$ and $a_j(t)\to a_0$. Since $\nrm{h_j(t)}=1$, (30) gives
+$A(0)h_j(t)=a_0h_j(t)+\eps(t)$ (32).
+\item $N$ consists of eigenvectors of $A(0)$ and $P$ projects onto $N$, so
+$A(0)Ph_j(t)=a_0Ph_j(t)$ (32)$'$. Subtracting, $A(0)(I-P)h_j(t)=a_0(I-P)h_j(t)+\eps(t)$ (33).
+\item If (31) were false, there would be a number $d>0$ and a sequence $t\to0$ with
+$\nrm{(I-P)h_j(t)}>d$. A subsequence of the $(I-P)h_j(t)$ converges (Ch.~7, Theorem~16) to a limit $h$ of
+norm $\ge d$. By (33), $A(0)h=a_0h$ (33)$'$, so $h\in N$.
+\item Each $(I-P)h_j(t)$ is orthogonal to $N$, hence so is the limit $h$. Since $h\in N$, this is a
+contradiction \gapref{gap:lemma13}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Step 1 of Theorem 12: counting the eigenvalues near $a_0$]\label{gap:setup}
+\begin{enumerate}[(a)]
+\item (``It follows that the former have exactly $k$ roots that approach $a_0$.'') Deduce this from
+Ex.~\ref{gap:roots}(d): there are $\rho,\delta>0$ such that for $|t|<\delta$, $A(t)$ has exactly $k$
+eigenvalues, counted with multiplicity, in $|s-a_0|<\rho$, and all of them tend to $a_0$ as $t\to0$.
+\item For each such $t$ choose an orthonormal basis of eigenvectors of $A(t)$ (Ch.~8, Theorem~4) and let
+$h_1(t),\dots,h_k(t)$ be those whose eigenvalues lie in $|s-a_0|<\rho$. Why are there exactly $k$ of them?
+(Ex.~\ref{gap:thm11}(h).)
+\item At this stage nothing is claimed about how the choice at one $t$ relates to the choice at another.
+Check, while doing Ex.~\ref{gap:lemma13}--\ref{gap:finish}, that every estimate $\eps(t)$ is bounded by a
+quantity that does not depend on the choice.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 13]\label{gap:lemma13}
+\begin{enumerate}[(a)]
+\item Derive (32) with the explicit remainder
+$\eps(t)=\bigl(a_j(t)-a_0\bigr)h_j(t)-\bigl(A(t)-A(0)\bigr)h_j(t)$, and show
+$\nrm{\eps(t)}\le|a_j(t)-a_0|+\nrm{A(t)-A(0)}$.
+\item Derive (32)$'$ and (33).
+\item In step 3, the number $d$ is unrelated to the eigenvalues $d_i$ of Theorem~12. Show the limit $h$
+satisfies $\nrm h\ge d$ and (33)$'$, and that $N^\perp$ is closed under limits: if $(y_m,z)=0$ for all
+$z\in N$ and $y_m\to y$, then $(y,z)=0$.
+\item Finish: $h\in N\cap N^\perp$ forces $h=0$.
+\item (A quantitative proof.) Let $\gamma>0$ be the least distance from $a_0$ to the other eigenvalues of
+$A(0)$. Show $\nrm{(A(0)-a_0I)y}\ge\gamma\nrm y$ for $y\in N^\perp$, using the spectral resolution of
+$A(0)$. Deduce from (33) that $\nrm{(I-P)h_j(t)}\le\nrm{\eps(t)}/\gamma$, which proves (31) with a rate.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Steps 3--6: from (34) to (37)$'$]\label{gap:perturb}
+\begin{enumerate}[(a)]
+\item (``The usual Leibniz-ish rearrangement.'') Subtract (32)$'$ from (30) to get
+$A(t)h-A(0)Ph=a(t)h-a(0)Ph$, and insert $\mp A(0)h$ on the left and $\mp a(0)h$ on the right.
+\item Show $PA(0)(h-Ph)=0=P(h-Ph)$ and deduce (34).
+\item Derive (35). The error is $-P\dot A(0)(I-P)h(t)-P\eps(t)h(t)$ with $\eps(t)$ the matrix
+$\tfrac{A(t)-A(0)}t-\dot A(0)$. Bound its norm by
+$\nrm{\dot A(0)}\,\nrm{(I-P)h(t)}+\nrm{\tfrac{A(t)-A(0)}t-\dot A(0)}$.
+\item Derive (35)$'$ from (35) and (36), and (37)$'$ by taking the squared norm of (35)$'$.
+\item Derive (37): $\nrm{Ph}^2=\nrm h^2-\nrm{(I-P)h}^2$ (Pythagoras, Ch.~7).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Steps 7--10: from (38) to the end]\label{gap:finish}
+Write $\delta(t)=\dfrac{a(t)-a(0)}t$ and $g=\min_{i\ne l}|d_i-d_l|>0$. In (37), (37)$'$ let $\eta(t)\to0$
+bound both error terms.
+\begin{enumerate}[(a)]
+\item (Deriving (38).) By (37) some index $j$ has $|x_j|^2\ge(1-\eta)/k$. From (37)$'$ deduce
+$|d_j-\delta|^2\le k\eta/(1-\eta)$, which is (i). For $i\ne j$ show $|d_i-\delta|\ge g/2$ once $t$ is
+small, and deduce $|x_i|^2\le4\eta/g^2$, which is (ii). Then (iii) follows from (37).
+\item Show that for $t$ small the index $j$ in (38) is unique: $\delta(t)$ cannot be within $g/4$ of two
+different $d_i$.
+\item (Step 8.) Replace $h$ by $\theta h$ with $\theta=\bar x_j/|x_j|$. Show this keeps (30), $\nrm h=1$,
+(38), and makes $x_j$ real and positive. Then prove (39):
+$\nrm{h-w_j}\le\nrm{h-Ph}+\nrm{Ph-w_j}$ and $\nrm{Ph-w_j}^2=|x_j-1|^2+\sum_{i\ne j}|x_i|^2$.
+\item (Step 9.) If two orthonormal vectors $h,h'$ both satisfy (39) with the same $w_j$, then
+$\sqrt2=\nrm{h-h'}\le2\eps(t)$, impossible for $t$ small. So for each small $t$ the $k$ vectors
+$h_1(t),\dots,h_k(t)$ of Ex.~\ref{gap:setup}(b) correspond one-to-one to $w_1,\dots,w_k$.
+\item (Labelling.) For each small $t\neq0$ label the eigenvector that corresponds to $w_j$ as $h_j(t)$ and
+its eigenvalue as $a_j(t)$; put $a_j(0)=a_0$. Show (38)(i) then says
+$\bigl|\tfrac{a_j(t)-a_0}t-d_j\bigr|\le\eps(t)$, so $a_j$ is differentiable at $0$ with $\dot a_j(0)=d_j$.
+\item (Part (ii).) Show $a_i(t)\ne a_j(t)$ for $i\ne j$ and $t\ne0$ small: otherwise
+$|d_i-d_j|\le2\eps(t)$.
+\item (Part (i) for $t\ne0$.) By (f) each $a_j(t_0)$, $t_0\ne0$ small, is a simple eigenvalue of $A(t_0)$.
+Apply Theorem~7 at $t_0$, and check that the differentiable eigenvalue it provides coincides with
+$a_j(t)$ near $t_0$. \emph{Hint:} for $t$ near $t_0$, $a_j(t)$ is the only eigenvalue of $A(t)$ with
+$\tfrac{a-a_0}t$ within $g/4$ of $d_j$.
+\item Show that in the real symmetric case with $d_1<\dots<d_k$, the labelled eigenvalues are in
+increasing order for $t>0$ and in decreasing order for $t<0$: the eigenvalue curves cross at $t=0$.
+\item Verify the theorem on $A(t)=I+tM$ with $M$ real symmetric with distinct eigenvalues.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+In step 7 the book (p.~139) argues that the index $j$ is independent of $t$ ``since $x_i(t)$ are
+continuous functions of $t$ for $t\ne0$''. That presupposes a continuous choice of $h(t)$ for $t\ne0$,
+which has not been made at that point. The labelling of Ex.~\ref{gap:finish}(e) does not need it: the index
+is attached to the eigenvector at each $t$ separately, and continuity for $t\ne0$ comes afterwards from
+Theorem~7 (Ex.~\ref{gap:finish}(g)).
+\end{remark}
+
+%======================================================================
+\section{Analytic matrix-valued functions}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[A self-adjoint family through a double eigenvalue]\label{w:analytic}
+Let $A(t)=\begin{psmallmatrix}1&t\\t&1\end{psmallmatrix}$. Write the coefficients $A_0,A_1$ of (40). Find
+the eigenvalues and eigenvectors of $A(t)$. Are the eigenvalues analytic in $t$? What is the largest
+eigenvalue as a function of $t$, and is it differentiable at $t=0$?
+\end{warm}
+
+\begin{warm}[A family that is not self-adjoint]\label{w:puiseux}
+Let $A(t)=\begin{psmallmatrix}1&1\\t&1\end{psmallmatrix}$. Which coefficient in (40) is not self-adjoint?
+Find the eigenvalues as functions of $t$; which $k$ occurs in (40)$'$? Evaluate them at $t=\frac1{100}$ and
+at $t=-\frac1{100}$.
+\end{warm}
+
+\begin{warm}[A power series for an eigenvalue]\label{w:series}
+Let $A(t)=\begin{psmallmatrix}t&t^2\\t^2&-t\end{psmallmatrix}$. Write $A_1$ and $A_2$. Find the two eigenvalues
+in closed form and expand the one with $\dot a(0)=1$ in powers of $t$ up to $t^5$. Do fractional powers
+occur?
+\end{warm}
+
+\begin{result}{Rellich's observation (40), (40)$'$}
+Suppose $A(t)$ is an analytic function of $t$,
+\[
+A(t)=\sum_{i=0}^\infty A_it^i,\tag{40}
+\]
+where each $A_i$ is a self-adjoint matrix. Then the characteristic polynomial of $A(t)$ is analytic in
+$t$, and the characteristic equation $p(s,t)=0$ defines $s$ as a function of $t$. Near a value of $t$
+where the roots of $p$ are simple, the roots $a(t)$ are regular analytic functions of $t$. Near a multiple
+root the roots have an algebraic singularity and can be expressed as power series in a fractional power
+of $t$:
+\[
+a(t)=\sum_{i=0}^\infty r_it^{i/k}.\tag{40$'$}
+\]
+For real $t$, $A(t)$ is self-adjoint and so all its eigenvalues are real (Ch.~8, Theorem~4). Since
+fractional powers of $t$ have complex values for real $t$, in (40)$'$ only integer powers of $t$ occur:
+\emph{the eigenvalues $a(t)$ are regular analytic functions of $t$}.
+\end{result}
+
+\begin{gap}[Why only integer powers occur]\label{gap:rellich}
+Take from function theory: (40)$'$ means $a(t)=f(\tau)$ with $f(\tau)=\sum_mr_m\tau^m$ convergent for
+$|\tau|$ small and $\tau^k=t$, and for \emph{every} $k$th root $\tau$ of a small $t$ the number $f(\tau)$ is
+an eigenvalue of $A(t)$. (The relation $p(f(\tau),\tau^k)=0$ holds on an interval of $\tau$, hence for all
+small complex $\tau$.)
+\begin{enumerate}[(a)]
+\item Show the coefficients of $p(s,t)$ are convergent power series in $t$.
+\item Taking $t>0$ and $\tau=t^{1/k}>0$: $f(\tau)$ is real for all small $\tau>0$. Show every $r_m$ is real.
+\emph{Hint:} $\operatorname{Im}f(\tau)=\sum(\operatorname{Im}r_m)\tau^m$ vanishes identically; a power
+series that vanishes on an interval has all coefficients zero.
+\item Taking $t<0$ and $\tau=\rho e^{i\pi/k}$, $\rho=|t|^{1/k}$: $f(\tau)=\sum_mr_me^{i\pi m/k}\rho^m$ is
+real for all small $\rho>0$. Deduce $r_m\sin(\pi m/k)=0$, so $r_m=0$ unless $k$ divides $m$. Hence
+$a(t)=\sum_jr_{jk}t^j$.
+\item Self-adjointness is essential: $\begin{psmallmatrix}0&1\\t&0\end{psmallmatrix}$ has eigenvalues
+$\pm t^{1/2}$.
+\item One real parameter is essential: for $A(s,t)=\begin{psmallmatrix}s&t\\t&-s\end{psmallmatrix}$ the
+eigenvalues are $\pm\sqrt{s^2+t^2}$, which are not differentiable at $s=t=0$ as functions of two
+variables, although along every line through the origin they are $\pm c\,|\tau|$, that is, the two
+analytic functions $\pm c\tau$.
+\item The analytic eigenvalues need not be the ordered ones: for $A(t)=\begin{psmallmatrix}t&0\\0&-t\end{psmallmatrix}$
+the analytic eigenvalues are $t$ and $-t$, while the largest eigenvalue $|t|$ is not differentiable at $0$.
+Compare Ex.~\ref{gap:finish}(h).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Avoidance of crossing}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[A crossing]\label{w:crossing}
+In (41) take $B=\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix}$ and
+$M=\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$. Find the eigenvalues of $A(t)$. At which $t$ do they
+cross, and what is $A(t)$ there? Do $B$ and $M$ commute?
+\end{warm}
+
+\begin{warm}[An avoided crossing]\label{w:avoided}
+In (41) take $B=\begin{psmallmatrix}0&3\\3&0\end{psmallmatrix}$ and
+$M=\begin{psmallmatrix}4&0\\0&-4\end{psmallmatrix}$. Find the eigenvalues of $A(t)$ and evaluate them at
+$t=-1,0,1$. What is the smallest distance between the two eigenvalues, and at which $t$? What would the
+eigenvalues be with $B=0$? Compute $BM-MB$.
+\end{warm}
+
+\begin{warm}[The parameter count for $n=2$ and $n=3$]\label{w:count}
+(a) Give $N$ and $N-2$ for real symmetric matrices with $n=2$ and $n=3$.
+(b) Which of $\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $\begin{psmallmatrix}2&0\\0&2\end{psmallmatrix}$
+and $G=\begin{psmallmatrix}2&1&1\\1&2&1\\1&1&2\end{psmallmatrix}$ are degenerate?
+(c) Describe $G$ by the parameters of count (c) of the text: the simple eigenvalue with its unit
+eigenvector, and the double eigenvalue. How many real parameters is that?
+\end{warm}
+
+\begin{result}{Numerical experiment (41)}
+Choose $n$, pick at random two real symmetric $n\times n$ matrices $B$ and $M$, and define
+\[
+A(t)=B+tM.\tag{41}
+\]
+Calculate the eigenvalues of $A(t)$ at a dense set of values of $t$. As $t$ approaches certain values, a
+pair of adjacent eigenvalues $a_1(t)$ and $a_2(t)$ appear to be on a collision course; yet at the last
+minute they turn aside. (The book's figure shows two eigenvalue curves, labelled $\lambda_1$ and
+$\lambda_2$, approaching each other and then bending away without touching.) This is \emph{avoidance of
+crossing}, discovered by physicists in the early days of quantum mechanics and explained by Wigner and
+von Neumann. Matrices with multiple eigenvalues are called \emph{degenerate} in the physics literature.
+\end{result}
+
+\begin{result}{The parameter count}
+\begin{enumerate}[(a)]
+\item The real symmetric $n\times n$ matrices form a linear space of dimension $N=n(n+1)/2$.
+\item Parametrize them by eigenvectors and eigenvalues. For distinct eigenvalues the eigenvectors are
+orthogonal; take them of length $1$. The first eigenvector, for the largest eigenvalue, depends on $n-1$
+parameters; the second, constrained to be orthogonal to the first, on $n-2$; and so on to the
+$(n-1)$st, which depends on one parameter. The last is then determined up to a factor $\pm1$. This gives
+$(n-1)+(n-2)+\dots+1=n(n-1)/2$ parameters, and the $n$ eigenvalues bring the total to
+$n(n-1)/2+n=n(n+1)/2=N$.
+\item For the degenerate matrices with two equal eigenvalues, the rest distinct from it and from each
+other: the first eigenvector, for the largest of the simple eigenvalues, depends on $n-1$ parameters, the
+next on $n-2$, down to the last simple eigenvector, which depends on two. The remaining eigenspace is
+then uniquely determined. This gives $(n-1)+\dots+2=\frac{n(n-1)}2-1$ parameters, and the $n-1$ distinct
+eigenvalues bring the total to $\frac{n(n-1)}2-1+n-1=\frac{n(n+1)}2-2=N-2$.
+\item This explains the avoidance of crossing: a line or curve lying in $N$-dimensional space will in
+general avoid intersecting a surface depending on $N-2$ parameters.
+\end{enumerate}
+\end{result}
+
+\begin{gap}[The parameter counts; (d), (e) = Book Ex.~8]\label{gap:count}
+\begin{enumerate}[(a)]
+\item Exhibit a basis of the space of real symmetric $n\times n$ matrices with $n(n+1)/2$ elements.
+\item Explain the counts in (b) of the text: a unit vector in $\R^n$ has $n-1$ free parameters (the unit
+sphere), and a unit vector orthogonal to $m$ given orthonormal vectors has $n-m-1$.
+\item Explain the count in (c): why does the last simple eigenvector depend on two parameters, and why
+is the two-dimensional eigenspace determined without further parameters?
+\item (Ex.~8(a).) Show the complex self-adjoint $n\times n$ matrices form a linear space \emph{over the
+reals} of dimension $N=n^2$: $n$ real diagonal entries and $n(n-1)/2$ complex entries above the diagonal.
+Why is it not a linear space over $\C$?
+\item (Ex.~8(b).) Show the complex self-adjoint matrices with one double and $n-2$ simple eigenvalues are
+described by $N-3$ real parameters. \emph{Hint:} a unit eigenvector in $\C^n$ is determined only up to a
+factor of absolute value $1$, so it carries $2n-2$ real parameters; one orthogonal to $m$ orthonormal
+vectors carries $2(n-m)-2$. For all eigenvalues simple, $\sum_{m=0}^{n-2}\bigl(2(n-m)-2\bigr)=n(n-1)$, plus
+$n$ eigenvalues, gives $n^2$. In the degenerate case there are $n-2$ simple eigenvectors,
+$\sum_{m=0}^{n-3}\bigl(2(n-m)-2\bigr)=n(n-1)-2$, plus $n-1$ eigenvalues, giving $n^2-3$.
+\item Check both counts for $n=2$ directly. A real symmetric $\begin{psmallmatrix}a&b\\b&c\end{psmallmatrix}$
+has a double eigenvalue iff $(a-c)^2+4b^2=0$, i.e.\ $a=c$ and $b=0$: two conditions, leaving $3-2=1$
+parameter. In the complex self-adjoint case $b$ is complex and $b=0$ is two real conditions: three
+conditions, leaving $4-3=1$.
+\item (The simplest avoided crossing.) For $A(t)=\begin{psmallmatrix}t&\eps\\\eps&-t\end{psmallmatrix}$
+show the eigenvalues are $\pm\sqrt{t^2+\eps^2}$. For $\eps\ne0$ the two curves approach to within $2|\eps|$
+at $t=0$ and turn aside; for $\eps=0$ they cross. Write $A(t)=B+tM$ and note that the curves cross iff $B$
+and $M$ commute here.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~9: the experiment]\label{gap:experiment}
+Choose in (41) at random two self-adjoint $10\times10$ matrices $M$ and $B$. Using available software
+calculate and graph, at suitable intervals, the $10$ eigenvalues of $B+tM$ as functions of $t$ over some
+$t$-segment.
+\begin{enumerate}[(a)]
+\item A real symmetric random matrix is obtained as $(G+G^T)/2$ from a matrix $G$ with random entries; a
+complex self-adjoint one as $(G+G^*)/2$. Compute the ordered eigenvalues
+$a_1(t)\le\dots\le a_{10}(t)$ on a fine grid and plot the ten curves.
+\item Record the smallest gap $\min_t\bigl(a_{j+1}(t)-a_j(t)\bigr)$ for each $j$, and refine the grid near
+each near-collision to confirm that the gap stays positive.
+\item Repeat with $B$ and $M$ commuting (for example both diagonal). Now the curves are straight lines and
+do cross. Why does this not contradict the parameter count?
+\item For large $|t|$ the eigenvalues of $B+tM$ behave like $t$ times the eigenvalues of $M$. Explain this
+from Theorem~6 applied to $t^{-1}B+M$.
+\end{enumerate}
+The graph of the eigenvalues of such a one-parameter family of $12\times12$ self-adjoint matrices,
+computed by David Muraki, is on the cover of the book.
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 9 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item ``There is more about size in Chapter~14 and 15'' (norms and their equivalence).
+\item The scalar facts behind the exponential series (calculus; assumed).
+\item ``The roots of polynomials depend continuously on the coefficients'' (Theorem~6). Not proved in the
+book; proved here in Ex.~\ref{gap:roots}.
+\item The implicit function theorem (Theorem~7). Not proved in the book; avoided here by
+Ex.~\ref{gap:thm7}.
+\item The index of an eigenvalue and the spectral theorem (Ch.~6), used in Theorem~11. Conversely,
+Theorem~11 is the statement announced without proof in Ch.~6.
+\item The spectral resolution and the projections $P_j$ (Ch.~8, (29)--(32)), used in Section~3.
+\item In Section~4: that the roots of $p(s,t)=0$ are analytic near a simple root, and are power series
+in a fractional power of $t$ near a multiple root (function theory; outside the book). The
+``further results about differentiability of eigenvectors, the existence of higher derivatives'' are not
+pursued.
+\item In Section~5: that a curve in $N$-dimensional space in general avoids a set depending on $N-2$
+parameters (a transversality statement; not made precise in the book), and the Wigner--von~Neumann
+explanation itself.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:fundlemma} & 1 & no & Theorem~1 \\
+\ref{gap:inverse}(c) & 2 & yes & Theorem~2, formula (3) \\
+\ref{gap:expexample}(b) & 3 & yes & Theorem~5(b) \\
+\ref{gap:limitderiv} & 4 & no & Theorem~5(c) \\
+\ref{gap:expdiff} & 5 & no & Theorem~5(c), (d) \\
+\ref{gap:detexp} & 6 & yes & application of Theorem~4 \\
+\ref{gap:expeig} & 7 & yes & eigenvalues of $e^A$ \\
+\ref{gap:count}(d),(e) & 8 & no & avoidance of crossing \\
+\ref{gap:experiment} & 9 & no & avoidance of crossing \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear, easily verified or ``the same as in
+scalar calculus'', or facts it quotes without proof (continuity of roots, the implicit function theorem).
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~121--142; appendix pp.~289--290).
+\begin{itemize}
+\item p.~125: ``holds as $t$'' in Theorem~3(a) should be ``holds at $t$''; ``Theorem~6 of Chapter~5''
+(commutativity of the trace) should be Theorem~8.
+\item p.~127: the lower summation limit in (13) and (13)$'$ is printed $j+1$; it should be $l+1$.
+\item p.~128: ``the right-hand side of (13) tends to zero'' should refer to (13)$'$.
+\item p.~129: Exercise~6 is printed ``$\det e^A=eA$''; it should be $\det e^A=e^{\tr A}$.
+\item p.~131: ``Lemma~2 of Chapter~5'' should be Lemma~4 (with Corollary~5); ``Theorem~5 of Chapter~5''
+should be Corollary~3; words are missing in ``Suppose it were denote by $h^{(i)}$''; an end-of-proof box
+follows ``We need the following lemma'' under Theorem~8.
+\item p.~132: ``a matrix $A_{ii}(0)$ is invertible'' and $A_{ii}^{-1}(t)$ in (16) should have
+$A_{ii}-aI$ in place of $A_{ii}$; ``Corollary~A of Theorem~1 in Chapter~3'' should be of Theorem~2.
+\item p.~135: ``Theorem~2$'$ of Chapter~3'' (twice) should be Theorem~5$'$.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:prodrule} $\dot A=\begin{psmallmatrix}0&1\\2t&0\end{psmallmatrix}$. $Ax=(2t,\ t^3)$ with derivative
+$(2,\ 3t^2)$, and $\dot Ax+A\dot x=(1,\ 2t^2)+(1,\ t^2)$. $\tr A=1$ is constant and $\tr\dot A=0$.
+
+\ans{w:chainfail} $A\dot A=\begin{psmallmatrix}2t^2&1\\0&t^2\end{psmallmatrix}$,
+$\dot AA=\begin{psmallmatrix}t^2&0\\2t&2t^2\end{psmallmatrix}$,
+$A^2=\begin{psmallmatrix}1+t^3&t\\t^2&t^3\end{psmallmatrix}$,
+$\ddt A^2=\begin{psmallmatrix}3t^2&1\\2t&3t^2\end{psmallmatrix}=A\dot A+\dot AA$, while
+$2A\dot A=\begin{psmallmatrix}4t^2&2\\0&2t^2\end{psmallmatrix}$. $\tr A^2=1+2t^3$ has derivative
+$6t^2=\tr(2A\dot A)$.
+
+\ans{w:invdet} $\det A=-t^3$, $A^{-1}=\begin{psmallmatrix}0&t^{-2}\\t^{-1}&-t^{-3}\end{psmallmatrix}$,
+$\ddt A^{-1}=\begin{psmallmatrix}0&-2t^{-3}\\-t^{-2}&3t^{-4}\end{psmallmatrix}$. At $t=1$ both sides of (3) are
+$\begin{psmallmatrix}0&-2\\-1&3\end{psmallmatrix}$.
+$A^{-1}\dot A=\begin{psmallmatrix}2t^{-1}&0\\-2t^{-2}&t^{-1}\end{psmallmatrix}$ with trace $3/t$, and
+$-t^3\cdot3/t=-3t^2=\ddt\det A$.
+
+\ans{w:exptri} (a) $N^2=0$, $e^{tN}=I+tN=\begin{psmallmatrix}1&t\\0&1\end{psmallmatrix}$.
+(b) $e^{I+N}=e^Ie^N=\begin{psmallmatrix}e&e\\0&e\end{psmallmatrix}$, with determinant $e^2=e^{\tr}$ and
+eigenvalue $e=e^1$ twice.
+(c) $B^2=\begin{psmallmatrix}1&3\\0&4\end{psmallmatrix}$, $B^3=\begin{psmallmatrix}1&7\\0&8\end{psmallmatrix}$,
+$B^k=\begin{psmallmatrix}1&2^k-1\\0&2^k\end{psmallmatrix}$,
+$e^B=\begin{psmallmatrix}e&e^2-e\\0&e^2\end{psmallmatrix}$, with determinant $e^3=e^{\tr B}$ and eigenvalues
+$e^1,e^2$.
+
+\ans{w:expnoncomm} $FN=N$, $NF=0$. $e^F=I+(e-1)F=\begin{psmallmatrix}e&0\\0&1\end{psmallmatrix}$,
+$e^Fe^N=\begin{psmallmatrix}e&e\\0&1\end{psmallmatrix}$, $e^Ne^F=\begin{psmallmatrix}e&1\\0&1\end{psmallmatrix}$,
+$e^{F+N}=I+(e-1)(F+N)=\begin{psmallmatrix}e&e-1\\0&1\end{psmallmatrix}$. No two agree.
+
+\ans{w:exprot} $J^2=-I$, $J^3=-J$, $J^4=I$, so
+$e^{tJ}=(\cos t)I+(\sin t)J=\begin{psmallmatrix}\cos t&-\sin t\\\sin t&\cos t\end{psmallmatrix}$. Its columns
+are orthonormal, and its derivative $(-\sin t)I+(\cos t)J$ equals $e^{tJ}J$. The values are $J$, $-I$, $I$.
+
+\ans{w:eigconv} $\pm\frac1m$ for $A_m$; $0$ (double) for the limit. All eigenvalues lie within $\frac1{100}$
+of $0$ for $m>100$, so $k=100$. The entries differ by $m^{-2}<\frac1{100}$ already for $m>10$.
+
+\ans{w:eigsimple} $p(s,t)=s^2-4s+3-2t$, with roots $2\pm\sqrt{1+2t}$. $a(t)=2-\sqrt{1+2t}$ and
+$\dot a(0)=-1$. Also $\partial p/\partial t=-2$ and $\partial p/\partial s=2s-4=-2$, so the quotient formula
+gives $-1$.
+
+\ans{w:lemma9} $A-2I=\begin{psmallmatrix}-1&1&0\\0&0&1\\0&0&1\end{psmallmatrix}$. The minors have determinants
+$0,-1,0$ for $i=1,2,3$; the sum is $-1=p'(2)$ (here $(-1)^{n-1}=1$). With $i=2$:
+$\begin{psmallmatrix}-1&0\\0&1\end{psmallmatrix}h^{(2)}=c^{(2)}=(-1,0)$, so $h^{(2)}=(1,0)$ and $h=(1,1,0)$;
+$Ah=(2,2,0)$.
+
+\ans{w:eigvec} $A_{11}(t)-a(t)I=3-a(t)=1+\sqrt{1+2t}$ and $c^{(1)}(t)=-t$, so
+$h(t)=\bigl(1,\ -t/(1+\sqrt{1+2t})\bigr)=\bigl(1,\ \tfrac12(1-\sqrt{1+2t})\bigr)$. First row:
+$(1-a)+2h_2=(\sqrt{1+2t}-1)+(1-\sqrt{1+2t})=0$. $\dot h(0)=(0,-\frac12)$.
+
+\ans{w:multiplicity} The nullspace of $A-2I$ is spanned by $e_1$ (dimension $1\le k$). That of $(A-2I)^2$ is
+spanned by $e_1,e_2$ (dimension $2=k$), so $d=2$. The nullspace of $B-2I$ is spanned by $e_1,e_2$
+(dimension $2$).
+
+\ans{w:eigderiv} For $a=1$: $h=(1,0)$, $l=(1,-1)$, $(l,h)=1$, $(l,\dot Ah)=-1$, $\dot a(0)=-1$. For $a=3$:
+$h=(1,1)$, $l=(0,1)$, $(l,h)=1$, $(l,\dot Ah)=1$, $\dot a(0)=1$. These are the derivatives of
+$2\mp\sqrt{1+2t}$ at $0$, and their sum is $0=\tr\dot A$. (26) for $a=1$ reads
+$\begin{psmallmatrix}0&2\\0&2\end{psmallmatrix}\dot h=(-1,-1)$, so $\dot h=(k,-\frac12)$ with $k$ arbitrary;
+\ref{w:eigvec} has $k=0$.
+
+\ans{w:twobytwo} $a=\frac12(5\pm\sqrt{9+16})$, that is $5$ and $0$. $k=\frac32$ and
+$y/x=\frac12(\frac32+\frac52)=2$; $h=(1,2)$ has $Ah=(5,10)$. For $a=0$, $y/x=(0-1)/2=-\frac12$, $h=(2,-1)$, and
+$(1,2)\cdot(2,-1)=0$.
+
+\ans{w:thm12data} $a_0=1$, $k=2$, $N$ is spanned by $e_1,e_2$,
+$P=\begin{psmallmatrix}1&0&0\\0&1&0\\0&0&0\end{psmallmatrix}$,
+$\dot A(0)=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$,
+$P\dot A(0)P=\begin{psmallmatrix}0&1&0\\1&0&0\\0&0&0\end{psmallmatrix}$. On $N$: $d_1=1$ with
+$w_1=\frac1{\sqrt2}(1,1,0)$, and $d_2=-1$ with $w_2=\frac1{\sqrt2}(1,-1,0)$. The $d_i$ are distinct, so the
+hypothesis holds.
+
+\ans{w:thm12exact} (a) $A(t)(1,-1,0)=(1-t)(1,-1,0)$: eigenvalue $a_2(t)=1-t$, with $\dot a_2(0)=-1=d_2$ and
+eigenvector $\sqrt2\,w_2$.
+(b) $A(t)(x,x,y)=\bigl((1+t)x+ty,\ (1+t)x+ty,\ 2tx+3y\bigr)$, so $a$ is an eigenvalue when
+$(1+t-a)(3-a)-2t^2=0$. $a_1(t)=\frac12\bigl(4+t-\sqrt{9t^2-4t+4}\bigr)=1+t-t^2+\dots$ and
+$\dot a_1(0)=1=d_1$. (The third eigenvalue is $3+t^2+\dots$)
+(c) $\beta(t)=\dfrac{a_1(t)-1-t}{t}=-t+\dots\to0$, so $(1,1,\beta(t))\to\sqrt2\,w_1$.
+
+\ans{w:thm12fail} $\dot A(0)=0$, so $P\dot A(0)P=0$ has the double eigenvalue $0$ on $N=\R^2$. Still, the
+eigenvalues are $1$ and $1+2t^2$, with the constant eigenvectors $(1,-1)$ and $(1,1)$; all are
+differentiable.
+
+\ans{w:analytic} $A_0=I$, $A_1=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$. Eigenvalues $1+t$ and $1-t$,
+with eigenvectors $(1,1)$ and $(1,-1)$; both are analytic. The largest eigenvalue is $1+|t|$, which is not
+differentiable at $0$.
+
+\ans{w:puiseux} $A_1=\begin{psmallmatrix}0&0\\1&0\end{psmallmatrix}$. The eigenvalues are $1\pm t^{1/2}$, so
+$k=2$. At $t=\frac1{100}$ they are $0.9$ and $1.1$; at $t=-\frac1{100}$ they are $1\pm0.1\,i$, not real.
+
+\ans{w:series} $A_1=\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$,
+$A_2=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$. The eigenvalues are $\pm t\sqrt{1+t^2}$, and
+$t\sqrt{1+t^2}=t+\frac12t^3-\frac18t^5+\dots$ Only integer powers occur.
+
+\ans{w:crossing} $A(t)=\begin{psmallmatrix}t&0\\0&1-t\end{psmallmatrix}$ has eigenvalues $t$ and $1-t$. They
+cross at $t=\frac12$, where $A=\frac12I$. $B$ and $M$ commute.
+
+\ans{w:avoided} $\pm\sqrt{16t^2+9}$: $\pm5$, $\pm3$, $\pm5$ at $t=-1,0,1$. The smallest distance is $6$, at
+$t=0$. With $B=0$ the eigenvalues are $\pm4t$, which cross at $t=0$.
+$BM-MB=\begin{psmallmatrix}0&-24\\24&0\end{psmallmatrix}$.
+
+\ans{w:count} (a) $n=2$: $N=3$, $N-2=1$. $n=3$: $N=6$, $N-2=4$.
+(b) The first has eigenvalues $1,3$ and is not degenerate. The second ($2,2$) and $G$ ($1,1,4$) are.
+(c) Simple eigenvalue $4$ with unit eigenvector $\frac1{\sqrt3}(1,1,1)$, which carries $2$ parameters, and
+the double eigenvalue $1$ on the orthogonal plane: $2+2=4$ parameters.
+
+\end{document}

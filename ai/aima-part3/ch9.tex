@@ -1,0 +1,874 @@
+% ======================================================================
+\section{Inference in First-Order Logic (Chapter 9)}
+\label{sec:ch9}
+% ======================================================================
+
+Variables in clauses are implicitly universally quantified;
+a \emph{substitution} $\theta=\{v_1/t_1,\dots,v_n/t_n\}$ binds variables to
+terms, $\Subst(\theta,\alpha)$ applies it to $\alpha$, and a \emph{ground
+term} contains no variables.
+
+% ----------------------------------------------------------------------
+\subsection{Propositional vs.\ first-order inference}
+
+\begin{definition}[Universal and Existential Instantiation]\label{def:ch9-uiei}
+\emph{Universal Instantiation} (UI): for any variable $v$ and ground term $g$,
+infer $\Subst(\{v/g\},\alpha)$ from $\forall v\,\alpha$.
+\emph{Existential Instantiation} (EI): for a constant symbol $k$ not appearing
+elsewhere in the knowledge base, infer $\Subst(\{v/k\},\alpha)$ from
+$\exists v\,\alpha$; the fresh $k$ is a \emph{Skolem constant}.
+\[
+\frac{\forall v\;\alpha}{\Subst(\{v/g\},\alpha)}\qquad\qquad
+\frac{\exists v\;\alpha}{\Subst(\{v/k\},\alpha)}
+\]
+\end{definition}
+
+\begin{example}
+From $\forall x\,King(x)\land Greedy(x)\Rightarrow Evil(x)$, UI with
+$\{x/Father(John)\}$ gives
+\[
+King(Father(John))\land Greedy(Father(John))\Rightarrow Evil(Father(John)).
+\]
+From $\exists x\,Crown(x)\land OnHead(x,John)$, EI gives
+$Crown(C_1)\land OnHead(C_1,John)$ for a new $C_1$.
+\end{example}
+
+UI may be applied many times to one axiom; EI need be applied only once, after
+which the existential sentence can be discarded.
+
+\begin{definition}[Inferential equivalence]\label{def:ch9-infeq}
+$\KB$ and $\KB'$ are \emph{inferentially equivalent} if $\KB'$ is satisfiable
+exactly when $\KB$ is.
+\end{definition}
+
+\begin{proposition}\label{prop:ch9-uiei}
+(a) For every $p$ and $\theta$, $p\entails\Subst(\theta,p)$; hence UI is
+sound. (b) Replacing $\exists v\,\alpha$ in $\KB$ by its EI instance yields a
+$\KB'$ with $\KB'\entails\KB$ that is inferentially equivalent to $\KB$ (but
+not logically equivalent).
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+(a) is immediate from the semantics of $\forall$. (b) A model of $\KB$ has a
+witness $o$ for $\exists v\,\alpha$; as $k$ is fresh, interpreting $k$ as $o$
+gives a model of $\KB'$.
+\end{proof}
+
+\subsubsection{Reduction to propositional inference}
+
+\begin{definition}[Propositionalization]\label{def:ch9-prop}
+Apply EI to existential sentences, replace each universal sentence by the set
+of all its ground instances, and treat each ground atom ($King(John)$) as a
+proposition symbol ($JohnIsKing$); then run a complete propositional
+algorithm (Chapter 7). E.g.\ with objects $John$, $Richard$, the greedy-kings
+rule becomes two ground rules, from which $JohnIsEvil$ follows given
+$King(John)$ and $Greedy(John)$.
+\end{definition}
+
+With a function symbol ($Father$) there are infinitely many ground terms, so
+the propositionalized $\KB$ is infinite.
+
+\begin{theorem}[Herbrand, 1930]\label{thm:ch9-herbrand-entail}
+If $\KB\entails\alpha$ for a first-order $\KB$, then $\alpha$ is entailed by a
+\emph{finite} subset of the propositionalized $\KB$.
+\end{theorem}
+
+Hence a complete procedure: for $d=0,1,2,\dots$ instantiate with all ground
+terms of nesting depth $\le d$ and test propositional entailment.
+
+\begin{theorem}[Semidecidability; Turing and Church, 1936]\label{thm:ch9-semidec}
+FOL entailment is \emph{semidecidable}: some algorithm says \emph{yes} to every
+entailed sentence, but no algorithm also says \emph{no} to every non-entailed
+one.
+\end{theorem}
+
+% ----------------------------------------------------------------------
+\subsection{Unification and first-order inference}
+
+\begin{definition}[Generalized Modus Ponens, GMP]\label{def:ch9-gmp}
+For atomic $p_i$, $p_i'$, $q$ and a substitution $\theta$ with
+$\Subst(\theta,p_i')=\Subst(\theta,p_i)$ for all $i$:
+\[
+\frac{p_1',\;p_2',\;\dots,\;p_n',\quad(p_1\land p_2\land\dots\land p_n\Rightarrow q)}
+     {\Subst(\theta,q)}\,.
+\]
+\end{definition}
+
+\begin{example}
+$p_1'=King(John)$, $p_1=King(x)$; $p_2'=Greedy(y)$ (``everyone is greedy''),
+$p_2=Greedy(x)$; $q=Evil(x)$; $\theta=\{x/John,y/John\}$; conclusion
+$Evil(John)$. Note that $\theta$ binds variables of both rule and facts.
+\end{example}
+
+\begin{theorem}[Soundness of GMP]\label{thm:ch9-gmp-sound}
+GMP is sound.
+\end{theorem}
+\begin{proof}
+By Proposition~\ref{prop:ch9-uiei}(a), from $p_1',\dots,p_n'$ we infer
+$\Subst(\theta,p_1')\land\dots\land\Subst(\theta,p_n')$, and from the rule
+\[
+\Subst(\theta,p_1)\land\dots\land\Subst(\theta,p_n)\Rightarrow\Subst(\theta,q).
+\]
+As $\Subst(\theta,p_i')=\Subst(\theta,p_i)$, the first matches the premise of
+the second exactly, and $\Subst(\theta,q)$ follows by Modus Ponens.
+\end{proof}
+
+\begin{definition}[Lifting]\label{def:ch9-lifting}
+GMP \emph{lifts} Modus Ponens from ground propositional logic to FOL. Lifted
+rules make only the substitutions an inference requires.
+\end{definition}
+
+\subsubsection{Unification}
+
+\begin{definition}[Unifier, MGU]\label{def:ch9-mgu}
+$\Unify(p,q)=\theta$ where $\Subst(\theta,p)=\Subst(\theta,q)$ (or
+\emph{failure}). Unifier $\theta$ is \emph{more general} than $\sigma$ if
+$\sigma$ is $\theta$ followed by a further substitution. A \emph{most general
+unifier} (MGU) is more general than every unifier.
+\end{definition}
+
+\begin{theorem}[Uniqueness of the MGU]\label{thm:ch9-mgu}
+Every unifiable pair has a single MGU, unique up to renaming and substitution
+of variables.
+\end{theorem}
+
+\begin{example}[Unifying with $Knows(John,x)$]\label{ex:ch9-unify}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$q$ & $\Unify(Knows(John,x),q)$\\
+\midrule
+$Knows(John,Jane)$ & $\{x/Jane\}$\\
+$Knows(y,Bill)$ & $\{x/Bill,\;y/John\}$\\
+$Knows(y,Mother(y))$ & $\{y/John,\;x/Mother(John)\}$\\
+$Knows(x,Elizabeth)$ & \emph{failure}\\
+$Knows(x_{17},Elizabeth)$ & $\{x/Elizabeth,\;x_{17}/John\}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fourth fails only because both sentences happen to use $x$; renaming
+(last row) fixes it. For $q=Knows(y,z)$ both $\{y/John,x/z\}$ and
+$\{y/John,x/John,z/John\}$ are unifiers; the first is the MGU.
+\end{example}
+
+\begin{definition}[Standardizing apart; occur check]\label{def:ch9-occur}
+\emph{Standardizing apart} renames the variables of one sentence so that two
+sentences share none. The \emph{occur check} makes unification of a variable
+$v$ with a compound term $t$ fail if $v$ occurs in $t$ ($S(x)$ does not unify
+with $S(S(x))$). It makes \fn{Unify} quadratic; many logic programming
+systems omit it, others use linear-time algorithms.
+\end{definition}
+
+\begin{algorithm}[tbp]
+\caption{\fn{Unify} and \fn{Unify-Var} (Fig.~9.1)}
+\label{alg:ch9-unify}
+\begin{algorithmic}[1]
+\Function{Unify}{$x,y,\theta=\textit{empty}$}
+  \Comment{substitution making $x,y$ identical, or failure}
+  \If{$\theta=\textit{failure}$} \Return \textit{failure}
+  \ElsIf{$x=y$} \Return $\theta$
+  \ElsIf{\Call{Variable?}{$x$}} \Return \Call{Unify-Var}{$x,y,\theta$}
+  \ElsIf{\Call{Variable?}{$y$}} \Return \Call{Unify-Var}{$y,x,\theta$}
+  \ElsIf{\Call{Compound?}{$x$} \textbf{and} \Call{Compound?}{$y$}}
+    \State \Return \Call{Unify}{$\textsc{Args}(x),\textsc{Args}(y),
+           \textsc{Unify}(\textsc{Op}(x),\textsc{Op}(y),\theta)$}
+  \ElsIf{\Call{List?}{$x$} \textbf{and} \Call{List?}{$y$}}
+    \State \Return \Call{Unify}{$\textsc{Rest}(x),\textsc{Rest}(y),
+           \textsc{Unify}(\textsc{First}(x),\textsc{First}(y),\theta)$}
+  \Else\ \Return \textit{failure}
+  \EndIf
+\EndFunction
+\Statex
+\Function{Unify-Var}{$var,x,\theta$}
+  \If{$\{var/val\}\in\theta$ for some $val$} \Return \Call{Unify}{$val,x,\theta$}
+  \ElsIf{$\{x/val\}\in\theta$ for some $val$} \Return \Call{Unify}{$var,val,\theta$}
+  \ElsIf{\Call{Occur-Check?}{$var,x$}} \Return \textit{failure}
+  \Else\ \Return $\theta$ with $\{var/x\}$ added
+  \EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+For a compound $F(A,B)$, $\textsc{Op}$ is $F$ and $\textsc{Args}$ is $(A,B)$.
+
+\subsubsection{Storage and retrieval}
+
+\begin{definition}[Indexing; subsumption lattice]\label{def:ch9-store}
+$\fn{Store}(s)$ adds $s$ to the $\KB$; $\fn{Fetch}(q)$ returns all unifiers of
+$q$ with stored sentences; they underlie $\Tell$, $\Ask$, $\fn{AskVars}$.
+\emph{Indexing} tries only sentences that might unify:
+\emph{predicate indexing} keeps a hash bucket per predicate; combined keys
+(predicate plus argument) serve queries like $Employs(x,Richard)$. The \emph{subsumption lattice} of a sentence is the set of
+queries unifying with it; for $Employs(IBM,Richard)$:
+\[
+Employs(x,y)\;\succ\;\{Employs(x,Richard),\;Employs(IBM,y)\}\;\succ\;
+Employs(IBM,Richard).
+\]
+Each child arises from its parent by one substitution, and the highest common
+descendant of two nodes is obtained by their MGU. (For $Employs(John,John)$ the
+middle level also contains $Employs(x,x)$.)
+\end{definition}
+
+An $n$-ary predicate's lattice has $\Oh(2^n)$ nodes, so in practice only
+likely keys are indexed (fixed or adaptive policy).
+
+% ----------------------------------------------------------------------
+\subsection{Forward chaining}
+
+\begin{definition}[First-order definite clause; Datalog]\label{def:ch9-definite}
+A \emph{first-order definite clause} is a disjunction of literals with exactly
+one positive literal: an atom, or $p_1\land\dots\land p_n\Rightarrow q$ with
+atoms $p_i,q$. No existentials; universals are implicit ($Greedy(y)$ means
+everyone is greedy). \emph{Datalog} is definite clauses without function
+symbols.
+\end{definition}
+
+\begin{example}[The crime knowledge base]\label{ex:ch9-crime}
+``It is a crime for an American to sell weapons to hostile nations. The country
+Nono, an enemy of America, has some missiles, and all of its missiles were sold
+to it by Colonel West, who is American.'' EI on $\exists x\,Owns(Nono,x)\land
+Missile(x)$ introduces $M_1$:
+\begin{align}
+&American(x)\land Weapon(y)\land Sells(x,y,z)\land Hostile(z)\Rightarrow Criminal(x)
+  \label{eq:ch9-c3}\\
+&Owns(Nono,M_1),\quad Missile(M_1) \label{eq:ch9-c4}\\
+&Missile(x)\land Owns(Nono,x)\Rightarrow Sells(West,x,Nono) \label{eq:ch9-c6}\\
+&Missile(x)\Rightarrow Weapon(x) \label{eq:ch9-c7}\\
+&Enemy(x,America)\Rightarrow Hostile(x) \label{eq:ch9-c8}\\
+&American(West),\quad Enemy(Nono,America) \label{eq:ch9-c9}
+\end{align}
+This is a Datalog knowledge base (\cref{def:ch9-definite}).
+\end{example}
+
+\begin{algorithm}[tbp]
+\caption{\fn{FOL-FC-Ask} (Fig.~9.3)}
+\label{alg:ch9-fc}
+\begin{algorithmic}[1]
+\Require $\KB$, a set of first-order definite clauses; $\alpha$, an atomic query
+\Ensure a substitution or $\false$
+\Function{FOL-FC-Ask}{$\KB,\alpha$}
+  \While{$\true$}
+    \State $new\gets\{\}$ \Comment{new sentences inferred on this iteration}
+    \For{\textbf{each} $rule$ \textbf{in} $\KB$}
+      \State $(p_1\land\dots\land p_n\Rightarrow q)\gets
+             \Call{Standardize-Variables}{rule}$
+      \For{\textbf{each} $\theta$ such that
+           $\Subst(\theta,p_1\land\dots\land p_n)=
+            \Subst(\theta,p_1'\land\dots\land p_n')$}
+        \Statex \hspace{\algorithmicindent}\hspace{\algorithmicindent}
+          \hspace{\algorithmicindent}for some $p_1',\dots,p_n'$ in $\KB$
+        \State $q'\gets\Subst(\theta,q)$
+        \If{$q'$ does not unify with some sentence already in $\KB$ or $new$}
+          \State add $q'$ to $new$
+          \State $\phi\gets\Unify(q',\alpha)$
+          \If{$\phi$ is not \textit{failure}} \Return $\phi$ \EndIf
+        \EndIf
+      \EndFor
+    \EndFor
+    \If{$new=\{\}$} \Return $\false$ \EndIf
+    \State add $new$ to $\KB$
+  \EndWhile
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{example}[Forward chaining on the crime KB]\label{ex:ch9-fc-crime}
+\emph{Iteration 1:} \eqref{eq:ch9-c3} is unsatisfied; \eqref{eq:ch9-c6} with
+$\{x/M_1\}$ adds $Sells(West,M_1,Nono)$; \eqref{eq:ch9-c7} with $\{x/M_1\}$
+adds $Weapon(M_1)$; \eqref{eq:ch9-c8} with $\{x/Nono\}$ adds $Hostile(Nono)$.
+\emph{Iteration 2:} \eqref{eq:ch9-c3} with $\{x/West,y/M_1,z/Nono\}$ adds
+$Criminal(West)$ (proof tree: Fig.~9.4). The $\KB$ is now a \emph{fixed
+point}: nothing new can be inferred. (A fact is not new if it is a
+\emph{renaming}, differing only in variable names, of a known one.)
+\end{example}
+
+\begin{theorem}[Properties of \fn{FOL-FC-Ask}]\label{thm:ch9-fc}
+(a) It is sound. (b) It is complete for definite-clause knowledge bases.
+(c) For Datalog with $p$ predicates of arity $\le k$ and $n$ constants there
+are at most $pn^k$ ground facts, so it terminates within $pn^k$ iterations;
+Datalog entailment is decidable. (d) With function symbols it may not
+terminate on non-entailed queries: definite-clause entailment is
+semidecidable.
+\end{theorem}
+\begin{proof}[Proof sketch]
+(a) Every step is GMP. (c) Each non-final iteration adds a ground fact;
+completeness then follows as in the propositional case. (b) Use Herbrand's
+theorem and lifting as for resolution (\cref{sec:ch9-rescompl}). (d) From $NatNum(0)$ and
+$\forall n\,NatNum(n)\Rightarrow NatNum(S(n))$ it adds $NatNum(S(0))$,
+$NatNum(S(S(0)))$, \dots\ forever.
+\end{proof}
+
+\subsubsection{Efficient forward chaining}
+
+\paragraph{Matching rules against known facts.}
+\begin{definition}[Pattern matching; conjunct ordering]\label{def:ch9-conjorder}
+\emph{Pattern matching} finds the substitutions making a rule premise match
+facts. \emph{Conjunct ordering} orders premise conjuncts to minimize matching
+cost (for \eqref{eq:ch9-c6}, enumerate missiles first if they are fewer than
+Nono's possessions, as MRV suggests); optimal ordering is NP-hard.
+\end{definition}
+
+Every finite-domain CSP is one definite clause plus ground facts; e.g.\
+Australia map colouring (Fig.~9.5):
+\begin{multline}\label{eq:ch9-colorable}
+Diff(wa,nt)\land Diff(wa,sa)\land Diff(nt,q)\land Diff(nt,sa)\land
+Diff(q,nsw)\land Diff(q,sa)\\
+\land Diff(nsw,v)\land Diff(nsw,sa)\land Diff(v,sa)\Rightarrow Colorable()
+\end{multline}
+with the six facts $Diff(c,c')$, $c\neq c'\in\{Red,Green,Blue\}$.
+
+\begin{proposition}[Complexity of matching]\label{prop:ch9-match}
+(a) Matching a definite clause against a set of facts is NP-hard. (b) If the
+clause's constraint graph is a tree, matching takes linear time. (c) With
+rule sizes and arities bounded, the \emph{data complexity} (as a function of
+the number of ground facts) of forward chaining is polynomial.
+\end{proposition}
+\begin{proof}
+(a) CSPs include 3-SAT and reduce to matching as above. (b) Matching is the
+corresponding CSP; e.g.\ dropping $sa$ leaves the tree-structured clause
+\[
+Diff(wa,nt)\land Diff(nt,q)\land Diff(q,nsw)\land Diff(nsw,v)\Rightarrow
+Colorable(),
+\]
+solvable by the tree-CSP algorithm of Chapter 5. (c) (Supplied.) With $D$
+facts and $\le r$ conjuncts per rule there are $\le D^r$ matches per rule.
+\end{proof}
+
+\paragraph{Incremental forward chaining.}
+\begin{proposition}\label{prop:ch9-incremental}
+Every fact new at iteration $t$ is derived using at least one fact new at
+iteration $t-1$.
+\end{proposition}
+\begin{proof}
+An inference needing no new fact from iteration $t-1$ could have been made at
+iteration $t-1$.
+\end{proof}
+
+\begin{definition}[Incremental forward chaining; Rete]\label{def:ch9-rete}
+\emph{Incremental forward chaining} checks a rule at iteration $t$ only if a
+premise conjunct $p_i$ unifies with a fact $p_i'$ new at $t-1$, fixing $p_i$ to
+$p_i'$; it derives the same facts as \fn{FOL-FC-Ask}, far faster, and can run
+on every $\Tell$. The \emph{Rete} algorithm compiles rules into a dataflow
+network of premise-literal nodes; bindings flow through it, are filtered on
+mismatch, and are joined at equality nodes for shared variables (e.g.\
+$Sells(x,y,z)\land Hostile(z)$). It retains all \emph{partial matches}
+instead of rebuilding them. Rete underlies \emph{production systems}
+(condition--action rules: \fn{Ops-5}, \fn{Xcon}/R1) and \emph{cognitive
+architectures} (ACT, \fn{Soar}).
+\end{definition}
+
+\paragraph{Irrelevant facts.}
+\begin{definition}[Deductive database; magic set]\label{def:ch9-magic}
+\emph{Deductive databases} use forward chaining as their inference tool. The
+\emph{magic sets} method rewrites rules using the goal so that only relevant
+bindings are considered: for goal $Criminal(West)$, add the conjunct
+$Magic(x)$ to the premise of \eqref{eq:ch9-c3} and the fact $Magic(West)$. The
+method hybridizes backward preprocessing with forward inference.
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Backward chaining}
+
+\begin{definition}[\fn{FOL-BC-Ask}; generator; AND/OR search]\label{def:ch9-bc}
+Backward chaining proves $goal$ via a clause $lhs\Rightarrow rhs$ with $rhs$
+unifying with $goal$ ($lhs$ a list of conjuncts, empty for facts). It is a
+\emph{generator}, yielding one substitution per proof. It is an AND/OR search:
+\fn{FOL-BC-Or} tries \emph{any} clause; \fn{FOL-BC-And} proves \emph{all}
+conjuncts, threading the substitution. Being depth-first, it needs space
+linear in the proof size but (unlike forward chaining) suffers from repeated
+states and incompleteness.
+\end{definition}
+
+\begin{algorithm}[tbp]
+\caption{\fn{FOL-BC-Ask}, \fn{FOL-BC-Or}, \fn{FOL-BC-And} (Fig.~9.6)}
+\label{alg:ch9-bc}
+\begin{algorithmic}[1]
+\Function{FOL-BC-Ask}{$\KB,query$} \Comment{a generator of substitutions}
+  \State \Return \Call{FOL-BC-Or}{$\KB,query,\{\}$}
+\EndFunction
+\Statex
+\Function{FOL-BC-Or}{$\KB,goal,\theta$}
+  \For{\textbf{each} $rule$ \textbf{in} \Call{Fetch-Rules-For-Goal}{$\KB,goal$}}
+    \State $(lhs\Rightarrow rhs)\gets\Call{Standardize-Variables}{rule}$
+    \For{\textbf{each} $\theta'$ \textbf{in}
+         \Call{FOL-BC-And}{$\KB,lhs,\textsc{Unify}(rhs,goal,\theta)$}}
+      \Yield $\theta'$
+    \EndFor
+  \EndFor
+\EndFunction
+\Statex
+\Function{FOL-BC-And}{$\KB,goals,\theta$}
+  \If{$\theta=\textit{failure}$} \Return
+  \ElsIf{$\Call{Length}{goals}=0$} \Yield $\theta$
+  \Else
+    \State $first,rest\gets\Call{First}{goals},\Call{Rest}{goals}$
+    \For{\textbf{each} $\theta'$ \textbf{in}
+         \Call{FOL-BC-Or}{$\KB,\Subst(\theta,first),\theta$}}
+      \For{\textbf{each} $\theta''$ \textbf{in}
+           \Call{FOL-BC-And}{$\KB,rest,\theta'$}}
+        \Yield $\theta''$
+      \EndFor
+    \EndFor
+  \EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{example}[Backward chaining on $Criminal(West)$]\label{ex:ch9-bc-crime}
+(Fig.~9.7, depth first, left to right.) Rule \eqref{eq:ch9-c3} gives subgoals
+$American(West)$ (a fact, $\{\}$); $Weapon(y)$, reduced by \eqref{eq:ch9-c7}
+to $Missile(y)$, solved with $\{y/M_1\}$; $Sells(West,M_1,z)$, matched by
+\eqref{eq:ch9-c6} with $\{z/Nono\}$, whose subgoals $Missile(M_1)$ and
+$Owns(Nono,M_1)$ are facts; and $Hostile(Nono)$ ($z$ already bound), reduced
+by \eqref{eq:ch9-c8} to the fact $Enemy(Nono,America)$.
+\end{example}
+
+\subsubsection{Logic programming}
+
+\begin{definition}[Prolog]\label{def:ch9-prolog}
+\emph{Logic programming} realizes Kowalski's
+$\text{Algorithm}=\text{Logic}+\text{Control}$. \emph{Prolog} programs are
+definite clauses with uppercase variables and the head first
+(\texttt{C :- A, B.} for $A\land B\Rightarrow C$), e.g.\
+\begin{center}
+\texttt{criminal(X) :- american(X), weapon(Y), sells(X,Y,Z), hostile(Z).}
+\end{center}
+Execution is depth-first backward chaining with clauses tried in order.
+Departures from logic: database semantics; built-in arithmetic run as code
+(\texttt{X is 4+3} binds $7$; \texttt{5 is X+Y} fails); side effects
+(\texttt{assert}, I/O); \emph{no occur check}; no loop checking. Efficient
+systems \emph{compile} clauses, typically to the \emph{Warren Abstract
+Machine} (WAM), and can rival C in speed.
+\end{definition}
+
+\begin{example}[\texttt{append}]\label{ex:ch9-append}
+The program
+\texttt{append([],Y,Y).}\quad
+\texttt{append([A|X],Y,[A|Z]) :- append(X,Y,Z).}
+defines a relation: \texttt{append(X,Y,[1,2,3])} yields
+\texttt{X=[]\ Y=[1,2,3]}; \texttt{X=[1]\ Y=[2,3]}; \texttt{X=[1,2]\ Y=[3]};
+\texttt{X=[1,2,3]\ Y=[]}.
+\end{example}
+
+\subsubsection{Redundant inference and infinite loops}
+
+\begin{example}[Path finding]\label{ex:ch9-path}
+With \texttt{link(a,b)}, \texttt{link(b,c)}, \texttt{path(X,Z) :- link(X,Z).}
+and \texttt{path(X,Z) :- path(X,Y), link(Y,Z).}, the query \texttt{path(a,c)}
+succeeds (\texttt{link(a,c)} fails; \texttt{path(a,Y)} gives $\{Y/b\}$;
+\texttt{link(b,c)} holds). With the clauses swapped, Prolog expands
+\texttt{path(a,Y)}, \texttt{path(a,Y')}, \dots\ forever.
+\end{example}
+
+\begin{proposition}\label{prop:ch9-prolog-incomplete}
+Prolog is incomplete for definite clauses, even Datalog. Forward chaining halts
+on the same example (at most $n^2$ \texttt{path} facts on $n$ nodes), whereas
+depth-first backward chaining may do work exponential in the number of ground
+facts (877 vs.\ 62 inferences on the graph of Fig.~9.8(b)).
+\end{proposition}
+
+\begin{definition}[Tabled logic programming]\label{def:ch9-tabled}
+\emph{Tabled logic programming} memoizes subgoal results, combining the
+goal-directedness of backward chaining with the dynamic-programming efficiency
+of forward chaining; it is complete for Datalog.
+\end{definition}
+
+\subsubsection{Database semantics and constraint logic programming}
+
+\begin{definition}[Database semantics; completion]\label{def:ch9-dbsem}
+Prolog assumes \emph{unique names} (distinct ground terms denote distinct
+objects) and a \emph{closed world} (exactly the entailed sentences are true);
+nothing can be asserted false, and $\lnot P$ is proved by \emph{negation as
+failure}, i.e.\ when proving $P$ fails. The \emph{completion} expresses this in
+FOL: $Course(CS,101)$, $Course(CS,102)$, $Course(CS,106)$, $Course(EE,101)$
+mean exactly four courses in Prolog but between one and infinitely many in FOL;
+``at most four'' is
+\begin{multline*}
+Course(d,n)\Leftrightarrow(d=CS\land n=101)\lor(d=CS\land n=102)\\
+\lor(d=CS\land n=106)\lor(d=EE\land n=101),
+\end{multline*}
+and ``at least four'' requires the analogous completion of $=$.
+\end{definition}
+
+\begin{definition}[Constraint logic programming, CLP]\label{def:ch9-clp}
+Prolog solves CSPs by backtracking, so only finite domains are handled. In
+CLP variables may be \emph{constrained} rather than bound; a solution is the
+most specific set of constraints on the query variables derivable from the
+$\KB$ (standard logic programming: equality constraints only). CLP systems
+embed solvers (e.g.\ linear programming) and flexible control (conjunct
+ordering, backjumping); \emph{metarules} (MRS) let programmers choose which
+conjunct to try first. E.g.\ for
+\texttt{triangle(X,Y,Z) :- X>0, Y>0, Z>0, X+Y>Z, Y+Z>X, X+Z>Y.}, Prolog
+fails on \texttt{triangle(3,4,Z)} (it cannot compare unbound \texttt{Z} with
+$0$), whereas CLP answers $7>Z>1$.
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Resolution}
+
+\subsubsection{Conjunctive normal form for first-order logic}
+
+\begin{definition}[First-order CNF; Skolemization]\label{def:ch9-cnf}
+A CNF sentence is a conjunction of clauses (disjunctions of literals) with
+implicitly universal variables. \emph{Skolemization} replaces an existentially quantified $y$ by
+$F(x_1,\dots,x_m)$, where $F$ is a new \emph{Skolem function} and
+$x_1,\dots,x_m$ are all universal variables in whose scope $\exists y$ lies
+($m=0$: a Skolem constant).
+\end{definition}
+
+\begin{proposition}\label{prop:ch9-cnf}
+Every FOL sentence can be converted to an inferentially equivalent CNF
+sentence by: (1) \emph{eliminate implications} ($P\Rightarrow Q\leadsto\lnot
+P\lor Q$); (2) \emph{move $\lnot$ inwards}, using also
+$\lnot\forall x\,p\leadsto\exists x\,\lnot p$ and
+$\lnot\exists x\,p\leadsto\forall x\,\lnot p$; (3) \emph{standardize
+variables} so no two quantifiers share a variable; (4) \emph{Skolemize};
+(5) \emph{drop universal quantifiers}; (6) \emph{distribute $\lor$ over
+$\land$}, flattening. All steps but (4) preserve equivalence; (4) preserves
+satisfiability.
+\end{proposition}
+
+\begin{example}[``Everyone who loves all animals is loved by someone'']
+\label{ex:ch9-cnf-animals}
+\begin{align*}
+&\phantom{(1)}\quad \forall x\;[\forall y\;Animal(y)\Rightarrow Loves(x,y)]
+  \Rightarrow[\exists y\;Loves(y,x)]\\
+&\text{(1)}\quad \forall x\;\lnot[\forall y\;\lnot Animal(y)\lor Loves(x,y)]
+  \lor[\exists y\;Loves(y,x)]\\
+&\text{(2)}\quad \forall x\;[\exists y\;Animal(y)\land\lnot Loves(x,y)]
+  \lor[\exists y\;Loves(y,x)]\\
+&\text{(3)}\quad \forall x\;[\exists y\;Animal(y)\land\lnot Loves(x,y)]
+  \lor[\exists z\;Loves(z,x)]\\
+&\text{(4,5)}\quad [Animal(F(x))\land\lnot Loves(x,F(x))]\lor Loves(G(x),x)\\
+&\text{(6)}\quad [Animal(F(x))\lor Loves(G(x),x)]\land
+  [\lnot Loves(x,F(x))\lor Loves(G(x),x)]
+\end{align*}
+Blind EI would give $[Animal(A)\land\lnot Loves(x,A)]\lor Loves(B,x)$, wrongly
+fixing one animal and one lover; $F(x)$ (the animal possibly unloved by $x$)
+and $G(x)$ (someone who might love $x$) must depend on $x$.
+\end{example}
+
+\subsubsection{The resolution inference rule}
+
+\begin{definition}[Binary resolution; factoring]\label{def:ch9-resolution}
+Literals are \emph{complementary} if one unifies with the negation of the
+other. For clauses standardized apart, with $\Unify(\ell_i,\lnot m_j)=\theta$:
+\[
+\frac{\ell_1\lor\dots\lor\ell_k,\qquad m_1\lor\dots\lor m_n}
+{\Subst(\theta,\;\ell_1\lor\dots\lor\ell_{i-1}\lor\ell_{i+1}\lor\dots\lor\ell_k
+ \lor m_1\lor\dots\lor m_{j-1}\lor m_{j+1}\lor\dots\lor m_n)}\,.
+\]
+\emph{Factoring} merges two unifiable literals of a clause into one, applying
+the unifier to the whole clause. (Full resolution instead resolves unifiable
+subsets of literals.)
+\end{definition}
+
+\begin{proposition}\label{prop:ch9-binres}
+Binary resolution alone is incomplete; with factoring it is complete.
+\end{proposition}
+
+\subsubsection{Example proofs}
+
+$\KB\entails\alpha$ is shown by deriving the empty clause $\Box$ from
+$\KB\land\lnot\alpha$, as in the propositional case (Chapter 7).
+
+\begin{example}[West is a criminal]\label{ex:ch9-res-crime}
+With the crime KB in CNF and $\lnot Criminal(West)$, the proof (Fig.~9.10) is
+a single spine; each clause resolves its leftmost literal against the KB
+clause shown in brackets:
+\begin{enumerate}[label={},leftmargin=1em,nosep]
+  \item $\lnot Criminal(West)$
+  \item $\lnot American(West)\lor\lnot Weapon(y)\lor\lnot Sells(West,y,z)\lor
+        \lnot Hostile(z)$ \hfill [rule \eqref{eq:ch9-c3}]
+  \item $\lnot Weapon(y)\lor\lnot Sells(West,y,z)\lor\lnot Hostile(z)$
+        \hfill [$American(West)$]
+  \item $\lnot Missile(y)\lor\lnot Sells(West,y,z)\lor\lnot Hostile(z)$
+        \hfill [$\lnot Missile(x)\lor Weapon(x)$]
+  \item $\lnot Sells(West,M_1,z)\lor\lnot Hostile(z)$ \hfill [$Missile(M_1)$]
+  \item $\lnot Missile(M_1)\lor\lnot Owns(Nono,M_1)\lor\lnot Hostile(Nono)$
+        \hfill [rule \eqref{eq:ch9-c6}]
+  \item $\lnot Owns(Nono,M_1)\lor\lnot Hostile(Nono)$ \hfill [$Missile(M_1)$]
+  \item $\lnot Hostile(Nono)$ \hfill [$Owns(Nono,M_1)$]
+  \item $\lnot Enemy(Nono,America)$
+        \hfill [$\lnot Enemy(x,America)\lor Hostile(x)$]
+  \item $\Box$ \hfill [$Enemy(Nono,America)$]
+\end{enumerate}
+The spine clauses are the successive $goals$ of \fn{FOL-BC-And}: backward
+chaining is resolution with a particular control strategy. This shape is
+characteristic of Horn knowledge bases.
+\end{example}
+
+\begin{example}[Curiosity killed the cat]\label{ex:ch9-curiosity}
+Everyone who loves all animals is loved by someone; anyone who kills an animal
+is loved by no one; Jack loves all animals; either Jack or Curiosity killed the
+cat, who is named Tuna. Did Curiosity kill the cat?
+\begin{align*}
+&A.\ \forall x\,[\forall y\,Animal(y)\Rightarrow Loves(x,y)]\Rightarrow[\exists y\,Loves(y,x)]\\
+&B.\ \forall x\,[\exists z\,Animal(z)\land Kills(x,z)]\Rightarrow[\forall y\,\lnot Loves(y,x)]\\
+&C.\ \forall x\,Animal(x)\Rightarrow Loves(Jack,x)\qquad
+ D.\ Kills(Jack,Tuna)\lor Kills(Curiosity,Tuna)\\
+&E.\ Cat(Tuna)\qquad F.\ \forall x\,Cat(x)\Rightarrow Animal(x)\qquad
+ \lnot G.\ \lnot Kills(Curiosity,Tuna)
+\end{align*}
+In CNF, $A$ yields $A1$, $A2$ (\cref{ex:ch9-cnf-animals}); $D$, $E$, $\lnot G$
+are unchanged; and
+\begin{gather*}
+B.\ \lnot Loves(y,x)\lor\lnot Animal(z)\lor\lnot Kills(x,z),\\
+C.\ \lnot Animal(x)\lor Loves(Jack,x),\qquad F.\ \lnot Cat(x)\lor Animal(x).
+\end{gather*}
+Refutation (Fig.~9.11):
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $E,F$: $Animal(Tuna)$.
+  \item $D,\lnot G$: $Kills(Jack,Tuna)$.
+  \item $B$, (i), $\{z/Tuna\}$: $\lnot Loves(y,x)\lor\lnot Kills(x,Tuna)$.
+  \item (iii), (ii), $\{x/Jack\}$: $\lnot Loves(y,Jack)$.
+  \item $A2$ and $C$ (standardized apart as
+        $\lnot Animal(x')\lor Loves(Jack,x')$), $\{x/Jack,x'/F(Jack)\}$:
+        \[\lnot Animal(F(Jack))\lor Loves(G(Jack),Jack).\]
+  \item (v), $A1$, $\{x/Jack\}$: $Loves(G(Jack),Jack)\lor Loves(G(Jack),Jack)$,
+        \emph{factored} to $Loves(G(Jack),Jack)$.
+  \item (vi), (iv), $\{y/G(Jack)\}$: $\Box$.
+\end{enumerate}
+For ``Who killed the cat?'', negate $\exists w\,Kills(w,Tuna)$ to
+$\lnot Kills(w,Tuna)$; the analogous proof binds $\{w/Curiosity\}$. Resolution
+can, however, give \emph{nonconstructive proofs}: the existential goal is
+proved without a unique binding.
+\end{example}
+
+\subsubsection{Completeness of resolution}\label{sec:ch9-rescompl}
+
+\begin{definition}[Refutation completeness; Herbrand universe and base]
+\label{def:ch9-herbrand}
+A procedure is \emph{refutation-complete} if it derives a contradiction from
+every unsatisfiable set; resolution then finds all answers to $Q(x)$ by
+refuting $\KB\land\lnot Q(x)$. For a clause set $S$: the \emph{Herbrand
+universe} $H_S$ is the set of ground terms built from the function and
+constant symbols of $S$ (a default constant if none); the \emph{saturation}
+$P(S)$ of $S$ w.r.t.\ ground terms $P$ is the set of all ground clauses
+obtained by consistently substituting terms of $P$ for variables of $S$; the
+\emph{Herbrand base} is $H_S(S)$.
+\end{definition}
+
+\begin{example}
+For $S=\{\lnot P(x,F(x,A))\lor\lnot Q(x,A)\lor R(x,B)\}$,
+\[
+H_S=\{A,B,F(A,A),F(A,B),F(B,A),F(B,B),F(A,F(A,A)),\dots\},
+\]
+and $H_S(S)$ contains, e.g., $\lnot P(A,F(A,A))\lor\lnot Q(A,A)\lor R(A,B)$.
+\end{example}
+
+\begin{theorem}[Herbrand's theorem, clausal form]\label{thm:ch9-herbrand}
+If a set $S$ of clauses is unsatisfiable, some finite subset of $H_S(S)$ is
+unsatisfiable.
+\end{theorem}
+
+\begin{theorem}[Ground resolution theorem; Chapter 7]\label{thm:ch9-ground}
+If a finite set $S'$ of ground clauses is unsatisfiable, its resolution
+closure $RC(S')$ contains the empty clause.
+\end{theorem}
+
+\begin{lemma}[Lifting lemma; Robinson]\label{lem:ch9-lifting}
+Let $C_1,C_2$ share no variables, with ground instances $C_1',C_2'$. If $C'$
+is a resolvent of $C_1',C_2'$, there is a resolvent $C$ of $C_1,C_2$ of which
+$C'$ is a ground instance.
+\end{lemma}
+
+\begin{example}
+\begin{align*}
+C_1&=\lnot P(x,F(x,A))\lor\lnot Q(x,A)\lor R(x,B)\\
+C_2&=\lnot N(G(y),z)\lor P(H(y),z)\\
+C_1'&=\lnot P(H(B),F(H(B),A))\lor\lnot Q(H(B),A)\lor R(H(B),B)\\
+C_2'&=\lnot N(G(B),F(H(B),A))\lor P(H(B),F(H(B),A))\\
+C'&=\lnot N(G(B),F(H(B),A))\lor\lnot Q(H(B),A)\lor R(H(B),B)\\
+C&=\lnot N(G(y),F(H(y),A))\lor\lnot Q(H(y),A)\lor R(H(y),B)
+\end{align*}
+$C$ uses the MGU $\{x/H(y),z/F(H(y),A)\}$; $C'$ is its instance under
+$\{y/B\}$.
+\end{example}
+
+\begin{corollary}\label{cor:ch9-lifting}
+For any $C'$ in the resolution closure of a set $S'$ of ground instances of
+$S$, some $C$ in the resolution closure of $S$ has $C'$ as a ground instance,
+with a derivation of the same length.
+\end{corollary}
+
+\begin{theorem}[Refutation completeness of resolution]\label{thm:ch9-rescompl}
+If $S$ is an unsatisfiable set of clauses, finitely many resolution steps on
+$S$ yield the empty clause.
+\end{theorem}
+\begin{proof}
+(Fig.~9.12.) Any sentence set (without equality) has a clausal form (Davis and
+Putnam, 1960). By \cref{thm:ch9-herbrand} some finite $S'\subseteq H_S(S)$ is
+unsatisfiable; by \cref{thm:ch9-ground} $\Box\in RC(S')$; by
+\cref{cor:ch9-lifting} $\Box$ is a ground instance of a clause in $RC(S)$, and
+the empty clause is an instance only of itself.
+\end{proof}
+
+\begin{theorem}[G\"odel's completeness theorem, 1930]\label{thm:ch9-godel-compl}
+FOL has a complete proof procedure: a sound $\proves$ with
+$\KB\entails\alpha\Rightarrow\KB\proves\alpha$.
+\end{theorem}
+
+\begin{theorem}[G\"odel's incompleteness theorem]\label{thm:ch9-godel-incompl}
+In number theory ($0$, $S$, $+$, $\times$, $Expt$) with the induction schema,
+for every recursively enumerable set $A$ of true sentences there are true
+sentences not provable from $A$.
+\end{theorem}
+\begin{proof}[Proof idea]
+Via G\"odel numbering, arithmetic can express a sentence $\sigma$ saying
+``$\sigma$ is not provable from $A$''. If it were provable, $A$ would prove a
+falsehood; so it is unprovable, and hence true.
+\end{proof}
+
+\subsubsection{Equality}
+
+\begin{definition}[Equality axioms]\label{def:ch9-eqax}
+Reflexivity, symmetry, transitivity, plus substitution axioms per symbol:
+\begin{gather*}
+\forall x\; x=x,\quad \forall x,y\; x=y\Rightarrow y=x,\quad
+\forall x,y,z\; x=y\land y=z\Rightarrow x=z,\\
+\forall x,y\; x=y\Rightarrow(P_1(x)\Leftrightarrow P_1(y)),\;\dots,\quad
+\forall w,x,y,z\; w=y\land x=z\Rightarrow F_1(w,x)=F_1(y,z),\;\dots
+\end{gather*}
+\end{definition}
+
+\begin{definition}[Demodulation; paramodulation]\label{def:ch9-demod}
+Let $z$ occur in literal $m_i$, $\Unify(x,z)=\theta\ne\textit{failure}$, and
+let $\fn{Sub}(x,y,m)$ replace $x$ by $y$ somewhere in $m$. Then
+\begin{gather*}
+\text{\emph{demodulation}:}\quad
+\frac{x=y,\qquad m_1\lor\dots\lor m_n}
+{\fn{Sub}(\Subst(\theta,x),\Subst(\theta,y),m_1\lor\dots\lor m_n)}\,,\\[4pt]
+\text{\emph{paramodulation}:}\quad
+\frac{\ell_1\lor\dots\lor\ell_k\lor x=y,\qquad m_1\lor\dots\lor m_n}
+{\fn{Sub}(\Subst(\theta,x),\Subst(\theta,y),
+ \Subst(\theta,\ell_1\lor\dots\lor\ell_k\lor m_1\lor\dots\lor m_n))}\,.
+\end{gather*}
+Demodulation is directional, suiting simplifiers such as $z+0=z$.
+\end{definition}
+
+\begin{example}
+Demodulation with $Father(Father(x))=PaternalGrandfather(x)$, and
+paramodulation on $P(F(x,B),x)\lor Q(x)$ and $F(A,y)=y\lor R(y)$ with
+$\theta=\{x/A,y/B\}$, give respectively
+\begin{gather*}
+Birthdate(Father(Father(Bella)),1926)\ \leadsto\
+Birthdate(PaternalGrandfather(Bella),1926),\\
+P(B,A)\lor Q(A)\lor R(B).
+\end{gather*}
+\end{example}
+
+\begin{theorem}\label{thm:ch9-paramod}
+Paramodulation yields a complete inference procedure for FOL with equality.
+\end{theorem}
+
+\begin{definition}[Equational unification]\label{def:ch9-equnif}
+Terms unify if provably equal under some substitution, using special-purpose
+algorithms for axioms such as commutativity and associativity; knowing
+$x+y=y+x$, $1+2$ and $2+1$ unify with the empty substitution. Such provers are
+close relatives of CLP systems.
+\end{definition}
+
+\subsubsection{Resolution strategies}
+
+\begin{definition}[Resolution strategies]\label{def:ch9-strategies}
+\begin{itemize}
+  \item \emph{Unit preference}: prefer resolutions with a \emph{unit clause}
+        (single literal), which yield shorter clauses ($P$ with $\lnot P\lor
+        \lnot Q\lor R$ gives $\lnot Q\lor R$). \emph{Unit resolution} (every
+        step uses a unit clause) is incomplete in general, complete for Horn
+        clauses. \fn{Otter} generalizes this by best-first search on clause
+        weight.
+  \item \emph{Set of support}: every step uses a clause from the set of
+        support, to which resolvents are added; complete if the remaining
+        clauses are jointly satisfiable (e.g.\ the negated query as set of
+        support, for a consistent $\KB$). Proofs are goal-directed.
+  \item \emph{Input resolution}: every step involves an input sentence ($\KB$
+        or query), giving a single spine as in \cref{ex:ch9-res-crime};
+        complete for Horn knowledge bases, incomplete in general. \emph{Linear
+        resolution} also allows resolving $P$ with $Q$ when $P$ is an ancestor
+        of $Q$; it is complete.
+  \item \emph{Subsumption}: delete sentences subsumed by (more specific than)
+        existing ones: with $P(x)$ present, $P(A)$ and $P(A)\lor Q(B)$ are
+        useless.
+\end{itemize}
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Chapter summary}
+\begin{itemize}
+  \item Propositionalization via UI/EI is complete (Herbrand) but slow; FOL
+        entailment is semidecidable.
+  \item Unification yields Generalized Modus Ponens, applied to definite
+        clauses by forward chaining (production systems, deductive databases;
+        complete and polynomial for Datalog) and backward chaining (Prolog;
+        prone to loops, fixed by tabling).
+  \item Prolog uses unique names, closed world and negation as failure; CLP
+        generalizes bindings to constraints.
+  \item Resolution with factoring on CNF is refutation-complete for FOL;
+        equality needs demodulation/paramodulation or equational unification;
+        strategies prune the search.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Give the MGU or explain failure: (a) $P(A,B,B)$, $P(x,y,z)$;
+(b) $Q(y,G(A,B))$, $Q(G(x,x),y)$; (c) $Older(Father(y),y)$,
+$Older(Father(x),John)$; (d) $Knows(Father(y),y)$, $Knows(x,x)$. Trace
+\fn{Unify} on (b), listing $\theta$ after each call.
+\end{exercise}
+
+\begin{exercise}[H]
+Draw the subsumption lattice of $Likes(x,x)$, and count the nodes of the
+lattice of a ground atom with $n$ distinct constant arguments.
+\end{exercise}
+
+\begin{exercise}[H]
+Run incremental forward chaining on the crime KB, listing the rule/fact
+pairings checked per iteration.
+\end{exercise}
+
+\begin{exercise}[H]
+Trace \fn{FOL-BC-Ask} on $Criminal(w)$ against the crime KB, recording each
+\fn{FOL-BC-Or}/\fn{FOL-BC-And} call and its substitution.
+\end{exercise}
+
+\begin{exercise}[H]
+Trace Prolog on \texttt{append(X,Y,[1,2])}. What happens for
+\texttt{append(X,[3],Z)} when all solutions are requested?
+\end{exercise}
+
+\begin{exercise}[H]
+Convert to CNF, showing each step and naming Skolem functions:
+(a) $\forall x\,[\exists y\,P(x,y)]\Rightarrow[\forall z\,\exists w\,Q(z,w,x)]$;
+(b) $\lnot\forall x\,\exists y\,\forall z\,(R(x,y)\lor\lnot S(y,z))$.
+\end{exercise}
+
+\begin{exercise}[H]
+Redo \cref{ex:ch9-curiosity} with negated goal $\lnot Kills(w,Tuna)$ and
+identify where $w$ is bound to $Curiosity$.
+\end{exercise}
+
+\begin{exercise}
+Show that binary resolution without factoring cannot refute
+$\{P(x)\lor P(y),\;\lnot P(u)\lor\lnot P(v)\}$; give a refutation with
+factoring.
+\end{exercise}
+
+\begin{exercise}
+Show that Skolemization preserves satisfiability but not equivalence (give a
+counterexample), and that set of support fails for $S=\{P,\lnot P,Q\}$ with
+set of support $\{Q\}$.
+\end{exercise}
+
+\begin{exercise}[H]
+Using demodulators $x+0=x$ and $S(x)+y=S(x+y)$, normalize $S(S(0))+S(0)$.
+\end{exercise}
+
+\paragraph{Historical notes.} Skolem introduced Skolem functions (1920);
+Herbrand (1930) proved his theorem and invented unification; G\"odel (1930)
+proved completeness of FOL; Turing and Church (1936) proved undecidability;
+Robinson introduced resolution (1965); Colmerauer built Prolog (1972).

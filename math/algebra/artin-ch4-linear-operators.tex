@@ -1,0 +1,1000 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\Span}{Span}
+\DeclareMathOperator{\trace}{trace}
+\DeclareMathOperator{\rank}{rank}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Artin, \emph{Algebra} (2nd ed.), Chapter 4\\[2pt]
+\large Linear Operators\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, proposition, theorem and corollary of Chapter~4 is stated
+with the book's numbering. Section $k$ here is Artin's \S4.$k$. Each result is followed by an
+outline of the book's argument when the argument has steps worth separating. Every step the book
+skips (``it is easy to check'', ``similarly'', ``we omit the proof'', a result stated with
+$\square$ and no proof, ``the proof is the same'', or a bare reference to an earlier result) is marked
+\gapref{gap:lin} and points to a numbered \emph{gap exercise}. Gap exercises are numbered by section,
+so Exercise~7.9 belongs to \S4.7. Doing every gap exercise in a section gives a complete proof of
+that section's results from Chapters~1--3 and earlier sections.
+
+The Jordan Decomposition Theorem (\S4.7) is broken into one gap exercise per step of
+Filippov's proof. Where a gap is (part of) one of the book's end-of-chapter exercises, that is noted as
+``(= Book Ex.~$n$)''. The last two sections list claims proved elsewhere and cross-reference
+gap exercises with book exercises.
+
+\textbf{Notation and conventions.} $F$ is a field, and $V,W$ are vector spaces over $F$.
+For a basis $B=(v_1,\dots,v_n)$, $BX=v_1x_1+\dots+v_nx_n$, and $[B]$ is the matrix whose
+columns are the $v_j$ when $V=F^n$ (3.5.13). $T-\lambda$ means $T-\lambda I$.
+Artin's Jordan blocks have the $1$'s \emph{below} the diagonal (see (4.7.5)).
+Chapter~1 and~3 results used: Cor.~1.4.15 ($\det A\neq0\iff A$ invertible;
+$\det A^t=\det A$), Thm.~1.4.9 ($\det AB=\det A\det B$), (1.6.4) (complete expansion of $\det$),
+Prop.~3.4.14 (unique coordinates), 3.4.16 (extend an independent set to a basis; shrink a
+spanning set to a basis), 3.4.21 (counting bases), 3.4.23 ($\dim W\le\dim V$), 3.5.4, 3.5.9
+(basechange), 3.6.4 and 3.6.6 (direct sums).
+
+%======================================================================
+\section{The dimension formula (\S4.1)}
+%======================================================================
+
+\begin{defn}{Definition (linear transformation)}
+A map $T:V\to W$ with $T(v_1+v_2)=T(v_1)+T(v_2)$ and $T(cv)=cT(v)$ (4.1.1). Then
+$T(\sum_i v_ic_i)=\sum_iT(v_i)c_i$ (4.1.2). Examples: left multiplication $X\mapsto AX$,
+$F^n\to F^m$ (4.1.3); $X\mapsto BX$, $F^n\to V$ for $B=(v_1,\dots,v_n)$; the derivative $P_n\to P_{n-1}$ (4.1.4).
+\end{defn}
+
+\begin{defn}{Definition (kernel, image, nullity, rank) (4.1.5)}
+$\ker T=\{v:T(v)=0\}$ (the \emph{nullspace}) and $\im T=\{T(v):v\in V\}$.
+The \emph{nullity} is $\dim\ker T$ and the \emph{rank} is $\dim\im T$. The same terms apply to a matrix
+$A$ via (4.1.3).
+\end{defn}
+
+\begin{gap}[Basic facts the text asserts]\label{gap:lin}
+\begin{enumerate}[(a)]
+\item Prove (4.1.2) by induction on the number of terms. Deduce $T(0)=0$ and $T(-v)=-T(v)$.
+\item (= Book Ex.~1.2) Show $X\mapsto BX$ is linear. Also check (4.1.3) and that the derivative
+$P_n\to P_{n-1}$ is linear.
+\item Show $\ker T$ is a subspace of $V$ and $\im T$ is a subspace of $W$.
+\item Show $T$ is injective iff $\ker T=\{0\}$. (Imitate Cor.~2.5.9: $T(v)=T(v')\iff v-v'\in\ker T$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.1.6 (Dimension Formula)}
+For a linear transformation $T:V\to W$: $\dim(\ker T)+\dim(\im T)=\dim V$, i.e.\ nullity $+$ rank $=\dim V$ (4.1.7).
+\end{result}
+
+\begin{outline}
+Let $\dim V=n$. Take a basis $(u_1,\dots,u_k)$ of $\ker T$ and extend it to a basis
+$(u_1,\dots,u_k;v_1,\dots,v_{n-k})$ of $V$ (4.1.8) \gapref{gap:dimformula}. Put $w_i=T(v_i)$.
+Then $C=(w_1,\dots,w_{n-k})$ spans $\im T$, because $T(u_i)=0$. It is independent: a relation
+$\sum c_iw_i=0$ puts $v=\sum c_iv_i$ in $\ker T$; write $v=\sum a_iu_i$ and use independence of (4.1.8).
+\end{outline}
+
+\begin{gap}\label{gap:dimformula}
+\begin{enumerate}[(a)]
+\item The book cites (3.4.15) for extending $(u_1,\dots,u_k)$ to a basis of $V$. The result that
+actually does this is Prop.~3.4.16(a) (take $S$ to be any finite spanning set of $V$). Also use
+Prop.~3.4.23 to know that $\ker T$ is finite-dimensional, so the basis $(u_i)$ exists.
+\item Write out both halves of the proof in full, labelling each use of linearity.
+\item Check the edge cases $k=0$ and $k=n$, using the convention (3.4.17) that the empty set is a basis of $\{0\}$.
+\item (Infinite dimension.) The book assumes $\dim V<\infty$. Show that if $V$ is infinite-dimensional,
+then $\ker T$ or $\im T$ is infinite-dimensional, so the formula holds as $\infty=\infty$.
+\emph{Hint:} if both have finite bases $(u_i)$ and $(T(v_j))$, show $(u_i;v_j)$ spans $V$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claims after the theorem (linear systems)}
+For $T=$ left multiplication by $A$: $\ker T$ is the nullspace of $A$, and $\im T$ is the column space
+(Prop.~3.4.6). The solution set of $AX=B$ is empty or a coset $X_0+N$ of the nullspace $N$. If $A$ is
+$n\times n$ with $\det A\ne0$, then $N=\{0\}$ and the column space is $F^n$. If $\det A=0$, then $\dim N>0$
+and the column space has dimension $<n$.
+\end{result}
+
+\begin{gap}\label{gap:systems}
+\begin{enumerate}[(a)]
+\item Prove the coset statement: if $AX_0=B$, then $AX=B\iff X-X_0\in N$.
+\item Prove the two $\det$ statements using Cor.~1.4.15(a), Thm.~1.2.21 (square systems) and Theorem~4.1.6.
+\item (= Book Ex.~1.3) For $A$ of size $m\times n$, show $\dim N\ge n-m$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The matrix of a linear transformation (\S4.2)}
+%======================================================================
+
+\begin{result}{Lemma 4.2.1}
+Let $T:F^n\to F^m$ be linear, and let $A$ be the $m\times n$ matrix whose $j$th column $A_j$ is the
+coordinate vector of $T(e_j)$. Then $T(X)=AX$ for all $X$.
+\end{result}
+
+\begin{result}{Example (4.2.2) (rotation)}
+Counterclockwise rotation $\rho$ of $\R^2$ through $\theta$ is multiplication by
+$R=\begin{psmallmatrix}c&-s\\s&c\end{psmallmatrix}$, where $c=\cos\theta$ and $s=\sin\theta$.
+\end{result}
+
+\begin{gap}\label{gap:rot}
+\begin{enumerate}[(a)]
+\item Write $X=r(\cos\alpha,\sin\alpha)^t$ and verify $RX=r(\cos(\theta+\alpha),\sin(\theta+\alpha))^t$. Note that
+this \emph{proves} $\rho$ is linear (it equals multiplication by $R$). The text only asserts linearity.
+\item Show $R$ has determinant $1$ and $R^{-1}$ is rotation through $-\theta$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (hypervector notation)}
+For a basis $B=(v_1,\dots,v_n)$, $T(B)=(T(v_1),\dots,T(v_n))$ (4.2.3), and $T(BX)=T(B)X$ (4.2.4).
+\end{defn}
+
+\begin{result}{Proposition 4.2.5}
+Let $B$ and $C$ be bases of $V$ and $W$. If $v=BX$ and $T(v)=CY$, there is a unique $m\times n$ matrix $A$
+(the \emph{matrix of $T$} with respect to $B,C$) with
+\[
+T(B)=CA\qquad\text{and}\qquad AX=Y\quad\text{for all }v.\qquad(4.2.6)
+\]
+Either property characterizes $A$.
+\end{result}
+
+\begin{gap}[``Either of the properties characterizes the matrix'']\label{gap:425}
+\begin{enumerate}[(a)]
+\item Show the $j$th column of $A$ is the coordinate vector of $T(v_j)$ with respect to $C$ (4.2.7).
+\item If $T(B)=CA'$, show $A'=A$ (column by column, using Prop.~3.4.14).
+\item If $A'X=Y$ for every $v=BX$, show $A'=A$ (take $X=e_j$).
+\item Show the diagram (4.2.9) commutes: $C(AX)=T(BX)$ for all $X\in F^n$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.2.10}
+(a) For $T:V\to W$ between finite-dimensional spaces, there are bases $B$ and $C$ in which $T$ has matrix
+\[
+A'=\begin{pmatrix}I_r&0\\0&0\end{pmatrix}\qquad(4.2.11)
+\]
+where $r=\rank T$.
+(b) For any $m\times n$ matrix $A$, there are invertible $Q,P$ with $Q^{-1}AP$ of the form (4.2.11).
+\end{result}
+
+\begin{gap}\label{gap:4210}
+\begin{enumerate}[(a)]
+\item In (a), the book takes a basis $(u_1,\dots,u_k)$ of $\ker T$, extends it to $B=(v_1,\dots,v_r;u_1,\dots,u_k)$,
+and sets $w_i=T(v_i)$. Prove that $(w_1,\dots,w_r)$ is a basis of $\im T$ (``as in the proof of (4.1.6)'').
+Extend it to a basis $C$ of $W$, and verify the matrix is (4.2.11) using Ex.~\ref{gap:425}(a).
+\item (= Book Ex.~2.4) Prove (b) directly. Reduce $A$ to reduced row echelon form by row operations
+(a product of elementary matrices). Then use column operations to move the pivot columns to the front and
+clear all non-pivot entries in the pivot rows. Which side is $Q^{-1}$ on, and which is $P$?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 4.2.13}
+Let $A$ be the matrix of $T$ with respect to $B,C$.
+(a) If $B'=BP$ and $C'=CQ$ (4.2.12), the matrix of $T$ with respect to $B',C'$ is $A'=Q^{-1}AP$.
+(b) The matrices that represent $T$ are exactly the $Q^{-1}AP$ with $Q\in\GL_m$ and $P\in\GL_n$.
+\end{result}
+
+\begin{gap}\label{gap:4213}
+\begin{enumerate}[(a)]
+\item Justify the substitution in (a): from $X=PX'$ and $Y=QY'$ (3.5.11) and $Y=AX$, get
+$Y'=Q^{-1}APX'$ for all $X'$, then apply Ex.~\ref{gap:425}(c).
+\item For (b), prove both inclusions. Every representing matrix comes from some pair of bases, and by
+Prop.~3.5.9(b) every pair $P,Q$ of invertible matrices yields new bases $BP$ and $CQ$.
+\item Carry out the book's derivations of (a)$\Rightarrow$(b) and (b)$\Rightarrow$(a) of Theorem~4.2.10. In
+particular, check that $A$ is the matrix of $X\mapsto AX$ with respect to the standard bases.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.2.14}
+$\rank A^t=\rank A$.
+\end{result}
+
+\begin{result}{Corollary 4.2.16}
+The row rank (maximal number of independent rows) equals the column rank (maximal number of independent columns).
+\end{result}
+
+\begin{gap}[The diagrams (4.2.15); ``similarly'']\label{gap:4214}
+Let $A'=Q^{-1}AP$ be as in Theorem~4.2.10(b).
+\begin{enumerate}[(a)]
+\item Show $\im(AP)=\im A$ because $P$ is bijective. Show an injective linear map sends a basis of a
+subspace to a basis of its image. Conclude $\rank A'=\rank A$.
+\item ``Similarly'': show $A'^t=P^tA^t(Q^t)^{-1}$ and that $(Q^t)^{-1}=(Q^{-1})^t$. Conclude $\rank A'^t=\rank A^t$.
+\item Check the ``obvious'' case: $A'$ and $A'^t$ both have rank $r$.
+\item For Cor.~4.2.16, show the column space of a matrix is spanned by its columns. A maximal independent
+subset of a spanning set is a basis (3.4.16(b), 3.4.21). Transposition identifies the row space of $A$
+with the column space of $A^t$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Linear operators (\S4.3)}
+%======================================================================
+
+\begin{defn}{Definition (linear operator)}
+A linear transformation $T:V\to V$.
+\end{defn}
+
+\begin{result}{Proposition 4.3.1}
+Let $K=\ker T$ and $W=\im T$ for an operator $T$ on a finite-dimensional $V$.
+(a) The following are equivalent: $T$ is bijective; $K=\{0\}$; $W=V$.
+(b) The following are equivalent: $V=K\oplus W$; $K\cap W=\{0\}$; $K+W=V$.
+\end{result}
+
+\begin{gap}\label{gap:431}
+\begin{enumerate}[(a)]
+\item In (a), justify ``$T$ is bijective iff $K=0$ and $W=V$'' (Ex.~\ref{gap:lin}(d)), and use
+Prop.~3.4.23 for ``$\dim W=\dim V\Rightarrow W=V$''.
+\item In (b), the book cites 3.6.6(a) for ``$K,W$ independent $\Rightarrow\dim(K+W)=\dim K+\dim W$''. Derive
+this from 3.6.6(a),(b). Then show $K+W=V$ forces $\dim(K\cap W)=\dim K+\dim W-\dim V=0$.
+\item Show (b) can fail: for $T=\begin{psmallmatrix}0&0\\1&0\end{psmallmatrix}$, $K=W$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (invertible and singular operators)}
+$T$ is \emph{invertible} if it satisfies (4.3.1)(a), and \emph{singular} otherwise.
+\end{defn}
+
+\begin{gap}[Claims in the text]\label{gap:invop}
+\begin{enumerate}[(a)]
+\item Show the inverse function of a bijective linear map is linear.
+\item Show that the matrix of a composition $S\circ T$ (same basis $B$ throughout) is the product of the
+matrices. \emph{Hint:} $ST(B)=S(BA_T)=S(B)A_T=BA_SA_T$, using (4.2.4) column by column.
+\item Deduce: $T$ is invertible iff its matrix with respect to any basis is invertible.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example (4.3.2) (shift operators)}
+On $V=\R^\infty$, the right shift $S^+(a_1,a_2,\dots)=(0,a_1,a_2,\dots)$ has kernel $0$ and a proper image.
+The left shift $S^-(a_1,a_2,\dots)=(a_2,a_3,\dots)$ has a nonzero kernel and image $V$. So (4.3.1)(a) fails in
+infinite dimension.
+\end{result}
+
+\begin{gap}\label{gap:shift}
+Verify the kernel and image claims. Compute $S^-S^+$ and $S^+S^-$, and compare with Chapter~2, Book Ex.~1.3
+(the shift on $\N$).
+\end{gap}
+
+\begin{defn}{Definition (matrix of an operator) (4.3.3), (4.3.4)}
+With one basis $B$: $T(B)=BA$, i.e.\ $T(v_j)=v_1a_{1j}+\dots+v_na_{nj}$. On $F^n$ the default basis is the standard basis $E$.
+\end{defn}
+
+\begin{result}{Proposition 4.3.5}
+(a) If $B'=BP$, the matrix of $T$ with respect to $B'$ is $A'=P^{-1}AP$.
+(b) The matrices representing $T$ are exactly the $P^{-1}AP$ with $P$ invertible.
+\end{result}
+
+\begin{gap}[Stated with $\square$, then rederived]\label{gap:435}
+\begin{enumerate}[(a)]
+\item Deduce (a) from Prop.~4.2.13 with $C=B$, $C'=B'$ and $Q=P$.
+\item In the rederivation, justify $T(BP)=T(B)P$ (apply (4.2.4) to each column of $P$) and the substitution
+$B=B'P^{-1}$.
+\item Deduce (b) as in Ex.~\ref{gap:4213}(b).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (similar matrices)}
+$A$ is \emph{similar} to $A'$ if $A'=P^{-1}AP$ for some invertible $P$ (equivalently, $A'$ is the conjugate of $A$ by $P^{-1}$).
+\end{defn}
+
+\begin{gap}\label{gap:similar}
+\begin{enumerate}[(a)]
+\item Show similarity is an equivalence relation on $n\times n$ matrices.
+\item With $P=E_1\cdots E_r$ a product of elementary matrices (Thm.~1.2.16), show
+$P^{-1}AP=E_r^{-1}\cdots E_1^{-1}AE_1\cdots E_r$. Interpret one step $A\mapsto E^{-1}AE$ as a column
+operation together with the inverse row operation.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Eigenvectors (\S4.4)}
+%======================================================================
+
+\begin{defn}{Definition (invariant subspace, restriction)}
+$W\subseteq V$ is \emph{$T$-invariant} if $TW\subseteq W$ (4.4.1). Then $T|_W:W\to W$ is the \emph{restriction}.
+If $(w_1,\dots,w_k)$ is a basis of $W$ extended to a basis $B$ of $V$, the matrix of $T$ has the block form
+\[
+M=\begin{pmatrix}A&B'\\0&D\end{pmatrix}\qquad(4.4.3)
+\]
+with $A$ the matrix of $T|_W$. If $V=W_1\oplus W_2$ with both $W_i$ invariant, appending bases gives the
+block diagonal form $\begin{psmallmatrix}A_1&0\\0&A_2\end{psmallmatrix}$ (4.4.4).
+\end{defn}
+
+\begin{gap}\label{gap:blocks}
+\begin{enumerate}[(a)]
+\item Show $T|_W$ is a linear operator on $W$.
+\item Prove the zero block in (4.4.3) using (4.3.4), and show $A$ is the matrix of $T|_W$.
+Conversely, show that if $M$ has this block form then $\Span(w_1,\dots,w_k)$ is invariant.
+\item Prove (4.4.4). Use Prop.~3.6.4(a) to see that appending bases of $W_1,W_2$ gives a basis of $V$.
+Generalize to $V=W_1\oplus\dots\oplus W_r$ with all $W_i$ invariant (block diagonal with $r$ blocks).
+\item (= Book Ex.~4.3) Show sums and intersections of invariant subspaces are invariant.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (eigenvector, eigenvalue) (4.4.5)}
+An \emph{eigenvector} of $T$ is a vector $v\neq0$ with $T(v)=\lambda v$ for some $\lambda\in F$, the
+\emph{eigenvalue}. For a matrix $A$, eigenvectors are those of $X\mapsto AX$. A \emph{fixed vector} is an eigenvector with $\lambda=1$.
+\end{defn}
+
+\begin{gap}[Claims in the text]\label{gap:eig}
+\begin{enumerate}[(a)]
+\item Show $v\neq0$ is an eigenvector iff $\Span(v)$ is a ($1$-dimensional) invariant subspace.
+\item If $A$ is the matrix of $T$ with respect to $B$, show $X$ is an eigenvector of $A$ iff $BX$ is an
+eigenvector of $T$, with the same eigenvalue.
+\item Verify the examples: $e_1$ and $(1,-1)^t$ are eigenvectors of $\begin{psmallmatrix}3&1\\0&2\end{psmallmatrix}$
+with eigenvalues $3$ and $2$, and $(0,1,1)^t$ is an eigenvector of
+$\begin{psmallmatrix}1&1&-1\\2&1&1\\3&0&2\end{psmallmatrix}$ with eigenvalue $2$.
+\item Show (4.4.6): if $v_1$ is an eigenvector with eigenvalue $\lambda$, the first column of the matrix is $\lambda e_1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 4.4.7}
+Similar matrices have the same eigenvalues.
+\end{result}
+
+\begin{gap}[``because similar matrices represent the same transformation'']\label{gap:447}
+Give the direct proof: if $A'=P^{-1}AP$, then $A'X'=\lambda X'\iff A(PX')=\lambda(PX')$, and $PX'\ne0\iff X'\neq0$.
+Note that the eigen\emph{vectors} differ (they correspond via $X=PX'$).
+\end{gap}
+
+\begin{result}{Proposition 4.4.8}
+(a) The matrix of $T$ with respect to $B$ is diagonal iff every $v_j$ is an eigenvector.
+(b) $A$ is similar to a diagonal matrix iff $F^n$ has a basis of eigenvectors of $A$.
+\end{result}
+
+\begin{gap}\label{gap:448}
+Prove (a) from (4.3.4), as displayed in (4.4.9). For (b), use (a), Prop.~4.3.5 and $P=[B]$ (3.5.13).
+\end{gap}
+
+\begin{gap}[The rotation has no real eigenvector]\label{gap:roteig}
+Let $\theta\notin\pi\Z$. If $Rv=\lambda v$ with $v\in\R^2$ nonzero, show $|\lambda|=1$ since $R$ preserves length,
+so $\lambda=\pm1$. Then compute $\det(R-I)=2-2\cos\theta$ and $\det(R+I)=2+2\cos\theta$ to get a contradiction.
+\end{gap}
+
+\begin{result}{Claim (positive matrices)}
+A real matrix with all entries positive has an eigenvector with positive coordinates. (Not proved in
+the book. The $2\times2$ case is illustrated via the nested sectors $S\supseteq AS\supseteq A^2S\supseteq\cdots$ (4.4.10),
+whose intersection $Z$ is asserted to be a half-line with $AZ=Z$.)
+\end{result}
+
+\begin{gap}[The parts of the illustration that are provable here]\label{gap:positive}
+Let $A$ be a positive $2\times2$ matrix and $S$ the closed first quadrant.
+\begin{enumerate}[(a)]
+\item Show $AS\subseteq S$, and hence the chain (4.4.10).
+\item The book writes $A(\bigcap_rA^rS)=\bigcap_rA^{r+1}S$. Show ``$\subseteq$'' always holds, but ``$\supseteq$'' needs $A$
+injective. (Book looseness.) Handle the singular case directly: if $\det A=0$, then $A=uv^t$ with $u,v$
+positive vectors (up to sign), and $u$ is a positive eigenvector with eigenvalue $v^tu>0$.
+\item (= Book Ex.~4.7(b)) Prove the claim for $2\times2$ matrices without the sector argument. Show the
+characteristic polynomial (\S4.5) has discriminant $(a-d)^2+4bc>0$. For the larger root $\lambda$, show
+$(b,\lambda-a)^t$ is an eigenvector with both coordinates positive.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The characteristic polynomial (\S4.5)}
+%======================================================================
+
+\begin{result}{(4.5.3), (4.5.4)}
+$\lambda I-T$ is a linear operator, and $v\neq0$ is an eigenvector with eigenvalue $\lambda$ iff $v\in\ker(\lambda I-T)$.
+\end{result}
+
+\begin{gap}\label{gap:lambdaI}
+Prove both statements. Deduce that the \emph{eigenspace} $\ker(\lambda I-T)$ is a $T$-invariant subspace
+(= Book Ex.~4.1). Show the matrix of $\lambda I-T$ with respect to $B$ is $\lambda I-A$.
+\end{gap}
+
+\begin{result}{Corollary 4.5.5}
+(a) The eigenvalues of $T$ are the $\lambda\in F$ for which $\lambda I-T$ is singular.
+(b) The following are equivalent: $T$ is singular; $T$ has eigenvalue $0$; $\det A=0$ for the matrix $A$ of $T$ with respect to any basis.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:455}
+Prove Cor.~4.5.5 from (4.5.4), Prop.~4.3.1(a), Ex.~\ref{gap:invop}(c) and Cor.~1.4.15(a).
+\end{gap}
+
+\begin{result}{Example}
+$A=\begin{psmallmatrix}3&2\\1&4\end{psmallmatrix}$ has $\det(\lambda I-A)=\lambda^2-7\lambda+10=(\lambda-5)(\lambda-2)$.
+Eigenvectors are $(1,1)^t$ for $5$ and $(2,-1)^t$ for $2$ (4.5.6).
+\end{result}
+
+\begin{gap}\label{gap:ex456}
+Verify the example by solving $(5I-A)X=0$ and $(2I-A)X=0$.
+\end{gap}
+
+\begin{defn}{Definition 4.5.8 (characteristic polynomial)}
+$p(t)=\det(tI-A)$, where $A$ is the matrix of $T$ with respect to some basis (4.5.7).
+\end{defn}
+
+\begin{gap}[$\det$ with a variable entry]\label{gap:polydet}
+The book takes $\det$ of a matrix with entries in $F[t]$, which Chapter~1 did not define.
+\begin{enumerate}[(a)]
+\item \emph{Define} $\det(tI-A)$ by the complete expansion (1.6.4). Show it is a polynomial of degree
+exactly $n$ with leading coefficient $1$. \emph{Hint:} every term is a product of $n$ entries of degree
+$\le1$, and only the identity permutation contributes $t^n$.
+\item Show that substituting $t=c\in F$ commutes with the expansion, so $p(c)=\det(cI-A)$.
+\item Alternatively, regard $F[t]$ inside the field $F(t)$ of rational functions. Then all of Chapter~1's
+determinant theory (including Thm.~1.4.9) applies to $tI-A$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 4.5.9}
+The eigenvalues of $T$ are the roots (in $F$) of its characteristic polynomial.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:459}
+Combine Cor.~4.5.5(a), Ex.~\ref{gap:lambdaI} and Ex.~\ref{gap:polydet}(b): $\lambda$ is an eigenvalue $\iff\lambda I-A$
+is singular $\iff\det(\lambda I-A)=0\iff p(\lambda)=0$.
+\end{gap}
+
+\begin{result}{Corollary 4.5.10}
+If $A$ is upper or lower triangular with diagonal entries $a_{11},\dots,a_{nn}$, then
+$p(t)=(t-a_{11})\cdots(t-a_{nn})$, and the $a_{ii}$ are the eigenvalues.
+\end{result}
+
+\begin{gap}\label{gap:4510}
+Prove that the determinant of a triangular matrix (over $F$ or $F[t]$) is the product of its diagonal
+entries. In (1.6.4), every permutation $p\ne\mathrm{id}$ has some $i$ with $p(i)<i$ and some $j$ with $p(j)>j$.
+\end{gap}
+
+\begin{result}{Proposition 4.5.11}
+The characteristic polynomial does not depend on the basis.
+\end{result}
+
+\begin{gap}\label{gap:4511}
+Justify $tI-P^{-1}AP=P^{-1}(tI-A)P$ and $\det(P^{-1}MP)=\det M$ for $M=tI-A$. Use Ex.~\ref{gap:polydet}(c),
+or argue that both sides agree at every $c\in F$. Note that the second argument works only when $F$ is infinite
+(a nonzero polynomial of degree $\le n$ has at most $n$ roots, Ex.~\ref{gap:roots}).
+\end{gap}
+
+\begin{result}{(4.5.12) and Proposition 4.5.13}
+For $A=\begin{psmallmatrix}a&b\\c&d\end{psmallmatrix}$, $p(t)=t^2-(\trace A)t+\det A$. In general
+$p(t)=t^n-(\trace A)t^{n-1}+(\text{intermediate terms})+(-1)^n\det A$, where $\trace A=\sum a_{ii}$.
+\end{result}
+
+\begin{gap}[``proved by computation'']\label{gap:4513}
+\begin{enumerate}[(a)]
+\item In (1.6.4) for $tI-A$, show every permutation $p\ne\mathrm{id}$ moves at least two indices, so its term has
+degree $\le n-2$. Deduce that the $t^n$ and $t^{n-1}$ coefficients come from $\prod(t-a_{ii})$.
+\item Show the constant term is $p(0)=\det(-A)=(-1)^n\det A$.
+\item Deduce $\trace(P^{-1}AP)=\trace A$. Give the independent proof via $\trace(XY)=\trace(YX)$.
+\item Define the trace and determinant of an operator, and explain why they are well defined.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 4.5.14}
+(a) If $\dim V=n$, $T$ has at most $n$ eigenvalues.
+(b) If $F=\C$ and $V\ne\{0\}$, $T$ has at least one eigenvalue, hence an eigenvector.
+\end{result}
+
+\begin{gap}[Roots of polynomials; the book cites (12.2.20)]\label{gap:roots}
+\begin{enumerate}[(a)]
+\item (Factor theorem.) Show that if $f(a)=0$ for $f\in F[t]$, then $f=(t-a)g$ with $\deg g=\deg f-1$.
+\emph{Hint:} $t^k-a^k=(t-a)(t^{k-1}+\dots+a^{k-1})$.
+\item Show a nonzero polynomial of degree $n$ has at most $n$ roots in $F$. Induct, using that a field has no zero divisors.
+\item Deduce (a). For (b), combine the Fundamental Theorem of Algebra with Cor.~4.5.9. Where is
+$V\ne\{0\}$ used?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example (rotation over $\C$)}
+$R_\theta$ has $p(t)=t^2-(2\cos\theta)t+1$, with no real root for $\theta\notin\pi\Z$, but complex roots $e^{\pm i\theta}$.
+\end{result}
+
+\begin{gap}\label{gap:rotC}
+Show $t^2-2\cos\theta\,t+1=(t-e^{i\theta})(t-e^{-i\theta})$ and that $(1,-i)^t$ is an eigenvector of $R_\theta$ with eigenvalue
+$e^{i\theta}$. Find the eigenvector for $e^{-i\theta}$.
+\end{gap}
+
+\begin{defn}{Note (multiplicities)}
+``The eigenvalues'' $\lambda_1,\dots,\lambda_n$ are listed with multiplicity, as roots of $p(t)$.
+\end{defn}
+
+\begin{result}{Corollary 4.5.15}
+If $\lambda_1,\dots,\lambda_n$ are the eigenvalues of a complex $n\times n$ matrix $A$, then
+$\det A=\lambda_1\cdots\lambda_n$ and $\trace A=\lambda_1+\dots+\lambda_n$.
+\end{result}
+
+\begin{gap}[= Book Ex.~6.1]\label{gap:4515}
+\begin{enumerate}[(a)]
+\item Using the Fundamental Theorem of Algebra and Ex.~\ref{gap:roots}(a), show by induction that a monic
+complex polynomial of degree $n$ factors as $\prod_{i=1}^n(t-\lambda_i)$. This is what makes ``the eigenvalues
+with multiplicity'' meaningful.
+\item Expand $\prod(t-\lambda_i)$ and compare its $t^{n-1}$ and constant coefficients with Prop.~4.5.13.
+\item Show the same holds over any $F$ when $p(t)$ is a product of linear factors.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Triangular and diagonal forms (\S4.6)}
+%======================================================================
+\noindent(The OCR text misses this section heading. It is ``4.6 Triangular and Diagonal Forms'', p.~116.)
+
+\begin{result}{Proposition 4.6.1}
+(a) An operator on a finite-dimensional complex vector space has an upper triangular matrix with respect to some basis.
+(b) Every complex $n\times n$ matrix $A$ is similar to an upper triangular matrix: $P^{-1}AP$ is upper triangular for some $P\in\GL_n(\C)$.
+\end{result}
+
+\begin{outline}
+Work with (b), which is equivalent to (a) by (4.3.5). Take an eigenvector $v_1$ (4.5.14(b)) with eigenvalue
+$\lambda$. Extend it to a basis $B$ and set $P=[B]$. Then
+$A'=P^{-1}AP=\begin{psmallmatrix}\lambda&*\\0&D\end{psmallmatrix}$ (4.6.2). By induction,
+$Q^{-1}DQ$ is upper triangular for some $Q\in\GL_{n-1}(\C)$. With $Q_1=\begin{psmallmatrix}1&0\\0&Q\end{psmallmatrix}$,
+$A''=Q_1^{-1}A'Q_1=\begin{psmallmatrix}\lambda&*\\0&Q^{-1}DQ\end{psmallmatrix}=(PQ_1)^{-1}A(PQ_1)$ is upper
+triangular \gapref{gap:461}.
+\end{outline}
+
+\begin{gap}\label{gap:461}
+\begin{enumerate}[(a)]
+\item Show the first column of $[B]^{-1}A[B]$ is $[B]^{-1}Av_1=\lambda e_1$, giving (4.6.2).
+\item Show $Q_1^{-1}=\begin{psmallmatrix}1&0\\0&Q^{-1}\end{psmallmatrix}$, and compute $Q_1^{-1}A'Q_1$ by block multiplication.
+\item State the induction precisely (on $n$, for all complex $n\times n$ matrices), including the base case $n=1$.
+\item Show the vector space form (a) is equivalent to the matrix form (b) via Prop.~4.3.5 and Cor.~3.5.5.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 4.6.3}
+The same holds with ``lower triangular''.
+\end{result}
+
+\begin{gap}[``listing the basis in reverse order'']\label{gap:463}
+Let $W$ be the permutation matrix with $We_j=e_{n+1-j}$. Show that reversing $B$ replaces the matrix $M$ by
+$W^{-1}MW=WMW$, and $(WMW)_{ij}=M_{n+1-i,\,n+1-j}$. Conclude that upper triangular becomes lower triangular.
+\end{gap}
+
+\begin{result}{Corollary 4.6.4}
+If the characteristic polynomial of $T$ (or of $A\in F^{n\times n}$) is a product of linear factors over $F$,
+then $T$ has an upper (or lower) triangular matrix with respect to some basis. Equivalently, $P^{-1}AP$ is
+triangular for some $P\in\GL_n(F)$.
+\end{result}
+
+\begin{gap}[``one has to check that the characteristic polynomial of $D$ is $p(t)/(t-\lambda)$'']\label{gap:464}
+\begin{enumerate}[(a)]
+\item Show $\det\begin{psmallmatrix}t-\lambda&*\\0&tI-D\end{psmallmatrix}=(t-\lambda)\det(tI-D)$
+(Book Ch.~1 Ex.~4.6, block triangular determinants). So $p(t)=(t-\lambda)q(t)$ with $q$ the characteristic polynomial of $D$.
+\item (Cancellation.) Suppose $(t-\lambda)q(t)=\prod_{i=1}^n(t-\lambda_i)$ in $F[t]$. Show some $\lambda_i=\lambda$ by
+evaluating at $\lambda$; say $\lambda_1=\lambda$. Then show $q=\prod_{i\ge2}(t-\lambda_i)$. \emph{Hint:} if $(t-\lambda)g=0$ in $F[t]$ then $g=0$.
+Compare leading coefficients.
+\item Explain why the first eigenvector exists: a root $\lambda\in F$ of $p$ is an eigenvalue (Cor.~4.5.9).
+Then run the induction of Ex.~\ref{gap:461} over $F$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (diagonalizable)}
+A matrix similar to a diagonal matrix, or an operator having a basis of eigenvectors (4.4.8). The diagonal
+entries are the eigenvalues and are determined up to order.
+\end{defn}
+
+\begin{gap}\label{gap:diagdet}
+Prove the last sentence. If $\Lambda$ is diagonal and similar to $A$, then $\det(tI-\Lambda)=\prod(t-\lambda_i)$ equals
+$p_A(t)$ (Prop.~4.5.11). The multiset $\{\lambda_i\}$ is determined by $p_A$ (Ex.~\ref{gap:464}(b) iterated).
+\end{gap}
+
+\begin{result}{Proposition 4.6.5}
+Eigenvectors $v_1,\dots,v_r$ with distinct eigenvalues $\lambda_1,\dots,\lambda_r$ are independent.
+\end{result}
+
+\begin{gap}\label{gap:465}
+\begin{enumerate}[(a)]
+\item Write out the two relations $\sum a_iv_i=0$ and $\sum a_i\lambda_iv_i=0$. Then subtract $\lambda_r$ times the first from the
+second, and finish the induction.
+\item (= Book Ex.~M.6) Deduce that an operator on an $n$-dimensional space has at most $n$ distinct eigenvalues,
+without using the characteristic polynomial.
+\item Generalize: the eigenspaces for distinct eigenvalues are independent subspaces in the sense of (3.6.3).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.6.6}
+If $\dim V=n$ and the characteristic polynomial of $T$ has $n$ distinct roots in $F$, then $T$ is diagonalizable.
+\end{result}
+
+\begin{gap}[``follows by combining (4.4.8) and (4.6.5)'']\label{gap:466}
+Give the details: each root gives an eigenvector (4.5.9), the $n$ eigenvectors are independent (4.6.5),
+they form a basis (3.4.21(c)), and then (4.4.8) applies. Show by example that the converse is false.
+\end{gap}
+
+\begin{result}{Example (4.6.7)--(4.6.9)}
+For $A=\begin{psmallmatrix}3&2\\1&4\end{psmallmatrix}$ and $P=[B]=\begin{psmallmatrix}1&2\\1&-1\end{psmallmatrix}$:
+$P^{-1}AP=\Lambda=\begin{psmallmatrix}5&0\\0&2\end{psmallmatrix}$, and
+\[
+A^k=P\Lambda^kP^{-1}=\frac13\begin{pmatrix}5^k+2^{k+1}&2\cdot5^k-2^{k+1}\\5^k-2^k&2\cdot5^k+2^k\end{pmatrix}.
+\]
+\end{result}
+
+\begin{gap}\label{gap:ex469}
+Compute $P^{-1}=\frac13\begin{psmallmatrix}1&2\\1&-1\end{psmallmatrix}$, verify (4.6.9), and multiply out $P\Lambda^kP^{-1}$.
+Check the formula against $A^1$ and $A^2$.
+\end{gap}
+
+\begin{result}{Proposition 4.6.10}
+(a) If $B$ is a basis of eigenvectors of the operator (left multiplication by) $A$ on $F^n$, and $P=[B]$, then
+$\Lambda=P^{-1}AP$ is diagonal.
+(b) Given a basis $B$ of $F^n$ and scalars $\lambda_1,\dots,\lambda_n$, there is a unique $A$ with $Av_i=\lambda_iv_i$ for all $i$,
+namely $A=[B]\Lambda[B]^{-1}$.
+\end{result}
+
+\begin{gap}[``We omit the proof'']\label{gap:4610}
+Prove (a) from Prop.~4.4.8 and (3.5.13). For (b), show the conditions $Av_i=\lambda_iv_i$ say exactly
+$A[B]=[B]\Lambda$ (4.6.11), column by column. Deduce existence and uniqueness since $[B]$ is invertible.
+\end{gap}
+
+\begin{result}{Lemma 4.6.12}
+$(P^{-1}AP)(P^{-1}BP)=P^{-1}(AB)P$, and $(P^{-1}AP)^k=P^{-1}A^kP$ for $k\ge1$.
+\end{result}
+
+\begin{defn}{Definition (polynomials in a matrix or operator) (4.6.13), (4.6.15)}
+For $f(t)=a_0+a_1t+\dots+a_nt^n$: $f(A)=a_0I+a_1A+\dots+a_nA^n$ and $f(T)=a_0I+a_1T+\dots+a_nT^n$.
+Then $f(P\Lambda P^{-1})=Pf(\Lambda)P^{-1}$ (4.6.14).
+\end{defn}
+
+\begin{gap}[Lemma 4.6.12 (stated with $\square$) and the substitution rules used later]\label{gap:subst}
+\begin{enumerate}[(a)]
+\item Prove Lemma~4.6.12 (induction on $k$). Then prove (4.6.14), using that conjugation is linear in $A$.
+\item Show $(f+g)(T)=f(T)+g(T)$ and $(fg)(T)=f(T)g(T)$. Deduce that any two polynomials in $T$ commute.
+(This is used in Theorem~4.7.14 and Ex.~\ref{gap:4716}.)
+\item Show that if $A$ is the matrix of $T$, then $f(A)$ is the matrix of $f(T)$ (Ex.~\ref{gap:invop}(b)).
+\item If $\Lambda=\mathrm{diag}(\lambda_i)$, show $f(\Lambda)=\mathrm{diag}(f(\lambda_i))$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Jordan form (\S4.7)}
+%======================================================================
+
+\begin{defn}{Definition (generalized eigenvector, exponent)}
+$x\neq0$ is a \emph{generalized eigenvector} with eigenvalue $\lambda$ if $(T-\lambda)^kx=0$ for some $k>0$.
+Its \emph{exponent} is the least such $d$.
+\end{defn}
+
+\begin{result}{Proposition 4.7.1}
+Let $x$ be a generalized eigenvector with eigenvalue $\lambda$ and exponent $d$. Let $u_j=(T-\lambda)^jx$ for $j\ge0$,
+$B=(u_0,\dots,u_{d-1})$, and $X=\Span B$. Then $X$ is $T$-invariant and $B$ is a basis of $X$.
+\end{result}
+
+\begin{result}{Lemma 4.7.2}
+If $y=c_ju_j+\dots+c_{d-1}u_{d-1}$ with $j\le d-1$ and $c_j\ne0$, then $y$ is a generalized eigenvector with
+eigenvalue $\lambda$ and exponent $d-j$.
+\end{result}
+
+\begin{result}{(4.7.3)}
+$Tu_j=\lambda u_j+u_{j+1}$ for $j<d-1$, $Tu_{d-1}=\lambda u_{d-1}$, and $u_j=0$ for $j\ge d$.
+\end{result}
+
+\begin{gap}\label{gap:471}
+\begin{enumerate}[(a)]
+\item Show $(T-\lambda)^mu_j=u_{j+m}$, and that $u_{d-1}\ne0$ while $u_j=0$ for $j\ge d$.
+\item In Lemma~4.7.2, check $(T-\lambda)^{d-j-1}u_i=u_{i+d-j-1}$, which is $0$ for $i>j$. Deduce
+$(T-\lambda)^{d-j-1}y=c_ju_{d-1}\ne0$ and $(T-\lambda)^{d-j}y=0$.
+\item Derive (4.7.3) from $T=(T-\lambda)+\lambda$. Conclude that $X$ is invariant.
+\item Spell out ``every nontrivial combination is a generalized eigenvector, so it is not zero'' as a proof that $B$ is
+independent. (Take $j$ to be the smallest index with $c_j\ne0$.)
+\item Check that the exponent is well defined (well-ordering) and $d\ge1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 4.7.4}
+The eigenvalue of a generalized eigenvector is an ordinary eigenvalue (a root of the characteristic polynomial).
+\end{result}
+
+\begin{gap}\label{gap:474}
+Show $u_{d-1}$ is an eigenvector with eigenvalue $\lambda$, and apply Cor.~4.5.9.
+\end{gap}
+
+\begin{defn}{Definition (Jordan block, Jordan form) (4.7.5)--(4.7.7)}
+The $d\times d$ \emph{Jordan block} $J_\lambda$ is the matrix of $T|_X$ with respect to $B$ in Prop.~4.7.1. It has $\lambda$ on
+the diagonal, $1$ on the subdiagonal (just \emph{below} the diagonal), and $0$ elsewhere. $J_0$ acts on the standard basis by
+$e_1\mapsto e_2\mapsto\dots\mapsto e_d\mapsto0$ (4.7.6). A matrix is in \emph{Jordan form} if it is block diagonal
+$J=\mathrm{diag}(J_1,\dots,J_\ell)$ with each $J_i=J_{\lambda_i}$ of size $d_i$, $\sum d_i=n$. Then
+$p(t)=\prod_i(t-\lambda_i)^{d_i}$ (4.7.8).
+\end{defn}
+
+\begin{gap}\label{gap:jblock}
+\begin{enumerate}[(a)]
+\item Derive the matrix $J_\lambda$ from (4.7.3) and (4.3.4), and (4.7.6) from it.
+\item Prove (4.7.8) using block diagonal determinants (Book Ch.~1 Ex.~4.6) and Cor.~4.5.10.
+\item Write out all $2\times2$ and $3\times3$ Jordan forms (4.7.9), up to reordering blocks.
+\item Many books put the $1$'s \emph{above} the diagonal. Using Ex.~\ref{gap:463}, show the two conventions give similar matrices.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.7.10 (Jordan Decomposition)}
+(a) For an operator $T$ on a finite-dimensional complex vector space $V$, there is a basis in which the
+matrix of $T$ is in Jordan form.
+(b) For every $A\in\C^{n\times n}$, there is an invertible $P$ with $P^{-1}AP$ in Jordan form.
+The Jordan form is unique up to the order of the blocks.
+\end{result}
+
+\begin{defn}{Definition (Jordan generators)}
+Generalized eigenvectors $v_1,\dots,v_r$ (possibly with different eigenvalues) are \emph{Jordan generators} for $T$ if
+$V=V_1\oplus\dots\oplus V_r$, where $V_i$ is the subspace $X$ of Prop.~4.7.1 built from $x=v_i$.
+\end{defn}
+
+\begin{outline}
+(Filippov.) Induct on $\dim V$.
+\begin{enumerate}[0.]
+\item A direct sum of proper invariant subspaces reduces to the restrictions. Jordan generators give Jordan form \gapref{gap:jstep0}.
+\item Replace $T$ by $T-\lambda I$ for an eigenvalue $\lambda$, so $0$ is an eigenvalue \gapref{gap:jstep1}.
+\item With $K_i=\ker T^i$ and $U_i=\im T^i$, both chains stabilize at some $m$. $K=K_m$ and $U=U_m$ are invariant
+and $V=K\oplus U$. Since $K\ne0$, $U$ is proper, and either both are proper (done by Step~0) or $T$ is nilpotent \gapref{gap:jstep2}.
+\item (Nilpotent $T$.) $N=\ker T\ne0$, so $W=\im T$ is proper and invariant. Take Jordan generators $w_i$ of $T|_W$ (by
+induction), choose $v_i$ with $Tv_i=w_i$, and show the $V_i$ are independent \gapref{gap:jstep3a}, \gapref{gap:jstep3b}.
+\item $U+N=V$. Complete a basis of $U=\bigoplus V_i$ with vectors $z_k\in N$. Then $v_1,\dots,v_r,z_1,\dots,z_\ell$ are Jordan
+generators for $T$ \gapref{gap:jstep4}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Step 0: the induction and the direct-sum reduction]\label{gap:jstep0}
+\begin{enumerate}[(a)]
+\item State the induction hypothesis precisely: \emph{for every complex vector space $V'$ with $\dim V'<\dim V$
+and every operator $T'$ on $V'$, $V'$ has a Jordan basis for $T'$.} Check the base case $\dim V\le1$.
+\item If $V=V_1\oplus\dots\oplus V_r$ with each $V_i$ proper and $T$-invariant, apply the hypothesis to each $T|_{V_i}$.
+Show that the concatenated bases form a basis of $V$ (3.6.4(a)), in which $T$ has a block diagonal matrix of Jordan blocks
+(Ex.~\ref{gap:blocks}(c)).
+\item If $v_1,\dots,v_r$ are Jordan generators, show the concatenation of the bases from Prop.~4.7.1 is a basis in which
+$T$ is in Jordan form, with one block per generator (Ex.~\ref{gap:jblock}(a)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 1: shifting by an eigenvalue]\label{gap:jstep1}
+\begin{enumerate}[(a)]
+\item Why does $T$ have an eigenvalue? (Prop.~4.5.14(b), with $V\ne0$.)
+\item Show the matrix of $T-\lambda I$ is $A-\lambda I$, and $J_\mu-\lambda I=J_{\mu-\lambda}$. Conclude that a Jordan basis for
+$T-\lambda I$ is a Jordan basis for $T$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 2: Fitting's decomposition $V=\ker T^m\oplus\im T^m$]\label{gap:jstep2}
+Assume $0$ is an eigenvalue of $T$. Let $K_i=\ker T^i$ and $U_i=\im T^i$.
+\begin{enumerate}[(a)]
+\item Show $K_1\subseteq K_2\subseteq\cdots$ and $U_1\supseteq U_2\supseteq\cdots$.
+\item The dimensions are monotone integers in $[0,\dim V]$. Show there is an $m$ with $K_i=K_m$ and $U_i=U_m$ for
+\emph{all} $i\ge m$. Why does a stretch of equal dimensions force equal subspaces (3.4.23)? Note the proof needs
+$K_{2m}=K_m$, not just $K_{m+1}=K_m$. (Book Ex.~M.7 explores when one equality propagates.)
+\item Show $TK\subseteq K$ and $TU=U$ (the book writes $TK_m\subseteq K_{m-1}\subseteq K_m$ and $TU_m=U_{m+1}=U_m$).
+\item Show $K\cap U=\{0\}$: if $z=T^mv$ and $T^mz=0$, then $v\in K_{2m}=K_m$, so $z=0$.
+\item The book cites Prop.~4.3.1(b). Explain why it applies: $K$ and $U$ are the kernel and image of the
+\emph{operator $T^m$}. Conclude $V=K\oplus U$.
+\item $K\supseteq K_1\ne0$, so $\dim U<\dim V$. Show: if $U\ne0$, then $K$ is also proper and Step~0(b) finishes the proof. If
+$U=0$, then $K=V$ and $T^m=0$. This makes precise the book's ``we replace $V$ by $K$''.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (nilpotent)}
+$T$ is \emph{nilpotent} if $T^r=0$ for some $r>0$.
+\end{defn}
+
+\begin{gap}[Step 3, setup]\label{gap:jstep3a}
+Let $T$ be nilpotent, $N=\ker T$ and $W=\im T$.
+\begin{enumerate}[(a)]
+\item Show $N\ne0$ (if $T$ were injective, so would be $T^r=0$) unless $V=0$. Show $W$ is invariant and $\dim W<\dim V$.
+\item Show the only eigenvalue of a nilpotent operator is $0$, so the Jordan generators $w_1,\dots,w_r$ of $T|_W$ from the
+induction hypothesis have eigenvalue $0$. Write $W_i=\Span(w_i,Tw_i,\dots,T^{e_i-1}w_i)$, where $e_i\ge1$ is the exponent of $w_i$.
+So $W=W_1\oplus\dots\oplus W_r$.
+\item Choose $v_i$ with $Tv_i=w_i$ (possible since $w_i\in W=\im T$). Show $v_i$ has exponent $d_i=e_i+1$.
+\item Let $V_i=\Span(v_i,Tv_i,\dots,T^{e_i}v_i)$. Show $T$ sends this basis to $(w_i,\dots,T^{e_i-1}w_i,0)$, so $TV_i=W_i$.
+\item Show $U=V_1+\dots+V_r$ is invariant (Ex.~\ref{gap:blocks}(d)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 3, independence of the $V_i$]\label{gap:jstep3b}
+\begin{enumerate}[(a)]
+\item Show $TU=W$.
+\item Show $V_i\cap N=\Span(T^{d_i-1}v_i)$. A nonzero $y\in V_i$ with $Ty=0$ has exponent $1$, so in Lemma~4.7.2 $j=d_i-1$.
+\item Show $T^{d_i-1}v_i=T^{e_i-1}w_i\in W_i$, using $e_i\ge1$. Hence $V_i\cap N\subseteq W_i$.
+\item Given $\tilde v_1+\dots+\tilde v_r=0$ with $\tilde v_i\in V_i$, apply $T$ and use independence of the $W_i$ to get
+$\tilde v_i\in V_i\cap N\subseteq W_i$. Then use independence of the $W_i$ again.
+\item Conclude $U=V_1\oplus\dots\oplus V_r$ and that $v_1,\dots,v_r$ are Jordan generators for $T|_U$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 4: adding vectors from $N$]\label{gap:jstep4}
+\begin{enumerate}[(a)]
+\item Show $U+N=V$. Given $v$, find $u\in U$ with $Tu=Tv$ (part (a) of Ex.~\ref{gap:jstep3b}); then $v-u\in N$.
+(The OCR has ``$Tw=w$''; the book reads ``$Tu=w=Tv$''.)
+\item Apply Prop.~3.4.16(a) with $L$ a basis of $U$ and $S=L\cup(\text{basis of }N)$. Explain why every vector added
+lies in $N$. Call the added vectors $z_1,\dots,z_\ell$ and let $N'=\Span(z_1,\dots,z_\ell)$.
+\item Show $U\cap N'=0$ and $U+N'=V$, so $V=U\oplus N'$ (3.6.6(c)).
+\item Each $z_k$ has exponent $1$, so its Prop.~4.7.1 subspace is $\Span(z_k)$, a $1\times1$ zero block. Show
+$V=V_1\oplus\dots\oplus V_r\oplus\Span(z_1)\oplus\dots\oplus\Span(z_\ell)$ (concatenated bases, 3.6.4(a)), and conclude
+by Ex.~\ref{gap:jstep0}(c).
+\item Check the degenerate cases $W=0$ (so $T=0$ and $r=0$) and $N'=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Uniqueness; the book says ``the analysis also proves uniqueness'']\label{gap:juniq}
+Let $J=\mathrm{diag}(J_1,\dots,J_\ell)$ be a Jordan form of $T$, fix $\lambda$, and let $k_i=\dim\ker(T-\lambda)^i$ ($k_0=0$).
+\begin{enumerate}[(a)]
+\item For a single $d\times d$ block $J_0$, show $\dim\ker J_0^i=\min(i,d)$. This is the book's
+$k_i^{\mathrm{block}}=i$ for $i\le d$ and $d$ for $i\ge d$.
+\item For a block $J_\mu$ with $\mu\neq\lambda$, show $J_\mu-\lambda I$ is invertible (Cor.~4.5.10), so it contributes nothing to
+$\ker(T-\lambda)^i$.
+\item Show the kernel of a block diagonal matrix is the direct sum of the blocks' kernels. Deduce
+$k_i=\sum_{\text{blocks }J_\lambda}\min(i,d)$.
+\item Show $k_i-k_{i-1}$ is the number of $\lambda$-blocks of size $\ge i$. Show the number of size exactly $i$ is
+$2k_i-k_{i-1}-k_{i+1}$.
+\item The $k_i$ depend only on $T$, so the multiset of blocks is determined. Conclude uniqueness up to order.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Examples}
+$A=\begin{psmallmatrix}0&1&0\\1&0&1\\0&-1&0\end{psmallmatrix}$ has $A^3=0\ne A^2$, and $(e_1,Ae_1,A^2e_1)$ gives a single
+$3\times3$ block. The book's second example
+$B=\begin{psmallmatrix}1&-1&1\\2&-2&2\\-1&1&-1\end{psmallmatrix}$ is claimed to satisfy $B^2=0$, with basis
+$(e_1,Be_1,e_2+e_3)$ giving blocks of sizes $2$ and $1$.
+\end{result}
+
+\begin{gap}[Verifying the examples; a misprint]\label{gap:jex}
+\begin{enumerate}[(a)]
+\item Compute $A^2=\begin{psmallmatrix}1&0&1\\0&0&0\\-1&0&-1\end{psmallmatrix}$ and $A^3=0$. Show $e_1$ has exponent $3$, so
+$\Span(e_1,Ae_1,A^2e_1)=\C^3$.
+\item \textbf{Misprint.} As printed, $B^2=-2B\ne0$. Indeed $\trace B=-2$, while a nilpotent matrix has trace $0$
+(Cor.~4.5.15 and Ex.~\ref{gap:jstep3a}(b)). Show the matrix with third row $(1,-1,1)$, namely
+$B=\begin{psmallmatrix}1&-1&1\\2&-2&2\\1&-1&1\end{psmallmatrix}=(1,2,1)^t(1,-1,1)$, does satisfy $B^2=0$, $Be_1=(1,2,1)^t$
+and $B(e_2+e_3)=0$. This fits the rest of the book's text.
+\item For the corrected $B$, check $(e_1,Be_1,e_2+e_3)$ is a basis. Compute $k_1=2$ and $k_2=3$, and confirm via
+Ex.~\ref{gap:juniq}(d) that the blocks have sizes $2$ and $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{(4.7.11), (4.7.12)}
+Write $J=D+N$ with $D$ diagonal and $N$ the part below the diagonal. Then $DN=ND$,
+$J^r=D^r+\binom r1D^{r-1}N+\binom r2D^{r-2}N^2+\cdots$, and $N^n=0$ so there are at most $n$ terms. For one block,
+$J_\lambda^r=\lambda^rI+\binom r1\lambda^{r-1}J_0+\binom r2\lambda^{r-2}J_0^2+\cdots$.
+\end{result}
+
+\begin{gap}\label{gap:binom}
+\begin{enumerate}[(a)]
+\item Show $DN=ND$ for a matrix in Jordan form. Work block by block, where $D$ is scalar on each block.
+\item Prove the binomial theorem for commuting matrices by induction on $r$ (Pascal's rule).
+\item Show $N^n=0$ ($N$ maps $\Span(e_i,\dots,e_n)$ into $\Span(e_{i+1},\dots,e_n)$).
+\item Check (4.7.12) for a $3\times3$ block with $r=4$. The entries below the diagonal are $4\lambda^3$, $4\lambda^3$
+and $6\lambda^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 4.7.13}
+For an operator $T$ on a finite-dimensional complex space, the following are equivalent:
+(a) $T$ is diagonalizable; (b) every generalized eigenvector is an eigenvector; (c) every Jordan block of $T$ is $1\times1$.
+\end{result}
+
+\begin{gap}\label{gap:4713}
+\begin{enumerate}[(a)]
+\item (a)$\Rightarrow$(b): explain why replacing $T$ by $T-\lambda$ keeps a diagonal basis (entries $\lambda_i-\lambda$). Show the
+coordinates of $T^kv$ are $\lambda_i^kx_i$. Justify $\lambda_i^kx_i=0\Rightarrow\lambda_ix_i=0$ (a field has no zero divisors).
+\item (b)$\Rightarrow$(c): in a block of size $k\ge2$, show the first basis vector of the block is a generalized eigenvector of
+exponent $k$, hence not an eigenvector.
+\item (c)$\Rightarrow$(a) and the matrix version.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.7.14}
+If $T^r=I$ for some $r\ge1$ ($V$ finite-dimensional complex), then $T$ is diagonalizable.
+\end{result}
+
+\begin{outline}
+By Cor.~4.7.13 it suffices to show that $(T-\lambda)^2v=0$ implies $(T-\lambda)v=0$ \gapref{gap:4714}. Here
+$\lambda^r=1$. Divide: $t^r-1=(t^{r-1}+\lambda t^{r-2}+\dots+\lambda^{r-1})(t-\lambda)$. Substitute $T$ and apply to $v$. With
+$w=(T-\lambda)v$, $Tw=\lambda w$, which gives $0=r\lambda^{r-1}w$, so $w=0$.
+\end{outline}
+
+\begin{gap}\label{gap:4714}
+\begin{enumerate}[(a)]
+\item Explain ``it suffices'': if some generalized eigenvector $x$ has exponent $d\ge2$, then $(T-\lambda)^{d-2}x$ has exponent
+exactly $2$ (Lemma~4.7.2).
+\item Show $\lambda^r=1$. Take an eigenvector $u$ for $\lambda$ (Cor.~4.7.4); then $u=T^ru=\lambda^ru$.
+\item Verify the polynomial identity, using $\lambda^r=1$. Justify substituting $T$ (Ex.~\ref{gap:subst}(b)).
+\item Show $T^jw=\lambda^jw$, so $(T^{r-1}+\dots+\lambda^{r-1})w=r\lambda^{r-1}w$. Why is $r\lambda^{r-1}\neq0$ in $\C$?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 4.7.15}
+Theorem~4.7.10 holds over any field $F$ for an operator whose characteristic polynomial is a product of linear factors over $F$.
+\end{result}
+
+\begin{gap}[``The proof is identical'', which is not quite true]\label{gap:4715}
+\begin{enumerate}[(a)]
+\item In Step~1, replace the Fundamental Theorem of Algebra by the hypothesis and Cor.~4.5.9.
+\item The induction is applied to restrictions $T|_U$, $T|_K$ and $T|_W$, so we need their characteristic polynomials to factor
+too. Show that for an invariant subspace $W'$, $p_{T|_{W'}}$ divides $p_T$ ((4.4.3) and block triangular determinants).
+Then show that a monic divisor of a product of linear factors is a product of linear factors. (Iterate the cancellation in
+Ex.~\ref{gap:464}(b). If $p=gh$ with $p=\prod(t-\lambda_i)$, peel off roots of $g$ one at a time. Any root of $g$ is a root of
+$p$, hence some $\lambda_i$.)
+\item Show a polynomial of positive degree with no root in $F$ cannot divide $\prod(t-\lambda_i)$. This finishes (b) by induction on $\deg g$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 4.7.16}
+Let $F$ have characteristic zero, $T^r=I$ for some $r\ge1$, and suppose $t^r-1$ factors into linear factors in $F$. Then $T$ is
+diagonalizable. The theorem is false in characteristic $p\neq0$.
+\end{result}
+
+\begin{gap}[Characteristic zero, a looseness, and a direct proof]\label{gap:4716}
+\begin{enumerate}[(a)]
+\item In the last step of Thm.~4.7.14, show $r\lambda^{r-1}w=0\Rightarrow w=0$ when $\operatorname{char}F=0$.
+\item \textbf{Looseness.} To use Cor.~4.7.15 one needs $p_T$ to factor, but the hypothesis is about $t^r-1$. Here is a proof that
+needs only the hypothesis. Let $t^r-1=\prod_{i=1}^r(t-\zeta_i)$.
+\begin{enumerate}[(i)]
+\item Show the $\zeta_i$ are distinct. If $(t-\zeta)^2$ divides $f=t^r-1$, then the formal derivative $f'=rt^{r-1}$ vanishes at $\zeta$.
+But $r\neq0$ in $F$ and $\zeta\neq0$.
+\item Let $e_i(t)=\prod_{j\ne i}\frac{t-\zeta_j}{\zeta_i-\zeta_j}$. Show $\sum_ie_i(t)=1$: the difference has degree $<r$ and
+$r$ roots (Ex.~\ref{gap:roots}).
+\item Show $(T-\zeta_i)e_i(T)=c_i(T^r-I)=0$ for a constant $c_i$, so $e_i(T)v\in\ker(T-\zeta_i)$.
+\item From $v=\sum_ie_i(T)v$, conclude that eigenvectors span $V$, so $V$ has a basis of eigenvectors (3.4.16(b)).
+\end{enumerate}
+\item (= Book Ex.~7.9) In characteristic $p$, let $M=\begin{psmallmatrix}1&0\\1&1\end{psmallmatrix}$ over $\F_p$. Show
+$M^p=\begin{psmallmatrix}1&0\\p&1\end{psmallmatrix}=I$, that $t^p-1=(t-1)^p$ factors, and that $M$ is not diagonalizable
+(its only eigenvalue is $1$ and $M\ne I$).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 4 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these. No gap exercise is needed beyond the partial ones indicated.
+\begin{itemize}
+\item The Fundamental Theorem of Algebra (15.10.1), used in 4.5.14(b), 4.6.1 and 4.7.10.
+\item A polynomial of degree $n$ over a field has at most $n$ roots (12.2.20). Proved here as Ex.~\ref{gap:roots}.
+\item Positive matrices have a positive eigenvector (Perron--Frobenius). The book also omits the proof that $\bigcap A^rS$
+is a half-line; see Ex.~\ref{gap:positive} for the $2\times2$ case.
+\item Block triangular determinants $\det\begin{psmallmatrix}A&B\\0&D\end{psmallmatrix}=\det A\det D$ (Book Ch.~1 Ex.~4.6), used in
+Ex.~\ref{gap:464}, \ref{gap:jblock} and \ref{gap:4715}.
+\item Elementary matrices generate $\GL_n$ (Thm.~1.2.16).
+\item The remark that computing a Jordan \emph{basis} ``can be painful'' (no algorithm is given beyond the examples).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:lin}(b) & 1.2 & examples of linear maps \\
+\ref{gap:systems}(c) & 1.3 & claims after Thm.~4.1.6 \\
+\ref{gap:4210}(b) & 2.4 & Thm.~4.2.10(b) \\
+\ref{gap:blocks}(d) & 4.3 & Jordan Step 3 \\
+\ref{gap:lambdaI} & 4.1 & eigenspaces \\
+\ref{gap:positive}(c) & 4.7(b) & positive matrices \\
+\ref{gap:4515} & 6.1 & Cor.~4.5.15 \\
+\ref{gap:465}(b) & M.6 & Prop.~4.6.5 \\
+\ref{gap:jstep2}(b) & M.7 (related) & Jordan Step 2 \\
+\ref{gap:jstep3a}(b) & 6.8 (related) & nilpotent operators \\
+\ref{gap:4716}(c) & 7.9 & Cor.~4.7.16 \\
+\ref{gap:464}(a), \ref{gap:jblock}(b) & Ch.~1 Ex.~4.6 & block determinants \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text treats as obvious, omits, or states without proof.
+
+\end{document}

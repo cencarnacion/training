@@ -1,0 +1,1288 @@
+% ======================================================================
+\section{Logical Agents (Chapter 7)}
+\label{sec:ch7}
+% ======================================================================
+
+\emph{Knowledge-based agents} reason over an internal representation of
+knowledge to decide what to do. Unlike atomic problem-solving agents, they can
+represent general facts, accept explicitly described goals, and adapt by
+updating knowledge. Propositional logic, a factored representation, serves to
+introduce all the basic concepts of logic.
+
+% ----------------------------------------------------------------------
+\subsection{Knowledge-based agents}
+
+\begin{definition}[Knowledge base, sentence, axiom]\label{def:ch7-kb}
+A \emph{knowledge base} $\KB$ is a set of \emph{sentences}, each expressed
+in a \emph{knowledge representation language} and asserting something about
+the world. A sentence taken as given, without being derived from other
+sentences, is an \emph{axiom}. The KB may initially contain
+\emph{background knowledge}.
+\end{definition}
+
+\begin{definition}[\Tell, \Ask, inference]\label{def:ch7-tellask}
+A knowledge base supports two operations: $\Tell(\KB,\alpha)$ adds sentence
+$\alpha$ to $\KB$; $\Ask(\KB,\beta)$ queries what is known. Both may involve
+\emph{inference}, the derivation of new sentences from old, subject to the
+requirement that every answer to an \Ask{} \emph{follows} from what has been
+\Tell{}ed (made precise as entailment in \cref{def:ch7-entail}).
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{KB-Agent} (Fig.~7.1)}
+\label{alg:ch7-kbagent}
+\begin{algorithmic}[1]
+\Function{KB-Agent}{$percept$} \Comment{returns an action}
+  \Statex \hspace{\algorithmicindent}\textbf{persistent:} $\KB$, a knowledge
+          base; $t$, a time counter, initially $0$
+  \State \Call{Tell}{$\KB$, \textsc{Make-Percept-Sentence}$(percept,t)$}
+  \State $action\gets$ \Call{Ask}{$\KB$, \textsc{Make-Action-Query}$(t)$}
+  \State \Call{Tell}{$\KB$, \textsc{Make-Action-Sentence}$(action,t)$}
+  \State $t\gets t+1$
+  \State \Return $action$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\fn{Make-Percept-Sentence} asserts that the percept was perceived at time
+$t$; \fn{Make-Action-Query} asks which action to do at time $t$;
+\fn{Make-Action-Sentence} asserts that the chosen action was executed. The
+representation language is hidden in these three functions; the inference
+mechanism is hidden in \Tell{} and \Ask.
+
+\begin{definition}[Knowledge level; declarative vs.\ procedural]
+A knowledge-based agent can be described at the \emph{knowledge level}, by
+what it knows and its goals, independently of the \emph{implementation level}
+(e.g.\ a taxi that knows the Golden Gate Bridge is the only link to Marin County
+will cross it, however its map is stored). The \emph{declarative} approach
+builds a system by \Tell{}ing it what it needs to know; the \emph{procedural}
+approach encodes behaviour directly as code. Good agents combine both.
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{The wumpus world}
+
+\begin{definition}[Wumpus world, PEAS]\label{def:ch7-wumpus}
+The \emph{wumpus world} is a cave of rooms on a $4\times4$ grid surrounded by
+walls, with squares $[x,y]$, $1\le x,y\le4$.
+\begin{itemize}
+  \item \textbf{Performance measure:} $+1000$ for climbing out with the gold;
+        $-1000$ for falling into a pit or being eaten; $-1$ per action;
+        $-10$ for using the arrow. The episode ends when the agent dies or
+        climbs out.
+  \item \textbf{Environment:} the agent starts in $[1,1]$ facing east. The
+        gold and the wumpus are placed uniformly at random among the squares
+        other than $[1,1]$; each square other than $[1,1]$ is a pit with
+        probability $0.2$.
+  \item \textbf{Actuators:} \textit{Forward}, \textit{TurnLeft} and
+        \textit{TurnRight} (by $90^\circ$); \textit{Grab} (picks up gold in
+        the agent's square); \textit{Shoot} (fires the single arrow in the
+        facing direction until it kills the wumpus or hits a wall; only the
+        first \textit{Shoot} has an effect); \textit{Climb} (only from
+        $[1,1]$). Entering a pit or a live wumpus's square is fatal; moving
+        into a wall leaves the agent in place.
+  \item \textbf{Sensors:} five bits, delivered as a list
+        $[\mathit{Stench},\mathit{Breeze},\mathit{Glitter},\mathit{Bump},
+        \mathit{Scream}]$ (absent percepts as \textit{None}): a
+        \emph{Stench} in squares directly (not diagonally) adjacent to the
+        wumpus; a \emph{Breeze} in squares adjacent to a pit; a
+        \emph{Glitter} where the gold is; a \emph{Bump} on walking into a
+        wall; a \emph{Scream}, perceived everywhere, when the wumpus is killed.
+\end{itemize}
+\end{definition}
+
+The environment is deterministic, discrete, static, single-agent and
+sequential, but \emph{partially observable} (location, wumpus health and
+arrow availability are not directly perceived). Pit and wumpus locations may be
+viewed either as unobserved state (known transition model) or as making the
+transition model unknown. About $21\%$ of environments are unfair (the gold is
+in a pit or surrounded by pits).
+
+\begin{example}[An exploration, Figs.~7.3--7.4]\label{ex:ch7-explore}
+In the world of Fig.~7.2: (1) no percepts in $[1,1]$ $\Rightarrow$ $[1,2]$,
+$[2,1]$ are OK. (2) Breeze in $[2,1]$ $\Rightarrow$ pit in $[2,2]$ or $[3,1]$;
+the agent returns to $[1,1]$ and goes to $[1,2]$. (3) Stench but no Breeze in
+$[1,2]$: the wumpus is not in $[1,1]$ or $[2,2]$ (no stench in $[2,1]$), so it
+is in $[1,3]$ ($W!$); no pit in $[2,2]$, so the pit is in $[3,1]$ ($P!$)---an
+inference combining different times and places and the \emph{absence} of a
+percept. (4) The agent moves via $[2,2]$ to $[2,3]$, perceives Glitter, grabs
+the gold. Each conclusion is correct whenever the information is.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Logic}
+
+\begin{definition}[Syntax, semantics, model]\label{def:ch7-model}
+The \emph{syntax} of a representation language specifies the well-formed
+sentences. The \emph{semantics} defines the \emph{truth} of each sentence in
+each \emph{possible world}; in standard logics each sentence is either true
+or false in every world. A \emph{model} is a mathematical abstraction fixing
+the truth value of every relevant sentence. If $\alpha$ is true in model $m$
+we say $m$ \emph{satisfies} $\alpha$ ($m$ is a model of $\alpha$), and write
+\[
+  M(\alpha) = \{\, m : m \text{ satisfies } \alpha \,\}.
+\]
+\end{definition}
+
+\begin{definition}[Entailment]\label{def:ch7-entail}
+Sentence $\alpha$ \emph{entails} $\beta$, written $\alpha\entails\beta$, if
+$\beta$ is true in every model in which $\alpha$ is true:
+\begin{equation}\label{eq:ch7-entail}
+  \alpha\entails\beta \iff M(\alpha)\subseteq M(\beta).
+\end{equation}
+If $\alpha\entails\beta$ then $\alpha$ is the \emph{stronger} assertion: it
+rules out more worlds. E.g.\ in arithmetic $x=0\entails xy=0$.
+\end{definition}
+
+\begin{example}[Entailment by model checking, Fig.~7.5]\label{ex:ch7-fig75}
+In the situation of Fig.~7.3(b) (nothing in $[1,1]$, Breeze in $[2,1]$),
+consider only whether $[1,2]$, $[2,2]$, $[3,1]$ contain pits: $2^3=8$ models.
+The KB (percepts plus rules) is false in every model with a pit in $[1,2]$
+(no breeze in $[1,1]$) and true in exactly three models. Let
+$\alpha_1=$ ``no pit in $[1,2]$'' and $\alpha_2=$ ``no pit in $[2,2]$''.
+$\alpha_1$ holds in all three KB-models, so $\KB\entails\alpha_1$; $\alpha_2$
+fails in some KB-model, so $\KB\not\entails\alpha_2$ (nor does $\KB$ entail
+its negation).
+\end{example}
+
+\begin{definition}[Inference, model checking, soundness, completeness]
+\label{def:ch7-sound}
+\emph{Model checking} enumerates all models to verify
+$M(\KB)\subseteq M(\alpha)$. If inference algorithm $i$ derives $\alpha$ from
+$\KB$ we write $\KB\proves_i\alpha$. Algorithm $i$ is \emph{sound} (\emph{truth-preserving}) if
+$\KB\proves_i\alpha$ implies $\KB\entails\alpha$, and \emph{complete} if
+$\KB\entails\alpha$ implies $\KB\proves_i\alpha$.
+\end{definition}
+
+Entailment is the needle being in the haystack; inference is finding it.
+Model checking is sound when the model space is finite. If $\KB$ is true in
+the real world, so is anything soundly derived from it (Fig.~7.6).
+\emph{Grounding} is the connection between the KB and reality: percept
+sentences are grounded by sensing; general rules come from (fallible)
+learning.
+
+% ----------------------------------------------------------------------
+\subsection{Propositional logic: a very simple logic}
+
+\subsubsection{Syntax}
+
+\begin{definition}[Propositional syntax, Fig.~7.7]\label{def:ch7-syntax}
+\emph{Atomic sentences} are single \emph{proposition symbols} ($P$, $Q$,
+$W_{1,3}$, \textit{FacingEast}, \dots), plus the constants $\mathit{True}$
+and $\mathit{False}$. Complex sentences are built with parentheses and the
+\emph{logical connectives} by the BNF grammar
+\begin{align*}
+  \mathit{Sentence} &\to \mathit{AtomicSentence} \mid \mathit{ComplexSentence}\\
+  \mathit{AtomicSentence} &\to \mathit{True}\mid\mathit{False}\mid P\mid Q\mid R\mid\cdots\\
+  \mathit{ComplexSentence} &\to (\,\mathit{Sentence}\,)
+     \mid \neg\,\mathit{Sentence}
+     \mid \mathit{Sentence}\land\mathit{Sentence}\\
+  &\quad\;\mid \mathit{Sentence}\lor\mathit{Sentence}
+     \mid \mathit{Sentence}\Rightarrow\mathit{Sentence}
+     \mid \mathit{Sentence}\Leftrightarrow\mathit{Sentence}
+\end{align*}
+with operator precedence (highest first) $\neg,\land,\lor,\Rightarrow,
+\Leftrightarrow$; thus $\neg A\land B$ means $(\neg A)\land B$.
+$\neg\alpha$ is a \emph{negation}; a \emph{literal} is an atomic sentence
+(\emph{positive literal}) or its negation (\emph{negative literal}).
+$\alpha\land\beta$ is a \emph{conjunction} of \emph{conjuncts};
+$\alpha\lor\beta$ a \emph{disjunction} of \emph{disjuncts};
+$\alpha\Rightarrow\beta$ an \emph{implication} (conditional, rule, if--then
+statement) with \emph{premise}/\emph{antecedent} $\alpha$ and
+\emph{conclusion}/\emph{consequent} $\beta$; $\alpha\Leftrightarrow\beta$ a
+\emph{biconditional}.
+\end{definition}
+
+\subsubsection{Semantics}
+
+\begin{definition}[Propositional model and truth]\label{def:ch7-semantics}
+A \emph{model} is an assignment of a truth value to every proposition symbol,
+e.g.\ $m_1=\{P_{1,2}=\false,\ P_{2,2}=\false,\ P_{3,1}=\true\}$; with $n$
+symbols there are $2^n$ models. Truth in $m$ is defined recursively:
+$\mathit{True}$ is true and $\mathit{False}$ false in every model; other
+symbols take their value from $m$; and for any sentences $P,Q$:
+$\neg P$ is true iff $P$ is false; $P\land Q$ iff both are true; $P\lor Q$ iff
+at least one is true; $P\Rightarrow Q$ unless $P$ is true and $Q$ false;
+$P\Leftrightarrow Q$ iff both are true or both false. Equivalently, by the
+\emph{truth tables} of \cref{tab:ch7-truth}.
+\end{definition}
+
+\begin{table}[htbp]
+\centering
+\caption{Truth tables for the five connectives (Fig.~7.8).}
+\label{tab:ch7-truth}
+\begin{tabular}{ccccccc}
+\toprule
+$P$ & $Q$ & $\neg P$ & $P\land Q$ & $P\lor Q$ & $P\Rightarrow Q$ & $P\Leftrightarrow Q$\\
+\midrule
+$\false$ & $\false$ & $\true$  & $\false$ & $\false$ & $\true$  & $\true$\\
+$\false$ & $\true$  & $\true$  & $\false$ & $\true$  & $\true$  & $\false$\\
+$\true$  & $\false$ & $\false$ & $\false$ & $\true$  & $\false$ & $\false$\\
+$\true$  & $\true$  & $\false$ & $\true$  & $\true$  & $\true$  & $\true$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}
+In $m_1$, $\neg P_{1,2}\land(P_{2,2}\lor P_{3,1})$ evaluates to
+$\true\land(\false\lor\true)=\true$. (Writing the evaluator
+\fn{PL-True?}$(s,m)$ is Exercise 7.TRUV.)
+\end{example}
+
+\begin{remark}
+$\lor$ is inclusive (unlike xor, $\oplus$). $\Rightarrow$ needs no causal
+relevance and is true whenever its antecedent is false. Wumpus rules are
+biconditionals, e.g.\ $B_{1,1}\Leftrightarrow(P_{1,2}\lor P_{2,1})$.
+\end{remark}
+
+\subsubsection{A simple knowledge base}
+
+Atemporal symbols for each square $[x,y]$: $P_{x,y}$ (pit), $W_{x,y}$
+(wumpus, dead or alive), $B_{x,y}$ (breeze), $S_{x,y}$ (stench), $L_{x,y}$
+(agent location). The KB leading to Fig.~7.3(b):
+\begin{equation}\label{eq:ch7-R1-5}
+\begin{aligned}
+  R_1&:\ \neg P_{1,1}, &
+  R_2&:\ B_{1,1}\Leftrightarrow(P_{1,2}\lor P_{2,1}), &
+  R_3&:\ B_{2,1}\Leftrightarrow(P_{1,1}\lor P_{2,2}\lor P_{3,1}),\\
+  R_4&:\ \neg B_{1,1}, &
+  R_5&:\ B_{2,1}.
+\end{aligned}
+\end{equation}
+$R_1$--$R_3$ hold in all wumpus worlds; $R_4,R_5$ are percepts.
+
+\subsubsection{A simple inference procedure}
+
+\begin{algorithm}[htbp]
+\caption{\fn{TT-Entails?} and \fn{TT-Check-All} (Fig.~7.10)}
+\label{alg:ch7-tt}
+\begin{algorithmic}[1]
+\Function{TT-Entails?}{$\KB,\alpha$} \Comment{returns $\true$ or $\false$}
+  \State $symbols\gets$ a list of the proposition symbols in $\KB$ and $\alpha$
+  \State \Return \Call{TT-Check-All}{$\KB,\alpha,symbols,\{\}$}
+\EndFunction
+\Statex
+\Function{TT-Check-All}{$\KB,\alpha,symbols,model$}
+  \If{\Call{Empty?}{$symbols$}}
+    \If{\Call{PL-True?}{$\KB,model$}}
+      \Return \Call{PL-True?}{$\alpha,model$}
+    \Else\ \Return $\true$ \Comment{when $\KB$ is false, always return true}
+    \EndIf
+  \Else
+    \State $P\gets$ \Call{First}{$symbols$}; $rest\gets$ \Call{Rest}{$symbols$}
+    \State \Return \Call{TT-Check-All}{$\KB,\alpha,rest,model\cup\{P=\true\}$}
+    \Statex \hspace*{4.5em}\textbf{and} \Call{TT-Check-All}{$\KB,\alpha,rest,model\cup\{P=\false\}$}
+  \EndIf
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Here \textbf{and} is the pseudocode's Boolean function, not a logical
+connective; $model$ is a \emph{partial} model.
+
+\begin{example}[Truth table for $R_1$--$R_5$, Fig.~7.9]\label{ex:ch7-tt}
+The seven relevant symbols $B_{1,1}$, $B_{2,1}$, $P_{1,1}$, $P_{1,2}$,
+$P_{2,1}$, $P_{2,2}$, $P_{3,1}$ give $2^7=128$ models. $\KB=R_1\land\dots\land R_5$ is true in exactly
+three, namely $B_{1,1}=P_{1,1}=P_{1,2}=P_{2,1}=\false$, $B_{2,1}=\true$ and
+\[
+  (P_{2,2},P_{3,1})\in\{(\false,\true),\ (\true,\false),\ (\true,\true)\}.
+\]
+$\neg P_{1,2}$ holds in all three, so $\KB\entails\neg P_{1,2}$; $P_{2,2}$ is
+true in two and false in one, so whether $[2,2]$ has a pit is undetermined.
+\end{example}
+
+\begin{theorem}[Properties of \fn{TT-Entails?}]\label{thm:ch7-tt}
+\fn{TT-Entails?} is sound and complete for propositional entailment. With $n$
+symbols in $\KB$ and $\alpha$ it runs in time $\Oh(2^n)$ and space $\Oh(n)$.
+\end{theorem}
+\begin{proof}
+It returns $\true$ iff $\alpha$ is true in every complete assignment in which
+$\KB$ is true, which is \eqref{eq:ch7-entail} directly; this gives soundness.
+It works for any $\KB,\alpha$ and always terminates because there are finitely
+many ($2^n$) models, giving completeness and the time bound. The enumeration
+is depth-first, so the recursion stack holds at most $n$ frames.
+\end{proof}
+
+\begin{remark}
+Propositional entailment is co-NP-complete, so every known propositional
+inference algorithm has worst-case complexity exponential in the input size.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Propositional theorem proving}
+
+\emph{Theorem proving} applies inference rules directly to sentences to build
+a proof, without consulting models; it can beat model checking when models are
+many but proofs short.
+
+\begin{definition}[Logical equivalence, validity, satisfiability]
+\label{def:ch7-equiv}
+$\alpha$ and $\beta$ are \emph{logically equivalent}, $\alpha\equiv\beta$, if
+$M(\alpha)=M(\beta)$; equivalently $\alpha\entails\beta$ and
+$\beta\entails\alpha$. ($\equiv$ is a claim \emph{about} sentences;
+$\Leftrightarrow$ is part of a sentence.) $\alpha$ is \emph{valid} (a
+\emph{tautology}) if it is true in all models, e.g.\ $P\lor\neg P$; every
+valid sentence is equivalent to $\mathit{True}$. $\alpha$ is
+\emph{satisfiable} if it is true in some model. The \emph{SAT problem} is to
+decide satisfiability of a propositional sentence.
+\end{definition}
+
+\begin{table}[htbp]
+\centering
+\caption{Standard logical equivalences (Fig.~7.11); $\alpha,\beta,\gamma$
+are arbitrary sentences.}
+\label{tab:ch7-equiv}
+\small
+\begin{tabular}{@{}r@{\;$\equiv$\;}ll@{}}
+\toprule
+$(\alpha\land\beta)$ & $(\beta\land\alpha)$ & commutativity of $\land$\\
+$(\alpha\lor\beta)$ & $(\beta\lor\alpha)$ & commutativity of $\lor$\\
+$((\alpha\land\beta)\land\gamma)$ & $(\alpha\land(\beta\land\gamma))$ & associativity of $\land$\\
+$((\alpha\lor\beta)\lor\gamma)$ & $(\alpha\lor(\beta\lor\gamma))$ & associativity of $\lor$\\
+$\neg(\neg\alpha)$ & $\alpha$ & double-negation elimination\\
+$(\alpha\Rightarrow\beta)$ & $(\neg\beta\Rightarrow\neg\alpha)$ & contraposition\\
+$(\alpha\Rightarrow\beta)$ & $(\neg\alpha\lor\beta)$ & implication elimination\\
+$(\alpha\Leftrightarrow\beta)$ & $((\alpha\Rightarrow\beta)\land(\beta\Rightarrow\alpha))$ & biconditional elimination\\
+$\neg(\alpha\land\beta)$ & $(\neg\alpha\lor\neg\beta)$ & De Morgan\\
+$\neg(\alpha\lor\beta)$ & $(\neg\alpha\land\neg\beta)$ & De Morgan\\
+$(\alpha\land(\beta\lor\gamma))$ & $((\alpha\land\beta)\lor(\alpha\land\gamma))$ & distributivity of $\land$ over $\lor$\\
+$(\alpha\lor(\beta\land\gamma))$ & $((\alpha\lor\beta)\land(\alpha\lor\gamma))$ & distributivity of $\lor$ over $\land$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Deduction theorem]\label{thm:ch7-deduction}
+For any sentences $\alpha,\beta$: $\alpha\entails\beta$ iff
+$(\alpha\Rightarrow\beta)$ is valid.
+\end{theorem}
+\begin{proof}[Proof (supplied)]
+$\alpha\Rightarrow\beta$ is false in $m$ iff $m\in M(\alpha)\setminus M(\beta)$.
+So it is valid iff $M(\alpha)\setminus M(\beta)=\emptyset$, i.e.\
+$M(\alpha)\subseteq M(\beta)$.
+\end{proof}
+
+Hence one may decide $\alpha\entails\beta$ by checking that
+$\alpha\Rightarrow\beta$ is true in all models (essentially what
+\cref{alg:ch7-tt} does) or by proving it equivalent to $\mathit{True}$; and
+every valid implication describes a legitimate inference.
+
+\begin{proposition}[Validity--satisfiability duality; refutation]
+\label{thm:ch7-refutation}
+(a) $\alpha$ is valid iff $\neg\alpha$ is unsatisfiable; equivalently,
+$\alpha$ is satisfiable iff $\neg\alpha$ is not valid.
+(b) $\alpha\entails\beta$ iff $(\alpha\land\neg\beta)$ is unsatisfiable.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+(a) $M(\neg\alpha)$ is the complement of $M(\alpha)$, so it is empty iff
+$M(\alpha)$ is everything. (b) $M(\alpha\land\neg\beta)=M(\alpha)\setminus
+M(\beta)$, which is empty iff $M(\alpha)\subseteq M(\beta)$.
+\end{proof}
+
+Part (b) is \emph{reductio ad absurdum} (\emph{proof by refutation}, or
+\emph{by contradiction}): assume $\beta$ false and derive a contradiction with
+the axioms $\alpha$.
+
+\begin{theorem}[Cook, 1971]\label{thm:ch7-sat-npc}
+SAT is NP-complete (the first problem so proved).
+\end{theorem}
+
+\subsubsection{Inference and proofs}
+
+\begin{definition}[Inference rule, proof]\label{def:ch7-rules}
+An \emph{inference rule} $\dfrac{\alpha_1,\dots,\alpha_k}{\beta}$ licenses
+inferring $\beta$ whenever sentences of the forms $\alpha_1,\dots,\alpha_k$
+are given. A \emph{proof} is a chain of rule applications leading to the goal.
+Basic rules:
+\[
+  \text{Modus Ponens: }\frac{\alpha\Rightarrow\beta,\quad\alpha}{\beta}
+  \qquad\qquad
+  \text{And-Elimination: }\frac{\alpha\land\beta}{\alpha}.
+\]
+Every equivalence of \cref{tab:ch7-equiv} yields rules in both directions,
+e.g.\ biconditional elimination gives
+$\dfrac{\alpha\Leftrightarrow\beta}{(\alpha\Rightarrow\beta)\land(\beta\Rightarrow\alpha)}$
+and its converse. Modus Ponens is not reversible.
+\end{definition}
+
+\begin{proposition}
+Modus Ponens and And-Elimination are sound.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+Check the four assignments to $\alpha,\beta$: in the only one where both
+$\alpha\Rightarrow\beta$ and $\alpha$ are true, $\beta$ is true; and
+$\alpha\land\beta$ is true only when $\alpha$ is.
+\end{proof}
+
+\begin{example}[Proof of $\neg P_{1,2}$]\label{ex:ch7-proof}
+From $R_1$--$R_5$:
+\begin{align*}
+  R_6&:\ (B_{1,1}\Rightarrow(P_{1,2}\lor P_{2,1}))\land((P_{1,2}\lor P_{2,1})\Rightarrow B_{1,1})
+     &&\text{biconditional elim.\ on } R_2\\
+  R_7&:\ (P_{1,2}\lor P_{2,1})\Rightarrow B_{1,1} &&\text{And-Elim.\ on } R_6\\
+  R_8&:\ \neg B_{1,1}\Rightarrow\neg(P_{1,2}\lor P_{2,1}) &&\text{contraposition on } R_7\\
+  R_9&:\ \neg(P_{1,2}\lor P_{2,1}) &&\text{Modus Ponens, } R_8, R_4\\
+  R_{10}&:\ \neg P_{1,2}\land\neg P_{2,1} &&\text{De Morgan on } R_9.
+\end{align*}
+The proof never mentions $B_{2,1},P_{1,1},P_{2,2},P_{3,1}$: $P_{1,2}$ occurs
+only in $R_2$, whose other symbols occur only in $R_4$, so $R_1,R_3,R_5$ are
+irrelevant---even if a million more sentences were added, whereas truth-table
+enumeration would explode.
+\end{example}
+
+Proof finding is a search problem: the initial state is the KB; actions
+apply rules to sentences matching their premises; the result adds the
+conclusion; the goal is a state containing the sentence to prove.
+
+\begin{definition}[Monotonicity]\label{def:ch7-mono}
+A logic is \emph{monotonic} if the set of entailed sentences can only grow as
+information is added: for all $\alpha,\beta$,
+\[
+  \KB\entails\alpha \implies \KB\land\beta\entails\alpha.
+\]
+Propositional logic is monotonic (since $M(\KB\land\beta)\subseteq M(\KB)$),
+so a rule may be applied whenever its premises are found, regardless of the
+rest of the KB. (Nonmonotonic logics are discussed in Section 10.6.)
+\end{definition}
+
+\subsubsection{Proof by resolution}
+
+Continuing \cref{ex:ch7-explore}, the agent in $[1,2]$ adds
+$R_{11}:\neg B_{1,2}$ and
+$R_{12}: B_{1,2}\Leftrightarrow(P_{1,1}\lor P_{2,2}\lor P_{1,3})$. As for
+$R_{10}$ it derives $R_{13}:\neg P_{2,2}$ and $R_{14}:\neg P_{1,3}$;
+biconditional elimination on $R_3$ and Modus Ponens with $R_5$ give
+$R_{15}: P_{1,1}\lor P_{2,2}\lor P_{3,1}$. Resolving $\neg P_{2,2}$ ($R_{13}$)
+with $P_{2,2}$ ($R_{15}$) gives the \emph{resolvent}
+$R_{16}: P_{1,1}\lor P_{3,1}$; resolving with $R_1$ gives $R_{17}: P_{3,1}$.
+
+\begin{definition}[Clause, complementary literals, resolution]
+\label{def:ch7-resolution}
+A \emph{clause} is a disjunction of literals; a \emph{unit clause} has one
+literal. Literals $\ell$ and $m$ are \emph{complementary} if one is the
+negation of the other. The \emph{unit resolution} rule and the full
+\emph{resolution} rule are, with $\ell_i$ and $m$ (resp.\ $m_j$)
+complementary,
+\[
+  \frac{\ell_1\lor\dots\lor\ell_k,\quad m}
+       {\ell_1\lor\dots\lor\ell_{i-1}\lor\ell_{i+1}\lor\dots\lor\ell_k},
+\]
+\[
+  \frac{\ell_1\lor\dots\lor\ell_k,\quad m_1\lor\dots\lor m_n}
+       {\ell_1\lor\dots\lor\ell_{i-1}\lor\ell_{i+1}\lor\dots\lor\ell_k\lor
+        m_1\lor\dots\lor m_{j-1}\lor m_{j+1}\lor\dots\lor m_n}.
+\]
+Only one complementary pair is resolved at a time:
+$\frac{P\lor\neg Q\lor R,\ \neg P\lor Q}{\neg Q\lor Q\lor R}$, not $R$.
+The resolvent keeps one copy of each literal (\emph{factoring}): resolving
+$A\lor B$ with $A\lor\neg B$ gives $A\lor A$, reduced to $A$. Treating
+clauses as sets of literals makes factoring automatic.
+\end{definition}
+
+\begin{example}
+$\dfrac{P_{1,1}\lor P_{3,1},\quad\neg P_{1,1}\lor\neg P_{2,2}}
+       {P_{3,1}\lor\neg P_{2,2}}$.
+\end{example}
+
+\begin{proposition}[Soundness of resolution]
+The resolution rule is sound.
+\end{proposition}
+\begin{proof}
+Let $\ell_i$ be complementary to $m_j$. If $\ell_i$ is true then $m_j$ is
+false, so $m_1\lor\dots\lor m_{j-1}\lor m_{j+1}\lor\dots\lor m_n$ is true since
+$m_1\lor\dots\lor m_n$ is given. If $\ell_i$ is false then
+$\ell_1\lor\dots\lor\ell_{i-1}\lor\ell_{i+1}\lor\dots\lor\ell_k$ is true since
+$\ell_1\lor\dots\lor\ell_k$ is given. Either way the resolvent is true.
+\end{proof}
+
+\paragraph{Conjunctive normal form.}
+
+\begin{definition}[CNF, Horn and definite clauses, Fig.~7.12]
+\label{def:ch7-cnf}
+A sentence is in \emph{conjunctive normal form} (CNF) if it is a conjunction
+of clauses:
+\begin{align*}
+  \mathit{CNFSentence} &\to \mathit{Clause}_1\land\dots\land\mathit{Clause}_n,
+  \qquad \mathit{Clause} \to \mathit{Literal}_1\lor\dots\lor\mathit{Literal}_m\\
+  \mathit{Literal} &\to \mathit{Symbol}\mid\neg\mathit{Symbol},
+  \qquad \mathit{Symbol} \to P\mid Q\mid R\mid\cdots,
+  \qquad \mathit{Fact} \to \mathit{Symbol}\\
+  \mathit{HornClauseForm} &\to \mathit{DefiniteClauseForm}\mid\mathit{GoalClauseForm}\\
+  \mathit{DefiniteClauseForm} &\to \mathit{Fact}\mid
+     (\mathit{Symbol}_1\land\dots\land\mathit{Symbol}_l)\Rightarrow\mathit{Symbol}\\
+  \mathit{GoalClauseForm} &\to
+     (\mathit{Symbol}_1\land\dots\land\mathit{Symbol}_l)\Rightarrow\mathit{False}
+\end{align*}
+E.g.\ $\neg A\lor\neg B\lor C$ in definite-clause form is $A\land B\Rightarrow C$.
+A \emph{$k$-CNF} sentence has at most $k$ literals per clause.
+\end{definition}
+
+\begin{proposition}\label{thm:ch7-cnf}
+Every propositional sentence is logically equivalent to a sentence in CNF,
+obtained by: (1) eliminating $\Leftrightarrow$ via
+$\alpha\Leftrightarrow\beta\equiv(\alpha\Rightarrow\beta)\land(\beta\Rightarrow\alpha)$;
+(2) eliminating $\Rightarrow$ via $\alpha\Rightarrow\beta\equiv\neg\alpha\lor\beta$;
+(3) moving $\neg$ inwards by double-negation elimination and De Morgan;
+(4) distributing $\lor$ over $\land$.
+\end{proposition}
+
+\begin{example}[CNF of $B_{1,1}\Leftrightarrow(P_{1,2}\lor P_{2,1})$]
+\label{ex:ch7-cnf}
+\begin{align*}
+ &(1)\quad (B_{1,1}\Rightarrow(P_{1,2}\lor P_{2,1}))\land((P_{1,2}\lor P_{2,1})\Rightarrow B_{1,1})\\
+ &(2)\quad (\neg B_{1,1}\lor P_{1,2}\lor P_{2,1})\land(\neg(P_{1,2}\lor P_{2,1})\lor B_{1,1})\\
+ &(3)\quad (\neg B_{1,1}\lor P_{1,2}\lor P_{2,1})\land((\neg P_{1,2}\land\neg P_{2,1})\lor B_{1,1})\\
+ &(4)\quad (\neg B_{1,1}\lor P_{1,2}\lor P_{2,1})\land(\neg P_{1,2}\lor B_{1,1})\land(\neg P_{2,1}\lor B_{1,1}).
+\end{align*}
+\end{example}
+
+\paragraph{A resolution algorithm.}
+To show $\KB\entails\alpha$, show $\KB\land\neg\alpha$ unsatisfiable
+(\cref{thm:ch7-refutation}): convert it to CNF and resolve until either no
+new clause can be added ($\KB\not\entails\alpha$) or two clauses resolve to
+the \emph{empty clause} ($\KB\entails\alpha$). The empty clause, a disjunction
+of no disjuncts, is equivalent to $\mathit{False}$ and arises only from two
+contradictory unit clauses such as $P$ and $\neg P$.
+
+\begin{algorithm}[htbp]
+\caption{\fn{PL-Resolution} (Fig.~7.13)}
+\label{alg:ch7-plres}
+\begin{algorithmic}[1]
+\Function{PL-Resolution}{$\KB,\alpha$} \Comment{returns $\true$ or $\false$}
+  \State $clauses\gets$ the set of clauses in the CNF representation of
+         $\KB\land\neg\alpha$
+  \State $new\gets\{\}$
+  \While{$\true$}
+    \For{\textbf{each} pair of clauses $C_i,C_j$ \textbf{in} $clauses$}
+      \State $resolvents\gets$ \Call{PL-Resolve}{$C_i,C_j$}
+      \If{$resolvents$ contains the empty clause} \Return $\true$ \EndIf
+      \State $new\gets new\cup resolvents$
+    \EndFor
+    \If{$new\subseteq clauses$} \Return $\false$ \EndIf
+    \State $clauses\gets clauses\cup new$
+  \EndWhile
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\fn{PL-Resolve} returns the set of all clauses obtainable by resolving its two
+inputs.
+
+\begin{example}[Resolution proof of $\neg P_{1,2}$, Fig.~7.14]
+\label{ex:ch7-resproof}
+Let $\KB=R_2\land R_4$ and $\alpha=\neg P_{1,2}$. The CNF of $\KB\land\neg\alpha$
+(\cref{ex:ch7-cnf}) is
+\[
+  \{\neg P_{2,1}\lor B_{1,1},\ \ \neg B_{1,1}\lor P_{1,2}\lor P_{2,1},\ \
+    \neg P_{1,2}\lor B_{1,1},\ \ \neg B_{1,1},\ \ P_{1,2}\}.
+\]
+Pairing each of the first four with the others yields, among others,
+\[
+  \neg B_{1,1}\lor P_{1,2}\lor B_{1,1},\quad
+  P_{1,2}\lor P_{2,1}\lor\neg P_{2,1},\quad
+  \neg B_{1,1}\lor P_{2,1}\lor B_{1,1},\quad
+  P_{1,2}\lor P_{2,1}\lor\neg P_{1,2},\quad
+  \neg P_{2,1},\quad \neg P_{1,2}.
+\]
+In particular $\neg P_{1,2}\lor B_{1,1}$ and $\neg B_{1,1}$ give
+$\neg P_{1,2}$, which resolves with $P_{1,2}$ to the empty clause: the query
+is proven. Clauses containing a complementary pair (e.g.\
+$B_{1,1}\lor\neg B_{1,1}\lor P_{1,2}\equiv\mathit{True}$) are useless and can
+be discarded.
+\end{example}
+
+\paragraph{Completeness of resolution.}
+
+\begin{definition}[Resolution closure]
+The \emph{resolution closure} $RC(S)$ of a clause set $S$ is the set of all
+clauses derivable by repeated resolution from $S$ and its derivatives; it is
+the final value of $clauses$ in \cref{alg:ch7-plres}.
+\end{definition}
+
+\begin{lemma}
+$RC(S)$ is finite, so \fn{PL-Resolution} always terminates.
+\end{lemma}
+\begin{proof}
+By factoring, every clause is a set of literals over the symbols
+$P_1,\dots,P_k$ of $S$, and there are finitely many such sets.
+\end{proof}
+
+\begin{theorem}[Ground resolution theorem]\label{thm:ch7-ground-res}
+If a set of clauses $S$ is unsatisfiable, then $RC(S)$ contains the empty
+clause. Consequently \fn{PL-Resolution} is complete (and, by soundness of
+resolution and \cref{thm:ch7-refutation}, sound) for propositional entailment.
+\end{theorem}
+\begin{proof}
+We prove the contrapositive: if the empty clause $\notin RC(S)$ then $S$ is
+satisfiable. Construct an assignment: for $i=1,\dots,k$, if some clause in
+$RC(S)$ contains $\neg P_i$ and all its other literals are false under the
+values chosen for $P_1,\dots,P_{i-1}$, set $P_i=\false$; otherwise set
+$P_i=\true$.
+
+Suppose, for contradiction, that assigning $P_i$ at some stage $i$ falsifies
+a clause $C\in RC(S)$, with $i$ the first such stage. Then all other literals
+of $C$ were already falsified by $P_1,\dots,P_{i-1}$, so $C$ has the form
+$(\false\lor\dots\lor\false\lor P_i)$ or $(\false\lor\dots\lor\false\lor\neg P_i)$.
+If only one of these is in $RC(S)$, the rule assigns $P_i$ so as to make it
+true; hence both must be in $RC(S)$. Since $RC(S)$ is closed under resolution
+it contains their resolvent, all of whose literals are already falsified by
+$P_1,\dots,P_{i-1}$ (and the empty clause is excluded by hypothesis)---so a
+clause was falsified before stage $i$, a contradiction. Thus the assignment is
+a model of $RC(S)$, and since $S\subseteq RC(S)$, of $S$.
+\end{proof}
+
+\subsubsection{Horn clauses and definite clauses}
+
+\begin{definition}[Definite clause, Horn clause, goal clause]
+\label{def:ch7-horn}
+A \emph{definite clause} is a clause with exactly one positive literal; a
+\emph{Horn clause} has at most one; a \emph{goal clause} has none. A definite
+clause $\neg a_1\lor\dots\lor\neg a_k\lor b$ is written as the implication
+$a_1\land\dots\land a_k\Rightarrow b$ with \emph{body} $a_1\land\dots\land a_k$
+and \emph{head} $b$; a single positive literal is a \emph{fact}
+($\mathit{True}\Rightarrow L_{1,1}$, written $L_{1,1}$). E.g.\
+$\neg L_{1,1}\lor\neg\mathit{Breeze}\lor B_{1,1}$ is definite, i.e.\
+$(L_{1,1}\land\mathit{Breeze})\Rightarrow B_{1,1}$; but
+$\neg B_{1,1}\lor P_{1,2}\lor P_{2,1}$ is not.
+\end{definition}
+
+\begin{proposition}\label{thm:ch7-horn-closed}
+Horn clauses are closed under resolution.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+Resolving $C_1,C_2$ on a complementary pair removes one positive literal (from
+one clause) and one negative literal (from the other). The resolvent's
+positive literals are those of $C_1$ and $C_2$ minus the removed one; since
+one of the two clauses contributes its unique positive literal to the
+removed pair, at most one positive literal remains.
+\end{proof}
+
+KBs of definite clauses are attractive because (1) they read naturally as
+rules; (2) they admit forward and backward chaining, the basis of logic
+programming (Chapter 9); (3) entailment is decidable in time linear in the
+size of the KB.
+
+\subsubsection{Forward and backward chaining}
+
+\begin{algorithm}[htbp]
+\caption{\fn{PL-FC-Entails?} (Fig.~7.15)}
+\label{alg:ch7-fc}
+\begin{algorithmic}[1]
+\Function{PL-FC-Entails?}{$\KB,q$} \Comment{$\KB$: definite clauses; $q$: a symbol}
+  \State $count\gets$ table; $count[c]$ initially the number of symbols in
+         clause $c$'s premise
+  \State $inferred\gets$ table; $inferred[s]$ initially $\false$ for all symbols
+  \State $queue\gets$ a queue of symbols, initially the symbols known to be
+         true in $\KB$
+  \While{$queue$ is not empty}
+    \State $p\gets$ \Call{Pop}{$queue$}
+    \If{$p=q$} \Return $\true$ \EndIf
+    \If{$inferred[p]=\false$}
+      \State $inferred[p]\gets\true$
+      \For{\textbf{each} clause $c$ in $\KB$ where $p$ is in $c.\textsc{Premise}$}
+        \State decrement $count[c]$
+        \If{$count[c]=0$} add $c.\textsc{Conclusion}$ to $queue$ \EndIf
+      \EndFor
+    \EndIf
+  \EndWhile
+  \State \Return $\false$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+The $queue$ (agenda) holds symbols known true but not yet processed; $count$
+tracks how many premises of each implication are unproven; the $inferred$
+check prevents redundant work and loops from rules such as $P\Rightarrow Q$,
+$Q\Rightarrow P$. With clauses indexed by premise symbol, each clause is
+touched once per premise symbol.
+
+\begin{example}[Forward chaining, Fig.~7.16]\label{ex:ch7-fc}
+KB: $P\Rightarrow Q$, $L\land M\Rightarrow P$, $B\land L\Rightarrow M$,
+$A\land P\Rightarrow L$, $A\land B\Rightarrow L$, $A$, $B$; query $Q$.
+Drawn as an AND--OR graph, conjunctions are arcs joining edges that must all
+be proved. Trace (queue initially $[A,B]$): pop $A$: counts of
+$A\land P\Rightarrow L$ and $A\land B\Rightarrow L$ drop to $1$. Pop $B$:
+$A\land B\Rightarrow L$ reaches $0$, enqueue $L$; $B\land L\Rightarrow M$
+drops to $1$. Pop $L$: $B\land L\Rightarrow M$ reaches $0$, enqueue $M$;
+$L\land M\Rightarrow P$ drops to $1$. Pop $M$: enqueue $P$. Pop $P$:
+$P\Rightarrow Q$ and $A\land P\Rightarrow L$ reach $0$, enqueue $Q$ and $L$.
+Pop $Q=q$: return $\true$.
+\end{example}
+
+\begin{theorem}[Forward chaining]\label{thm:ch7-fc}
+For a KB of definite clauses and an atomic query $q$, \fn{PL-FC-Entails?} is
+sound and complete, and runs in time linear in the size of the KB.
+\end{theorem}
+\begin{proof}
+\emph{Soundness:} every inference is an application of Modus Ponens.
+\emph{Completeness:} at the fixed point, view $inferred$ as a model $m$
+(true exactly for inferred symbols). Every clause of $\KB$ is true in $m$:
+otherwise some $a_1\land\dots\land a_k\Rightarrow b$ has all $a_i$ true and $b$
+false in $m$, but then $b$ could still be added, contradicting the fixed
+point. So $m$ is a model of $\KB$; any atomic $q$ with $\KB\entails q$ is true
+in all models of $\KB$, in particular in $m$, and hence was inferred.
+\emph{Linearity (supplied):} each symbol is processed at most once, and each
+clause's count is decremented at most once per premise symbol, so total work
+is proportional to the total size of the clauses.
+\end{proof}
+
+\begin{definition}[Data-driven and goal-directed reasoning]
+Forward chaining is \emph{data-driven}: it starts from known data, e.g.\ to
+derive conclusions from incoming percepts without a specific query.
+\emph{Backward chaining} is \emph{goal-directed}: if $q$ is known it succeeds;
+otherwise it finds implications with conclusion $q$ and tries to prove all
+premises of one of them recursively. It is essentially
+\fn{And-Or-Graph-Search} (Fig.~4.11); an efficient implementation is linear,
+and its cost is often much less than linear because it touches only
+relevant facts.
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Effective propositional model checking}
+
+The algorithms here decide SAT; entailment $\alpha\entails\beta$ reduces to
+unsatisfiability of $\alpha\land\neg\beta$. They parallel backtracking and
+local search for CSPs (Sections 5.3--5.4).
+
+\subsubsection{A complete backtracking algorithm}
+
+DPLL (Davis, Putnam, Logemann, Loveland; the 1962 version of the Davis--Putnam
+algorithm) takes a CNF sentence and performs a recursive depth-first
+enumeration of \emph{partial} models, with three improvements over
+\fn{TT-Entails?}.
+
+\begin{definition}[DPLL heuristics]\label{def:ch7-dpll}
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Early termination:} a clause is true as soon as one literal is
+        true, so the sentence may be judged true before the model is complete
+        (e.g.\ $(A\lor B)\land(A\lor C)$ is true once $A=\true$); it is false
+        as soon as some clause has all literals false.
+  \item \emph{Pure symbol:} a symbol appearing with the same sign in all
+        clauses not yet satisfied by the current model. E.g.\ in
+        $(A\lor\neg B),(\neg B\lor\neg C),(C\lor A)$, $A$ and $B$ are pure,
+        $C$ is impure; if $B=\false$ then $(\neg B\lor\neg C)$ is satisfied
+        and $C$ becomes pure.
+  \item \emph{Unit clause:} a clause in which all literals but one are
+        already assigned $\false$; its remaining literal must be made true.
+        Assigning it may create new unit clauses---\emph{unit propagation}.
+        E.g.\ with $B=\true$, $(\neg B\lor\neg C)$ forces $C=\false$, which
+        makes $(C\lor A)$ unit, forcing $A=\true$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Pure symbols]
+If a sentence has a model extending the current partial model, it has one in
+which each pure symbol is assigned to make its literals true.
+\end{lemma}
+\begin{proof}
+Making a pure symbol's literals true can never make a clause false, since the
+symbol occurs in no remaining clause with the opposite sign.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{\fn{DPLL-Satisfiable?} and \fn{DPLL} (Fig.~7.17)}
+\label{alg:ch7-dpll}
+\begin{algorithmic}[1]
+\Function{DPLL-Satisfiable?}{$s$} \Comment{returns $\true$ or $\false$}
+  \State $clauses\gets$ the set of clauses in the CNF representation of $s$
+  \State $symbols\gets$ a list of the proposition symbols in $s$
+  \State \Return \Call{DPLL}{$clauses,symbols,\{\}$}
+\EndFunction
+\Statex
+\Function{DPLL}{$clauses,symbols,model$}
+  \If{every clause in $clauses$ is true in $model$} \Return $\true$ \EndIf
+  \If{some clause in $clauses$ is false in $model$} \Return $\false$ \EndIf
+  \State $P,value\gets$ \Call{Find-Pure-Symbol}{$symbols,clauses,model$}
+  \If{$P$ is non-null}
+    \Return \Call{DPLL}{$clauses,symbols-P,model\cup\{P=value\}$}
+  \EndIf
+  \State $P,value\gets$ \Call{Find-Unit-Clause}{$clauses,model$}
+  \If{$P$ is non-null}
+    \Return \Call{DPLL}{$clauses,symbols-P,model\cup\{P=value\}$}
+  \EndIf
+  \State $P\gets$ \Call{First}{$symbols$}; $rest\gets$ \Call{Rest}{$symbols$}
+  \State \Return \Call{DPLL}{$clauses,rest,model\cup\{P=\true\}$}
+  \Statex \hspace*{3em}\textbf{or} \Call{DPLL}{$clauses,rest,model\cup\{P=\false\}$}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}
+\fn{DPLL-Satisfiable?} is sound and complete for SAT (it explores, with
+pruning justified by early termination, the pure-symbol lemma and forced unit
+assignments, the same finite space of models as \fn{TT-Entails?}). Any
+refutation of a literal already in the KB succeeds immediately by unit
+propagation, and on definite clauses unit propagation essentially replicates
+forward chaining.
+\end{proposition}
+
+\paragraph{Scaling tricks.} Modern solvers (tens of millions of variables)
+add component analysis, variable/value ordering (degree heuristic),
+intelligent backtracking with conflict clause learning, random restarts
+(keeping learned clauses; reduces variance), and dynamic indexing.
+
+\subsubsection{Local search algorithms}
+
+Local search (hill climbing, simulated annealing) works on complete
+assignments, flipping one symbol at a time, with the number of unsatisfied
+clauses as evaluation function (as in \fn{Min-Conflicts}); randomness is
+needed to escape local minima.
+
+\begin{algorithm}[htbp]
+\caption{\fn{WalkSAT} (Fig.~7.18)}
+\label{alg:ch7-walksat}
+\begin{algorithmic}[1]
+\Function{WalkSAT}{$clauses,p,max\_flips$}
+  \Statex \hspace{\algorithmicindent}\Comment{returns a satisfying model or
+          \textit{failure}; $p\approx0.5$ is the random-walk probability}
+  \State $model\gets$ a random assignment of $\true/\false$ to the symbols in
+         $clauses$
+  \For{$i=1$ \textbf{to} $max\_flips$}
+    \If{$model$ satisfies $clauses$} \Return $model$ \EndIf
+    \State $clause\gets$ a randomly selected clause from $clauses$ that is
+           false in $model$
+    \If{\Call{Random}{$0,1$} $\le p$}
+      \State flip the value in $model$ of a randomly selected symbol from $clause$
+    \Else
+      \State flip whichever symbol in $clause$ maximizes the number of
+             satisfied clauses
+    \EndIf
+  \EndFor
+  \State \Return \textit{failure}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Properties of \fn{WalkSAT}]\label{thm:ch7-walksat}
+(a) If \fn{WalkSAT} returns a model, the sentence is satisfiable (soundness).
+(b) With $max\_flips=\infty$ and $p>0$ it eventually returns a model whenever
+one exists. (c) It is incomplete: a return of \textit{failure} may mean either
+unsatisfiability or insufficient flips, and with $max\_flips=\infty$ on an
+unsatisfiable sentence it never terminates. Hence it cannot reliably decide
+entailment (e.g.\ prove a wumpus square safe); it is most useful when a
+solution is expected to exist.
+\end{proposition}
+
+\subsubsection{The landscape of random SAT problems}
+
+\begin{definition}[Under-/overconstrained; random $k$-CNF]
+An \emph{underconstrained} CNF problem has few clauses relative to symbols
+(solutions are dense, cf.\ $n$-queens for min-conflicts); an
+\emph{overconstrained} one has many and is likely unsatisfiable. Both are
+usually easy. $\mathrm{CNF}_k(m,n)$ denotes a random $k$-CNF sentence with
+$m$ clauses over $n$ symbols, clauses drawn uniformly, independently and
+without replacement from all clauses of $k$ distinct literals with random
+signs (no repeated symbol in a clause, no repeated clause). The
+\emph{clause/symbol ratio} is $m/n$.
+\end{definition}
+
+\begin{example}[Underconstrained instance]\label{ex:ch7-under}
+The random 3-CNF sentence with five symbols and five clauses
+\[
+  (\neg D\lor\neg B\lor C)\land(B\lor\neg A\lor\neg C)\land
+  (\neg C\lor\neg B\lor E)\land(E\lor\neg D\lor B)\land(B\lor E\lor\neg C)
+\]
+has $16$ models among $32$ assignments: on average two random guesses find one.
+\end{example}
+
+\begin{example}[Phase transition, Fig.~7.19]\label{ex:ch7-phase}
+For $\mathrm{CNF}_3(m,50)$, $P(\text{satisfiable})$ is near $1$ for small
+$m/n$ and near $0$ for large $m/n$ (plotted over $0\le m/n\le 8$), dropping
+sharply around $m/n\approx4.3$. The cliff stays near the same place for $k=3$
+and sharpens as $n$ grows. The median run time of both DPLL and \fn{WalkSAT}
+peaks at the threshold: 50-symbol problems at ratio $4.3$ are about $20$
+times harder than at ratio $3.3$. Underconstrained problems are easiest;
+overconstrained ones are harder than those but much easier than threshold
+problems.
+\end{example}
+
+\begin{definition}[Satisfiability threshold conjecture]
+For every $k\ge3$ there is a ratio $r_k$ such that, as $n\to\infty$,
+$P\big(\mathrm{CNF}_k(rn,n)\text{ satisfiable}\big)\to1$ for all $r<r_k$ and
+$\to0$ for all $r>r_k$. It remains unproven, even for $k=3$.
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Agents based on propositional logic}
+
+\subsubsection{The current state of the world}
+
+The atemporal axioms include $\neg P_{1,1}$, $\neg W_{1,1}$, and for each
+square $B_{x,y}\Leftrightarrow(\text{pit in a neighbour})$,
+$S_{x,y}\Leftrightarrow(\text{wumpus in a neighbour})$, e.g.\
+$B_{1,1}\Leftrightarrow(P_{1,2}\lor P_{2,1})$,
+$S_{1,1}\Leftrightarrow(W_{1,2}\lor W_{2,1})$. \emph{Exactly one wumpus} is
+expressed by
+\begin{equation}\label{eq:ch7-onewumpus}
+  W_{1,1}\lor W_{1,2}\lor\dots\lor W_{4,4}
+  \quad\text{and}\quad
+  \neg W_{x,y}\lor\neg W_{x',y'}\ \text{ for each pair of distinct squares}.
+\end{equation}
+
+\begin{definition}[Fluent, atemporal variable]\label{def:ch7-fluent}
+A \emph{fluent} is an aspect of the world that changes over time (a state
+variable), represented by time-indexed symbols such as $L^t_{x,y}$,
+$\mathit{FacingEast}^t$, $\mathit{HaveArrow}^t$, $\mathit{WumpusAlive}^t$.
+Percepts are likewise time-stamped ($\mathit{Stench}^4$, avoiding a
+contradiction with $\neg\mathit{Stench}^3$), as are actions
+($\mathit{Forward}^0$). Symbols for permanent aspects are \emph{atemporal
+variables}. Convention: at each step the percept comes first, then the
+action, then the transition to $t+1$. Percepts connect to squares by
+\[
+  L^t_{x,y}\Rightarrow(\mathit{Breeze}^t\Leftrightarrow B_{x,y}),\qquad
+  L^t_{x,y}\Rightarrow(\mathit{Stench}^t\Leftrightarrow S_{x,y}).
+\]
+\end{definition}
+
+\begin{definition}[Effect axiom; frame problem]\label{def:ch7-frame}
+An \emph{effect axiom} specifies the outcome of an action, e.g.
+\begin{equation}\label{eq:ch7-effect}
+  L^0_{1,1}\land\mathit{FacingEast}^0\land\mathit{Forward}^0
+  \Rightarrow(L^1_{2,1}\land\neg L^1_{1,1}).
+\end{equation}
+Effect axioms do not say what remains \emph{unchanged}: with
+\eqref{eq:ch7-effect}, $\Ask(\KB,L^1_{2,1})=\true$ but neither
+$\mathit{HaveArrow}^1$ nor $\neg\mathit{HaveArrow}^1$ is provable. This is the
+\emph{frame problem}. \emph{Frame axioms} such as
+$\mathit{Forward}^t\Rightarrow(\mathit{HaveArrow}^t\Leftrightarrow
+\mathit{HaveArrow}^{t+1})$ fix it but number $\Oh(mn)$ for $m$ actions and $n$
+fluents---the \emph{representational frame problem}. Since each action changes
+at most a small number $k$ of fluents (\emph{locality}), a solution should use
+$\Oh(mk)$ axioms; the \emph{inferential frame problem} is to project a
+$t$-step plan in time $\Oh(kt)$ rather than $\Oh(nt)$.
+\end{definition}
+
+\begin{definition}[Successor-state axiom]\label{def:ch7-ssa}
+For each fluent $F$, a \emph{successor-state axiom} defines $F^{t+1}$ in terms
+of fluents and actions at time $t$:
+\begin{equation}\label{eq:ch7-ssa}
+  F^{t+1}\Leftrightarrow \mathit{ActionCausesF}^t\lor
+  \big(F^t\land\neg\mathit{ActionCausesNotF}^t\big).
+\end{equation}
+Examples:
+\begin{gather}
+  \mathit{HaveArrow}^{t+1}\Leftrightarrow(\mathit{HaveArrow}^t\land
+  \neg\mathit{Shoot}^t),\label{eq:ch7-ssa-arrow}\\
+  \begin{aligned}
+  L^{t+1}_{1,1}\Leftrightarrow{}&\big(L^t_{1,1}\land(\neg\mathit{Forward}^t
+      \lor\mathit{Bump}^{t+1})\big)
+   \lor\big(L^t_{1,2}\land(\mathit{FacingSouth}^t\land\mathit{Forward}^t)\big)\\
+   &\lor\big(L^t_{2,1}\land(\mathit{FacingWest}^t\land\mathit{Forward}^t)\big).
+  \end{aligned}\label{eq:ch7-ssa-loc}
+\end{gather}
+\end{definition}
+
+\begin{example}[Answering questions about the current state]\label{ex:ch7-ask}
+With all successor-state axioms, the percept/action sequence of
+\cref{ex:ch7-explore} (percept bits in the order
+$\mathit{Stench},\mathit{Breeze},\mathit{Glitter},\mathit{Bump},\mathit{Scream}$;
+e.g.\ $01000$ at $t=1$ means $\neg\mathit{Stench}^1\land\mathit{Breeze}^1\land
+\neg\mathit{Glitter}^1\land\neg\mathit{Bump}^1\land\neg\mathit{Scream}^1$)
+\[
+\begin{array}{c|ccccccc}
+ t & 0&1&2&3&4&5&6\\ \hline
+ \text{percept} & 00000&01000&01000&01000&00000&00000&10000\\
+ \text{action} & \mathit{Forward}&\mathit{TurnRight}&\mathit{TurnRight}&
+   \mathit{Forward}&\mathit{TurnRight}&\mathit{Forward}&
+\end{array}
+\]
+yields $\Ask(\KB,L^6_{1,2})=\Ask(\KB,W_{1,3})=\Ask(\KB,P_{3,1})=\true$. Adding
+\[
+  \mathit{OK}^t_{x,y}\Leftrightarrow\neg P_{x,y}\land
+  \neg(W_{x,y}\land\mathit{WumpusAlive}^t),
+\]
+also $\Ask(\KB,\mathit{OK}^6_{2,2})=\true$. With a sound and complete
+algorithm such as DPLL, such queries take milliseconds on small-to-medium
+worlds.
+\end{example}
+
+\begin{definition}[Qualification problem]
+The \emph{qualification problem} is that of specifying all exceptions under
+which an action fails (tripping, giant bats, \dots). It has no complete
+solution within logic; probability (Chapter 12) summarizes exceptions without
+naming them.
+\end{definition}
+
+\subsubsection{A hybrid agent}
+
+\begin{definition}[Hybrid agent]
+A \emph{hybrid agent} combines logical state deduction with condition--action
+rules and problem-solving search. In \cref{alg:ch7-hybrid} the goals, in
+decreasing priority, are: grab the gold and leave; reach the nearest safe
+unvisited square; shoot at a possible wumpus location; explore a square not
+provably unsafe; retreat and climb out.
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Hybrid-Wumpus-Agent} and \fn{Plan-Route} (Fig.~7.20)}
+\label{alg:ch7-hybrid}
+\begin{algorithmic}[1]
+\Function{Hybrid-Wumpus-Agent}{$percept$} \Comment{returns an action}
+  \Statex \hspace{\algorithmicindent}\textbf{inputs:} $percept$, a list
+          $[stench,breeze,glitter,bump,scream]$
+  \Statex \hspace{\algorithmicindent}\textbf{persistent:} $\KB$, initially the
+          atemporal ``wumpus physics''; $t\gets0$; $plan\gets[\,]$
+  \State \Call{Tell}{$\KB$, \textsc{Make-Percept-Sentence}$(percept,t)$}
+  \State \Tell{} the $\KB$ the temporal ``physics'' sentences for time $t$
+  \State $safe\gets\{[x,y] : \Ask(\KB,\mathit{OK}^t_{x,y})=\true\}$
+  \If{$\Ask(\KB,\mathit{Glitter}^t)=\true$}
+    \State $plan\gets[\mathit{Grab}]+\textsc{Plan-Route}(current,\{[1,1]\},safe)
+           +[\mathit{Climb}]$
+  \EndIf
+  \If{$plan$ is empty}
+    \State $unvisited\gets\{[x,y] : \Ask(\KB,L^{t'}_{x,y})=\false
+           \text{ for all } t'\le t\}$
+    \State $plan\gets$ \Call{Plan-Route}{$current,unvisited\cap safe,safe$}
+  \EndIf
+  \If{$plan$ is empty \textbf{and} $\Ask(\KB,\mathit{HaveArrow}^t)=\true$}
+    \State $possible\_wumpus\gets\{[x,y] : \Ask(\KB,\neg W_{x,y})=\false\}$
+    \State $plan\gets$ \Call{Plan-Shot}{$current,possible\_wumpus,safe$}
+  \EndIf
+  \If{$plan$ is empty} \Comment{no choice but to take a risk}
+    \State $not\_unsafe\gets\{[x,y] : \Ask(\KB,\neg\mathit{OK}^t_{x,y})=\false\}$
+    \State $plan\gets$ \Call{Plan-Route}{$current,unvisited\cap not\_unsafe,safe$}
+  \EndIf
+  \If{$plan$ is empty}
+    \State $plan\gets\textsc{Plan-Route}(current,\{[1,1]\},safe)+[\mathit{Climb}]$
+  \EndIf
+  \State $action\gets$ \Call{Pop}{$plan$}
+  \State \Call{Tell}{$\KB$, \textsc{Make-Action-Sentence}$(action,t)$}
+  \State $t\gets t+1$
+  \State \Return $action$
+\EndFunction
+\Statex
+\Function{Plan-Route}{$current,goals,allowed$} \Comment{returns an action sequence}
+  \State $problem\gets$ \Call{Route-Problem}{$current,goals,allowed$}
+  \State \Return \Call{Search}{$problem$} \Comment{any search algorithm from Chapter 3}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Route planning uses search (e.g.\ A*), not \Ask; $current$ is the agent's
+current position; \fn{Plan-Shot} (not shown) uses \fn{Plan-Route} to line up
+a shot.
+
+\subsubsection{Logical state estimation}
+
+The cost of \Ask{} in \cref{alg:ch7-hybrid} grows with $t$, since inferences
+reach further back in time. A constant per-step update requires
+\emph{caching} inference results in a \emph{belief state}.
+
+\begin{definition}[Logical state estimation]
+A \emph{belief state} is represented by a logical sentence over the symbols of
+the current time step and the atemporal symbols; \emph{state estimation}
+updates it as percepts arrive. E.g.
+\begin{equation}\label{eq:ch7-belief}
+  \mathit{WumpusAlive}^1\land L^1_{2,1}\land B_{2,1}\land(P_{3,1}\lor P_{2,2})
+\end{equation}
+denotes all time-1 states in which the wumpus is alive, the agent is in
+$[2,1]$, $[2,1]$ is breezy, and there is a pit in $[3,1]$ or $[2,2]$ or both.
+\end{definition}
+
+\begin{proposition}
+With $n$ fluent symbols there are $2^n$ physical states and $2^{2^n}$ belief
+states; labelling belief states uniquely needs $\log_2 2^{2^n}=2^n$ bits.
+Hence exact logical state estimation may require formulas exponential in the
+number of symbols.
+\end{proposition}
+
+\begin{definition}[1-CNF belief state; conservative approximation]
+A \emph{1-CNF belief state} is a conjunction of literals. Given the belief
+state at $t-1$, the agent tries to prove $X^t$ and $\neg X^t$ for every
+fluent symbol $X^t$ (and every atemporal symbol not yet known); the
+conjunction of the provable literals replaces the previous belief state.
+\end{definition}
+
+\begin{proposition}[Conservative approximation]
+The 1-CNF belief state is always true, so the set of states it represents
+contains every state possible given the full percept history (Fig.~7.21). It
+may lose information: from \eqref{eq:ch7-belief}, neither $P_{3,1}$ nor
+$P_{2,2}$ is provable, so the disjunction is lost.
+\end{proposition}
+\begin{proof}
+The initial belief state is a true assertion, and every literal in each new
+belief state is proved (soundly) from the previous one; by induction on $t$
+each belief state is true in the actual world.
+\end{proof}
+
+\subsubsection{Making plans by propositional inference}
+
+\begin{definition}[Planning as satisfiability]\label{def:ch7-satplan}
+Construct the sentence
+$\mathit{Init}^0\land\mathit{Transition}^1\land\dots\land\mathit{Transition}^t
+\land\mathit{Goal}^t$ (initial-state assertions; successor-state axioms for all
+actions at each time up to $t$; the goal at time $t$, e.g.\
+$\mathit{HaveGold}^t\land\mathit{ClimbedOut}^t$) and give it to a SAT solver.
+If it is satisfiable the goal is achievable, and the action symbols assigned
+$\true$ in the model form a plan; if unsatisfiable, no plan of that length
+exists.
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{SATPlan} (Fig.~7.22)}
+\label{alg:ch7-satplan}
+\begin{algorithmic}[1]
+\Function{SATPlan}{$init,transition,goal,T_{\max}$}
+  \Comment{returns solution or \textit{failure}}
+  \For{$t=0$ \textbf{to} $T_{\max}$}
+    \State $cnf\gets$ \Call{Translate-To-SAT}{$init,transition,goal,t$}
+    \State $model\gets$ \Call{SAT-Solver}{$cnf$}
+    \If{$model$ is not null}
+      \Return \Call{Extract-Solution}{$model$}
+    \EndIf
+  \EndFor
+  \State \Return \textit{failure}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+Trying $t=0,1,\dots,T_{\max}$ guarantees the \emph{shortest} plan if one
+exists. \fn{SATPlan} cannot be used in partially observable environments: it
+would simply set unobservable variables to whatever values it needs.
+
+\begin{example}[Spurious plans and the axioms that remove them]
+\label{ex:ch7-satplan}
+With $\KB\ni L^0_{1,1}$ and goal $L^1_{2,1}$, \Ask{} correctly proves
+$L^1_{2,1}$ from $\mathit{Forward}^0$ but not from $\mathit{Shoot}^0$; yet
+\fn{SATPlan} returns both $[\mathit{Forward}^0]$ and $[\mathit{Shoot}^0]$, the
+latter with $L^0_{2,1}=\true$. For entailment an unknown symbol cannot be used;
+for satisfiability it can be set at will. Fixes:
+\begin{itemize}
+  \item assert that the agent is in exactly one location at each step (as in
+        \eqref{eq:ch7-onewumpus}), or $\neg L^0_{x,y}$ for all
+        $[x,y]\ne[1,1]$; similarly for orientation;
+  \item \emph{precondition axioms}, e.g.\
+        $\mathit{Shoot}^t\Rightarrow\mathit{HaveArrow}^t$, since
+        successor-state axioms predict that an inapplicable action has no
+        effect but do not forbid it (preconditions then need not appear in the
+        successor-state axioms);
+  \item \emph{action exclusion axioms} $\neg A^t_i\lor\neg A^t_j$ for pairs of
+        actions, to forbid simultaneous actions---imposed only on pairs that
+        really interfere, allowing parallel plans.
+\end{itemize}
+With initial state, goal, successor-state, precondition and action-exclusion
+axioms, every model is a valid plan (a DPLL-style solver easily solves
+Fig.~7.2). \fn{SATPlan} also helps debug a KB by revealing missing knowledge.
+\end{example}
+
+\begin{remark}
+Schemas ``for each $t$'', ``for each $[x,y]$'' must be instantiated: a
+$100\times100$ board over $1000$ steps needs $10^7$--$10^8$ sentences.
+First-order logic (Chapter 8) needs about ten.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Chapter summary}
+\begin{itemize}
+  \item Knowledge-based agents store sentences in a KB and decide by inference
+        (\Tell/\Ask). A logic has syntax and semantics; $\alpha\entails\beta$
+        iff $M(\alpha)\subseteq M(\beta)$, iff $\alpha\Rightarrow\beta$ is
+        valid, iff $\alpha\land\neg\beta$ is unsatisfiable. Sound inference
+        derives only entailed sentences; complete inference derives all.
+  \item Propositional entailment is decidable by enumerating the finitely many
+        models (\fn{TT-Entails?}, $\Oh(2^n)$); it is co-NP-complete, SAT
+        NP-complete.
+  \item Resolution on CNF is refutation-complete (ground resolution theorem);
+        forward and backward chaining decide definite-clause entailment in
+        linear time.
+  \item DPLL is complete; \fn{WalkSAT} is sound but incomplete. Random 3-SAT
+        is hardest near $m/n\approx4.3$.
+  \item Fluents and successor-state axioms solve the representational frame
+        problem; 1-CNF belief states give conservative state estimation;
+        \fn{SATPlan} plans by satisfiability (fully observable or sensorless
+        environments only).
+  \item Propositional logic cannot concisely express time, space and
+        universal patterns, so it does not scale.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Show by truth tables that $\neg(\alpha\land\beta)\equiv\neg\alpha\lor\neg\beta$
+and $(\alpha\Rightarrow\beta)\equiv(\neg\beta\Rightarrow\neg\alpha)$. Is
+$(\alpha\Rightarrow\beta)\equiv(\beta\Rightarrow\alpha)$?
+\end{exercise}
+
+\begin{exercise}[H]
+Classify each as valid, unsatisfiable, or satisfiable but not valid:
+(a) $\mathit{Smoke}\Rightarrow\mathit{Smoke}$;
+(b) $(\mathit{Smoke}\Rightarrow\mathit{Fire})\Rightarrow
+(\neg\mathit{Smoke}\Rightarrow\neg\mathit{Fire})$;
+(c) $(P\lor Q)\land\neg P\land\neg Q$;
+(d) $(P\Rightarrow Q)\lor(Q\Rightarrow P)$.
+\end{exercise}
+
+\begin{exercise}[H]
+Enumerate the $128$ models of $R_1$--$R_5$ systematically (exploiting $R_1$,
+$R_4$, $R_5$) and confirm that exactly three satisfy the KB. Then add
+$R_{11}$ and $R_{12}$ (with $P_{1,3}$) and determine whether $\KB\entails\neg
+P_{2,2}$ and $\KB\entails P_{3,1}$.
+\end{exercise}
+
+\begin{exercise}[H]
+Convert $B_{2,1}\Leftrightarrow(P_{1,1}\lor P_{2,2}\lor P_{3,1})$ to CNF and
+count the clauses. Then use resolution with $R_1,R_5,R_{13}$ to derive
+$P_{3,1}$.
+\end{exercise}
+
+\begin{exercise}[H]
+Using \fn{PL-Resolution}, prove $\KB\entails\neg P_{2,1}$ for
+$\KB=R_2\land R_4$, listing every resolvent you use.
+\end{exercise}
+
+\begin{exercise}
+Show that a definite clause $\neg a_1\lor\dots\lor\neg a_k\lor b$ is
+equivalent to $a_1\land\dots\land a_k\Rightarrow b$. Give two non-Horn clauses
+whose resolvent is Horn.
+\end{exercise}
+
+\begin{exercise}[H]
+Run \fn{PL-FC-Entails?} on the KB of \cref{ex:ch7-fc} with the clauses
+listed in the reverse order, recording $count$ and $queue$ after each pop.
+Then run backward chaining on query $Q$ and draw the resulting AND--OR proof
+tree.
+\end{exercise}
+
+\begin{exercise}[H]
+Run \fn{DPLL} by hand on the clauses
+$(A\lor\neg B),(\neg B\lor\neg C),(C\lor A),(\neg A\lor B\lor C)$, indicating
+at each call whether a pure symbol, a unit clause or a branch is used.
+\end{exercise}
+
+\begin{exercise}[H]
+Verify that the sentence of \cref{ex:ch7-under} has $16$ models. (Hint:
+case-split on $B$ and $C$.)
+\end{exercise}
+
+\begin{exercise}
+Write successor-state axioms for $\mathit{FacingEast}^{t+1}$,
+$\mathit{WumpusAlive}^{t+1}$ and $L^{t+1}_{2,2}$ in the style of
+\eqref{eq:ch7-ssa-loc}. How many clauses does the at-most-one-wumpus part of
+\eqref{eq:ch7-onewumpus} contribute on a $4\times4$ grid?
+\end{exercise}
+
+\begin{exercise}
+For the goal $L^1_{2,1}$, list the minimal set of additional axioms that
+eliminate the spurious plans $[\mathit{Shoot}^0]$ and
+$[\mathit{Forward}^0,\mathit{Shoot}^0]$ (simultaneous) in \fn{SATPlan}, and
+argue that every remaining model encodes a valid plan.
+\end{exercise}
+
+\paragraph{Historical notes.} McCarthy's ``Programs with Common Sense''
+(1958) proposed agents that reason logically and championed declarativism;
+Newell's ``The Knowledge Level'' (1982) argued for analysing agents by what
+they know. Truth tables go back to Philo of Megara and were used to test
+validity by Post (1921) and Wittgenstein (1922); Boole (1847) gave the first
+workable formal logic and Frege (1879) the first comprehensive modern
+propositional and first-order logic. The Davis--Putnam algorithm (1960) and
+DPLL (Davis, Logemann and Loveland, 1962) were followed by Robinson's
+general resolution with completeness proof (1965); Cook (1971) proved SAT
+NP-complete. Watched literals (Zhang and Stickel, 1996) and clause learning
+(Bayardo and Schrag, 1997) led to \textsc{Chaff} (Moskewicz et al., 2001),
+handling millions of variables; \fn{WalkSAT} is due to Selman et al.\ (1996),
+and Crawford and Auton (1993) located the 3-SAT threshold near $4.26$. The
+frame problem was identified by McCarthy and Hayes (1969) and solved with
+successor-state axioms by Reiter (1991); SATPlan-style temporal indexing is
+due to Kautz and Selman (1992); the wumpus world was invented by Gregory Yob
+(1975).

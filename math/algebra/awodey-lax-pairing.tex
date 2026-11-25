@@ -1,0 +1,1114 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs,longtable,array}
+\usepackage{tikz-cd}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\emergencystretch=3em
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\K}{K}
+\newcommand{\cat}[1]{\mathbf{#1}}
+\newcommand{\Vect}{\cat{Vect}_\K}
+\newcommand{\FinVect}{\cat{FinVect}_\K}
+\newcommand{\Mat}{\cat{Mat}_\K}
+\newcommand{\Sets}{\cat{Sets}}
+\newcommand{\End}{\cat{End}_\K}
+\newcommand{\op}{^{\mathrm{op}}}
+\newcommand{\ann}{^{\perp}}
+\newcommand{\NT}[1][T]{N_{#1}}
+\newcommand{\RT}[1][T]{R_{#1}}
+\newcommand{\Lin}{\mathcal{L}}
+\newcommand{\Sub}{\mathrm{Sub}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\B}{\mathbb{B}}
+\newcommand{\Bool}{\cat{Bool}}
+\newcommand{\Cost}{\cat{Cost}}
+\newcommand{\Gr}{\cat{Gr}}
+\newcommand{\Free}{\cat{Free}}
+\newcommand{\Inst}{\text{-}\cat{Inst}}
+\newcommand{\then}{\mathbin{;}}
+\newcommand{\lolli}{\multimap}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Nat}{Nat}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\GL}{GL}
+
+% Awodey's items keep Awodey's numbering; Lax's keep Lax's.
+\theoremstyle{definition}
+\newcommand{\awname}{}
+\newtheorem*{aw*}{\awname}
+\newenvironment{aw}[1]{\renewcommand{\awname}{Awodey, #1}\begin{aw*}}{\end{aw*}}
+\newtheorem{ex}{Exercise}[section]
+\newenvironment{lax}[1]{\par\smallskip\noindent\textbf{In Lax (#1).}\ }{\par\smallskip}
+\newenvironment{fs}[1]{\par\smallskip\noindent\textbf{In Fong--Spivak (#1).}\ }{\par\smallskip}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newtheorem*{warning}{Warning}
+
+\title{Awodey paired with Lax and with Fong--Spivak\\[4pt]
+\large \emph{Category Theory} (2nd ed.) read with\\
+\emph{Linear Algebra and Its Applications} (2nd ed.) as the running example,\\
+and \emph{Seven Sketches in Compositionality} where linear algebra runs out}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Awodey carries posets and monoids through his book as running examples. This sheet carries
+\emph{linear spaces} through it instead, using the results of Lax that the sheets
+\texttt{lax-statements.tex} and \texttt{lax-ch*.tex} already cover.
+Section $k$ here is Awodey's Chapter~$k$. In each section:
+\begin{itemize}[nosep]
+\item an \textbf{Awodey} block states his definition or result, with his numbering;
+\item an \textbf{In Lax} paragraph names the result of Lax that is an instance of it, with Lax's
+numbering (results and equations are numbered within each chapter of Lax);
+\item the \textbf{exercises} ask you to prove that the two really are the same statement. Almost all
+of them are proved by quoting the Lax result named next to them.
+\end{itemize}
+Some sections of Awodey have no counterpart in linear algebra: free and presented categories, monoidal
+categories, Heyting algebras, categories of diagrams, topoi, quantifiers as adjoints, and the adjoint functor
+theorem. For those, an \textbf{In Fong--Spivak} paragraph names the item of Fong and Spivak (cited as FS)
+that is an instance, with their numbering (one counter per chapter: Definition~3.7 is in Chapter~3). These
+blocks sit in the Awodey chapter they belong to, and their exercises link back to the Lax exercises where
+they can.
+The table that follows gives the whole pairing at a glance. The last two (unnumbered) sections give a
+reading order and list what does not pair.
+
+\textbf{Notation.} Lax's notation is used for linear algebra and Awodey's for categories.
+$\K$ is a field. $X'$ is the dual of $X$ and $T'$ the transpose of $T$ (Awodey: $V^*$, $f^*$).
+$(l,x)=l(x)$. $\NT$ and $\RT$ are the nullspace and range of $T$. $\Lin(X,U)$ is the space of linear
+maps $X\to U$. Lax writes composition as $ST$; Awodey writes $g\circ f$.
+
+\textbf{Fong and Spivak's conventions.} FS write composition in diagram order: $f\then g$ means ``first
+$f$, then $g$'', which is Awodey's $g\circ f$ (the book prints the symbol as a fat semicolon). They write
+$\cat{Set}$, $\cat C(c,d)$ and $\cat D^{\cat C}$ for Awodey's $\Sets$, $\Hom_{\cat C}(c,d)$ and
+$\mathrm{Fun}(\cat C,\cat D)$. They work with preorders where Awodey works with posets; every statement
+below holds for both. Their database instances are covariant functors $\cat C\to\Sets$, while Awodey's
+Chapter~8 is about $\Sets^{\cat C\op}$; to move between them replace $\cat C$ by $\cat C\op$.
+
+\textbf{The three categories used throughout.}
+\begin{itemize}[nosep]
+\item $\Vect$: objects are linear spaces over $\K$, arrows are linear maps.
+\item $\FinVect$: the same with finite-dimensional spaces only. Lax assumes finite dimension from
+Ch.~1, Theorem~3 on, so most of his theorems are statements about $\FinVect$.
+\item $\Mat$: objects are the natural numbers $0,1,2,\dots$, an arrow $n\to m$ is an $m\times n$ matrix over
+$\K$, composition is matrix multiplication, and $1_n$ is the unit matrix.
+\end{itemize}
+
+%======================================================================
+\section*{The pairing at a glance}
+\addcontentsline{toc}{section}{The pairing at a glance}
+\begin{longtable}{@{}p{0.9cm}p{4.6cm}p{9.6cm}@{}}
+\toprule
+Aw. & Categorical notion & Lax, or Fong--Spivak (FS) \\
+\midrule
+\endhead
+1.3--4 & category, functor & Ch.~3: composition, Theorem~3(i); Ch.~4: rule (10)$'$ of matrix multiplication \\
+1.5 & isomorphism & Ch.~1: isomorphism; Ch.~3, Theorem~4(i) \\
+1.4--5 & monoid, group as a category & Ch.~3: the algebra $\Lin(X,X)$, $\GL(n,\K)$, Theorem~7 \\
+1.7 & free monoid & Ch.~3, (17): polynomials $p(A)$ in a map \\
+1.7 & free category on a graph & FS \S3.2.1, \S3.2.3: Definition~3.7, Example~3.13 \\
+2.1 & mono, epi, split & Ch.~3: $\NT=\{0\}$, $\RT=U$, Corollary~B; Ch.~1, Theorem~5(b) \\
+2.2 & initial, terminal & the space $\{0\}$ \\
+2.3 & generalized elements & $x\in X$ as the map $\K\to X$, $k\mapsto kx$ \\
+2.4 & product & Ch.~1: Cartesian sum $X_1\oplus X_2$ \\
+3.1 & duality principle & Ch.~2 and Ch.~3: the dual $X'$ and the transpose $T'$ \\
+3.2 & coproduct, Prop.~3.11 & Ch.~1: direct sum (12); Ch.~4: block matrices \\
+3.3 & equalizer & Ch.~3: nullspace $\NT$ \\
+3.4 & coequalizer & Ch.~1: quotient space $X/Y$, Theorem~6 \\
+4.1 & group in a category & Ch.~1: axioms (2)--(5) \\
+4.2 & homomorphism theorem & Ch.~3, Theorem~2 (rank--nullity), via $X/\NT\cong\RT$ \\
+4.3 & functor from a group & Ch.~5: signature, (7), (15), Theorem~2 \\
+4.4 & finitely presented category & FS \S3.2.2: Example~3.18, Remark~3.20 \\
+5.1 & subobjects & Ch.~1: subspaces, $Y\cap Z$, $Y+Z$ \\
+5.2 & pullback & Ch.~3, Theorem~1(b); Ch.~1, Theorem~7 \\
+5.5 & representables preserve limits & Ch.~2, Theorem~4 ($Y\ann\cong(X/Y)'$); Ch.~3, Theorem~5 \\
+6.1 & exponential & Ch.~3: $\Lin(X,U)$; Appendix~4: tensor product, Theorem~1 \\
+6.3--4 & Heyting algebra, logic & FS Definitions~2.79, 2.90, Propositions~2.87, 2.98; \S7.4.2 \\
+7.4--5 & natural transformation, Ex.~7.12 & Ch.~2, Theorem~3: ``natural identification'' of $X$ with $X''$ \\
+7.5 & non-natural isomorphism & Ch.~2, Theorem~2; Ch.~7, Corollary~5$'$ and the adjoint $A^*$ \\
+7.7 & functor category & Ch.~3, Theorem~8; Ch.~5, Theorem~9; Ch.~6, Theorems~12, 16 \\
+7.9 & equivalence, Prop.~7.26 & Ch.~4, Theorem~1 and (14)--(16) \\
+7.8 & monoidal category, monoid in one & FS Definitions~2.2, 5.50, 5.65, Rough Definition~4.45, Theorem~5.60 \\
+6.7, 8.1 & variable sets, diagrams & FS \S3.3.3--3.3.5: Definitions~3.44, 3.60 \\
+8.3 & Yoneda lemma & Ch.~1: linear combinations; Ch.~4: elimination as left multiplication \\
+8.8 & topos & FS \S7.2: Definition~7.12; \S7.4 \\
+9.2 & adjunction & Ch.~4, (4): a linear map is fixed by its values on a basis \\
+9.4 & order adjoints & Ch.~2, Theorems~5 and~6; Ch.~3, Theorem~1 \\
+9.6 & RAPL & Ch.~1, (11)$'$; Ch.~3, Theorem~5 \\
+9.5--7 & quantifiers; $f_!\dashv f^*\dashv f_*$ & FS Example~1.117; Definition~3.68, \S3.4.3--3.4.4 \\
+9.8 & adjoint functor theorem & FS Theorem~1.115, Proposition~1.111 \\
+10.2 & monad & Ch.~1: linear combinations, taken formally \\
+10.3 & algebras for a monad & Ch.~1: the axioms (1)--(9) of a linear space \\
+\bottomrule
+\end{longtable}
+
+%======================================================================
+\section{Categories (Awodey Ch.~1)}
+%======================================================================
+
+\begin{aw}{Definition 1.1 (category)}
+Objects $A,B,\dots$; arrows $f:A\to B$ with domain and codomain; a composite $g\circ f:A\to C$ for
+$f:A\to B$, $g:B\to C$; an identity $1_A$ for each object; with $h\circ(g\circ f)=(h\circ g)\circ f$ and
+$f\circ1_A=f=1_B\circ f$.
+\end{aw}
+\begin{lax}{Ch.~3, composition and Theorem~3(i); Ch.~4, (10)$'$}
+The composite of linear maps is linear, and composition of maps is associative. Matrix multiplication is
+associative ``because composition of linear maps is'' (Ch.~4, Remark). Awodey lists ``vector spaces and linear
+mappings'' among his examples in \S1.4, item~2, and a category of matrices in item~4.
+\end{lax}
+
+\begin{ex}\label{ex:cats}
+(a) Check that $\Vect$, $\FinVect$ and $\Mat$ are categories, naming the Lax result used for each axiom.
+(b) Awodey's matrix category (\S1.4, item~4) has an arrow $A\to B$ given by an $|A|\times|B|$ matrix. With
+Lax's convention an arrow $n\to m$ is $m\times n$. Which of the two makes $ST$ mean ``first $T$, then $S$''?
+(c) Which of the three categories is small (Definition~1.11)? Which are locally small
+(Definition~1.12)? In $\Vect$ the hom-set $\Hom(X,U)$ is $\Lin(X,U)$, which Lax shows is itself a linear space.
+\end{ex}
+
+\begin{aw}{Definition 1.2 (functor)}
+$F:\cat C\to\cat D$ sends objects to objects and arrows to arrows, with $F(f:A\to B)=F(f):F(A)\to F(B)$,
+$F(1_A)=1_{F(A)}$ and $F(g\circ f)=F(g)\circ F(f)$.
+\end{aw}
+\begin{lax}{Ch.~4, Theorem~1 and (10)}
+Sending $n$ to $\K^n$ (columns) and a matrix $M$ to the map $x\mapsto Mx$ is a functor $J:\Mat\to\FinVect$.
+The rule of matrix multiplication is \emph{defined} so that $J(ST)=J(S)J(T)$.
+\end{lax}
+
+\begin{ex}\label{ex:functors}
+(a) Prove that $J$ is a functor. (b) Show that the forgetful map $U:\Vect\to\Sets$ (a space goes to its set of
+vectors, a linear map to itself as a function) is a functor.
+(c) Is $X\mapsto X\oplus X$, $T\mapsto T\oplus T$ a functor $\Vect\to\Vect$? Is $X\mapsto\Lin(X,X)$ the object
+part of a functor? (Try to define it on arrows.)
+\end{ex}
+
+\begin{aw}{Definition 1.3 (isomorphism)}
+$f:A\to B$ is an isomorphism if there is $g:B\to A$ with $g\circ f=1_A$ and $f\circ g=1_B$.
+\end{aw}
+\begin{lax}{Ch.~1, isomorphism; Ch.~3, Theorem~4(i)}
+Lax defines an isomorphism as a linear bijection. Theorem~4(i), ``the inverse of an invertible linear map is
+linear'', is exactly what makes his definition agree with Awodey's.
+\end{lax}
+
+\begin{ex}\label{ex:iso}
+(a) Prove that an arrow of $\Vect$ is an isomorphism in Awodey's sense iff it is one in Lax's.
+(b) Awodey remarks after Definition~1.3 that in $\cat{Pos}$ a bijective homomorphism need not be an
+isomorphism. Find two such posets and say which step of Lax's proof of Theorem~4(i) has no analogue.
+(c) What are the isomorphisms of $\Mat$? Use Ch.~1, Theorem~3 to show $n\cong m$ in $\Mat$ only if $n=m$.
+\end{ex}
+
+\begin{aw}{\S1.4, item 13, and Definition 1.4 (monoids and groups as categories)}
+A monoid is a category with one object. A group is a monoid in which every arrow is an isomorphism.
+\end{aw}
+\begin{lax}{Ch.~3, the algebra $\Lin(X,X)$; $\GL(n,\K)$; Theorem~7}
+For any object $X$ of $\Vect$, $\Hom(X,X)=\Lin(X,X)$ is a monoid under composition, and its isomorphisms form
+the group $\GL(n,\K)$.
+\end{lax}
+
+\begin{ex}\label{ex:sim}
+(a) For any object $A$ of any category, show $\Hom(A,A)$ is a monoid and its isomorphisms form a group. This
+is the first half of Lax's definition of $\GL(n,\K)$.
+(b) Lax says $\GL(n,\K)$ ``depends only on $n$ and $\K$''. Prove the categorical statement behind this: if
+$f:A\to B$ is an isomorphism then $g\mapsto f\circ g\circ f^{-1}$ is an isomorphism of monoids
+$\Hom(A,A)\to\Hom(B,B)$. Lax's Theorem~7(a) is the case $A=B$.
+(c) Read Theorem~7(b), $(M_S)_T=M_{TS}$, as the statement that $S\mapsto(M\mapsto M_S)$ is a functor from the
+one-object category $\GL(n,\K)$ to $\Sets$ (Awodey \S4.3, and Theorem~1.6 for the idea).
+\end{ex}
+
+\begin{aw}{Propositions 1.9 and 1.10 (free monoid)}
+The monoid $M(A)$ of words on a set $A$ has the UMP: every function $A\to|N|$ into the underlying set of a
+monoid extends to a unique homomorphism $M(A)\to N$. The UMP determines $M(A)$ up to isomorphism.
+\end{aw}
+\begin{lax}{Ch.~3, (17)}
+For $A\in\Lin(X,X)$, the powers $I,A,A^2,\dots$ and then the polynomials $p(A)=a_NA^N+\dots+a_0I$.
+\end{lax}
+
+\begin{ex}\label{ex:free}
+(a) The free monoid on one generator is $(\N,+,0)$. Show that $n\mapsto A^n$ is the unique monoid homomorphism
+$\N\to\Lin(X,X)$ sending the generator to $A$.
+(b) Awodey's Example~9.10 gives the UMP of the polynomial ring $R[x]$ for commutative rings. $\Lin(X,X)$ is
+not commutative. Use Lax's claim that the polynomials in $A$ form a commutative subalgebra to explain why
+$p\mapsto p(A)$ is nevertheless a well-defined homomorphism of algebras $\K[s]\to\Lin(X,X)$.
+\end{ex}
+
+\begin{aw}{\S1.7 (free category on a graph)}
+For a graph $G$, the category $\cat C(G)$ has the vertices as objects and the paths as arrows. It has the
+UMP: there is a graph homomorphism $i:G\to|\cat C(G)|$, and every graph homomorphism $h:G\to|\cat D|$ into
+the underlying graph of a category is $|\bar h|\circ i$ for a unique functor $\bar h:\cat C(G)\to\cat D$.
+\end{aw}
+\begin{fs}{Definition~3.7, Example~3.13, \S3.2.3}
+$\Free(G)$ has the vertices as objects, paths as morphisms and concatenation as composition. The graph with
+one vertex and one loop gives $\N$.
+\end{fs}
+
+\begin{ex}\label{fs:free}
+\begin{enumerate}[(a),nosep]
+\item Check that FS's $\Free(G)$ is Awodey's $\cat C(G)$, and prove Awodey's UMP for it. Where does the
+difference in the order of composition show up?
+\item A graph with one vertex and a set $A$ of loops gives the free monoid $M(A)$. FS's Example~3.13 is the
+case of one loop. Show that the UMP of (a) specializes to Proposition~1.9, and that
+Exercise~\ref{ex:free}(a) is the UMP for functors $\Free(\text{loop})\to\Vect$.
+\item FS \S3.2.3 puts free categories and preorders at two ends of a spectrum. Show that a category is a
+preorder (Awodey \S1.4, item~7) iff any two parallel paths in it are equal. What is the ``preorder
+reflection'' of $\N$ (FS Exercise~3.22)?
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Abstract structures (Awodey Ch.~2)}
+%======================================================================
+
+\begin{aw}{Definition 2.1, Proposition 2.6, Definition 2.7}
+$f$ is \emph{monic} if $f\circ g=f\circ h$ implies $g=h$, and \emph{epic} if $i\circ f=j\circ f$ implies $i=j$.
+Every iso is monic and epic. A \emph{split} mono (epi) has a left (right) inverse.
+\end{aw}
+\begin{lax}{Ch.~3, nullspace and range, Corollary~B; Ch.~1, quotient space and Theorem~5(b)}
+A linear $T$ is one-to-one iff $\NT=\{0\}$ and onto iff $\RT=U$.
+\end{lax}
+
+\begin{ex}\label{ex:monoepi}
+Let $T:X\to U$ be linear.
+\begin{enumerate}[(a),nosep]
+\item Show $T$ is monic in $\Vect$ iff $\NT=\{0\}$. (For ``only if'', compare the inclusion $\NT\to X$ with
+the zero map.)
+\item Show $T$ is epic in $\Vect$ iff $\RT=U$. (For ``only if'', compare the quotient map $U\to U/\RT$ of
+Lax Ch.~1 with the zero map.)
+\item Awodey's Example~2.5 shows that in $\cat{Mon}$ the inclusion $\N\to\mathbb Z$ is epic and not
+surjective. Which object of $\Vect$, used in (b), has no analogue for monoids?
+\item Proposition~2.6 says iso $\Rightarrow$ monic and epic. The converse fails in general
+(Example~2.5) and holds in $\Vect$. Restate Corollary~B of Lax Ch.~3 in these words: in $\FinVect$, for
+$\dim X=\dim U$, monic $\iff$ epic $\iff$ iso.
+\item Use Lax Ch.~1, Theorem~5(b) to show that in $\FinVect$ every mono splits and every epi splits.
+Deduce that every object of $\FinVect$ is \emph{projective} in the sense of Awodey \S2.1.
+\item A projection ($P^2=P$, Lax Ch.~3) is an idempotent arrow. Show that $P=m\circ e$ with
+$e:X\to\RT[P]$ a split epi, $m:\RT[P]\to X$ a split mono and $e\circ m=1$.
+\end{enumerate}
+\end{ex}
+
+\begin{aw}{Definition 2.9, Proposition 2.10, Example 2.11(3)}
+$0$ is \emph{initial} if every object has a unique arrow from $0$; $1$ is \emph{terminal} if every object has a
+unique arrow to $1$. They are unique up to isomorphism. For vector spaces one object is both.
+\end{aw}
+
+\begin{ex}\label{ex:zero}
+(a) Show $\{0\}$ is initial and terminal in $\Vect$. (b) Deduce that between any two objects there is a
+distinguished arrow, the composite $X\to\{0\}\to U$, and that it is the zero map of Lax. (c) Is
+there an object that is both initial and terminal in $\Sets$? In $\Mat$?
+\end{ex}
+
+\begin{aw}{\S2.3 (generalized elements)}
+In $\Sets$, elements of $A$ are arrows $1\to A$. In other categories arrows from the terminal object may
+not be enough to tell arrows apart, and one uses arrows $Z\to A$ from other objects $Z$.
+\end{aw}
+
+\begin{ex}\label{ex:points}
+(a) Show each $X$ in $\Vect$ has exactly one arrow from the terminal object, so ``points $1\to X$'' see
+nothing. (b) Show that $S\mapsto S(1)$ is a bijection $\Hom(\K,X)\to X$, with inverse $x\mapsto(k\mapsto kx)$.
+So vectors are generalized elements with $Z=\K$. (c) Show that the bijection in (b) is linear and
+natural in $X$ (you will need Definition~7.6). In Awodey's words (\S2.7) the forgetful functor $U$ is
+\emph{representable}, represented by $\K$. (d) What are the generalized elements of $X$ with $Z=\K^n$?
+\end{ex}
+
+\begin{aw}{Definition 2.15, Proposition 2.17 (product)}
+$A\xleftarrow{p_1}P\xrightarrow{p_2}B$ is a product if for every $A\xleftarrow{x_1}X\xrightarrow{x_2}B$ there is
+a unique $u:X\to P$ with $x_1=p_1u$ and $x_2=p_2u$. Products are unique up to isomorphism.
+\end{aw}
+\begin{lax}{Ch.~1, Cartesian sum}
+$X_1\oplus X_2$ is the set of pairs $(x_1,x_2)$ with componentwise operations.
+\end{lax}
+
+\begin{ex}\label{ex:product}
+(a) Show that $X_1\oplus X_2$ with the two coordinate maps is a product in $\Vect$.
+(b) Corollary~2.22 says $\Hom(X,-)$ preserves products. Show that here the bijection
+$\Lin(X,U_1\oplus U_2)\cong\Lin(X,U_1)\oplus\Lin(X,U_2)$ is linear.
+(c) What is the product of $n$ and $m$ in $\Mat$, and what are the projections as matrices?
+\end{ex}
+
+%======================================================================
+\section{Duality (Awodey Ch.~3)}
+%======================================================================
+
+\begin{warning}
+Awodey's \emph{duality} (Propositions~3.1 and~3.2) is formal: reverse every arrow, i.e.\ pass from $\cat C$ to
+$\cat C\op$. Lax's \emph{duality} (Ch.~2) is a construction inside linear algebra: $X\mapsto X'$. They are
+connected by a theorem, proved in Section~\ref{sec:nat}: transposition is an equivalence
+$\FinVect\op\simeq\FinVect$. So for finite-dimensional spaces Awodey's formal dual of a statement can be
+\emph{realized} by taking Lax's duals and transposes. Exercise~\ref{ex:dualthm} is the first instance.
+\end{warning}
+
+\begin{aw}{Definition 3.3, Propositions 3.11 and 3.12 (coproduct)}
+$A\xrightarrow{q_1}Q\xleftarrow{q_2}B$ is a coproduct if for every $A\xrightarrow{z_1}Z\xleftarrow{z_2}B$ there is a
+unique $u:Q\to Z$ with $uq_1=z_1$ and $uq_2=z_2$. In $\cat{Ab}$ there is a canonical isomorphism
+$A+B\cong A\times B$; Awodey notes after the proof that the same holds for vector spaces.
+\end{aw}
+\begin{lax}{Ch.~1, direct sum (12) and Cartesian sum; Ch.~4, block form}
+Lax has two direct sums: the internal one, $X=Y_1\oplus\dots\oplus Y_m$ for subspaces $Y_i$ of $X$ (12), and the
+external Cartesian sum.
+\end{lax}
+
+\begin{ex}\label{ex:coproduct}
+\begin{enumerate}[(a),nosep]
+\item Show that $X_1\oplus X_2$ with $q_1(x_1)=(x_1,0)$ and $q_2(x_2)=(0,x_2)$ is a coproduct in $\Vect$.
+\item Follow the proof of Proposition~3.11 to write the canonical arrow
+$\vartheta:X_1+X_2\to X_1\times X_2$ and check it is the identity of $X_1\oplus X_2$.
+\item Let $Y_1,\dots,Y_m$ be subspaces of $X$. The inclusions induce, by the UMP of the coproduct, a map
+$Y_1\oplus\dots\oplus Y_m\to X$ out of the Cartesian sum. Show that Lax's (12) holds iff this map is an
+isomorphism.
+\item Use (a) and Exercise~\ref{ex:product} to show that an arrow $X_1\oplus X_2\to U_1\oplus U_2$ is the same
+thing as a $2\times2$ array of arrows $X_j\to U_i$, and that composition is multiplication of such arrays.
+This is Lax's block form (Ch.~4).
+\item (Awodey's remark after Proposition~3.11.) For $S,T:X\to U$ let $\Delta:X\to X\oplus X$ be the diagonal
+and $\nabla:U\oplus U\to U$ the codiagonal. Show $\nabla\circ(S\oplus T)\circ\Delta=S+T$. So the addition in
+$\Lin(X,U)$ is determined by the category $\Vect$ alone.
+\item For an infinite family the coproduct and the product in $\Vect$ differ. Describe both for the family
+$X_n=\K$, $n\in\N$, and identify the coproduct with the space of all polynomials.
+\end{enumerate}
+\end{ex}
+
+\begin{aw}{Definitions 3.13 and 3.18, Propositions 3.16 and 3.19 (equalizer, coequalizer)}
+An \emph{equalizer} of $f,g:A\to B$ is $e:E\to A$ with $fe=ge$, universal with this property; a \emph{coequalizer}
+is $q:B\to Q$ with $qf=qg$, universal. Equalizers are monic and coequalizers are epic.
+\end{aw}
+\begin{lax}{Ch.~3, nullspace; Ch.~1, quotient space}
+$\NT=\{x:Tx=0\}$. $X/Y$ is the set of congruence classes mod $Y$. Lax's congruence mod $Y$ is an equivalence
+relation, as in Awodey's Example~3.20.
+\end{lax}
+
+\begin{ex}\label{ex:eq}
+Let $S,T:X\to U$ be linear.
+\begin{enumerate}[(a),nosep]
+\item Show the inclusion $\NT[S-T]\to X$ is an equalizer of $S$ and $T$. In particular $\NT$ is the
+equalizer of $T$ and $0$.
+\item State and prove the UMP of the quotient: for a subspace $Y\subseteq X$ and a linear $R:X\to V$ with
+$Y\subseteq\NT[R]$ there is a unique linear $\bar R:X/Y\to V$ with $\bar R\{x\}=Rx$.
+\item Deduce that $U\to U/\RT[S-T]$ is a coequalizer of $S$ and $T$. The coequalizer of $T$ and $0$ is the
+\emph{cokernel} $U/\RT$.
+\item Show that in $\Vect$ every mono is an equalizer and every epi is a coequalizer (compare
+Propositions~3.16 and~3.19, which give the converses in every category).
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Lax's duality realizes Awodey's]\label{ex:dualthm}
+The formal dual of ``the equalizer of $T$ and $0$'' is ``the coequalizer of $T$ and $0$''. Lax Ch.~3, Theorem~5
+says $\RT\ann=\NT[T']$. Using $\RT\ann\cong(U/\RT)'$ (Lax's proof of Ch.~2, Theorem~4, with $Y=\RT$), restate
+Theorem~5 as: \emph{the dual of the cokernel of $T$ is the kernel of $T'$}. The formal dual of rank--nullity
+(Ch.~3, Theorem~2) is $\dim(U/\RT)+\dim\RT=\dim U$. Derive it by applying Theorem~2 to $T'$ and translating
+back with Theorems~5 and~6 of Ch.~3. Which theorem of Lax Ch.~1 have you re-proved?
+\end{ex}
+
+%======================================================================
+\section{Groups and categories (Awodey Ch.~4)}
+%======================================================================
+
+\begin{aw}{Definition 4.1, Proposition 4.5, Corollary 4.6 (group in a category)}
+A group in a category $\cat C$ with finite products is an object $G$ with arrows $m:G\times G\to G$,
+$u:1\to G$, $i:G\to G$ satisfying the group laws as commutative diagrams. The groups in the category of groups
+are exactly the abelian groups.
+\end{aw}
+\begin{lax}{Ch.~1, axioms (2)--(5)}
+Addition makes a linear space a commutative group.
+\end{lax}
+
+\begin{ex}\label{ex:groupobj}
+(a) Show that $m(x,y)=x+y$ is a \emph{linear} map $X\oplus X\to X$, and that with $u=0$ and $i=-1$ it makes $X$
+a group in $\Vect$. (b) Show this is the only one: if a linear $m:X\oplus X\to X$ satisfies $m(x,0)=x=m(0,x)$,
+then $m(x,y)=x+y$. Compare the proof of Proposition~4.5. (c) Which axioms of Lax Ch.~1 say that for each
+$k\in\K$ the map $x\mapsto kx$ is a homomorphism of this group?
+\end{ex}
+
+\begin{aw}{Theorem 4.10, Corollary 4.11 (homomorphism theorem)}
+Every group homomorphism $h:G\to H$ has a kernel, the equalizer of $h$ and the trivial homomorphism, and
+factors as a quotient followed by an injective homomorphism, $G\to G/\ker h\to H$, giving
+$G/\ker h\cong\operatorname{im}h$.
+\end{aw}
+\begin{lax}{Ch.~3, Theorem~2 (rank--nullity), and its proof}
+Lax defines $\tilde T:X/\NT\to\RT$, $\tilde T\{x\}=Tx$, shows it is an isomorphism, and gets
+$\dim\NT+\dim\RT=\dim X$ from Ch.~1, Theorem~6.
+\end{lax}
+
+\begin{ex}\label{ex:homthm}
+(a) Obtain $\tilde T$ from Exercise~\ref{ex:eq}(b) rather than by hand, and show
+$T=(\RT\hookrightarrow U)\circ\tilde T\circ(X\to X/\NT)$: an epi, then an iso, then a mono. (b) Show that a
+factorization of $T$ as an epi followed by a mono is unique up to a unique isomorphism of the middle object.
+(c) Awodey's kernels are normal subgroups. Why is there no such condition on $\NT$?
+\end{ex}
+
+\begin{aw}{\S4.3 (groups as categories)}
+A functor between groups regarded as categories is a group homomorphism. A functor from a group to
+finite-dimensional vector spaces is a linear representation of the group (also Example~7.2).
+\end{aw}
+\begin{lax}{Ch.~5, permutations, signature (7), (15), Theorem~2, Corollary~3}
+$\sigma(p_1\circ p_2)=\sigma(p_1)\sigma(p_2)$, $D(e_{p_1},\dots,e_{p_n})=\sigma(p)$, and $\det(BA)=\det A\det B$.
+\end{lax}
+
+\begin{ex}\label{ex:sign}
+Let $S_n$ be the group of permutations and $\K^\times$ the group of nonzero scalars.
+(a) Define $P:S_n\to\GL(n,\K)$ by $P(p)e_j=e_{p_j}$. Show $P$ is a functor (a representation).
+(b) Show that Theorem~2 and Corollary~3 say that $\det:\GL(n,\K)\to\K^\times$ is a functor.
+(c) Show that (15) says the composite functor $\det\circ P$ is the signature $\sigma$, and that this gives a
+second proof of (7)(b).
+\end{ex}
+
+\begin{aw}{\S4.4 (finitely presented category)}
+For a finite graph $G$ and a finite set $\Sigma$ of equations between parallel paths,
+$\cat C(G,\Sigma)=\cat C(G)/{\sim_\Sigma}$, the quotient by the smallest congruence containing $\Sigma$
+(Definition~4.12). Functors out of it are the diagrams of type $G$ that satisfy the equations.
+\end{aw}
+\begin{fs}{\S3.2.2, Example~3.18, Remark~3.20}
+A category presented by a graph and path equations. A database schema is a finitely presented category.
+\end{fs}
+
+\begin{ex}\label{fs:presented}
+(a) FS's Example~3.18 presents $\cat C$ by one loop $s$ with $s\then s=z$ (where $z$ is the identity) and
+$\cat D$ by $s\then s\then s\then s=s\then s$. List the morphisms of each (FS Exercise~3.19) and write the
+congruence $\sim_\Sigma$ on $\N$ in both cases. Which of the two is a group?
+(b) By the UMP of \S4.4, a functor from $\Free(\text{loop})$, $\cat C$ or $\cat D$ to $\Vect$ is a linear map
+$A:X\to X$ satisfying an equation. Which equation in each case? For $\cat C$ and $\K=\R$, show $X$ is the
+direct sum of two subspaces on which $A=\pm I$ (compare Lax Ch.~3, Example~12, the even part of a function).
+\end{ex}
+
+%======================================================================
+\section{Limits and colimits (Awodey Ch.~5)}
+%======================================================================
+
+\begin{aw}{Definition 5.1 (subobject)}
+A subobject of $X$ is a mono $m:M\to X$. Subobjects of $X$ form a preorder $\Sub(X)$, with $m\le m'$ if $m$
+factors through $m'$.
+\end{aw}
+
+\begin{ex}\label{ex:sub}
+(a) Show that $m\mapsto\RT[m]$ identifies the isomorphism classes of $\Sub(X)$ with the poset of subspaces of
+$X$ ordered by inclusion. (b) In this poset, show that $Y\cap Z$ is the product and $Y+Z$ the coproduct
+(Lax Ch.~1; Awodey Example~3.7). (c) Three distinct lines $Y_1,Y_2,Y_3$ through $0$ in $\K^2$ give
+$Y_1\cap(Y_2+Y_3)\ne(Y_1\cap Y_2)+(Y_1\cap Y_3)$. Conclude that the subspace lattice is not distributive, so it
+is not a Heyting algebra (Definition~6.8).
+\end{ex}
+
+\begin{aw}{Definition 5.4, Proposition 5.5, Example 5.7 (pullback)}
+A pullback of $A\xrightarrow{f}C\xleftarrow{g}B$ is a universal commutative square over it. It can be built as
+the equalizer of $f\pi_1$ and $g\pi_2$ on $A\times B$. In $\Sets$ the inverse image $f^{-1}(V)$ is a pullback.
+\end{aw}
+\begin{lax}{Ch.~3, Theorem~1(b); Ch.~1, Theorem~7}
+The inverse image of a subspace is a subspace. If $X=U+V$ and $W=U\cap V$ then $\dim X=\dim U+\dim V-\dim W$.
+\end{lax}
+
+\begin{ex}\label{ex:pullback}
+(a) For $T:X\to U$ and $S:Y\to U$, show that $\{(x,y):Tx=Sy\}\subseteq X\oplus Y$ with the two coordinate maps
+is a pullback, and that it is the nullspace of one linear map $X\oplus Y\to U$.
+(b) For a subspace $Z\subseteq U$, show that $T^{-1}(Z)$ is the pullback of the inclusion along $T$. This
+re-proves Theorem~1(b), since the pullback is an object of $\Vect$.
+(c) For subspaces $U,V$ of $X$ show that
+\[\begin{tikzcd}[row sep=small]
+U\cap V\arrow[r]\arrow[d] & U\arrow[d]\\ V\arrow[r] & U+V
+\end{tikzcd}\]
+is both a pullback and a pushout (\S5.6). (d) Show that the nullspace of $U\oplus V\to U+V$, $(u,v)\mapsto u+v$, is isomorphic to $U\cap V$, and apply
+rank--nullity to prove Lax Ch.~1, Theorem~7.
+\end{ex}
+
+\begin{aw}{Definition 5.16, Proposition 5.21, Theorem 5.23 (limits and colimits)}
+A limit of a diagram $D:\cat J\to\cat C$ is a terminal cone to $D$. A category has all finite limits iff it has
+finite products and equalizers, and all finite colimits iff it has finite coproducts and coequalizers.
+\end{aw}
+
+\begin{ex}\label{ex:limits}
+(a) Conclude from Exercises~\ref{ex:zero}, \ref{ex:product}, \ref{ex:coproduct} and~\ref{ex:eq} that $\Vect$ and
+$\FinVect$ have all finite limits and colimits.
+(b) (Example~5.29.) Let $P_n$ be the polynomials of degree $<n$ (Lax Ch.~1, example~(iv)). Show that the space
+of all polynomials is the colimit of $P_1\to P_2\to P_3\to\cdots$ in $\Vect$. Does this diagram have a colimit
+in $\FinVect$?
+(c) (Definition~5.30.) Show that the underlying set of a product or equalizer in $\Vect$ is the product or
+equalizer of the underlying sets, and that this fails for coproducts and coequalizers.
+\end{ex}
+
+\begin{aw}{Proposition 5.25, Definition 5.26, Corollary 5.27}
+Representable functors $\Hom(C,-)$ preserve all limits. Contravariant representables $\Hom(-,C)$ send
+colimits to limits.
+\end{aw}
+\begin{lax}{Ch.~2, dual space and Theorem~4; Ch.~3, Theorems~5 and~6}
+$X'=\Lin(X,\K)$, so the dual is the contravariant representable $\Hom(-,\K)$, with values that are linear
+spaces. Lax proves Theorem~4 by showing $Y\ann\cong(X/Y)'$.
+\end{lax}
+
+\begin{ex}\label{ex:reppres}
+(a) $X/Y$ is the coequalizer of the inclusion $i:Y\to X$ and $0$. By Corollary~5.27, $(X/Y)'$ is the equalizer of
+$i'$ and $0$. Show $i'$ is restriction of functionals to $Y$, so this equalizer is $Y\ann$. This is Lax's
+isomorphism (8) of Ch.~2.
+(b) In the same way get $(X_1\oplus X_2)'\cong X_1'\oplus X_2'$ and, for $T:X\to U$, $(U/\RT)'\cong\NT[T']$.
+Combine with (a) to get Lax Ch.~3, Theorem~5.
+(c) Apply Proposition~5.25 to $\Hom(V,-)$ and the equalizer $\NT$: $\Lin(V,\NT)=\{S\in\Lin(V,X):TS=0\}$. Use
+this with $V=\K$ to recover the definition of $\NT$ from Exercise~\ref{ex:points}.
+\end{ex}
+
+%======================================================================
+\section{Exponentials (Awodey Ch.~6)}
+%======================================================================
+
+\begin{aw}{Definitions 6.1 and 6.2 (exponential, cartesian closed)}
+An exponential of $B$ and $C$ is an object $C^B$ with $\epsilon:C^B\times B\to C$ such that every
+$f:A\times B\to C$ is $\epsilon\circ(\tilde f\times1_B)$ for a unique $\tilde f:A\to C^B$. A category is cartesian
+closed if it has finite products and exponentials.
+\end{aw}
+\begin{lax}{Ch.~3, $\Lin(X,U)$; Ch.~2, (5); Appendix~4, Theorem~1}
+$\Lin(X,U)$ is a linear space. The scalar product $(l,x)$ is bilinear. Appendix~4 defines $U\otimes V$ as formal
+sums $\sum u_i\otimes v_i$ modulo the null sums (3), (3)$'$, and Theorem~1 gives a natural isomorphism
+$U\otimes V\cong\Lin(U',V)$ for finite-dimensional spaces.
+\end{lax}
+
+\begin{ex}\label{ex:ccc}
+\begin{enumerate}[(a),nosep]
+\item $\Vect$ is not cartesian closed. Suppose $U^X$ existed. Put $A=\{0\}$ in Definition~6.1 and count:
+$\Hom(\{0\}\oplus X,U)$ against $\Hom(\{0\},U^X)$.
+\item The evaluation map $\Lin(X,U)\times X\to U$, $(T,x)\mapsto Tx$, is not linear on $\Lin(X,U)\oplus X$.
+What is it instead?
+\item A map $f:A\times B\to C$ of linear spaces is \emph{bilinear} if it is linear in each variable. Show that
+bilinear maps $A\times B\to C$ correspond bijectively to linear maps $\tilde f:A\to\Lin(B,C)$. This is
+Definition~6.1 with ``bilinear'' in place of ``arrow from the product''.
+\item From Lax's definition in Appendix~4, show that bilinear maps $A\times B\to C$ correspond to linear
+maps $A\otimes B\to C$. Together with (c): $\Hom(A\otimes B,C)\cong\Hom(A,\Lin(B,C))$. So $\Lin(B,C)$ is an
+exponential for $\otimes$, not for $\oplus$. (Awodey mentions tensor products in \S4.1 and \S7.8.)
+\item Apply (c) to Lax's bilinear function $(l,x)$ on $X'\times X$. One transpose is the identity of $X'$.
+Show the other is the map $X\to X''$ of Lax Ch.~2, Theorem~3.
+\end{enumerate}
+\end{ex}
+
+\begin{aw}{Definition 6.8, Proposition 6.11, Example 6.12 (Heyting algebra)}
+A Heyting algebra is a poset with finite meets, finite joins and, for each $b,c$, an element $b\Rightarrow c$ with
+$a\wedge b\le c$ iff $a\le b\Rightarrow c$. Every Heyting algebra is distributive. A complete lattice is a Heyting
+algebra iff $a\wedge\bigvee_ib_i=\bigvee_i(a\wedge b_i)$, and then $a\Rightarrow b=\bigvee\{x:x\wedge a\le b\}$. Powersets and
+the open sets of a topological space are Heyting algebras.
+\end{aw}
+\begin{fs}{Definitions~2.79 and~2.90, Propositions~2.87 and~2.98, Exercise~7.11, Eq.~(7.57)}
+A symmetric monoidal preorder (Definition~2.2; see Exercise~\ref{fs:monoidal}) is \emph{closed} if there are
+hom-elements with $a\otimes v\le w$ iff $a\le(v\lolli w)$. A \emph{quantale} is a closed one with all joins. If
+$V$ has all joins, it is closed iff $\otimes$ distributes over joins. Examples:
+$\Bool=(\B,\le,\mathtt{true},\wedge)$ and $\Cost=([0,\infty],\ge,0,+)$. For open sets,
+$(U\Rightarrow V)=\bigcup\{R:R\cap U\subseteq V\}$.
+\end{fs}
+
+\begin{ex}\label{fs:heyting}
+\begin{enumerate}[(a),nosep]
+\item Show that a Heyting algebra is exactly a poset with finite joins that is a closed symmetric
+monoidal preorder with $\otimes=\wedge$ and $I=1$. So Awodey's $\Rightarrow$ is FS's $\lolli$, and both are the
+poset case of Exercise~\ref{ex:ccc}(d).
+\item Show that Awodey's Proposition~6.11 is FS's Proposition~2.98 with $\otimes=\wedge$, and that the two
+books give the same formula for the hom-element.
+\item Compute $\Rightarrow$ in $\Bool$ as a truth table (FS Exercise~2.84), and $v\lolli w$ in $\Cost$. $\Cost$ is
+closed for $+$, which is not its meet, just as $\Vect$ is closed for $\otimes$ and not for $\oplus$
+(Exercise~\ref{ex:ccc}).
+\item FS's Example~2.85 shows $(\B,\le,\mathtt{false},\vee)$ is not closed. Deduce this from
+Proposition~2.98.
+\item For open sets of a space show that $(U\Rightarrow V)$ is the interior of $(X\setminus U)\cup V$, and check
+FS's Example~7.58 with it.
+\item Do FS's Exercise~7.59: for $U=\R\setminus\{0\}$, $\neg\neg U\ne U$. Awodey (\S6.3--6.4) uses Heyting
+algebras as models of intuitionistic propositional calculus. Which law of classical logic does this $U$
+refute, and why can no powerset refute it?
+\item By Exercise~\ref{ex:sub}(c) the lattice of subspaces of $\K^2$ is not distributive. Conclude from
+Proposition~2.98 that $Y\cap-$ has no right adjoint on subspaces. Which join does it fail to preserve?
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Naturality (Awodey Ch.~7)}\label{sec:nat}
+%======================================================================
+
+\begin{aw}{Definitions 7.6 and 7.10, Example 7.12 (natural transformation)}
+For $F,G:\cat C\to\cat D$, a natural transformation $\vartheta:F\to G$ is a family of arrows
+$\vartheta_C:FC\to GC$ with $\vartheta_{C'}\circ F(f)=G(f)\circ\vartheta_C$ for every $f:C\to C'$. It is a natural
+isomorphism if every $\vartheta_C$ is an isomorphism. Example~7.12 is the double dual:
+$\eta_V:V\to V^{**}$, $x\mapsto\mathrm{ev}_x$.
+\end{aw}
+\begin{lax}{Ch.~2, Theorem~3; Ch.~3, transposition (9) and Book Ex.~7, Ex.~8}
+``The bilinear function $(l,x)$ gives a natural identification of $X$ with $X''$.'' The transpose is defined by
+$(T'l,x)=(l,Tx)$, with $(ST)'=T'S'$ and, after the identification, $T''=T$.
+\end{lax}
+
+\begin{ex}[The word ``natural'' in Lax's Theorem 3]\label{ex:natural}
+\begin{enumerate}[(a),nosep]
+\item Show that $X\mapsto X'$, $T\mapsto T'$ is a functor $\Vect\op\to\Vect$. Which of Lax's rules is
+functoriality?
+\item Let $\eta_X:X\to X''$ be $\eta_X(x)(l)=(l,x)$. Show that the square
+\[\begin{tikzcd}[row sep=small]
+X\arrow[r,"\eta_X"]\arrow[d,"T"'] & X''\arrow[d,"T''"]\\ U\arrow[r,"\eta_U"'] & U''
+\end{tikzcd}\]
+commutes. Compare your computation with Awodey's in Example~7.12 and with the chain
+$(T''x,l)=(x,T'l)=(T'l,x)=(l,Tx)$ of Lax's Book Ex.~8. They are the same computation: ``$T''=T$ after
+identification'' \emph{is} the naturality square.
+\item Lax's Theorem~3 says $\eta_X$ is an isomorphism when $\dim X<\infty$. So $\eta$ is a natural isomorphism
+$1\to{}''$ on $\FinVect$.
+\item Lax Ch.~2, Theorem~2 gives $X\cong X'$ for finite-dimensional $X$. Awodey says there is ``no natural way
+to choose such an isomorphism''. Prove one precise form of this over $\K=\R$: for $X\ne\{0\}$ there is no
+isomorphism $\vartheta:X\to X'$ with $T'\vartheta T=\vartheta$ for all invertible $T:X\to X$. (Try $T=2I$.)
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Lax's adjoint $A^*$]\label{ex:adjoint}
+Let $X,U$ be real Euclidean spaces (Lax Ch.~7) and let $\vartheta_X:X\to X'$ be $\vartheta_X(y)=(\,\cdot\,,y)$, an
+isomorphism by Ch.~7, Corollary~5$'$.
+(a) Show that $T'\vartheta_UT=\vartheta_X$ iff $(Tx,Ty)=(x,y)$ for all $x,y$. So $\vartheta$ is natural with respect to
+isometries and to no other isomorphisms (compare Exercise~\ref{ex:natural}(d)).
+(b) Show that the adjoint of $A:X\to U$, defined by Ch.~7, (23)$'$, is $A^*=\vartheta_X^{-1}A'\vartheta_U$.
+(c) Deduce Ch.~7, Theorem~9(i)--(iv) from the functoriality of the transpose and $T''=T$.
+\end{ex}
+
+\begin{ex}[The determinant is natural]\label{ex:det}
+A homomorphism of fields $\varphi:\K\to L$ acts on matrices entry by entry. Show $\GL(n,-)$ and
+$(-)^\times$ are functors from fields to groups, and use Lax Ch.~5, (16) to show
+$\det(\varphi(A))=\varphi(\det A)$, so that $\det$ is a natural transformation between them.
+\end{ex}
+
+\begin{aw}{Definition 7.9 (functor category)}
+$\mathrm{Fun}(\cat C,\cat D)$ has functors $\cat C\to\cat D$ as objects and natural transformations as arrows.
+\end{aw}
+\begin{lax}{Ch.~3, Theorem~8; Ch.~5, Theorem~9; Ch.~6, eigenvectors, (36), Theorems~12 and~16}
+Similarity is an equivalence relation, and similar maps have the same determinant and trace.
+\end{lax}
+
+\begin{ex}[Similarity is isomorphism]\label{ex:end}
+Let $\End=\mathrm{Fun}(\N,\Vect)$, where $\N$ is the free monoid on one generator as a one-object category.
+\begin{enumerate}[(a),nosep]
+\item Use Exercise~\ref{ex:free}(a) to show an object of $\End$ is a pair $(X,A)$ with $A\in\Lin(X,X)$, and an
+arrow $(X,A)\to(Y,B)$ is a linear $S:X\to Y$ with $SA=BS$.
+\item Show $(X,A)\cong(X,B)$ in $\End$ iff $A$ and $B$ are similar. Now Lax Ch.~3, Theorem~8 is the general fact
+that isomorphism is an equivalence relation, and Ch.~5, Theorem~9 says that $\det$ and $\tr$ are isomorphism
+invariants. Ch.~6, Theorem~12 is a complete set of invariants over $\C$.
+\item Show that arrows $(\K,a)\to(X,A)$, where $a$ means multiplication by $a\in\K$, correspond to solutions
+of $Ax=ax$. So an eigenvector is a nonzero generalized element of $(X,A)$.
+\item Show that the arrows $(X,A)\to(X,A)$ are the maps commuting with $A$ (Lax Ch.~6, commuting maps).
+\item Show that Lax's (36) of Ch.~6 says $(\C^n,A)$ is the coproduct in $\End$ of the objects
+$(N^{(j)},A|_{N^{(j)}})$. Why is invariance of each $N^{(j)}$ needed?
+\item Show that $(X,A)\mapsto(X',A')$ is a functor $\End\op\to\End$. Lax Ch.~6, Theorem~16 says that
+$(X,A)\cong(X',A')$ when $\dim X<\infty$ and $\K=\C$. Is this isomorphism natural?
+\end{enumerate}
+\end{ex}
+
+\begin{aw}{Definitions 7.1 and 7.25, Proposition 7.26 (equivalence)}
+$F$ is \emph{faithful} (\emph{full}) if each $\Hom(A,B)\to\Hom(FA,FB)$ is injective (surjective). An equivalence
+is a pair $E:\cat C\to\cat D$, $F:\cat D\to\cat C$ with natural isomorphisms $1_{\cat C}\cong FE$ and
+$1_{\cat D}\cong EF$. A functor is part of an equivalence iff it is full, faithful and essentially surjective on
+objects.
+\end{aw}
+\begin{lax}{Ch.~4, Theorem~1, and (14)--(16)}
+Every linear map $\K^n\to\K^m$ is given by a unique matrix. A basis of $X$ gives an isomorphism $B:X\to\K^n$
+(14); $T$ is represented by $M=CTB^{-1}$ (15); a change of basis replaces $M$ by $SMS^{-1}$ (16).
+\end{lax}
+
+\begin{ex}[Matrices versus maps]\label{ex:equiv}
+\begin{enumerate}[(a),nosep]
+\item Show the functor $J:\Mat\to\FinVect$ of Exercise~\ref{ex:functors} is full and faithful (Ch.~4, Theorem~1)
+and essentially surjective (Ch.~4, (14)). By Proposition~7.26, $\Mat\simeq\FinVect$.
+\item Show $J$ is not an isomorphism of categories.
+\item Build the pseudo-inverse. Choose for every finite-dimensional $X$ an isomorphism $B_X:X\to\K^{\dim X}$,
+and put $E(X)=\dim X$, $E(T)=B_UTB_X^{-1}$. Show $E$ is a functor and that the $B_X$ are the components of a
+natural isomorphism $1\to JE$. The naturality square is Lax's (15).
+\item A second choice $C_X$ gives a functor $E_1$. Show $S_X=C_XB_X^{-1}$ are the components of a natural
+isomorphism $E\to E_1$, and that its naturality square for $T:X\to X$ is Lax's (16).
+\item Show that $M\mapsto M^{\mathsf T}$ is an isomorphism of categories $\Mat\op\to\Mat$ (Ch.~4, (13)$''$),
+and that $X\mapsto X'$ is an equivalence $\FinVect\op\to\FinVect$ that is not an isomorphism. This proves the
+claim in the Warning of Section~3.
+\end{enumerate}
+\end{ex}
+
+\begin{aw}{Definitions 4.9 and 7.23 (monoidal category)}
+A \emph{strict} monoidal category is a category with a functorial, associative $\otimes$ and a unit object $I$,
+with $A\otimes(B\otimes C)=(A\otimes B)\otimes C$ and $I\otimes C=C=C\otimes I$. In general (Definition~7.23)
+the equalities are replaced by natural isomorphisms $\alpha,\lambda,\rho$ satisfying coherence conditions.
+Awodey's examples in Definition~4.9: a poset with meets, or with joins; and the monotone maps
+$P\to P$ under composition.
+\end{aw}
+\begin{lax}{Ch.~1, Cartesian sum; Appendix~4}
+$(\Vect,\oplus,\{0\})$ and $(\Vect,\otimes,\K)$ are monoidal categories.
+\end{lax}
+\begin{fs}{Definition~2.2, Rough Definition~4.45, Definition~5.65}
+A symmetric monoidal preorder is a preorder with $I$ and $\otimes$ that is monotone, unital, associative and
+symmetric. A \emph{monoid object} in a monoidal category is $M$ with $\mu:M\otimes M\to M$ and $\eta:I\to M$,
+associative and unital.
+\end{fs}
+
+\begin{ex}\label{fs:monoidal}
+\begin{enumerate}[(a),nosep]
+\item Show that a symmetric monoidal preorder is a monoidal category in the sense of Definition~7.23.
+Why is there nothing to check for the coherence conditions?
+\item Check that $\Bool$ is Awodey's ``poset with meets'' example and that $\Cost$ is neither of his poset
+examples. (What are the meet and the join in $([0,\infty],\ge)$?)
+\item Show that a monoid object in $(\Vect,\otimes,\K)$ is an associative algebra with unit, such as Lax's
+$\Lin(X,X)$ (Ch.~3), and that a monoid object in $(\Vect,\oplus,\{0\})$ is just an object
+(Exercise~\ref{ex:groupobj}(b)).
+\item In a monoidal preorder a monoid object is an element $m$ with $m\otimes m\le m$ and $I\le m$. Take
+Awodey's third example, the monotone maps $P\to P$ ordered pointwise with composition as $\otimes$. Show
+that its monoid objects are exactly the closure operators of FS Definition~1.120. Awodey remarks after
+Definition~10.2 that a monad is a monoid in a category of endofunctors; this is the poset case, and
+Exercise~\ref{ex:closure} gives examples from Lax.
+\end{enumerate}
+\end{ex}
+
+\begin{fs}{Definition~5.50, Theorem~5.60}
+For a rig $R$, $\cat{Mat}(R)$ has the natural numbers as objects and the $m\times n$ matrices as morphisms
+$m\to n$, with matrix multiplication as composition and the block sum as monoidal product. Theorem~5.60
+presents it by five kinds of generator: copy, discard, add, zero, and a scalar for each $a\in R$.
+\end{fs}
+
+\begin{ex}[Three matrix categories]\label{fs:mat}
+\begin{enumerate}[(a),nosep]
+\item Show that FS's $\cat{Mat}(\K)$ is literally $\Mat\op$, and that $M\mapsto M^{\mathsf T}$ is an
+isomorphism of categories $\cat{Mat}(\K)\to\Mat$ (compare Exercise~\ref{ex:equiv}(e)). So FS's matrices
+act on row vectors from the right and Lax's on column vectors from the left.
+\item Awodey's matrix category (\S1.4, item~4) has natural numbers as entries. Which rig is that, and
+which of the two conventions does he use?
+\item Write the five generators of Theorem~5.60 as matrices. Identify copy and add with the diagonal
+$\Delta$ and codiagonal $\nabla$ of Exercise~\ref{ex:coproduct}(e), and discard and zero with the maps to and
+from the zero object.
+\item Theorem~5.60 implies that every matrix is built from the generators by composition and block sum.
+Prove this directly for a $2\times2$ matrix. Exercise~\ref{ex:coproduct}(d),(e) is the same statement without
+generators.
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Categories of diagrams (Awodey Ch.~8)}
+%======================================================================
+
+\begin{aw}{Lemma 8.2 (Yoneda), Theorem 8.3, Corollary 8.5}
+For $C$ in a locally small $\cat C$ and $F:\cat C\op\to\Sets$ there is a bijection
+$\Hom(yC,F)\cong FC$, natural in $C$ and $F$, where $yC=\Hom(-,C)$. A natural transformation
+$\vartheta:yC\to F$ corresponds to $\vartheta_C(1_C)$. Hence the Yoneda embedding $y$ is full and faithful,
+and $yA\cong yB$ implies $A\cong B$.
+\end{aw}
+\noindent Applied to $\cat C\op$, the lemma reads $\Nat(\Hom(C,-),F)\cong FC$ for $F:\cat C\to\Sets$.
+
+\begin{lax}{Ch.~1, linear combinations; Ch.~4, Gaussian elimination}
+A linear combination of $x_1,\dots,x_n$ is $k_1x_1+\dots+k_nx_n$.
+\end{lax}
+
+\begin{ex}[Linear combinations are the only natural operations]\label{ex:yoneda}
+Let $U:\Vect\to\Sets$ be the forgetful functor.
+\begin{enumerate}[(a),nosep]
+\item By Exercise~\ref{ex:points}, $U\cong\Hom(\K,-)$. Apply the Yoneda lemma: $\Nat(U,U)\cong U(\K)=\K$.
+\item Unwind (a) directly. Suppose $\vartheta_X:X\to X$ is a function for each linear space $X$ (not assumed
+linear) with $T\vartheta_X=\vartheta_UT$ for all linear $T:X\to U$. Put $c=\vartheta_\K(1)$ and prove
+$\vartheta_X(x)=cx$ for all $X$ and $x$.
+\item Show $U^n\cong\Hom(\K^n,-)$, where $U^n(X)=X\times\dots\times X$. Conclude that every natural $n$-ary
+operation $X^n\to X$ on linear spaces is $(x_1,\dots,x_n)\mapsto k_1x_1+\dots+k_nx_n$ for fixed scalars $k_i$.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Row operations are matrices]\label{ex:rowops}
+In $\Mat$, $y(n)=\Hom(-,n)$ sends $k$ to the set of $n\times k$ matrices, and a matrix $R:k_1\to k$ acts by
+$M\mapsto MR$. (a) Show a natural transformation $y(n)\to y(m)$ is a rule sending $n\times k$ matrices to
+$m\times k$ matrices, for all $k$, that commutes with right multiplication by every matrix. (b) Theorem~8.3
+says every such rule is $M\mapsto EM$ for a unique $m\times n$ matrix $E$, and the proof of Lemma~8.2 says
+how to find $E$: apply the rule to the unit matrix. (c) Check that each step of Gaussian elimination
+(Lax Ch.~4, (17)--(20)) is such a rule, and find its $E$.
+\end{ex}
+
+\begin{aw}{\S6.7, Example 7.17, \S8.1 (variable sets)}
+For a small category $\cat C$, the functor category $\Sets^{\cat C}$ is a category of ``variable sets'',
+or diagrams of type $\cat C$. A graph is a functor to $\Sets$ from the category with two objects and two
+parallel arrows, and a graph homomorphism is a natural transformation.
+\end{aw}
+\begin{fs}{Definitions~3.44 and~3.60, \S3.3.5}
+For a schema $\cat C$ (Exercise~\ref{fs:presented}), a $\cat C$-instance is a functor $I:\cat C\to\Sets$,
+drawn as one table per object and one column per arrow. Instance homomorphisms are natural
+transformations, and $\cat C\Inst=\Sets^{\cat C}$. For the schema $\Gr$, with objects Arrow and Vertex and
+morphisms source, target, the instances are graphs.
+\end{fs}
+
+\begin{ex}\label{fs:inst}
+\begin{enumerate}[(a),nosep]
+\item Check that FS's ``extended example'' in \S3.3.5 and Awodey's Example~7.17 are the same statement.
+\item Write the two representable functors $\Hom(\text{Vertex},-)$ and $\Hom(\text{Arrow},-)$ on $\Gr$ as
+tables in FS's style, and draw them as graphs.
+\item Apply the Yoneda lemma: a graph homomorphism from the first graph of (b) into $I$ is a vertex of
+$I$, and from the second an arrow. Verify both directly, and find the two homomorphisms between the graphs
+of (b) that Theorem~8.3 predicts.
+\item Awodey \S8.5: limits in $\Sets^{\cat C}$ are computed pointwise. Compute the product of two graphs,
+table by table.
+\item An instance on the loop schema of Exercise~\ref{fs:free} is a set with a function to itself (FS call it
+a discrete dynamical system). The same schema with values in $\Vect$ is $\End$ of Exercise~\ref{ex:end}.
+What plays the role of an eigenvector with eigenvalue~$1$?
+\end{enumerate}
+\end{ex}
+
+\begin{aw}{Definitions 8.16 and 8.17, Proposition 8.18 (topos)}
+A subobject classifier is an object $\Omega$ with $t:1\to\Omega$ such that every subobject $U\rightarrowtail E$ is the
+pullback of $t$ along a unique $u:E\to\Omega$. Equivalently $\Sub(-)\cong\Hom(-,\Omega)$. A topos is a category with
+finite limits, a subobject classifier and exponentials. $\Sets^{\cat C\op}$ is a topos for every small
+$\cat C$.
+\end{aw}
+\begin{fs}{\S7.2.1, Definition~7.12, \S7.2.3, \S7.4}
+Definition~7.12 is the same definition, with $\mathtt{true}:1\to\Omega$. FS list five properties of every topos
+and work out the logic in $\Sets$, where $\Omega=\B$, and in sheaves on a space $X$, where $\Omega(U)$ is the set
+of open subsets of $U$.
+\end{fs}
+
+\begin{ex}\label{fs:topos}
+\begin{enumerate}[(a),nosep]
+\item Compare FS's list of five properties in \S7.2.1 with Awodey's Definition~8.17. Which are part of
+his definition and which are consequences he states without proof?
+\item Do FS's Exercise~7.17, and follow \S7.2.3: the characteristic map of $(\mathtt{true},\mathtt{true}):1\to\B\times\B$
+is $\wedge$. Then use $\Sub(-)\cong\Hom(-,\Omega)$ and the Yoneda lemma to explain why \emph{every} operation on
+subsets that is natural in the set comes from a map $\Omega^n\to\Omega$. Compare Exercise~\ref{ex:yoneda}(c).
+\item By Proposition~8.18, FS's category $\Gr\Inst$ of graphs is a topos. Follow Awodey's proof, in which
+$\Omega(c)$ is the set of subfunctors of the representable at $c$, and use
+Exercise~\ref{fs:inst}(b) to show that $\Omega$ is a graph with $2$ vertices and $5$ arrows. Draw it.
+\item For a subgraph $U\subseteq I$, describe the classifying homomorphism $I\to\Omega$ of (c). Which arrows of $I$
+go to each of the five arrows of $\Omega$?
+\item The subgraphs of a graph form a Heyting algebra (Exercise~\ref{fs:heyting}). Find a graph and a
+subgraph $U$ with $\neg\neg U\ne U$.
+\item Use Exercises~\ref{ex:sub}(c) and~\ref{ex:ccc}(a) to give two reasons why $\Vect$ is not a topos.
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Adjoints (Awodey Ch.~9)}
+%======================================================================
+
+\begin{warning}
+Lax's \emph{adjoint} $A^*$ (Ch.~7) is a linear map, defined by $(Ax,u)=(x,A^*u)$. Awodey's \emph{adjoint} is a
+functor, defined by $\Hom(FC,D)\cong\Hom(C,UD)$. The second is named after the first because of the shape of
+the formula. They are different notions; see Exercise~\ref{ex:adjoint} for what $A^*$ is categorically.
+\end{warning}
+
+\begin{aw}{Definitions 9.1 and 9.6, Proposition 9.4 (adjunction)}
+$F:\cat C\to\cat D$ is left adjoint to $U:\cat D\to\cat C$, written $F\dashv U$, if there is a natural
+$\eta:1_{\cat C}\to UF$ such that every $f:C\to UD$ is $U(g)\circ\eta_C$ for a unique $g:FC\to D$. Equivalently,
+there is a bijection $\Hom_{\cat D}(FC,D)\cong\Hom_{\cat C}(C,UD)$ natural in $C$ and $D$.
+\end{aw}
+\begin{lax}{Ch.~1, example~(iii) and basis; Ch.~4, (4)}
+The $\K$-valued functions on a set $S$ form a linear space. A linear map on $\K^n$ is determined by the vectors
+$Te_j$, which can be prescribed arbitrarily.
+\end{lax}
+
+\begin{ex}[Free $\dashv$ forgetful]\label{ex:free-adj}
+For a set $S$ let $F(S)$ be the space of functions $S\to\K$ that vanish outside a finite set (all functions
+if $S$ is finite), and $\delta_s\in F(S)$ the function that is $1$ at $s$ and $0$ elsewhere.
+\begin{enumerate}[(a),nosep]
+\item Show $\{\delta_s\}$ is a basis of $F(S)$ when $S$ is finite, and that for any function $f:S\to U(X)$ there is
+a unique linear $g:F(S)\to X$ with $g(\delta_s)=f(s)$. This is Definition~9.1 with $\eta_S(s)=\delta_s$.
+\item Make $F$ a functor $\Sets\to\Vect$ and conclude $F\dashv U$.
+\item Compute the counit $\epsilon_X:FU(X)\to X$. It turns a \emph{formal} linear combination of vectors of
+$X$ into the vector it denotes.
+\item Let $x_1,\dots,x_n\in X$ and let $g:F(\{1,\dots,n\})\to X$ correspond to $j\mapsto x_j$. Show: the $x_j$
+span $X$ iff $g$ is epic; they are linearly independent iff $g$ is monic; they form a basis iff $g$ is an
+isomorphism. So Lax's Lemma~2 of Ch.~1 says every finitely spanned space is free, and Theorem~3 says
+$F(S)\cong F(S')$ iff $S\cong S'$, for finite sets.
+\item Lax's axioms (1)--(9) of Ch.~1 are all equations. Read Awodey's Example~9.37 and Proposition~9.38: the
+existence of $F$ follows from that alone. (Awodey asks for finitely many operation symbols; a linear
+space has one unary operation for each scalar.)
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Two more adjunctions]\label{ex:moreadj}
+(a) Restate Exercise~\ref{ex:ccc}(d) as $-\otimes B\dashv\Lin(B,-)$. Compare Example~9.7.
+(b) Show that $\Hom(X,U')\cong\Hom(U,X')$, naturally in $X$ and $U$: both sides are the bilinear functions on
+$X\times U$. So the dual functor is adjoint to itself (on the right), and the unit is $\eta_X:X\to X''$.
+\end{ex}
+
+\begin{aw}{\S9.4, Examples 9.11--9.13 (order adjoints)}
+Between posets, $F\dashv U$ means: $Fp\le q$ iff $p\le Uq$. Example~9.12: for a function $f$,
+$\mathrm{im}(f)(S)\subseteq V$ iff $S\subseteq f^{-1}(V)$.
+\end{aw}
+\begin{lax}{Ch.~2, annihilator, Theorems~5 and~6; Ch.~3, Theorem~1}
+$Y\ann{}\ann=Y$ under the identification of $X''$ with $X$, and $S\ann=Y\ann$ when $Y$ is the smallest
+subspace containing $S$.
+\end{lax}
+
+\begin{ex}[Galois connections in Lax]\label{ex:galois}
+Let $\PP(X)$ be the poset of subsets of $X$ and $\Sub(X)$ the poset of subspaces.
+\begin{enumerate}[(a),nosep]
+\item Show $\spn(S)\subseteq Y$ iff $S\subseteq Y$, for $S\in\PP(X)$ and $Y\in\Sub(X)$. So $\spn$ is left adjoint to
+the inclusion $\Sub(X)\to\PP(X)$. ``The smallest subspace containing $S$'' is the UMP of the unit.
+\item For $Z\subseteq X'$ let $Z^\top=\{x\in X:(l,x)=0\text{ for all }l\in Z\}$. Show
+$S\subseteq Z^\top$ iff $Z\subseteq S\ann$. This is an adjunction between $\PP(X)$ and $\PP(X')\op$.
+\item Show that Lax's Theorems~5 and~6 of Ch.~2 together say $(S\ann)^\top=\spn(S)$ when $\dim X<\infty$, and
+that $Y\mapsto Y\ann$ is then an order-reversing bijection $\Sub(X)\to\Sub(X')$.
+\item For linear $T:X\to U$ show $T(Y)\subseteq Z$ iff $Y\subseteq T^{-1}(Z)$ on subspaces (Ch.~3, Theorem~1 says
+both sides stay in $\Sub$). Deduce without computation that $T^{-1}(Z_1\cap Z_2)=T^{-1}(Z_1)\cap T^{-1}(Z_2)$
+and $T(Y_1+Y_2)=T(Y_1)+T(Y_2)$, using Proposition~9.14. Find an example with
+$T(Y_1\cap Y_2)\ne T(Y_1)\cap T(Y_2)$.
+\end{enumerate}
+\end{ex}
+
+\begin{aw}{Proposition 9.14 (RAPL)}
+Right adjoints preserve limits and left adjoints preserve colimits.
+\end{aw}
+
+\begin{ex}\label{ex:rapl}
+(a) $F$ preserves coproducts: $F(S\sqcup S')\cong F(S)\oplus F(S')$. Take dimensions to get Lax Ch.~1, (11)$'$
+for a Cartesian sum. (b) $U$ preserves limits; this is Exercise~\ref{ex:limits}(c). Why does
+Exercise~\ref{ex:limits}(c) also show $U$ has no right adjoint? (c) By Exercise~\ref{ex:moreadj}(b) the dual
+functor sends colimits to limits; this gives Exercise~\ref{ex:reppres} a second time. (d) By
+Exercise~\ref{ex:moreadj}(a), $(A_1\oplus A_2)\otimes B\cong(A_1\otimes B)\oplus(A_2\otimes B)$. Deduce Lax's
+formula (1) of Appendix~4, $\dim U\otimes V=(\dim U)(\dim V)$.
+\end{ex}
+
+\begin{aw}{\S9.5; Corollary 9.17, Proposition 9.18 (quantifiers; three adjoints)}
+For the projection $\pi:M\times M\to M$, the operation $\pi^{-1}:\PP(M)\to\PP(M\times M)$ has both adjoints,
+$\exists\dashv\pi^{-1}\dashv\forall$, where $\exists$ and $\forall$ quantify over the second variable. For a functor
+$f:\cat C\to\cat D$ of small categories, precomposition $f^*:\Sets^{\cat D\op}\to\Sets^{\cat C\op}$ has both
+adjoints, $f_!\dashv f^*\dashv f_*$. For a function $\alpha:J\to I$, pullback $\alpha^*:\Sets/I\to\Sets/J$ has both
+adjoints, given on fibres by sums and by products.
+\end{aw}
+\begin{fs}{Example~1.117; Definition~3.68, \S3.4.3, \S3.4.4; \S7.4.4}
+For a function $f:A\to B$, the preimage $f^*:\PP(B)\to\PP(A)$ has a left adjoint $f_!$ (direct image) and a right
+adjoint $f_*(A')=\{b:f(a)=b\text{ implies }a\in A'\}$. For a functor $F$ between schemas, pulling back instances
+is $\Delta_F$, and it has adjoints $\Sigma_F\dashv\Delta_F\dashv\Pi_F$.
+\end{fs}
+
+\begin{ex}\label{fs:triple}
+\begin{enumerate}[(a),nosep]
+\item Verify both Galois connections of FS's Example~1.117. The first is Exercise~\ref{ex:galois}(d) for
+sets. Does $T^{-1}$ on subspaces also have a right adjoint? (Does it preserve the join $Z_1+Z_2$?)
+\item Take $f=\pi:M\times M\to M$. Show $f_!=\exists$ and $f_*=\forall$ in the sense of Awodey \S9.5. Use this to do FS's
+Exercise~7.66 with $\N\times\Z$.
+\item Awodey derives $\exists y\forall x.\,\psi\vdash\forall x\exists y.\,\psi$ from units and counits. Redo his derivation with
+subsets of a product of sets, using only (1.108) of FS's Proposition~1.107.
+\item Show that FS's $\Sigma_F\dashv\Delta_F\dashv\Pi_F$ is Corollary~9.17 applied to
+$F\op:\cat C\op\to\cat D\op$.
+\item Let $A,B$ be sets regarded as discrete categories and $f:A\to B$ a function. An $A$-instance is a
+family of sets $(X_a)$. Compute $\Delta_f$, $\Sigma_f$ and $\Pi_f$, and match them with Proposition~9.18.
+\item In (e) allow each $X_a$ to be only empty or a one-point set. Show that $\Sigma_f$ and $\Pi_f$ become
+$f_!$ and $f_*$ of (a). So ``there exists'' is a sum and ``for all'' is a product, over the fibres of $f$.
+\item FS \S3.4.4: for the unique functor $!:\cat C\to\cat 1$, $\Sigma_!$ and $\Pi_!$ send an instance to a
+single set. Show these are the colimit and the limit of $I:\cat C\to\Sets$, which is Awodey's
+$\varinjlim\dashv\Delta\dashv\varprojlim$ of \S9.3. For a graph $I$ on $\Gr$, show $\Sigma_!(I)$ is the set of connected
+components and $\Pi_!(I)$ the set of loops.
+\end{enumerate}
+\end{ex}
+
+\begin{aw}{Theorem 9.29 (Freyd), Example 9.33, Proposition 9.35 (adjoint functor theorem)}
+Let $\cat C$ be locally small and complete, and let $U:\cat C\to\cat X$ preserve limits. Then $U$ has a left
+adjoint iff it satisfies the solution set condition. For complete posets, a monotone $f$ has a right
+adjoint iff it preserves all joins, and then $g(q)=\bigvee\{x:f(x)\le q\}$. A small complete category is a
+preorder.
+\end{aw}
+\begin{fs}{Proposition~1.111, Theorem~1.115, Eq.~(1.116)}
+Right adjoints preserve meets. If $Q$ has all meets, a monotone $g:Q\to P$ is a right adjoint iff it preserves
+meets, and then $f(p)=\bigwedge\{q:p\le g(q)\}$.
+\end{fs}
+
+\begin{ex}\label{fs:aft}
+\begin{enumerate}[(a),nosep]
+\item Show that FS's Theorem~1.115 is Awodey's Example~9.33 and its dual, and that Proposition~1.111 is
+Proposition~9.14 for preorders.
+\item Derive Theorem~1.115 from Theorem~9.29. What is the solution set?
+\item Proposition~9.35 says a small complete category is a preorder. Explain why this means FS's
+version, with no solution set condition, could not have been stated for small categories in general.
+\item In FS's Example~1.117, $f^*$ preserves unions and intersections. Deduce the existence of $f_!$ and
+$f_*$ from Theorem~1.115 and compute them from (1.116).
+\item The inclusion $\Sub(X)\to\PP(X)$ preserves intersections. Apply (1.116) to it and recover $\spn$ as
+``the smallest subspace containing $S$'' (Exercise~\ref{ex:galois}(a); Lax Ch.~2, Theorem~6).
+\item In FS's Example~1.97 the map $(3\times-):\Z\to\R$ has the left adjoint $\lceil-/3\rceil$. $\Z$ does not have all
+meets, so Theorem~1.115 does not apply. Does formula (1.116) still produce the adjoint? Which meets does it
+need?
+\item Read Proposition~2.98, and so Awodey's Proposition~6.11, as an application of the theorem to
+$-\otimes v$ (Exercise~\ref{fs:heyting}(b)).
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Monads and algebras (Awodey Ch.~10)}
+%======================================================================
+
+\begin{aw}{Proposition 10.1 (triangle identities)}
+$F\dashv U$ with unit $\eta$ and counit $\epsilon$ iff $U\epsilon\circ\eta_U=1_U$ and $\epsilon_F\circ F\eta=1_F$.
+\end{aw}
+
+\begin{ex}\label{ex:triangle}
+(a) Write out both triangle identities for $F\dashv U$ of Exercise~\ref{ex:free-adj} and verify them.
+(b) For the self-adjoint dual functor of Exercise~\ref{ex:moreadj}(b) the two identities coincide and read
+$(\eta_X)'\circ\eta_{X'}=1_{X'}$. Verify this directly from $(T'l,x)=(l,Tx)$.
+\end{ex}
+
+\begin{aw}{Definition 10.2, Propositions 10.3 and 10.6 (monad)}
+A monad on $\cat C$ is $T:\cat C\to\cat C$ with $\eta:1\to T$ and $\mu:T^2\to T$ satisfying
+$\mu\circ\mu_T=\mu\circ T\mu$ and $\mu\circ\eta_T=1=\mu\circ T\eta$. Every adjunction $F\dashv U$ gives the monad
+$T=UF$, $\mu=U\epsilon_F$, and every monad arises this way.
+\end{aw}
+\begin{remark}
+In the statement of Proposition~10.3 the book prints ``unit $\eta:UF\to1_{\cat C}$ and counit
+$\epsilon:1_{\cat D}\to FU$''. The arrows are reversed: it should read $\eta:1_{\cat C}\to UF$ and
+$\epsilon:FU\to1_{\cat D}$, as in Definition~9.6 and Proposition~10.1.
+\end{remark}
+
+\begin{ex}[The linear combination monad]\label{ex:monad}
+Let $T=UF$ on $\Sets$, so $T(S)$ is the set of formal linear combinations $\sum k_s\delta_s$.
+(a) Describe $\mu_S:T(T(S))\to T(S)$: it expands a formal combination of formal combinations into a formal
+combination. Compute $\mu_S\bigl(2\,\delta_{(\delta_a+\delta_b)}-\delta_{(3\delta_a)}\bigr)$.
+(b) Verify the associativity and unit laws.
+\end{ex}
+
+\begin{aw}{\S10.3 (algebras for a monad)}
+A $T$-algebra is an arrow $\alpha:TA\to A$ with $\alpha\circ\eta_A=1_A$ and $\alpha\circ\mu_A=\alpha\circ T\alpha$.
+They form the Eilenberg--Moore category $\cat C^T$, and there is a comparison functor
+$\Phi:\cat D\to\cat C^T$. $U$ is \emph{monadic} if $\Phi$ is an equivalence.
+\end{aw}
+\begin{lax}{Ch.~1, definition of a linear space, (1)--(9)}
+A set with an addition and a multiplication by scalars, subject to the equations (2)--(9).
+\end{lax}
+
+\begin{ex}[A linear space is an algebra for $T$]\label{ex:em}
+Let $\alpha:T(A)\to A$ be an algebra for the monad of Exercise~\ref{ex:monad}.
+(a) Define $x+y=\alpha(\delta_x+\delta_y)$ and $kx=\alpha(k\delta_x)$. Derive each of Lax's axioms (2)--(9) from the
+two algebra laws. (b) Conversely, show a linear space $X$ gives the algebra $\alpha=U(\epsilon_X)$, and that algebra
+homomorphisms are exactly linear maps. So $U:\Vect\to\Sets$ is monadic. (c) Awodey does the same for monoids
+in Example~10.7. Which of the two algebra laws is ``a linear combination of linear combinations is a linear
+combination''?
+\end{ex}
+
+\begin{aw}{Example 10.4 (monads on posets)}
+A monad on a poset $P$ is a closure operator: monotone $T:P\to P$ with $p\le Tp$ and $TTp\le Tp$.
+\end{aw}
+
+\begin{ex}\label{ex:closure}
+Show that each of these is a closure operator on $\PP(X)$ (in (c), $X=\R^n$), and
+identify its algebras, i.e.\ the sets with $TS=S$: (a) $S\mapsto\spn(S)$; (b) $S\mapsto(S\ann)^\top$, the monad
+of the adjunction in Exercise~\ref{ex:galois}(b); (c) the closed convex hull of Lax Ch.~12.
+\end{ex}
+
+%======================================================================
+\section*{A reading order}
+\addcontentsline{toc}{section}{A reading order}
+\begin{longtable}{@{}p{1.3cm}p{5.1cm}p{4.4cm}p{3.4cm}@{}}
+\toprule
+Awodey & Have read in Lax & Have read in FS & Exercises here \\
+\midrule
+\endhead
+Ch.~1 & Ch.~1; Ch.~3 to Theorem~4; Ch.~4 to (10)$'$ & \S3.2.1, \S3.2.3 & \ref{ex:cats}--\ref{fs:free} \\
+Ch.~2 & Ch.~1 (quotient, Theorem~5); Ch.~3, Cor.~B & & \ref{ex:monoepi}--\ref{ex:product} \\
+Ch.~3 & Ch.~2; Ch.~3 to Theorem~6; Ch.~4 block form & & \ref{ex:coproduct}--\ref{ex:dualthm} \\
+Ch.~4 & Ch.~3, Theorem~2; Ch.~5 to Corollary~3 & \S3.2.2 & \ref{ex:groupobj}--\ref{fs:presented} \\
+Ch.~5 & Ch.~1, Theorem~7; Ch.~2, Theorem~4 & & \ref{ex:sub}--\ref{ex:reppres} \\
+Ch.~6 & Appendix~4 to Theorem~1 & \S2.2.1, \S2.5.1--2.5.2, \S7.4.2 & \ref{ex:ccc}, \ref{fs:heyting} \\
+Ch.~7 & Ch.~4 (14)--(16); Ch.~5; Ch.~6; Ch.~7 to Theorem~9 & \S4.4.3, \S5.3.3, \S5.4.1--5.4.2 & \ref{ex:natural}--\ref{fs:mat} \\
+Ch.~8 & Ch.~4, Gaussian elimination & \S3.3, \S7.2 & \ref{ex:yoneda}--\ref{fs:topos} \\
+Ch.~9 & Ch.~2, Theorems~5, 6 & \S1.4, \S3.4 & \ref{ex:free-adj}--\ref{fs:aft} \\
+Ch.~10 & Ch.~1 axioms; Ch.~12 (closed convex hull) & \S1.4.4 & \ref{ex:triangle}--\ref{ex:closure} \\
+\bottomrule
+\end{longtable}
+
+\section*{What does not pair}
+\addcontentsline{toc}{section}{What does not pair}
+\textbf{In Awodey, illustrated by neither book:} foundations (\S1.8); the $\lambda$-calculus (\S6.6), which FS
+only gesture at in \S7.4.6; Stone duality (\S7.3), though it has the same shape as $\FinVect\op\simeq\FinVect$;
+locally cartesian closed categories beyond Proposition~9.18 (\S9.7); comonads and algebras for endofunctors
+(\S10.4--10.5).
+
+\textbf{In Lax, with no counterpart in Awodey:} everything that depends on the order or topology of $\R$ and
+$\C$ rather than on linear structure: Ch.~5's signed volume, the analysis in Ch.~6 (iteration, stability),
+Ch.~7 from the Schwarz inequality on, and Ch.~8--18. The categorical content of those chapters uses notions
+outside Awodey's book (categories of Euclidean and normed spaces, with isometries or bounded maps as arrows).
+
+\textbf{In FS, beyond Awodey:} enriched categories and Lawvere metric spaces (\S2.3--2.5), profunctors and
+compact closed categories (Ch.~4), props and signal flow graphs beyond $\cat{Mat}(R)$ (Ch.~5), cospans,
+hypergraph categories and operads (Ch.~6), and sheaves on a space with their modalities (\S7.3, \S7.4.5,
+\S7.5).
+\end{document}

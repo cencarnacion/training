@@ -1,0 +1,1583 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\spn}{span}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 12\\[2pt]
+\large Convexity\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, theorem and numbered example of Chapter~12 is stated with Lax's own label
+(Theorem~4, equation~(13)$_U$, (28)$'$, \dots). Earlier chapters are cited as ``Ch.~3, Corollary~A$'$''.
+Lax's Chapter~12 has no section headings, so the sections below are topical and follow the order of the
+text. After each result the book's argument is outlined when it has steps worth separating. Every step
+the book skips (``clearly'', ``it is easy to verify'', ``it is easy to show'', a sketch of a proof, or a
+result stated as a book exercise) is marked \gapref{gap:thm2} and points to a numbered \emph{gap
+exercise}. Gap exercises are numbered consecutively through the chapter. Doing all of them gives
+complete proofs from earlier material.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Standing assumptions.} $X$ is a linear space over the reals, of finite dimension $n$ unless
+stated otherwise, and $X'$ is its dual (Ch.~2). From analysis we assume the completeness of the real
+numbers: a nonempty set of reals that is bounded above has a least upper bound. The definitions of
+\emph{interior point}, \emph{open}, \emph{closed} and \emph{bounded} in this chapter are Lax's ``linear''
+ones, which use only line segments and rays. They are compared with the usual topological notions in
+the last section, where Ch.~7, Theorem~16 (a bounded sequence in a finite-dimensional Euclidean space
+has a convergent subsequence) is used.
+
+Notation: $l,m$ are linear functions on $X$; $p_K$ is the gauge function of $K$ and $q_S$ the support
+function of $S$. Sums and differences of sets are $K+H=\{x+y:x\in K,\ y\in H\}$ and
+$K-H=\{x-y:x\in K,\ y\in H\}$; $K-x_0$ means $K-\{x_0\}$. The supremum of the empty set is $-\infty$.
+
+\textbf{Misprints and corrections.} The chapter has two wrong cross-references and a few small
+misprints. Two statements need a small repair: Theorem~6 must exclude $l=0$, and the closed chain in
+the proof of Theorem~11 must have even length. Each is treated where it occurs and listed again in the
+final section.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (a
+triangle in the plane, a $3\times3$ matrix, four half-planes) on which you compute the objects the section
+defines and check its statements by hand. They need only the definitions and statements of the section,
+so read those first, do the warm-ups, and then start on the proofs. Answers are in the last section; the
+numerical answers were checked by machine.
+
+%======================================================================
+\section{Convex sets}
+%======================================================================
+
+\subsection*{Warm-ups}
+One set is used throughout the chapter: the open triangle $T$ in the $(u,v)$ plane with vertices
+$(-1,-1)$, $(2,-1)$, $(-1,2)$,
+\[
+T=\{(u,v):\ -u<1,\ \ -v<1,\ \ u+v<1\},
+\]
+and the closed triangle $\bar T$, given by the same three inequalities with $\le$ in place of $<$. A
+linear function on the plane is written $l(u,v)=au+bv$, or $l=(a,b)$ for short.
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+\fill[gray!22] (-1,-1) -- (2,-1) -- (-1,2) -- cycle;
+\draw[->,gray] (-2,0) -- (3,0) node[right,black] {$u$};
+\draw[->,gray] (0,-1.8) -- (0,2.8) node[above,black] {$v$};
+\draw[dashed] (-1,-1) -- (2,-1) -- (-1,2) -- cycle;
+\fill (-1,-1) circle (1.3pt) node[below left] {$(-1,-1)$};
+\fill (2,-1) circle (1.3pt) node[below right] {$(2,-1)$};
+\fill (-1,2) circle (1.3pt) node[above left] {$(-1,2)$};
+\fill (0,0) circle (1.3pt);
+\node at (-0.45,0.45) {$T$};
+\node[right] at (0.6,0.6) {$u+v=1$};
+\node[left] at (-1,0.5) {$u=-1$};
+\node[below] at (1.05,-1) {$v=-1$};
+\end{tikzpicture}
+\end{center}
+
+\begin{warm}[The three half-spaces]\label{w:halfspaces}
+Each of the three inequalities defining $T$ is an open half-space (3). Name $l$ and $c$ for each. Which of
+the points $(0,0)$, $(\tfrac12,\tfrac14)$, $(1,0)$, $(1,-\tfrac12)$, $(-1,0)$, $(2,-2)$ lie in $T$? Which
+lie in $\bar T$?
+\end{warm}
+
+\begin{warm}[A segment]\label{w:segment}
+Let $x=(1,-\tfrac12)$ and $y=(-\tfrac12,1)$. Compute the points $ax+(1-a)y$ of (1) for
+$a=0,\tfrac13,\tfrac12,1$. Evaluate $l(u,v)=u+v$ at each of them and check
+$l(ax+(1-a)y)=al(x)+(1-a)l(y)$. Are the four points in $T$?
+\end{warm}
+
+\begin{warm}[A set that is not convex]\label{w:nonconvex}
+Let $S=\{(u,v):uv\ge0\}$, and $x=(2,1)$, $y=(-1,-2)$. Both points are in $S$. Write $ax+(1-a)y$ in
+coordinates and find all $a$ in $[0,1]$ for which it is not in $S$.
+\end{warm}
+
+\begin{warm}[Theorem 1 on examples]\label{w:thm1}
+\begin{enumerate}[(a)]
+\item List the vertices of $T\cap\{(u,v):u<0\}$.
+\item Let $K$ be the segment with endpoints $(0,0)$, $(1,0)$ and $H$ the segment with endpoints $(0,0)$,
+$(1,1)$. List the vertices of $K+H$. Write $(\tfrac32,\tfrac12)$ as $x+y$ with $x$ in $K$, $y$ in $H$.
+\item Describe $T+T$ by three inequalities.
+\end{enumerate}
+\end{warm}
+
+\begin{defn}{Definition (line segment, convex set)}
+For $x,y$ in $X$ the \emph{line segment} with endpoints $x$ and $y$ is the set of points
+\[
+ax+(1-a)y,\qquad 0\le a\le1.\tag{1}
+\]
+A set $K$ in $X$ is \emph{convex} if, whenever $x$ and $y$ belong to $K$, all points of the line segment
+with endpoints $x,y$ belong to $K$.
+\end{defn}
+
+\begin{result}{Examples of convex sets (a)--(e)}
+(a) $K=X$. (b) $K=\emptyset$. (c) $K=\{x\}$, a single point. (d) $K=$ any line segment.
+(e) For a linear function $l$ on $X$ and a number $c$, the sets
+\begin{align*}
+&l(x)=c,\ \text{called a \emph{hyperplane},}\tag{2}\\
+&l(x)<c,\ \text{called an \emph{open half-space},}\tag{3}\\
+&l(x)\le c,\ \text{called a \emph{closed half-space}.}\tag{4}
+\end{align*}
+\end{result}
+
+\begin{result}{Concrete examples of convex sets (f), (g)}
+(f) $X$ the space of all polynomials with real coefficients, $K$ the subset of all polynomials that are
+positive at every point of the interval $(0,1)$.
+(g) $X$ the space of real, self-adjoint matrices, $K$ the subset of positive matrices.
+\end{result}
+
+\begin{gap}[The examples; (c) = Book Ex.~1]\label{gap:examples}
+\begin{enumerate}[(a)]
+\item Verify (a)--(c) and (e). For (e) use $l(ax+(1-a)y)=al(x)+(1-a)l(y)$. (In (2)--(4) the book
+tacitly takes $l\ne0$. What are the three sets when $l=0$?)
+\item Verify (d): if $u=ax+(1-a)y$ and $v=bx+(1-b)y$ with $a,b\in[0,1]$, write $cu+(1-c)v$ in the form
+(1).
+\item (Book Ex.~1.) Verify that (f) and (g) are convex. For (g), a real symmetric $M$ is positive if
+$(x,Mx)>0$ for all $x\ne0$ (Ch.~10), and $(x,(aM+(1-a)N)x)=a(x,Mx)+(1-a)(x,Nx)$.
+\item Show that $K$ is convex iff $aK+(1-a)K\subseteq K$ for all $0\le a\le1$.
+\item Show that the unit circle $\{x\in\R^2:\nrm x=1\}$ and the union of two distinct points are not
+convex.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1}
+(a) The intersection of any collection of convex sets is convex.
+(b) The sum of two convex sets is convex, where the sum of two sets $K$ and $H$ is defined as the set of
+all sums $x+y$, $x$ in $K$, $y$ in $H$.
+\end{result}
+
+\begin{gap}[= Book Ex.~2 (solution in book appendix): prove Theorem 1]\label{gap:thm1}
+\begin{enumerate}[(a)]
+\item Prove (a). The collection may be infinite, and the intersection may be empty.
+\item Prove (b). \emph{Hint:} for $x=u+z$, $y=v+w$ with $u,v\in H$ and $z,w\in K$,
+$ax+(1-a)y=\bigl(au+(1-a)v\bigr)+\bigl(az+(1-a)w\bigr)$.
+\item Show that for $K$ convex and $k$ real, $kK=\{kx:x\in K\}$ is convex. Deduce that $K-H$ is convex
+when $K$ and $H$ are.
+\item Let $T:X\to U$ be linear. Show that the image of a convex set under $T$ and the inverse image of a
+convex set under $T$ are convex. (Part (b) is the special case $T(x,y)=x+y$ on $X\times X$.)
+\item (``A triangle in the plane is the intersection of three half-planes.'') Show that the open triangle
+with vertices $(0,0)$, $(1,0)$, $(0,1)$ is $\{u>0\}\cap\{v>0\}\cap\{u+v<1\}$, and write each of the three
+sets in the form (3).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Interior points, open convex sets, the gauge function}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Interior points by hand]\label{w:interior}
+Take $x=(0,0)$ and $y=(3,1)$. Find all $t>0$ for which $x+ty$ is in $T$. Do the same for $y=(-2,1)$.
+Now take the point $x=(1,0)$ of $\bar T$. Find a $y$ for which $x+ty$ is in $\bar T$ for no $t>0$. Is
+$(1,0)$ an interior point of $\bar T$?
+\end{warm}
+
+\begin{warm}[The gauge function from the definition]\label{w:gaugedef}
+For $x=(3,1)$ find all $r>0$ with $x/r$ in $T$, and read off $p_T(x)$ from (5). Do the same for
+$(-2,1)$, $(1,-3)$, $(\tfrac12,\tfrac14)$ and $(0,0)$. Guess a formula for $p_T(u,v)$.
+\end{warm}
+
+\begin{warm}[Theorem 2 on the triangle]\label{w:gaugethm2}
+Use $p_T(u,v)=\max(-u,\,-v,\,u+v)$.
+\begin{enumerate}[(a)]
+\item Compute $p_T(6,2)$ and compare with $p_T(3,1)$.
+\item For $x=(3,1)$, $y=(-2,1)$ compare $p_T(x+y)$ with $p_T(x)+p_T(y)$. Do the same for $x=(3,1)$,
+$y=(1,1)$.
+\item Use Theorem~2(d) to decide which of $(\tfrac12,\tfrac14)$, $(1,0)$, $(3,1)$ are in $T$.
+\item Compare $p_T(-3,-1)$ with $p_T(3,1)$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Book Ex.~5 and Ex.~6 on an example]\label{w:gauges}
+Compute the gauge function at $x=(3,-4)$ for each of: the open disk $\nrm x<2$; the open square
+$Q=\{|u|<1,\ |v|<1\}$; the quarter-plane $u<1$, $v<1$; the strip $|u|<1$; the triangle $T$.
+\end{warm}
+
+\begin{warm}[Book Ex.~7 on an example]\label{w:ex7}
+The function $p(u,v)=|u|+2|v|$ is positive homogeneous and subadditive. List the vertices of
+$K=\{p<1\}$. Is $(\tfrac12,\tfrac15)$ in $K$? Is $(\tfrac12,\tfrac14)$? Now take $p(u,v)=u$, so that
+$K=\{u<1\}$. Compare $p(-3,0)$ with the value at $(-3,0)$ of the gauge function of $K$.
+\end{warm}
+
+\begin{defn}{Definition (interior point)}
+A point $x$ is an \emph{interior point} of a set $S$ in $X$ if for every $y$ in $X$, $x+yt$ belongs to
+$S$ for all sufficiently small positive $t$.
+\end{defn}
+
+\begin{defn}{Definition (open convex set)}
+A convex set $K$ in $X$ is \emph{open} if every point in it is an interior point.
+\end{defn}
+
+\begin{gap}[= Book Ex.~3 and Ex.~4; more examples]\label{gap:open}
+\begin{enumerate}[(a)]
+\item (Book Ex.~3.) Show that an open half-space (3) is an open convex set. \emph{Hint:}
+$l(x+ty)=l(x)+tl(y)<c$ as soon as $t\,|l(y)|<c-l(x)$.
+\item (Book Ex.~4.) Show that if $A$ is an open convex set and $B$ is convex, then $A+B$ is open and
+convex. \emph{Hint:} $(a+b)+ty=(a+ty)+b$.
+\item Show that the intersection of finitely many open convex sets is open and convex. Show that this fails
+for infinite collections: in $X=\R$, $\bigcap_k(-1/k,1/k)=\{0\}$.
+\item Show that $X$ and $\emptyset$ are open, and that for $l\ne0$ a hyperplane (2) and a closed half-space
+(4) are not open. Show that a single point is open only if $X=\{0\}$.
+\item Show that example (g) is open in the space of real symmetric $n\times n$ matrices. \emph{Hint:} if $m>0$
+is the smallest eigenvalue of $M$, then $(x,(M+tY)x)\ge(m-t\nrm Y)\nrm x^2$ by Ch.~8, (37).
+\item Show that in example (f) the polynomial $1$ is an interior point of $K$ but the polynomial $t$ is not
+(consider $t-s$ for small $s>0$). So (f) is not open. Here $X$ is infinite-dimensional.
+\item Let $x$ be an interior point of $S$ and $y\in X$. Applying the definition to $y$ and to $-y$, show
+that there is $\delta>0$ with $x+ty\in S$ for all $0<|t|<\delta$. The definition does not say that $x$
+itself belongs to $S$. Show that it does when $S$ is convex and $X\ne\{0\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (gauge function)}
+Let $K$ be an open convex set that contains the vector $0$. Its \emph{gauge function} $p_K=p$ is defined
+for every $x$ in $X$ by
+\[
+p(x)=\inf r,\qquad r>0\ \text{ and }\ \frac xr\ \text{in } K.\tag{5}
+\]
+\end{defn}
+
+\begin{gap}[= Book Ex.~5 and Ex.~6 (Ex.~6: solution in book appendix)]\label{gap:gaugeex}
+\begin{enumerate}[(a)]
+\item (Book Ex.~5.) Let $X$ be a Euclidean space and $K$ the open ball of radius $a$ centered at the origin,
+$\nrm x<a$. (i) Show that $K$ is a convex set (triangle inequality, Ch.~7, Theorem~3). (ii) Show that the gauge
+function of $K$ is $p(x)=\nrm x/a$. Also show $K$ is open: $\nrm{x+ty}\le\nrm x+t\nrm y$.
+\item (Book Ex.~6.) In the $(u,v)$ plane take $K$ to be the quarter-plane $u<1$, $v<1$. Show that the gauge
+function of $K$ is
+\[
+p(u,v)=\begin{cases}0&\text{if }u\le0,\ v\le0,\\ v&\text{if }0<v,\ u\le0,\\ u&\text{if }0<u,\ v\le0,\\
+\max(u,v)&\text{if }0<u,\ 0<v.\end{cases}
+\]
+\emph{Hint:} for $r>0$, $(u,v)/r\in K$ iff $r>u$ and $r>v$. So $p(u,v)=\max(u,v,0)$ in all four cases.
+\item Show that the gauge function of $K=X$ is identically $0$, and that the gauge function of the strip
+$|u|<1$ in the $(u,v)$ plane is $|u|$. In general show $p(x)=0$ iff $K$ contains the whole ray
+$\{tx:t\ge0\}$.
+\item In $X=\R$ let $K=(-1,2)$. Show $p(x)=x/2$ for $x\ge0$ and $p(x)=-x$ for $x<0$. So $p(-x)\ne p(x)$ in
+general.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+(a) The gauge function $p$ of an open convex set $K$ that contains the origin is well-defined for every
+$x$.
+(b) $p$ is \emph{positive homogeneous}:
+\[
+p(ax)=ap(x)\qquad\text{for }a>0.\tag{6}
+\]
+(c) $p$ is \emph{subadditive}:
+\[
+p(x+y)\le p(x)+p(y).\tag{7}
+\]
+(d) $p(x)<1$ iff $x$ is in $K$.
+\end{result}
+
+\begin{outline}
+Call the set of $r>0$ for which $x/r$ is in $K$ \emph{admissible} for $x$.
+\begin{enumerate}[(a)]
+\item The set of admissible $r$ is nonempty because $0$ is an interior point of $K$ \gapref{gap:thm2}.
+\item If $r$ is admissible for $x$ and $a>0$, then $ar$ is admissible for $ax$.
+\item Let $s$, $t$ be positive numbers with $p(x)<s$, $p(y)<t$ (8). By the definition of $p$ as an
+infimum, $s$ and $t$ are admissible for $x$ and $y$, so $x/s$ and $y/t$ belong to $K$. The point
+\[
+\frac{x+y}{s+t}=\frac s{s+t}\,\frac xs+\frac t{s+t}\,\frac yt\tag{9}
+\]
+lies on the segment connecting $x/s$ and $y/t$, so it is in $K$. Hence $s+t$ is admissible for $x+y$ and
+$p(x+y)\le s+t$ (10). Since $s$ and $t$ can be chosen arbitrarily close to $p(x)$ and $p(y)$, (7) follows.
+\item If $p(x)<1$ there is an admissible $r<1$. Then $x/r\in K$, and $x=r(x/r)+(1-r)0$ lies on the segment
+with endpoints $0$ and $x/r$, so $x\in K$. Conversely let $x\in K$. Since $x$ is an interior point,
+$x+\eps x\in K$ for small $\eps>0$. So $r=1/(1+\eps)$ is admissible and $p(x)\le1/(1+\eps)<1$.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~189 the book writes ``$(x+y)/s+t$ belongs to $K$''; it means $(x+y)/(s+t)$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 2]\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item In (a), show that $r=1/t$ is admissible for $x$ when $tx\in K$, $t>0$. Show also that $p(x)\ge0$ for
+all $x$ and $p(0)=0$.
+\item (``By definition of $p$ as inf, $s$ and $t$ are admissible.'') Show that if $r$ is admissible for
+$x$ and $r'>r$, then $r'$ is admissible. \emph{Hint:} $x/r'$ is on the segment from $0$ to $x/r$. Conclude
+that every $s>p(x)$ is admissible.
+\item Write out (b): the set of admissible numbers for $ax$ is $a$ times the set for $x$.
+\item In (c), check the identity (9) and that the two coefficients are nonnegative with sum $1$. Then make
+``arbitrarily close'' precise: (10) holds for $s=p(x)+\eps$, $t=p(y)+\eps$ for every $\eps>0$.
+\item Show that for an open $K$ the infimum in (5) is not attained when $p(x)>0$: the set of admissible
+$r$ is the open interval $(p(x),\infty)$. (Use (d) and (6).)
+\item Which parts of the proof use that $K$ is open, rather than only that $K$ is convex with $0$ as an
+interior point? Show that for every convex $K$ having $0$ as an interior point, (a), (b), (c) hold and
+\[
+\{x:p(x)<1\}\subseteq K\subseteq\{x:p(x)\le1\}.
+\]
+This is used in Theorem~7.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~7 (solution in book appendix); the converse of Theorem 2]\label{gap:converse2}
+Let $p$ be a positive homogeneous, subadditive function on $X$.
+\begin{enumerate}[(a)]
+\item Show $p(0)=0$ and $p(x)+p(-x)\ge0$.
+\item (Book Ex.~7.) Prove that the set $K$ consisting of all $x$ for which $p(x)<1$ is convex and open.
+\emph{Hint:} $p(ax+(1-a)y)\le ap(x)+(1-a)p(y)$ for $0<a<1$, and $p(x+ty)\le p(x)+tp(y)$ for $t>0$.
+\item Show that the gauge function of this $K$ is $\max(p(x),0)$. So $p_K=p$ iff $p\ge0$. (A linear
+function $p=l\ne0$ is positive homogeneous and subadditive but is not a gauge function.)
+\item Conclude that $K\mapsto p_K$ is a one-to-one correspondence between the open convex sets containing $0$
+and the nonnegative, positive homogeneous, subadditive functions on $X$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Separation by a hyperplane. The Hahn--Banach theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Theorem 3 on the triangle]\label{w:sep3}
+\begin{enumerate}[(a)]
+\item Let $y=(2,2)$. Find $l$ and $c$ with $l<c$ on $T$ and $l(y)=c$, as in (11), (12). Divide by $c$ to
+get the form $c=1$, and check (13), $l\le p_T$, at the points $(3,1)$, $(-2,1)$, $(1,-3)$.
+\item Do the same for $y=(1,0)$.
+\item Let $y=(2,-1)$. Check that $l=(1,1)$ and $l=(0,-1)$ both satisfy (11), (12) with $c=1$, and so does
+$a\,(1,1)+(1-a)(0,-1)$ for $0\le a\le1$. So $l$ is not unique.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Theorem 5 on the line]\label{w:intervals}
+In $X=\R$ let $K=(0,1)$ and $H=(2,5)$. Find $K-H$. With $l(x)=x$, find all $d$ that satisfy Theorem~5.
+\end{warm}
+
+\begin{warm}[Theorem 5 in the plane]\label{w:sep5}
+Let $K=T$ and $H=\{(u,v):u>1,\ v>1\}$. For $l=(1,1)$ compute $\sup_Kl$ and $\inf_Hl$, and find all $d$
+that satisfy Theorem~5. Does $l=(1,0)$ separate $K$ and $H$?
+\end{warm}
+
+\begin{warm}[One step of Hahn--Banach]\label{w:hbstep}
+Let $p=p_T$, let $U$ be the $u$-axis and $z=(0,1)$.
+\begin{enumerate}[(a)]
+\item Compute $p_T(u,0)$. For which $c$ does $l(u,0)=cu$ satisfy (13)$_U$?
+\item Take $c=0$. The extension is $l(u,v)=av$. Compute $p_T(u,1)$ and $p_T(u,-1)$ as functions of $u$,
+then the largest number on the left of (15) and the smallest on the right. Which $a$ are allowed?
+\item Take $c=1$, so the extension is $l(u,v)=u+av$. Which $a$ are allowed?
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Theorem 3}
+Let $K$ be an open convex set, and let $y$ be a point not in $K$. Then there is an open half-space
+containing $K$ but not $y$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item We must construct a linear function $l$ and a number $c$ such that
+\[
+l(x)<c\ \text{ for all $x$ in $K$}\quad(11),\qquad l(y)=c.\quad(12)
+\]
+\item Assume $0$ lies in $K$; otherwise shift $K$. Setting $x=0$ in (11) gives $0<c$, and we may set $c=1$
+\gapref{gap:thm3}.
+\item Let $p$ be the gauge function of $K$. By Theorem~2(d), (11) reads: if $p(x)<1$ then $l(x)<1$
+(11)$'$. This holds if
+\[
+l(x)\le p(x)\qquad\text{for all }x.\tag{13}
+\]
+So it suffices to find a linear $l$ that satisfies (13) and has $l(y)=1$.
+\item The two requirements are compatible on the line through $y$. Requiring $l(y)=1$ forces $l(ky)=k$,
+and (13) for $x=ky$ says $k=l(ky)\le p(ky)$ (14). For $k>0$ this is, by (6), $k\le kp(y)$ (14)$'$, true
+because $y\notin K$ gives $p(y)\ge1$ by Theorem~2(d). For $k<0$ the left side of (14) is negative and
+the right side is nonnegative by the definition (5).
+\item It remains to extend $l$ from the line through $y$ to all of $X$ so that (13) holds. This is
+Theorem~4.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~190 the book says that for $k$ negative the right-hand side of (14) ``is positive''. A gauge
+function is only nonnegative (Ex.~\ref{gap:gaugeex}(c)), which is all that is needed.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 3]\label{gap:thm3}
+\begin{enumerate}[(a)]
+\item (``Otherwise shift $K$.'') Let $x_0\in K$. Show $K-x_0$ is an open convex set containing $0$ and not
+containing $y-x_0$. If $l(x)<1$ on $K-x_0$ and $l(y-x_0)=1$, show (11), (12) hold for $K$, $y$ with
+$c=1+l(x_0)$.
+\item (``We may set $c=1$.'') If $l$, $c$ satisfy (11), (12) and $c>0$, show $l/c$ and $1$ do.
+\item Show $y\ne0$, so that $l(ky)=k$ defines a linear function on the one-dimensional subspace $U$ of
+multiples of $y$. Check (14) for $k>0$, $k=0$ and $k<0$ separately.
+\item Derive (11)$'$ from (13), and assemble the proof using Theorem~4 with this $U$ and $p=p_K$. Why is
+$l\ne0$?
+\item Treat the case $K=\emptyset$ separately: any $l\ne0$ with $c=l(y)$ will do.
+\item (Openness is needed.) In the $(u,v)$ plane let $K=\{v>0\}\cup\{(u,0):u>0\}$ and $y=0$. Show $K$ is
+convex and $y\notin K$, but no $l$ satisfies $l(x)<l(y)$ for all $x\in K$. \emph{Hint:} $l(u,v)=au+bv$
+must be negative on $\{v>0\}$, which forces $a=0$.
+\item (Convexity is needed.) Give an open set in the plane, not convex, and a point $y$ outside it for
+which Theorem~3 fails. (A punctured disk and its center.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4 (Hahn--Banach)}
+Let $p$ be a real-valued positive homogeneous subadditive function defined on a linear space $X$ over
+$\R$. Let $U$ be a subspace of $X$ on which a linear function $l$ is defined, satisfying (13):
+\[
+l(u)\le p(u)\qquad\text{for all $u$ in $U$.}\tag*{(13)$_U$}
+\]
+Then $l$ can be extended to all of $X$ so that (13) is satisfied for all $x$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item By induction it suffices to extend $l$ to the subspace $V$ spanned by $U$ and one vector $z$ not in
+$U$. $V$ consists of all vectors $v=u+tz$, $u$ in $U$, $t$ real.
+\item By linearity $l(v)=l(u)+tl(z)$, so the value $l(z)=a$ determines $l$ on $V$: $l(v)=l(u)+ta$. We must
+choose $a$ so that
+\[
+l(u)+ta\le p(u+tz)\tag*{(13)$_V$}
+\]
+for all $u$ in $U$ and all real $t$.
+\item Divide (13)$_V$ by $|t|$. For $t>0$, with $u^*=u/t$, we get $l(u^*)+a\le p(u^*+z)$ (14)$_+$. For $t<0$,
+with $u^{**}=-u/t$, we get $l(u^{**})-a\le p(u^{**}-z)$ (14)$_-$. ``Clearly'' (13)$_V$ holds for all $u$
+and $t$ iff (14)$_+$ and (14)$_-$ hold for all $u^*$, $u^{**}$ in $U$ \gapref{gap:hb}.
+\item Rewrite (14)$_\pm$ as
+\[
+l(u^{**})-p(u^{**}-z)\le a\le p(u^*+z)-l(u^*).
+\]
+``Clearly'' such an $a$ exists iff every number on the left is $\le$ every number on the right:
+\[
+l(u^{**})-p(u^{**}-z)\le p(u^*+z)-l(u^*)\tag{15}
+\]
+for all $u^*$, $u^{**}$ in $U$. Equivalently $l(u^{**})+l(u^*)\le p(u^*+z)+p(u^{**}-z)$ (15)$'$.
+\item Proof of (15)$'$: by linearity and (13)$_U$, $l(u^{**})+l(u^*)=l(u^{**}+u^*)\le p(u^{**}+u^*)$, and by
+subadditivity $p(u^{**}+u^*)=p(u^{**}-z+u^*+z)\le p(u^{**}-z)+p(u^*+z)$.
+\item ``Repeating this $n$ times'' extends $l$ to all of $X$ \gapref{gap:hb}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 4]\label{gap:hb}
+\begin{enumerate}[(a)]
+\item Show that every $v\in V$ has a \emph{unique} representation $v=u+tz$, and that $l(u+tz)=l(u)+ta$
+defines a linear function on $V$ that extends $l$, for any real $a$.
+\item Derive (14)$_+$ and (14)$_-$ from (13)$_V$, using $l(u/t)=l(u)/t$ and (6) (which needs a
+\emph{positive} factor, hence the division by $|t|$). Conversely recover (13)$_V$ for $t>0$ and $t<0$ from
+(14)$_\pm$. What is (13)$_V$ for $t=0$?
+\item (``Clearly, this is possible iff \dots'') Let $L$ be the set of numbers on the left of (15) and $R$ the
+set on the right. Using (15), show $L$ is bounded above, $\sup L\le\inf R$, and that any $a$ with
+$\sup L\le a\le\inf R$ works. This uses the completeness of the reals.
+\item Write out the induction. If $\dim X=n$ and $\dim U=k$, how many one-dimensional extensions are needed?
+(Not $n$ but $n-k$: complete a basis of $U$ to a basis of $X$, Ch.~1, Theorem~4.)
+\item (The extension is not unique in general.) In $X=\R^2$ let $U$ be the $x_1$-axis and $l(u)=u_1$. For
+$p(x)=|x_1|+|x_2|$ show that the extensions satisfying (13) are exactly $l(x)=x_1+ax_2$ with $|a|\le1$. For
+$p(x)=(x_1^2+x_2^2)^{1/2}$ show that only $a=0$ works.
+\item Check that the proof nowhere uses $p\ge0$, nor that $X$ is finite-dimensional except in step~6.
+\item Show that if in addition $p(-x)=p(x)$ for all $x$, then the extended $l$ satisfies $|l(x)|\le p(x)$.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+(Book's Note, p.~192.) The Hahn--Banach theorem holds in infinite-dimensional spaces. The proof is the
+same, ``with some added logical prestidigitation'' (transfinite induction or Zorn's lemma, replacing step~6).
+\end{remark}
+
+\begin{result}{Theorem 5}
+Let $K$ and $H$ be open convex sets that are disjoint. Then there is a hyperplane that separates them.
+That is, there is a linear function $l$ and a constant $d$ such that
+\[
+l(x)<d\ \text{ on }K,\qquad l(y)>d\ \text{ on }H.
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item The difference $K-H$, the set of all $x-y$ with $x$ in $K$, $y$ in $H$, is ``easily verified'' to be an
+open convex set. Since $K$ and $H$ are disjoint, $K-H$ does not contain the origin \gapref{gap:thm5}.
+\item By Theorem~3 with $y=0$, and therefore $c=0$, there is a linear $l$ that is negative on $K-H$:
+$l(x-y)<0$, that is, $l(x)<l(y)$ for all $x$ in $K$, $y$ in $H$.
+\item By the completeness of the real numbers there is a number $d$ with $l(x)\le d\le l(y)$ for all $x$
+in $K$, $y$ in $H$.
+\item Since both $K$ and $H$ are open, the sign of equality cannot hold.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 5]\label{gap:thm5}
+Assume $K$ and $H$ are nonempty.
+\begin{enumerate}[(a)]
+\item Show $K-H=K+(-H)$ is open and convex (Ex.~\ref{gap:thm1}(c), Ex.~\ref{gap:open}(b)).
+\item Show $0\in K-H$ iff $K$ and $H$ have a common point.
+\item In step 2 the set $K-H$ does not contain $0$, so Theorem~3 is used in the form (11), (12) rather than
+in the normalized form $c=1$. Why is $c=0$?
+\item In step 3 take $d=\sup_{x\in K}l(x)$. Why is this finite, and why is $d\le l(y)$ for all $y\in H$?
+\item In step 4, suppose $l(x)=d$ for some $x\in K$. Choose $z$ with $l(z)>0$ (why is $l\ne0$?) and use
+that $x$ is an interior point of $K$ to get a point of $K$ where $l>d$. Argue likewise for $H$.
+\item Show that the conclusion can fail for disjoint convex sets that are not open: $K=\{v\le0\}$ and
+$H=\{v>0\}$ in the $(u,v)$ plane.
+\item Show that the nonemptiness assumption cannot be dropped: for $K=\emptyset$, $H=X$ the only $l$ bounded
+below on $H$ is $l=0$, which does not define a hyperplane.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The support function}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[The support function of the triangle]\label{w:suppT}
+For $l=(a,b)$, explain why $q_T(l)=\max(-a-b,\ 2a-b,\ -a+2b)$. Evaluate $q_T$ at $l=(1,0)$, $(0,1)$,
+$(1,1)$, $(-1,0)$, $(-1,-1)$, $(1,-1)$. Check subadditivity for $(1,0)+(0,1)$, and compare $q_T(2,-2)$
+with $q_T(1,-1)$.
+\end{warm}
+
+\begin{warm}[Book Ex.~10 on an example]\label{w:suppunion}
+The open square $Q=\{|u|<1,\ |v|<1\}$ has $q_Q(l)=|a|+|b|$. Compute $q_{Q\cup T}(l)$ for $l=(1,-1)$,
+$(-1,-1)$, $(1,1)$, $(-1,0)$.
+\end{warm}
+
+\begin{warm}[Book Ex.~9 on an example]\label{w:suppsum}
+What is the supremum of $u$ over $Q+T$? Compare with $q_Q(1,0)+q_T(1,0)$. Compute $q_{Q+T}(l)$ for
+$l=(1,1)$ and $l=(1,-1)$.
+\end{warm}
+
+\begin{warm}[Theorem 6 on the triangle]\label{w:thm6}
+\begin{enumerate}[(a)]
+\item For $x=(\tfrac12,\tfrac14)$ verify (17) for the six $l$ of \ref{w:suppT}.
+\item For $y=(1,\tfrac12)$ find an $l\ne0$ for which (17) fails.
+\item Let $H$ be the open half-plane $u<1$. Find $q_H(l)$ for $l=(1,0)$, $(2,0)$, $(0,1)$, $(-1,0)$.
+\end{enumerate}
+\end{warm}
+
+\begin{defn}{Definition (support function)}
+Let $S$ be any set in $X$. Its \emph{support function} $q_S$ on the dual $X'$ of $X$ is
+\[
+q_S(l)=\sup_{x\text{ in }S}l(x),\tag{16}
+\]
+where $l$ is any linear function.
+\end{defn}
+
+\begin{remark}
+(Book's Remark.) $q_S(l)$ may be $\infty$ for some $l$.
+\end{remark}
+
+\begin{gap}[= Book Ex.~8, 9, 10 (solutions of Ex.~8 and 10 in book appendix)]\label{gap:support}
+Let $S$ and $T$ be nonempty sets in $X$. Inequalities between extended real numbers are read in the
+obvious way.
+\begin{enumerate}[(a)]
+\item (Book Ex.~8.) Prove that $q_S$ is \emph{subadditive}: $q_S(m+l)\le q_S(m)+q_S(l)$ for all $l,m$ in
+$X'$. Show also that $q_S$ is positive homogeneous, $q_S(kl)=kq_S(l)$ for $k>0$, and that $q_S(0)=0$.
+\item (Book Ex.~9.) Prove that $q_{S+T}(l)=q_S(l)+q_T(l)$.
+\item (Book Ex.~10.) Show that $q_{S\cup T}(l)=\max\{q_S(l),q_T(l)\}$.
+\item Show $S\subseteq T$ implies $q_S\le q_T$, and that $q_{\{x\}}(l)=l(x)$.
+\item In a Euclidean space write $l(x)=(x,\xi)$ (Ch.~7, Theorem~5). Show that the open unit ball and the
+closed unit ball both have support function $q(l)=\nrm\xi$. \emph{Hint:} Schwarz inequality, and
+$x=t\xi/\nrm\xi$ with $t\to1$.
+\item For the square $|u|<1$, $|v|<1$ in the plane and $l(u,v)=au+bv$, show $q(l)=|a|+|b|$.
+\item Let $S$ be the open half-space $m(x)<c$ with $m\ne0$. Show $q_S(l)=kc$ if $l=km$ with $k\ge0$, and
+$q_S(l)=\infty$ for every other $l$. \emph{Hint:} if $l$ is not a multiple of $m$ there is $z$ with
+$m(z)=0$, $l(z)\ne0$ (Ch.~2, Theorem~5 applied to the nullspace of $m$, or compare nullspaces by
+dimension).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 6}
+Let $K$ be an open convex set, $q_K$ its support function. Then $x$ belongs to $K$ iff
+\[
+l(x)<q_K(l)\tag{17}
+\]
+for all $l\ne0$ in $X'$.
+\end{result}
+
+\begin{remark}
+The book states (17) ``for all $l$ in $X'$''. For $l=0$ both sides of (17) are $0$ (when $K$ is nonempty),
+so the strict inequality fails for every $x$. The book's proof gives strict inequality only for $l\ne0$
+(Ex.~\ref{gap:thm6}(a)), and the converse only uses an $l\ne0$.
+\end{remark}
+
+\begin{outline}
+By (16), $l(x)\le q_K(l)$ for every $x$ in $K$ and every $l$; ``therefore'' the strict inequality (17)
+holds for all interior points $x$ of $K$ \gapref{gap:thm6}. Conversely suppose $y$ is not in $K$. By
+Theorem~3 there is an $l$ such that $l(x)<1$ for all $x$ in $K$ but $l(y)=1$. Thus
+\[
+l(y)=1\ge\sup_{x\text{ in }K}l(x)=q_K(l),\tag{18}
+\]
+so $y$ fails to satisfy (17) for this $l$.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 6]\label{gap:thm6}
+\begin{enumerate}[(a)]
+\item Let $x$ be an interior point of $K$ and $l\ne0$. Choose $z$ with $l(z)>0$. Show
+$q_K(l)\ge l(x+tz)>l(x)$ for small $t>0$.
+\item The form ``$l(x)<1$, $l(y)=1$'' of Theorem~3 assumes $0\in K$. Redo (18) with (11), (12):
+$l(y)=c\ge q_K(l)$. Check that this $l$ is not $0$.
+\item Restate Theorem~6: a nonempty open convex set $K$ is the intersection of the open half-spaces
+$\{x:l(x)<q_K(l)\}$ over all $l\ne0$ with $q_K(l)<\infty$. What happens if $q_K(l)=\infty$ for all $l\ne0$?
+\item Check Theorem~6 on the open unit ball of a Euclidean space, using Ex.~\ref{gap:support}(e):
+$(x,\xi)<\nrm\xi$ for all $\xi\ne0$ iff $\nrm x<1$.
+\item Show that two open convex sets with the same support function are equal.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Closed convex sets and the closed convex hull}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Open, closed, neither]\label{w:openclosed}
+Which of the following convex sets are open, and which are closed? In $\R$: $[0,1]$, $(0,1)$, $[0,1)$,
+$[0,\infty)$. In the plane: $T$, $\bar T$, $T\cup\{(1,0)\}$.
+\end{warm}
+
+\begin{warm}[Theorem 7 on the closed triangle]\label{w:thm7}
+For each of $y=(2,2)$, $y=(-2,0)$, $y=(3,-2)$ give a closed half-space $l\le c$ that contains $\bar T$
+but not $y$. For $y=(3,-2)$, why does $u+v\le1$ not work?
+\end{warm}
+
+\begin{warm}[Theorem 8 on the closed triangle]\label{w:thm8}
+Why is $q_{\bar T}=q_T$? For $x=(1,0)$ compute $l(x)$ for the six $l$ of \ref{w:suppT} and compare with
+$q_T(l)$. For which $l$ is there equality in (19)? Do the same for the vertex $x=(2,-1)$. Compare with
+Theorem~6.
+\end{warm}
+
+\begin{warm}[Theorem 9 on two examples]\label{w:hull}
+\begin{enumerate}[(a)]
+\item Let $S=\{(-1,-1),(2,-1),(-1,2),(0,0)\}$. Find $q_S(l)$ for $l=(a,b)$ and the closed convex hull of
+$S$.
+\item Let $S$ be the unit circle $u^2+v^2=1$, so $q_S(l)=(a^2+b^2)^{1/2}$. Use Theorem~9 to decide whether
+$(\tfrac35,\tfrac35)$ and $(1,1)$ are in the closed convex hull of $S$.
+\end{enumerate}
+\end{warm}
+
+\begin{defn}{Definition (closed convex set)}
+A convex set $K$ in $X$ is \emph{closed} if every open segment $ax+(1-a)y$, $0<a<1$, that belongs to $K$
+has its endpoints $x$ and $y$ in $K$.
+\end{defn}
+
+\begin{result}{Examples}
+The whole space $X$ is closed. The empty set is closed. A set consisting of a single point is closed. An
+interval of form (1) is closed.
+\end{result}
+
+\begin{gap}[= Book Ex.~11, 12, 13; the examples]\label{gap:closed}
+\begin{enumerate}[(a)]
+\item Verify the four examples. For the segment (1) with $x\ne y$, parametrize the line through $x$ and
+$y$ and reduce to the statement that an open subinterval of $[0,1]$ has its endpoints in $[0,1]$.
+\item (Book Ex.~11.) Show that a closed half-space as defined by (4) is a closed convex set. \emph{Hint:}
+if $l(ax+(1-a)y)\le c$ for all $0<a<1$, let $a\to1$ and $a\to0$.
+\item (Book Ex.~12.) Show that the closed unit ball in Euclidean space, consisting of all points
+$\nrm x\le1$, is a closed convex set. \emph{Hint:} $a\mapsto\nrm{ax+(1-a)y}$ is continuous, by the triangle
+inequality.
+\item (Book Ex.~13.) Show that the intersection of closed convex sets is a closed convex set.
+\item Show that a hyperplane (2) is closed, and that for $l\ne0$ an open half-space (3) is not closed.
+Show that $[0,1)$ in $\R$ is convex but neither open nor closed, and that example (f) is not closed (the
+polynomials $s\cdot1$, $0<s<1$).
+\item Show that $X$ and $\emptyset$ are the only convex sets that are both open and closed. \emph{Hint:}
+let $x\in K$, $y\notin K$ and $T=\sup\{t\in[0,1]:x+t(y-x)\in K\}$. Openness at $x$ gives $T>0$, and closedness
+puts $x+T(y-x)$ in $K$, so $T<1$. Openness at that point then contradicts the definition of $T$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 7}
+Let $K$ be a closed, convex set, and $y$ a point not in $K$. Then there is a closed half-space that
+contains $K$ but not $y$.
+\end{result}
+
+\begin{outline}
+(The book gives a \emph{sketch}.)
+\begin{enumerate}[1.]
+\item Suppose $K$ contains the origin. If $K$ has no interior points, it lies in a lower-dimensional
+subspace \gapref{gap:thm78}.
+\item If $K$ has an interior point, choose it to be the origin. Then the gauge function $p_K$ can be defined
+as before.
+\item If $x\in K$, then $r=1$ is admissible in (5), so $p_K(x)\le1$. Conversely if $p_K(x)<1$, then
+$x/r\in K$ for some $r<1$, and since $0\in K$, $x\in K$ by convexity. If $p_K(x)=1$, then $x/r\in K$ for all
+$r>1$, and since $K$ is closed the endpoint $x$ is in $K$. So $K$ consists of all points with
+$p_K(x)\le1$.
+\item ``We then proceed as in the proof of Theorem~3'' \gapref{gap:thm78}.
+\end{enumerate}
+\end{outline}
+
+\begin{result}{Theorem 8}
+Let $K$ be a closed, convex set, $q_K$ its support function. Then $x$ belongs to $K$ iff
+\[
+l(x)\le q_K(l)\tag{19}
+\]
+for all $l$ in $X'$.
+\end{result}
+
+\begin{gap}[= Book Ex.~14: complete the proof of Theorems 7 and 8]\label{gap:thm78}
+Let $K$ be a nonempty closed convex set in $X$, $\dim X=n$, and $y\notin K$.
+\begin{enumerate}[(a)]
+\item (The simplex has interior points.) Suppose a convex set $K$ contains $0$ and $n$ linearly independent
+vectors $x_1,\dots,x_n$. Show that $c=\frac1{n+1}(x_1+\dots+x_n)$ is an interior point of $K$.
+\emph{Hint:} write $y=\sum y_ix_i$. Then $c+ty=\sum\bigl(\frac1{n+1}+ty_i\bigr)x_i$, and for small $t>0$ the
+coefficients are positive with sum $<1$. So $c+ty$ is a convex combination of $0,x_1,\dots,x_n$
+(Ex.~\ref{gap:convcomb}).
+\item (Step 1.) Suppose $0\in K$ and let $Y=\spn K$, $m=\dim Y$. Deduce from (a): if $K$ has no interior
+point then $m<n$; and in any case $K$, regarded as a subset of $Y$, has an interior point.
+\item (Steps 2, 3.) Let $0$ be an interior point of $K$. By Ex.~\ref{gap:thm2}(f), $p=p_K$ is defined,
+positive homogeneous and subadditive, and $\{p<1\}\subseteq K\subseteq\{p\le1\}$. If $p(x)=1$, show that
+the open segment $ax$, $0<a<1$, lies in $K$, and conclude $x\in K$. So $K=\{x:p(x)\le1\}$.
+\item (Step 4.) Still with $0$ an interior point of $K$: now $p(y)>1$. Define $l(ky)=kp(y)$ on the line
+through $y$ and check $l(ky)\le p(ky)$ for all real $k$. Extend $l$ by Theorem~4. Show
+\[
+l(x)\le p(x)\le1<p(y)=l(y)\qquad\text{for all }x\in K.
+\]
+So the closed half-space $l(x)\le1$ contains $K$ but not $y$.
+\item (General position.) Shift so that $0\in K$, and let $Y$ be as in (b). Choose a point of $K$ that is
+interior relative to $Y$ and shift it to the origin (this does not change $Y$). If $y\in Y$, apply (d)
+inside $Y$ and extend the resulting linear function from $Y$ to $X$ in any way (extend a basis). If
+$y\notin Y$, choose $l\in Y^\perp$ with $l(y)=1$ (Ch.~2, Theorem~5: $Y^{\perp\perp}=Y$), so that
+$K\subseteq\{l\le0\}$. Undo the shifts as in Ex.~\ref{gap:thm3}(a). This proves Theorem~7, in the
+stronger form: there are $l$ and $c$ with $l(x)\le c<l(y)$ for all $x\in K$.
+\item Prove Theorem~8. One direction is (16). For the other, if $y\notin K$ then (e) gives
+$q_K(l)\le c<l(y)$.
+\item Why does the proof of Theorem~7 fail to give a \emph{closed} half-space when $K$ is merely convex?
+Compare the example in Ex.~\ref{gap:thm3}(f).
+\item Check Theorem~8 on the closed unit ball: $(x,\xi)\le\nrm\xi$ for all $\xi$ iff $\nrm x\le1$.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+Both Theorems 6 and 8 describe convex sets as intersections of half-spaces, open and closed, respectively.
+\end{remark}
+
+\begin{defn}{Definition (closed convex hull)}
+Let $S$ be an arbitrary set in $X$. The \emph{closed convex hull} of $S$ is the intersection of all closed
+convex sets containing $S$.
+\end{defn}
+
+\begin{result}{Theorem 9}
+The closed convex hull of any set $S$ is the set of points $x$ satisfying $l(x)\le q_S(l)$ for all $l$ in
+$X'$.
+\end{result}
+
+\begin{gap}[= Book Ex.~15: prove Theorem 9]\label{gap:thm9}
+Let $\hat S$ be the closed convex hull of $S$ and $T=\{x:l(x)\le q_S(l)\text{ for all }l\in X'\}$.
+\begin{enumerate}[(a)]
+\item Show $\hat S$ is a closed convex set containing $S$, and is contained in every other such set
+(Ex.~\ref{gap:closed}(d)).
+\item Show $T$ is a closed convex set containing $S$: it is the intersection of the closed half-spaces
+$\{l\le q_S(l)\}$ over those $l$ with $q_S(l)<\infty$. Hence $\hat S\subseteq T$.
+\item Show $q_{\hat S}=q_S$. \emph{Hint:} $\ge$ because $S\subseteq\hat S$; $\le$ because, when
+$q_S(l)<\infty$, $\hat S$ lies in the closed half-space $\{l\le q_S(l)\}$.
+\item Apply Theorem~8 to $\hat S$ and use (c) to get $T\subseteq\hat S$.
+\item Check the case $S=\emptyset$.
+\item Show that two closed convex sets with the same support function are equal, and that the open and
+the closed unit ball of a Euclidean space have the same closed convex hull.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Convex combinations, extreme points, Carath\'eodory's theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Convex combinations of the vertices]\label{w:bary}
+Write $(0,0)$ and $(\tfrac12,\tfrac14)$ as convex combinations $p_1(-1,-1)+p_2(2,-1)+p_3(-1,2)$. Solve
+the same three equations for $(1,\tfrac12)$. What does the answer say?
+\end{warm}
+
+\begin{warm}[Interior, boundary, extreme]\label{w:extr}
+Classify each of the points $(0,0)$, $(1,0)$, $(-1,\tfrac12)$, $(2,-1)$ of $\bar T$ as interior point or
+boundary point, and as extreme or not. For each point that is not extreme, write it as $\tfrac12(y+z)$
+with $y\ne z$ in $\bar T$.
+\end{warm}
+
+\begin{warm}[A linear function picks out extreme points]\label{w:linext}
+Evaluate $l=(1,2)$ at the three vertices of $\bar T$. Where on $\bar T$ is $l$ largest? Now take
+$l=(1,1)$: find $c=\max_{\bar T}l$ and the set $K_1=\{x\in\bar T:l(x)=c\}$ of step~4 in the proof of
+Theorem~10. What are the extreme points of $K_1$?
+\end{warm}
+
+\begin{warm}[Carath\'eodory on a square]\label{w:cara}
+Let $\bar Q$ be the closed square $|u|\le1$, $|v|\le1$; its extreme points are the four vertices. Take
+$x_0=(\tfrac12,0)$ and $e=(1,1)$, and follow step~7 of the proof. Find the other endpoint $y$ of the
+intersection of $\bar Q$ with the line through $e$ and $x_0$, and the number $p$ in (23). Write $y$ as a
+convex combination of two vertices, and $x_0$ as a convex combination of three. Then find a
+representation of $x_0$ that uses all four vertices.
+\end{warm}
+
+\begin{defn}{Definition (convex combination)}
+Let $x_1,\dots,x_m$ denote $m$ points in $X$, and $p_1,\dots,p_m$ denote $m$ nonnegative numbers whose sum
+is $1$:
+\[
+p_j\ge0,\qquad\sum_1^mp_j=1.\tag{20}
+\]
+Then
+\[
+x=\sum p_jx_j\tag*{(20)$'$}
+\]
+is called a \emph{convex combination} of $x_1,\dots,x_m$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~16 (solution in book appendix)]\label{gap:convcomb}
+\begin{enumerate}[(a)]
+\item (Book Ex.~16.) Show that if $x_1,\dots,x_m$ belong to a convex set, then so does any convex
+combination of them. \emph{Hint:} induction on $m$. If $p_m<1$,
+$x=(1-p_m)\sum_{j<m}\frac{p_j}{1-p_m}x_j+p_mx_m$.
+\item Show that the set of all convex combinations of points of a set $S$ is convex, contains $S$, and is
+contained in every convex set containing $S$. (It is the \emph{convex hull} of $S$.)
+\item Show that a linear function satisfies $l\bigl(\sum p_jx_j\bigr)=\sum p_jl(x_j)\le\max_jl(x_j)$, with
+equality iff $l(x_j)=\max_il(x_i)$ for every $j$ with $p_j>0$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (boundary point)}
+A point of a convex set $K$ that is not an interior point is called a \emph{boundary point} of $K$.
+\end{defn}
+
+\begin{defn}{Definition (extreme point)}
+Let $K$ be a closed, convex set. A point $e$ of $K$ is called an \emph{extreme point} of $K$ if it is not
+the interior point of a line segment in $K$. That is, $x$ is \emph{not} an extreme point of $K$ if
+\[
+x=\frac{y+z}2,\qquad y\text{ and }z\text{ in }K,\quad y\ne z.
+\]
+\end{defn}
+
+\begin{result}{Remarks and examples (p.~195)}
+All extreme points are boundary points of $K$, but not all boundary points are extreme points. For a
+convex polygon $K$, all edges and vertices are boundary points, but only the vertices are extreme points.
+In three-dimensional space the set of extreme points need not be a closed set: take $K$ to be the convex
+hull of the points $(0,0,1)$, $(0,0,-1)$ and the circle $(1+\cos\theta,\sin\theta,0)$. The extreme points
+of $K$ are all the above points except $(0,0,0)$.
+\end{result}
+
+\begin{gap}[= Book Ex.~17; extreme points]\label{gap:extreme}
+\begin{enumerate}[(a)]
+\item Show the two formulations in the definition agree: if $e=ay+(1-a)z$ with $0<a<1$ and $y\ne z$ in $K$,
+then $e$ is the midpoint of $e\pm\delta(y-z)$, $\delta=\min(a,1-a)$, and both points lie in $K$.
+\item (Book Ex.~17.) Show that an interior point of $K$ cannot be an extreme point. \emph{Hint:} pick
+$y\ne0$ and use Ex.~\ref{gap:open}(g). (This needs $\dim X\ge1$: in $X=\{0\}$ the point $0$ is both.)
+\item Find the extreme points of: a closed segment; the closed unit disk in the Euclidean plane (if
+$\nrm{(y+z)/2}=1$ and $\nrm y,\nrm z\le1$ then $y=z$, by the parallelogram law, Ch.~7, Book Ex.~21); the closed square
+$|u|\le1$, $|v|\le1$; a closed half-plane; a subspace of dimension $\ge1$.
+\item (A criterion.) Let $K$ be closed and convex and $l$ a linear function. Let $c=\max_Kl$ be attained and
+put $K_1=\{x\in K:l(x)=c\}$. Show that every extreme point of $K_1$ is an extreme point of $K$. In
+particular, if $l$ attains its maximum over $K$ at exactly one point $e$, then $e$ is an extreme point.
+(This is the argument around (22) below.)
+\item (The three-dimensional example.) Take for granted that $K$ is the set of convex combinations of the
+listed points $S$ and is closed. Show $(0,0,0)$ belongs to the circle ($\theta=\pi$) and is the midpoint of
+$(0,0,\pm1)$, so it is not extreme. For $\theta\ne\pi$ let $l(x)=x_1\cos\theta+x_2\sin\theta$. Show that
+on the circle point with parameter $\varphi$, $l=\cos\theta+\cos(\varphi-\theta)$, and $l=0$ at $(0,0,\pm1)$.
+So on $S$, $l$ has the unique maximum $1+\cos\theta>0$ at $\varphi=\theta$. Conclude with
+Ex.~\ref{gap:convcomb}(c) and (d). Treat $(0,0,\pm1)$ with $l=\pm x_3$. Why is the set of extreme points
+not closed?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (bounded convex set)}
+A convex set $K$ is called \emph{bounded} if it does not contain a ray, that is, a set of points of the
+form $x+ty$, $0\le t$ (with $y\ne0$).
+\end{defn}
+
+\begin{result}{Theorem 10 (Carath\'eodory)}
+Let $K$ be a nonempty closed bounded convex set in $X$, $\dim X=n$. Then every point of $K$ can be
+represented as a convex combination of at most $(n+1)$ extreme points of $K$.
+\end{result}
+
+\begin{outline}
+Induction on the dimension of $X$. Two cases.
+\begin{enumerate}[(i)]
+\item \emph{$K$ has no interior points.} Shift $K$ so that it contains the origin. Then $K$ does not contain
+$n$ linearly independent vectors; for if it did, the convex combinations of these vectors and the origin
+would belong to $K$, and these form an $n$-dimensional simplex, full of interior points. Let $m$ be the
+largest number of linearly independent vectors in $K$, and $x_1,\dots,x_m$ such vectors. Then $m<n$, and by
+maximality every vector in $K$ is a linear combination of $x_1,\dots,x_m$. So $K$ is contained in an
+$m$-dimensional subspace of $X$, and by the induction hypothesis Theorem~10 holds for $K$
+\gapref{gap:cara}.
+\item \emph{$K$ has interior points.} Denote by $K_0$ the set of all interior points of $K$. ``It is easy
+to show'' that $K_0$ is convex and that $K_0$ is open \gapref{gap:interior}.
+\begin{enumerate}[1.]
+\item $K$ has boundary points: since $K$ is bounded, any ray issuing from any interior point of $K$
+intersects $K$ in an interval; since $K$ is closed, the other endpoint is a boundary point $y$ of $K$.
+\item Let $y$ be a boundary point. Apply Theorem~3 to $K_0$ and $y$ ($y$ does not belong to $K_0$): there
+is a linear $l$ with
+\[
+l(y)=1,\qquad l(x_0)<1\ \text{ for all $x_0$ in $K_0$.}\tag{21}
+\]
+\item Claim: $l(x_1)\le1$ for all $x_1$ in $K$. Pick any interior point $x_0$ of $K$. All points $x$ on the
+open segment bounded by $x_0$ and $x_1$ are interior points of $K$, so $l(x)<1$ by (21). It follows that
+at the endpoint $x_1$, $l(x_1)\le1$ \gapref{gap:interior}.
+\item Let $K_1$ be the set of those $x$ in $K$ for which $l(x)=1$. Being the intersection of two closed,
+convex sets, $K_1$ is closed and convex. Since $K$ is bounded, so is $K_1$. By (21), $y\in K_1$, so $K_1$
+is nonempty.
+\item Claim: every extreme point $e$ of $K_1$ is also an extreme point of $K$. Suppose $e=\dfrac{z+w}2$
+with $z$ and $w$ in $K$. Since $e\in K_1$,
+\[
+1=l(e)=\frac{l(z)+l(w)}2.\tag{22}
+\]
+By step 3, $l(z)\le1$ and $l(w)\le1$. With (22), $l(z)=l(w)=1$. So $z$ and $w$ are in $K_1$, and since $e$
+is an extreme point of $K_1$, $z=w$.
+\item $K_1$ lies in a hyperplane of dimension less than $n$. By the induction hypothesis every point of
+$K_1$, in particular $y$, is a convex combination of $n$ extreme points of $K_1$, which are extreme
+points of $K$. This proves Theorem~10 for boundary points of $K$.
+\item Let $x_0$ be an interior point of $K$. Take any extreme point $e$ of $K$ (they exist by step 6) and
+intersect the line through $x_0$ and $e$ with $K$. This is a closed interval. Since $e$ is extreme, it is
+one of the endpoints; the other endpoint $y$ is a boundary point of $K$. Then
+\[
+x_0=py+(1-p)e,\qquad0<p<1.\tag{23}
+\]
+Writing $y$ as a convex combination of $n$ extreme points and setting this into (23) represents $x_0$
+as a convex combination of $n+1$ extreme points \gapref{gap:cara}.
+\end{enumerate}
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+Three small points on pp.~195--196. In the definition of extreme point the book names the point $e$ and
+then continues ``$x$ is not an extreme point''. In case (i) it speaks of ``the convex combination of these
+vectors and the origin''; the set of all convex combinations is meant. Equation (22) is printed as
+``$l=l(e)=\dots$''; the left side is the number $1$.
+\end{remark}
+
+\begin{gap}[The set of interior points]\label{gap:interior}
+Let $K$ be a convex set with an interior point $x_0$, and $K_0$ the set of its interior points.
+\begin{enumerate}[(a)]
+\item Let $x_1\in K$ and $x=ax_0+(1-a)x_1$ with $0<a\le1$. Show $x$ is an interior point of $K$.
+\emph{Hint:} $x+ty=a\bigl(x_0+\tfrac tay\bigr)+(1-a)x_1$.
+\item Deduce that $K_0$ is convex.
+\item Show that $K_0$ is open, that is, every point of $K_0$ is an interior point \emph{of $K_0$}. This is
+not immediate from the definition; use Ex.~\ref{gap:topology}(b).
+\item (Step 3.) With $l$ as in (21), $l(ax_0+(1-a)x_1)=al(x_0)+(1-a)l(x_1)<1$ for all $0<a\le1$. Let
+$a\to0$.
+\item The form (21) of Theorem~3 presupposes $0\in K_0$. Either shift an interior point to the origin
+first, or use (11), (12) and replace $1$ by $c$ throughout steps 2--5.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 10]\label{gap:cara}
+\begin{enumerate}[(a)]
+\item State the base case $n=0$. Check $n=1$ directly: a nonempty closed bounded convex set in $\R$ is an
+interval $[a,b]$, with extreme points $a$ and $b$.
+\item (Case (i).) Use Ex.~\ref{gap:thm78}(a) for the claim about the simplex. Let $Y$ be the span of
+$x_1,\dots,x_m$. Check that $K$ is a closed bounded convex set \emph{in $Y$}, that the extreme points of $K$
+do not depend on whether $K$ is viewed in $Y$ or in $X$, and that the induction hypothesis gives at most
+$m+1\le n$ extreme points. Why may we shift $K$?
+\item (Step 1; here $n\ge1$.) Let $x_0\in K_0$ and $z\ne0$. Show $\{t\ge0:x_0+tz\in K\}$ is an interval
+$[0,T]$ with $0<T<\infty$, and that $y=x_0+Tz$ is not an interior point of $K$.
+\item (Step 4.) Show $K_1$ is closed, convex and bounded (Ex.~\ref{gap:closed}(d), (e)).
+\item (Step 6.) $K_1$ lies in the hyperplane $l=1$, which is not a subspace. Show $K_1-y$ lies in the
+nullspace of $l$, which has dimension $n-1$ (Ch.~3, Theorem~2), and that $e$ is an extreme point of $K_1$
+iff $e-y$ is an extreme point of $K_1-y$. Apply the induction hypothesis there: at most $(n-1)+1=n$
+extreme points.
+\item (Step 7.) Let $I=\{t:e+t(x_0-e)\in K\}$. Show $I$ is a closed bounded interval containing $0$ and $1$;
+that $0$ is an endpoint of $I$ because $e$ is extreme; and that the other endpoint $T$ satisfies $T>1$
+because $x_0$ is interior. With $y=e+T(x_0-e)$ derive (23) with $p=1/T$. Why is $y$ a boundary point?
+\item Check that the final combination has nonnegative coefficients with sum $1$.
+\item (The number $n+1$ is sharp.) Show that the centroid of a triangle in the plane is not a convex
+combination of two vertices.
+\item (The hypotheses are needed.) Show that a closed half-plane has no extreme points, and that the closed
+strip $0\le u\le1$ in the plane has none. Both are closed and convex but not bounded.
+\item Deduce: a nonempty closed bounded convex set is the convex hull of its extreme points, and has at
+least one extreme point.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Doubly stochastic matrices}
+%======================================================================
+
+\subsection*{Warm-ups}
+Two matrices are used below:
+\[
+S_0=\frac16\begin{pmatrix}1&2&3\\2&3&1\\3&1&2\end{pmatrix},\qquad
+S_1=\frac14\begin{pmatrix}2&2&0\\2&1&1\\0&1&3\end{pmatrix}.
+\]
+
+\begin{warm}[The conditions (24), and (25)]\label{w:dscheck}
+Check that $S_0$ and $S_1$ are doubly stochastic. Which of
+$A=\tfrac14\begin{psmallmatrix}1&3\\3&1\end{psmallmatrix}$,
+$B=\begin{psmallmatrix}1/2&1/2\\1/3&2/3\end{psmallmatrix}$,
+$C=\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}$ are? Write the permutation matrix $P$ of the
+permutation $p(1)=2$, $p(2)=3$, $p(3)=1$ from (25), and compute $Px$ for a column vector
+$x=(x_1,x_2,x_3)^T$.
+\end{warm}
+
+\begin{warm}[A convex combination of permutation matrices]\label{w:birk}
+Write $S_0$ as a convex combination of three permutation matrices. \emph{Hint:} look at the positions of
+the entries $\tfrac16$, of the entries $\tfrac13$, and of the entries $\tfrac12$.
+\end{warm}
+
+\begin{warm}[The chain of Theorem 11]\label{w:chain}
+$S_1$ is not a permutation matrix. Follow steps 3 to 5 of the proof, starting from the entry in position
+$(1,1)$ and moving $(1,1)\to(1,2)\to(2,2)\to(2,1)\to(1,1)$. Write $N$, find the largest $\eps$ for which
+$A=S_1+\eps N$ and $B=S_1-\eps N$ are doubly stochastic, and write $A$ and $B$ for that $\eps$.
+\end{warm}
+
+\begin{warm}[An odd loop]\label{w:oddloop}
+In $S_1$ start at $(2,1)$ and move $(2,1)\to(2,3)\to(3,3)\to(3,2)\to(2,2)\to(2,1)$. Check that the moves
+are alternately row moves and column moves and that all entries visited are strictly between $0$ and
+$1$. How many points does the loop have? Put $+1,-1,+1,\dots$ on them in succession and compute the sum
+of row~2. Repair the loop as in the Remark after Theorem~11 and write the resulting $N$.
+\end{warm}
+
+\begin{warm}[Book Ex.~19 on an example]\label{w:nonunique}
+Let $P$ be the permutation matrix of \ref{w:dscheck}, and $M$ the $3\times3$ matrix with all entries
+$\tfrac13$. Check $M=\tfrac13(I+P+P^2)$, and write $M$ as the average of the other three
+$3\times3$ permutation matrices. Use this to find a second representation of $S_0$ as a convex combination
+of permutation matrices.
+\end{warm}
+
+\begin{defn}{Definition (doubly stochastic)}
+An $n\times n$ matrix $S=(s_{ij})$ is called \emph{doubly stochastic} if
+\[
+\text{(i) } s_{ij}\ge0\ \text{ for all }i,j,\qquad
+\text{(ii) }\sum_is_{ij}=1\ \text{ for all }j,\qquad
+\text{(iii) }\sum_js_{ij}=1\ \text{ for all }i.\tag{24}
+\]
+``Clearly'' the doubly stochastic matrices form a bounded, closed convex set in the space of all
+$n\times n$ matrices.
+\end{defn}
+
+\begin{result}{Example (permutation matrices)}
+The \emph{permutation matrix} $P$ associated with the permutation $p$ of the integers $(1,\dots,n)$ is
+\[
+P_{ij}=\begin{cases}1&\text{if }j=p(i),\\0&\text{otherwise.}\end{cases}\tag{25}
+\]
+\end{result}
+
+\begin{remark}
+The book (p.~197) says these were defined ``in Exercise~8 of Chapter~5''; it is Exercise~9 of Chapter~5.
+\end{remark}
+
+\begin{gap}[``Clearly''; (b) = Book Ex.~18]\label{gap:ds}
+\begin{enumerate}[(a)]
+\item Show the set $D_n$ of doubly stochastic matrices is convex and closed: each condition in (24) defines a
+closed half-space or a hyperplane in the $n^2$-dimensional space of matrices
+(Ex.~\ref{gap:closed}(b), (d), (e)). Show $0\le s_{ij}\le1$, and deduce that $D_n$ contains no ray.
+\item (Book Ex.~18.) Verify that every permutation matrix is a doubly stochastic matrix. \emph{Hint:} row
+$i$ has its single $1$ in column $p(i)$; column $j$ has its single $1$ in row $p^{-1}(j)$.
+\item Let $u=(1,\dots,1)$. Show $S$ is doubly stochastic iff $S\ge0$ entrywise, $Su=u$ and $S^Tu=u$. Deduce
+that the product of two doubly stochastic matrices is doubly stochastic.
+\item Show that the $2\times2$ doubly stochastic matrices are exactly
+$\begin{psmallmatrix}a&1-a\\1-a&a\end{psmallmatrix}$, $0\le a\le1$: a segment whose endpoints are the two
+permutation matrices.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 11 (D\'enes K\"onig, Garrett Birkhoff)}
+The permutation matrices are the extreme points of the set of doubly stochastic matrices.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item By (i) and (ii) of (24), $0\le s_{ij}\le1$.
+\item \emph{Permutation matrices are extreme.} Suppose $P=\dfrac{A+B}2$ with $A$, $B$ doubly stochastic.
+Where an entry of $P$ is $1$, the corresponding entries of $A$ and $B$ must both be $1$; where it is $0$,
+both must be $0$. So $A=B=P$ \gapref{gap:birkhoff}.
+\item \emph{Converse.} First: if $S$ is doubly stochastic and has an entry with
+$0<s_{i_0j_0}<1$ (26)$_{00}$, then $S$ is not extreme. Construct a sequence of entries, all strictly between
+$0$ and $1$, lying alternately in the same row and in the same column. Choose $j_1$ so that
+$0<s_{i_0j_1}<1$ (26)$_{01}$; this is possible because the sum of the elements in row $i_0$ is $1$ and
+(26)$_{00}$ holds. Similarly, since the sum of column $j_1$ is $1$ and (26)$_{01}$ holds, choose a row
+$i_1$ so that $0<s_{i_1j_1}<1$ (26)$_{11}$. Continue until the same position is traversed twice. This
+gives a closed chain
+$s_{i_kj_k}\to s_{i_kj_{k+1}}\to\dots\to s_{i_mj_m}=s_{i_kj_k}$.
+\item Define a matrix $N$: (a) the entries of $N$ are zero except at the points of the chain; (b) the
+entries of $N$ at the points of the chain are $+1$ and $-1$, in succession. Then (c) the row sums and
+column sums of $N$ are zero \gapref{gap:birkhoff}.
+\item Put $A=S+\eps N$, $B=S-\eps N$. By (c) the row sums and column sums of $A$ and $B$ are $1$. By (a)
+and the construction, the elements of $S$ are positive wherever $N$ has a nonzero entry, so for $\eps$
+small enough $A$ and $B$ have nonnegative entries. So $A$, $B$ are doubly stochastic, $A\ne B$ and
+$S=\dfrac{A+B}2$: $S$ is not extreme.
+\item Hence an extreme point of $D_n$ has all entries $0$ or $1$. By (24) each row and each column has
+exactly one $1$. ``It is easy to check'' that such a matrix is a permutation matrix.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+Step 3 as stated in the book (p.~198) is incomplete. Stopping at the first repeated position gives a
+closed loop, but the signs $\pm1$ of step 4 can be assigned ``in succession'' with zero row and column
+sums only if the loop has an even number of points, with row moves and column moves alternating all the
+way round. If the loop is odd, one point must be dropped (Ex.~\ref{gap:birkhoff}(d)). The book's display
+of the chain also assumes that the repeated position has the form $(i_k,j_k)$; it may equally be of the
+form $(i_k,j_{k+1})$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 11]\label{gap:birkhoff}
+\begin{enumerate}[(a)]
+\item (Step 2.) If $a,b\in[0,1]$ and $(a+b)/2=0$, then $a=b=0$; if $(a+b)/2=1$, then $a=b=1$.
+\item (Step 3, one link.) If $0<s_{i_0j_0}<1$ and row $i_0$ has sum $1$, show some other entry of that row
+is strictly between $0$ and $1$. The same for columns.
+\item Number the positions visited $Q_0,Q_1,Q_2,\dots$, where the move $Q_{2r}\to Q_{2r+1}$ changes the column
+and keeps the row (a \emph{row move}), and $Q_{2r+1}\to Q_{2r+2}$ changes the row and keeps the column (a
+\emph{column move}). Why must some position
+repeat? Let $Q_m=Q_k$, $k<m$, be the first repetition, so $Q_k,\dots,Q_{m-1}$ are distinct.
+\item (Even and odd loops.) If $m-k$ is even, show that around the loop $Q_k,\dots,Q_{m-1},Q_k$ row moves and
+column moves alternate, including the closing move. If $m-k$ is odd, show that the move into $Q_m=Q_k$ and the
+move out of $Q_k$ are of the same kind, so $Q_{m-1}$, $Q_k$, $Q_{k+1}$ lie in one row (or one column);
+drop $Q_k$ and show $Q_{k+1},\dots,Q_{m-1}$ is a loop of even length with alternating moves. Show an
+alternating loop has at least four points.
+\item (Property (c).) Put $+1$ and $-1$ alternately on the points of an alternating loop of even length.
+The row moves of the loop pair off its points; each pair lies in one row and carries $+1$ and $-1$. Deduce
+that all row sums of $N$ vanish, even when a row contains several pairs. The same for columns.
+\item (Step 5.) Show that any $\eps$ with $0<\eps\le\min\{s_{ij}:(i,j)$ on the loop$\}$ works. Why is
+$A\ne B$?
+\item (Step 6.) Let $S$ have entries $0$ or $1$ with exactly one $1$ in each row and column. Define $p(i)$
+as the column of the $1$ in row $i$. Show $p$ is a permutation and $S$ is its matrix (25).
+\item (Worked example.) For
+$S=\tfrac12\begin{psmallmatrix}1&1&0\\1&0&1\\0&1&1\end{psmallmatrix}$ a loop is
+$(1,1)\to(1,2)\to(3,2)\to(3,3)\to(2,3)\to(2,1)\to(1,1)$, and
+$N=\begin{psmallmatrix}1&-1&0\\-1&0&1\\0&1&-1\end{psmallmatrix}$. With $\eps=\tfrac12$ show that
+$A=S+\eps N$ and $B=S-\eps N$ are the permutation matrices
+$\begin{psmallmatrix}1&0&0\\0&0&1\\0&1&0\end{psmallmatrix}$ and
+$\begin{psmallmatrix}0&1&0\\1&0&0\\0&0&1\end{psmallmatrix}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary of Theorems 10 and 11 (p.~199)}
+Every doubly stochastic matrix can be written as a convex combination of permutation matrices:
+\[
+S=\sum c(P)P,\qquad c(P)\ge0,\qquad\sum c(P)=1.
+\]
+\end{result}
+
+\begin{gap}[The representation; (c) = Book Ex.~19 (solution in book appendix)]\label{gap:birkrep}
+\begin{enumerate}[(a)]
+\item Deduce the corollary from Theorems 10 and 11 and Ex.~\ref{gap:ds}(a). How many permutation matrices
+does Theorem~10 allow, applied in the space of all $n\times n$ matrices?
+\item (A better count.) Let $Z$ be the space of $n\times n$ matrices all of whose row sums and column sums
+are zero. Show $\dim Z=(n-1)^2$: the upper left $(n-1)\times(n-1)$ block is arbitrary and determines the
+rest. Since $D_n-I\subseteq Z$, conclude that every doubly stochastic matrix is a convex combination of at
+most $(n-1)^2+1$ permutation matrices.
+\item (Book Ex.~19.) Show that, except for two dimensions, the representation of doubly stochastic
+matrices as convex combinations of permutation matrices is not unique. \emph{Hint:} for $n=3$ the matrix
+$M$ with all entries $\tfrac13$ is the average of the three permutation matrices of the even permutations,
+and also of the three odd ones. For $n>3$ use the block matrix
+$\begin{psmallmatrix}M&0\\0&I\end{psmallmatrix}$. For $n=2$ (and trivially $n=1$) uniqueness follows from
+Ex.~\ref{gap:ds}(d).
+\item For $n=3$ the $6$ permutation matrices, shifted by $-I$, lie in the space $Z$ of dimension $4$.
+Explain why $6\ge4+2$ already forces non-uniqueness for some $S$ (Radon's theorem, Ex.~\ref{gap:helly}(f)).
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+(Book, p.~199.) Carath\'eodory's theorem has many applications in analysis. Its infinite-dimensional
+version is the Krein--Milman theorem.
+\end{remark}
+
+%======================================================================
+\section{Helly's theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Helly on the line]\label{w:helly1}
+Let $K_1=[0,4]$, $K_2=[2,6]$, $K_3=[3,5]$, $K_4=[1,3]$. Check that they intersect in pairs. Find
+$\max a_i$, $\min b_i$ and the set of points common to all four.
+\end{warm}
+
+\begin{warm}[Radon's proof on four half-planes]\label{w:radonproof}
+In the plane let $K_1=\{u\ge1\}$, $K_2=\{v\ge1\}$, $K_3=\{u+v\le4\}$, $K_4=\{u\le2\}$. Check that
+$x_1=(0,2)$, $x_2=(2,0)$, $x_3=(2,3)$, $x_4=(3,1)$ satisfy (27). Solve (28), (28)$'$ for
+$a_1,\dots,a_4$. Which $a_i$ are positive? Compute $a$ from (29) and $y$ from (30), then $y$ again from
+(30)$'$. Check that $y$ lies in all four sets.
+\end{warm}
+
+\begin{warm}[Radon's theorem on two examples]\label{w:radon}
+For the four points $(0,0)$, $(4,0)$, $(0,4)$, $(1,1)$ find numbers $a_i$, not all zero, with (28),
+(28)$'$. Which two groups of points do the signs give, and which point is common to their convex hulls?
+Do the same for $(0,0)$, $(2,0)$, $(2,2)$, $(0,2)$.
+\end{warm}
+
+\begin{result}{Theorem 12 (Helly)}
+Let $X$ be a linear space of dimension $n$ over the reals. Let $\{K_1,\dots,K_N\}$ be a collection of $N$
+convex sets in $X$. Suppose that every subcollection of $n+1$ sets $K$ has a nonempty intersection. Then
+all $K$ in the whole collection have a common point.
+\end{result}
+
+\begin{outline}
+(Radon.) Induction on $N$, starting with the trivial situation $N=n+1$.
+\begin{enumerate}[1.]
+\item Suppose $N>n+1$ and the assertion is true for $N-1$ sets. Then omitting any one of the sets, say
+$K_i$, the rest have a point $x_i$ in common:
+\[
+x_i\in K_j,\qquad j\ne i.\tag{27}
+\]
+\item Claim: there are numbers $a_1,\dots,a_N$, not all zero, such that
+\[
+\sum_1^Na_ix_i=0\quad(28)\qquad\text{and}\qquad\sum_1^Na_i=0.\quad(28)'
+\]
+These are $n+1$ equations for the $N$ unknowns. Since $n+1<N$, there is a nontrivial solution (Ch.~3,
+Corollary~A$'$).
+\item By (28)$'$ not all $a_i$ are of the same sign. Renumber so that $a_1,\dots,a_p$ are positive and the
+rest nonpositive. Define
+\[
+a=\sum_1^pa_i\quad(29),\qquad\text{so by (28)$'$}\quad a=-\sum_{p+1}^Na_i.\quad(29)'
+\]
+\item Define
+\[
+y=\frac1a\sum_1^pa_ix_i\quad(30),\qquad\text{so by (28)}\quad y=\frac{-1}a\sum_{p+1}^Na_ix_i.\quad(30)'
+\]
+\item Each $x_i$, $i=1,\dots,p$, belongs to each $K_j$, $j>p$. By (29), (30) represents $y$ as a convex
+combination of $x_1,\dots,x_p$. Since $K_j$ is convex, $y\in K_j$ for $j>p$.
+\item Each $x_i$, $i=p+1,\dots,N$, belongs to each $K_j$, $j\le p$. By (29)$'$, (30)$'$ represents $y$ as a
+convex combination of $x_{p+1},\dots,x_N$. So $y\in K_j$ for $j\le p$ \gapref{gap:helly}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~200 the book prints ``$a_i,\dots,a_N$'' and ``$a_i,\dots,a_p$'' for $a_1,\dots,a_N$ and
+$a_1,\dots,a_p$. It cites ``Corollary~A$'$ (concrete version) of Theorem~1 of Chapter~3''; Corollary~A$'$
+belongs to Theorem~2 of Chapter~3.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 12]\label{gap:helly}
+\begin{enumerate}[(a)]
+\item The theorem needs $N\ge n+1$: for $N\le n$ the hypothesis is empty and the conclusion can fail
+(two disjoint points in the plane). Why is the case $N=n+1$ trivial?
+\item (Step 1.) Check that the collection without $K_i$ satisfies the hypothesis, so that the induction
+hypothesis applies to it.
+\item (Step 2.) In a basis of $X$, write (28) as $n$ scalar equations. Count equations and unknowns.
+\item (Step 3.) Show from (28)$'$ and ``not all zero'' that $1\le p<N$ and $a>0$. Derive (29)$'$ and (30)$'$.
+\item (Steps 5, 6.) Check that the coefficients $a_i/a$, $i\le p$, and $-a_i/a$, $i>p$, satisfy (20). Why
+does $x_i\in K_j$ hold for $i\le p<j$, and for $j\le p<i$? Quote Ex.~\ref{gap:convcomb}(a).
+\item (Radon's theorem.) Extract from steps 2--4: any $N\ge n+2$ points of an $n$-dimensional space can be
+divided into two groups whose convex hulls have a common point.
+\item ($n+1$ cannot be replaced by $n$.) The three sides of a triangle in the plane are convex and
+intersect in pairs, but have no common point.
+\item (Convexity is needed.) In $\R$, the sets $\{0,1\}$, $\{1,2\}$, $\{0,2\}$ intersect in pairs but have
+no common point.
+\item (Finiteness is needed.) The intervals $K_k=[k,\infty)$, $k=1,2,\dots$, in $\R$ intersect in pairs,
+but no point is common to all.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Remark (Helly in one dimension, p.~201)}
+Helly's theorem is nontrivial even in the one-dimensional case. Here each $K_j$ is an interval, and the
+hypothesis that every $K_j$ and $K_i$ intersect implies that the lower endpoint $a_i$ of any $K_i$ is less
+than or equal to the upper endpoint $b_j$ of any other $K_j$. The point in common to all is then
+$\sup a_i$ or $\inf b_i$, or anything in between.
+\end{result}
+
+\begin{gap}[The one-dimensional case]\label{gap:helly1}
+\begin{enumerate}[(a)]
+\item Let $K_i=[a_i,b_i]$, $i=1,\dots,N$, be closed bounded intervals that intersect in pairs. Show
+$a_i\le b_j$ for all $i,j$, and that $\bigcap K_i=[\max a_i,\min b_j]\ne\emptyset$, without using Theorem~12.
+\item For intervals that are not closed, ``$\sup a_i$ or $\inf b_i$'' need not be a common point: for
+$K_1=(0,2)$, $K_2=(0,3)$ the point $\sup a_i=0$ is in neither. Show that for arbitrary bounded intervals
+intersecting in pairs, every point strictly between $\max a_i$ and $\min b_j$ is common to all, and treat
+the case $\max a_i=\min b_j$ separately.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Linear and topological notions of open, closed, bounded}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[A ball inside the triangle]\label{w:ball}
+At the point $x=0$ of $T$, for which $\eps>0$ do the four points $\pm\eps e_1$, $\pm\eps e_2$ lie in $T$?
+What radius does Ex.~\ref{gap:topology}(b) then give? What is the radius of the largest open disk about
+$0$ contained in $T$?
+\end{warm}
+
+\begin{warm}[Convexity matters: numbers for Ex.~\ref{gap:topology}(f)]\label{w:parabola}
+Let $S$ be the plane with the region $0<v<u^2$ removed. For each of $y=(1,1)$, $y=(2,1)$, $y=(1,0)$,
+$y=(0,-1)$ find all $t>0$ with $ty$ in $S$. Then give a point at distance less than $\tfrac1{10}$ from $0$
+that is not in $S$.
+\end{warm}
+
+\begin{warm}[Closed and bounded]\label{w:topclosed}
+The points $x_k=(1-\tfrac1k,0)$, $k=1,2,\dots$, lie in $T$. What is their limit, and is it in $T$? Which
+open segment shows that $T$ is not closed in the sense of this chapter? Find the smallest $R$ with
+$\nrm x\le R$ for all $x$ in $\bar T$.
+\end{warm}
+
+\begin{result}{Remark (p.~201)}
+In this chapter the notions of open convex set, closed convex set and bounded convex set were defined
+purely in terms of the linear structure of the space containing the convex set. The notions open, closed,
+bounded also have a usual topological meaning in terms of the Euclidean distance. ``It is easy to see''
+that if a convex set is open, closed, or bounded in the topological sense, then it is open, closed, or
+bounded in the linear sense used in this chapter.
+\end{result}
+
+\begin{gap}[= Book Ex.~20 (solution in book appendix, for ``open'' only)]\label{gap:topology}
+Let $K$ be a convex set in a Euclidean space $X$ of dimension $n$, with orthonormal basis
+$e_1,\dots,e_n$. Topologically, $K$ is \emph{open} if every $x\in K$ is the center of a ball
+$\{z:\nrm{z-x}<\rho\}$ contained in $K$; \emph{closed} if $x_k\in K$, $x_k\to x$ imply $x\in K$;
+\emph{bounded} if $\nrm x\le R$ for all $x\in K$. Show that each topological notion is equivalent, for
+convex sets, to the linear one.
+\begin{enumerate}[(a)]
+\item (``It is easy to see.'') Show topologically open, closed, bounded imply linearly open, closed,
+bounded, respectively.
+\item (Open.) Let $x$ be an interior point of $K$ in the linear sense. Choose $\eps>0$ with
+$x\pm\eps e_i\in K$ for $i=1,\dots,n$. Show that every point $x+\sum c_ie_i$ with $\sum|c_i|\le\eps$ is a
+convex combination of the $2n$ points $x\pm\eps e_i$, hence lies in $K$. Since
+$\sum|c_i|\le\sqrt n\,\bigl(\sum c_i^2\bigr)^{1/2}$, $K$ contains the ball of radius $\eps/\sqrt n$ about
+$x$. Conclude: (1) a linearly open convex set is topologically open; (2) every point of that ball is again
+an interior point of $K$, so the set $K_0$ of interior points of $K$ is open (Ex.~\ref{gap:interior}(c)).
+(The book's solution states the radius as $\eps/\sqrt2$, which is correct only for $n\le2$.)
+\item (A lemma.) Let $x_0$ be the center of a ball of radius $\rho$ contained in $K$, and let $x_k\in K$,
+$x_k\to x$. Show $ax_0+(1-a)x\in K$ for $0<a\le1$. \emph{Hint:} with
+$w_k=x_0+\frac{1-a}a(x-x_k)$ one has $ax_0+(1-a)x=aw_k+(1-a)x_k$, and $\nrm{w_k-x_0}<\rho$ for large $k$.
+\item (Closed.) Let $K$ be closed in the linear sense, $x_k\in K$, $x_k\to x$. Shift so that $0\in K$ and
+replace $X$ by $Y=\spn K$; note $x\in Y$, since a subspace is topologically closed. By
+Ex.~\ref{gap:thm78}(b) and part (b), $K$ contains a ball of $Y$. By (c) the open segment from its
+center $x_0$ to $x$ lies in $K$. Conclude $x\in K$.
+\item (Bounded.) Let $K$ contain no ray and suppose $x_k\in K$, $\nrm{x_k}\to\infty$. Reduce as in (d) to
+the case that $K$ contains a ball about $x_0$. Pass to a subsequence along which
+$d_k=(x_k-x_0)/\nrm{x_k-x_0}$ converges to some $d$, $\nrm d=1$ (Ch.~7, Theorem~16). Fix $t>0$. Show
+$x_0+2td_k\in K$ for large $k$, and deduce from (c) with $a=\tfrac12$ that $x_0+td\in K$. This is a ray in
+$K$, a contradiction.
+\item (Convexity matters.) Let $S$ be the plane with the region $0<v<u^2$ removed. Show that $0$ is an
+interior point of $S$ in the linear sense but that no ball about $0$ lies in $S$.
+\item Use (a) to give second proofs of Ex.~\ref{gap:closed}(b), (c) and Ex.~\ref{gap:ds}(a).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 12 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The Hahn--Banach theorem in infinite-dimensional spaces (Note on p.~192; outside the book).
+\item ``Such matrices arise, as the name indicates, in probability theory'' (doubly stochastic matrices;
+stochastic matrices appear in Ch.~16).
+\item The Krein--Milman theorem, the infinite-dimensional version of Carath\'eodory's theorem (outside the
+book).
+\item ``Carath\'eodory's theorem has many applications in analysis'' (not given).
+\item Permutation matrices and their properties (Ch.~5, Book Ex.~9).
+\item That the convex hull of the points in the three-dimensional example on p.~195 is closed (not
+proved in the book; it follows from compactness).
+\item The equivalence of the linear and topological notions of open, closed, bounded is left entirely to
+Book Ex.~20; the appendix proves only ``linearly open implies topologically open''.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:examples}(c) & 1 & no & examples (f), (g) \\
+\ref{gap:thm1}(a),(b) & 2 & yes & Theorem~1 \\
+\ref{gap:open}(a) & 3 & no & open half-spaces; Theorem~3 \\
+\ref{gap:open}(b) & 4 & no & Theorem~5 \\
+\ref{gap:gaugeex}(a) & 5 & no & gauge function, example \\
+\ref{gap:gaugeex}(b) & 6 & yes & gauge function, example \\
+\ref{gap:converse2}(b) & 7 & yes & converse of Theorem~2 \\
+\ref{gap:support}(a) & 8 & yes & support function \\
+\ref{gap:support}(b) & 9 & no & support function \\
+\ref{gap:support}(c) & 10 & yes & support function \\
+\ref{gap:closed}(b) & 11 & no & Theorems~7, 9 \\
+\ref{gap:closed}(c) & 12 & no & example of a closed set \\
+\ref{gap:closed}(d) & 13 & no & closed convex hull; Theorem~10 \\
+\ref{gap:thm78} & 14 & no & Theorems~7 and 8 \\
+\ref{gap:thm9} & 15 & no & Theorem~9 \\
+\ref{gap:convcomb}(a) & 16 & yes & Theorems~10, 12 \\
+\ref{gap:extreme}(b) & 17 & no & extreme points are boundary points \\
+\ref{gap:ds}(b) & 18 & no & Theorem~11 \\
+\ref{gap:birkrep}(c) & 19 & yes & representation by permutation matrices \\
+\ref{gap:topology} & 20 & yes (``open'' only) & remark on p.~201; Theorem~10 \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear or easy, or parts of proofs it
+only sketches (Theorem~7).
+
+\noindent\textbf{Misprints and corrections, collected.} All statements above were read from the page images
+(pp.~187--201; appendix pp.~294--296).
+\begin{itemize}
+\item p.~189: ``$(x+y)/s+t$ belongs to $K$'' should be $(x+y)/(s+t)$.
+\item p.~190: for $k<0$ the right side of (14) ``is positive'' should be ``is nonnegative''.
+\item p.~193: Theorem~6 is stated for all $l$ in $X'$; (17) fails for $l=0$, and the statement holds for all
+$l\ne0$.
+\item p.~195: in the definition of extreme point the point is called $e$ and then $x$.
+\item p.~196: (22) is printed ``$l=l(e)$''; it should be $1=l(e)$.
+\item p.~197: ``Exercise~8 of Chapter~5'' should be Exercise~9.
+\item p.~198: the closed chain must have even length with alternating row and column moves; the first
+repetition may give an odd loop, from which one point must be dropped.
+\item p.~200: ``$a_i,\dots,a_N$'' and ``$a_i,\dots,a_p$'' should begin with $a_1$; ``Corollary~A$'$ \dots\ of
+Theorem~1 of Chapter~3'' should be of Theorem~2.
+\item p.~201: in the one-dimensional remark, $\sup a_i$ and $\inf b_i$ are common points only for closed
+intervals.
+\item p.~296 (appendix, Ex.~20): the radius $\eps/\sqrt2$ should be $\eps/\sqrt n$.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:halfspaces} $l=(-1,0)$, $l=(0,-1)$, $l=(1,1)$, each with $c=1$. In $T$: $(0,0)$,
+$(\tfrac12,\tfrac14)$, $(1,-\tfrac12)$. In $\bar T$: these and $(1,0)$, $(-1,0)$. The point $(2,-2)$ is in
+neither.
+
+\ans{w:segment} $a=0$: $(-\tfrac12,1)$; $a=\tfrac13$: $(0,\tfrac12)$; $a=\tfrac12$: $(\tfrac14,\tfrac14)$;
+$a=1$: $(1,-\tfrac12)$. At all four $l=\tfrac12$, as it must be since $l(x)=l(y)=\tfrac12$. All four are
+in $T$.
+
+\ans{w:nonconvex} $ax+(1-a)y=(3a-1,\,3a-2)$. It is not in $S$ exactly for $\tfrac13<a<\tfrac23$; for
+$a=\tfrac12$ it is $(\tfrac12,-\tfrac12)$.
+
+\ans{w:thm1} (a) $(-1,-1)$, $(0,-1)$, $(0,1)$, $(-1,2)$. (b) The parallelogram with vertices $(0,0)$,
+$(1,0)$, $(2,1)$, $(1,1)$; $(\tfrac32,\tfrac12)=(1,0)+(\tfrac12,\tfrac12)$. (c) $T+T=2T$:
+$-u<2$, $-v<2$, $u+v<2$.
+
+\ans{w:interior} For $y=(3,1)$: $0<t<\tfrac14$. For $y=(-2,1)$: $0<t<\tfrac12$. At $x=(1,0)$ any $y$ with
+$y_1+y_2>0$ works, for example $y=(1,0)$, since then $u+v=1+t(y_1+y_2)>1$. So $(1,0)$ is not an interior
+point of $\bar T$.
+
+\ans{w:gaugedef} $(3,1)$: $r>4$, $p_T=4$. $(-2,1)$: $r>2$, $p_T=2$. $(1,-3)$: $r>3$, $p_T=3$.
+$(\tfrac12,\tfrac14)$: $r>\tfrac34$, $p_T=\tfrac34$. $(0,0)$: all $r>0$, $p_T=0$. In general
+$p_T(u,v)=\max(-u,-v,u+v)$; this is never negative because the three numbers add up to $0$.
+
+\ans{w:gaugethm2} (a) $p_T(6,2)=8=2\,p_T(3,1)$. (b) $p_T(1,2)=3\le4+2$; $p_T(4,2)=6=4+2$.
+(c) $p_T=\tfrac34,\ 1,\ 4$, so only $(\tfrac12,\tfrac14)$ is in $T$. (d) $p_T(-3,-1)=3\ne4=p_T(3,1)$.
+
+\ans{w:gauges} Disk: $\tfrac52$. Square: $\max(|u|,|v|)=4$. Quarter-plane: $\max(u,v,0)=3$. Strip:
+$|u|=3$. Triangle: $\max(-3,4,-1)=4$.
+
+\ans{w:ex7} $K$ is the open rhombus with vertices $(\pm1,0)$, $(0,\pm\tfrac12)$.
+$p(\tfrac12,\tfrac15)=\tfrac9{10}<1$: in $K$. $p(\tfrac12,\tfrac14)=1$: not in $K$. For $p(u,v)=u$:
+$p(-3,0)=-3$, while the gauge function of $\{u<1\}$ is $\max(u,0)$, which is $0$ at $(-3,0)$.
+
+\ans{w:sep3} (a) $l=(1,1)$, $c=4$: on $T$, $u+v<1<4$. Normalized, $l=(\tfrac14,\tfrac14)$, and
+$l\le p_T$ reads $1\le4$, $-\tfrac14\le2$, $-\tfrac12\le3$ at the three points. (Other choices are
+possible, for example $l=(1,0)$ with $c=2$.) (b) $l=(1,1)$, $c=1$; at the three points $4\le4$,
+$-1\le2$, $-2\le3$. (c) $l(2,-1)=1$ for both, and $u+v<1$, $-v<1$ on $T$; a convex combination of the
+two inequalities is again strict.
+
+\ans{w:intervals} $K-H=(-5,-1)$, which does not contain $0$. $1\le d\le2$.
+
+\ans{w:sep5} $\sup_Kl=1$, $\inf_Hl=2$; every $d$ with $1\le d\le2$. For $l=(1,0)$: $\sup_Ku=2>1=\inf_Hu$,
+so it does not separate.
+
+\ans{w:hbstep} (a) $p_T(u,0)=\max(-u,0,u)=|u|$, so $|c|\le1$. (b) $p_T(u,1)=\max(-u,u+1)$, with minimum
+$\tfrac12$ at $u=-\tfrac12$; $p_T(u,-1)=\max(-u,1,u-1)$, with minimum $1$ for $-1\le u\le2$. The left side
+of (15) is $-p_T(u^{**},-1)\le-1$ and the right side is $p_T(u^*,1)\ge\tfrac12$, so $-1\le a\le\tfrac12$.
+(c) Left side: $u-p_T(u,-1)=\min(2u,\,u-1,\,1)$, with supremum $1$. Right side:
+$p_T(u,1)-u=\max(-2u,\,1)$, with infimum $1$. So $a=1$ only: $l(u,v)=u+v$.
+
+\ans{w:suppT} A linear function on $\bar T$ is largest at a vertex (Ex.~\ref{gap:convcomb}(c)), and its
+supremum over $T$ is the same number, not attained. Values: $2,\ 2,\ 1,\ 1,\ 2,\ 3$.
+$q_T(1,1)=1\le2+2$. $q_T(2,-2)=6=2\,q_T(1,-1)$.
+
+\ans{w:suppunion} $\max(q_Q,q_T)$: $\max(2,3)=3$; $\max(2,2)=2$; $\max(2,1)=2$; $\max(1,1)=1$.
+
+\ans{w:suppsum} $\sup u=1+2=3=q_Q(1,0)+q_T(1,0)$. $q_{Q+T}(1,1)=2+1=3$; $q_{Q+T}(1,-1)=2+3=5$.
+
+\ans{w:thm6} (a) $l(x)=\tfrac12,\ \tfrac14,\ \tfrac34,\ -\tfrac12,\ -\tfrac34,\ \tfrac14$ against
+$q_T(l)=2,\ 2,\ 1,\ 1,\ 2,\ 3$. (b) $l=(1,1)$: $l(y)=\tfrac32\ge1=q_T(l)$. (c) $1$, $2$, $\infty$,
+$\infty$.
+
+\ans{w:openclosed} $[0,1]$: closed, not open. $(0,1)$: open, not closed. $[0,1)$: neither. $[0,\infty)$:
+closed, not open. $T$: open, not closed. $\bar T$: closed, not open. $T\cup\{(1,0)\}$: convex, but
+neither: $(1,0)$ is not an interior point, and the open segment from $(0,0)$ to $(0,1)$ lies in the set
+while its endpoint $(0,1)$ does not.
+
+\ans{w:thm7} $y=(2,2)$: $u+v\le1$ (at $y$ it is $4$). $y=(-2,0)$: $-u\le1$ (at $y$ it is $2$).
+$y=(3,-2)$: $-v\le1$ (at $y$ it is $2$); $u+v=1$ at $y$, so the half-space $u+v\le1$ contains $y$.
+
+\ans{w:thm8} Every point of $\bar T$ is a limit of points of $T$ along a segment, and $l$ is continuous
+along segments; or use the vertex formula of \ref{w:suppT}. For $x=(1,0)$:
+$l(x)=1,\ 0,\ 1,\ -1,\ -1,\ 1$ against $2,\ 2,\ 1,\ 1,\ 2,\ 3$; equality only for $l=(1,1)$. For
+$x=(2,-1)$: $l(x)=2,\ -1,\ 1,\ -2,\ -1,\ 3$; equality for $l=(1,0)$, $(1,1)$, $(1,-1)$. Both points
+satisfy (19) for these $l$ but fail the strict inequality (17): they are in $\bar T$ and not in $T$.
+
+\ans{w:hull} (a) $q_S(l)=\max(-a-b,\,2a-b,\,-a+2b,\,0)=q_T(l)$, since the first three numbers add up
+to $0$. The closed convex hull is $\bar T$. (b) For $x=(\tfrac35,\tfrac35)$:
+$l(x)=\tfrac35(a+b)\le\tfrac35\sqrt2\,(a^2+b^2)^{1/2}\le(a^2+b^2)^{1/2}$ for all $l$, so $x$ is in the
+hull. For $x=(1,1)$ and $l=(1,1)$: $l(x)=2>\sqrt2$, so $x$ is not. The hull is the closed unit disk.
+
+\ans{w:bary} $(0,0)$: $p=(\tfrac13,\tfrac13,\tfrac13)$. $(\tfrac12,\tfrac14)$:
+$p=(\tfrac1{12},\tfrac12,\tfrac5{12})$. $(1,\tfrac12)$: $p=(-\tfrac16,\tfrac23,\tfrac12)$, with a negative
+weight, so the point is not in $\bar T$. In general $p_1=\tfrac13(1-u-v)$, $p_2=\tfrac13(1+u)$,
+$p_3=\tfrac13(1+v)$.
+
+\ans{w:extr} $(0,0)$: interior, not extreme, $=\tfrac12\bigl((\tfrac12,0)+(-\tfrac12,0)\bigr)$. $(1,0)$:
+boundary, not extreme, $=\tfrac12\bigl((2,-1)+(0,1)\bigr)$. $(-1,\tfrac12)$: boundary, not extreme,
+$=\tfrac12\bigl((-1,-1)+(-1,2)\bigr)$. $(2,-1)$: boundary and extreme.
+
+\ans{w:linext} $l=(1,2)$: $-3$, $0$, $3$ at $(-1,-1)$, $(2,-1)$, $(-1,2)$; the maximum $3$ is attained
+only at $(-1,2)$. $l=(1,1)$: $c=1$, $K_1$ is the edge from $(2,-1)$ to $(-1,2)$, and its extreme points
+are these two vertices, which are extreme points of $\bar T$.
+
+\ans{w:cara} $y=(0,-1)$, $p=\tfrac12$: $x_0=\tfrac12y+\tfrac12e$. $y=\tfrac12(-1,-1)+\tfrac12(1,-1)$, so
+$x_0=\tfrac14(-1,-1)+\tfrac14(1,-1)+\tfrac12(1,1)$. With all four vertices:
+$x_0=\tfrac38(1,1)+\tfrac38(1,-1)+\tfrac18(-1,1)+\tfrac18(-1,-1)$.
+
+\ans{w:dscheck} In $S_0$ every row and column is a rearrangement of $\tfrac16(1,2,3)$; in $S_1$ the rows
+and columns sum to $\tfrac44$. $A$ is doubly stochastic. $B$ is not (column sums $\tfrac56$,
+$\tfrac76$). $C$ is not (negative entries).
+\[
+P=\begin{pmatrix}0&1&0\\0&0&1\\1&0&0\end{pmatrix},\qquad Px=(x_2,x_3,x_1)^T.
+\]
+
+\ans{w:birk}
+\[
+S_0=\frac16\begin{pmatrix}1&0&0\\0&0&1\\0&1&0\end{pmatrix}
++\frac13\begin{pmatrix}0&1&0\\1&0&0\\0&0&1\end{pmatrix}
++\frac12\begin{pmatrix}0&0&1\\0&1&0\\1&0&0\end{pmatrix}.
+\]
+
+\ans{w:chain} The largest $\eps$ is $\tfrac14$, the smallest entry on the loop (position $(2,2)$).
+\[
+N=\begin{pmatrix}1&-1&0\\-1&1&0\\0&0&0\end{pmatrix},\qquad
+A=\frac14\begin{pmatrix}3&1&0\\1&2&1\\0&1&3\end{pmatrix},\qquad
+B=\frac14\begin{pmatrix}1&3&0\\3&0&1\\0&1&3\end{pmatrix}.
+\]
+
+\ans{w:oddloop} Five points: $(2,1)$, $(2,3)$, $(3,3)$, $(3,2)$, $(2,2)$. Three of them are in row~2,
+with signs $+1,-1,+1$, so row~2 has sum $1$. The moves into and out of $(2,1)$ are both row moves. Drop
+$(2,1)$: the loop $(2,3)\to(3,3)\to(3,2)\to(2,2)\to(2,3)$ has four points and
+\[
+N=\begin{pmatrix}0&0&0\\0&-1&1\\0&1&-1\end{pmatrix}\quad\text{(or its negative).}
+\]
+
+\ans{w:nonunique} $I$, $P$, $P^2$ are the matrices of the three even permutations and have their $1$s in
+disjoint positions covering all nine. The other three are the matrices in the answer to
+\ref{w:birk}; call them $P_a$, $P_b$, $P_c$ in that order. Then $M=\tfrac13(P_a+P_b+P_c)$ too. Since $P_a+P_b+P_c=I+P+P^2$,
+\[
+S_0=\tfrac16P_b+\tfrac13P_c+\tfrac16(I+P+P^2).
+\]
+
+\ans{w:helly1} $\max a_i=3$, $\min b_i=3$; the only common point is $3$.
+
+\ans{w:radonproof} The solutions are the multiples of $(a_1,a_2,a_3,a_4)=(-3,5,4,-6)$. Positive: $a_2$,
+$a_3$; $a=9$. $y=\tfrac19\bigl(5(2,0)+4(2,3)\bigr)=(2,\tfrac43)$, and also
+$y=\tfrac19\bigl(3(0,2)+6(3,1)\bigr)=(2,\tfrac43)$. Indeed $2\ge1$, $\tfrac43\ge1$, $\tfrac{10}3\le4$,
+$2\le2$.
+
+\ans{w:radon} First set: $(a_i)=(2,1,1,-4)$ up to a factor; the groups are the three vertices of the
+triangle and the single point $(1,1)=\tfrac12(0,0)+\tfrac14(4,0)+\tfrac14(0,4)$. Second set:
+$(a_i)=(1,-1,1,-1)$; the groups are the two diagonals $\{(0,0),(2,2)\}$ and $\{(2,0),(0,2)\}$, which meet
+at $(1,1)$.
+
+\ans{w:ball} All $\eps<1$. The exercise gives the radius $\eps/\sqrt2$, any number below $1/\sqrt2$. The
+largest disk has radius $1/\sqrt2$, the distance from $0$ to the line $u+v=1$.
+
+\ans{w:parabola} $y=(1,1)$: $0<t\le1$. $y=(2,1)$: $0<t\le\tfrac14$. $y=(1,0)$ and $y=(0,-1)$: all $t>0$.
+The point $(\tfrac1{20},\tfrac1{1000})$ is not in $S$, since $0<\tfrac1{1000}<\tfrac1{400}$.
+
+\ans{w:topclosed} The limit is $(1,0)$, which is not in $T$. The open segment from $(0,0)$ to $(1,0)$ lies
+in $T$, but its endpoint $(1,0)$ does not. $R=\sqrt5$, attained at the vertices $(2,-1)$ and $(-1,2)$.
+
+\end{document}

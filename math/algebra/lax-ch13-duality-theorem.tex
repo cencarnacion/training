@@ -1,0 +1,1043 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\T}{^{\mathsf T}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 13\\[2pt]
+\large The Duality Theorem\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, theorem and numbered equation of Chapter~13 is stated with Lax's own label
+(Theorem~1$'$, equation~(13)$''$, \dots). Earlier chapters are cited as ``Ch.~12, Theorem~7''.
+Lax's Chapter~13 has no section headings, so the sections below are topical and follow the order of the
+text. After each result the book's argument is outlined when it has steps worth separating. Every step
+the book skips (``clearly'', ``evident'', ``by local compactness'', ``using an analogous argument'', or a
+result stated as a book exercise) is marked \gapref{gap:closed} and points to a numbered \emph{gap
+exercise}. Gap exercises are numbered consecutively through the chapter. Doing all of them gives
+complete proofs from earlier material.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Standing assumptions.} From Ch.~2 we use Theorem~3 ($X''=X$) and Theorem~5
+($Y^{\perp\perp}=Y$). From Ch.~7 we use Theorem~16 in $\R^m$: a bounded sequence has a convergent
+subsequence. This is what Lax calls ``local compactness''. From Ch.~12 we use Theorem~7 (a closed convex
+set and a point outside it are separated by a closed half-space), whose proof is only sketched in the book
+and is completed in the Chapter~12 guide, and the easy half of Ch.~12, Book Ex.~20 (a convex set that is
+closed in the Euclidean norm is closed in the sense of Chapter~12).
+
+Notation: $X$ is a linear space over the reals, $\dim X=n$, whose elements are column vectors $x$ with
+components $x_1,\dots,x_n$. Elements of the dual $X'$ are row vectors $\xi$, $\eta$ with $n$ components,
+and $\xi x$ is the matrix product. $Y$ denotes first a subspace and, from Theorem~1$'$ on, the $n\times m$
+matrix with columns $y_1,\dots,y_m$; $y$ is a column vector with $n$ components, $p$ a column vector and
+$\gamma$ a row vector with $m$ components. For vectors and matrices, $\ge0$ and $>0$ are meant entrywise.
+$A\T$ is the transpose of $A$.
+
+\textbf{Misprints.} None were found in the text of this chapter (pp.~202--213). Two places where the
+argument needs a small repair (a subsequence on p.~203, ``positive'' for ``nonnegative'' on p.~204) are
+treated where they occur. The appendix solution of Ex.~3 has two misprints, listed in the final section.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (two or
+three explicit vectors, a linear program with two unknowns, a $2\times2$ matrix game) on which you compute
+the objects the section defines and check its statements by hand. They need only the definitions and
+statements of the section, so read those first, do the warm-ups, and then start on the proofs. Answers
+are in the last section; the numerical answers were checked by machine, and every optimal value is
+certified by a pair of admissible vectors with equal values.
+
+%======================================================================
+\section{The duality criterion for subspaces}
+%======================================================================
+
+\subsection*{Warm-ups}
+In $\R^3$ let $y_1=(1,1,0)\T$ and $y_2=(0,1,1)\T$.
+
+\begin{warm}[The annihilator]\label{w:annih}
+Find all row vectors $\xi=(\xi_1,\xi_2,\xi_3)$ that satisfy (4).
+\end{warm}
+
+\begin{warm}[The criterion on two vectors]\label{w:crit}
+Use the criterion to decide whether $y=(2,5,3)\T$ and $y=(1,0,1)\T$ are linear combinations (3) of $y_1$,
+$y_2$. Where the answer is yes, find the coefficients $a_1$, $a_2$.
+\end{warm}
+
+\begin{warm}[A singular $2\times2$ system]\label{w:critmat}
+Let $Y=\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$. Find all $\xi$ with $\xi Y=0$. Use the criterion
+to decide whether $Ya=y$ can be solved for $y=(3,6)\T$ and for $y=(1,1)\T$. Give two solutions in the
+solvable case.
+\end{warm}
+
+\begin{result}{Setting (1), (2)}
+If $X$ is represented by column vectors $x$ of $n$ components $x_1,\dots,x_n$, the elements of $X'$ are
+represented as row vectors $\xi$ with $n$ components $\xi_1,\dots,\xi_n$. The value of $\xi$ at $x$ is
+\[
+\xi_1x_1+\dots+\xi_nx_n.\tag{1}
+\]
+Regarding $\xi$ as a $1\times n$ matrix and $x$ as an $n\times1$ matrix, (1) is their matrix product
+$\xi x$. For a subspace $Y$ of $X$, the annihilator $Y^\perp$ (Ch.~2) is the set of all linear functions
+$\xi$ that vanish on $Y$:
+\[
+\xi y=0\qquad\text{for all $y$ in $Y$.}\tag{2}
+\]
+By Ch.~2, Theorem~3, the dual of $X'$ is $X$ itself, and by Ch.~2, Theorem~5, the annihilator of $Y^\perp$
+is $Y$ itself. In words: \emph{if $\xi x=0$ for all $\xi$ in $Y^\perp$, then $x$ belongs to $Y$.}
+\end{result}
+
+\begin{result}{Duality criterion (3), (4)}
+Let $Y$ be the linear space spanned by $m$ given vectors $y_1,\dots,y_m$ in $X$, that is, the set of all
+vectors
+\[
+y=\sum_1^ma_jy_j.\tag{3}
+\]
+``Clearly'' $\xi$ belongs to $Y^\perp$ iff
+\[
+\xi y_j=0,\qquad j=1,\dots,m.\tag{4}
+\]
+So: \emph{a vector $y$ can be written as a linear combination (3) of $m$ given vectors $y_j$ iff every
+$\xi$ that satisfies (4) also satisfies $\xi y=0$.}
+\end{result}
+
+\begin{gap}[The duality criterion]\label{gap:criterion}
+\begin{enumerate}[(a)]
+\item (``Clearly.'') Prove that $\xi\in Y^\perp$ iff (4) holds.
+\item Derive the criterion from Ch.~2, Theorem~5. Which direction is trivial?
+\item (Matrix form.) Let $Y$ also denote the $n\times m$ matrix with columns $y_j$. Show the criterion says:
+$y=Ya$ has a solution $a$ iff $\xi Y=0$ implies $\xi y=0$. Recognize Ch.~3, Theorem~5$'$: the range of a
+mapping is the annihilator of the nullspace of its transpose.
+\item Check the criterion on $y_1=(1,0,1)\T$, $y_2=(0,1,1)\T$: the $\xi$ satisfying (4) are the multiples
+of $(1,1,-1)$, so $y=(c_1,c_2,c_3)\T$ is in the span iff $c_1+c_2-c_3=0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The Farkas--Minkowski theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+In $\R^2$ let $y_1=(2,1)\T$ and $y_2=(1,2)\T$, and let $K$ be the set of all vectors (5) with $m=2$.
+
+\begin{warm}[Which vectors are in $K$]\label{w:cone}
+Solve $y=p_1y_1+p_2y_2$ for $y=(3,3)\T$, $y=(4,5)\T$ and $y=(3,0)\T$. Which of the three are in $K$? Solve
+for a general $y=(c_1,c_2)\T$ and describe $K$ by two inequalities.
+\end{warm}
+
+\begin{warm}[The other alternative]\label{w:farkas}
+Describe the set of all $\xi$ that satisfy (6). For $y=(3,0)\T$ find a $\xi$ that satisfies (6) and
+violates (6)$'$. Check that no such $\xi$ exists for $y=(4,5)\T$, by writing $\xi y$ in terms of $\xi y_1$
+and $\xi y_2$.
+\end{warm}
+
+\begin{warm}[A minimal representation]\label{w:minrep}
+Add a third vector $y_3=(1,1)\T$. Give two different representations (5) of $y=(3,3)\T$. Show that every
+representation has $p_1+p_2+p_3=2+\tfrac13p_3$, and find the minimal representation.
+\end{warm}
+
+\begin{warm}[Theorem 1 in $\R^3$]\label{w:farkas3}
+Let $y_1=(1,0,1)\T$, $y_2=(0,1,1)\T$, $y_3=(1,1,0)\T$. Solve $y=\sum p_jy_j$ for $y=(1,1,1)\T$ and for
+$y=(0,0,1)\T$. For the one that is not of the form (5), find $\xi$ with (6) and $\xi y<0$.
+\end{warm}
+
+\begin{result}{Question (5)}
+We ask for a criterion that a vector $y$ be a linear combination of $m$ given vectors $y_j$ with
+\emph{nonnegative} coefficients:
+\[
+y=\sum_1^mp_jy_j,\qquad p_j\ge0.\tag{5}
+\]
+\end{result}
+
+\begin{result}{Theorem 1 (Farkas--Minkowski)}
+A vector $y$ can be written as a linear combination of given vectors $y_j$ with nonnegative coefficients as
+in (5) iff every $\xi$ that satisfies
+\[
+\xi y_j\ge0,\qquad j=1,\dots,m\tag{6}
+\]
+also satisfies
+\[
+\xi y\ge0.\tag*{(6)$'$}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item \emph{Necessity} of (6)$'$ is ``evident'' upon multiplying (5) on the left by $\xi$
+\gapref{gap:cone}.
+\item \emph{Sufficiency.} Let $K$ be the set of all points $y$ of form (5). ``Clearly'' $K$ is convex
+(Book Ex.~1). Claim: $K$ is closed.
+\item A vector $y$ that can be represented in the form (5) may be so represented in various ways. Among
+all these representations there is ``by local compactness'' one, or several, for which $\sum p_j$ is as
+small as possible. Call such a representation of $y$ a \emph{minimal representation}
+\gapref{gap:closed}.
+\item Let $\{z_n\}$ be a sequence of points of $K$ converging to a limit $z$ in the Euclidean norm.
+Represent each $z_n$ minimally:
+\[
+z_n=\sum p_{n,j}y_j.\tag*{(5)$'$}
+\]
+\item Claim: $P_n=\sum_jp_{n,j}$ is a bounded sequence. Suppose on the contrary that $P_n\to\infty$. Since
+$z_n$ converges, it is bounded, so $z_n/P_n$ tends to zero:
+\[
+\frac{z_n}{P_n}=\sum\frac{p_{n,j}}{P_n}y_j\to0.\tag*{(5)$''$}
+\]
+The numbers $p_{n,j}/P_n$ are nonnegative and their sum is $1$. By compactness, select a subsequence for
+which $p_{n,j}/P_n\to q_j$. These limits satisfy $\sum q_j=1$, and by (5)$''$, $\sum q_jy_j=0$.
+\item Subtract this from (5)$'$: $z_n=\sum(p_{n,j}-q_j)y_j$. For each $j$ with $q_j>0$,
+$p_{n,j}\to\infty$. So for $n$ large enough this is a representation of $z_n$ with nonnegative
+coefficients, showing that (5)$'$ is not minimal. This contradiction shows $P_n$ is bounded.
+\item By local compactness select a subsequence for which $p_{n,j}\to p_j$ for all $j$. Letting
+$n\to\infty$ in (5)$'$ gives $z=\lim z_n=\sum p_jy_j$. So $z$ is of the form (5): $K$ is closed in the
+Euclidean norm.
+\item The origin belongs to $K$. Let $y$ be a vector that does not belong to $K$. Since $K$ is closed and
+convex, by Ch.~12, Theorem~7, there is a closed half-space
+\[
+\eta x\ge c\tag{7}
+\]
+that contains $K$ but not $y$:
+\[
+\eta y<c.\tag{8}
+\]
+\item Since $0\in K$, (7) gives $0\ge c$. With (8),
+\[
+\eta y<0.\tag{9}
+\]
+\item Since $ky_j$ belongs to $K$ for any positive constant $k$, (7) gives $k\eta y_j\ge c$ for all $k>0$.
+This is the case only if
+\[
+\eta y_j\ge0,\qquad j=1,\dots,m.\tag{10}
+\]
+\item So if $y$ is not of form (5), there is an $\eta$ that satisfies (6) by (10) but violates (6)$'$ by
+(9) \gapref{gap:separate}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+Two small repairs on pp.~203--204. If $P_n$ is not bounded, one can only say that $P_n\to\infty$
+\emph{along a subsequence}; the argument then runs on that subsequence. And the book calls
+$\sum(p_{n,j}-q_j)y_j$ ``a positive representation''; its coefficients are only nonnegative, which is what
+(5) requires.
+\end{remark}
+
+\begin{gap}[= Book Ex.~1; the set $K$ and the easy half of Theorem 1]\label{gap:cone}
+\begin{enumerate}[(a)]
+\item (Book Ex.~1.) Show that $K$ defined by (5) is a convex set.
+\item Show $K$ is a \emph{cone}: $0\in K$; $x\in K$ and $k\ge0$ imply $kx\in K$; and $x,z\in K$ imply
+$x+z\in K$.
+\item (Necessity.) If $y$ is of the form (5) and $\xi$ satisfies (6), show $\xi y=\sum p_j\,\xi y_j\ge0$.
+\item In $\R^2$ let $y_1=(1,0)\T$, $y_2=(1,1)\T$. Show $K=\{x:0\le x_2\le x_1\}$. For $y=(0,1)\T$, which is
+not in $K$, verify that $\xi=(1,-1)$ satisfies (6) and violates (6)$'$.
+\item In $\R^2$ let $y_1=(1,0)\T$, $y_2=(-1,0)\T$, $y_3=(0,1)\T$. Show $K$ is the closed upper half-plane, and
+that the representation (5) of a point of $K$ is not unique. Show that $y=(2,1)\T$ has exactly one
+minimal representation, $2y_1+y_3$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$K$ is closed: steps 3--7]\label{gap:closed}
+\begin{enumerate}[(a)]
+\item (``By local compactness'', step 3.) Fix $y\in K$ and let $R$ be the set of all $p\in\R^m$ with $p\ge0$
+and $\sum p_jy_j=y$. Let $\sigma=\inf\{\sum p_j:p\in R\}$ and take $p^{(k)}\in R$ with
+$\sum_jp^{(k)}_j\to\sigma$. Show the sequence $p^{(k)}$ is bounded in $\R^m$, pass to a convergent
+subsequence (Ch.~7, Theorem~16), and show the limit lies in $R$ and has $\sum p_j=\sigma$.
+\item (Step 5.) If $P_n$ is not bounded, show there is a subsequence with $P_n\to\infty$; replace the
+sequence by it. Why is a convergent sequence bounded, and why does $z_n/P_n\to0$ follow?
+\item (Step 5.) Apply Ch.~7, Theorem~16 to the vectors $(p_{n,1}/P_n,\dots,p_{n,m}/P_n)$ in $\R^m$. Show the
+limit satisfies $q_j\ge0$, $\sum q_j=1$ and, from (5)$''$, $\sum q_jy_j=0$.
+\item (Step 6.) Show $p_{n,j}\to\infty$ when $q_j>0$, since $p_{n,j}/P_n\to q_j$ and $P_n\to\infty$. Show
+that for large $n$ all coefficients $p_{n,j}-q_j$ are nonnegative (treat $q_j>0$ and $q_j=0$ separately)
+and that their sum is $P_n-1<P_n$. This contradicts minimality.
+\item (Step 7.) Extract the convergent subsequence and justify passing to the limit in (5)$'$.
+\item (Where minimality is needed.) In Ex.~\ref{gap:cone}(e) the points $z_n=0$ have the representations
+$0=ny_1+ny_2$, for which $P_n\to\infty$. So without minimality the coefficients need not stay bounded.
+\item (An easy special case.) If $y_1,\dots,y_m$ are linearly independent, show directly that $K$ is closed:
+on the span of the $y_j$ the coefficients are linear functions of the vector.
+\item (Why a proof is needed.) The linear image of a closed convex set need not be closed: show that
+$C=\{(u,v):u>0,\ uv\ge1\}$ is closed and convex in $\R^2$, while its image under $(u,v)\mapsto u$ is the
+interval $(0,\infty)$. ($K$ is the image of the closed convex set $\{p\ge0\}\subset\R^m$ under
+$p\mapsto\sum p_jy_j$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The separation: steps 8--11]\label{gap:separate}
+\begin{enumerate}[(a)]
+\item Ch.~12, Theorem~7 concerns convex sets that are closed in the sense of Chapter~12 (every open segment
+in $K$ has its endpoints in $K$). Show that a convex set closed in the Euclidean norm is closed in that
+sense: the endpoints of an open segment are limits of points of the segment.
+\item Ch.~12, Theorem~7 gives a linear function $l$ and a number $c'$ with $l(x)\le c'$ on $K$ and
+$l(y)>c'$. Put $\eta=-l$, $c=-c'$ to get (7), (8).
+\item Derive (9).
+\item (``This is the case only if.'') From $k\eta y_j\ge c$ for all $k>0$ deduce $\eta y_j\ge c/k$, and let
+$k\to\infty$.
+\item State Theorem~1 as an alternative: for given $y_1,\dots,y_m$ and $y$, \emph{exactly one} of the
+following holds: (I) $y=\sum p_jy_j$ for some $p_j\ge0$; (II) there is $\xi$ with $\xi y_j\ge0$ for all
+$j$ and $\xi y<0$.
+\item Compare with the duality criterion of Section~1: show that applying Theorem~1 to the $2m$ vectors
+$\pm y_j$ gives back that criterion.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Matrix form. Theorems 1$'$ and 2}
+%======================================================================
+
+\subsection*{Warm-ups}
+Here $Y=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, the matrix with columns $y_1$, $y_2$ of the
+previous warm-ups, and $Y_1=\begin{psmallmatrix}1&-1\\-1&2\end{psmallmatrix}$.
+
+\begin{warm}[Book Ex.~2 on an example]\label{w:order}
+Let $x=(3,2)\T$, $z=(2,0)\T$. Check $x\ge z$. Compare $\xi x$ and $\xi z$ for $\xi=(1,2)$ and for
+$\xi=(1,-2)$. Are $(1,2)\T$ and $(2,1)\T$ comparable?
+\end{warm}
+
+\begin{warm}[The products $Yp$ and $\xi Y$]\label{w:products}
+Compute $Yp$ for $p=(1,2)\T$ and $\xi Y$ for $\xi=(-1,2)$. Restate \ref{w:cone} and \ref{w:farkas} for
+$y=(4,5)\T$ and $y=(3,0)\T$ in the form of Theorem~1$'$.
+\end{warm}
+
+\begin{warm}[Theorem 2 on an example]\label{w:thm2}
+Use the matrix $Y_1$.
+\begin{enumerate}[(a)]
+\item For $y=(-1,3)\T$ find $p\ge0$ with $y\ge Y_1p$.
+\item For $y=(-1,-1)\T$ show that (13) has no solution: add twice the first inequality to the second.
+Then find $\xi$ with (14) and $\xi y<0$.
+\item Why is (13) always solvable for the matrix $Y$ above when $y\ge0$, and never when some $y_i<0$?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[The augmented form]\label{w:slack}
+For $Y_1$, $y=(-1,3)\T$ and your $p$ from \ref{w:thm2}(a), find $z$ in (13)$'$. Write out the matrix
+$(Y_1,I)$ and check (13)$''$. Compute $\xi(Y_1,I)$ for $\xi=(2,1)$.
+\end{warm}
+
+\begin{defn}{Definition (matrix notation; nonnegative vectors)}
+Let $Y=(y_1,\dots,y_m)$ be the $n\times m$ matrix whose columns are the $y_j$, and $p$ the column vector
+with components $p_1,\dots,p_m$. A vector, column or row, is called \emph{nonnegative}, denoted $\ge0$, if
+all its components are nonnegative. The inequality $x\ge z$ means $x-z\ge0$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~2; the order relation]\label{gap:order}
+\begin{enumerate}[(a)]
+\item (Book Ex.~2.) Show that if $x\ge z$ and $\xi\ge0$, then $\xi x\ge\xi z$.
+\item Likewise show: if $\xi\ge\zeta$ are row vectors and $p\ge0$ is a column vector, then
+$\xi p\ge\zeta p$; and if $x\ge z$ and $A$ is a matrix with nonnegative entries, then $Ax\ge Az$.
+\item Show $\ge$ is reflexive, antisymmetric and transitive, but that two vectors need not be comparable.
+\item Show $Yp=\sum p_jy_j$ and $\xi Y=(\xi y_1,\dots,\xi y_m)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1$'$}
+Given an $n\times m$ matrix $Y$, a vector $y$ with $n$ components can be written in the form
+\[
+y=Yp,\qquad p\ge0\tag{11}
+\]
+iff every row vector $\xi$ that satisfies
+\[
+\xi Y\ge0\tag{12}
+\]
+also satisfies
+\[
+\xi y\ge0.\tag*{(12)$'$}
+\]
+\end{result}
+
+\begin{outline}
+(11) is the same as (5), (12) the same as (6), and (12)$'$ the same as (6)$'$ (Ex.~\ref{gap:order}(d)).
+\end{outline}
+
+\begin{result}{Theorem 2}
+Given an $n\times m$ matrix $Y$ and a column vector $y$ with $n$ components, the inequality
+\[
+y\ge Yp,\qquad p\ge0\tag{13}
+\]
+can be satisfied iff every $\xi$ that satisfies
+\[
+\xi Y\ge0,\qquad\xi\ge0\tag{14}
+\]
+also satisfies
+\[
+\xi y\ge0.\tag{15}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item \emph{Necessity.} Multiply (13) by $\xi$ on the left and use (14) to deduce (15).
+\item \emph{Sufficiency.} By the definition of $\ge$ for vectors, (13) means that there is a column vector
+$z$ with $n$ components such that
+\[
+y=Yp+z,\qquad z\ge0,\quad p\ge0.\tag*{(13)$'$}
+\]
+\item With the $n\times n$ identity matrix $I$, the augmented matrix $(Y,I)$ and the augmented vector
+$\binom pz$, (13)$'$ reads
+\[
+y=(Y,I)\binom pz,\qquad\binom pz\ge0,\tag*{(13)$''$}
+\]
+and (14) reads
+\[
+\xi(Y,I)\ge0.\tag*{(14)$'$}
+\]
+\item Apply Theorem~1$'$ to the augmented matrix and vector: if (15) holds whenever (14)$'$ does, then
+(13)$''$ has a solution \gapref{gap:thm2}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 2]\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item (Necessity.) Show $\xi y\ge\xi Yp\ge0$, using Ex.~\ref{gap:order}(a) for the first inequality and
+$\xi Y\ge0$, $p\ge0$ for the second.
+\item Show $\xi(Y,I)=(\xi Y,\xi)$, so that (14)$'$ is the same as (14), and $(Y,I)\binom pz=Yp+z$.
+\item State Theorem~2 as an alternative: exactly one of (I) $y\ge Yp$ for some $p\ge0$; (II) there is
+$\xi\ge0$ with $\xi Y\ge0$ and $\xi y<0$, holds.
+\item Check on the $1\times1$ case $Y=(1)$, $y=-1$: (13) asks for $p\ge0$ with $-1\ge p$, which is
+impossible, and $\xi=1$ satisfies (14) and violates (15).
+\item Show that if $y\ge0$, then (13) is always solvable, and (15) follows trivially from (14).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The duality theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+One linear program is used in this section and the next:
+\[
+Y=\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad y=\begin{pmatrix}8\\7\end{pmatrix},\qquad\gamma=(3,2).
+\]
+The sup problem is to maximize $3p_1+2p_2$ subject to $2p_1+p_2\le8$, $p_1+2p_2\le7$, $p\ge0$. The inf
+problem is to minimize $8\xi_1+7\xi_2$ subject to $2\xi_1+\xi_2\ge3$, $\xi_1+2\xi_2\ge2$, $\xi\ge0$.
+
+\begin{warm}[Admissible vectors and (20)]\label{w:admissible}
+Which of $p=(1,1)\T$, $(4,0)\T$, $(2,2)\T$, $(4,1)\T$ are admissible for the sup problem? Compute
+$\gamma p$ for those. Which of $\xi=(1,1)$, $(2,0)$, $(1,0)$ are admissible for the inf problem? Compute
+$\xi y$ for those. What do these numbers say about $S$ and $s$?
+\end{warm}
+
+\begin{warm}[Solving both problems]\label{w:solve}
+Draw the set of admissible $p$ and list its vertices. Evaluate $\gamma p$ at each; the largest of these
+values is $S$. List the corner points of the set of admissible $\xi$ and evaluate $\xi y$ there. Then
+prove $S=s$ without the picture, from one admissible $p$ and one admissible $\xi$.
+\end{warm}
+
+\begin{warm}[Complementary slackness]\label{w:slackness}
+Replace $\gamma$ by $\gamma'=(1,3)$. Check that $p=(0,\tfrac72)\T$ and $\xi=(0,\tfrac32)$ are admissible
+and that $\gamma'p=\xi y$. Which components of $y-Yp$ and of $\xi Y-\gamma'$ are positive? Compare with
+Ex.~\ref{gap:attained}(c).
+\end{warm}
+
+\begin{warm}[The system (22)]\label{w:augmented}
+Write out (22) for the program above with $s=13$ and give a solution $p$. Now replace $-s$ by $-14$. Why
+is there no solution? Check that $(\xi,\alpha)=(\tfrac43,\tfrac13,1)$ satisfies (23), and (24) with $14$
+in place of $s$.
+\end{warm}
+
+\begin{warm}[No admissible $\xi$]\label{w:unbounded}
+Let $n=1$, $m=2$, $Y=(1,\,-1)$, $y=1$, $\gamma=(1,1)$. Check that $p=(t,t)\T$ is admissible for every
+$t\ge0$ and find $S$. Why is there no admissible $\xi$?
+\end{warm}
+
+\begin{warm}[Book Ex.~3 on an example]\label{w:transposed}
+For the program above write $\tilde Y$, $\tilde y$, $\tilde\gamma$ as in Ex.~\ref{gap:attained}(b), and
+the sup problem they define. Check that $\tilde p=(\tfrac43,\tfrac13)\T$ is admissible for it and compute
+$\tilde\gamma\tilde p$.
+\end{warm}
+
+\begin{result}{Theorem 3 (Duality Theorem)}
+Let $Y$ be a given $n\times m$ matrix, $y$ a given column vector with $n$ components, and $\gamma$ a given
+row vector with $m$ components. Define two quantities $S$ and $s$ as follows.
+\[
+S=\sup_p\gamma p\tag{16}
+\]
+over all column vectors $p$ with $m$ components satisfying
+\[
+y\ge Yp,\qquad p\ge0.\tag{17}
+\]
+The set of $p$ satisfying (17) is called \emph{admissible for the sup problem} (16).
+\[
+s=\inf_\xi\xi y\tag{18}
+\]
+over all row vectors $\xi$ with $n$ components satisfying the admissibility conditions
+\[
+\gamma\le\xi Y,\qquad\xi\ge0.\tag{19}
+\]
+The set of $\xi$ satisfying (19) is called \emph{admissible for the inf problem} (18).
+
+\emph{Assertion.} Suppose that there are admissible vectors $p$ and $\xi$. Then $S$ and $s$ are finite, and
+\[
+S=s.
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Let $p$ and $\xi$ be admissible. Multiply (17) by $\xi$ on the left and (19) by $p$ on the right.
+By Book Ex.~2, $\xi y\ge\xi Yp\ge\gamma p$. So every $\gamma p$ is bounded from above by every $\xi y$,
+and therefore
+\[
+s\ge S.\tag{20}
+\]
+\item To show equality it suffices to display a single $p$ admissible for the sup problem for which
+\[
+\gamma p\ge s.\tag{21}
+\]
+\item Combine (17) and (21) into a single inequality by augmenting $Y$ with an extra row $-\gamma$ and $y$
+with an extra component $-s$:
+\[
+\binom{y}{-s}\ge\binom{Y}{-\gamma}p,\qquad p\ge0.\tag{22}
+\]
+\item If (22) has no solution, then by Theorem~2 there are a row vector $\xi$ and a scalar $\alpha$ such
+that
+\[
+(\xi,\alpha)\binom{Y}{-\gamma}\ge0,\qquad(\xi,\alpha)\ge0,\tag{23}
+\]
+but
+\[
+(\xi,\alpha)\binom{y}{-s}<0.\tag{24}
+\]
+\item Claim: $\alpha>0$. If $\alpha=0$, (23) gives $\xi Y\ge0$, $\xi\ge0$ (23)$'$ and (24) gives $\xi y<0$
+(24)$'$. By the ``only if'' part of Theorem~2, (13), the same as (17), cannot be satisfied: there is no
+admissible $p$, contrary to assumption.
+\item Since $\alpha>0$, by the homogeneity of (23) and (24) we may take $\alpha=1$. Writing out the
+inequalities gives
+\[
+\xi Y\ge\gamma,\qquad\xi\ge0\tag{25}
+\]
+and
+\[
+\xi y<s.\tag{26}
+\]
+\item (25), the same as (19), shows $\xi$ is admissible; (26) shows $s$ is not the infimum (18). This
+contradiction came from denying that (21) can be satisfied. So (21) can be satisfied, and equality holds in
+(20) \gapref{gap:duality}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 3]\label{gap:duality}
+\begin{enumerate}[(a)]
+\item (Step 1.) Justify both inequalities in $\xi y\ge\xi Yp\ge\gamma p$ with Ex.~\ref{gap:order}(a), (b).
+Which hypotheses are used in each?
+\item Deduce that $S<\infty$, $s>-\infty$ and (20). Where is it used that \emph{both} admissible sets are
+nonempty? (Recall $\sup\emptyset=-\infty$, $\inf\emptyset=+\infty$.)
+\item (Step 2.) Show that an admissible $p$ with (21) gives $S\ge\gamma p\ge s$, hence $S=s$ by (20).
+\item (Step 3.) Check that (22) is the conjunction of $y\ge Yp$ and $-s\ge-\gamma p$.
+\item (Step 4.) Theorem~2 is applied to the $(n+1)\times m$ matrix $\binom{Y}{-\gamma}$. Write (23) and
+(24) as $\xi Y-\alpha\gamma\ge0$, $\xi\ge0$, $\alpha\ge0$, $\xi y-\alpha s<0$.
+\item (Step 5.) The ``only if'' part is the necessity half of Theorem~2: if (13) is solvable, every $\xi$
+with (14) satisfies (15). Why does (23)$'$, (24)$'$ contradict it?
+\item (Step 6.) Divide $\xi$ and $\alpha$ by $\alpha$ and check that (23), (24) persist. Derive (25),
+(26).
+\item Explain where the finiteness of $s$ is needed for the definition of the system (22).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~3 (solution in book appendix): sup and inf are attained]\label{gap:attained}
+Assume admissible $p$ and $\xi$ exist.
+\begin{enumerate}[(a)]
+\item Show that the sup in Theorem~3 is a maximum. \emph{Hint:} the proof produces an admissible $p$ with
+$\gamma p\ge s$. Since $\gamma p\le S=s$, the sign of equality holds in (21).
+\item Show that the inf is a minimum by transposition. Put $\tilde Y=-Y\T$ (an $m\times n$ matrix),
+$\tilde y=-\gamma\T$, $\tilde\gamma=-y\T$. Show that $\tilde p=\xi\T$ is admissible for the sup problem
+with data $(\tilde Y,\tilde y,\tilde\gamma)$ iff $\xi$ is admissible for the inf problem (18), (19), and
+that $\tilde\gamma\tilde p=-\xi y$. So $\tilde S=-s$. Likewise $\tilde s=-S$. Apply (a) to the new
+problem.
+\item (Complementary slackness.) Let $p$ and $\xi$ be admissible. Show that $\gamma p=\xi y$ (so that
+both are optimal) iff $\xi(y-Yp)=0$ and $(\xi Y-\gamma)p=0$, that is, iff $\xi_i=0$ whenever
+$(Yp)_i<y_i$ and $p_j=0$ whenever $(\xi Y)_j>\gamma_j$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples; what happens without admissible vectors]\label{gap:lpex}
+\begin{enumerate}[(a)]
+\item Let $Y=\begin{psmallmatrix}1&1\\1&3\end{psmallmatrix}$, $y=\begin{psmallmatrix}4\\6\end{psmallmatrix}$,
+$\gamma=(1,2)$. Show $p=(3,1)\T$ and $\xi=(\tfrac12,\tfrac12)$ are admissible with $\gamma p=\xi y=5$.
+Conclude $S=s=5$ without solving either problem. Check complementary slackness.
+\item ($S=\infty$.) For $n=m=1$, $Y=(-1)$, $y=0$, $\gamma=1$, show every $p\ge0$ is admissible,
+$S=\infty$, and there is no admissible $\xi$.
+\item (Neither problem has admissible vectors.) $Y=(0)$, $y=-1$, $\gamma=1$.
+\item Suppose there is an admissible $p$ but no admissible $\xi$. Show $S=\infty$. \emph{Hint:} the
+conditions (19) say $-\gamma\T\ge(-Y\T)\xi\T$, $\xi\T\ge0$, which is of the form (13). By Theorem~2 there
+is a column vector $q\ge0$ with $Yq\le0$ and $\gamma q>0$. Then $p+tq$ is admissible for all $t\ge0$.
+\item Conclude: if the sup problem has an admissible vector and $S<\infty$, then the inf problem has an
+admissible vector, and $S=s$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{An application in economics}
+%======================================================================
+
+\subsection*{Warm-ups}
+Two foods and two nutrients, with the data of the previous warm-ups. One unit of food~1 contains $2$ units
+of nutrient~1 and $1$ unit of nutrient~2 and costs $8$. One unit of food~2 contains $1$ unit of nutrient~1
+and $2$ units of nutrient~2 and costs $7$. The daily requirements are $3$ units of nutrient~1 and $2$
+units of nutrient~2.
+
+\begin{warm}[Setting up]\label{w:dietsetup}
+Write $Y$, $y$, $\gamma$, the inequalities (27) and the cost (28). Does one unit of each food meet the
+requirements, and what does it cost? The same for two units of food~1 alone, and for one unit of food~1
+alone.
+\end{warm}
+
+\begin{warm}[The cheapest diet and the values]\label{w:dietsolve}
+Use \ref{w:solve} to give the cheapest adequate purchase $\xi$ and its cost. Give the values $p_1$, $p_2$ of
+the nutrients that maximize (30) subject to (29). Compute the value of the nutrients in one unit of each
+food and compare with the prices.
+\end{warm}
+
+\begin{warm}[A food that is too expensive]\label{w:dietprice}
+Raise the price of food~1 to $20$. Check that $\xi=(0,3)$ and $p=(7,0)\T$ are admissible and that the
+cost of $\xi$ equals the value (30) of $p$. What is the cheapest diet now? Compare the value of the
+nutrients in one unit of food~1 with its price, and the amount of nutrient~2 supplied with the
+requirement. Interpret with Ex.~\ref{gap:diet}(d).
+\end{warm}
+
+\begin{result}{The diet problem (27)--(30)}
+There are $n$ kinds of food and $m$ kinds of nutrients. Denote by $y_{ij}$ the number of units of the
+$j$th nutrient present in one unit of the $i$th food item, by $\gamma_j$ the minimum daily requirement of
+the $j$th nutrient, and by $y_i$ the price of one unit of the $i$th food item. All these quantities are
+nonnegative. A daily food purchase of $\xi_i$ units of the $i$th food item satisfies all the daily
+minimum requirements if
+\[
+\sum_i\xi_iy_{ij}\ge\gamma_j,\qquad j=1,\dots,m.\tag{27}
+\]
+This can be satisfied provided that each nutrient is present in at least one of the foods. The total cost
+of the purchase is
+\[
+\sum_i\xi_iy_i.\tag{28}
+\]
+The minimal cost of food that satisfies the daily minimum requirements is the minimum of (28) subject to
+(27) and $\xi\ge0$. With $y$ the column vector of the $y_i$, $\gamma$ the row vector of the $\gamma_j$ and
+$Y$ the matrix $(y_{ij})$, the quantity (28) is (18) and (27) is (19). So the infimum $s$ of the duality
+theorem is the minimum cost.
+
+To interpret $S$, let $\{p_j\}$ be a possible set of \emph{values} for the nutrients that is consistent
+with the prices:
+\[
+y_i\ge\sum_jY_{ij}p_j,\qquad i=1,\dots,n.\tag{29}
+\]
+The value of the minimum daily requirement is
+\[
+\sum\gamma_jp_j.\tag{30}
+\]
+Since the $p_j$ are nonnegative, (29) is the same as (17), and (30) is the quantity maximized in (16). So
+$S$ is the largest possible value of the total daily requirement, consistent with the prices.
+\end{result}
+
+\begin{gap}[Filling in the diet problem]\label{gap:diet}
+\begin{enumerate}[(a)]
+\item Check the identifications: $(\xi Y)_j=\sum_i\xi_iy_{ij}$, $\xi y=\sum_i\xi_iy_i$,
+$(Yp)_i=\sum_jy_{ij}p_j$, $\gamma p=\sum_j\gamma_jp_j$. The book writes $y_{ij}$ in (27) and $Y_{ij}$ in
+(29) for the same numbers.
+\item (``This inequality can be satisfied provided \dots'') Suppose that for each $j$ some $y_{ij}>0$. Show
+$\xi=(t,\dots,t)$ satisfies (27) for $t$ large. Conversely, if $\gamma_j>0$ and $y_{ij}=0$ for all $i$,
+show (27) has no solution.
+\item Show $p=0$ is admissible for the sup problem, because prices are nonnegative. Conclude from Theorem~3
+and Ex.~\ref{gap:attained} that, when each nutrient is present in some food, a cheapest adequate diet
+exists, a best system of values exists, and minimum cost $=$ maximum value.
+\item Interpret (29): for each food, the value of the nutrients in one unit does not exceed its price.
+Interpret complementary slackness (Ex.~\ref{gap:attained}(c)): a food that is bought ($\xi_i>0$) is worth
+exactly its price, and a nutrient with positive value is supplied in exactly the required amount.
+\item (Numbers.) Two foods, two nutrients, $Y=\begin{psmallmatrix}1&1\\1&3\end{psmallmatrix}$, prices
+$y=(4,6)\T$, requirements $\gamma=(1,2)$. By Ex.~\ref{gap:lpex}(a) the cheapest diet is half a unit of
+each food, at cost $5$, and the nutrient values are $p=(3,1)$. Verify that each food is worth exactly
+its price.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Matrix games and the minmax theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+The game with payoff matrix $Y=\begin{psmallmatrix}4&1\\2&3\end{psmallmatrix}$ is used throughout. $R$
+picks a row, $C$ picks a column, and $C$ pays $Y_{ij}$ to $R$.
+
+\begin{warm}[Pure strategies]\label{w:pure}
+If $R$ must pick a single row and assumes the worst, which row does he pick and what does he secure? If
+$C$ must pick a single column and assumes the worst, which column, and what does he risk? Compare
+$\max_i\min_jY_{ij}$ with $\min_j\max_iY_{ij}$.
+\end{warm}
+
+\begin{warm}[The average payoff (32), and (33)]\label{w:payoff}
+Compute $\eta Yx$ for $\eta=(\tfrac12,\tfrac12)$, $x=(\tfrac12,\tfrac12)\T$. Now let $C$ play
+$x=(\tfrac14,\tfrac34)\T$: compute $Yx$, the best reply $\eta$ of $R$, and the value of (33).
+\end{warm}
+
+\begin{warm}[Solving the game]\label{w:gamesolve}
+For $x=(t,1-t)\T$ compute $Yx$ and $\max_\eta\eta Yx$ as a function of $t$, and minimize over
+$0\le t\le1$. For $\eta=(r,1-r)$ compute $\eta Y$ and $\min_x\eta Yx$ as a function of $r$, and maximize
+over $0\le r\le1$. What is the value of the game?
+\end{warm}
+
+\begin{warm}[The proof of Theorem 4 on this game]\label{w:gameproof}
+All entries of $Y$ are positive, so step~1 is not needed. Write out (37) and (37)$'$. Check that
+$p_0=(\tfrac15,\tfrac15)\T$ and $\xi_0=(\tfrac1{10},\tfrac3{10})$ are admissible and $\gamma p_0=\xi_0y$.
+Find $S$, $s$, and $x_0$, $\eta_0$ from (38), (38)$'$. Compare with \ref{w:gamesolve}.
+\end{warm}
+
+\begin{warm}[A saddle point, and a shift]\label{w:saddle}
+\begin{enumerate}[(a)]
+\item For $Y'=\begin{psmallmatrix}2&3\\1&0\end{psmallmatrix}$ compare $\max_i\min_jY'_{ij}$ with
+$\min_j\max_iY'_{ij}$. What is the value, and what are optimal $x$, $\eta$?
+\item What are the value and the optimal strategies of $Y-2E=\begin{psmallmatrix}2&-1\\0&1\end{psmallmatrix}$?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[A symmetric game]\label{w:symmetric}
+Let $Y''=\begin{psmallmatrix}0&1&-2\\-1&0&3\\2&-3&0\end{psmallmatrix}$, so $(Y'')\T=-Y''$. Find a
+probability vector $x$ with $Y''x=0$. Put $\eta=x\T$ and compute $\eta Y''$. What is the value of the
+game?
+\end{warm}
+
+\begin{defn}{Definition (matrix game, mixed strategy)}
+A two-person, deterministic, zero-sum game can always be presented as a \emph{matrix game}: an $n\times m$
+matrix $Y$, the \emph{payoff matrix}, is given. Player $C$ picks one of the columns and player $R$ picks one
+of the rows; neither knows what the other has picked, but both know the payoff matrix. If $C$ chooses
+column $j$ and $R$ chooses row $i$, the outcome is the payment of the amount $Y_{ij}$ by $C$ to $R$. If
+$Y_{ij}$ is negative, $R$ pays $C$.
+
+The game is played repeatedly. A \emph{mixed strategy} consists of picking rows, respectively columns, at
+random according to frequencies the player chooses. $C$ chooses column $j$ with frequency $x_j$, where $x$
+is a \emph{probability vector}:
+\[
+x_j\ge0,\qquad\sum_jx_j=1.\tag{31}
+\]
+$R$ chooses row $i$ with frequency $\eta_i$,
+\[
+\eta_i\ge0,\qquad\sum_i\eta_i=1.\tag*{(31)$'$}
+\]
+The choices are independent, so the frequency with which $C$ chooses column $j$ and $R$ chooses row $i$
+in the same game is the product $\eta_ix_j$. The \emph{average payoff} over a long time is
+$\sum_{i,j}\eta_ix_jY_{ij}$, that is,
+\[
+\eta Yx.\tag{32}
+\]
+\end{defn}
+
+\begin{result}{Conservative play (33)--(34)$'$}
+If $C$ has picked his mix $x$, then $R$, observing it over a long time, will choose $\eta$ to maximize his
+gain:
+\[
+\max_\eta\eta Yx.\tag{33}
+\]
+A conservative $C$ chooses $x$ to make (33) a minimum:
+\[
+\min_x\max_\eta\eta Yx,\tag{34}
+\]
+$x$ and $\eta$ probability vectors. If instead $R$ is the conservative player, he assumes $C$ will choose
+$x$ to minimize the loss,
+\[
+\min_x\eta Yx,\tag*{(33)$'$}
+\]
+and picks $\eta$ to make (33)$'$ as large as possible:
+\[
+\max_\eta\min_x\eta Yx.\tag*{(34)$'$}
+\]
+\end{result}
+
+\begin{gap}[The quantities (32)--(34)$'$]\label{gap:game}
+\begin{enumerate}[(a)]
+\item Verify $\sum_{i,j}\eta_ix_jY_{ij}=\eta Yx$.
+\item Show that for fixed $x$ the maximum (33) over probability vectors $\eta$ exists and equals
+$\max_i(Yx)_i$: it is attained at a unit vector (a ``pure strategy''). Likewise (33)$'$ equals
+$\min_j(\eta Y)_j$. \emph{Hint:} $\eta w=\sum\eta_iw_i\le\max_iw_i$ for a probability vector $\eta$.
+\item (The easy inequality.) Reading min and max as inf and sup, show
+$\sup_\eta\inf_x\eta Yx\le\inf_x\sup_\eta\eta Yx$. \emph{Hint:}
+$\inf_{x'}\eta Yx'\le\eta Yx\le\sup_{\eta'}\eta'Yx$ for all $\eta$, $x$.
+\item (Pure strategies are not enough.) For ``matching pennies'',
+$Y=\begin{psmallmatrix}1&-1\\-1&1\end{psmallmatrix}$, show $\max_i\min_jY_{ij}=-1<1=\min_j\max_iY_{ij}$,
+while for $x=\eta\T=(\tfrac12,\tfrac12)\T$ one has $Yx=0$ and $\eta Y=0$. Deduce from (b) and (c) that
+(34) and (34)$'$ are both $0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4 (Minmax Theorem)}
+The minmax (34) and the maxmin (34)$'$, where $\eta$ and $x$ are required to be probability vectors, are
+equal:
+\[
+\min_x\max_\eta\eta Yx=\max_\eta\min_x\eta Yx.\tag{35}
+\]
+The quantity (35) is called the \emph{value} of the matrix game $Y$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Let $E$ be the $n\times m$ matrix of all $1$s. For probability vectors, $\eta Ex=1$. So replacing $Y$
+by $Y+kE$ adds $k$ to both (34) and (34)$'$. For $k$ large all entries of $Y+kE$ are positive; so we may
+assume $Y$ has all positive entries.
+\item Apply the duality theorem with
+\[
+\gamma=(1,\dots,1)\qquad\text{and}\qquad y=(1,\dots,1)\T.\tag{36}
+\]
+Since $y$ is positive, the maximum problem
+\[
+S=\max_p\gamma p,\qquad y\ge Yp,\ p\ge0\tag{37}
+\]
+has positive admissible vectors $p$. Since the entries of $\gamma$ are positive, $S>0$. Let $p_0$ be a
+vector where the maximum is achieved.
+\item Since $Y>0$, the minimum problem
+\[
+s=\min_\xi\xi y,\qquad\xi Y\ge\gamma,\ \xi\ge0\tag*{(37)$'$}
+\]
+has admissible vectors $\xi$. Let $\xi_0$ be a vector where the minimum is reached.
+\item By (36), $\gamma p_0$ is the sum of the components of $p_0$. Since $\gamma p_0=S$,
+\[
+x_0=\frac{p_0}S\tag{38}
+\]
+is a probability vector. By an analogous argument
+\[
+\eta_0=\frac{\xi_0}s\tag*{(38)$'$}
+\]
+is a probability vector.
+\item Claim: $x_0$ and $\eta_0$ solve the minmax and maxmin problems (34) and (34)$'$. Set $p_0$ into the
+second part of (37) and divide by $S$:
+\[
+\frac yS\ge Yx_0.\tag{39}
+\]
+Multiply on the left by any probability vector $\eta$. Since $\eta y=1$,
+\[
+\frac1S\ge\eta Yx_0.\tag{40}
+\]
+Hence $\dfrac1S\ge\max_\eta\eta Yx_0$, and so
+\[
+\frac1S\ge\min_x\max_\eta\eta Yx.\tag{41}
+\]
+Also (40) gives, for all $\eta$, $\dfrac1S\ge\min_x\eta Yx$, and so
+\[
+\frac1S\ge\max_\eta\min_x\eta Yx.\tag{42}
+\]
+\item Similarly set $\xi_0$ into the second part of (37)$'$, divide by $s$, and multiply by any
+probability vector $x$. Since $\gamma x=1$,
+\[
+\eta_0Yx\ge\frac1s.\tag*{(40)$'$}
+\]
+Hence $\max_\eta\eta Yx\ge\dfrac1s$ for every probability vector $x$, and so
+\[
+\min_x\max_\eta\eta Yx\ge\frac1s.\tag*{(41)$'$}
+\]
+Also (40)$'$ gives $\min_x\eta_0Yx\ge\dfrac1s$, and so
+\[
+\max_\eta\min_x\eta Yx\ge\frac1s.\tag*{(42)$'$}
+\]
+\item Since $S=s$ by the duality theorem, (41) and (41)$'$ show
+$\min_x\max_\eta\eta Yx=\dfrac1s=\dfrac1S$, while (42) and (42)$'$ show
+$\max_\eta\min_x\eta Yx=\dfrac1s=\dfrac1S$ \gapref{gap:minmax}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 4]\label{gap:minmax}
+\begin{enumerate}[(a)]
+\item (Step 1.) Show $\eta Ex=\bigl(\sum\eta_i\bigr)\bigl(\sum x_j\bigr)=1$, and that the value of the game
+$Y+kE$ is the value of $Y$ plus $k$, with the same optimal $x$ and $\eta$.
+\item (Step 2.) Show $p=\eps(1,\dots,1)\T$ is admissible for (37) when $\eps>0$ is small, and that
+$\gamma p>0$ for it. So $S>0$.
+\item (Step 3.) Show $\xi=t(1,\dots,1)$ is admissible for (37)$'$ when $t$ is large; this uses $Y>0$.
+\item By Theorem~3, $S=s$ is finite, and by Ex.~\ref{gap:attained} both are attained. This is where Book
+Ex.~3 is needed.
+\item (Step 4.) Write out the ``analogous argument'': $\xi_0\ge0$ and $\xi_0y=s$ is the sum of the
+components of $\xi_0$. Why is $s>0$?
+\item (Steps 5, 6.) Derive (39), (40) and (40)$'$, using Ex.~\ref{gap:order}(a), (b), $\eta y=1$ and
+$\gamma x=1$.
+\item The book writes $\min_x$ and $\max_\eta$ in (34), (34)$'$ before showing that these extrema exist.
+Read them first as inf and sup. Show that the argument proves
+$\inf_x\max_\eta\eta Yx=1/S$ with the infimum attained at $x_0$, and
+$\sup_\eta\min_x\eta Yx=1/s$ with the supremum attained at $\eta_0$. (The inner max and min exist by
+Ex.~\ref{gap:game}(b).)
+\item (Saddle point.) Let $v$ be the value. Show $\eta Yx_0\le v\le\eta_0Yx$ for all probability vectors
+$\eta$, $x$, and $v=\eta_0Yx_0$. Conversely, if probability vectors $x_1$, $\eta_1$ and a number $w$ satisfy
+$\eta Yx_1\le w\le\eta_1Yx$ for all $\eta$, $x$, show $w=v$.
+\item (Worked example.) Let $Y=\begin{psmallmatrix}2&-1\\-1&1\end{psmallmatrix}$. With
+$x_0=\eta_0\T=(\tfrac25,\tfrac35)\T$ show $Yx_0=(\tfrac15,\tfrac15)\T$ and
+$\eta_0Y=(\tfrac15,\tfrac15)$. Conclude from (h) that the value is $\tfrac15$. Then follow the proof:
+for $Y+2E=\begin{psmallmatrix}4&1\\1&3\end{psmallmatrix}$ show $p_0=(\tfrac2{11},\tfrac3{11})\T$,
+$S=\tfrac5{11}$, $1/S=\tfrac{11}5=2+\tfrac15$, and $x_0=p_0/S$.
+\item (Symmetric games.) If $n=m$ and $Y\T=-Y$, show the value is $0$. \emph{Hint:} $\eta Y\eta\T=0$, so
+$\min_x\eta Yx\le0$ for every $\eta$ and $\max_\eta\eta Yx\ge0$ for every $x$. Example:
+rock--paper--scissors, $Y=\begin{psmallmatrix}0&1&-1\\-1&0&1\\1&-1&0\end{psmallmatrix}$, with
+$x_0=\eta_0\T=(\tfrac13,\tfrac13,\tfrac13)\T$.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+(Book, p.~213.) The minmax theorem is due to von Neumann. It has important implications for economic
+theory.
+\end{remark}
+
+%======================================================================
+\section*{Claims stated in Chapter 13 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The dual of $X'$ is $X$, and $Y^{\perp\perp}=Y$ (Ch.~2, Theorems~3 and 5).
+\item ``By local compactness'': a bounded sequence in $\R^m$ has a convergent subsequence (Ch.~7,
+Theorem~16).
+\item The hyperplane separation theorem for closed convex sets (Ch.~12, Theorem~7, only sketched there;
+Ch.~12, Book Ex.~14), and the fact that a set closed in the Euclidean norm is closed in the sense of
+Chapter~12 (Ch.~12, remark on p.~201 and Book Ex.~20).
+\item That every two-person, deterministic, zero-sum game can be presented as a matrix game (``by
+definition''; not discussed further).
+\item The interpretation of $\eta Yx$ as a long-run average payoff (probability theory; not proved).
+\item The attribution of the minmax theorem to von Neumann and its implications for economic theory (not
+given).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:cone}(a) & 1 & no & Theorem~1 (separation needs $K$ convex) \\
+\ref{gap:order}(a) & 2 & no & Theorems~2, 3, 4 \\
+\ref{gap:attained}(a),(b) & 3 & yes & Theorem~4 (existence of $p_0$, $\xi_0$) \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear or evident, appeals to compactness,
+or arguments it calls analogous.
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~202--213; appendix p.~297). No misprint was found in the text of the chapter. Two imprecisions:
+\begin{itemize}
+\item p.~203: ``suppose on the contrary that $P_n\to\infty$''; an unbounded sequence tends to $\infty$ only
+along a subsequence.
+\item p.~204: ``a positive representation of $z_n$'' should be a nonnegative one.
+\end{itemize}
+In the appendix solution of Ex.~3 (p.~297): ``Replacing $Y$, $y$, and $j$ by $-Y$, $-y$, $-j$'' should read
+$\gamma$ for $j$, and ``the $\mathit{ln}\,f$ in (18)'' should read ``the inf''. The substitution that
+exchanges the two problems also transposes and interchanges the roles of $y$ and $\gamma$
+(Ex.~\ref{gap:attained}(b)).
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:annih} $\xi_1+\xi_2=0$ and $\xi_2+\xi_3=0$: the multiples of $(1,-1,1)$.
+
+\ans{w:crit} With $\xi=(1,-1,1)$: $\xi(2,5,3)\T=0$, so $y$ is in the span, $y=2y_1+3y_2$.
+$\xi(1,0,1)\T=2\ne0$, so $(1,0,1)\T$ is not.
+
+\ans{w:critmat} $\xi$ is a multiple of $(2,-1)$. For $y=(3,6)\T$: $\xi y=0$, solvable, for example
+$a=(3,0)\T$ or $a=(1,1)\T$. For $y=(1,1)\T$: $\xi y=1\ne0$, not solvable.
+
+\ans{w:cone} $(3,3)\T=y_1+y_2$ and $(4,5)\T=y_1+2y_2$ are in $K$. $(3,0)\T=2y_1-y_2$ is not. In general
+$p_1=\tfrac13(2c_1-c_2)$, $p_2=\tfrac13(2c_2-c_1)$, so $K=\{c:\ c_2\le2c_1,\ c_1\le2c_2\}$.
+
+\ans{w:farkas} (6) reads $2\xi_1+\xi_2\ge0$, $\xi_1+2\xi_2\ge0$. For $y=(3,0)\T$: $\xi=(-1,2)$ has
+$\xi y_1=0$, $\xi y_2=3$, $\xi y=-3$. For $y=(4,5)\T$: $\xi y=\xi y_1+2\,\xi y_2\ge0$ whenever (6) holds.
+
+\ans{w:minrep} $y=y_1+y_2=3y_3$ (also $\tfrac12y_1+\tfrac12y_2+\tfrac32y_3$, and so on). Adding the two
+component equations $2p_1+p_2+p_3=3$, $p_1+2p_2+p_3=3$ gives $3(p_1+p_2)+2p_3=6$, so
+$\sum p_j=2+\tfrac13p_3$. The minimal representation is $y=y_1+y_2$, with sum $2$.
+
+\ans{w:farkas3} $(1,1,1)\T=\tfrac12(y_1+y_2+y_3)$. $(0,0,1)\T=\tfrac12y_1+\tfrac12y_2-\tfrac12y_3$, not of the
+form (5), since the $y_j$ are linearly independent. $\xi=(1,1,-1)$: $\xi y_1=\xi y_2=0$, $\xi y_3=2$,
+$\xi y=-1$.
+
+\ans{w:order} $x-z=(1,2)\T\ge0$. $\xi=(1,2)$: $\xi x=7\ge2=\xi z$. $\xi=(1,-2)$: $\xi x=-1<2=\xi z$, which
+is possible because this $\xi$ is not $\ge0$. Not comparable.
+
+\ans{w:products} $Yp=(4,5)\T$, $\xi Y=(0,3)$. $y=(4,5)\T$ is $Yp$ with $p=(1,2)\T\ge0$, so every $\xi$ with
+$\xi Y\ge0$ has $\xi y\ge0$. For $y=(3,0)\T$ there is no such $p$, and $\xi=(-1,2)$ has $\xi Y=(0,3)\ge0$,
+$\xi y=-3<0$.
+
+\ans{w:thm2} (a) $p=(0,1)\T$: $Y_1p=(-1,2)\T\le(-1,3)\T$. (Also $p=(1,2)\T$, with $Y_1p=(-1,3)\T$.)
+(b) The inequalities are $-1\ge p_1-p_2$ and $-1\ge-p_1+2p_2$; twice the first plus the second gives
+$-3\ge p_1$, impossible for $p_1\ge0$. $\xi=(2,1)$: $\xi Y_1=(1,0)\ge0$, $\xi\ge0$, $\xi y=-3$.
+(c) $Y\ge0$, so $Yp\ge0$ for $p\ge0$: (13) forces $y\ge0$, and then $p=0$ works.
+
+\ans{w:slack} For $p=(0,1)\T$: $z=y-Y_1p=(0,1)\T$.
+$(Y_1,I)=\begin{psmallmatrix}1&-1&1&0\\-1&2&0&1\end{psmallmatrix}$, and
+$(Y_1,I)(0,1,0,1)\T=(-1,3)\T$. $\xi(Y_1,I)=(1,0,2,1)$.
+
+\ans{w:admissible} $p$: $(1,1)\T$, $(4,0)\T$, $(2,2)\T$ are admissible, with $\gamma p=5,\ 12,\ 10$;
+$(4,1)\T$ is not ($2\cdot4+1=9>8$). $\xi$: $(1,1)$ and $(2,0)$ are admissible, with $\xi y=15,\ 16$;
+$(1,0)$ is not ($\xi Y=(2,1)$). So $12\le S\le s\le15$.
+
+\ans{w:solve} Vertices $(0,0)$, $(4,0)$, $(3,2)$, $(0,\tfrac72)$, with $\gamma p=0,\ 12,\ 13,\ 7$: $S=13$ at
+$p=(3,2)\T$. Corner points $(2,0)$, $(\tfrac43,\tfrac13)$, $(0,3)$, with $\xi y=16,\ 13,\ 21$: $s=13$ at
+$\xi=(\tfrac43,\tfrac13)$. Without the picture: $p=(3,2)\T$ is admissible ($Yp=(8,7)\T$),
+$\xi=(\tfrac43,\tfrac13)$ is admissible ($\xi Y=(3,2)$), and $\gamma p=13=\xi y$; by (20),
+$13\le S\le s\le13$.
+
+\ans{w:slackness} $Yp=(\tfrac72,7)\T\le(8,7)\T$ and $\xi Y=(\tfrac32,3)\ge(1,3)$;
+$\gamma'p=\tfrac{21}2=\xi y$, so $S=s=\tfrac{21}2$. $y-Yp=(\tfrac92,0)\T$: the first component is positive
+and $\xi_1=0$. $\xi Y-\gamma'=(\tfrac12,0)$: the first component is positive and $p_1=0$.
+
+\ans{w:augmented} (22): $8\ge2p_1+p_2$, $7\ge p_1+2p_2$, $-13\ge-3p_1-2p_2$, $p\ge0$; solution $p=(3,2)\T$.
+With $-14$ a solution would be admissible with $\gamma p\ge14>S$. For $(\xi,\alpha)=(\tfrac43,\tfrac13,1)$:
+$\xi Y-\alpha\gamma=(0,0)\ge0$, $(\xi,\alpha)\ge0$, and $\xi y-14\alpha=13-14=-1<0$.
+
+\ans{w:unbounded} $Yp=t-t=0\le1$ and $\gamma p=2t$, so $S=\infty$. (19) asks for $\xi\ge1$ and
+$-\xi\ge1$, which is impossible.
+
+\ans{w:transposed} $\tilde Y=\begin{psmallmatrix}-2&-1\\-1&-2\end{psmallmatrix}$, $\tilde y=(-3,-2)\T$,
+$\tilde\gamma=(-8,-7)$: maximize $-8\tilde p_1-7\tilde p_2$ subject to $-2\tilde p_1-\tilde p_2\le-3$,
+$-\tilde p_1-2\tilde p_2\le-2$, $\tilde p\ge0$. $\tilde Y\tilde p=(-3,-2)\T$, and
+$\tilde\gamma\tilde p=-13=-s$.
+
+\ans{w:dietsetup} $Y$, $y$, $\gamma$ as in the previous section. (27): $2\xi_1+\xi_2\ge3$,
+$\xi_1+2\xi_2\ge2$. (28): $8\xi_1+7\xi_2$. $\xi=(1,1)$ supplies $(3,3)$: adequate, cost $15$. $\xi=(2,0)$
+supplies $(4,2)$: adequate, cost $16$. $\xi=(1,0)$ supplies $(2,1)$: not adequate.
+
+\ans{w:dietsolve} $\xi=(\tfrac43,\tfrac13)$, cost $13$. $p=(3,2)\T$, with value $3\cdot3+2\cdot2=13$. Food~1:
+$2\cdot3+1\cdot2=8$. Food~2: $1\cdot3+2\cdot2=7$. Each food is worth exactly its price.
+
+\ans{w:dietprice} $\xi Y=(3,6)\ge(3,2)$; $Yp=(14,7)\T\le(20,7)\T$; $\xi y=21=\gamma p$. So the cheapest
+diet is $3$ units of food~2, at cost $21$. Food~1 is worth $14<20$ and is not bought. Nutrient~2 is
+supplied in the amount $6>2$ and has value $0$.
+
+\ans{w:pure} $R$: row minima $1$, $2$; he picks row~2 and secures $2$. $C$: column maxima $4$, $3$; he
+picks column~2 and risks $3$. $\max_i\min_jY_{ij}=2<3=\min_j\max_iY_{ij}$.
+
+\ans{w:payoff} $\eta Yx=\tfrac52$. For $x=(\tfrac14,\tfrac34)\T$: $Yx=(\tfrac74,\tfrac{11}4)\T$, best reply
+$\eta=(0,1)$, and (33) is $\tfrac{11}4$.
+
+\ans{w:gamesolve} $Yx=(1+3t,\,3-t)\T$, $\max_\eta\eta Yx=\max(1+3t,3-t)$, smallest at $t=\tfrac12$, where
+it is $\tfrac52$. $\eta Y=(2+2r,\,3-2r)$, $\min_x\eta Yx=\min(2+2r,3-2r)$, largest at $r=\tfrac14$, where
+it is $\tfrac52$. The value is $\tfrac52$, with $x_0=(\tfrac12,\tfrac12)\T$, $\eta_0=(\tfrac14,\tfrac34)$.
+
+\ans{w:gameproof} (37): maximize $p_1+p_2$ subject to $4p_1+p_2\le1$, $2p_1+3p_2\le1$, $p\ge0$. (37)$'$:
+minimize $\xi_1+\xi_2$ subject to $4\xi_1+2\xi_2\ge1$, $\xi_1+3\xi_2\ge1$, $\xi\ge0$. $Yp_0=(1,1)\T$,
+$\xi_0Y=(1,1)$, $\gamma p_0=\tfrac25=\xi_0y$. So $S=s=\tfrac25$, $x_0=(\tfrac12,\tfrac12)\T$,
+$\eta_0=(\tfrac14,\tfrac34)$, and the value is $1/S=\tfrac52$.
+
+\ans{w:saddle} (a) Both are $2$: the entry $Y'_{11}=2$ is smallest in its row and largest in its column.
+The value is $2$, with $x=(1,0)\T$, $\eta=(1,0)$. (b) Value $\tfrac52-2=\tfrac12$, with the same
+$x_0$, $\eta_0$ as for $Y$.
+
+\ans{w:symmetric} $x=\tfrac16(3,2,1)\T$; $\eta Y''=-(Y''x)\T=0$. The value is $0$.
+
+\end{document}

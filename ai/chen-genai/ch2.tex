@@ -1,0 +1,1196 @@
+% ======================================================================
+\section{Probabilistic PCA: A Bridge to Latent-Variable Generative Modelling (Chapter 2)}
+\label{sec:ch2}
+% ======================================================================
+
+\emph{Probabilistic principal component analysis} (PPCA) is the natural step
+after PCA and autoencoders (Chapter 1), for two reasons. First, it introduces
+the probabilistic ingredients that recur throughout the rest of the book: a
+prior over latent variables, a conditional distribution of observations given
+latent causes, a marginal likelihood for learning, and a posterior
+distribution for inference; it is the book's first probabilistic
+latent-variable model. Second, because it is linear and Gaussian, every one of
+these quantities can be derived in closed form, so it is an analytically
+tractable bridge on which likelihood-based learning, posterior inference,
+Jensen's inequality, the evidence lower bound (ELBO) and the
+expectation--maximisation (EM) algorithm can all be studied transparently
+before they reappear in less tractable models such as the variational
+autoencoder (Chapter 3).
+
+The chapter formulates PPCA as a probabilistic extension of PCA, works out the
+marginal likelihood exactly (a Gaussian whose covariance separates latent
+structure from isotropic noise), compares three ways of maximising it (direct
+analytic maximum likelihood, gradient ascent, EM), introduces Jensen's
+inequality and the ELBO for the general latent-variable setting, derives EM as
+alternating maximisation of the ELBO, and ends by identifying the limitation of
+PPCA---it does not regularise the inferred latent space towards its
+prior---that motivates the VAE. The book's ``PPCA at a glance'' diagram is
+summarised in \cref{tab:ch2-glance}; throughout, $\mathbf{z}\in\R^k$ is
+latent, $\mathbf{x}\in\R^d$ is observed, and $\alpha^2$ is the book's symbol
+for the noise variance.
+
+\begin{table}[htbp]
+\centering
+\caption{PPCA at a glance (the book's concept diagram).}
+\label{tab:ch2-glance}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Latent prior & $\mathbf{z}\sim\Normal(\mathbf{0},\bI)$\\
+Conditional generation & $p(\mathbf{x}\mid\mathbf{z})=\Normal(\mathbf{W}\mathbf{z}+\mub,\alpha^2\bI)$\\
+Marginal data model & $p(\mathbf{x})=\Normal(\mub,\mathbf{W}\mathbf{W}^\T+\alpha^2\bI)$\\
+\midrule
+Posterior inference (Bayes) & $p(\mathbf{z}\mid\mathbf{x})\propto p(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})$, exact Gaussian in PPCA\\
+Parameter learning (likelihood) & maximise $\log p(\mathbf{x})$ directly or via ELBO/EM\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ----------------------------------------------------------------------
+\subsection{Formulation of probabilistic PCA}
+
+PCA and autoencoders represent high-dimensional data through a
+lower-dimensional latent structure, but deterministically: once a latent
+representation is chosen the reconstruction is fixed. The step towards
+generative modelling is to let a latent point correspond not to a single
+observation but to a \emph{distribution} over possible observations. PPCA
+(Tipping and Bishop) retains the linear latent structure of PCA and embeds it
+in a probabilistic generative process.
+
+\begin{definition}[Latent variable]\label{def:ch2-latent}
+A \emph{latent} (hidden) variable is a variable that is not directly observed
+but is assumed to lie behind the data and explain part of its structure. In
+PPCA the observed vector $\mathbf{x}$ is the data point we see and
+$\mathbf{z}$ is a lower-dimensional hidden representation; the model assumes
+that $\mathbf{x}$ is \emph{generated from} $\mathbf{z}$ rather than treating
+$\mathbf{x}$ as an isolated object.
+\end{definition}
+
+\begin{definition}[PPCA generative process]\label{def:ch2-ppca}
+The PPCA model generates an observation in two steps:
+\begin{enumerate}[label=(\arabic*)]
+  \item sample a latent vector from the standard Gaussian prior,
+        $\mathbf{z}\sim\Normal(\mathbf{0},\bI)$;
+  \item apply a linear map, add a mean offset and inject Gaussian noise
+        $\epsb$:
+        \begin{equation}\label{eq:ch2-gen}
+          \mathbf{x}=\mathbf{W}\mathbf{z}+\mub+\epsb,\qquad
+          \epsb\sim\Normal(\mathbf{0},\alpha^2\bI),
+        \end{equation}
+        with $\mathbf{z}$ and $\epsb$ independent.
+\end{enumerate}
+Here $\mathbf{z}\in\R^k$ is the latent variable, $\mathbf{x}\in\R^d$ the
+observed data point, $\mathbf{W}\in\R^{d\times k}$ maps latent coordinates
+into observation space, $\mub\in\R^d$ is the mean of the data, and
+$\alpha^2>0$ controls the isotropic observation noise. The parameters are
+$\theta=\{\mathbf{W},\mub,\alpha\}$.
+\end{definition}
+
+\begin{definition}[Ingredients of a latent-variable generative model]
+\label{def:ch2-ingredients}
+\Cref{def:ch2-ppca} already contains the three ingredients shared by the
+later generative models of the book: a \emph{prior} over latent variables,
+$p(\mathbf{z})$; a \emph{rule mapping latent variables to observations}
+(here $\mathbf{z}\mapsto\mathbf{W}\mathbf{z}+\mub$); and a \emph{probability
+distribution over possible outputs}, $p(\mathbf{x}\mid\mathbf{z})$. The novelty
+relative to PCA is that the latent representation determines the \emph{centre}
+of a distribution of plausible observations rather than a single point.
+\end{definition}
+
+\begin{proposition}[Conditional distribution of the observation]
+\label{prop:ch2-conditional}
+Under \cref{def:ch2-ppca}, conditioned on a latent vector $\mathbf{z}$ the
+observation is Gaussian:
+\begin{equation}\label{eq:ch2-cond}
+  \mathbf{x}\mid\mathbf{z}\ \sim\ \Normal\!\big(\mathbf{W}\mathbf{z}+\mub,\ \alpha^2\bI\big),
+  \qquad\text{i.e.}\qquad
+  p(\mathbf{x}\mid\mathbf{z})=\Normal\!\big(\mathbf{x}\mid\mathbf{W}\mathbf{z}+\mub,\alpha^2\bI\big).
+\end{equation}
+\end{proposition}
+\begin{proof}
+With $\mathbf{z}$ fixed, \eqref{eq:ch2-gen} says $\mathbf{x}$ is the constant
+vector $\mathbf{W}\mathbf{z}+\mub$ plus the independent noise
+$\epsb\sim\Normal(\mathbf{0},\alpha^2\bI)$; shifting a Gaussian by a constant
+shifts its mean and leaves its covariance unchanged.
+\end{proof}
+
+Although \eqref{eq:ch2-gen} looks like a deterministic mapping, its meaning is
+probabilistic because of the noise term: once $\mathbf{z}$ is fixed,
+$\mathbf{W}\mathbf{z}+\mub$ determines the \emph{mean} of the observation
+distribution rather than a reconstruction.
+
+\begin{example}[Geometry for $k=1$, $d=2$ (Fig.~2.1)]\label{ex:ch2-geometry}
+Let $\mathbf{W}=\mathbf{w}\in\R^{2\times1}$ and $z\in\R$. As $z$ varies, the
+conditional means $\mathbf{w}z+\mub$ trace the line
+$\{\mub+t\mathbf{w}:t\in\R\}$ in observation space, and around each mean the
+isotropic Gaussian $\Normal(\mathbf{w}z+\mub,\alpha^2\bI)$ generates
+observations in a circular cloud of radius $\approx\alpha$. The latent
+variable thus controls position \emph{along} the one-dimensional subspace,
+while the noise lets observations deviate \emph{from} it. The book's figure
+shows three latent values selected under the prior $p(z)=\Normal(0,1)$, their
+conditional means on the line, and samples from each
+$p(\mathbf{x}\mid z)$---conditional samples, not samples of the marginal
+$p(\mathbf{x})$.
+\end{example}
+
+\begin{proposition}[Zero-noise limit: PCA as a special case of PPCA]
+\label{prop:ch2-zero-noise}
+As $\alpha^2\to0$ the conditional distribution
+$p(\mathbf{x}\mid\mathbf{z})=\Normal(\mathbf{x}\mid\mathbf{W}\mathbf{z}+\mub,\alpha^2\bI)$
+concentrates around its mean, and in the limit each latent coordinate maps to
+the single deterministic point $\mathbf{x}=\mathbf{W}\mathbf{z}+\mub$. PPCA
+therefore contains PCA as a limiting case: the latent subspace remains, the
+probabilistic spread around it vanishes.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) Write
+$\mathbf{x}=\mathbf{W}\mathbf{z}+\mub+\alpha\,\mathbf{u}$ with
+$\mathbf{u}\sim\Normal(\mathbf{0},\bI)$. For every $r>0$, Chebyshev's
+inequality gives
+$\Pr\big(\norm{\mathbf{x}-(\mathbf{W}\mathbf{z}+\mub)}>r\big)
+ =\Pr(\norm{\mathbf{u}}>r/\alpha)\le \alpha^2 d/r^2\to0$,
+so $\mathbf{x}\to\mathbf{W}\mathbf{z}+\mub$ in probability as $\alpha\to0$.
+\end{proof}
+
+% ----------------------------------------------------------------------
+\subsection{Why PPCA is analytically tractable}
+
+In PCA we searched for directions of maximal variance; in autoencoders we
+minimised reconstruction error. PPCA is probabilistic, so the natural fitting
+principle is to maximise the likelihood of the observed data under the model.
+
+\subsubsection{From likelihood to marginalisation}
+
+\begin{definition}[Log-likelihood and average log-likelihood of a dataset]
+\label{def:ch2-loglik}
+For a dataset $\{\mathbf{x}_1,\dots,\mathbf{x}_N\}$ of independent
+observations, the \emph{likelihood} and \emph{log-likelihood} are
+\begin{equation}\label{eq:ch2-loglik}
+  L=\prod_{i=1}^N p(\mathbf{x}_i),\qquad
+  \log L=\sum_{i=1}^N\log p(\mathbf{x}_i),
+\end{equation}
+and the \emph{average log-likelihood} is $\frac1N\sum_{i=1}^N\log p(\mathbf{x}_i)$.
+\end{definition}
+
+\begin{definition}[Empirical distribution]\label{def:ch2-empirical}
+The \emph{empirical data distribution} $q(\mathbf{x})$ places mass $1/N$ on
+each observed data point $\mathbf{x}_i$. An expectation under $q$ is therefore
+nothing more than an average over the training samples:
+$\E_{q(\mathbf{x})}[g(\mathbf{x})]=\frac1N\sum_{i=1}^N g(\mathbf{x}_i)$.
+\end{definition}
+
+\begin{lemma}[Average log-likelihood as an expectation]\label{lem:ch2-avg}
+$\displaystyle \frac1N\sum_{i=1}^N\log p(\mathbf{x}_i)=\E_{q(\mathbf{x})}\big[\log p(\mathbf{x})\big]$.
+\end{lemma}
+\begin{proof}
+Apply \cref{def:ch2-empirical} with $g=\log p$.
+\end{proof}
+
+\begin{definition}[PPCA learning objective]\label{def:ch2-objective}
+The PPCA parameters are fitted by
+\begin{equation}\label{eq:ch2-objective}
+  \max_{\mathbf{W},\mub,\alpha}\ \E_{q(\mathbf{x})}\big[\log p(\mathbf{x};\mathbf{W},\mub,\alpha)\big],
+\end{equation}
+where the marginal likelihood depends on $(\mathbf{W},\mub,\alpha)$; this
+dependence is often suppressed and one writes simply $p(\mathbf{x})$.
+\end{definition}
+
+\begin{proposition}[Why maximise the log-likelihood]\label{prop:ch2-whylog}
+Maximising $\log L$ and maximising $L$ have the same maximisers. The
+logarithm turns the product of many small probabilities in
+\eqref{eq:ch2-loglik} into a sum, which avoids numerical underflow and gives
+the additive form $\frac1N\sum_i\log p(\mathbf{x}_i)=\E_{q(\mathbf{x})}[\log p(\mathbf{x})]$
+that is easier to analyse and optimise.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) $\log$ is strictly
+increasing on $(0,\infty)$, so $L(\theta)\ge L(\theta')$ iff
+$\log L(\theta)\ge\log L(\theta')$; the additive form is \cref{lem:ch2-avg}.
+\end{proof}
+
+\begin{definition}[Marginal likelihood]\label{def:ch2-marginal}
+By the law of total probability, the \emph{marginal likelihood} of an
+observation is obtained by integrating out the latent variable:
+\begin{equation}\label{eq:ch2-marginal-int}
+  p(\mathbf{x})=\int p(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})\dd\mathbf{z}.
+\end{equation}
+\end{definition}
+
+\begin{example}[The PPCA marginal integral]\label{ex:ch2-marginal-int}
+Substituting the PPCA model into \eqref{eq:ch2-marginal-int},
+\[
+  p(\mathbf{x})=\int\Normal\!\big(\mathbf{x}\mid\mathbf{W}\mathbf{z}+\mub,\alpha^2\bI\big)\,
+  \Normal\!\big(\mathbf{z}\mid\mathbf{0},\bI\big)\dd\mathbf{z}.
+\]
+Since $\mathbf{z}$ ranges over a continuous $k$-dimensional space one might
+expect this integral to be intractable, and in most latent-variable models it
+is. PPCA is special because its linear-Gaussian structure keeps the
+marginalisation analytic (\cref{thm:ch2-marginal}).
+\end{example}
+
+\begin{lemma}[Why linear-Gaussian models are manageable]\label{lem:ch2-gauss-facts}
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Affine transformations preserve Gaussianity:} if
+        $\mathbf{u}\sim\Normal(\mathbf{m},\Sigmab)$ then
+        $\mathbf{A}\mathbf{u}+\mathbf{b}\sim\Normal(\mathbf{A}\mathbf{m}+\mathbf{b},\mathbf{A}\Sigmab\mathbf{A}^\T)$.
+  \item \emph{Sums of independent Gaussians are Gaussian:} if
+        $\mathbf{u}\sim\Normal(\mathbf{m}_1,\Sigmab_1)$ and
+        $\mathbf{v}\sim\Normal(\mathbf{m}_2,\Sigmab_2)$ are independent then
+        $\mathbf{u}+\mathbf{v}\sim\Normal(\mathbf{m}_1+\mathbf{m}_2,\Sigmab_1+\Sigmab_2)$.
+  \item \emph{Marginals of a joint Gaussian are Gaussian:} if
+        $(\mathbf{x},\mathbf{z})$ is jointly Gaussian then integrating out
+        $\mathbf{z}$ leaves a Gaussian distribution for $\mathbf{x}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states these without proof.) A random vector is
+Gaussian $\Normal(\mathbf{m},\Sigmab)$ iff its characteristic function is
+$\varphi(\mathbf{t})=\exp(i\mathbf{t}^\T\mathbf{m}-\tfrac12\mathbf{t}^\T\Sigmab\mathbf{t})$.
+(i) $\varphi_{\mathbf{A}\mathbf{u}+\mathbf{b}}(\mathbf{t})=e^{i\mathbf{t}^\T\mathbf{b}}\varphi_{\mathbf{u}}(\mathbf{A}^\T\mathbf{t})
+ =\exp\big(i\mathbf{t}^\T(\mathbf{A}\mathbf{m}+\mathbf{b})-\tfrac12\mathbf{t}^\T\mathbf{A}\Sigmab\mathbf{A}^\T\mathbf{t}\big)$.
+(ii) Independence gives
+$\varphi_{\mathbf{u}+\mathbf{v}}=\varphi_{\mathbf{u}}\varphi_{\mathbf{v}}$, which is the
+Gaussian form with the means and covariances added.
+(iii) The characteristic function of $\mathbf{x}$ is that of $(\mathbf{x},\mathbf{z})$
+evaluated at $(\mathbf{t},\mathbf{0})$, which is again of Gaussian form; equivalently
+$\mathbf{x}=[\bI\ \mathbf{0}](\mathbf{x},\mathbf{z})$ and (i) applies.
+\end{proof}
+
+These facts allow the distribution of $\mathbf{x}$ to be identified without
+computing the integral by brute force. The same marginal can also be obtained
+by expanding the joint density $p(\mathbf{x},\mathbf{z})=p(\mathbf{x}\mid\mathbf{z})p(\mathbf{z})$
+and integrating over $\mathbf{z}$ by completing the square; that algebraic
+route is reviewed in Appendix A, where it also yields the posterior.
+
+\subsubsection{Deriving and interpreting the marginal distribution}
+
+\begin{proposition}[The observation is Gaussian]\label{prop:ch2-x-gaussian}
+Under \cref{def:ch2-ppca}, $\mathbf{x}$ is a Gaussian random vector.
+\end{proposition}
+\begin{proof}
+By \eqref{eq:ch2-gen}, $\mathbf{x}$ is the affine transformation
+$\mathbf{W}\mathbf{z}+\mub$ of the Gaussian $\mathbf{z}$ (Gaussian by
+\cref{lem:ch2-gauss-facts}(i)) plus the independent Gaussian $\epsb$, hence
+Gaussian by \cref{lem:ch2-gauss-facts}(ii).
+\end{proof}
+
+\begin{lemma}[Covariance identities]\label{lem:ch2-cov}
+For random vectors $\mathbf{a},\mathbf{b}$ of the same dimension and a
+constant matrix $\mathbf{W}$:
+\begin{enumerate}[label=(\roman*)]
+  \item $\Cov[\mathbf{a}+\mathbf{b}]=\Cov[\mathbf{a}]+\Cov[\mathbf{b}]+\Cov[\mathbf{a},\mathbf{b}]+\Cov[\mathbf{b},\mathbf{a}]$,
+        where $\Cov[\mathbf{a},\mathbf{b}]=\E[(\mathbf{a}-\E\mathbf{a})(\mathbf{b}-\E\mathbf{b})^\T]$;
+  \item if $\mathbf{a}$ and $\mathbf{b}$ are independent then
+        $\Cov[\mathbf{a},\mathbf{b}]=\mathbf{0}=\Cov[\mathbf{b},\mathbf{a}]$;
+  \item $\Cov[\mathbf{W}\mathbf{z}]=\mathbf{W}\Cov[\mathbf{z}]\mathbf{W}^\T$, and a
+        constant offset does not affect covariance.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book quotes these identities.) Write
+$\tilde{\mathbf{a}}=\mathbf{a}-\E\mathbf{a}$, $\tilde{\mathbf{b}}=\mathbf{b}-\E\mathbf{b}$.
+(i) $\Cov[\mathbf{a}+\mathbf{b}]=\E[(\tilde{\mathbf{a}}+\tilde{\mathbf{b}})(\tilde{\mathbf{a}}+\tilde{\mathbf{b}})^\T]$;
+expand the product and take expectations termwise.
+(ii) Independence gives
+$\E[\tilde{\mathbf{a}}\tilde{\mathbf{b}}^\T]=\E[\tilde{\mathbf{a}}]\E[\tilde{\mathbf{b}}]^\T=\mathbf{0}$.
+(iii) $\mathbf{W}\mathbf{z}+\mathbf{c}-\E[\mathbf{W}\mathbf{z}+\mathbf{c}]=\mathbf{W}\tilde{\mathbf{z}}$,
+so the covariance is $\E[\mathbf{W}\tilde{\mathbf{z}}\tilde{\mathbf{z}}^\T\mathbf{W}^\T]=\mathbf{W}\Cov[\mathbf{z}]\mathbf{W}^\T$.
+\end{proof}
+
+\begin{theorem}[Marginal distribution of PPCA]\label{thm:ch2-marginal}
+Under \cref{def:ch2-ppca}, the latent variable can be integrated out exactly and
+\begin{equation}\label{eq:ch2-marginal}
+  p(\mathbf{x})=\Normal\!\big(\mathbf{x}\mid\mub,\ \mathbf{W}\mathbf{W}^\T+\alpha^2\bI\big).
+\end{equation}
+\end{theorem}
+\begin{proof}
+By \cref{prop:ch2-x-gaussian}, $\mathbf{x}$ is Gaussian, so it suffices to
+compute its mean and covariance. \emph{Mean:}
+\begin{align*}
+  \E[\mathbf{x}] &= \E[\mathbf{W}\mathbf{z}+\mub+\epsb]
+     = \mathbf{W}\E[\mathbf{z}]+\mub+\E[\epsb] \quad\text{(linearity)}\\
+  &= \mub \quad\text{(since $\E[\mathbf{z}]=\mathbf{0}$, $\E[\epsb]=\mathbf{0}$).}
+\end{align*}
+\emph{Covariance:}
+\begin{align*}
+  \Cov[\mathbf{x}] &= \Cov[\mathbf{W}\mathbf{z}+\epsb]
+     \quad\text{(the constant offset $\mub$ does not affect covariance)}\\
+  &= \Cov[\mathbf{W}\mathbf{z}]+\Cov[\epsb]+\Cov[\mathbf{W}\mathbf{z},\epsb]+\Cov[\epsb,\mathbf{W}\mathbf{z}]
+     \quad\text{(\cref{lem:ch2-cov}(i) with $\mathbf{a}=\mathbf{W}\mathbf{z}$, $\mathbf{b}=\epsb$)}\\
+  &= \Cov[\mathbf{W}\mathbf{z}]+\Cov[\epsb]
+     \quad\text{(cross terms vanish: $\mathbf{z}\perp\epsb$, \cref{lem:ch2-cov}(ii))}\\
+  &= \mathbf{W}\Cov[\mathbf{z}]\mathbf{W}^\T+\Cov[\epsb]
+     \quad\text{(\cref{lem:ch2-cov}(iii))}\\
+  &= \mathbf{W}\bI\mathbf{W}^\T+\alpha^2\bI
+     \quad\text{(substituting $\Cov[\mathbf{z}]=\bI$, $\Cov[\epsb]=\alpha^2\bI$)}\\
+  &= \mathbf{W}\mathbf{W}^\T+\alpha^2\bI.
+\end{align*}
+Putting the two together gives \eqref{eq:ch2-marginal}.
+\end{proof}
+
+This is the key analytical result for PPCA: the latent variable has been
+integrated out exactly and the marginal over observations is still Gaussian.
+
+\begin{proposition}[Structure of the marginal covariance]\label{prop:ch2-cov-structure}
+Write $\mathbf{W}=[\mathbf{w}_1\ \mathbf{w}_2\ \cdots\ \mathbf{w}_k]$. Then
+\begin{enumerate}[label=(\roman*)]
+  \item $\mathbf{W}\mathbf{W}^\T=\Cov[\mathbf{W}\mathbf{z}]$ is the covariance
+        contributed in observation space by the mapped latent variation, and
+        \begin{equation}\label{eq:ch2-rank-one}
+          \mathbf{W}\mathbf{W}^\T=\sum_{j=1}^k\mathbf{w}_j\mathbf{w}_j^\T
+        \end{equation}
+        is a sum of rank-one contributions associated with the latent
+        directions;
+  \item $\rank(\mathbf{W}\mathbf{W}^\T)\le k$, so latent-induced variability
+        is confined to at most a $k$-dimensional subspace
+        ($\operatorname{span}\mathbf{W}$) of the $d$-dimensional observation space;
+  \item $\alpha^2\bI$ contributes equal variance in every observation-space
+        direction.
+\end{enumerate}
+PPCA therefore models variability both \emph{along} the latent subspace
+(through $\mathbf{W}\mathbf{W}^\T$) and \emph{around} it (through isotropic noise).
+\end{proposition}
+\begin{proof}
+(i) is \cref{lem:ch2-cov}(iii) with $\Cov[\mathbf{z}]=\bI$, and
+\eqref{eq:ch2-rank-one} is the column-by-column expansion of the matrix
+product. (ii) $\rank(\mathbf{W}\mathbf{W}^\T)\le\rank\mathbf{W}\le k$ since
+$\mathbf{W}$ has $k$ columns, and the range of $\mathbf{W}\mathbf{W}^\T$ lies
+in the column space of $\mathbf{W}$. (iii) $\mathbf{v}^\T(\alpha^2\bI)\mathbf{v}=\alpha^2$
+for every unit vector $\mathbf{v}$.
+\end{proof}
+
+\begin{lemma}[Eigenstructure of the marginal covariance]\label{lem:ch2-eig}
+Let $\mathbf{W}\mathbf{W}^\T=\sum_{j=1}^d\lambda_j\mathbf{u}_j\mathbf{u}_j^\T$ be an
+eigendecomposition (orthonormal $\mathbf{u}_j$, $\lambda_j\ge0$, at most $k$
+of them nonzero). Then $\mathbf{C}=\mathbf{W}\mathbf{W}^\T+\alpha^2\bI$ has the
+same eigenvectors with eigenvalues $\lambda_j+\alpha^2$; in particular every
+direction orthogonal to $\operatorname{span}\mathbf{W}$ has variance exactly
+$\alpha^2$, $\mathbf{C}$ is positive definite whenever $\alpha^2>0$, and
+$\det\mathbf{C}=\prod_j(\lambda_j+\alpha^2)$.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states this without proof.)
+$\mathbf{C}\mathbf{u}_j=\lambda_j\mathbf{u}_j+\alpha^2\mathbf{u}_j=(\lambda_j+\alpha^2)\mathbf{u}_j$.
+All eigenvalues are $\ge\alpha^2>0$, and the determinant is their product.
+\end{proof}
+
+\begin{example}[Covariance decomposition for $k=1$, $d=2$ (Fig.~2.2)]
+\label{ex:ch2-cov-decomp}
+Take $\mathbf{W}=\mathbf{w}=(2,1)^\T$ and $\alpha^2=1$. Then
+\[
+  \mathbf{w}\mathbf{w}^\T=\begin{pmatrix}4&2\\2&1\end{pmatrix}\ (\text{rank }1),\qquad
+  \alpha^2\bI=\begin{pmatrix}1&0\\0&1\end{pmatrix}\ (\text{rank }2),\qquad
+  \mathbf{C}=\mathbf{w}\mathbf{w}^\T+\alpha^2\bI=\begin{pmatrix}5&2\\2&2\end{pmatrix}\ (\text{rank }2).
+\]
+$\mathbf{w}\mathbf{w}^\T$ has eigenvalues $\norm{\mathbf{w}}^2=5$ (eigenvector
+$\mathbf{w}/\sqrt5$) and $0$ (eigenvector $(1,-2)^\T/\sqrt5$), so
+$\mathbf{C}$ has eigenvalues $6$ and $1$ with the same eigenvectors
+(\cref{lem:ch2-eig}; check: $\tr\mathbf{C}=7$, $\det\mathbf{C}=6$). The
+book's figure draws the one- and two-standard-deviation ellipses of the three
+matrices: a degenerate segment along $\operatorname{span}\mathbf{w}$, a
+circle, and a full-rank ellipse elongated along $\operatorname{span}\mathbf{w}$.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Learning PPCA: three optimisation perspectives}
+
+With the marginal \eqref{eq:ch2-marginal} available explicitly, the
+parameters $(\mathbf{W},\mub,\alpha)$ are fitted by the objective
+\eqref{eq:ch2-objective}. Now that the likelihood is explicit, \emph{how
+should it be optimised?} Three answers: exploit the analytic structure of
+PPCA; use generic gradient-based optimisation; or use EM, which reveals the
+latent-variable principles leading to variational inference and the VAE.
+
+\subsubsection{Direct analytic maximum likelihood}
+
+\begin{definition}[Direct analytic maximum likelihood]\label{def:ch2-direct-ml}
+Write down the log-likelihood explicitly, differentiate with respect to the
+parameters, set the derivatives to zero and solve for the stationary point:
+\begin{equation}\label{eq:ch2-stationarity}
+  \grad_{\mathbf{W}}\log p(\mathbf{x})=\mathbf{0},\qquad
+  \grad_{\mub}\log p(\mathbf{x})=\mathbf{0},\qquad
+  \frac{\partial}{\partial\alpha}\log p(\mathbf{x})=0,
+\end{equation}
+(applied to the average log-likelihood $\E_{q(\mathbf{x})}[\log p(\mathbf{x})]$).
+If the equations can be solved exactly, the parameters are expressed directly
+in terms of the empirical covariance structure of the data.
+\end{definition}
+
+\begin{proposition}[Explicit PPCA log-likelihood]\label{prop:ch2-explicit-ll}
+With $\mathbf{C}=\mathbf{W}\mathbf{W}^\T+\alpha^2\bI$, the average
+log-likelihood of PPCA is
+\begin{equation}\label{eq:ch2-explicit-ll}
+  \E_{q(\mathbf{x})}[\log p(\mathbf{x})]
+  =-\frac d2\log(2\pi)-\frac12\log\det\mathbf{C}
+   -\frac1{2N}\sum_{i=1}^N(\mathbf{x}_i-\mub)^\T\mathbf{C}^{-1}(\mathbf{x}_i-\mub).
+\end{equation}
+\end{proposition}
+\begin{proof}
+(Proof supplied.) Insert the Gaussian density of \cref{thm:ch2-marginal},
+$\log\Normal(\mathbf{x}\mid\mub,\mathbf{C})=-\frac d2\log(2\pi)-\frac12\log\det\mathbf{C}-\frac12(\mathbf{x}-\mub)^\T\mathbf{C}^{-1}(\mathbf{x}-\mub)$,
+into \cref{lem:ch2-avg}; $\mathbf{C}$ is invertible by \cref{lem:ch2-eig}.
+\end{proof}
+
+\begin{proposition}[Maximum-likelihood mean]\label{prop:ch2-mu-ml}
+For any fixed $\mathbf{W}$ and $\alpha^2>0$, the stationarity condition
+$\grad_{\mub}\E_{q(\mathbf{x})}[\log p(\mathbf{x})]=\mathbf{0}$ has the unique
+solution $\mub=\bar{\mathbf{x}}=\frac1N\sum_{i=1}^N\mathbf{x}_i$, the sample mean.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states the stationarity conditions without solving
+them.) Differentiating \eqref{eq:ch2-explicit-ll} with respect to $\mub$,
+\[
+  \grad_{\mub}\E_{q(\mathbf{x})}[\log p(\mathbf{x})]
+  =\frac1N\sum_{i=1}^N\mathbf{C}^{-1}(\mathbf{x}_i-\mub)
+  =\mathbf{C}^{-1}(\bar{\mathbf{x}}-\mub),
+\]
+which vanishes iff $\mub=\bar{\mathbf{x}}$ since $\mathbf{C}^{-1}$ is invertible.
+\end{proof}
+
+\begin{remark}
+For PPCA the whole route succeeds because the model is linear and Gaussian all
+the way through: the final solution can be written in closed form and is
+closely tied to the eigenstructure of the sample covariance matrix (Tipping
+and Bishop: the maximum-likelihood $\mathbf{W}$ spans the leading
+$k$-dimensional eigenspace of the sample covariance, and $\alpha^2$ is the
+average of the discarded eigenvalues; cf.\ \cref{lem:ch2-eig}). This makes
+PPCA a genuine latent-variable generative model with an exact
+maximum-likelihood solution. The limitation: the route depends on the model
+being simple enough for the derivatives to be solved exactly---it breaks down
+for nonlinear or non-Gaussian latent-variable models---and even when a
+solution exists it may require expensive matrix inversions or
+eigendecompositions in high dimensions.
+\end{remark}
+
+\subsubsection{Gradient-based optimisation}
+
+\begin{definition}[Gradient ascent on the log-likelihood]\label{def:ch2-grad}
+Treat the log-likelihood as an objective and update the parameters iteratively,
+\begin{equation}\label{eq:ch2-grad}
+  \theta\leftarrow\theta+\eta\,\grad_\theta\,\E_{q(\mathbf{x})}\big[\log p(\mathbf{x};\theta)\big],
+  \qquad \theta=\{\mathbf{W},\mub,\alpha\},
+\end{equation}
+where $\eta>0$ is a step size.
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{Gradient ascent for PPCA (Section 2.3.2)}
+\label{alg:ch2-grad}
+\begin{algorithmic}[1]
+\Require data $\{\mathbf{x}_i\}_{i=1}^N$, initial $\theta^{(0)}=\{\mathbf{W},\mub,\alpha\}$, step size $\eta$
+\Ensure parameters $\theta$ at a stationary point of the average log-likelihood
+\State $\theta\gets\theta^{(0)}$
+\Repeat
+  \State $\mathbf{C}\gets\mathbf{W}\mathbf{W}^\T+\alpha^2\bI$
+  \State $g\gets\grad_\theta\frac1N\sum_i\log\Normal(\mathbf{x}_i\mid\mub,\mathbf{C})$
+         \Comment{explicit, by \eqref{eq:ch2-explicit-ll}}
+  \State $\theta\gets\theta+\eta\,g$
+\Until{convergence}
+\State \Return $\theta$
+\end{algorithmic}
+\end{algorithm}
+
+This is the most general viewpoint: it does not require the optimal parameters
+to be solvable in closed form, and treats PPCA like any other differentiable
+probabilistic model. In PPCA the marginal likelihood is explicit, so its
+gradient is too; the difference from the analytic route is not that gradients
+avoid the likelihood but that they avoid \emph{solving} the optimisation in
+closed form. More generally, gradient methods apply whenever the objective or
+its gradient can be computed or approximated---which is how most later
+generative models are trained. For PPCA itself, however, gradient ascent is
+not the most illuminating route: it ignores the latent-variable structure and
+does not explain why such models are approached through posterior inference.
+
+\subsubsection{Expectation--maximisation}
+
+\begin{definition}[The EM idea]\label{def:ch2-em-idea}
+The marginal log-likelihood
+$\log p(\mathbf{x})=\log\int p(\mathbf{x},\mathbf{z})\dd\mathbf{z}$ may be hard
+to optimise directly, while the joint $p(\mathbf{x},\mathbf{z})$ often has a
+much simpler form. EM exploits this by alternating between (a) estimating the
+latent variables under the current parameters and (b) updating the parameters
+using those estimates. Unlike direct analytic optimisation it does not solve
+the likelihood in one step; unlike gradient ascent it does not treat the
+latent variables as nuisance variables inside a black-box objective.
+\end{definition}
+
+\begin{proposition}[The four closed-form quantities of PPCA]\label{prop:ch2-four}
+PPCA is one of the few latent-variable models in which all central
+probabilistic quantities are explicit:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+prior & $p(\mathbf{z})=\Normal(\mathbf{z}\mid\mathbf{0},\bI)$\\
+conditional & $p(\mathbf{x}\mid\mathbf{z})=\Normal(\mathbf{x}\mid\mathbf{W}\mathbf{z}+\mub,\alpha^2\bI)$\\
+marginal & $p(\mathbf{x})=\Normal(\mathbf{x}\mid\mub,\mathbf{W}\mathbf{W}^\T+\alpha^2\bI)$\\
+posterior & $p(\mathbf{z}\mid\mathbf{x})=\Normal(\mathbf{z}\mid\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub),\alpha^2\mathbf{M}^{-1})$,
+  \ $\mathbf{M}=\mathbf{W}^\T\mathbf{W}+\alpha^2\bI$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Learning is driven by the marginal $p(\mathbf{x})$, inference by the posterior
+$p(\mathbf{z}\mid\mathbf{x})$; EM is a structured way of alternating between the
+two.
+\end{proposition}
+\begin{proof}
+The prior is \cref{def:ch2-ppca}, the conditional \cref{prop:ch2-conditional},
+the marginal \cref{thm:ch2-marginal} and the posterior \cref{thm:ch2-posterior}
+below.
+\end{proof}
+
+In PPCA, EM is not strictly necessary, but it reveals a general principle that
+survives when exact solutions do not, and it leads to two deeper ideas: an
+\emph{auxiliary distribution} over latent variables, and the replacement of a
+difficult log-likelihood by a \emph{lower bound} optimised iteratively.
+
+% ----------------------------------------------------------------------
+\subsection{Jensen's inequality and the evidence lower bound}
+
+What do we do when $p(\mathbf{x};\theta)=\int p(\mathbf{x},\mathbf{z};\theta)\dd\mathbf{z}$
+is no longer tractable, because the latent variable enters through nonlinear
+transformations, non-Gaussian conditionals, or both? Jensen's inequality
+replaces the difficult log-likelihood by a tractable lower bound, the ELBO.
+
+\subsubsection{From marginal likelihood to Jensen's inequality}
+
+\begin{definition}[Two-stage latent-variable generative model]\label{def:ch2-two-stage}
+Many generative models assume data are produced by (1) sampling
+$\mathbf{z}\sim p(\mathbf{z})$ and (2) generating
+$\mathbf{x}\sim p(\mathbf{x}\mid\mathbf{z};\theta)$. The marginal likelihood is
+\begin{equation}\label{eq:ch2-marg-general}
+  p(\mathbf{x};\theta)=\int p(\mathbf{x}\mid\mathbf{z};\theta)\,p(\mathbf{z})\dd\mathbf{z}
+  =\int p(\mathbf{x},\mathbf{z};\theta)\dd\mathbf{z},
+\end{equation}
+and for a dataset $\{\mathbf{x}^{(i)}\}$ maximum-likelihood learning is
+\begin{equation}\label{eq:ch2-ml-general}
+  \max_\theta\sum_i\log p(\mathbf{x}^{(i)};\theta)
+  =\max_\theta\sum_i\log\int p(\mathbf{x}^{(i)},\mathbf{z};\theta)\dd\mathbf{z}.
+\end{equation}
+The difficulty is that the latent variable must be integrated out and the
+logarithm sits \emph{outside} the integral.
+\end{definition}
+
+\begin{definition}[Convex and concave functions]\label{def:ch2-convex}
+A function $f$ on an interval is \emph{convex} if it curves upward: the
+straight line joining any two points of its graph lies above the graph, i.e.\
+$f(\lambda a+(1-\lambda)b)\le\lambda f(a)+(1-\lambda)f(b)$ for $\lambda\in[0,1]$.
+It is \emph{concave} if the chord lies below the graph (the reverse inequality).
+\end{definition}
+
+\begin{lemma}[The logarithm is strictly concave]\label{lem:ch2-log-concave}
+$\log$ is strictly concave on $(0,\infty)$.
+\end{lemma}
+\begin{proof}
+(Proof supplied.) $(\log x)''=-1/x^2<0$ for all $x>0$.
+\end{proof}
+
+\begin{theorem}[Jensen's inequality]\label{thm:ch2-jensen}
+Let $X$ be a real random variable with finite expectation and $f$ a function
+such that $f(X)$ has finite expectation. If $f$ is convex then
+\begin{equation}\label{eq:ch2-jensen}
+  f(\E[X])\le\E[f(X)];
+\end{equation}
+if $f$ is concave the direction reverses, $f(\E[X])\ge\E[f(X)]$. Equality
+holds when $X$ is almost surely constant, and for strictly convex or strictly
+concave $f$ \emph{only} then.
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book states this without proof.) Let $m=\E[X]$ and let
+$f$ be convex. There is a supporting line at $m$: a number $a$ with
+$f(x)\ge f(m)+a(x-m)$ for all $x$ (take $a$ to be the right derivative of $f$
+at $m$, which exists for convex $f$; if $m$ is an endpoint of the domain then
+$X=m$ a.s.\ and there is nothing to prove). Substituting $X$ and taking
+expectations, $\E[f(X)]\ge f(m)+a(\E[X]-m)=f(m)$. For concave $f$ apply this
+to $-f$. If $X=m$ a.s.\ both sides equal $f(m)$. Conversely, if $f$ is
+strictly convex and equality holds, the nonnegative variable
+$f(X)-f(m)-a(X-m)$ has zero expectation and is therefore zero a.s.; strict
+convexity makes the supporting line touch the graph only at $m$, so $X=m$
+a.s.
+\end{proof}
+
+\begin{corollary}[Jensen for the logarithm]\label{cor:ch2-log-jensen}
+For a positive random variable $X$ with $\E[X]<\infty$,
+\begin{equation}\label{eq:ch2-log-jensen}
+  \log\E[X]\ \ge\ \E[\log X],
+\end{equation}
+with equality iff $X$ is almost surely constant.
+\end{corollary}
+\begin{proof}
+\Cref{thm:ch2-jensen} with the strictly concave $f=\log$ (\cref{lem:ch2-log-concave}).
+\end{proof}
+
+In latent-variable models the problematic quantity is $\log\int(\cdots)\dd\mathbf{z}$,
+or equivalently $\log\E[\cdot]$, with the logarithm outside an
+expectation. \eqref{eq:ch2-log-jensen} moves the logarithm inside, trading
+exactness for a lower bound that is much easier to work with.
+
+\subsubsection{Deriving the evidence lower bound}
+
+\begin{definition}[Auxiliary distribution]\label{def:ch2-aux}
+An \emph{auxiliary distribution} $Q(\mathbf{z})$ is any freely chosen
+probability distribution over the latent variable, $\int Q(\mathbf{z})\dd\mathbf{z}=1$,
+with $Q(\mathbf{z})>0$ wherever $p(\mathbf{x},\mathbf{z};\theta)>0$.
+\end{definition}
+
+\begin{proposition}[Marginal likelihood as an expectation under $Q$]
+\label{prop:ch2-rewrite}
+For any auxiliary distribution $Q$,
+\begin{equation}\label{eq:ch2-rewrite}
+\begin{aligned}
+  p(\mathbf{x};\theta)&=\int p(\mathbf{x},\mathbf{z};\theta)\dd\mathbf{z}
+  =\int Q(\mathbf{z})\frac{p(\mathbf{x},\mathbf{z};\theta)}{Q(\mathbf{z})}\dd\mathbf{z}
+  =\E_{\mathbf{z}\sim Q}\!\left[\frac{p(\mathbf{x},\mathbf{z};\theta)}{Q(\mathbf{z})}\right],\\
+  \log p(\mathbf{x};\theta)&=\log\E_{\mathbf{z}\sim Q}\!\left[\frac{p(\mathbf{x},\mathbf{z};\theta)}{Q(\mathbf{z})}\right].
+\end{aligned}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Multiply and divide the integrand by $Q(\mathbf{z})$ (legitimate where
+$Q>0$, which covers the support of the integrand) and recognise the integral
+against $Q$ as an expectation.
+\end{proof}
+
+This looks like an algebraic trick but is essential: it expresses the marginal
+likelihood as an expectation, so that Jensen's inequality becomes available.
+
+\begin{theorem}[Evidence lower bound]\label{thm:ch2-elbo}
+For any auxiliary distribution $Q$ and any $\theta$,
+\begin{equation}\label{eq:ch2-elbo-ineq}
+  \log p(\mathbf{x};\theta)\ \ge\
+  \E_{\mathbf{z}\sim Q}\!\left[\log\frac{p(\mathbf{x},\mathbf{z};\theta)}{Q(\mathbf{z})}\right].
+\end{equation}
+\end{theorem}
+\begin{proof}
+By \cref{prop:ch2-rewrite},
+$\log p(\mathbf{x};\theta)=\log\E_{\mathbf{z}\sim Q}[p(\mathbf{x},\mathbf{z};\theta)/Q(\mathbf{z})]$,
+and the random variable $X=p(\mathbf{x},\mathbf{z};\theta)/Q(\mathbf{z})$ is
+positive with $\E_Q[X]=p(\mathbf{x};\theta)<\infty$. Since the logarithm is
+concave, \cref{cor:ch2-log-jensen} gives
+\[
+  \log\E_{\mathbf{z}\sim Q}\!\left[\frac{p(\mathbf{x},\mathbf{z};\theta)}{Q(\mathbf{z})}\right]
+  \ \ge\ \E_{\mathbf{z}\sim Q}\!\left[\log\frac{p(\mathbf{x},\mathbf{z};\theta)}{Q(\mathbf{z})}\right].
+  \qedhere
+\]
+\end{proof}
+
+\begin{definition}[ELBO]\label{def:ch2-elbo}
+The right-hand side of \eqref{eq:ch2-elbo-ineq} is the \emph{evidence lower
+bound} (ELBO),
+\begin{equation}\label{eq:ch2-elbo}
+  \ELBO(Q,\theta;\mathbf{x})
+  =\E_{\mathbf{z}\sim Q}\!\left[\log\frac{p(\mathbf{x},\mathbf{z};\theta)}{Q(\mathbf{z})}\right]
+  =\E_Q\big[\log p(\mathbf{x},\mathbf{z};\theta)\big]-\E_Q\big[\log Q(\mathbf{z})\big],
+\end{equation}
+the second form following by expanding the logarithm of the fraction. The
+term $-\E_Q[\log Q(\mathbf{z})]$ is the \emph{entropy} of $Q$ and does not
+depend on $\theta$.
+\end{definition}
+
+In the ELBO the logarithm acts directly on the joint density inside an
+expectation rather than outside an intractable integral, which makes it
+amenable to iterative optimisation. This is the central result of the
+section: instead of maximising $\log p(\mathbf{x};\theta)$ directly one may
+maximise a tractable lower bound depending on two objects, the parameters
+$\theta$ and the auxiliary distribution $Q$.
+
+\subsubsection{When does the bound become exact?}
+
+\begin{theorem}[Tightness of the ELBO]\label{thm:ch2-tight}
+$\ELBO(Q,\theta;\mathbf{x})=\log p(\mathbf{x};\theta)$ if and only if
+$Q(\mathbf{z})=p(\mathbf{z}\mid\mathbf{x};\theta)$, the true posterior of the latent
+variable. The tightness of the bound is thus controlled by how well $Q$
+approximates the true posterior.
+\end{theorem}
+\begin{proof}
+Equality in Jensen's inequality for the strictly concave logarithm holds
+precisely when the argument is constant with respect to the averaging variable
+$\mathbf{z}$ (\cref{cor:ch2-log-jensen}):
+\[
+  \frac{p(\mathbf{x},\mathbf{z};\theta)}{Q(\mathbf{z})}=c\quad\text{for all }\mathbf{z},
+\]
+for some constant $c$ independent of $\mathbf{z}$. Rearranging,
+$Q(\mathbf{z})\propto p(\mathbf{x},\mathbf{z};\theta)$. To find $c$, integrate
+both sides over $\mathbf{z}$ and use $\int Q(\mathbf{z})\dd\mathbf{z}=1$:
+\[
+  p(\mathbf{x};\theta)=\int p(\mathbf{x},\mathbf{z};\theta)\dd\mathbf{z}
+  =c\int Q(\mathbf{z})\dd\mathbf{z}=c .
+\]
+Substituting $c=p(\mathbf{x};\theta)$ back into the equality condition,
+\[
+  Q(\mathbf{z})=\frac{p(\mathbf{x},\mathbf{z};\theta)}{p(\mathbf{x};\theta)}=p(\mathbf{z}\mid\mathbf{x};\theta).
+\]
+Conversely, with $Q=p(\mathbf{z}\mid\mathbf{x};\theta)$ the ratio equals
+$p(\mathbf{x};\theta)$ for every $\mathbf{z}$, so Jensen is an equality.
+\end{proof}
+
+\begin{example}[PPCA does not need the ELBO]\label{ex:ch2-ppca-tight}
+PPCA is special not because it avoids the latent-variable problem but because
+it solves it exactly: its posterior $p(\mathbf{z}\mid\mathbf{x})$ is the explicit
+Gaussian of \cref{thm:ch2-posterior} and its marginal $p(\mathbf{x})$ is the
+explicit Gaussian of \cref{thm:ch2-marginal}. Choosing
+$Q(\mathbf{z})=\Normal(\mathbf{z}\mid\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub),\alpha^2\mathbf{M}^{-1})$
+makes $\ELBO(Q,\theta;\mathbf{x})=\log\Normal(\mathbf{x}\mid\mub,\mathbf{W}\mathbf{W}^\T+\alpha^2\bI)$
+exactly, by \cref{thm:ch2-tight}. The ELBO is the device that lets us keep
+going in models where the exact posterior and marginal are unavailable.
+\end{example}
+
+The ELBO depends on two coupled ingredients, $Q$ and $\theta$. This suggests
+alternating: first improve $Q$ so that the bound is as tight as possible, then
+improve $\theta$ so that the bound itself is larger. That alternation is EM.
+
+% ----------------------------------------------------------------------
+\subsection{Expectation--maximisation: maximising the lower bound}
+
+The fundamental difficulty in latent-variable models is that in
+$\log p(\mathbf{x};\theta)=\log\int p(\mathbf{x},\mathbf{z};\theta)\dd\mathbf{z}$
+the logarithm sits outside the marginalisation, even when
+$p(\mathbf{x},\mathbf{z};\theta)$ is simple. The ELBO
+\eqref{eq:ch2-elbo} depends on $Q$ and $\theta$; if one is held fixed, the
+ELBO becomes an optimisation problem in the other alone, and EM exploits this
+separable structure.
+
+\subsubsection{The two EM steps}
+
+\begin{definition}[E-step]\label{def:ch2-estep}
+Holding the current parameters $\theta^{(t)}$ fixed, choose the $Q$ that
+makes the ELBO as tight as possible. By \cref{thm:ch2-tight} this is the
+posterior under the current parameters:
+\begin{equation}\label{eq:ch2-estep}
+  Q^{(t)}(\mathbf{z})=p(\mathbf{z}\mid\mathbf{x};\theta^{(t)}).
+\end{equation}
+The E-step assumes this posterior is tractable enough to be computed exactly
+(as in PPCA); when it is not, $Q$ must be replaced by an approximation, which
+is the step from EM to variational inference.
+\end{definition}
+
+\begin{definition}[M-step; expected complete-data log-likelihood]\label{def:ch2-mstep}
+With $Q^{(t)}$ fixed, update the parameters by maximising the ELBO over $\theta$:
+\begin{equation}\label{eq:ch2-mstep}
+  \theta^{(t+1)}=\argmax_\theta\ \ELBO(Q^{(t)},\theta;\mathbf{x}).
+\end{equation}
+The quantity $\E_{Q^{(t)}}[\log p(\mathbf{x},\mathbf{z};\theta)]$ is the
+\emph{expected complete-data log-likelihood}.
+\end{definition}
+
+\begin{proposition}[M-step as maximisation of the expected complete-data log-likelihood]
+\label{prop:ch2-mstep-equiv}
+\eqref{eq:ch2-mstep} is equivalent to
+\begin{equation}\label{eq:ch2-mstep2}
+  \theta^{(t+1)}=\argmax_\theta\ \E_{Q^{(t)}}\big[\log p(\mathbf{x},\mathbf{z};\theta)\big].
+\end{equation}
+\end{proposition}
+\begin{proof}
+By \eqref{eq:ch2-elbo},
+$\ELBO(Q^{(t)},\theta;\mathbf{x})=\E_{Q^{(t)}}[\log p(\mathbf{x},\mathbf{z};\theta)]-\E_{Q^{(t)}}[\log Q^{(t)}(\mathbf{z})]$,
+and the entropy term $-\E_{Q^{(t)}}[\log Q^{(t)}(\mathbf{z})]$ does not depend on
+$\theta$, so both objectives have the same maximisers.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Expectation--maximisation for a latent-variable model (Section 2.5.1)}
+\label{alg:ch2-em}
+\begin{algorithmic}[1]
+\Require observation(s) $\mathbf{x}$, joint model $p(\mathbf{x},\mathbf{z};\theta)$ with tractable posterior, initial $\theta^{(0)}$
+\Ensure a sequence $\theta^{(0)},\theta^{(1)},\dots$ along which $\log p(\mathbf{x};\theta^{(t)})$ is non-decreasing
+\For{$t=0,1,2,\dots$ until convergence}
+  \State \textbf{E-step:} $Q^{(t)}(\mathbf{z})\gets p(\mathbf{z}\mid\mathbf{x};\theta^{(t)})$
+         \Comment{tightens the bound: $\ELBO(Q^{(t)},\theta^{(t)};\mathbf{x})=\log p(\mathbf{x};\theta^{(t)})$}
+  \State \textbf{M-step:} $\theta^{(t+1)}\gets\argmax_\theta\E_{Q^{(t)}}[\log p(\mathbf{x},\mathbf{z};\theta)]$
+         \Comment{raises the bound}
+\EndFor
+\State \Return $\theta^{(t)}$
+\end{algorithmic}
+\end{algorithm}
+
+For a dataset $\{\mathbf{x}_i\}_{i=1}^N$ with independent observations, the
+objective is the sum $\sum_i\log p(\mathbf{x}_i;\theta)$, the E-step computes
+one posterior $Q_i^{(t)}(\mathbf{z}_i)=p(\mathbf{z}_i\mid\mathbf{x}_i;\theta^{(t)})$
+per data point, and the M-step maximises
+$\sum_i\E_{Q_i^{(t)}}[\log p(\mathbf{x}_i,\mathbf{z}_i;\theta)]$.
+
+\begin{theorem}[EM does not decrease the likelihood]\label{thm:ch2-monotone}
+One full EM iteration (\cref{alg:ch2-em}) cannot decrease the observed-data
+log-likelihood:
+\begin{equation}\label{eq:ch2-monotone}
+  \log p(\mathbf{x};\theta^{(t+1)})\ \ge\ \ELBO(Q^{(t)},\theta^{(t+1)};\mathbf{x})
+  \ \ge\ \ELBO(Q^{(t)},\theta^{(t)};\mathbf{x})\ =\ \log p(\mathbf{x};\theta^{(t)}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Read \eqref{eq:ch2-monotone} from right to left. First, after the E-step the
+bound is tight at the current parameters,
+$\ELBO(Q^{(t)},\theta^{(t)};\mathbf{x})=\log p(\mathbf{x};\theta^{(t)})$, by
+\cref{thm:ch2-tight} with $Q^{(t)}=p(\mathbf{z}\mid\mathbf{x};\theta^{(t)})$.
+Second, with $Q^{(t)}$ fixed the M-step chooses parameters that do not
+decrease the bound,
+$\ELBO(Q^{(t)},\theta^{(t+1)};\mathbf{x})\ge\ELBO(Q^{(t)},\theta^{(t)};\mathbf{x})$,
+since $\theta^{(t+1)}$ maximises $\ELBO(Q^{(t)},\cdot\,;\mathbf{x})$ and
+$\theta^{(t)}$ is a candidate. Finally, the ELBO is a lower bound on the
+log-likelihood for every $Q$ (\cref{thm:ch2-elbo}), so
+$\log p(\mathbf{x};\theta^{(t+1)})\ge\ELBO(Q^{(t)},\theta^{(t+1)};\mathbf{x})$.
+Chaining the three relations gives
+$\log p(\mathbf{x};\theta^{(t+1)})\ge\log p(\mathbf{x};\theta^{(t)})$.
+\end{proof}
+
+The book's Fig.~2.3 shows the same argument geometrically: the curve
+$\log p(\mathbf{x};\theta)$ lies above the curve $\ELBO(Q^{(t)},\theta;\mathbf{x})$,
+the E-step lifts the lower curve until it touches the upper one at
+$\theta^{(t)}$, and the M-step moves along the lower curve to its maximum
+$\theta^{(t+1)}$, where the upper curve is at least as high.
+
+\begin{remark}
+A tractable posterior does not mean the whole optimisation is closed-form. EM
+requires only that $p(\mathbf{z}\mid\mathbf{x};\theta)$, or at least the
+expectations needed under it, can be computed at the current parameters; the
+M-step may itself need an iterative solution. PPCA is special in that the
+marginal, the posterior \emph{and} the maximum-likelihood solution are all
+closed-form.
+\end{remark}
+
+\subsubsection{Applying EM to PPCA}
+
+\begin{theorem}[PPCA posterior]\label{thm:ch2-posterior}
+Under \cref{def:ch2-ppca}, the posterior of the latent variable is Gaussian,
+\begin{equation}\label{eq:ch2-posterior}
+  p(\mathbf{z}\mid\mathbf{x})=\Normal\!\big(\mathbf{z}\mid\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub),\ \alpha^2\mathbf{M}^{-1}\big),
+  \qquad \mathbf{M}=\mathbf{W}^\T\mathbf{W}+\alpha^2\bI\in\R^{k\times k}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The book's derivation (completing the square in the joint density) is
+Appendix A; we record the computation in outline. By Bayes' rule and
+\cref{prop:ch2-conditional},
+\begin{align*}
+  \log p(\mathbf{z}\mid\mathbf{x})
+  &=\log p(\mathbf{x}\mid\mathbf{z})+\log p(\mathbf{z})+\text{const}\\
+  &=-\frac1{2\alpha^2}\norm{\mathbf{x}-\mub-\mathbf{W}\mathbf{z}}^2-\frac12\norm{\mathbf{z}}^2+\text{const}\\
+  &=-\frac12\mathbf{z}^\T\Big(\frac{\mathbf{W}^\T\mathbf{W}}{\alpha^2}+\bI\Big)\mathbf{z}
+     +\mathbf{z}^\T\frac{\mathbf{W}^\T(\mathbf{x}-\mub)}{\alpha^2}+\text{const}
+     \quad\text{(expand; drop terms free of $\mathbf{z}$)}\\
+  &=-\frac12\mathbf{z}^\T\frac{\mathbf{M}}{\alpha^2}\mathbf{z}
+     +\mathbf{z}^\T\frac{\mathbf{M}}{\alpha^2}\big(\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub)\big)+\text{const},
+\end{align*}
+where ``const'' collects terms independent of $\mathbf{z}$ and $\mathbf{M}$ is
+invertible because $\mathbf{W}^\T\mathbf{W}\succeq0$ and $\alpha^2>0$. A density
+whose logarithm is a quadratic in $\mathbf{z}$ with precision matrix
+$\mathbf{M}/\alpha^2$ and linear coefficient $(\mathbf{M}/\alpha^2)\mathbf{m}$ is
+$\Normal(\mathbf{z}\mid\mathbf{m},\alpha^2\mathbf{M}^{-1})$ (completing the square),
+with $\mathbf{m}=\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub)$.
+\end{proof}
+
+The book's Fig.~2.4 brings together the four objects of \cref{prop:ch2-four}
+for a $k=1$, $d=2$ model: the prior $p(z)$ with a selected $z^*$; the
+conditional $p(\mathbf{x}\mid z^*)$ centred at $\mathbf{w}z^*+\mub$; the marginal
+$p(\mathbf{x})$; and the posterior $p(z\mid\mathbf{x}^*)$ for an observed
+$\mathbf{x}^*$, whose mean need not coincide with the generating $z^*$ because
+of observation noise.
+
+\begin{corollary}[Posterior in the zero-noise limit]\label{cor:ch2-posterior-limit}
+If $\mathbf{W}$ has full column rank, then as $\alpha^2\to0$ the posterior
+mean tends to $(\mathbf{W}^\T\mathbf{W})^{-1}\mathbf{W}^\T(\mathbf{x}-\mub)$, the
+least-squares (PCA-style) latent coordinates of $\mathbf{x}-\mub$ in the
+subspace spanned by $\mathbf{W}$, and the posterior covariance
+$\alpha^2\mathbf{M}^{-1}\to\mathbf{0}$: inference becomes deterministic
+projection, complementing \cref{prop:ch2-zero-noise}.
+\end{corollary}
+\begin{proof}
+(Proof supplied; the book states the zero-noise limit only for the
+conditional.) $\mathbf{M}\to\mathbf{W}^\T\mathbf{W}$, which is invertible under
+the rank assumption, and matrix inversion is continuous there.
+\end{proof}
+
+\begin{lemma}[Posterior moments]\label{lem:ch2-moments}
+Under \eqref{eq:ch2-posterior}, the E-step provides the expectations
+\begin{equation}\label{eq:ch2-moments}
+  \E[\mathbf{z}]=\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub),\qquad
+  \E[\mathbf{z}\mathbf{z}^\T]=\alpha^2\mathbf{M}^{-1}+\E[\mathbf{z}]\,\E[\mathbf{z}]^\T,
+\end{equation}
+where the expectations are under $p(\mathbf{z}\mid\mathbf{x})$.
+\end{lemma}
+\begin{proof}
+The first is the posterior mean. For the second,
+$\Cov[\mathbf{z}]=\E[\mathbf{z}\mathbf{z}^\T]-\E[\mathbf{z}]\E[\mathbf{z}]^\T$, and
+the posterior covariance is $\alpha^2\mathbf{M}^{-1}$.
+\end{proof}
+
+\begin{example}[An E-step by hand]\label{ex:ch2-estep}
+Take $\mathbf{W}=\mathbf{w}=(2,1)^\T$, $\mub=\mathbf{0}$, $\alpha^2=1$ (as in
+\cref{ex:ch2-cov-decomp}) and the observation $\mathbf{x}=(3,0)^\T$. Then
+$M=\mathbf{w}^\T\mathbf{w}+\alpha^2=5+1=6$, so
+\[
+  \E[z]=M^{-1}\mathbf{w}^\T\mathbf{x}=\tfrac16(2\cdot3+1\cdot0)=1,\qquad
+  \Var[z]=\alpha^2M^{-1}=\tfrac16,\qquad
+  \E[z^2]=\tfrac16+1^2=\tfrac76 .
+\]
+The posterior is $\Normal(z\mid1,\tfrac16)$; the generating $z^*$ need not be
+$1$, which is the point made by Fig.~2.4(d). For comparison, the least-squares
+coordinate of \cref{cor:ch2-posterior-limit} is
+$(\mathbf{w}^\T\mathbf{w})^{-1}\mathbf{w}^\T\mathbf{x}=6/5$: the prior shrinks the
+posterior mean towards $0$ by the factor $M^{-1}\mathbf{w}^\T\mathbf{w}=5/6$.
+\end{example}
+
+\begin{proposition}[Complete-data log-likelihood of PPCA and its expectation]
+\label{prop:ch2-complete}
+For one data point, with $\mathbf{S}=\E[\mathbf{z}\mathbf{z}^\T]$ and
+$\E[\mathbf{z}]$ computed under $Q^{(t)}=p(\mathbf{z}\mid\mathbf{x};\theta^{(t)})$,
+\begin{align}
+  \log p(\mathbf{x},\mathbf{z};\theta)
+  &=-\frac d2\log(2\pi\alpha^2)-\frac1{2\alpha^2}\norm{\mathbf{x}-\mub-\mathbf{W}\mathbf{z}}^2
+    -\frac k2\log(2\pi)-\frac12\norm{\mathbf{z}}^2,\label{eq:ch2-complete}\\
+  \E_{Q^{(t)}}\big[\log p(\mathbf{x},\mathbf{z};\theta)\big]
+  &=-\frac d2\log(2\pi\alpha^2)
+    -\frac1{2\alpha^2}\Big\{\norm{\mathbf{x}-\mub}^2-2\E[\mathbf{z}]^\T\mathbf{W}^\T(\mathbf{x}-\mub)
+    +\tr\big(\mathbf{W}^\T\mathbf{W}\mathbf{S}\big)\Big\}\notag\\
+  &\qquad-\frac k2\log(2\pi)-\frac12\tr\mathbf{S}.\label{eq:ch2-expected-complete}
+\end{align}
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states that the M-step substitutes the posterior
+moments into the expected complete-data log-likelihood.)
+\eqref{eq:ch2-complete} is $\log p(\mathbf{x}\mid\mathbf{z})+\log p(\mathbf{z})$
+with the two Gaussian densities of \cref{prop:ch2-four} written out. Expanding
+$\norm{\mathbf{x}-\mub-\mathbf{W}\mathbf{z}}^2=\norm{\mathbf{x}-\mub}^2-2\mathbf{z}^\T\mathbf{W}^\T(\mathbf{x}-\mub)+\mathbf{z}^\T\mathbf{W}^\T\mathbf{W}\mathbf{z}$
+and using $\E[\mathbf{z}^\T\mathbf{A}\mathbf{z}]=\tr(\mathbf{A}\,\E[\mathbf{z}\mathbf{z}^\T])$
+(twice: with $\mathbf{A}=\mathbf{W}^\T\mathbf{W}$ and $\mathbf{A}=\bI$) gives
+\eqref{eq:ch2-expected-complete}; only the first and second posterior moments
+of \cref{lem:ch2-moments} are needed.
+\end{proof}
+
+\begin{proposition}[Closed-form M-step for PPCA]\label{prop:ch2-mstep-ppca}
+Fix $\mub=\bar{\mathbf{x}}$ (its maximum-likelihood value,
+\cref{prop:ch2-mu-ml}) and let $\E[\mathbf{z}_i]$, $\mathbf{S}_i=\E[\mathbf{z}_i\mathbf{z}_i^\T]$
+be the E-step moments \eqref{eq:ch2-moments} of data point $i$ under
+$\theta^{(t)}$. Maximising $\sum_{i=1}^N\E_{Q_i^{(t)}}[\log p(\mathbf{x}_i,\mathbf{z}_i;\theta)]$
+over $\mathbf{W}$ and $\alpha^2$ gives the closed-form updates
+\begin{align}
+  \mathbf{W}^{(t+1)}&=\Big[\sum_{i=1}^N(\mathbf{x}_i-\mub)\E[\mathbf{z}_i]^\T\Big]
+                     \Big[\sum_{i=1}^N\mathbf{S}_i\Big]^{-1},\label{eq:ch2-W-update}\\
+  (\alpha^2)^{(t+1)}&=\frac1{Nd}\sum_{i=1}^N\Big\{\norm{\mathbf{x}_i-\mub}^2
+     -2\E[\mathbf{z}_i]^\T(\mathbf{W}^{(t+1)})^\T(\mathbf{x}_i-\mub)
+     +\tr\big((\mathbf{W}^{(t+1)})^\T\mathbf{W}^{(t+1)}\mathbf{S}_i\big)\Big\}.\label{eq:ch2-alpha-update}
+\end{align}
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states only that closed-form updates result, and the
+formulas are those of Tipping and Bishop.) Sum \eqref{eq:ch2-expected-complete}
+over $i$. The terms involving $\mathbf{W}$ are
+$-\frac1{2\alpha^2}\sum_i\{-2\E[\mathbf{z}_i]^\T\mathbf{W}^\T(\mathbf{x}_i-\mub)+\tr(\mathbf{W}^\T\mathbf{W}\mathbf{S}_i)\}$;
+using $\grad_{\mathbf{W}}\tr(\mathbf{W}^\T\mathbf{B})=\mathbf{B}$ and
+$\grad_{\mathbf{W}}\tr(\mathbf{W}^\T\mathbf{W}\mathbf{S})=2\mathbf{W}\mathbf{S}$ for
+symmetric $\mathbf{S}$, the gradient is
+$\frac1{\alpha^2}\sum_i\{(\mathbf{x}_i-\mub)\E[\mathbf{z}_i]^\T-\mathbf{W}\mathbf{S}_i\}$,
+and setting it to zero gives \eqref{eq:ch2-W-update} ($\sum_i\mathbf{S}_i$ is
+positive definite since each $\mathbf{S}_i\succeq\alpha^2\mathbf{M}^{-1}\succ0$).
+With $\mathbf{W}^{(t+1)}$ substituted, write $R_i$ for the brace in
+\eqref{eq:ch2-alpha-update}; the terms involving $\sigma=\alpha^2$ are
+$-\frac{Nd}2\log\sigma-\frac1{2\sigma}\sum_iR_i$, whose derivative
+$-\frac{Nd}{2\sigma}+\frac1{2\sigma^2}\sum_iR_i$ vanishes at
+$\sigma=\frac1{Nd}\sum_iR_i$, which is a maximum since the objective
+$\to-\infty$ as $\sigma\to0^+$ and as $\sigma\to\infty$. The choice
+$\mub=\bar{\mathbf{x}}$ is self-consistent: with it,
+$\sum_i\E[\mathbf{z}_i]=\mathbf{M}^{-1}\mathbf{W}^\T\sum_i(\mathbf{x}_i-\bar{\mathbf{x}})=\mathbf{0}$,
+so the $\mub$-gradient $\frac1{\alpha^2}\sum_i(\mathbf{x}_i-\mub-\mathbf{W}\E[\mathbf{z}_i])$
+of the expected complete-data log-likelihood also vanishes.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{EM for PPCA (Section 2.5.2)}
+\label{alg:ch2-em-ppca}
+\begin{algorithmic}[1]
+\Require data $\{\mathbf{x}_i\}_{i=1}^N\subset\R^d$, latent dimension $k$, initial $\mathbf{W}^{(0)}$, $(\alpha^2)^{(0)}>0$
+\Ensure $\mathbf{W}$, $\alpha^2$ at a fixed point of EM (a stationary point of the PPCA log-likelihood)
+\State $\mub\gets\bar{\mathbf{x}}=\frac1N\sum_i\mathbf{x}_i$ \Comment{\cref{prop:ch2-mu-ml}}
+\For{$t=0,1,2,\dots$ until convergence}
+  \State $\mathbf{M}\gets(\mathbf{W}^{(t)})^\T\mathbf{W}^{(t)}+(\alpha^2)^{(t)}\bI$
+  \For{$i=1,\dots,N$} \Comment{E-step: posterior moments, \cref{lem:ch2-moments}}
+    \State $\E[\mathbf{z}_i]\gets\mathbf{M}^{-1}(\mathbf{W}^{(t)})^\T(\mathbf{x}_i-\mub)$
+    \State $\mathbf{S}_i\gets(\alpha^2)^{(t)}\mathbf{M}^{-1}+\E[\mathbf{z}_i]\E[\mathbf{z}_i]^\T$
+  \EndFor
+  \State $\mathbf{W}^{(t+1)}\gets\big[\sum_i(\mathbf{x}_i-\mub)\E[\mathbf{z}_i]^\T\big]\big[\sum_i\mathbf{S}_i\big]^{-1}$
+         \Comment{M-step, \eqref{eq:ch2-W-update}}
+  \State $R_i\gets\norm{\mathbf{x}_i-\mub}^2-2\E[\mathbf{z}_i]^\T(\mathbf{W}^{(t+1)})^\T(\mathbf{x}_i-\mub)+\tr((\mathbf{W}^{(t+1)})^\T\mathbf{W}^{(t+1)}\mathbf{S}_i)$ for each $i$
+  \State $(\alpha^2)^{(t+1)}\gets\frac1{Nd}\sum_i R_i$
+         \Comment{M-step, \eqref{eq:ch2-alpha-update}}
+\EndFor
+\State \Return $\mathbf{W}^{(t)},(\alpha^2)^{(t)}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[The exact PPCA solution is a fixed point of EM]
+\label{prop:ch2-fixed-point}
+Let $\theta^*$ maximise the PPCA log-likelihood $\log p(\mathbf{x};\theta)$
+(for the dataset, $\sum_i\log p(\mathbf{x}_i;\theta)$). Then $\theta^*$ is a
+fixed point of \cref{alg:ch2-em}/\cref{alg:ch2-em-ppca}: the E-step at
+$\theta^*$ followed by the M-step returns $\theta^*$ (up to ties in the
+$\argmax$). EM therefore does not give a different model; it gives a different
+view of learning the same model.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) Let
+$Q^*=p(\mathbf{z}\mid\mathbf{x};\theta^*)$ be the E-step output. For every
+$\theta$,
+\[
+  \ELBO(Q^*,\theta;\mathbf{x})\ \le\ \log p(\mathbf{x};\theta)\ \le\ \log p(\mathbf{x};\theta^*)
+  \ =\ \ELBO(Q^*,\theta^*;\mathbf{x}),
+\]
+by \cref{thm:ch2-elbo}, optimality of $\theta^*$, and \cref{thm:ch2-tight}
+respectively. Hence $\theta^*\in\argmax_\theta\ELBO(Q^*,\theta;\mathbf{x})$, i.e.\
+the M-step may return $\theta^*$. (The same argument applied to a
+\emph{local} maximiser shows it is a stationary point of the M-step
+objective: $\log p(\mathbf{x};\theta)-\ELBO(Q^*,\theta;\mathbf{x})\ge0$ with
+equality at $\theta^*$, so the two functions have equal gradients there.)
+\end{proof}
+
+More broadly, EM teaches that learning in latent-variable models is an
+alternation between \emph{inference} (estimate hidden variables given the
+data) and \emph{learning} (update the parameters using the inferred latents).
+
+\subsubsection{From PPCA to regularised latent representations}
+
+\begin{definition}[Aggregate posterior]\label{def:ch2-aggregate}
+For an individual observation $\mathbf{x}$ the posterior $p(\mathbf{z}\mid\mathbf{x})$
+describes which latent coordinates plausibly explain it. Averaging these
+posteriors over the empirical data distribution gives the \emph{aggregate
+posterior}
+\begin{equation}\label{eq:ch2-aggregate}
+  \E_{q(\mathbf{x})}\big[p(\mathbf{z}\mid\mathbf{x})\big]=\frac1N\sum_{i=1}^Np(\mathbf{z}\mid\mathbf{x}_i),
+\end{equation}
+which describes how the dataset as a whole is represented in latent space.
+\end{definition}
+
+\begin{proposition}[Aggregate posterior of PPCA]\label{prop:ch2-aggregate-ppca}
+In PPCA the aggregate posterior is computable exactly: it is the mixture of
+$N$ Gaussians $\frac1N\sum_i\Normal(\mathbf{z}\mid\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}_i-\mub),\alpha^2\mathbf{M}^{-1})$
+with a common covariance. It need not equal the prior $\Normal(\mathbf{0},\bI)$;
+the model does not explicitly regularise it towards the prior. (By contrast,
+averaging the posterior under the model's \emph{own} marginal does recover the
+prior: $\int p(\mathbf{z}\mid\mathbf{x})p(\mathbf{x})\dd\mathbf{x}=p(\mathbf{z})$.)
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states only that the aggregate posterior is
+computable exactly.) The first claim is \eqref{eq:ch2-aggregate} with
+\cref{thm:ch2-posterior}. For the parenthetical fact,
+$\int p(\mathbf{z}\mid\mathbf{x})p(\mathbf{x})\dd\mathbf{x}=\int p(\mathbf{x},\mathbf{z})\dd\mathbf{x}=p(\mathbf{z})$;
+the empirical $q(\mathbf{x})$ differs from $p(\mathbf{x})$, so no such identity
+holds for \eqref{eq:ch2-aggregate}.
+\end{proof}
+
+The clean mathematics of PPCA rests on strong assumptions: a linear
+latent-to-observed map, Gaussian noise, and analytic posterior inference.
+Modern generative models keep the latent-variable idea but make the mapping
+far more flexible, after which the closed-form calculations are usually lost.
+One then needs a framework that learns expressive generative mappings, infers
+latent representations from data, and keeps the latent space organised to
+support generation. That is the variational autoencoder: a nonlinear,
+variational extension of the PPCA story in which exact Gaussian calculations
+are replaced by a learnable inference-and-generation framework. The transition
+is not from a non-generative to a generative model---PPCA is already
+generative---but from an analytically tractable linear-Gaussian
+latent-variable model to a flexible nonlinear one in which inference and
+generation must be learned together, with reconstruction, probabilistic
+inference and latent-space regularisation combined in a single variational
+objective (Chapter 3).
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+PPCA (\cref{def:ch2-ppca}) is the book's first probabilistic latent-variable
+model: a Gaussian latent prior, a probabilistic linear decoder
+(\cref{prop:ch2-conditional}), a marginal likelihood for learning and a
+posterior for inference, with PCA as its zero-noise limit
+(\cref{prop:ch2-zero-noise}). Because the model is linear and Gaussian the
+marginal is the explicit Gaussian $\Normal(\mub,\mathbf{W}\mathbf{W}^\T+\alpha^2\bI)$
+(\cref{thm:ch2-marginal}), whose covariance is a low-rank latent component
+plus isotropic noise (\cref{prop:ch2-cov-structure}), and the posterior is the
+explicit Gaussian of \cref{thm:ch2-posterior}. Three routes to maximum
+likelihood were compared---direct analytic solution, gradient ascent
+(\cref{alg:ch2-grad}) and EM---and EM was singled out because it exposes
+learning as alternation between inference over hidden variables and parameter
+optimisation. This motivated Jensen's inequality (\cref{thm:ch2-jensen}) and
+the ELBO (\cref{thm:ch2-elbo}), tight exactly when the auxiliary distribution
+is the true posterior (\cref{thm:ch2-tight}); EM alternates tightening and
+raising this bound (\cref{alg:ch2-em}) and never decreases the likelihood
+(\cref{thm:ch2-monotone}), reducing in PPCA to closed-form updates
+(\cref{alg:ch2-em-ppca}) whose fixed point is the exact solution
+(\cref{prop:ch2-fixed-point}). Finally, PPCA does not regularise its aggregate
+posterior (\cref{def:ch2-aggregate}) towards the prior, which points to the
+VAE. The chapter draws on Tipping and Bishop (PPCA), Dempster, Laird and Rubin
+(EM), and the textbooks of Bishop and Murphy.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Let $d=2$, $k=1$, $\mathbf{w}=(1,2)^\T$, $\mub=(1,-1)^\T$ and $\alpha^2=2$.
+Write down $p(\mathbf{x}\mid z)$ for $z=-1,0,1$ and the marginal covariance
+$\mathbf{C}=\mathbf{w}\mathbf{w}^\T+\alpha^2\bI$. Compute the eigenvalues and
+eigenvectors of $\mathbf{C}$ and check them against \cref{lem:ch2-eig}.
+\end{exercise}
+
+\begin{exercise}[H]
+Verify each step of the covariance chain in the proof of
+\cref{thm:ch2-marginal} for the scalar case $d=k=1$,
+$x=wz+\mu+\epsilon$, by computing $\Var[x]$ directly from
+$\E[(x-\mu)^2]=\E[(wz+\epsilon)^2]$. Where exactly is the independence of $z$
+and $\epsilon$ used?
+\end{exercise}
+
+\begin{exercise}
+Prove \cref{lem:ch2-gauss-facts}(i) directly from densities when
+$\mathbf{A}$ is square and invertible, using the change-of-variables formula
+$p_{\mathbf{y}}(\mathbf{y})=p_{\mathbf{u}}(\mathbf{A}^{-1}(\mathbf{y}-\mathbf{b}))\,\abs{\det\mathbf{A}}^{-1}$,
+and explain why the characteristic-function argument is needed when
+$\mathbf{A}\in\R^{d\times k}$ with $k<d$ (as for $\mathbf{W}\mathbf{z}$ in PPCA).
+\end{exercise}
+
+\begin{exercise}[H]
+For $\mathbf{W}=(2,1)^\T$, $\mub=\mathbf{0}$, $\alpha^2=1$ and the three
+observations $\mathbf{x}_1=(3,0)^\T$, $\mathbf{x}_2=(-1,1)^\T$,
+$\mathbf{x}_3=(0,-2)^\T$, carry out one E-step (\cref{lem:ch2-moments}) and
+one M-step (\cref{prop:ch2-mstep-ppca}) of \cref{alg:ch2-em-ppca}, keeping
+$\mub=\mathbf{0}$ fixed. Report $\mathbf{W}^{(1)}$ and $(\alpha^2)^{(1)}$.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $X$ take the values $1$ and $4$ with probability $\tfrac12$ each. Compute
+$\log\E[X]$ and $\E[\log X]$ and confirm \cref{cor:ch2-log-jensen}. For which
+distributions on $\{1,4\}$ does equality hold?
+\end{exercise}
+
+\begin{exercise}
+Show that for any auxiliary distribution $Q$,
+\[
+  \log p(\mathbf{x};\theta)-\ELBO(Q,\theta;\mathbf{x})=\KL{Q(\mathbf{z})}{p(\mathbf{z}\mid\mathbf{x};\theta)}\ \ge0,
+\]
+and deduce \cref{thm:ch2-tight} from the fact that the KL divergence vanishes
+only when its arguments coincide. Compare with the Jensen-based proof given in
+the text.
+\end{exercise}
+
+\begin{exercise}[H]
+Take the one-dimensional model $x=wz+\mu+\epsilon$ with $z\sim\Normal(0,1)$,
+$\epsilon\sim\Normal(0,\alpha^2)$. Write down $M$, the posterior
+$p(z\mid x)$ and the ELBO with $Q(z)=\Normal(z\mid m,s^2)$ as an explicit
+function of $(m,s^2)$; maximise it over $(m,s^2)$ and verify that the
+maximiser is the exact posterior and that the maximum equals
+$\log\Normal(x\mid\mu,w^2+\alpha^2)$.
+\end{exercise}
+
+\begin{exercise}
+Starting from \eqref{eq:ch2-explicit-ll} with $\mub=\bar{\mathbf{x}}$, show
+that the average log-likelihood can be written as
+$-\frac d2\log(2\pi)-\frac12\log\det\mathbf{C}-\frac12\tr(\mathbf{C}^{-1}\mathbf{S}_N)$,
+where $\mathbf{S}_N=\frac1N\sum_i(\mathbf{x}_i-\bar{\mathbf{x}})(\mathbf{x}_i-\bar{\mathbf{x}})^\T$
+is the sample covariance. Explain, using \cref{lem:ch2-eig}, why the
+maximum-likelihood solution must be ``closely tied to the eigenstructure of
+the sample covariance matrix''.
+\end{exercise}
+
+\begin{exercise}
+Show that in the model's own marginal the aggregate posterior equals the prior,
+$\int p(\mathbf{z}\mid\mathbf{x})p(\mathbf{x})\dd\mathbf{x}=\Normal(\mathbf{z}\mid\mathbf{0},\bI)$,
+and give a two-point dataset ($N=2$, $d=k=1$) for which the empirical
+aggregate posterior \eqref{eq:ch2-aggregate} is visibly not $\Normal(0,1)$.
+Relate this to the limitation of PPCA identified in the chapter.
+\end{exercise}

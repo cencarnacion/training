@@ -1,0 +1,502 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\ann}{^{\perp}}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\codim}{codim}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 2\\[2pt]
+\large Duality\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, theorem and example of Chapter~2 is stated with the book's own label (Theorem~1, \dots,
+Theorem~7; equations (1)--(12)). Sections follow Lax's subsection headings. Every step the book skips
+(``obvious'', ``it is easy to verify'', ``clearly'', a deduction ``from all this'', or a proof left to an exercise) is
+marked \gapref{gap:linfun} and points to a gap exercise. Gap exercises are numbered consecutively through the chapter.
+Doing all of them gives complete proofs using only Chapter~1. References such as ``Ch.~1, Theorem~6'' are to Lax's
+Chapter~1, and ``Ch.~1 gap Ex.'' to the companion guide \texttt{lax-ch1-fundamentals}.
+
+Book exercises that carry a proof are marked ``(= Book Ex.~$n$)'', with ``(solution in book appendix)'' when the book's
+\emph{Solutions of Selected Exercises} covers them.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (explicit
+vectors and linear functions on $\R^2$, $\R^3$, $\R^4$, polynomials of degree $<3$) on which you compute the
+objects the section defines and check its statements by hand. They need only the definitions and statements
+of the section, so read those first, do the warm-ups, and then start on the proofs. Answers are in the last
+section; the numerical answers were checked by machine.
+
+%======================================================================
+\section{Linear Functions}
+%======================================================================
+
+\subsection*{Warm-ups}
+The warm-ups of this chapter use $\R^n$ for $n=2,3,4$, with vectors written as arrays $x=(c_1,\dots,c_n)$,
+and the space $P$ of real polynomials of degree $<3$.
+
+\begin{warm}[Linear or not?]\label{w:linear}
+Decide which functions are linear. For each one that is not, give specific vectors and scalars for which (1)
+or (1)$'$ fails. On $\R^3$: (a) $2c_1-c_2+3c_3$; (b) $c_1+1$; (c) $c_1c_2$; (d) $|c_1|$. On $P$: (e) $p(2)$;
+(f) $p(0)p(1)$; (g) $p'(1)$; (h) $\int_0^1p(t)\,dt$.
+\end{warm}
+
+\begin{warm}[A linear function from three values]\label{w:three}
+A linear function $l$ on $\R^3$ has $l(1,0,0)=2$, $l(1,1,0)=1$, $l(1,1,1)=4$. Find $l$ at the three unit
+vectors, then $l(3,2,1)$. Check the result with (1)$''$, using $(3,2,1)=(1,0,0)+(1,1,0)+(1,1,1)$.
+\end{warm}
+
+\begin{defn}{Definition (linear function)}
+A function $l:X\to K$ is \emph{linear} if $l(x+y)=l(x)+l(y)$ (1) and $l(kx)=kl(x)$ (1)$'$. Applied repeatedly:
+$l(k_1x_1+\dots+k_nx_n)=k_1l(x_1)+\dots+k_nl(x_n)$ (1)$''$.
+\end{defn}
+
+\begin{gap}\label{gap:linfun}
+\begin{enumerate}[(a)]
+\item Prove (1)$''$ by induction on $n$.
+\item Show $l(0)=0$ for linear $l$.
+\end{enumerate}
+\end{gap}
+
+\section{Dual of a Linear Space}
+
+\subsection*{Warm-ups}
+A polynomial $p=c_1+c_2t+c_3t^2$ in $P$ is represented by the array $(c_1,c_2,c_3)$, as in (3), and a linear
+function by the array $(a_1,a_2,a_3)$ of (4). The same convention is used on $\R^n$. Let
+$p_0=1-2t+3t^2$.
+
+\begin{warm}[Arrays of linear functions (Theorem~1)]\label{w:arrays}
+Find the arrays $(a_1,a_2,a_3)$ of the linear functions $l(p)=p(2)$, $m(p)=\int_0^1p(t)\,dt$ and
+$d(p)=p'(1)$ on $P$. Evaluate each at $p_0$, directly and by (4). What is the array of $2l-d$, and its value
+at $p_0$?
+\end{warm}
+
+\begin{warm}[A dual basis in $\R^2$]\label{w:dualbasis}
+Let $x_1=(1,1)$, $x_2=(1,2)$. Find the arrays of the linear functions $\ell_1,\ell_2$ with $\ell_i(x_j)=1$ if
+$i=j$ and $0$ otherwise. For the linear function $l$ with array $(3,5)$ compute $l(x_1)$, $l(x_2)$ and check
+$l=l(x_1)\ell_1+l(x_2)\ell_2$.
+\end{warm}
+
+\begin{warm}[Book Ex.~6 on an example]\label{w:lagrange}
+On $P$ let $\ell_1(p)=p(-1)$, $\ell_2(p)=p(0)$, $\ell_3(p)=p(1)$.
+\begin{enumerate}[(a)]
+\item Write the arrays of $\ell_1,\ell_2,\ell_3$.
+\item Check that $p_1=\tfrac12t(t-1)$, $p_2=1-t^2$, $p_3=\tfrac12t(t+1)$ satisfy $\ell_i(p_j)=1$ if $i=j$ and $0$
+otherwise.
+\item Any linear function $l$ on $P$ equals $l(p_1)\ell_1+l(p_2)\ell_2+l(p_3)\ell_3$. Find the three
+coefficients for $l(p)=p'(0)$ and for $l(p)=p(2)$. Test both formulas on $p_0$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Linear functions on the dual (Theorem~3)]\label{w:bidual}
+\begin{enumerate}[(a)]
+\item On the dual of $\R^2$ define $L(l)=3a_1-a_2$ for $l$ with array $(a_1,a_2)$. Find the vector $x\in\R^2$
+with $L(l)=(l,x)$ for all $l$.
+\item On $P'$ define $L(l)=l(1)+2\,l(t^2)$, where $1$ and $t^2$ are the polynomials. Find $p\in P$ with
+$L(l)=(l,p)$ for all $l$.
+\end{enumerate}
+\end{warm}
+
+\begin{defn}{Definition (dual space)}
+With $(l+m)(x)=l(x)+m(x)$ and $(kl)(x)=kl(x)$, the linear functions on $X$ form a linear space, the \emph{dual} $X'$.
+\end{defn}
+
+\begin{gap}[``It is easy to verify'']\label{gap:dual}
+Show $l+m$ and $kl$ are linear when $l,m$ are, and verify the axioms (2)--(9) of Ch.~1 for $X'$. What is its zero element?
+\end{gap}
+
+\begin{result}{Examples 1 and 2}
+On continuous $f$ on $[0,1]$: $f\mapsto f(s_1)$, $f\mapsto\sum_1^nk_jf(s_j)$, $f\mapsto\int_0^1f(s)\,ds$ are linear.
+On differentiable $f$ on $[0,1]$: $f\mapsto\sum_1^na_j\partial^jf(s)$ is linear.
+\end{result}
+
+\begin{gap}\label{gap:examples}
+Verify the examples. In Example~2 the book says ``differentiable''; what smoothness does $\sum_{j=1}^na_j\partial^jf(s)$
+actually require for $f$ to be in the domain?
+\end{gap}
+
+\begin{result}{Theorem 1}
+Let $\dim X=n$, and represent $x\in X$ as an array $x=(c_1,\dots,c_n)$ (3). For any scalars $a_1,\dots,a_n$,
+$l(x)=a_1c_1+\dots+a_nc_n$ (4) is linear; conversely every linear $l$ is of this form.
+\end{result}
+
+\begin{outline}
+``That $l$ defined by (4) is linear is obvious.'' For the converse let $x_j$ have $j$th component $1$ and the rest $0$,
+so $x=\sum c_jx_j$; set $a_j=l(x_j)$ and apply (1)$''$ \gapref{gap:thm1}.
+\end{outline}
+
+\begin{gap}\label{gap:thm1}
+\begin{enumerate}[(a)]
+\item ``Represent as arrays'' means: fix a basis $x_1,\dots,x_n$ and use the isomorphism
+$\sum c_jx_j\mapsto(c_1,\dots,c_n)$, $X\cong K^n$, of Ch.~1, Book Ex.~12. Then the book's $x_j$ is the $j$th basis
+vector. Note that the $a_j$ depend on the chosen basis.
+\item Prove that (4) is linear.
+\item Show the array $(a_1,\dots,a_n)$ representing $l$ is unique: $a_j=l(x_j)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+If $X$ is finite dimensional, so is $X'$, and $\dim X'=\dim X$.
+\end{result}
+
+\begin{gap}[``We deduce from all this'']\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item Show $l\mapsto(l(x_1),\dots,l(x_n))$ is an isomorphism $X'\to K^n$: linear (sums of functions give sums of arrays),
+injective and surjective (Ex.~\ref{gap:thm1}). Conclude $\dim X'=n$.
+\item (Dual basis; = Book Ex.~6(c)(1)) Let $\ell_i\in X'$ be defined by $\ell_i(x_j)=1$ if $i=j$ and $0$ otherwise. Show
+$\ell_1,\dots,\ell_n$ is a basis of $X'$ and $l=\sum l(x_i)\ell_i$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (scalar product notation)}
+$(l,x)\overset{\text{def}}{=}l(x)$ (5). This is bilinear: linear in $x$ for fixed $l$ and in $l$ for fixed $x$.
+\end{defn}
+
+\begin{result}{Theorem 3}
+The bilinear function $(l,x)$ gives a natural identification of $X$ with $X''$.
+\end{result}
+
+\begin{outline}
+For fixed $x$, $l\mapsto(l,x)$ is a linear function on $X'$, i.e.\ an element of $X''$. ``By Theorem~1, all linear functions
+[on $X'$] are of this form'' \gapref{gap:thm3}.
+\end{outline}
+
+\begin{gap}[Making ``natural identification'' precise]\label{gap:thm3}
+Define $\iota:X\to X''$ by $\iota(x)(l)=l(x)$.
+\begin{enumerate}[(a)]
+\item Show $\iota(x)\in X''$ and that $\iota$ is linear (bilinearity of (5)).
+\item (= Book Ex.~1) Show that if $x\ne0$ there is $l\in X'$ with $l(x)\ne0$. \emph{Hint:} extend $x$ to a basis
+(Ch.~1, Theorem~4) and take the first dual-basis function. Deduce $\iota$ is injective.
+\item Since $\dim X''=\dim X'=\dim X$ (Theorem~2 twice), conclude $\iota$ is an isomorphism (Ch.~1, Corollary~6$'$ applied to
+$\iota(X)\subseteq X''$).
+\item Explain how this matches the book's sentence: applying Theorem~1 to $X'$ with the dual basis $\ell_i$, a linear
+function on $X'$ is $\sum c_i\ell_i\mapsto\sum a_ic_i$, which equals $l\mapsto l(x)$ for $x=\sum a_ix_i$.
+\item ``Natural'' means no basis was used to define $\iota$. Contrast with $X\cong X'$, which needs a basis.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Annihilator}
+%======================================================================
+
+\subsection*{Warm-ups}
+In $X=\R^3$ let $Y_1=\spn((1,1,1))$ and $Y_2=\{x:c_1+c_2+c_3=0\}=\spn((1,0,-1),(0,1,-1))$. Linear functions
+are arrays $(a_1,a_2,a_3)$ with $(l,x)=a_1c_1+a_2c_2+a_3c_3$.
+
+\begin{warm}[Annihilator of a line]\label{w:annline}
+Describe $Y_1\ann$ by an equation on $(a_1,a_2,a_3)$, give a basis, and check (7).
+\end{warm}
+
+\begin{warm}[Annihilator of a plane]\label{w:annplane}
+Do the same for $Y_2\ann$.
+\end{warm}
+
+\begin{warm}[Count dimensions, not spanning vectors]\label{w:annW}
+Let $W\subseteq\R^4$ be spanned by $(1,0,1,0)$, $(0,1,0,1)$, $(1,1,1,1)$. Find the equations describing
+$W\ann$, a basis of $W\ann$, and $\dim W$. Check (7).
+\end{warm}
+
+\begin{warm}[The map $l\mapsto L$ of Theorem~4]\label{w:annquot}
+The vectors $x=(1,2,3)$ and $x'=(0,1,2)$ lie in the same class of $X/Y_1$. Evaluate $l=(1,0,-1)$ at $x$ and
+$x'$. Do the same for $m=(1,0,0)$. Which of $l$, $m$ defines a function on $X/Y_1$ by (8), and why? What is
+$\dim(X/Y_1)'$?
+\end{warm}
+
+\begin{defn}{Definition (annihilator)}
+For a subspace $Y\subseteq X$, $Y\ann=\{l\in X':l(y)=0$ for all $y\in Y\}$ (6).
+\end{defn}
+
+\begin{gap}[= Book Ex.~2]\label{gap:annsub}
+Verify that $Y\ann$ is a subspace of $X'$. Compute $\{0\}\ann$ and $X\ann$.
+\end{gap}
+
+\begin{result}{Theorem 4}
+If $Y$ is a subspace of a finite-dimensional $X$, then $\dim Y\ann+\dim Y=\dim X$ (7).
+\end{result}
+
+\begin{outline}
+For $l\in Y\ann$ define $L\{x\}=l(x)$ (8) on $X/Y$; it is well defined by (6). Conversely $L\in(X/Y)'$ defines $l$ by (8).
+``Clearly'' $l\leftrightarrow L$ is an isomorphism $Y\ann\cong(X/Y)'$ \gapref{gap:thm4}. Then
+$\dim Y\ann=\dim(X/Y)'=\dim X/Y=\dim X-\dim Y$ by Theorem~2 and Ch.~1, Theorem~6.
+\end{outline}
+
+\begin{gap}\label{gap:thm4}
+Let $\pi:X\to X/Y$, $\pi(x)=\{x\}$.
+\begin{enumerate}[(a)]
+\item Show $L$ is well defined and linear: if $\{x\}=\{x'\}$ then $x-x'\in Y$, so $l(x)=l(x')$.
+\item Conversely, for $L\in(X/Y)'$ show $l=L\circ\pi$ is linear and lies in $Y\ann$ ($\pi$ is linear and $\pi(y)=0$ for $y\in Y$; see the Chapter~1 guide's exercise on the quotient space).
+\item Show the two maps $l\mapsto L$ and $L\mapsto l$ are inverse to each other and linear.
+\item Isomorphic spaces have the same dimension: why? (Ch.~1, Book Ex.~12.)
+\item Give a second proof of (7) with bases: extend a basis $x_1,\dots,x_j$ of $Y$ to $x_1,\dots,x_n$ of $X$ and show the
+dual-basis functions $\ell_{j+1},\dots,\ell_n$ form a basis of $Y\ann$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Codimension}
+%======================================================================
+
+\subsection*{Warm-ups}
+$Y_1$, $Y_2$ are as in the previous section. In $P$ let $Y_3=\{p:p(0)=p(1)=0\}$.
+
+\begin{warm}[$Y\ann{}\ann=Y$ on an example]\label{w:double}
+By Warm-up~\ref{w:annline}, $Y_1\ann$ has basis $(1,0,-1)$, $(0,1,-1)$. Find all $x\in\R^3$ with $(l,x)=0$ for
+every $l\in Y_1\ann$, and compare with $Y_1$.
+\end{warm}
+
+\begin{warm}[Codimension]\label{w:codim}
+\begin{enumerate}[(a)]
+\item Find $\codim Y_1$ and $\codim Y_2$.
+\item Find a basis of $Y_3$, and $\dim Y_3$ and $\codim Y_3$. Name two linear functions that form a basis of
+$Y_3\ann$.
+\item Is $m(p)=\int_0^1p(t)\,dt$ in $Y_3\ann$? Is $\delta(p)=p'(\tfrac12)$? If so, write it in the basis of (b).
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Annihilator of a set (Theorem~6)]\label{w:annset}
+Let $S=\{(1,2,3),(2,4,6),(-1,-2,-3)\}\subset\R^3$. Find $S\ann$ and a basis of it. What is the smallest
+subspace $Y$ containing $S$, and what is $\codim Y$?
+\end{warm}
+
+\begin{warm}[Sums and intersections]\label{w:annsum}
+In $\R^3$ let $Y=\{x:c_3=0\}$ and $Z=\{x:c_1=0\}$. Find $Y\ann$, $Z\ann$, $Y+Z$ and $Y\cap Z$. Check
+$(Y+Z)\ann=Y\ann\cap Z\ann$ and $(Y\cap Z)\ann=Y\ann+Z\ann$.
+\end{warm}
+
+\begin{defn}{Definition (codimension)}
+$\codim Y=\dim Y\ann$, so $\codim Y+\dim Y=\dim X$.
+\end{defn}
+
+\begin{result}{Theorem 5}
+Under the identification (5) of $X''$ with $X$, every subspace $Y$ of a finite-dimensional $X$ satisfies $Y\ann{}\ann=Y$.
+\end{result}
+
+\begin{outline}
+$Y\subseteq Y\ann{}\ann$ from the definitions. Theorem~4 for $Y\ann\subseteq X'$ gives
+$\dim Y\ann{}\ann+\dim Y\ann=\dim X'$ (7)$'$; with $\dim X'=\dim X$ and (7), $\dim Y\ann{}\ann=\dim Y$; then Ch.~1,
+Corollary~6$'$ \gapref{gap:thm5}.
+\end{outline}
+
+\begin{gap}\label{gap:thm5}
+\begin{enumerate}[(a)]
+\item Spell out $Y\subseteq Y\ann{}\ann$: what does $\iota(y)\in(Y\ann)\ann$ mean (Ex.~\ref{gap:thm3})?
+\item Corollary~6$'$ is applied to $\iota(Y)\subseteq(Y\ann)\ann\subseteq X''$. Why is $\dim\iota(Y)=\dim Y$?
+\item Deduce: for subspaces $Y,Z$ of $X$, $Y\subseteq Z$ iff $Z\ann\subseteq Y\ann$; and $Y=Z$ iff $Y\ann=Z\ann$.
+\item Deduce $(Y+Z)\ann=Y\ann\cap Z\ann$ and $(Y\cap Z)\ann=Y\ann+Z\ann$. (The first is direct; for the second use the first
+applied to $Y\ann,Z\ann$ and Theorem~5.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (annihilator of a set)}
+For any subset $S\subseteq X$, $S\ann=\{l\in X':l(s)=0$ for $s\in S\}$.
+\end{defn}
+
+\begin{result}{Theorem 6}
+If $Y$ is the smallest subspace containing $S$, then $S\ann=Y\ann$.
+\end{result}
+
+\begin{gap}[= Book Ex.~3]\label{gap:thm6}
+Prove Theorem~6. $Y\ann\subseteq S\ann$ since $S\subseteq Y$. Conversely $Y=\spn S$ (Ch.~1, Book Ex.~9, applied to finite
+subsets of $S$), and a linear function vanishing on $S$ vanishes on every linear combination of elements of $S$ (1)$''$.
+\end{gap}
+
+%======================================================================
+\section{Quadrature Formula}
+%======================================================================
+
+\subsection*{Warm-ups}
+As before $p_0=1-2t+3t^2$.
+
+\begin{warm}[Two points: the trapezoid rule]\label{w:trap}
+Take $I=[0,1]$, $n=2$, $t_1=0$, $t_2=1$. Find $m_1,m_2$ from (9) with $p=1$ and $p=t$. Check (9) on
+$p=3+4t$. Does (9) hold for $p=t^2$?
+\end{warm}
+
+\begin{warm}[Two other points]\label{w:radau}
+Take $I=[0,1]$, $t_1=0$, $t_2=\tfrac23$. Find $m_1,m_2$. Theorem~7 promises (9) only for degree $<2$. Test
+$p=t^2$ and $p=t^3$ anyway.
+\end{warm}
+
+\begin{warm}[Book Ex.~4 on examples]\label{w:simpson}
+Take $I=[-1,1]$ and the points $-a,0,a$.
+\begin{enumerate}[(a)]
+\item For $a=1$ find $m_1,m_2,m_3$ from (9) with $p=1,t,t^2$. Check (9) on $p_0$. Test $p=t^3$ and $p=t^4$.
+\item For $a=\tfrac12$ find the weights and check (9) on $p_0$. What is unusual about $m_2$?
+\item For $a=\sqrt{3/5}$ find the weights. Test $p=t^4$ and $p=t^6$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Any linear function, not only the integral]\label{w:diffformula}
+The proof of Theorem~7 shows that $p\mapsto p(t_1),\dots,p(t_n)$ is a basis of $X'$, so \emph{every} linear
+function on $X$ is a combination of them. On $P$ with $t_1,t_2,t_3=0,1,2$ find $m_1,m_2,m_3$ with
+$p'(0)=m_1p(0)+m_2p(1)+m_3p(2)$ for all $p\in P$. Test on $p_0$.
+\end{warm}
+
+\begin{result}{Theorem 7}
+Let $I$ be an interval of the real axis and $t_1,\dots,t_n$ distinct points. There are numbers $m_1,\dots,m_n$ such that
+$\int_Ip(t)\,dt=m_1p(t_1)+\dots+m_np(t_n)$ (9) for all polynomials $p$ of degree $<n$.
+\end{result}
+
+\begin{outline}
+Let $X$ be the polynomials of degree $<n$, so $\dim X=n$. The functionals $l_j(p)=p(t_j)$ (10) are independent: from a
+relation (11), i.e.\ (12), set $p=q_k=\prod_{j\ne k}(t-t_j)$ to get $c_kq_k(t_k)=0$, so $c_k=0$. By Theorem~2 they form a
+basis of $X'$; the integral is a linear function on $X$, hence a combination $\sum m_jl_j$ \gapref{gap:thm7}.
+\end{outline}
+
+\begin{gap}\label{gap:thm7}
+\begin{enumerate}[(a)]
+\item Why is $\dim X=n$? (Ch.~1, Book Ex.~3.)
+\item Show $q_k$ has degree exactly $n-1$, vanishes at $t_j$ ($j\ne k$), and $q_k(t_k)\ne0$. Where is distinctness used?
+\item ``$n$ independent vectors in an $n$-dimensional space form a basis'': justify via Ch.~1, Theorem~4.
+\item Show $p\mapsto\int_Ip$ is linear. The interval must be bounded for the integral to exist; note this implicit assumption.
+\item Show the weights are $m_k=\int_I q_k(t)/q_k(t_k)\,dt$ (integrate the Lagrange interpolation formula
+$p=\sum_kp(t_k)q_k/q_k(t_k)$), and that they are unique.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}[Book misprint, confirmed from the page image, p.~18]
+Book Ex.~4 and 5 say ``In Theorem~6 take the interval\dots''; the quadrature theorem is Theorem~7.
+\end{remark}
+
+\begin{gap}[= Book Ex.~4; solution in book appendix]\label{gap:gauss3}
+Take $I=[-1,1]$, $n=3$, points $-a,0,a$ ($a>0$).
+\begin{enumerate}[(a)]
+\item Show $m_1=m_3=\dfrac1{3a^2}$, $m_2=2-\dfrac2{3a^2}$. (Symmetry gives $m_1=m_3$ via $p=t$; then use $p=1$ and $p=t^2$.)
+\item Show all weights are positive iff $a>\sqrt{1/3}$.
+\item Show that for $a=\sqrt{3/5}$, (9) holds for all polynomials of degree $<6$ (odd powers are automatic; check $t^4$:
+$\tfrac25=2m_1a^4=\tfrac23a^2$). (The OCR drops the square roots; the printed book has $\sqrt{1/3}$ and $\sqrt{3/5}$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~5; hint in book appendix]\label{gap:gauss4}
+Take $I=[-1,1]$, $n=4$, points $-a,-b,b,a$ with $0<b<a$. By symmetry $m_1=m_4=:\alpha$, $m_2=m_3=:\beta$, and $p=1,t^2$ give
+$\alpha+\beta=1$, $\alpha a^2+\beta b^2=\tfrac13$. Show $\alpha=\dfrac{1/3-b^2}{a^2-b^2}$, $\beta=\dfrac{a^2-1/3}{a^2-b^2}$, so
+all weights are positive iff $b^2<\tfrac13<a^2$.
+\end{gap}
+
+\begin{gap}[= Book Ex.~6; solution in book appendix]\label{gap:dualbasis}
+On $P_2$ (real polynomials of degree $\le2$) with distinct $\xi_1,\xi_2,\xi_3$, let $\ell_j(p)=p(\xi_j)$.
+Show $\ell_1,\ell_2,\ell_3$ are independent, hence a basis of $P_2'$; prove the dual-basis statement (= Ex.~\ref{gap:thm2}(b)); and
+show the polynomials $p_1=\dfrac{(x-\xi_2)(x-\xi_3)}{(\xi_1-\xi_2)(\xi_1-\xi_3)}$, $p_2,p_3$ (analogous) have
+$\ell_1,\ell_2,\ell_3$ as dual basis.
+\end{gap}
+
+\begin{gap}[= Book Ex.~7; solution in book appendix]\label{gap:annW}
+Let $W\subseteq\R^4$ be spanned by $(1,0,-1,2)$ and $(2,3,1,1)$. Show
+$W\ann=\{c_1x_1+\dots+c_4x_4:\ c_1=c_3-2c_4,\ c_2=-c_3+c_4\}$, a $2$-dimensional space, as Theorem~4 predicts.
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 2 but proved elsewhere}
+%======================================================================
+\begin{itemize}
+\item The dual of a normed (possibly infinite-dimensional) linear space: Chapter~14.
+\item Gaussian quadrature in general (choice of nodes making (9) exact to degree $2n-1$) is only illustrated by Book Ex.~4.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Solution in appendix?} \\ \hline
+\ref{gap:thm3}(b) & 1 & no \\
+\ref{gap:annsub} & 2 & no \\
+\ref{gap:thm6} & 3 & no \\
+\ref{gap:gauss3} & 4 & yes \\
+\ref{gap:gauss4} & 5 & hint \\
+\ref{gap:thm2}(b), \ref{gap:dualbasis} & 6 & yes \\
+\ref{gap:annW} & 7 & yes \\
+\end{tabular}
+\end{center}
+Every other gap exercise is a step the text treats as obvious or skips.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:linear} Linear: (a), (e), (g), (h). Not linear: (b) $l(0)=1\ne0$; (c) at $x=(1,1,0)$, $l(2x)=4\ne2l(x)=2$;
+(d) at $x=(1,0,0)$, $l(-x)=1\ne-l(x)=-1$; (f) at $p=1$, $l(2p)=4\ne2l(p)=2$.
+
+\ans{w:three} $l(1,0,0)=2$, $l(0,1,0)=1-2=-1$, $l(0,0,1)=4-1=3$, so $l(x)=2c_1-c_2+3c_3$ and
+$l(3,2,1)=6-2+3=7=2+1+4$.
+
+\ans{w:arrays} $l$: $(1,2,4)$; $m$: $(1,\tfrac12,\tfrac13)$; $d$: $(0,1,2)$. Values at $p_0$: $l=1-4+12=9$,
+$m=1-1+1=1$, $d=-2+6=4$. $2l-d$ has array $(2,3,6)$ and value $2-6+18=14=2\cdot9-4$.
+
+\ans{w:dualbasis} $\ell_1=(2,-1)$, $\ell_2=(-1,1)$. $l(x_1)=8$, $l(x_2)=13$, and
+$8(2,-1)+13(-1,1)=(3,5)$.
+
+\ans{w:lagrange} (a) $(1,-1,1)$, $(1,0,0)$, $(1,1,1)$. (c) $p'(0)=-\tfrac12p(-1)+\tfrac12p(1)$ and
+$p(2)=p(-1)-3p(0)+3p(1)$. For $p_0$: $p_0(-1)=6$, $p_0(0)=1$, $p_0(1)=2$, so $-3+1=-2=p_0'(0)$ and
+$6-3+6=9=p_0(2)$.
+
+\ans{w:bidual} (a) $x=(3,-1)$. (b) $p=1+2t^2$, since $l(1)+2l(t^2)=l(1+2t^2)$ by linearity.
+
+\ans{w:annline} $Y_1\ann=\{a_1+a_2+a_3=0\}$, basis $(1,0,-1)$, $(0,1,-1)$; $2+1=3$.
+
+\ans{w:annplane} $Y_2\ann=\{a_1=a_3,\ a_2=a_3\}=\spn((1,1,1))$; $1+2=3$.
+
+\ans{w:annW} $W\ann=\{a_1+a_3=0,\ a_2+a_4=0\}$, basis $(1,0,-1,0)$, $(0,1,0,-1)$. $\dim W=2$, because the third
+spanning vector is the sum of the first two; $2+2=4$.
+
+\ans{w:annquot} $l(x)=1-3=-2$ and $l(x')=0-2=-2$; $m(x)=1$, $m(x')=0$. Only $l$ defines a function on $X/Y_1$:
+$l\in Y_1\ann$, while $m(1,1,1)=1\ne0$. $\dim(X/Y_1)'=\dim X/Y_1=2=\dim Y_1\ann$.
+
+\ans{w:double} The conditions are $c_1-c_3=0$ and $c_2-c_3=0$, so $x=c(1,1,1)$: the set is $Y_1$.
+
+\ans{w:codim} (a) $\codim Y_1=2$, $\codim Y_2=1$. (b) $Y_3=\spn(t^2-t)$, $\dim Y_3=1$, $\codim Y_3=2$; a basis of
+$Y_3\ann$ is $\ell_0(p)=p(0)$, $\ell_1(p)=p(1)$. (c) $m$ is not: $\int_0^1(t^2-t)\,dt=-\tfrac16$. $\delta$ is:
+$2t-1$ vanishes at $\tfrac12$, and $\delta=\ell_1-\ell_0$ on $P$.
+
+\ans{w:annset} $S\ann=\{a_1+2a_2+3a_3=0\}$, with basis $(2,-1,0)$, $(3,0,-1)$. $Y=\spn((1,2,3))$,
+$\codim Y=2$.
+
+\ans{w:annsum} $Y\ann=\spn((0,0,1))$, $Z\ann=\spn((1,0,0))$, $Y+Z=\R^3$, $Y\cap Z=\spn((0,1,0))$.
+$(Y+Z)\ann=\{0\}=Y\ann\cap Z\ann$, and $(Y\cap Z)\ann=\{a_2=0\}=Y\ann+Z\ann$.
+
+\ans{w:trap} $m_1=m_2=\tfrac12$. For $3+4t$: $\int_0^1=5=\tfrac12(3+7)$. Not for $t^2$: $\tfrac13\ne\tfrac12$.
+
+\ans{w:radau} $m_1=\tfrac14$, $m_2=\tfrac34$. For $t^2$: $\tfrac34\cdot\tfrac49=\tfrac13$, exact. For $t^3$:
+$\tfrac34\cdot\tfrac8{27}=\tfrac29\ne\tfrac14$.
+
+\ans{w:simpson} (a) $\tfrac13,\tfrac43,\tfrac13$. $\int_{-1}^1p_0=4=\tfrac13(6+4\cdot1+2)$. $t^3$: both sides
+$0$. $t^4$: $\tfrac25\ne\tfrac23$. (b) $\tfrac43,-\tfrac23,\tfrac43$; $p_0(\pm\tfrac12)=\tfrac34,\tfrac{11}4$, and
+$\tfrac43\cdot\tfrac{14}4-\tfrac23=4$. $m_2$ is negative ($a<\sqrt{1/3}$). (c) $\tfrac59,\tfrac89,\tfrac59$.
+$t^4$: $2\cdot\tfrac59\cdot\tfrac9{25}=\tfrac25$, exact. $t^6$: $2\cdot\tfrac59\cdot\tfrac{27}{125}=\tfrac6{25}\ne\tfrac27$.
+
+\ans{w:diffformula} $p'(0)=-\tfrac32p(0)+2p(1)-\tfrac12p(2)$. For $p_0$: $-\tfrac32+4-\tfrac92=-2=p_0'(0)$.
+
+\end{document}

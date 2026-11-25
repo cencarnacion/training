@@ -1,0 +1,1251 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\adj}{adj}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 6\\[2pt]
+\large Spectral Theory\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, theorem and corollary of Chapter~6 is stated with Lax's own label
+(Theorem~1, Lemma~6, \dots) and his equation numbers $(1),(2),\dots$. Results from earlier chapters
+are cited as ``Ch.~5, Theorem~2''. The sections follow the subsection headings in Lax's table of
+contents. Lax numbers his results consecutively through the chapter. There is no Theorem~13, since
+the numbering jumps from Theorem~12 to Theorem~14.
+
+Each result is followed by an outline of Lax's argument when it has steps worth separating. Every step
+he skips is marked \gapref{gap:nonconst} and points to a numbered \emph{gap exercise}. Skipped steps
+include ``clearly'', ``the proof is self-evident'', ``analogously'', results left as a book exercise,
+and wrong or loose citations. Gap exercises are numbered consecutively through the chapter. Doing all
+of them gives complete proofs from Chapters~1--5, apart from the claims listed at the end as proved
+elsewhere.
+
+Where a gap is one of Lax's own end-of-chapter exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when the book's ``Solutions of Selected Exercises'' covers it.
+
+Notation: $A$ is an $n\times n$ complex matrix, or a linear map of a finite-dimensional complex space
+$X$ into itself. $N_T$ is the nullspace of $T$. For a polynomial $q(s)=\sum q_js^j$,
+$q(A)=\sum q_jA^j$ with $A^0=I$.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete matrices,
+vectors and polynomials on which you compute the objects the section defines and check its statements
+by hand. They need only the definitions and statements of the section (and earlier material), so read
+those first, do the warm-ups, and then start on the proofs. Answers are in the last section; the numerical
+answers were checked by machine.
+
+%======================================================================
+\section{Iteration of linear maps}
+%======================================================================
+
+\subsection*{Warm-ups}
+Two matrices are used here and throughout the chapter:
+\[
+M=\begin{pmatrix}1&2\\3&2\end{pmatrix},\qquad C=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\]
+
+\begin{warm}[Iterates]\label{w:iter}
+For $h=\binom10$ compute $Mh$, $M^2h$, $M^3h$. Check that $\binom23$ and $\binom1{-1}$ are eigenvectors
+of $M$ and find their eigenvalues. For $A=\tfrac14M$, what are $A^N\binom23$ and $A^N\binom1{-1}$, and
+which of the cases (i)--(iii) applies to each?
+\end{warm}
+
+\begin{warm}[Repeated squaring]\label{w:squaring}
+Compute $M^2$ and $M^4=(M^2)^2$. Check $(6)_N$ for $N=4$ on the eigenvector $\binom23$. How many
+squarings give $M^{1024}$?
+\end{warm}
+
+\begin{warm}[The existence proof on $M$]\label{w:exist}
+Take $w=\binom10$. Find $c_0,c_1$ with $M^2w=c_1Mw+c_0w$, so that $p(M)w=0$ for $p(t)=t^2-c_1t-c_0$.
+Factor $p(t)=(t-a_1)(t-a_2)$. Compute $(M-a_2I)w$ and check that it is an eigenvector for $a_1$; do the
+same with the roles exchanged.
+\end{warm}
+
+\begin{warm}[Why complex numbers]\label{w:rotation}
+Repeat \ref{w:exist} for $C$ and $w=\binom10$. What is $p$, what are its roots, and which eigenvectors
+do you get? Does $C$ have an eigenvector in $\R^2$?
+\end{warm}
+
+\begin{defn}{Setting}
+A system with state $x\in\R^n$ evolves by $x\mapsto F(x)$ with $F(0)=0$ (1). For small $h$,
+$F(h)\approx Ah$ (2). Lax takes $F$ linear, $F(h)=Ah$ (3), so after $N$ steps the state is $A^Nh$ (4).
+The question is the behaviour of $h,Ah,\dots,A^Nh,\dots$ (5). The periodic motion is \emph{stable} if
+$A^Nh\to0$ for all $h$ near $0$.
+\end{defn}
+
+\begin{result}{Numerical experiment}
+For (a) $A=\begin{psmallmatrix}3&2\\1&4\end{psmallmatrix}$: $A^{1024}>10^{700}$. For
+(b) $A=\begin{psmallmatrix}5&6.9\\-3&-4\end{psmallmatrix}$: $A^{1024}<10^{-78}$ (entrywise).
+\end{result}
+
+\begin{gap}[Making sense of the table]\label{gap:table}
+\begin{enumerate}[(a)]
+\item Explain why $A^{1024}$ needs only ten squarings.
+\item For (a), the eigenvalues are $2$ and $5$ (Example~1 below). Check that $1024\log_{10}5\approx715.7$, consistent with $>10^{700}$.
+\item For (b), show the eigenvalues are $\tfrac12\pm i\sqrt{0.45}$, of modulus $\sqrt{0.7}\approx0.837$. Check that
+$0.837^{1024}\approx10^{-79}$, consistent with $<10^{-78}$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (eigenvector, eigenvalue)}
+If $Ah=ah$ with $a$ a scalar and $h\ne0$ (6), then $h$ is an \emph{eigenvector} and $a$ an \emph{eigenvalue} of $A$.
+\end{defn}
+
+\begin{result}{Claim $(6)_N$ and its consequences}
+If $Ah=ah$, then $A^Nh=a^Nh$ $(6)_N$. Hence (i) $|a|>1\Rightarrow A^Nh\to\infty$; (ii) $|a|<1\Rightarrow A^Nh\to0$;
+(iii) $a=1\Rightarrow A^Nh=h$.
+\end{result}
+
+\begin{gap}\label{gap:6N}
+Prove $(6)_N$ by induction on $N$. Make (i) precise: since $h\neq0$, some component $h_k\ne0$, and $|a^Nh_k|\to\infty$.
+\end{gap}
+
+\begin{result}{Claim (every complex matrix has an eigenvector)}
+Every $n\times n$ matrix over $\C$ has an eigenvector.
+\end{result}
+
+\begin{outline}
+Pick $w\ne0$. The $n+1$ vectors $w,Aw,\dots,A^nw$ are dependent, so $p(A)w=0$ for a nonzero polynomial
+$p$ of degree $\le n$ (7). Factor $p(t)=c\prod(t-a_j)$, so $c\prod(A-a_jI)w=0$
+\gapref{gap:nonconst}, \gapref{gap:evalhom}. A product of invertible maps is invertible (Ch.~3, Theorem~4),
+so some $A-a_jI$ is not invertible, hence has a nonzero nullvector \gapref{gap:noninv}.
+\end{outline}
+
+\begin{gap}[The polynomial is nonconstant]\label{gap:nonconst}
+\begin{enumerate}[(a)]
+\item Cite the result that $n+1$ vectors in an $n$-dimensional space are dependent (Ch.~1, Lemma~1 with the
+standard basis as spanning set).
+\item Show that $p$ has degree $\ge1$. If only $c_0\neq0$, then $c_0w=0$ forces $w=0$. Why does this let
+you factor $p$ into at least one linear factor?
+\item The book writes $p(t)=c\prod(x-a_j)$, mixing the variables $t$ and $x$; read $t$ throughout.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Evaluation at $A$ is a homomorphism]\label{gap:evalhom}
+For polynomials $p,q$ and a square matrix $A$, prove
+$(p+q)(A)=p(A)+q(A)$, $(pq)(A)=p(A)q(A)$ and $(cp)(A)=cp(A)$. \emph{Hint:} check $(pq)(A)=p(A)q(A)$ on monomials,
+using $A^jA^k=A^{j+k}$, then use bilinearity. Deduce that any two polynomials in $A$ commute, and that
+$p=c\prod(t-a_j)$ gives $p(A)=c\prod(A-a_jI)$. This fact is used silently throughout the chapter.
+\end{gap}
+
+\begin{gap}[A misattributed citation]\label{gap:noninv}
+\begin{enumerate}[(a)]
+\item Show that if $\prod_j(A-a_jI)$ maps $w\ne0$ to $0$, it is not invertible, so by the contrapositive of Ch.~3,
+Theorem~4(ii) (and induction on the number of factors) some factor is not invertible.
+\item Show that a non-invertible $T:\C^n\to\C^n$ has $N_T\ne\{0\}$. If $N_T=\{0\}$, Ch.~3, Corollary~B of
+Theorem~2 gives $R_T=\C^n$, so $T$ is $1$-to-$1$ and onto. (On p.~60 the book cites ``Theorem~1 of Chapter~3''
+for this step; the result needed is Theorem~2 and its Corollary~B.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Eigenvalues, eigenvectors}
+%======================================================================
+
+\subsection*{Warm-ups}
+Besides $M=\begin{psmallmatrix}1&2\\3&2\end{psmallmatrix}$, two more matrices are used from here on:
+\[
+U=\begin{pmatrix}1&1&0\\0&2&1\\0&0&3\end{pmatrix},\qquad G=\begin{pmatrix}3&1\\-1&1\end{pmatrix}.
+\]
+
+\begin{warm}[Characteristic polynomial of $M$]\label{w:charM}
+Compute $p_M(a)=\det(aI-M)$, find its roots, and for each root solve $(M-aI)h=0$.
+\end{warm}
+
+\begin{warm}[Expansion in eigenvectors]\label{w:expandM}
+Write $h=\binom10$ as $b_1h_1+b_2h_2$ with $h_1=\binom23$, $h_2=\binom1{-1}$, as in (9). Write the
+formula $(9)_N$ for $M^Nh$ and check it for $N=3$ against \ref{w:iter}.
+\end{warm}
+
+\begin{warm}[A triangular matrix]\label{w:charU}
+Compute $p_U$. Find an eigenvector of $U$ for each eigenvalue.
+\end{warm}
+
+\begin{warm}[A double root]\label{w:charG}
+Compute $p_G$ and find all eigenvectors of $G$.
+\end{warm}
+
+\begin{result}{Claim (eigenvalue equation)}
+$a$ is an eigenvalue of $A$ if and only if $\det(aI-A)=0$ (8).
+\end{result}
+
+\begin{gap}\label{gap:eq8}
+Prove the claim. Use Ch.~5, Corollary~3, which is stated as ``invertible if $\det A\neq0$'' but whose proof
+gives both directions. Use Ex.~\ref{gap:noninv}(b) for ``not invertible $\Rightarrow$ nonzero nullvector''.
+Also check that $\det(aI-A)=(-1)^n\det(A-aI)$, so the two sign conventions in the text agree.
+\end{gap}
+
+\begin{defn}{Definition (characteristic polynomial)}
+$p_A(a)=\det(aI-A)$. Via the determinant formula (16) of Ch.~5 it is a polynomial in $a$ of degree $n$
+with leading coefficient $1$.
+\end{defn}
+
+\begin{gap}[Degree and leading coefficient]\label{gap:charpoly}
+Using Ch.~5 formula (16), $\det M=\sum_p\sigma(p)\prod_i m_{p_i,i}$, show that each term of $\det(sI-A)$ is a
+polynomial in $s$ of degree at most $n$. Show that only the identity permutation contributes $s^n$, with
+coefficient $1$. (Ex.~\ref{gap:trdet} refines this.)
+\end{gap}
+
+\begin{result}{Example 1}
+$A=\begin{psmallmatrix}3&2\\1&4\end{psmallmatrix}$: $\det(A-aI)=a^2-7a+10$, with eigenvalues $a_1=2$ and $a_2=5$.
+Eigenvectors are $h_1=\begin{psmallmatrix}2\\-1\end{psmallmatrix}$ and $h_2=\begin{psmallmatrix}1\\1\end{psmallmatrix}$.
+For every $h\ne0$, writing $h=b_1h_1+b_2h_2$ (9) gives $A^Nh=b_1a_1^Nh_1+b_2a_2^Nh_2\to\infty$ $(9)_N$.
+\end{result}
+
+\begin{gap}\label{gap:ex1}
+\begin{enumerate}[(a)]
+\item Verify the eigenvalues and eigenvectors.
+\item Justify ``$A^Nh\to\infty$ unless $b_1=b_2=0$''. If $b_2\neq0$, then $5^{-N}A^Nh\to b_2h_2\ne0$. If $b_2=0$
+and $b_1\ne0$, then $A^Nh=2^Nb_1h_1$.
+\item Make precise ``$A^N\sim5^N$'': show $5^{-N}A^N\to h_2\,\ell_2^T/(\ell_2^Th_2)$, where $\ell_2$ is an eigenvector
+of $A^T$ for eigenvalue $5$ (compare Theorem~18).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Fibonacci sequence}
+%======================================================================
+
+\subsection*{Warm-ups}
+Here $A=\begin{psmallmatrix}0&1\\1&1\end{psmallmatrix}$ and $a_{1,2}=\frac{1\pm\sqrt5}2$, as in Example~2.
+
+\begin{warm}[Powers of $A$]\label{w:fibpowers}
+List $f_0,\dots,f_{10}$. Compute $A^2,A^3,A^4,A^5$ and express their entries by Fibonacci numbers.
+\end{warm}
+
+\begin{warm}[The formula for small $n$]\label{w:fibformula}
+Using $a_1+a_2=1$ and $a_1-a_2=\sqrt5$, check $f_n=(a_1^n-a_2^n)/\sqrt5$ for $n=2$ and $n=3$. Evaluate
+$a_1^{10}/\sqrt5$ to three decimals and compare with $f_{10}$.
+\end{warm}
+
+\begin{warm}[Another recursion, same method]\label{w:jacob}
+Let $g_{n+1}=g_n+2g_{n-1}$, $g_0=0$, $g_1=1$. Write the matrix $A$ with
+$\binom{g_n}{g_{n+1}}=A^n\binom01$, find its eigenvalues and eigenvectors, expand $\binom01$ and derive a
+formula for $g_n$. Check it against $g_0,\dots,g_7$.
+\end{warm}
+
+\begin{warm}[Other initial values]\label{w:lucas}
+Let $l_{n+1}=l_n+l_{n-1}$ with $l_0=2$, $l_1=1$. Expand $\binom21$ in the eigenvectors
+$h_j=\binom1{a_j}$ and derive a formula for $l_n$. Check it against $l_0,\dots,l_7$.
+\end{warm}
+
+\begin{result}{Example 2}
+For $f_{n+1}=f_n+f_{n-1}$ (10), $f_0=0$, $f_1=1$:
+$\begin{psmallmatrix}f_n\\f_{n+1}\end{psmallmatrix}=A^n\begin{psmallmatrix}0\\1\end{psmallmatrix}$ with
+$A=\begin{psmallmatrix}0&1\\1&1\end{psmallmatrix}$ (11). The eigenvalues are $a_{1,2}=\frac{1\pm\sqrt5}2$, with
+eigenvectors $h_j=\begin{psmallmatrix}1\\a_j\end{psmallmatrix}$. Then
+$\begin{psmallmatrix}0\\1\end{psmallmatrix}=\frac1{\sqrt5}(h_1-h_2)$, so $f_n=\frac{a_1^n-a_2^n}{\sqrt5}$, and
+$f_n$ is the nearest integer to $a_1^n/\sqrt5$.
+\end{result}
+
+\begin{gap}[``easily solved'']\label{gap:fib}
+\begin{enumerate}[(a)]
+\item Derive (10)$'$ and (11). Check $\det(A-aI)=a^2-a-1$ and that $(1,a_j)^T$ solves $(A-a_jI)h=0$.
+Use $a_j^2=a_j+1$.
+\item Solve for $c_1,c_2$. The first component gives $c_2=-c_1$, the second $c_1(a_1-a_2)=1$, and $a_1-a_2=\sqrt5$.
+\item Show $|a_2^n/\sqrt5|<\tfrac12$ for all $n\ge0$, and deduce the ``nearest integer'' form.
+\item (= Book Ex.~1) Compute $f_{32}=2178309$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Characteristic polynomial}
+%======================================================================
+
+\subsection*{Warm-ups}
+$M$, $C$, $U$, $G$ are the matrices of Sections~1 and~2.
+
+\begin{warm}[Theorems 1 and 2 on $U$]\label{w:thm2U}
+The eigenvectors of $U$ are $h_1=(1,0,0)$, $h_2=(1,1,0)$, $h_3=(1,2,2)$ for $a=1,2,3$
+(\ref{w:charU}). Check that they are linearly independent. Expand $h=(0,0,1)$ as in (14) and write
+(14)$'$. Check it for $N=1$ and $N=2$.
+\end{warm}
+
+\begin{warm}[Complex eigenvalues of a real matrix]\label{w:thm2C}
+$p_C(s)=s^2+1$ has the distinct roots $\pm i$, with eigenvectors $\binom i1$ and $\binom{-i}1$
+(\ref{w:rotation}). Expand $h=\binom10$ as in (14), write (14)$'$, and check it for $N=1$.
+\end{warm}
+
+\begin{warm}[Book Ex.~2 on an example]\label{w:stable}
+Let $A=\begin{psmallmatrix}1/2&1\\0&1/3\end{psmallmatrix}$. Find its eigenvalues and eigenvectors,
+expand $h=\binom01$, and write $A^Nh$. What happens as $N\to\infty$? Compute $A^{-1}$ and its
+eigenvalues. What happens to $A^{-N}h$?
+\end{warm}
+
+\begin{warm}[Theorem 2 is not an equivalence]\label{w:converse}
+The polynomials $p_{2I}$ (for the $2\times2$ matrix $2I$) and $p_G$ are both $(s-2)^2$. How many
+linearly independent eigenvectors does each matrix have?
+\end{warm}
+
+\begin{result}{Remark (why $\C$)}
+By the fundamental theorem of algebra, $p_A$ has $n$ complex roots counted with multiplicity, and these
+are the eigenvalues. So spectral theory is done over $\C$.
+\end{result}
+
+\begin{result}{Theorem 1}
+Eigenvectors of $A$ corresponding to distinct eigenvalues are linearly independent.
+\end{result}
+
+\begin{outline}
+Suppose there is a nontrivial relation, and take one with the fewest vectors, $\sum_{j=1}^mb_jh_j=0$ (13). Apply $A$
+to get (13)$'$, subtract $a_m$ times (13), and obtain $\sum_{j<m}b_j(a_j-a_m)h_j=0$ (13)$''$. This is a shorter
+nontrivial relation \gapref{gap:thm1}.
+\end{outline}
+
+\begin{gap}\label{gap:thm1}
+\begin{enumerate}[(a)]
+\item Explain why every nontrivial relation involves at least two eigenvectors, and why a relation with the
+fewest vectors has \emph{all} coefficients $b_j\ne0$ (otherwise drop the zero terms).
+\item Justify ``the coefficient of $h_m$ is zero and none of the others is zero'', and why the new relation
+is nontrivial. (It needs $m\ge2$ and $b_1(a_1-a_m)\ne0$.)
+\item Give an alternative proof by induction on the number of vectors.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+If $p_A$ has $n$ distinct roots, then $A$ has $n$ linearly independent eigenvectors. They form a basis, so
+every $h=\sum b_jh_j$ (14) and $A^Nh=\sum b_ja_j^Nh_j$ (14)$'$.
+\end{result}
+
+\begin{gap}\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item Each root $a_j$ is an eigenvalue (Ex.~\ref{gap:eq8}), so choose an eigenvector $h_j$. Use Theorem~1, and
+Ch.~1, Theorems~3 and~4 (an independent set of $n$ vectors in an $n$-dimensional space is a basis).
+\item Derive (14)$'$ from $(6)_N$. The book says ``Applying $A^N$ to (13)''; it means (14). (Confirmed from the
+page image, p.~65.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~2 (solution in book appendix)]\label{gap:stab}
+Suppose $A$ has $n$ distinct eigenvalues.
+\begin{enumerate}[(a)]
+\item If all $|a_j|<1$, show $A^Nh\to0$ for all $h$ (each term of (14)$'$ tends to $0$).
+\item If all $|a_j|>1$ and $h\ne0$, show $A^Nh\to\infty$. The book's solution sketch (``a sum of exponentials
+with distinct exponents'') is loose when $|a_i|=|a_j|$. Give a correct argument. Let $h=\sum b_jh_j$ and
+$\mu=\min_j|a_j|>1$. Expand $A^{-N}$ in the same basis: $\|A^{-N}y\|\le C\mu^{-N}\|y\|$ for some $C$. Apply this to
+$y=A^Nh$ to get $\|A^Nh\|\ge\mu^N\|h\|/C$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Trace and determinant revisited}
+%======================================================================
+
+\subsection*{Warm-ups}
+$M$, $C$, $U$, $G$ are as before, and
+$W=\begin{psmallmatrix}2&1&0\\1&3&1\\0&1&2\end{psmallmatrix}$.
+
+\begin{warm}[Theorem 3 on four matrices]\label{w:thm3}
+Verify (15) for $M$ (eigenvalues $4,-1$), $C$ (eigenvalues $\pm i$), $U$ (eigenvalues $1,2,3$) and $G$
+(eigenvalue $2$, twice).
+\end{warm}
+
+\begin{warm}[The coefficients of $p_W$]\label{w:pW}
+Compute $p_W(s)=\det(sI-W)$ and check the coefficients of $s^2$ and $s^0$ against (15)$'$. Check that
+$(1,0,-1)$ is an eigenvector. Use Theorem~3 to find the other two eigenvalues without factoring $p_W$.
+\end{warm}
+
+\begin{warm}[A matrix of rank one]\label{w:ones}
+Let $A$ be the $3\times3$ matrix all of whose entries are $1$. Compute $p_A(s)$, list its roots with
+their multiplicities and verify (15). Give an eigenvector for each root.
+\end{warm}
+
+\begin{result}{Theorem 3}
+If $a_1,\dots,a_n$ are the eigenvalues of $A$, counted with their multiplicity as roots of $p_A$, then
+$\sum a_i=\tr A$ and $\prod a_i=\det A$ (15).
+\end{result}
+
+\begin{outline}
+Show $p_A(s)=s^n-(\tr A)s^{n-1}+\dots+(-1)^n\det A$ (15)$'$, compare with $p_A(s)=\prod(s-a_i)$ (16), and match
+coefficients. For (15)$'$, expand $\det(sI-A)$ by Ch.~5 formula (16): the $s^n$ and $s^{n-1}$ terms come only
+from the diagonal product \gapref{gap:trdet}, and the constant term is $p_A(0)=\det(-A)$.
+\end{outline}
+
+\begin{gap}[The diagonal term]\label{gap:trdet}
+The book says: ``Clearly the terms of degree $n$ and $n-1$ come from the single product of the diagonal elements.''
+\begin{enumerate}[(a)]
+\item Show that if a permutation $p$ is not the identity, then $p_i\neq i$ for at least \emph{two} indices $i$.
+Hence its term $\sigma(p)\prod_i(s\delta_{p_i,i}-a_{p_i,i})$ has degree $\le n-2$ in $s$.
+\item Expand $\prod_i(s-a_{ii})$ to get $s^n-(\sum a_{ii})s^{n-1}+(\text{lower})$.
+\item Show $\det(-A)=(-1)^n\det A$ (multilinearity in the columns, Ch.~5).
+\item Compare the coefficients of $s^{n-1}$ and $s^0$ in $\prod(s-a_i)$: they are $-\sum a_i$ and $(-1)^n\prod a_i$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~3]\label{gap:ex3}
+Verify (15) for $\begin{psmallmatrix}3&2\\1&4\end{psmallmatrix}$ ($2+5=7$, $2\cdot5=10$) and
+$\begin{psmallmatrix}0&1\\1&1\end{psmallmatrix}$ ($a_1+a_2=1$, $a_1a_2=-1$).
+\end{gap}
+
+%======================================================================
+\section{Spectral mapping theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+$M=\begin{psmallmatrix}1&2\\3&2\end{psmallmatrix}$ with eigenvalues $4,-1$ and eigenvectors
+$\binom23,\binom1{-1}$; $C=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$ with eigenvalues $\pm i$.
+
+\begin{warm}[Theorem 4(a) on an example]\label{w:specmap}
+Let $q(s)=s^2+1$. Compute $q(M)$ and check (17) on both eigenvectors. Check that trace and determinant
+of $q(M)$ agree with the eigenvalues $q(4)$, $q(-1)$.
+\end{warm}
+
+\begin{warm}[Eigenvalues can merge]\label{w:merge}
+Compute $q(M)$ for $q(s)=s^2-3s$, and $q(C)$ for $q(s)=s^2$. What are the eigenvalues of $q(M)$ and
+$q(C)$, and how do they arise from those of $M$ and $C$?
+\end{warm}
+
+\begin{warm}[The proof of Theorem 4(b) on an example]\label{w:specproof}
+$b=17$ is an eigenvalue of $q(M)$, $q(s)=s^2+1$. Factor $q(s)-17$ and write $q(M)-17I$ as a product of
+two matrices. Which factor is not invertible? Which root $r_j$ is therefore an eigenvalue of $M$, and
+is the other root one too?
+\end{warm}
+
+\begin{result}{Relation (17)}
+If $Ah=ah$ and $q$ is a polynomial, then $q(A)h=q(a)h$.
+\end{result}
+
+\begin{result}{Theorem 4 (spectral mapping theorem)}
+(a) If $a$ is an eigenvalue of $A$, then $q(a)$ is an eigenvalue of $q(A)$.
+(b) Every eigenvalue of $q(A)$ is of the form $q(a)$ for some eigenvalue $a$ of $A$.
+\end{result}
+
+\begin{outline}
+(a) is (17). (b): if $b$ is an eigenvalue of $q(A)$, factor $q(s)-b=c\prod(s-r_j)$, so
+$q(A)-bI=c\prod(A-r_jI)$ is not invertible. Hence some $A-r_jI$ is not invertible, so $r_j$ is an
+eigenvalue with $q(r_j)=b$ \gapref{gap:specmap}.
+\end{outline}
+
+\begin{gap}\label{gap:specmap}
+\begin{enumerate}[(a)]
+\item Derive (17) from $(6)_N$ by linearity. (The book says ``Multiplying $(6)_N$ by $q_N$ and summing''.)
+\item In (b), the factorization $q(s)-b=c\prod(s-r_j)$ with $c\ne0$ needs $q-b$ nonconstant. Handle the constant
+case separately. If $q\equiv q_0$, then $q(A)=q_0I$ has the single eigenvalue $q_0$, and $q_0=q(a)$ for any
+eigenvalue $a$ of $A$, which exists by \S1. If $q-b$ is a nonzero constant, then $q(A)-bI$ is invertible.
+\item Use Ex.~\ref{gap:evalhom} for $q(A)-bI=c\prod(A-r_jI)$, and Ex.~\ref{gap:noninv}(a) for the factor.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Cayley--Hamilton theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+$M$, $U$, $G$ as before; $p_M(s)=s^2-3s-4$, $p_G(s)=(s-2)^2$, $p_U(s)=(s-1)(s-2)(s-3)$.
+
+\begin{warm}[Theorem 5 for $M$, and two uses]\label{w:chM}
+Check $M^2-3M-4I=0$. Use it to write $M^{-1}$ and $M^3$ as combinations of $M$ and $I$, and compute
+both.
+\end{warm}
+
+\begin{warm}[The cofactor matrix of $sI-M$]\label{w:cofactor}
+Write $Q(s)=sI-M$ and its cofactor matrix $P(s)$ of (20). Check (21). Write $P(s)=P_0+P_1s$ and
+$Q(s)=Q_0+Q_1s$ with matrix coefficients. Compute $P(M)$ and $Q(M)$.
+\end{warm}
+
+\begin{warm}[Theorem 5 for $G$ and $U$]\label{w:chGU}
+Compute $(G-2I)^2$. Compute $(U-I)(U-2I)$ and then $(U-I)(U-2I)(U-3I)$.
+\end{warm}
+
+\begin{result}{Theorem 5 (Cayley--Hamilton)}
+$p_A(A)=0$ (18).
+\end{result}
+
+\begin{result}{Lemma 6}
+Let $P(s)=\sum P_js^j$ and $Q(s)=\sum Q_ks^k$ have matrix coefficients, and let
+$R=PQ$, $R(s)=\sum R_ls^l$ with $R_l=\sum_{j+k=l}P_jQ_k$. If $A$ commutes with every $Q_k$, then
+$P(A)Q(A)=R(A)$ (19). Here $P(A)=\sum P_jA^j$, with coefficients on the left.
+\end{result}
+
+\begin{outline}
+Distinct eigenvalues: by Theorem~2 every $h=\sum b_jh_j$, and $p_A(A)h=\sum p_A(a_j)b_jh_j=0$. The book says
+``Using (4)''; it means (14)$'$ and (17) (confirmed from the page image, p.~67). General case: let
+$Q(s)=sI-A$ and let $P(s)$ be its cofactor matrix $P_{ij}(s)=(-1)^{i+j}D_{ji}(s)$ (20). Then $P(s)Q(s)=p_A(s)I$
+(21) \gapref{gap:adj}. Since $A$ commutes with the coefficients $I,-A$ of $Q$, Lemma~6 gives $p_A(A)=P(A)Q(A)=0$,
+because $Q(A)=A-A=0$ \gapref{gap:lemma6}, \gapref{gap:CHassemble}.
+\end{outline}
+
+\begin{gap}[Lemma 6: ``The proof is self-evident'']\label{gap:lemma6}
+\begin{enumerate}[(a)]
+\item Prove (19). Write $P(A)Q(A)=\sum_{j,k}P_jA^jQ_kA^k$. Move $A^j$ past $Q_k$, using $A^jQ_k=Q_kA^j$, which follows
+from $AQ_k=Q_kA$ by induction. Then collect by $j+k=l$.
+\item Show the hypothesis cannot be dropped. Take $P(s)=sI$, $Q(s)=B$ (constant) and
+$A=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$, $B=\begin{psmallmatrix}0&0\\1&0\end{psmallmatrix}$. Then
+$R(s)=sB$, $P(A)Q(A)=AB\ne BA=R(A)$.
+\item Explain why the ``obvious proof'' $p_A(A)=\det(AI-A)=\det 0=0$ is not valid. (The variable $s$ in
+$\det(sI-A)$ is a scalar, and $p_A(A)$ is a matrix, not the determinant of a matrix.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Identity (21): the cofactor identity for all matrices]\label{gap:adj}
+The book cites Ch.~5 formula (30), which is the inverse formula for \emph{invertible} matrices. But $sI-A$ is
+singular at the eigenvalues, and (21) is an identity between polynomials.
+\begin{enumerate}[(a)]
+\item For every complex matrix $M$, prove $\adj(M)\,M=(\det M)I$, where $\adj(M)_{ij}=(-1)^{i+j}\det M_{ji}$.
+The diagonal entries are the Laplace expansion (Ch.~5, Theorem~6) along a column. For an off-diagonal entry,
+the same expansion computes the determinant of a matrix with two equal columns, which is $0$.
+\item Apply (a) to $M=sI-A$ for each fixed $s\in\C$. Both sides of (21) are matrices whose entries are
+polynomials in $s$. They agree for every $s\in\C$, so they are equal as polynomials (a nonzero polynomial has finitely many roots).
+\item Explain why a matrix whose entries are polynomials of degree $\le d$ in $s$ is the same thing as a
+polynomial $\sum_{j\le d}P_js^j$ with matrix coefficients. Show that products correspond under this identification.
+Show each entry of $P(s)$ has degree $\le n-1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Assembling the proof]\label{gap:CHassemble}
+Apply Lemma~6 with $P$ = cofactor matrix of $Q(s)=sI-A$, whose coefficients are $Q_0=-A$ and $Q_1=I$. Check
+$R(s)=p_A(s)I$ has coefficients $R_l=c_lI$ where $p_A(s)=\sum c_ls^l$, so $R(A)=\sum c_lA^l=p_A(A)$. Conclude (18).
+Verify Cayley--Hamilton directly for $2\times2$ matrices: $A^2-(\tr A)A+(\det A)I=0$.
+\end{gap}
+
+%======================================================================
+\section{Generalized eigenvectors}
+%======================================================================
+
+\subsection*{Warm-ups}
+$G=\begin{psmallmatrix}3&1\\-1&1\end{psmallmatrix}$ has the double eigenvalue $a=2$
+(\ref{w:charG}). One more matrix is used from here on:
+\[
+V=\begin{pmatrix}2&1&1\\0&2&1\\0&0&3\end{pmatrix}.
+\]
+
+\begin{warm}[A first-order generalized eigenvector]\label{w:geneig}
+Let $f=\binom10$. Compute $h=(G-2I)f$ and $(G-2I)h$. Check (24).
+\end{warm}
+
+\begin{warm}[Formula (25); Book Ex.~4 on an example]\label{w:f25}
+Compute $G^2$ and $G^2f$, and compare with (25) for $N=2$. What does (25) give for $G^3f$? Write $G^N$
+in terms of $N$, $I$ and $G-2I$.
+\end{warm}
+
+\begin{warm}[Book Ex.~5 on an example]\label{w:f26}
+For $q(s)=s^2+1$ compute $q(G)f$ directly and by (26).
+\end{warm}
+
+\begin{warm}[Growth and decay]\label{w:growth}
+$\tfrac12G$ has the double eigenvalue $1$ and $\tfrac14G$ the double eigenvalue $\tfrac12$. Use (25) to
+write $(\tfrac12G)^Nf$ and $(\tfrac14G)^Nf$. Which stays bounded as $N\to\infty$? Check that
+$\tfrac12G$ belongs to the family of claim (ii).
+\end{warm}
+
+\begin{warm}[Generalized eigenvectors of $V$]\label{w:genV}
+Find $p_V$ and the eigenvectors of $V$. Check that $e_2$ is a generalized eigenvector with eigenvalue
+$2$. Compute $(V-2I)^me_3$ for $m=1,2,3$. Is $e_3$ a generalized eigenvector? Write $e_3$ as a sum of an
+eigenvector and a generalized eigenvector.
+\end{warm}
+
+\begin{result}{Examples 3, 4}
+$A=I$ has $p_A(s)=(s-1)^n$, and every $h\ne0$ is an eigenvector.
+$A=\begin{psmallmatrix}3&2\\-2&-1\end{psmallmatrix}$ has $p_A(s)=(s-1)^2$, and its eigenvectors are the
+multiples of $\begin{psmallmatrix}-1\\1\end{psmallmatrix}$, so it lacks two independent eigenvectors.
+(The book prints ``multiples of $A=(-1,1)^T$''; read $h$ for $A$. Confirmed from the image, p.~68.)
+\end{result}
+
+\begin{result}{Claims}
+(i) If $A$ has a single eigenvalue $a$ and $n$ independent eigenvectors, then $A=aI$.
+(ii) The $2\times2$ matrices with $\tr A=2$, $\det A=1$ form a two-parameter family, all with $1$ as a double
+root of $p_A$. Only $A=I$ has two independent eigenvectors.
+\end{result}
+
+\begin{gap}\label{gap:ex34}
+\begin{enumerate}[(a)]
+\item Verify Example~4.
+\item Prove claim (i).
+\item Prove claim (ii). Parametrise the family as $\begin{psmallmatrix}1+x&y\\z&1-x\end{psmallmatrix}$ with $x^2+yz=0$.
+Show that two independent eigenvectors force $A-I=0$ (use (i)).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (first-order generalized eigenvector)}
+$f$ with $(A-aI)^2f=0$ (22). Setting $h=(A-aI)f$ (23) gives $(A-aI)h=0$ (23)$'$, i.e.\ $Af=af+h$ and
+$Ah=ah$ (24). Hence $A^Nf=a^Nf+Na^{N-1}h$ (25).
+\end{defn}
+
+\begin{gap}[= Book Ex.~4 and Ex.~5 (Ex.~5: solution in book appendix)]\label{gap:25}
+\begin{enumerate}[(a)]
+\item (Ex.~4) Prove (25) by induction on $N$.
+\item (Ex.~5) Prove $q(A)f=q(a)f+q'(a)h$ (26) for every polynomial $q$, by linearity from (25) with $q(s)=s^N$.
+\item Justify ``$|a|<1\Rightarrow A^Nf\to0$'': show $Na^{N-1}\to0$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (27) (generalized eigenvector)}
+$f\neq0$ is a \emph{generalized eigenvector} of $A$ with eigenvalue $a$ if $(A-aI)^mf=0$ for some positive integer $m$.
+\end{defn}
+
+\begin{gap}\label{gap:geneig}
+Show that if $(A-aI)^mf=0$ with $f\ne0$, then $a$ is an eigenvalue of $A$. Let $k\ge1$ be least with $(A-aI)^kf=0$,
+and consider $(A-aI)^{k-1}f$.
+\end{gap}
+
+%======================================================================
+\section{Spectral theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+$M$, $U$, $V$ as before.
+
+\begin{warm}[Lemma 8 on an example]\label{w:bezout}
+For $p(s)=(s-2)^2$ and $q(s)=s-3$ divide $p$ by $q$ with remainder and read off polynomials $a,b$ with
+$ap+bq\equiv1$.
+\end{warm}
+
+\begin{warm}[Lemma 9 on $V$]\label{w:lemma9}
+With $p,q,a,b$ of \ref{w:bezout} and $A=V$: compute $p(V)=(V-2I)^2$ and find $N_p$ and $N_q$. Why is
+$N_{pq}=\C^3$? Split $x=(1,2,3)$ as in (31): compute $a(V)p(V)x$ and $b(V)q(V)x=x-a(V)p(V)x$, and
+check that the first lies in $N_q$ and the second in $N_p$.
+\end{warm}
+
+\begin{warm}[The proof of Theorem 7 on $M$]\label{w:thm7M}
+For $x=\binom10$, \ref{w:exist} gave $(M-4I)(M+I)x=0$. Take $p(s)=s-4$, $q(s)=s+1$, find constants
+$a,b$ with $ap+bq\equiv1$, and compute the two components $b\,q(M)x\in N_p$ and $a\,p(M)x\in N_q$.
+Compare with \ref{w:expandM}.
+\end{warm}
+
+\begin{warm}[Corollary 10 with three factors]\label{w:cor10}
+Let $p_1=s-1$, $p_2=s-2$, $p_3=s-3$ and $A=U$. Check the identity
+$\tfrac12p_2p_3-p_1p_3+\tfrac12p_1p_2\equiv1$ at $s=1,2,3$ (why is that enough?). Apply it to
+$x=(0,0,1)$: compute $\tfrac12(U-2I)(U-3I)x$, $-(U-I)(U-3I)x$ and $\tfrac12(U-I)(U-2I)x$. In which
+$N_{p_j}$ does each lie? Compare with \ref{w:thm2U}.
+\end{warm}
+
+\begin{result}{Theorem 7 (spectral theorem)}
+Every vector in $\C^n$ is a sum of eigenvectors of $A$, genuine or generalized.
+\end{result}
+
+\begin{result}{Lemma 8}
+If $p,q\in\C[s]$ have no common zero, there are polynomials $a,b$ with $ap+bq\equiv1$ (28).
+\end{result}
+
+\begin{outline}
+Let $\mathcal I=\{ap+bq\}$ and let $d\in\mathcal I$ be nonzero of least degree. The division algorithm
+shows $d$ divides $p$ and $q$ \gapref{gap:lemma8}. If $\deg d>0$, a root of $d$ would be a common zero of $p$ and $q$.
+So $d$ is a nonzero constant, and scaling gives (28).
+\end{outline}
+
+\begin{gap}[Filling in Lemma 8]\label{gap:lemma8}
+\begin{enumerate}[(a)]
+\item State and prove division with remainder in $\C[s]$: for $d\ne0$ there are $m,r$ with $p=md+r$ and $r=0$ or
+$\deg r<\deg d$. Induct on $\deg p$.
+\item Why is $\mathcal I\neq\{0\}$? (If $p=q=0$, every complex number is a common zero, so the hypothesis excludes this.)
+Show $\mathcal I$ is closed under addition and under multiplication by polynomials.
+\item The book's ``contradiction'' needs $r\neq0$. Rewrite: $r=p-md\in\mathcal I$, and if $r\ne0$ it has lower degree
+than $d$, which is impossible. So $r=0$.
+\item Give the example $p=s$, $q=s-1$: find $a,b$ explicitly. ($a=-1$, $b=1$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 9}
+Let $p,q$ be as in Lemma~8, and let $N_p,N_q,N_{pq}$ be the nullspaces of $p(A)$, $q(A)$, $p(A)q(A)$. Then
+$N_{pq}=N_p\oplus N_q$ (29): each $x\in N_{pq}$ is uniquely $x_p+x_q$ with $x_p\in N_p$, $x_q\in N_q$ (29)$'$.
+\end{result}
+
+\begin{outline}
+Substitute $A$ into (28): $a(A)p(A)+b(A)q(A)=I$ (30). Apply this to $x$ (31). For $x\in N_{pq}$, the term
+$a(A)p(A)x$ lies in $N_q$, and ``analogously'' $b(A)q(A)x$ lies in $N_p$. Uniqueness: an element $y\in N_p\cap N_q$
+satisfies $y=a(A)p(A)y+b(A)q(A)y=0$ \gapref{gap:lemma9}.
+\end{outline}
+
+\begin{gap}\label{gap:lemma9}
+\begin{enumerate}[(a)]
+\item Justify (30) via Ex.~\ref{gap:evalhom}.
+\item Write out the ``analogous'' step: $p(A)b(A)q(A)x=b(A)p(A)q(A)x=0$.
+\item Show $N_p\subseteq N_{pq}$ and $N_q\subseteq N_{pq}$, which the book does not state. Explain why this, with
+uniqueness, means $N_{pq}$ is the direct sum of the subspaces $N_p,N_q$ in the sense of Ch.~1, (12).
+\item Note that the book's uniqueness argument amounts to showing $N_p\cap N_q=\{0\}$. Show that for two subspaces,
+$N_p\cap N_q=\{0\}$ is equivalent to uniqueness of the decomposition.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 10}
+If $p_1,\dots,p_k$ are pairwise without common zero, then $N_{p_1\cdots p_k}=N_{p_1}\oplus\dots\oplus N_{p_k}$ (32).
+\end{result}
+
+\begin{gap}[= Book Ex.~6]\label{gap:cor10}
+Prove (32) by induction on $k$.
+\begin{enumerate}[(a)]
+\item Show $p_1$ and $p_2\cdots p_k$ have no common zero.
+\item Apply Lemma~9 with $p=p_1$, $q=p_2\cdots p_k$, then the induction hypothesis to $N_{p_2\cdots p_k}$.
+\item Check that the combined decomposition is unique. (Ch.~1, (12) asks for uniqueness of the $k$-term expression.)
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+\textbf{Proof of Theorem 7.} The vectors $x,Ax,\dots,A^nx$ are dependent, so $p(A)x=0$ with $\deg p\le n$ (33).
+Factor: $\prod(A-r_jI)^{m_j}x=0$ (33)$'$. Remove the factors with $r_j$ not an eigenvalue, since they are
+invertible and commute with the rest. Set $p_j(s)=(s-r_j)^{m_j}$ (34) for the remaining $r_j$. Then
+$x\in N_{p_1\cdots p_k}$, and Corollary~10 splits $x$ into vectors in $N_{p_j}$, which are generalized
+eigenvectors \gapref{gap:thm7}.
+\end{outline}
+
+\begin{gap}[Details of the proof of Theorem 7]\label{gap:thm7}
+\begin{enumerate}[(a)]
+\item If $x=0$, the statement is trivial (empty sum). For $x\ne0$, show $p$ is nonconstant, as in
+Ex.~\ref{gap:nonconst}.
+\item Justify ``all invertible factors can be removed''. If $T$ is invertible, commutes with $S$, and $TSx=0$,
+then $Sx=0$. Why do the factors commute (Ex.~\ref{gap:evalhom})?
+\item Why do the $p_j$ pairwise have no common zero? Why is every \emph{nonzero} component $x_j\in N_{p_j}$ a
+generalized eigenvector in the sense of (27)? Components equal to $0$ are simply dropped.
+\item What if no factors remain after the removal? Show this forces $x=0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Minimal polynomial}
+%======================================================================
+
+\subsection*{Warm-ups}
+$M$, $G$, $V$ as before. Two nilpotent matrices are used here and in the next section:
+\[
+Z_1=\begin{pmatrix}0&1&0\\0&0&1\\0&0&0\end{pmatrix},\qquad
+Z_2=\begin{pmatrix}0&1&0\\0&0&0\\0&0&0\end{pmatrix}.
+\]
+
+\begin{warm}[Four minimal polynomials]\label{w:minpoly}
+Find $m_A$ for the $2\times2$ identity matrix, for $M$, for $G$, and for the diagonal matrix with
+diagonal entries $2,2,3$. In each case compare with $p_A$.
+\end{warm}
+
+\begin{warm}[The index of the eigenvalues of $V$]\label{w:index}
+Find $N_1(2)$, $N_2(2)$, $N_3(2)$ and $N_1(3)$, $N_2(3)$ for $V$ (use \ref{w:genV} and
+\ref{w:lemma9}). Read off $d(2)$ and $d(3)$.
+\end{warm}
+
+\begin{warm}[Theorem 11 on $V$]\label{w:thm11}
+Compute $(V-2I)(V-3I)$ and $(V-2I)^2(V-3I)$. What is $m_V$?
+\end{warm}
+
+\begin{warm}[(36) and Book Ex.~7 on $V$]\label{w:36}
+Write $N^{(1)}$ and $N^{(2)}$ for $V$ and compare their dimensions with the multiplicities of $2$ and
+$3$ as roots of $p_V$. Compute $Ve_1$ and $Ve_2$ to check that $N^{(1)}$ is invariant. Write the
+decomposition of $x=(1,2,3)$ according to (36).
+\end{warm}
+
+\begin{warm}[Two nilpotent matrices]\label{w:nilpotent}
+For $Z_1$ and for $Z_2$ find $\dim N_m(0)$ for $m=1,2,3$, the index $d(0)$, and the minimal polynomial.
+\end{warm}
+
+\begin{defn}{Definition (minimal polynomial)}
+Let $\mathcal J=\mathcal J_A=\{p: p(A)=0\}$. It contains $p_A$ (Theorem~5), is closed under sums and under
+multiplication by polynomials, and every $p\in\mathcal J$ is a multiple of a nonzero $m\in\mathcal J$ of least
+degree. Normalised to leading coefficient $1$, this $m=m_A$ is unique: the \emph{minimal polynomial} of $A$.
+\end{defn}
+
+\begin{gap}[``Clearly''; uniqueness]\label{gap:minpoly}
+\begin{enumerate}[(a)]
+\item Show $\mathcal J$ is closed under sums and polynomial multiples (Ex.~\ref{gap:evalhom}).
+\item In the division argument, as in Ex.~\ref{gap:lemma8}(c), the remainder $r$ must be $0$. Rewrite it correctly.
+\item Prove uniqueness: two monic polynomials of least degree in $\mathcal J$ differ by an element of $\mathcal J$
+of lower degree, which must be $0$.
+\item Show $m_A$ divides $p_A$, so $\deg m_A\le n$. Show the roots of $m_A$ are exactly the eigenvalues of $A$.
+Every root of $m_A$ is a root of $p_A$. Conversely, if $Ah=ah$ with $h\neq0$, then $0=m_A(A)h=m_A(a)h$ by (17).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (index of an eigenvalue)}
+$N_m=N_m(a)$ is the nullspace of $(A-aI)^m$. Then $N_1\subseteq N_2\subseteq\cdots$ (35). Let $d=d(a)$ be the
+least index with $N_d=N_{d+1}=\cdots$ (35)$'$ and $N_{d-1}\ne N_d$ (35)$''$. $d(a)$ is the \emph{index} of $a$.
+\end{defn}
+
+\begin{gap}[Stabilization of the chain]\label{gap:index}
+\begin{enumerate}[(a)]
+\item Prove $N_m\subseteq N_{m+1}$.
+\item The book says only that the subspaces ``must be equal from a certain index on''. Prove the stronger fact
+used implicitly: if $N_m=N_{m+1}$, then $N_{m+1}=N_{m+2}$. \emph{Hint:} if $(A-aI)^{m+2}x=0$, then
+$(A-aI)x\in N_{m+1}=N_m$.
+\item Deduce that the chain strictly increases until it stabilises, so $d\le n$. Show that $d\ge1$ when $a$ is
+an eigenvalue. (For $a$ not an eigenvalue, all $N_m=\{0\}$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~7 (solution in book appendix)]\label{gap:inv7}
+Show that $A$ maps $N_d$, and indeed every $N_m$, into itself: $(A-aI)^mAx=A(A-aI)^mx$.
+\end{gap}
+
+\begin{result}{Theorem 11}
+If $a_1,\dots,a_k$ are the distinct eigenvalues of $A$ with indices $d_1,\dots,d_k$, then
+$m_A(s)=\prod_{j=1}^k(s-a_j)^{d_j}$.
+\end{result}
+
+\begin{gap}[= Book Ex.~8 (solution sketch in book appendix)]\label{gap:thm11}
+Let $\mu(s)=\prod_j(s-a_j)^{d_j}$.
+\begin{enumerate}[(a)]
+\item ($\mu(A)=0$.) Using (36) below, write any $x$ as $\sum x_j$ with $x_j\in N_{d_j}(a_j)$. Show $\mu(A)x_j=0$
+by commuting the factor $(A-a_jI)^{d_j}$ to the front.
+\item (Minimality.) By Ex.~\ref{gap:minpoly}(d), $m_A=\prod_j(s-a_j)^{e_j}$ with $e_j\ge1$. Suppose $e_j<d_j$ for
+some $j$, and write $m_A=(s-a_j)^{e_j}r(s)$ with $r(a_j)\ne0$. Pick $x\in N_{d_j}\setminus N_{e_j}$ and set
+$y=(A-a_jI)^{e_j}x\neq0$. Show $y\in N_{(s-a_j)^{d_j}}\cap N_r$. Then use Lemma~9, with
+$p=(s-a_j)^{d_j}$ and $q=r$ coprime, to get $y=0$, a contradiction. Conclude $e_j\ge d_j$, and with (a) and
+divisibility, $m_A=\mu$.
+\item The book's appendix sketch says ``some $a_j$ is a root of $p$ of order less than $d_j$; but then $p(A)$ does not
+map all of $N_{d_j}$ into $0$''. Explain how (b) makes the second clause rigorous.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equation (36) (spectral theorem, second form)}
+With $N^{(j)}=N_{d_j}(a_j)$: $\C^n=N^{(1)}\oplus\dots\oplus N^{(k)}$. Each $N^{(j)}$ is \emph{invariant} under $A$.
+Moreover $\dim N^{(j)}$ equals the multiplicity of $a_j$ as a root of $p_A$, which Lax proves in Ch.~9,
+Theorem~11.
+\end{result}
+
+\begin{gap}[From Theorem 7 to the direct sum (36)]\label{gap:36}
+Theorem~7 gives a decomposition of each $x$ with an $x$-dependent polynomial, and does not by itself give (36).
+\begin{enumerate}[(a)]
+\item Factor $p_A=\prod_j(s-a_j)^{n_j}$. By Cayley--Hamilton, $N_{p_A}=\C^n$, so Corollary~10 gives
+$\C^n=\bigoplus_jN_{n_j}(a_j)$.
+\item Show $N_{n_j}(a_j)=N_{d_j}(a_j)$. Let $M\ge\max(n_j,d_j)$. Both $N_{n_j}(a_j)$ and $N_M(a_j)$ are complements
+of $W=N_{\prod_{i\ne j}(s-a_i)^{n_i}}$ in $\C^n$ (Lemma~9, using that $p_A$ divides the product). So they have
+the same dimension, and $N_{n_j}\subseteq N_M$ forces equality. Use Ex.~\ref{gap:index} for $N_M=N_{d_j}$.
+\item Conclude (36), and deduce $d_j\le n_j$, i.e.\ $m_A$ divides $p_A$ (a second proof).
+\item Show each $N^{(j)}$ is invariant (Ex.~\ref{gap:inv7}).
+\item (Optional, avoiding Ch.~9.) Choose a basis adapted to (36), so that $A$ is block diagonal. Show the block
+$A_j$ on $N^{(j)}$ has $a_j$ as its only eigenvalue (Ex.~\ref{gap:geneig}), so $p_{A_j}=(s-a_j)^{\dim N^{(j)}}$.
+Deduce $p_A=\prod_jp_{A_j}$ (determinant of a block-diagonal matrix), and hence
+$\dim N^{(j)}=n_j$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{When are two matrices similar}
+%======================================================================
+
+\subsection*{Warm-ups}
+$M$, $G$, $Z_1$, $Z_2$ as before.
+
+\begin{warm}[Diagonalizing $M$]\label{w:diag}
+Let $S=\begin{psmallmatrix}2&1\\3&-1\end{psmallmatrix}$, whose columns are the eigenvectors of $M$, and
+$B=\begin{psmallmatrix}4&0\\0&-1\end{psmallmatrix}$. Compute $S^{-1}$ and check (37), $M=SBS^{-1}$. Use
+it to write $M^N$.
+\end{warm}
+
+\begin{warm}[Same characteristic polynomial]\label{w:simG}
+$G$, $2I$ and $B=\begin{psmallmatrix}2&1\\0&2\end{psmallmatrix}$ all have characteristic polynomial
+$(s-2)^2$. Compute $\dim N_1(2)$ and $\dim N_2(2)$ for each. Which pairs can be similar by
+Theorem~12(i)? For $S=\begin{psmallmatrix}1&1\\-1&0\end{psmallmatrix}$ check $GS=SB$, so that
+$G=SBS^{-1}$.
+\end{warm}
+
+\begin{warm}[The dimensions (39) for nilpotent matrices]\label{w:simnil}
+Show that no two of the $3\times3$ matrices $0$, $Z_2$, $Z_1$ are similar. Then let $E_1$ and $E_2$ be
+the $4\times4$ matrices whose only nonzero entries are ones in positions $(1,2),(3,4)$ for $E_1$ and
+$(1,2),(2,3)$ for $E_2$. Compare $\dim N_1(0)$ and $\dim N_2(0)$ for the two. Are they similar?
+\end{warm}
+
+\begin{result}{Theorem 12}
+(i) If $A=SBS^{-1}$ (37), then $A$ and $B$ have the same eigenvalues (38), and the nullspaces
+$N_m(a_j)$ of $(A-a_jI)^m$ and $M_m(a_j)$ of $(B-a_jI)^m$ satisfy $\dim N_m(a_j)=\dim M_m(a_j)$ for all $j,m$ (39).
+(ii) Conversely, if $A$ and $B$ have the same eigenvalues and (39) holds, then $A$ and $B$ are similar.
+\end{result}
+
+\begin{outline}
+(i) is called ``obvious'': $(A-aI)^m=S(B-aI)^mS^{-1}$ (40), and an invertible $S$ preserves dimensions of
+nullspaces \gapref{gap:thm12}. (ii) is postponed to Appendix~15 (see the deferred list).
+\end{outline}
+
+\begin{gap}[``Part (i) is obvious'']\label{gap:thm12}
+\begin{enumerate}[(a)]
+\item Prove (40) by induction on $m$, from $A-aI=S(B-aI)S^{-1}$.
+\item Show that $S$ maps $M_m(a)$ bijectively onto $N_m(a)$. Conclude (39) by Ch.~1 (isomorphic spaces have
+equal dimension).
+\item Deduce (38) from the case $m=1$: $a$ is an eigenvalue iff $\dim N_1(a)>0$. Alternatively, use
+$p_A=p_B$ (Ch.~5, Theorem~9 applied to $sI-A=S(sI-B)S^{-1}$).
+\item Explain why (39) need only be checked for $m\le n$ (Ex.~\ref{gap:index}). Show by example that equal
+characteristic polynomials do not imply similarity: compare $I$ and Example~4.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+Lax remarks that Theorems~4, 7 and~12 hold for any linear map $A:X\to X$ of a finite-dimensional complex space,
+``and so do the proofs''. There is no Theorem~13 in the chapter.
+\end{remark}
+
+\begin{gap}[The abstract setting]\label{gap:abstract}
+For $A:X\to X$, define $p_A(s)=\det(sI-A)$ via the matrix of $A$ in any basis. Show this is independent of
+the basis (Ch.~5, Theorem~9). Check that eigenvalues, generalized eigenvectors, index and $m_A$ need no basis.
+Explain why the proofs above go through unchanged.
+\end{gap}
+
+%======================================================================
+\section{Commuting maps}
+%======================================================================
+
+\subsection*{Warm-ups}
+$M$, $U$, $G$ as before. For column vectors $l,x$ the bracket is $(l,x)=l^Tx$.
+
+\begin{warm}[A commuting pair]\label{w:commute}
+Let $A$ be the diagonal matrix with diagonal entries $1,1,2$ and
+$B=\begin{psmallmatrix}0&1&0\\1&0&0\\0&0&5\end{psmallmatrix}$. Check $AB=BA$. Is the eigenvector $e_1$ of
+$A$ an eigenvector of $B$? Find a basis of $\C^3$ consisting of eigenvectors of both.
+\end{warm}
+
+\begin{warm}[Common generalized eigenvectors]\label{w:commuteG}
+$G$ commutes with $B=G^2$. Check that $h=\binom1{-1}$ is an eigenvector of both, and that
+$f=\binom10$ is a generalized eigenvector of both: compute $(B-4I)f$ and $(B-4I)^2f$.
+\end{warm}
+
+\begin{warm}[Theorem 16 on an example]\label{w:transposeG}
+For $S=\begin{psmallmatrix}2&1\\1&0\end{psmallmatrix}$ check $SG=G^TS$, so that $G^T=SGS^{-1}$.
+\end{warm}
+
+\begin{warm}[Theorems 17 and 18 on $M$]\label{w:thm18M}
+Find eigenvectors $l_1,l_2$ of $M^T$ for the eigenvalues $4,-1$. With $x_1=\binom23$,
+$x_2=\binom1{-1}$ compute all four numbers $(l_i,x_j)$. Use (45) to expand $x=\binom10$ and compare
+with \ref{w:expandM}.
+\end{warm}
+
+\begin{warm}[Theorem 18 for $n=3$]\label{w:thm18U}
+Find eigenvectors $l_1,l_2,l_3$ of $U^T$ for the eigenvalues $1,2,3$. With $x_1=(1,0,0)$,
+$x_2=(1,1,0)$, $x_3=(1,2,2)$ compute the matrix of numbers $(l_i,x_j)$. Use (45) to expand
+$x=(0,0,1)$ and compare with \ref{w:thm2U}.
+\end{warm}
+
+\begin{result}{Theorem 14}
+If $A,B:X\to X$ commute, $AB=BA$ (41), then $X$ has a basis consisting of vectors that are eigenvectors or
+generalized eigenvectors of both $A$ and $B$.
+\end{result}
+
+\begin{outline}
+Decompose $X=N^{(1)}\oplus\dots\oplus N^{(k)}$ by (36). Since $B$ commutes with $(A-a_jI)^{d_j}$ (42), it maps each
+$N^{(j)}$ into itself. Apply the spectral theorem to $B|_{N^{(j)}}$ \gapref{gap:thm14}.
+\end{outline}
+
+\begin{gap}\label{gap:thm14}
+\begin{enumerate}[(a)]
+\item Prove (42), $B(A-aI)^d=(A-aI)^dB$, from (41) by induction.
+\item Apply (36) to $B_j=B|_{N^{(j)}}$ (Ex.~\ref{gap:abstract}), giving $N^{(j)}=\bigoplus_iN^{(j)}_i$, where
+$N^{(j)}_i$ is a generalized eigenspace of $B_j$. Show that every nonzero vector of $N^{(j)}_i$ is a generalized
+eigenvector of both $A$ and $B$. (Why is a generalized eigenvector of $B_j$ one of $B$?)
+\item Choose a basis of each $N^{(j)}_i$ and take the union. Prove it is a basis of $X$ (Ch.~1, Ex.~11, and the
+direct-sum property).
+\item Show the stronger statement: $X=\bigoplus_{j,i}N^{(j)}_i$, where each summand is contained in a single
+generalized eigenspace of $A$ and of $B$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 15}
+Theorem~14 holds for any finite number of pairwise commuting maps.
+\end{result}
+
+\begin{gap}[= Book Ex.~9]\label{gap:cor15}
+Prove Corollary~15 by induction on the number of maps. Use the stronger form Ex.~\ref{gap:thm14}(d), and the fact
+that every map commuting with $A_1,\dots,A_r$ preserves every summand of their joint decomposition.
+\end{gap}
+
+\subsection*{Transposes and eigenvector expansions}
+
+\begin{result}{Theorem 16}
+Every square matrix $A$ is similar to its transpose $A^T$.
+\end{result}
+
+\begin{outline}
+Ch.~3 gives $\dim N_T=\dim N_{T'}$ for $T:X\to X$. Apply this to $T=(A-aI)^m$, whose transpose is $(A'-aI')^m$.
+So $A$ and $A'$ have the same eigenvalues and (39) holds. Theorem~12(ii) then gives similarity \gapref{gap:thm16}.
+\end{outline}
+
+\begin{gap}[Citations in Theorem 16]\label{gap:thm16}
+\begin{enumerate}[(a)]
+\item The book cites ``Chapter~3, Theorem~6''. The statement used, equal nullspace dimensions, is Ch.~3,
+Theorem~6$'$, (13)$'$, which follows from Theorem~6 ($\dim R_T=\dim R_{T'}$) and Theorem~2.
+\item Prove $(ST)'=T'S'$ and $I'=I$ from the definition (9) of Ch.~3, and deduce $((A-aI)^m)'=(A'-aI')^m$.
+\item Explain how, under the identification of Ch.~4, (13)--(13)$''$, the abstract transpose $A'$ is represented
+by the matrix $A^T$. This is what ``interpreted as matrices'' means.
+\item Note that Theorem~16 depends on Theorem~12(ii), which the chapter does not prove.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 17}
+If $a\ne b$, $Ax=ax$ and $A'l=bl$, then $(l,x)=0$ (43).
+\end{result}
+
+\begin{gap}\label{gap:thm17}
+Write out the one-line proof $b(l,x)=(A'l,x)=(l,Ax)=a(l,x)$. Show that Theorem~17 also holds for generalized
+eigenvectors: if $(A-aI)^px=0$ and $(A'-bI')^ql=0$ with $a\ne b$, then $(l,x)=0$. \emph{Hint:}
+$A-bI=(A-aI)+(a-b)I$ is invertible on $N_p(a)$.
+\end{gap}
+
+\begin{result}{Theorem 18}
+Suppose $A$ has $n$ distinct eigenvalues $a_i$, eigenvectors $x_i$ of $A$, and eigenvectors $l_i$ of $A'$ (same eigenvalues).
+Then (a) $(l_i,x_i)\neq0$; (b) if $x=\sum k_jx_j$ (44), then $k_i=(l_i,x)/(l_i,x_i)$ (45).
+\end{result}
+
+\begin{gap}[= Book Ex.~10]\label{gap:thm18}
+\begin{enumerate}[(a)]
+\item Show $A'$ has the same eigenvalues as $A$, so the $l_i$ exist (Ex.~\ref{gap:thm16}(a),(b) with $m=1$).
+\item Prove (a). By Theorem~17, $l_i$ annihilates $x_j$ for $j\ne i$. If also $(l_i,x_i)=0$, then $l_i$ annihilates the
+basis $x_1,\dots,x_n$ (Theorem~2), so $l_i=0$, which is impossible.
+\item Prove (b) by applying $l_i$ to (44).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~11, 12 (Ex.~12: solution in book appendix)]\label{gap:ex1112}
+\begin{enumerate}[(a)]
+\item (Ex.~11) For $A=\begin{psmallmatrix}0&1\\1&1\end{psmallmatrix}$ (symmetric, so $A^T=A$), take $l_j=h_j=(1,a_j)$.
+Use (45) to expand $(0,1)^T$, and recover $c_1=-c_2=1/\sqrt5$ from Example~2. (Use $1+a_j^2=a_j\sqrt5$ for $j=1$, and
+$=-a_2\sqrt5$ for $j=2$.)
+\item (Ex.~12) For $\begin{psmallmatrix}3&2\\1&4\end{psmallmatrix}$, $h_1=(2,-1)^T$ and $h_2=(1,1)^T$. Verify $l_1=(1,-1)$ and
+$l_2=(1,2)$ are eigenvectors of the transpose, with $(l_i,h_j)=0$ for $i\ne j$ and $(l_1,h_1)=(l_2,h_2)=3$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~13, with a misprint]\label{gap:ex13}
+The book asks to show that $A=\begin{psmallmatrix}0&1&1\\1&0&1\\1&1&0\end{psmallmatrix}$ ``has $1$ as an eigenvalue''.
+This is false (confirmed from the page image, p.~76): $p_A(s)=s^3-3s-2=(s-2)(s+1)^2$, so the eigenvalues are $2,-1,-1$.
+Verify this. \emph{Hint:} $(1,1,1)^T$ is an eigenvector, and $A+I$ has rank $1$. Then use Theorem~3 to find the others
+from $\tr A=0$ and $\det A=2$.
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 6 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these. They need no gap exercise here.
+\begin{itemize}
+\item The fundamental theorem of algebra: every nonconstant complex polynomial factors into linear factors.
+It is used in \S1, Theorem~3, Theorem~4(b), Lemma~8 and Theorem~7.
+\item $\dim N^{(j)}$ equals the multiplicity of $a_j$ as a root of $p_A$ (Ch.~9, Theorem~11). An algebraic proof is
+sketched in Ex.~\ref{gap:36}(e).
+\item Theorem~12(ii): equal eigenvalues and equal $\dim N_m(a_j)$ imply similarity (Appendix~15, Jordan form).
+Theorem~16 depends on it.
+\item Determinant facts from Ch.~5: formula (16), multiplicativity (Theorem~2), Laplace expansion (Theorem~6),
+and similarity invariance (Theorem~9).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:fib}(d) & Ex.~1 & Example~2 (Fibonacci) \\
+\ref{gap:stab} & Ex.~2 (appendix) & stability, Theorem~2 \\
+\ref{gap:ex3} & Ex.~3 & Theorem~3 \\
+\ref{gap:25}(a) & Ex.~4 & (25) \\
+\ref{gap:25}(b) & Ex.~5 (appendix) & (26) \\
+\ref{gap:cor10} & Ex.~6 & Corollary~10 \\
+\ref{gap:inv7} & Ex.~7 (appendix) & invariance of $N_d$ \\
+\ref{gap:thm11} & Ex.~8 (appendix) & Theorem~11 \\
+\ref{gap:cor15} & Ex.~9 & Corollary~15 \\
+\ref{gap:thm18} & Ex.~10 & Theorem~18 \\
+\ref{gap:ex1112}(a) & Ex.~11 & Theorem~18, Example~2 \\
+\ref{gap:ex1112}(b) & Ex.~12 (appendix) & Theorems~17, 18 \\
+\ref{gap:ex13} & Ex.~13 (misprint) & Theorem~3 \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text treats as obvious, omits, or justifies with a wrong citation.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:iter} $Mh=\binom13$, $M^2h=\binom79$, $M^3h=\binom{25}{39}$. $M\binom23=4\binom23$ and
+$M\binom1{-1}=-\binom1{-1}$. For $A=\tfrac14M$ the eigenvalues are $1$ and $-\tfrac14$:
+$A^N\binom23=\binom23$ (case (iii)) and $A^N\binom1{-1}=(-\tfrac14)^N\binom1{-1}\to0$ (case (ii)).
+
+\ans{w:squaring} $M^2=\begin{psmallmatrix}7&6\\9&10\end{psmallmatrix}$,
+$M^4=\begin{psmallmatrix}103&102\\153&154\end{psmallmatrix}$, and
+$M^4\binom23=\binom{512}{768}=4^4\binom23$. Ten squarings, since $1024=2^{10}$.
+
+\ans{w:exist} $w=\binom10$, $Mw=\binom13$, $M^2w=\binom79$, so $c_1=3$, $c_0=4$ and
+$p(t)=t^2-3t-4=(t-4)(t+1)$. $(M+I)w=\binom23$ is an eigenvector for $4$, and $(M-4I)w=\binom{-3}3$ is
+an eigenvector for $-1$.
+
+\ans{w:rotation} $Cw=\binom01$, $C^2w=\binom{-1}0=-w$, so $p(t)=t^2+1=(t-i)(t+i)$.
+$(C+iI)w=\binom i1$ is an eigenvector for $i$ and $(C-iI)w=\binom{-i}1$ is one for $-i$. There is no
+real eigenvector: $C$ turns every real vector by a right angle.
+
+\ans{w:charM} $p_M(a)=(a-1)(a-2)-6=a^2-3a-4=(a-4)(a+1)$. For $a=4$: $h$ is a multiple of $\binom23$. For
+$a=-1$: $h$ is a multiple of $\binom1{-1}$.
+
+\ans{w:expandM} $b_1=\tfrac15$, $b_2=\tfrac35$, and
+$M^Nh=\tfrac15\,4^N\binom23+\tfrac35(-1)^N\binom1{-1}$. For $N=3$:
+$\tfrac{64}5\binom23-\tfrac35\binom1{-1}=\binom{25}{39}$.
+
+\ans{w:charU} $p_U(s)=(s-1)(s-2)(s-3)$. Eigenvectors: $(1,0,0)$ for $1$, $(1,1,0)$ for $2$, $(1,2,2)$
+for $3$.
+
+\ans{w:charG} $p_G(s)=(s-3)(s-1)+1=(s-2)^2$. $G-2I=\begin{psmallmatrix}1&1\\-1&-1\end{psmallmatrix}$, so
+the eigenvectors are the nonzero multiples of $\binom1{-1}$.
+
+\ans{w:fibpowers} $0,1,1,2,3,5,8,13,21,34,55$.
+$A^2=\begin{psmallmatrix}1&1\\1&2\end{psmallmatrix}$, $A^3=\begin{psmallmatrix}1&2\\2&3\end{psmallmatrix}$,
+$A^4=\begin{psmallmatrix}2&3\\3&5\end{psmallmatrix}$, $A^5=\begin{psmallmatrix}3&5\\5&8\end{psmallmatrix}$;
+in general $A^n=\begin{psmallmatrix}f_{n-1}&f_n\\f_n&f_{n+1}\end{psmallmatrix}$.
+
+\ans{w:fibformula} $a_1^2-a_2^2=(a_1-a_2)(a_1+a_2)=\sqrt5$, so $f_2=1$. With $a_1a_2=-1$,
+$a_1^3-a_2^3=(a_1-a_2)(a_1^2+a_1a_2+a_2^2)=\sqrt5\,(3-1)$, so $f_3=2$.
+$a_1^{10}/\sqrt5\approx55.004$ and $f_{10}=55$.
+
+\ans{w:jacob} $A=\begin{psmallmatrix}0&1\\2&1\end{psmallmatrix}$, $p_A(s)=s^2-s-2$, eigenvalues $2$ and
+$-1$ with eigenvectors $\binom12$ and $\binom1{-1}$. $\binom01=\tfrac13\binom12-\tfrac13\binom1{-1}$, so
+$g_n=\tfrac13\bigl(2^n-(-1)^n\bigr)$: $0,1,1,3,5,11,21,43$.
+
+\ans{w:lucas} $\binom21=h_1+h_2$, so $l_n=a_1^n+a_2^n$: $2,1,3,4,7,11,18,29$.
+
+\ans{w:thm2U} The matrix with columns $h_1,h_2,h_3$ is triangular with determinant $2\ne0$.
+$h=\tfrac12h_1-h_2+\tfrac12h_3$, so $U^Nh=\tfrac12h_1-2^Nh_2+\tfrac12\,3^Nh_3$. $N=1$: $(0,1,3)=Uh$.
+$N=2$: $(1,5,9)=U^2h$.
+
+\ans{w:thm2C} $h=-\tfrac i2\binom i1+\tfrac i2\binom{-i}1$, so
+$C^Nh=-\tfrac i2\,i^N\binom i1+\tfrac i2(-i)^N\binom{-i}1$. For $N=1$:
+$\tfrac12\binom i1+\tfrac12\binom{-i}1=\binom01=Ch$.
+
+\ans{w:stable} Eigenvalues $\tfrac12$ and $\tfrac13$ with eigenvectors $\binom10$ and $\binom{-6}1$.
+$h=6\binom10+\binom{-6}1$ and $A^Nh=6\cdot2^{-N}\binom10+3^{-N}\binom{-6}1\to0$.
+$A^{-1}=\begin{psmallmatrix}2&-6\\0&3\end{psmallmatrix}$ has eigenvalues $2$ and $3$, and
+$A^{-N}h=6\cdot2^N\binom10+3^N\binom{-6}1\to\infty$.
+
+\ans{w:converse} $2I$ has two (every nonzero vector is an eigenvector); $G$ has one (\ref{w:charG}).
+So $n$ independent eigenvectors can exist without $n$ distinct roots, but need not.
+
+\ans{w:thm3} $M$: $4+(-1)=3=\tr M$, $4\cdot(-1)=-4=\det M$. $C$: $i+(-i)=0=\tr C$,
+$i\cdot(-i)=1=\det C$. $U$: $1+2+3=6=\tr U$, $1\cdot2\cdot3=6=\det U$. $G$: $2+2=4=\tr G$,
+$2\cdot2=4=\det G$.
+
+\ans{w:pW} $p_W(s)=s^3-7s^2+14s-8$, with $\tr W=7$ and $\det W=8$. $W(1,0,-1)=2(1,0,-1)$. The other two
+eigenvalues have sum $7-2=5$ and product $8/2=4$, so they are $1$ and $4$.
+
+\ans{w:ones} $p_A(s)=s^3-3s^2=s^2(s-3)$, with roots $0,0,3$: sum $3=\tr A$, product $0=\det A$.
+$(1,-1,0)$ (or any nonzero vector whose entries add up to $0$) is an eigenvector for $0$, and $(1,1,1)$ for $3$.
+
+\ans{w:specmap} $q(M)=M^2+I=\begin{psmallmatrix}8&6\\9&11\end{psmallmatrix}$.
+$q(M)\binom23=\binom{34}{51}=17\binom23$ and $q(M)\binom1{-1}=\binom2{-2}=2\binom1{-1}$, with
+$q(4)=17$, $q(-1)=2$. $\tr q(M)=19=17+2$ and $\det q(M)=34=17\cdot2$.
+
+\ans{w:merge} $M^2-3M=4I$: the single eigenvalue $4=q(4)=q(-1)$. $C^2=-I$: the single eigenvalue
+$-1=i^2=(-i)^2$. In both cases two distinct eigenvalues are mapped to the same value.
+
+\ans{w:specproof} $q(s)-17=(s-4)(s+4)$ and
+$q(M)-17I=(M-4I)(M+4I)=\begin{psmallmatrix}-3&2\\3&-2\end{psmallmatrix}
+\begin{psmallmatrix}5&2\\3&6\end{psmallmatrix}$. The first factor has determinant $0$, the second
+$24$. So $r=4$ is an eigenvalue of $M$, and $-4$ is not.
+
+\ans{w:chM} $M^2=\begin{psmallmatrix}7&6\\9&10\end{psmallmatrix}=3M+4I$.
+$M^{-1}=\tfrac14(M-3I)=\tfrac14\begin{psmallmatrix}-2&2\\3&-1\end{psmallmatrix}$.
+$M^3=3M^2+4M=13M+12I=\begin{psmallmatrix}25&26\\39&38\end{psmallmatrix}$.
+
+\ans{w:cofactor} $Q(s)=\begin{psmallmatrix}s-1&-2\\-3&s-2\end{psmallmatrix}$,
+$P(s)=\begin{psmallmatrix}s-2&2\\3&s-1\end{psmallmatrix}$, $P(s)Q(s)=(s^2-3s-4)I$.
+$P_1=I$, $P_0=\begin{psmallmatrix}-2&2\\3&-1\end{psmallmatrix}=M-3I$, $Q_1=I$, $Q_0=-M$.
+$P(M)=P_0+M=2M-3I=\begin{psmallmatrix}-1&4\\6&1\end{psmallmatrix}$ and $Q(M)=-M+M=0$.
+
+\ans{w:chGU} $(G-2I)^2=\begin{psmallmatrix}1&1\\-1&-1\end{psmallmatrix}^2=0$.
+$(U-I)(U-2I)=\begin{psmallmatrix}0&0&1\\0&0&2\\0&0&2\end{psmallmatrix}$, and multiplying by
+$U-3I=\begin{psmallmatrix}-2&1&0\\0&-1&1\\0&0&0\end{psmallmatrix}$ gives $0$.
+
+\ans{w:geneig} $h=\binom1{-1}$, $(G-2I)h=0$. $Gf=\binom3{-1}=2f+h$ and $Gh=2h$.
+
+\ans{w:f25} $G^2=\begin{psmallmatrix}8&4\\-4&0\end{psmallmatrix}$, $G^2f=\binom8{-4}=4f+4h$.
+$G^3f=8f+12h=\binom{20}{-12}$. $G^N=2^NI+N2^{N-1}(G-2I)$.
+
+\ans{w:f26} $q(G)=G^2+I=\begin{psmallmatrix}9&4\\-4&1\end{psmallmatrix}$, $q(G)f=\binom9{-4}$. By (26):
+$q(2)f+q'(2)h=5f+4h=\binom9{-4}$.
+
+\ans{w:growth} For $\tfrac12G$: $a=1$ and $(\tfrac12G-I)f=\tfrac12h$, so
+$(\tfrac12G)^Nf=f+\tfrac N2h=\binom{1+N/2}{-N/2}$, unbounded. For $\tfrac14G$: $a=\tfrac12$ and
+$(\tfrac14G-\tfrac12I)f=\tfrac14h$, so $(\tfrac14G)^Nf=2^{-N}f+N2^{-N-1}h\to0$.
+$\tfrac12G=\begin{psmallmatrix}3/2&1/2\\-1/2&1/2\end{psmallmatrix}$ has trace $2$ and determinant $1$
+($x=y=\tfrac12$, $z=-\tfrac12$, $x^2+yz=0$).
+
+\ans{w:genV} $p_V(s)=(s-2)^2(s-3)$. Eigenvectors: multiples of $e_1$ for $2$, multiples of $(2,1,1)$
+for $3$. $(V-2I)e_2=e_1$ and $(V-2I)^2e_2=0$. $(V-2I)e_3=(1,1,1)$, $(V-2I)^2e_3=(2,1,1)$,
+$(V-2I)^3e_3=(2,1,1)$, and so on: never $0$. Also $(V-3I)^me_3\ne0$ for all $m$, so $e_3$ is not a
+generalized eigenvector. $e_3=(2,1,1)+(-2,-1,0)$, an eigenvector for $3$ plus a generalized eigenvector
+for $2$.
+
+\ans{w:bezout} $(s-2)^2=(s-3)(s-1)+1$, so $a=1$, $b=-(s-1)$.
+
+\ans{w:lemma9} $p(V)=\begin{psmallmatrix}0&0&2\\0&0&1\\0&0&1\end{psmallmatrix}$. $N_p$ is spanned by
+$e_1,e_2$ and $N_q$ by $(2,1,1)$. $N_{pq}=\C^3$ because $pq=p_V$ and $p_V(V)=0$.
+$a(V)p(V)x=(6,3,3)\in N_q$ and $b(V)q(V)x=(-5,-1,0)\in N_p$.
+
+\ans{w:thm7M} $-\tfrac15(s-4)+\tfrac15(s+1)\equiv1$, so $a=-\tfrac15$, $b=\tfrac15$.
+$\tfrac15(M+I)x=\tfrac15\binom23\in N_p$ and $-\tfrac15(M-4I)x=\tfrac35\binom1{-1}\in N_q$, the
+expansion of \ref{w:expandM}.
+
+\ans{w:cor10} The left side has degree $\le2$ and equals $1$ at three points, so it is $1$. The three
+vectors are $(\tfrac12,0,0)\in N_{p_1}$, $(-1,-1,0)\in N_{p_2}$ and $(\tfrac12,1,1)\in N_{p_3}$, that is
+$\tfrac12h_1$, $-h_2$, $\tfrac12h_3$.
+
+\ans{w:minpoly} $I$: $m=s-1$, $p=(s-1)^2$. $M$: $m=p_M=s^2-3s-4$, since $M$ is not a multiple of $I$.
+$G$: $m=p_G=(s-2)^2$, since $G\ne2I$. Diagonal $2,2,3$: $m=(s-2)(s-3)$, $p=(s-2)^2(s-3)$.
+
+\ans{w:index} $N_1(2)$ is spanned by $e_1$; $N_2(2)=N_3(2)$ is spanned by $e_1,e_2$; so $d(2)=2$.
+$N_1(3)=N_2(3)$ is spanned by $(2,1,1)$; so $d(3)=1$.
+
+\ans{w:thm11} $(V-2I)(V-3I)=\begin{psmallmatrix}0&-1&1\\0&0&0\\0&0&0\end{psmallmatrix}\ne0$ and
+$(V-2I)^2(V-3I)=0$. So $m_V=(s-2)^2(s-3)=p_V$.
+
+\ans{w:36} $N^{(1)}=N_2(2)$, spanned by $e_1,e_2$, of dimension $2$; $N^{(2)}=N_1(3)$, spanned by
+$(2,1,1)$, of dimension $1$. $Ve_1=2e_1$ and $Ve_2=e_1+2e_2$, both in $N^{(1)}$.
+$x=(-5,-1,0)+(6,3,3)$.
+
+\ans{w:nilpotent} $Z_1$: dimensions $1,2,3$, $d(0)=3$, $m=s^3$. $Z_2$: dimensions $2,3,3$, $d(0)=2$,
+$m=s^2$.
+
+\ans{w:diag} $S^{-1}=\tfrac15\begin{psmallmatrix}1&1\\3&-2\end{psmallmatrix}$ and
+\[
+M^N=SB^NS^{-1}=\frac15\begin{pmatrix}2\cdot4^N+3(-1)^N&2\cdot4^N-2(-1)^N\\
+3\cdot4^N-3(-1)^N&3\cdot4^N+2(-1)^N\end{pmatrix}.
+\]
+
+\ans{w:simG} $G$: $1,2$. $2I$: $2,2$. $B$: $1,2$. So $2I$ is similar to neither of the others, and only
+$G$ and $B$ can be similar. $GS=SB=\begin{psmallmatrix}2&3\\-2&-1\end{psmallmatrix}$. (The columns of
+$S$ are $h$ and $f$ of \ref{w:geneig}.)
+
+\ans{w:simnil} $\dim N_1(0)$ is $3$ for $0$, $2$ for $Z_2$ and $1$ for $Z_1$, so no two are similar.
+For $E_1$: $\dim N_1(0)=2$, $\dim N_2(0)=4$. For $E_2$: $\dim N_1(0)=2$, $\dim N_2(0)=3$. They are not
+similar, although both have characteristic polynomial $s^4$ and $\dim N_1(0)=2$.
+
+\ans{w:commute} $AB=BA=\begin{psmallmatrix}0&1&0\\1&0&0\\0&0&10\end{psmallmatrix}$. $Be_1=e_2$, so $e_1$
+is not an eigenvector of $B$. A common basis: $(1,1,0)$ ($A$: $1$, $B$: $1$), $(1,-1,0)$ ($A$: $1$,
+$B$: $-1$), $e_3$ ($A$: $2$, $B$: $5$).
+
+\ans{w:commuteG} $B=\begin{psmallmatrix}8&4\\-4&0\end{psmallmatrix}$. $Gh=2h$ and $Bh=4h$.
+$(B-4I)f=\binom4{-4}=4h$ and $(B-4I)^2f=0$; also $(G-2I)^2f=0$.
+
+\ans{w:transposeG} $SG=G^TS=\begin{psmallmatrix}5&3\\3&1\end{psmallmatrix}$.
+
+\ans{w:thm18M} $M^T=\begin{psmallmatrix}1&3\\2&2\end{psmallmatrix}$, $l_1=\binom11$,
+$l_2=\binom3{-2}$. $(l_1,x_1)=5$, $(l_1,x_2)=0$, $(l_2,x_1)=0$, $(l_2,x_2)=5$.
+$k_1=(l_1,x)/5=\tfrac15$, $k_2=(l_2,x)/5=\tfrac35$.
+
+\ans{w:thm18U} $l_1=(2,-2,1)$, $l_2=(0,1,-1)$, $l_3=(0,0,1)$. The matrix $\bigl((l_i,x_j)\bigr)$ is
+diagonal with diagonal entries $2,1,2$. $k_1=\tfrac12$, $k_2=\tfrac{-1}1=-1$, $k_3=\tfrac12$.
+
+\end{document}

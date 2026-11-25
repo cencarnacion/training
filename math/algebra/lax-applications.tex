@@ -1,0 +1,1431 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+\emergencystretch=3em
+
+\theoremstyle{definition}
+\newtheorem{application}{Application}[section]
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\K}{K}
+\newcommand{\NT}[1][T]{N_{#1}}
+\newcommand{\RT}[1][T]{R_{#1}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Vol}{Vol}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\renewcommand{\Re}{\operatorname{Re}}
+\newcommand{\Problem}{\leavevmode\par\smallskip\noindent\textbf{Problem.}\ }
+\newcommand{\Uses}{\par\smallskip\noindent\textbf{Linear algebra used.}\ }
+\newcommand{\How}{\par\smallskip\noindent\textbf{How it is applied.}\ }
+\newcommand{\Conclusion}{\par\smallskip\noindent\textbf{Conclusion.}\ }
+
+\title{Applications\\[6pt]
+\large From \emph{Linear Algebra and Its Applications}, Second Edition, Chapters 1--18\\
+Peter D.\ Lax}
+\date{}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\br}[1]{\{#1\}}
+\newcommand{\cls}[1]{\{#1\}}
+\DeclareMathOperator{\curl}{curl}
+\newcommand{\ddt}{\frac{d}{dt}}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\dv}{div}
+\DeclareMathOperator{\grad}{grad}
+\newcommand{\lmax}{\lambda_{\max}}
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\spn}{span}
+
+\begin{document}
+\maketitle
+\noindent The places in Chapters 1--18 where the theory is put to work on a problem that comes from outside linear
+algebra: differential equations, numerical integration, interpolation, solving linear systems, volume, the long-run
+behaviour of an iteration, fitting measurements, maxima and minima, the motion of rigid bodies and fluids,
+vibrations, optimization under linear inequalities, games, population models, and the numerical solution of linear
+systems and eigenvalue problems. Lax himself labels only three items
+``Application'' (Chapter~3); those keep his label in the title. The rest are applications he works out in the running
+text or states as a theorem, with descriptive titles added here.
+
+Each entry has the same four parts: the problem, the linear algebra it uses, how that is applied, and the conclusion.
+Theorem and equation numbers are Lax's, within the current chapter unless a chapter is named, and match
+\texttt{lax-statements.tex}. A page number is given where \texttt{lax-examples.tex} records one; the full text of those
+passages is there. The table in the last section lists every application against the result it rests on.
+\tableofcontents
+\newpage
+
+%======================================================================
+\section{Chapter 1: Fundamentals}
+
+\begin{application}[Motion of a mass on a spring; p.~3]
+\Problem
+Describe all motions of a mass connected to a fixed point by a spring, that is, all solutions of
+\[
+\frac{d^2}{dt^2}x+x=0.
+\]
+\Uses
+The definitions of linear space and of isomorphism.
+\How
+The sum of two solutions is a solution, and so is a constant multiple of one, so the solutions form a linear space. A
+motion is completely determined by its initial position $x(0)=p$ and initial velocity $\dot x(0)=v$. The assignment
+$x(t)\mapsto(p,v)$ is one-to-one and onto, and it is linear: the initial data of $x+y$ are $(p,v)+(q,w)$, and those of
+$kx$ are $k(p,v)$.
+\Conclusion
+The space of solutions is isomorphic to $\R^2$, so it has dimension $2$, although its elements are functions and not
+arrays of numbers. This is Lax's reason for defining linear spaces abstractly. In the same way, the solutions of a linear
+ordinary differential equation of degree $n$ form a linear space of dimension $n$ (p.~1).
+\end{application}
+
+%======================================================================
+\section{Chapter 2: Duality}
+
+\begin{application}[Quadrature formula; Theorem 7]
+\Problem
+Approximate an integral $\int_Ip(t)\,dt$ over a bounded interval $I$ by a weighted sum of the values of the integrand at
+$n$ given distinct points $t_1,\dots,t_n$, with weights that do not depend on the integrand.
+\Uses
+Theorem~2 ($\dim X'=\dim X$), and the fact that $n$ linearly independent vectors in an $n$-dimensional space form a basis.
+\How
+Let $X$ be the polynomials of degree $<n$, so $\dim X=n$. The point evaluations $l_j(p)=p(t_j)$ (10) are linear functions
+on $X$. They are linearly independent: in a relation $\sum c_jl_j=0$, take $p=q_k$ with $q_k(t)=\prod_{j\ne k}(t-t_j)$,
+which vanishes at every $t_j$ except $t_k$, to get $c_kq_k(t_k)=0$ and so $c_k=0$. Hence $l_1,\dots,l_n$ form a basis of
+$X'$. The integral $p\mapsto\int_Ip(t)\,dt$ is also a linear function on $X$, so it is a linear combination of them.
+\Conclusion
+There are numbers $m_1,\dots,m_n$ such that
+\[
+\int_Ip(t)\,dt=m_1p(t_1)+\dots+m_np(t_n)\tag{9}
+\]
+for all polynomials $p$ of degree $<n$. The weights are unique, and $m_k=\int_Iq_k(t)/q_k(t_k)\,dt$.
+
+\smallskip\noindent\textbf{Worked case (Book Ex.~4).}
+Take $I=[-1,1]$, $n=3$ and the points $-a,0,a$ with $a>0$. Then $m_1=m_3=\dfrac1{3a^2}$ and $m_2=2-\dfrac2{3a^2}$. All
+three weights are positive iff $a>\sqrt{1/3}$. For $a=\sqrt{3/5}$ the weights are $\tfrac59,\tfrac89,\tfrac59$, and (9)
+then holds for all polynomials of degree $<6$, twice what the theorem promises.
+\end{application}
+
+%======================================================================
+\section{Chapter 3: Linear Mappings}
+
+All three applications rest on Corollary~B of Theorem~2 (rank--nullity): if $\dim U=\dim X$ and $Tx=0$ only for $x=0$,
+then $\RT=U$. In concrete form (Corollary~B$'$): if a homogeneous system of $n$ equations in $n$ unknowns has only the
+trivial solution, then the inhomogeneous system $\sum_jt_{ij}x_j=u_i$ (2) has a unique solution for every right-hand
+side. So existence is obtained by proving uniqueness.
+
+\begin{application}[Lax's Application 1: polynomial interpolation; p.~22]
+\Problem
+Find a polynomial of degree $<n$ that takes prescribed values at $n$ distinct complex points $s_1,\dots,s_n$.
+\Uses
+Corollary~B.
+\How
+Let $X$ be the polynomials of degree $<n$ with complex coefficients, $U=\C^n$, and $Tp=(p(s_1),\dots,p(s_n))$. If $Tp=0$,
+then $p$ has $n$ distinct zeros, which is impossible for a polynomial of degree $<n$ unless $p\equiv0$. So $\NT=\{0\}$,
+and $\dim X=\dim U=n$.
+\Conclusion
+The range of $T$ is all of $\C^n$: the values of $p$ at $s_1,\dots,s_n$ can be prescribed arbitrarily, and the
+interpolating polynomial is unique.
+\end{application}
+
+\begin{application}[Lax's Application 2: prescribed averages; p.~22]
+\Problem
+Find a real polynomial of degree $<n$ whose averages over $n$ pairwise disjoint intervals $S_1,\dots,S_n$ take prescribed
+values. The average over $S_j$ is $\bar p_j=\frac1{|S_j|}\int_{S_j}p(s)\,ds$ (4).
+\Uses
+Corollary~B.
+\How
+Let $X$ be the real polynomials of degree $<n$, $U=\R^n$, and $Tp=(\bar p_1,\dots,\bar p_n)$. If $\bar p_j=0$, then $p$
+changes sign in $S_j$ and so vanishes somewhere in $S_j$. Since the intervals are pairwise disjoint, $Tp=0$ gives $p$
+at least $n$ distinct zeros, so $p\equiv0$.
+\Conclusion
+The averages of $p$ over $S_1,\dots,S_n$ can be prescribed arbitrarily, and $p$ is then unique.
+\end{application}
+
+\begin{application}[Lax's Application 3: the discrete Laplace equation; p.~23]
+\Problem
+Approximate numerically the solution of the Laplace equation $\Delta u=u_{xx}+u_{yy}=0$ (5) in a bounded plane domain $G$,
+with $u$ prescribed on the boundary. Fill $G$ with a lattice of mesh $h$ and replace the second derivatives by centered
+differences (6). This gives, at each lattice point $O$ of $G$ with neighbours $W,N,E,S$,
+\[
+u_O=\frac{u_W+u_N+u_E+u_S}{4}.\tag{7}
+\]
+A neighbour outside $G$ is given the boundary value at the nearest boundary point. The result is a system of $n$
+equations in $n$ unknowns, where $n$ is the number of lattice points in $G$. Does it have a solution, and only one?
+\Uses
+Corollary~B$'$.
+\How
+The homogeneous system corresponds to zero boundary values. Take a solution of it, and let $u_{\max}$ be its largest
+value, attained at some lattice point $O$. By (7), $u_O$ is the mean of its four neighbours, none of which exceeds
+$u_{\max}$, so all four equal $u_{\max}$. Repeating the step, one eventually reaches a neighbour outside $G$, where
+$u=0$. Hence $u_{\max}=0$, and similarly $u_{\min}=0$, so the solution is identically zero.
+\Conclusion
+The system (7) has a unique solution for arbitrary boundary data. The argument is a discrete maximum principle, and it
+never writes down the matrix of the system.
+\end{application}
+
+%======================================================================
+\section{Chapter 4: Matrices}
+
+\begin{application}[Solving a linear system by Gaussian elimination; p.~39]
+\Problem
+Solve $n$ linear equations in $n$ unknowns in practice, for example
+\[
+\begin{aligned}
+x_1+2x_2+3x_3-x_4&=-2,\\
+2x_1+5x_2+4x_3-3x_4&=1,\\
+2x_1+3x_2+4x_3+x_4&=1,\\
+x_1+4x_2+2x_3-2x_4&=3.
+\end{aligned}\tag{17}
+\]
+\Uses
+Only the linearity of the equations: adding a multiple of one equation to another does not change the set of solutions.
+\How
+Use the first equation to eliminate $x_1$ from the other three, which leaves three equations (18) in $x_2,x_3,x_4$.
+Eliminate $x_2$ from those, leaving $-4x_3+2x_4=10$ and $3x_3+x_4=-5$ (19). Eliminate $x_3$ to get
+$\tfrac52x_4=\tfrac52$. Then substitute backward.
+\Conclusion
+$x_4=1$, $x_3=-2$, $x_2=2$, $x_1=1$ (20). The order in which the unknowns are eliminated, and the equations used to
+eliminate them, are arbitrary.
+\end{application}
+
+\begin{application}[Deciding whether a system is solvable; p.~40]
+\Problem
+A system of $n$ equations in $n$ unknowns may have a unique solution, none, or many. Decide which, for $Mx=u$ (22)$'$ with
+\[
+M=\begin{pmatrix}1&1&2&3\\1&2&3&1\\2&1&2&3\\3&4&6&2\end{pmatrix}.
+\]
+\Uses
+Gaussian elimination; and the left nullvectors of $M$, that is, the nullspace of the transpose
+(Ch.~3, Theorem~5$'$: $\RT=\NT[T']^{\perp}$).
+\How
+Eliminating $x_1$, then $x_2$, then $x_3$ removes $x_4$ as well and leaves a relation among the right-hand sides alone:
+\[
+0=u_4-u_3-2u_2+u_1.\tag{23}
+\]
+The same condition comes from the row vector $l=(1,-2,-1,1)$, which satisfies $lM=0$: multiplying $Mx=u$ on the left by
+$l$ gives $lu=0$.
+\Conclusion
+The system (22) has a solution if and only if $u$ satisfies (23). When it does, the solution is not unique, since $M$
+is singular.
+\end{application}
+
+\begin{application}[Pivoting: making elimination numerically reliable]
+\Problem
+Basic elimination uses the first equation to express $x_1$ in terms of the other unknowns. It breaks down if the
+coefficient $t_{11}$ is zero, and it is numerically unstable if $t_{11}$ is small.
+\Uses
+The freedom noted above: the order of elimination is arbitrary.
+\How
+\emph{Complete pivoting} chooses at each step both the unknown to eliminate and the equation used to eliminate it.
+\emph{Partial pivoting} keeps the order of the unknowns and chooses only the equation.
+\Conclusion
+Elimination with pivoting is the practical method for a determined system (26). The same procedure, applied to a
+homogeneous system with fewer equations than unknowns (24), produces a nontrivial solution, which gives a second proof of
+Ch.~3, Corollary~A$'$.
+\end{application}
+
+%======================================================================
+\section{Chapter 5: Determinant and Trace}
+
+\begin{application}[Signed volume of a simplex]
+\Problem
+Find the volume of the simplex in $\R^n$ with vertices $0,a_1,\dots,a_n$, with a sign that records its orientation:
+$\Sigma(S)=O(S)\Vol(S)$ (2), where $O(S)=\pm1$ according to the orientation and $O(S)=0$ if $S$ is degenerate.
+\Uses
+The characterisation of the determinant by Properties (i)--(iii) (Theorem~1).
+\How
+From $\Vol(S)=\frac1n\Vol_{n-1}(\text{Base})\cdot\text{Altitude}$ (1), Lax argues heuristically that $\Sigma(S)$ vanishes
+when two of the $a_j$ coincide and is linear in each $a_j$ separately. These are Properties (i) and (ii) of the
+determinant, and the normalization (iii) fixes the constant.
+\Conclusion
+\[
+\Sigma(S)=\frac1{n!}D(a_1,\dots,a_n)=\frac1{n!}\det(a_1,\dots,a_n).\tag{3}
+\]
+In Lax's presentation this runs the other way: signed volume is the motivation for the three axioms. Nothing later in
+the chapter depends on it logically. The simplex is degenerate exactly when $a_1,\dots,a_n$ are linearly dependent,
+which is the geometric meaning of Property~(v).
+\end{application}
+
+\begin{application}[Cramer's rule: an explicit formula for the solution of a linear system; (27)--(30)]
+\Problem
+Write the solution of $Ax=u$ (27), with $A$ an invertible $n\times n$ matrix, as an explicit formula in the entries of $A$
+and $u$.
+\Uses
+Multilinearity and Property~(i) of the determinant; Corollary~3 ($\det A\ne0$); the Laplace expansion (Theorem~6).
+\How
+$Ax=u$ says $\sum_jx_ja_j=u$ (27)$'$, where the $a_j$ are the columns of $A$. Let $A_k$ be $A$ with column $k$ replaced by
+$u$. Expanding $\det A_k$ by linearity in column $k$, every term with $j\ne k$ has two equal columns and vanishes, so
+$\det A_k=x_k\det A$. Expanding $\det A_k$ along column $k$ gives the second formula.
+\Conclusion
+\[
+x_k=\frac{\det A_k}{\det A}\quad(28),\qquad x_k=\sum_i(-1)^{i+k}\frac{\det A_{ik}}{\det A}\,u_i.\quad(29)
+\]
+Reading (29) as $x=A^{-1}u$ gives the inverse matrix: $(A^{-1})_{ki}=(-1)^{i+k}\dfrac{\det A_{ik}}{\det A}$ (30), Theorem~7.
+\end{application}
+
+%======================================================================
+\section{Chapter 6: Spectral Theory}
+
+\begin{application}[Stability of an iterated map; p.~59]
+\Problem
+A system with state $x\in\R^n$ evolves in one unit of time by $x\mapsto F(x)$, with $F(0)=0$ (1). For small $h$,
+$F(h)\approx Ah$ (2), and Lax takes $F(h)=Ah$ (3), so after $N$ units of time the state is $A^Nh$ (4). The motion is
+\emph{stable} if $A^Nh\to0$ for all $h$ near $0$. How does the sequence $h,Ah,\dots,A^Nh,\dots$ (5) behave?
+\Uses
+Eigenvalues and eigenvectors; Theorem~2 (if $p_A$ has $n$ distinct roots, the eigenvectors form a basis).
+\How
+If $Ah=ah$, then $A^Nh=a^Nh$ $(6)_N$. So along an eigenvector, $A^Nh\to\infty$ if $|a|>1$, $A^Nh\to0$ if $|a|<1$, and
+$A^Nh=h$ if $a=1$. If the eigenvectors $h_j$ form a basis, every $h=\sum b_jh_j$ (14), and
+\[
+A^Nh=\sum b_ja_j^Nh_j.\tag*{(14)$'$}
+\]
+\Conclusion
+When $A$ has $n$ distinct eigenvalues, $A^Nh\to0$ for every $h$ if and only if every eigenvalue has $|a_j|<1$. When
+eigenvectors are missing, generalized eigenvectors take their place: for a first-order one, $A^Nf=a^Nf+Na^{N-1}h$ (25),
+which still tends to $0$ when $|a|<1$.
+
+\smallskip\noindent\textbf{The numerical experiment.}
+Lax computes $A^{1024}$ by ten squarings for two matrices.
+(a) $A=\begin{psmallmatrix}3&2\\1&4\end{psmallmatrix}$ gives entries $>10^{700}$. Its eigenvalues are $2$ and $5$, with
+eigenvectors $\begin{psmallmatrix}2\\-1\end{psmallmatrix}$ and $\begin{psmallmatrix}1\\1\end{psmallmatrix}$ (Example~1), so
+$A^Nh\to\infty$ for every $h\ne0$ and $A^N\sim5^N$; indeed $5^{1024}\approx10^{715.7}$.
+(b) $A=\begin{psmallmatrix}5&6.9\\-3&-4\end{psmallmatrix}$ gives entries $<10^{-78}$. Its eigenvalues are
+$\tfrac12\pm i\sqrt{0.45}$, of modulus $\sqrt{0.7}\approx0.837$, and $0.837^{1024}\approx10^{-79}$. The eigenvalues are
+complex although $A$ is real, which is why spectral theory is done over $\C$.
+\end{application}
+
+\begin{application}[Growth of the Fibonacci numbers; Example 2, p.~62]
+\Problem
+Find a formula for the Fibonacci numbers, defined by $f_{n+1}=f_n+f_{n-1}$ (10), $f_0=0$, $f_1=1$, that shows how fast they
+grow.
+\Uses
+The eigenvalues and eigenvectors of a $2\times2$ matrix, and the formula $A^nh_j=a_j^nh_j$.
+\How
+The recurrence in matrix form is
+\[
+\begin{pmatrix}f_n\\f_{n+1}\end{pmatrix}=A^n\begin{pmatrix}f_0\\f_1\end{pmatrix},\qquad
+A=\begin{pmatrix}0&1\\1&1\end{pmatrix}.\tag{11}
+\]
+The characteristic polynomial $a^2-a-1$ has roots $a_{1,2}=\frac{1\pm\sqrt5}2$, with eigenvectors
+$h_j=\begin{psmallmatrix}1\\a_j\end{psmallmatrix}$. The initial vector is
+$\begin{psmallmatrix}0\\1\end{psmallmatrix}=\frac1{\sqrt5}(h_1-h_2)$. Applying $A^n$ and reading off the first
+component gives the formula.
+\Conclusion
+\[
+f_n=\frac{a_1^n-a_2^n}{\sqrt5}.
+\]
+Since $|a_2|<1$, the second term is less than $\tfrac12$ in absolute value, so $f_n$ is the nearest integer to
+$a_1^n/\sqrt5$. The Fibonacci numbers grow like the powers of $a_1=\frac{1+\sqrt5}2$.
+\end{application}
+
+%======================================================================
+\section{Chapter 7: Euclidean Structure}
+
+\begin{application}[Overdetermined systems of measurements: least squares; Theorem 10, p.~85]
+\Problem
+Quantities $x_1,\dots,x_n$ cannot be measured directly, but $m$ linear combinations of them can. The measurements give
+$Ax=p$ (24), with $A$ an $m\times n$ matrix and $p_1,\dots,p_m$ the measured values. When $m>n$ the system is
+\emph{overdetermined} and in general has no solution, and since no measurement is perfect, none is expected. Find the
+$x$ that comes closest to satisfying all the equations, in the sense that $\nrm{Ax-p}^2$ is as small as possible.
+\Uses
+The adjoint $A^*$, defined by $(x,A^*u)=(Ax,u)$ (23)$'$; orthogonality and the Pythagorean theorem; Ch.~3,
+Corollary~B$'$.
+\How
+Assume $A$ has only the trivial nullvector; otherwise the minimizer cannot be unique, since $Ay=0$ lets one replace $x$
+by $x+ky$. The system $A^*Az=A^*p$ is $n\times n$, and $A^*Ay=0$ gives $0=(A^*Ay,y)=\nrm{Ay}^2$, so $y=0$; hence it has
+a unique solution $z$. That equation says exactly that $Az-p$ is orthogonal to the range of $A$. Then for every
+$x=z+y$, $\nrm{Ax-p}^2=\nrm{Az-p}^2+\nrm{Ay}^2$, which is smallest when $y=0$.
+\Conclusion
+The minimizer is the unique solution $z$ of the \emph{normal equations}
+\[
+A^*Az=A^*p.\tag{25}
+\]
+Geometrically, $Az$ is the orthogonal projection of $p$ into the range of $A$, the point of the range closest to $p$
+(Theorem~8). This is the application Lax gives of the notion of adjoint.
+\end{application}
+
+\begin{application}[The cross product in $\R^3$; p.~99]
+\Problem
+Attach to two vectors $x,y\in\R^3$ a third vector determined by them, without reference to coordinates.
+\Uses
+Theorem~5: every linear function $l$ on a finite-dimensional Euclidean space is $l(z)=(w,z)$ for a unique $w$. Also the
+linearity of the determinant in each column.
+\How
+For fixed $x$ and $y$, the determinant of the matrix with columns $x,y,z$ is a linear function of $z$ (53). By
+Theorem~5 it is a scalar product with a vector $w=w(x,y)$.
+\Conclusion
+There is a unique vector $x\times y=w(x,y)$ with
+\[
+\det(x,y,z)=(x\times y,z)\quad\text{for all }z.\tag{55}
+\]
+Its properties (bilinear in $x$ and $y$, and so on) are Book Ex.~20.
+\end{application}
+
+%======================================================================
+\section{Chapter 8: Spectral Theory of Self-Adjoint Mappings}
+
+\begin{application}[Critical points of a function of several variables: the Hessian; p.~102]
+\Problem
+Describe a real-valued, twice differentiable function $f(x_1,\dots,x_n)$ near a point $a$, and in particular near a
+critical point.
+\Uses
+Self-adjoint matrices and their quadratic forms; Theorem~1 (diagonalization and the law of inertia).
+\How
+The Taylor approximation at $a$ to second order is
+\[
+f(a+y)=f(a)+l(y)+\tfrac12q(y)+\nrm y^2\eps(\nrm y),\tag{3}
+\]
+with $\eps(d)\to0$ as $d\to0$. Here $l(y)=(y,g)$ (4), $g$ the gradient of $f$ at $a$, and $q(y)=(y,Hy)$ (8), where
+$H$ is the Hessian, $h_{ij}=\partial^2f/\partial x_j\partial x_i$ at $a$ (7). $H$ is self-adjoint because mixed partials
+are equal (9). At a critical point $g=0$, so the behaviour of $f$ is governed by the quadratic form $q$.
+\Conclusion
+By Theorem~1 a change of variables brings $q$ to $\sum d_iz_i^2$ (11), and the numbers $p_+$, $p_-$, $p_0$ of positive,
+negative and zero $d_i$ depend only on $q$. If $q$ is positive, $q(y)>0$ for all $y\ne0$ (so $p_+=n$), then $f$ has a
+strict local minimum at $a$. This last step is not in Lax's text; it is exercise~(d) on quadratic forms in
+\texttt{lax-ch8-self-adjoint-mappings.tex}.
+\end{application}
+
+\begin{application}[Principal axes of a quadratic form; Theorem 4$'$]
+\Problem
+Simplify a real quadratic form $q(y)=(y,Hy)$ by a change of variables that preserves lengths, and not merely by an
+invertible one.
+\Uses
+The spectral theorem for self-adjoint maps (Theorem~4): real eigenvalues and an orthonormal basis of eigenvectors.
+\How
+Take as new coordinates $z_j$ the components of $y$ in an orthonormal basis of eigenvectors of $H$. The matrix $M$ with
+$y=Mz$ is orthogonal, $M^*M=I$ (19), so $\nrm y^2=\nrm z^2$, and $M^*HM=D$ (24) with $D$ diagonal.
+\Conclusion
+In the new coordinates $q=\sum a_jz_j^2$, where the $a_j$ are the eigenvalues of $H$. So $p_+$, $p_-$ and $p_0$ of the
+law of inertia are the numbers of positive, negative and zero eigenvalues of $H$.
+\end{application}
+
+\begin{application}[Functions of a self-adjoint map: the exponential; p.~111]
+\Problem
+Give a meaning to $f(H)$ for a self-adjoint map $H$ and a function $f$ that is not a polynomial, for example $e^{Ht}$.
+\Uses
+The spectral resolution $H=\sum_ja_jP_j$ (30) (Theorem~5), with $P_jP_k=0$ for $j\ne k$ and $P_j^2=P_j$ (31).
+\How
+From (30) and (31), $H^m=\sum a_j^mP_j$, so $p(H)=\sum p(a_j)P_j$ for every polynomial $p$ (33). The right side makes
+sense for any function defined on the spectrum of $H$, so it is taken as the definition.
+\Conclusion
+$f(H)=\sum_jf(a_j)P_j$ (33)$'$, and in particular $e^{Ht}=\sum_je^{a_jt}P_j$. Lax returns to the exponential in
+Chapter~9.
+\end{application}
+
+\begin{application}[Computing eigenvalues from the Rayleigh quotient; (37), (40), (45)$'$]
+\Problem
+Characterize, and estimate, the eigenvalues $a_1\le\dots\le a_n$ of a self-adjoint $H$ without solving the characteristic
+equation.
+\Uses
+The Rayleigh quotient $R_H(x)=\dfrac{(x,Hx)}{(x,x)}$; the spectral theorem; the minmax principle (Theorem~10).
+\How
+In an orthonormal basis of eigenvectors, $R_H(x)=\sum a_iz_i^2/\sum z_i^2$ (36), a weighted mean of the eigenvalues. Its
+critical points are exactly the eigenvectors, and $R_H(f)=a$ when $Hf=af$.
+\Conclusion
+\[
+a_1=\min_{x\ne0}R_H(x)\quad(37),\qquad a_n=\max_{x\ne0}R_H(x)\quad(37)',\qquad
+a_j=\min_{\dim S=j}\ \max_{x\in S,\,x\ne0}R_H(x).\quad(40)
+\]
+Because the eigenvectors are critical points, an approximate eigenvector gives a much better approximate eigenvalue: if
+$\nrm{g-f}\le\eps$ (45), then $|R_H(g)-a|\le O(\eps^2)$ (45)$'$. For example, for
+$H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $f=(1,1)$, $a=3$ and $g=(1,1+\delta)$, one finds
+$R_H(g)=3-\delta^2/(2+2\delta+\delta^2)$. The minimum problem (37) also yields a second proof of the spectral theorem,
+one that does not use the characteristic polynomial.
+\end{application}
+
+\section{Chapter 9: Calculus of Vector- and Matrix-Valued Functions}
+
+\begin{application}[The exponential of an arbitrary square matrix; (11)$'$, Theorem 5, pp.~127--128]
+\Problem
+Give a meaning to $f(A)$ for a square matrix $A$ that need not be self-adjoint and a function $f$ that is not a
+polynomial; the example is $f(s)=e^s$. Find which properties of the scalar exponential survive.
+\Uses
+The norm of a matrix and its additive and multiplicative inequalities (Ch.~7, Theorem~14); convergence of matrices in
+norm; the product rule and formula (5) for $\frac{d}{dt}A^k$.
+\How
+Define $e^A$ by the Taylor series, with partial sums $e_m(A)=\sum_0^mA^k/k!$ (12). By Ch.~7, Theorem~14,
+$\nrm{e_m(A)-e_l(A)}\le\sum_{l+1}^m\nrm A^k/k!$ (13)$'$, and the right side is a piece of the scalar series for
+$e^{\nrm A}$. So it tends to zero as $l,m\to\infty$, uniformly for all matrices whose norm is below a preassigned
+constant, and the partial sums converge.
+\Conclusion
+\[
+e^A=\sum_{k=0}^\infty\frac{A^k}{k!}\tag{11$'$}
+\]
+is defined for every square matrix $A$. By Theorem~5: $e^{A+B}=e^Ae^B$ when $A$ and $B$ commute, but not in general;
+$e^{A(t)}$ is differentiable when $A(t)$ is, and $\frac{d}{dt}e^A=e^A\dot A$ at those $t$ where $A(t)$ and
+$\dot A(t)$ commute; and $e^A$ is unitary when $A^*=-A$. For self-adjoint $A$ this is the function $e^A$ of Ch.~8,
+(33)$'$.
+\end{application}
+
+\begin{application}[How a simple eigenvalue and its eigenvector change with the matrix; Theorems 7, 8, (24), (26)]
+\Problem
+A square matrix $A(t)$ depends differentiably on a real parameter $t$. Decide whether its eigenvalues and eigenvectors
+do too, and compute their derivatives.
+\Uses
+The characteristic polynomial; the derivative of a determinant (8); Lemma~9 on principal minors; Theorem~11 (a simple
+root has a one-dimensional eigenspace and no generalized eigenvectors); the transpose and Ch.~3, Theorem~5$'$ (the
+range of a map consists of the vectors annihilated by the nullspace of its transpose; the book cites it as
+Theorem~2$'$).
+\How
+Let $a_0$ be a simple root of the characteristic polynomial of $A(0)$. The equation $p(s,t)=\det(sI-A(t))=0$ has
+$\partial p/\partial s\ne0$ at $(a_0,0)$, so by the implicit function theorem it has a differentiable solution
+$s=a(t)$ (Theorem~7). By Lemma~9 some principal minor $A_{ii}(t)-a(t)I$ is invertible for small $t$; normalizing the
+$i$th component of the eigenvector to $1$, the other components solve a linear system with that invertible matrix,
+so $h(t)$ is differentiable (Theorem~8). Now differentiate $Ah=ah$ (22) to get $\dot Ah+A\dot h=\dot ah+a\dot h$ (23),
+and let a solution $l$ of $A^Tl=al$ (22)$'$ act on it. The terms containing $\dot h$ cancel. Here $(l,h)$ is the
+bilinear pairing of Ch.~3, and $(l,h)\ne0$, since otherwise $A^T$ would have a generalized eigenvector for $a$.
+\Conclusion
+\[
+\dot a=\frac{(l,\dot Ah)}{(l,h)},\tag{24}
+\]
+written here solved for $\dot a$; and $\dot h$ is a solution of
+\[
+(A-aI)\dot h=(\dot a-\dot A)h,\tag{26}
+\]
+which is solvable exactly because of (24) and determines $\dot h$ up to a multiple of $h$. This is as it should be,
+since $h(t)$ is determined only up to a differentiable scalar factor. For a multiple eigenvalue of a general matrix
+none of this holds.
+\end{application}
+
+\begin{application}[Splitting of a multiple eigenvalue of a self-adjoint matrix; Theorem 12, pp.~135--136]
+\Problem
+A self-adjoint matrix $A(t)$ depends differentiably on $t$, and $A(0)$ has an eigenvalue $a_0$ of multiplicity $k>1$.
+Describe the eigenvalues of $A(t)$ near $a_0$ and their eigenvectors for small $t$. The $2\times2$ example with
+$b\equiv1$, $c(t)=\exp(-|t|^{-1})$, $d=1+c\sin(t^{-1})$ shows that the eigenvectors need not even be continuous at
+$t=0$, although the entries of $A(t)$ are $C^\infty$.
+\Uses
+The spectral theorem for self-adjoint maps (Ch.~8, Theorem~4) and the orthogonal projection $P$ onto the eigenspace
+$N$ of $a_0$ (Ch.~8, (29)--(32)); Theorem~6 (eigenvalues depend continuously on the matrix); compactness (Ch.~7,
+Theorem~16).
+\How
+If $a(t)$ and $h(t)$ were differentiable, applying $P$ to (23) at $t=0$ and using $PA=aP$ (28), $Ph=h$ (28)$'$ would
+give $P\dot APh=\dot ah$ (29): $\dot a(0)$ must be an eigenvalue of $P\dot A(0)P$ on $N$ and $h(0)$ an eigenvector.
+Theorem~12 assumes that $P\dot A(0)P$ has $k$ \emph{distinct} eigenvalues $d_i$ on $N$, with normalized eigenvectors
+$w_i$, and proves the conclusion without presuming differentiability: the normalized eigenvectors of $A(t)$ for the
+$k$ eigenvalues near $a_0$ approach $N$ (Lemma~13), and their components along the $w_i$ concentrate on a single
+$w_j$ while the difference quotient of the eigenvalue tends to $d_j$ (38).
+\Conclusion
+For $t$ small, $A(t)$ has $k$ eigenvalues $a_j(t)$ near $a_0$. They are differentiable, with $\dot a_j(0)=d_j$, they
+are distinct for $t\ne0$, and the eigenvectors can be normalized so that $h_j(t)\to w_j$ as $t\to0$. If moreover
+$A(t)=\sum A_it^i$ (40) is analytic with self-adjoint coefficients, then by Rellich's observation the eigenvalues
+$a(t)$ are regular analytic functions of $t$, with no assumption on $P\dot A(0)P$.
+\end{application}
+
+\begin{application}[Avoidance of crossing; (41), pp.~141--142]
+\Problem
+From quantum mechanics: when the eigenvalues of a one-parameter family $A(t)=B+tM$ (41) of real symmetric matrices are
+computed and plotted against $t$, two adjacent eigenvalues that seem about to collide turn aside at the last minute.
+Explain why $A(t)$ is unlikely to have a multiple eigenvalue for any $t$.
+\Uses
+The spectral theorem (Ch.~8, Theorem~4): a real symmetric matrix has real eigenvalues, and eigenvectors for distinct
+eigenvalues are orthogonal. The dimension of the space of real symmetric matrices.
+\How
+Following Wigner and von Neumann, count parameters. The real symmetric $n\times n$ matrices form a linear space of
+dimension $N=n(n+1)/2$. Parametrized by unit eigenvectors and eigenvalues: the first eigenvector depends on $n-1$
+parameters, the second, orthogonal to the first, on $n-2$, and so on down to $1$, the last being then determined up to
+sign. That is $n(n-1)/2$ parameters, and the $n$ eigenvalues bring the total to $N$ again. For the \emph{degenerate}
+matrices with two equal eigenvalues and the rest distinct, the simple eigenvectors depend on
+$(n-1)+\dots+2=\frac{n(n-1)}2-1$ parameters, the remaining eigenspace is then determined, and there are $n-1$ distinct
+eigenvalues: in all $\frac{n(n-1)}2-1+n-1=N-2$ parameters.
+\Conclusion
+The degenerate matrices depend on $N-2$ parameters, and a line or curve in $N$-dimensional space will in general avoid
+a surface depending on $N-2$ parameters. So the curve $t\mapsto B+tM$ in general meets no matrix with a multiple
+eigenvalue, and the eigenvalue curves do not cross. For complex self-adjoint matrices the corresponding numbers are
+$N=n^2$ and $N-3$ (Book Ex.~8).
+\end{application}
+
+\section{Chapter 10: Matrix Inequalities}
+
+\begin{application}[The largest parallelepiped with given side lengths: Hadamard's inequality; Theorem 11, p.~157]
+\Problem
+Among all parallelepipeds in $\R^n$ whose sides have given lengths, which has the largest volume? In terms of
+matrices: bound the determinant of an $n\times n$ matrix $T$ by the lengths of its columns $c_1,\dots,c_n$.
+\Uses
+Positive matrices and Theorem~1; Theorem~10, $\det H\le\prod h_{ii}$ (27) for positive $H$, which itself rests on
+the arithmetic--geometric mean inequality applied to the eigenvalues; the multiplicative property of the determinant.
+\How
+Put $H=T^*T$. Its diagonal entries are $h_{ii}=\sum_j|t_{ji}|^2=\nrm{c_i}^2$. If $T$ is not invertible, $\det T=0$
+and there is nothing to prove. Otherwise $H$ is positive, and Theorem~10 gives $\det H\le\prod\nrm{c_i}^2$. Since
+$\det T^*=\overline{\det T}$, $\det H=|\det T|^2$. Take the square root.
+\Conclusion
+\[
+|\det T|\le\prod\nrm{c_j}.\tag{30}
+\]
+In the real case $|\det T|$ is the volume of the parallelepiped spanned by the columns, so among all parallelepipeds
+with given side lengths $\nrm{c_j}$ the one with the largest volume is rectangular. Lax notes that (30) is useful in
+applications.
+\end{application}
+
+\begin{application}[Evaluating the Gaussian integral $\int e^{-(x,Hx)}dx$; Theorem 12]
+\Problem
+Evaluate the $n$-fold integral of $e^{-(x,Hx)}$ over $\R^n$, where $H$ is a real, symmetric, positive $n\times n$
+matrix.
+\Uses
+The spectral theorem in the form of Ch.~8, Theorem~4$'$: an orthogonal matrix $M$ with $M^*HM$ diagonal; inequality
+(5)$'$, $(x,Hx)\ge a\nrm x^2$ with $a>0$ the smallest eigenvalue; the determinant as the product of the eigenvalues
+(Ch.~6, Theorem~3). From calculus, $\int_{-\infty}^\infty e^{-z^2}dz=\sqrt\pi$ (35).
+\How
+The integral converges by (5)$'$. Introduce new coordinates $x=My$ (32) with $M$ orthogonal, chosen so that
+$(x,Hx)=(y,M^*HMy)=\sum a_jy_j^2$ (33), the $a_j$ being the eigenvalues of $H$. $M$ is an isometry, so it preserves
+volume: $|\det M|=1$. The integrand is now a product of functions of single variables, so the integral is the product
+$\prod_j\int e^{-a_jy_j^2}dy_j$ (34). The change of variable $\sqrt{a_j}\,y=z$ and (35) give
+$\sqrt\pi/\sqrt{a_j}$ for each factor.
+\Conclusion
+\[
+\int_{\R^n}e^{-(x,Hx)}\,dx=\frac{\pi^{n/2}}{\sqrt{\det H}}.\tag{31}
+\]
+Lax then turns the formula around and uses it to prove determinant inequalities: with H\"older's inequality it gives
+$\det(tA+(1-t)B)\ge(\det A)^t(\det B)^{1-t}$ (24) (Theorem~9), and with the splitting $x=ue_1+z$ it gives
+$\det H\le\prod h_{ii}$ (27) (Theorem~10).
+\end{application}
+
+\begin{application}[How far the eigenvalues move when a self-adjoint matrix is changed; Theorems 16--18]
+\Problem
+Let $M$ and $N$ be self-adjoint $k\times k$ matrices with eigenvalues $m_1\le\dots\le m_k$ and $n_1\le\dots\le n_k$.
+Compare $n_j$ with $m_j$ in terms of $N-M$. This is the question of how an error or a perturbation in a matrix affects
+its eigenvalues. Lax calls Theorem~16 of fundamental interest in mathematical physics (it is used in Ch.~11,
+Theorem~4) and Theorem~17 very useful.
+\Uses
+The partial order $M<N$ of self-adjoint maps (7); the minmax principle (Ch.~8, Theorem~10, formula (40)); the norm of
+a map and the Hilbert--Schmidt norm $\nrm C_2^2=\sum|c_{ij}|^2=\tr C^*C$ (46), (46)$'$.
+\How
+By the minmax principle, $m_j=\min_{\dim S=j}\max_{x\in S}(x,Mx)/(x,x)$ and likewise for $n_j$. If $M<N$, then
+$(y,My)<(y,Ny)$ for all $y\ne0$, and comparing the two minmax expressions on the subspace where the minimum for $N$
+is reached gives $m_j<n_j$ (Theorem~16); $M\le N$ gives $m_j\le n_j$. For arbitrary $M$, $N$ put $d=\nrm{M-N}$. Then
+$N-dI\le M\le N+dI$ (44)$'$, and the eigenvalues of $N\pm dI$ are $n_j\pm d$, so the weak form of Theorem~16 gives
+Theorem~17. Theorem~18 is proved separately, by maximizing $\tr(NM)$ over all self-adjoint $N$ with the given
+eigenvalues.
+\Conclusion
+\[
+M<N\ \Longrightarrow\ m_j<n_j\quad(41),\qquad
+|n_j-m_j|\le\nrm{M-N}\quad(44),\qquad
+\sum(n_j-m_j)^2\le\nrm{N-M}_2^2.\quad(45)
+\]
+The last is the Wielandt--Hoffman theorem. So each eigenvalue of a self-adjoint matrix changes by no more than the
+norm of the change in the matrix.
+\end{application}
+
+\section{Chapter 11: Kinematics and Dynamics}
+
+\begin{application}[Rigid body motion is a rotation: axis and angle; Theorem 1 (Euler), p.~173]
+\Problem
+A rigid body moves in three-dimensional space, keeping the origin fixed. Describe the map $M$ that takes its position
+at one time to its position at another.
+\Uses
+An isometry that preserves the origin is linear and satisfies $M^*M=I$ (1) (Ch.~7, Theorem~12), and $\det M=\pm1$; the
+characteristic polynomial; a normal matrix has a full set of eigenvectors (Ch.~8, Theorem~9); similar matrices have
+the same trace (Ch.~5, Theorem~9).
+\How
+For a rigid body motion $\det M=1$. The characteristic polynomial $p(s)=\det(sI-M)$ is real, tends to $+\infty$ as
+$s\to+\infty$, and $p(0)=-\det M=-1$, so it has a positive root. That root is an eigenvalue of an isometry, so it is
+$1$. It is a simple eigenvalue: otherwise all three eigenvalues would be $1$, since their product is $\det M=1$, and
+the normal matrix $M$ would be $I$. In an orthonormal basis whose first vector $f$ satisfies $Mf=f$ (2), $M$ takes the
+form (3), with first row and column $(1,0,0)$ and the $2\times2$ block
+$\begin{psmallmatrix}c&-s\\s&c\end{psmallmatrix}$, $c=\cos\theta$, $s=\sin\theta$.
+\Conclusion
+Every rigid body motion $M\ne I$ that fixes the origin is a rotation, with a uniquely defined axis (the vectors fixed
+by $M$) and angle $\theta$. The angle is found without changing basis, from $\tr M=1+2\cos\theta$ (4):
+\[
+\cos\theta=\frac{\tr M-1}{2}.\tag*{(4)$'$}
+\]
+\end{application}
+
+\begin{application}[Time-dependent rotations: infinitesimal generator, instantaneous axis, angular velocity; (11), (14), (18), p.~175]
+\Problem
+A rigid body rotates about the origin, and $M(t)$ is the rotation that brings its configuration at time $0$ into its
+configuration at time $t$, so $M(0)=I$ (5). Find the equation $M(t)$ satisfies, and the axis and the rate of rotation
+at the instant $t=0$.
+\Uses
+$M^*M=I$ and $MM^*=I$ (7); differentiation of matrix-valued functions (Ch.~9); antisymmetric matrices, whose
+determinant is zero in odd order and whose trace is zero; the trace formula (4)$'$.
+\How
+Differentiating (7) gives $M_tM^*+MM_t^*=0$ (8). With $A=M_tM^*$ (9) this reads $A+A^*=0$ (10), so $A(t)$ is
+antisymmetric, and (9) multiplied on the right by $M$ is $M_t=AM$ (11). Changing the reference time from $0$ to $t_1$
+gives the same equation with the same $A$ (11)$_1$. Let $f(t)$ be the axis of $M(t)$, $M(t)f(t)=f(t)$. Differentiating
+and letting $t\to0$ gives $A(0)f(0)=0$ (14). Write
+\[
+A(0)=\begin{pmatrix}0&a&b\\-a&0&c\\-b&-c&0\end{pmatrix}\quad(15),\qquad
+f=\begin{pmatrix}-c\\b\\-a\end{pmatrix}.\quad(16)
+\]
+Then $Af=0$, and if $A\ne0$ every solution of (14) is a multiple of $f$. For the angle $\theta(t)$ of $M(t)$,
+differentiating (4)$'$ twice and setting $t=0$ gives $\theta_t^2(0)=-\tfrac12\tr M_{tt}(0)$ (17). From (11),
+$M_{tt}(0)=A_t(0)+A^2(0)$, the antisymmetric $A_t$ has trace zero, and $\tr A^2(0)=-2(a^2+b^2+c^2)$.
+\Conclusion
+The motion is governed by $M_t=A(t)M$ with $A(t)$ antisymmetric, the \emph{infinitesimal generator}, which does not
+depend on the reference time. At $t=0$ the body rotates about the \emph{instantaneous axis} spanned by the vector $f$
+of (16), with angular velocity
+\[
+\lvert\theta_t\rvert=\nrm f=\sqrt{a^2+b^2+c^2}.\tag{18}
+\]
+So the nullvector $f$ of the generator is the \emph{instantaneous angular velocity vector}. Lax assumes without proof
+that the axis $f(t)$ depends differentiably on $t$. When $A$ is independent of $t$ the solution is $M(t)=e^{tA}$ (12)
+(Book Ex.~2).
+\end{application}
+
+\begin{application}[Fluid flow: the vorticity is $\frac12\operatorname{curl}v$; (22)--(26)]
+\Problem
+A fluid moves so that the point located at $y$ at time zero is at $x=x(y,t)$ at time $t$ (19), with velocity
+$v=x_t$ (20). The motion is not rigid. Find how fast the fluid near $y$ is rotating.
+\Uses
+The polar decomposition of a matrix into a rotation times a positive self-adjoint matrix (Ch.~10, Theorem~22$^*$); the
+infinitesimal generator and angular velocity vector of the previous application; the decomposition of a matrix into its
+self-adjoint and anti-self-adjoint parts (Ch.~8, (1)).
+\How
+The map $y\to x$ is described locally by the Jacobian matrix $J=\partial x/\partial y$ (21), with $J(y,0)=I$ (21)$_0$
+and $\det J>0$. Factor $J=MS$ (22), $M$ a rotation and $S$ self-adjoint and positive; $S$ compresses or dilates along
+its eigenvectors, and $M$ rotates. Differentiating, $J_t=MS_t+M_tS$ (22)$'$. Since $M_t=AM$ (11) and $M^*J=S$,
+$M_tS=AJ$, so $J_t=MS_t+AJ$ (23). At $t=0$, where $M=S=J=I$,
+\[
+J_t(0)=S_t(0)+A(0).\tag*{(23)$_0$}
+\]
+$S_t$ is self-adjoint and $A(0)$ is anti-self-adjoint, so (23)$_0$ is the decomposition of $J_t(0)$ into its
+self-adjoint and anti-self-adjoint parts. Since $(J_t)_{ij}=\partial v_i/\partial y_j$ (24)$'$,
+\[
+A_{ij}(0)=\frac12\Bigl(\frac{\partial v_i}{\partial y_j}-\frac{\partial v_j}{\partial y_i}\Bigr).\tag*{(25)$'$}
+\]
+Reading off $a$, $b$, $c$ of (15) from (25)$'$ and setting them into (16) gives the angular velocity vector.
+\Conclusion
+A fluid flowing with velocity $v$ has instantaneous angular velocity
+\[
+f=\tfrac12\operatorname{curl}v,\tag{26}
+\]
+called its \emph{vorticity}. A flow with $\operatorname{curl}v=0$ is \emph{irrotational}; in a simply connected domain
+its velocity is $v=\operatorname{grad}\phi$, with $\phi$ the velocity potential. The self-adjoint part
+$(S_t)_{ij}(0)=\frac12\bigl(\partial v_i/\partial y_j+\partial v_j/\partial y_i\bigr)$ (25) is the rate of compression
+or dilation.
+\end{application}
+
+\begin{application}[Fluid flow: the rate of expansion is $\operatorname{div}v$; (27)$'$]
+\Problem
+For the flow $x=x(y,t)$ with velocity $v$, find the rate at which the volume of the fluid is being expanded.
+\Uses
+The determinant as the factor of volume change; the derivative of the logarithm of a determinant,
+$\frac{d}{dt}\log\det Y=\tr(Y^{-1}Y_t)$ (Ch.~9, Theorem~4, equation (10)); the trace.
+\How
+The determinant of the Jacobian matrix $J(y,t)$ is the factor by which the volume of the fluid initially at $y$ is
+expanded at time $t$, so the rate of expansion is $\frac{d}{dt}\det J$. By the formula from Chapter~9,
+\[
+\frac{d}{dt}\log\det J=\tr(J^{-1}J_t).\tag{27}
+\]
+At $t=0$, $J(0)=I$ by (21)$_0$, so $\frac{d}{dt}\det J(0)=\tr J_t(0)$, and by (24)$'$ the diagonal entries of $J_t$ are
+$\partial v_i/\partial y_i$.
+\Conclusion
+\[
+\frac{d}{dt}\det J=\sum_i\frac{\partial v_i}{\partial y_i}=\operatorname{div}v.\tag*{(27)$'$}
+\]
+A fluid flowing with velocity $v$ is being expanded at the rate $\operatorname{div}v$. That is why the velocity field
+of an \emph{incompressible fluid} is divergence free.
+\end{application}
+
+\begin{application}[Small vibrations: conservation of energy, bounded amplitude, uniqueness; (34), Theorems 2 and 5, p.~181]
+\Problem
+$n$ masses $m_i$ on a line are linked elastically to each other and to the origin, by forces
+$f_{ij}=k_{ij}(x_j-x_i)$ (33), $k_{ij}=k_{ji}$, and $-k_ix_i$. Newton's law $m_i\ddot x_i-f_i=0$ (32) becomes
+\[
+M\ddot x+Kx=0,\tag*{(32)$'$}
+\]
+with $M$ diagonal with entries $m_i$ and $K$ real symmetric, $K_{ij}=-k_{ij}$ for $i\ne j$ and
+$K_{ii}=k_i+\sum_{j\ne i}k_{ij}$ (40). Show that the motion stays bounded and is determined by the initial positions
+and velocities. The case $n=1$ is the single spring $m\ddot x+kx=0$ (28), with energy
+$\tfrac12m\dot x^2+\tfrac k2x^2$ (29).
+\Uses
+Symmetric and positive matrices; the inequality $a\nrm x^2\le(x,Kx)$, $a>0$, for a positive $K$ (Ch.~10, (5)$'$);
+eigenvalues of a symmetric matrix; $\dim N_T+\dim R_T=\dim X$ (Ch.~3, Theorem~2).
+\How
+Taking the scalar product of (32)$'$ with $\dot x$ and using the symmetry of $K$ and $M$ gives
+\[
+\tfrac12(\dot x,M\dot x)+\tfrac12(x,Kx)=E,\tag{34}
+\]
+a constant: kinetic plus potential energy is conserved. If all forces are attractive, that is, $k_i$ and $k_{ij}$ are
+positive, then $K$ is positive (Theorem~5). The proof: for an eigenvector $u$ of $K$, $Ku=au$ (41), normalized so that
+its largest component is $u_i=1$, the $i$th component of (41) is $k_i+\sum_{j\ne i}k_{ij}(1-u_j)=a$, and the left side
+is positive. Both terms of (34) are then nonnegative. A solution with $x(0)=0$, $\dot x(0)=0$ has $E=0$, so both terms
+are zero for all $t$, and $x(t)=0$.
+\Conclusion
+The amplitude $\nrm x$ is uniformly bounded for all time, $a\nrm x^2\le2E$, and it is small if the total energy is
+small. (The book prints $a\nrm x^2\le E$; with $a$ the constant of Ch.~10, (5)$'$, (34) gives $2E$.) Solutions of
+(32)$'$ are uniquely determined by their initial data $x(0)$ and $\dot x(0)$ (Theorem~2). So the map from a solution
+to its initial data has nullspace $\{0\}$, and the solutions form a linear space of dimension $\le2n$.
+\end{application}
+
+\begin{application}[Normal modes and natural frequencies; (35)--(36)$'$, Theorem 3]
+\Problem
+Find all solutions of the equations of motion $M\ddot x+Kx=0$ (32)$'$ of the system of $n$ masses, with $M$ and $K$
+positive.
+\Uses
+The spectral theorem for self-adjoint matrices (Ch.~8); positive matrices and their square roots (Ch.~10, Theorem~1);
+the generalized eigenvalue problem of Ch.~8, (48); the dimension count of the previous application.
+\How
+If $x(t)$ is a solution, so is $\dot x(t)$, so one looks for eigenfunctions of $x\to\dot x$, namely solutions
+$x(t)=e^{at}h$. Since every solution is bounded for all $t$, $a$ is pure imaginary, $a=ic$. Setting $x=e^{ict}h$ into
+(32)$'$ gives
+\[
+c^2Mh=Kh.\tag{35}
+\]
+With $M^{1/2}h=k$ this becomes the standard eigenvalue problem
+\[
+c^2k=M^{-1/2}KM^{-1/2}k.\tag*{(35)$'$}
+\]
+$M^{-1/2}KM^{-1/2}$ is self-adjoint and positive, so it has $n$ linearly independent eigenvectors $k_1,\dots,k_n$ with
+positive eigenvalues $c_1^2,\dots,c_n^2$; take $c_j>0$ and $h_j=M^{-1/2}k_j$. The real and imaginary parts of
+$e^{ic_jt}h_j$ are the solutions $(\cos c_jt)h_j$, $(\sin c_jt)h_j$ (36). Their linear combinations form a
+$2n$-dimensional space of solutions (Book Ex.~10), and the space of all solutions has dimension $\le2n$.
+\Conclusion
+Every solution of (32)$'$ is of the form
+\[
+x(t)=\sum a_j(\cos c_jt)h_j+\sum b_j(\sin c_jt)h_j,\tag*{(36)$'$}
+\]
+with $a_j$, $b_j$ arbitrary real numbers (Theorem~3). The special solutions (36) are the \emph{normal modes}; each is
+periodic, with period $2\pi/c_j$ and frequency $c_j/2\pi$, the \emph{natural frequencies} of the system. They are
+$1/2\pi$ times the square roots of the eigenvalues of $M^{-1/2}KM^{-1/2}$. (The book states Theorem~3 with ``of form
+(36)'' and prints the eigenfunctions as $e^{-at}h$; (36)$'$ and $e^{at}h$ are meant.)
+\end{application}
+
+\begin{application}[Stiffer springs and lighter masses raise every natural frequency; Theorem 4]
+\Problem
+For one mass on a spring the frequency $\frac1{2\pi}\sqrt{k/m}$ (31) increases with $k$ and decreases with $m$. Show
+the same for a system: compare the natural frequencies of $M\ddot x+Kx=0$ and $N\ddot y+Ly=0$ (37), with $M,K,N,L$
+positive real $n\times n$ matrices, when $M\ge N$ and $K\le L$ (38).
+\Uses
+The order relation for self-adjoint matrices and its preservation under $H\mapsto Q^*HQ$ (Ch.~10, (9)); monotonicity
+of the eigenvalues, $H\le G$ implies $a_j(H)\le a_j(G)$ for the eigenvalues in increasing order (Ch.~10, Theorem~16);
+the reduction (35)$'$.
+\How
+Let $c_1\le\dots\le c_n$ and $d_1\le\dots\le d_n$ be $2\pi$ times the natural frequencies of the two systems.
+Introduce the intermediate system $M\ddot z+Lz=0$, with natural frequencies $f_j/2\pi$. The $c^2$ and the $f^2$ are
+the eigenvalues of $M^{-1/2}KM^{-1/2}\le M^{-1/2}LM^{-1/2}$, so $c_j^2\le f_j^2$ (39)$'$. Substituting $L^{1/2}h=k$
+instead, the reciprocals $1/f^2$ and $1/d^2$ are the eigenvalues of $L^{-1/2}ML^{-1/2}\ge L^{-1/2}NL^{-1/2}$, so
+$1/d_j^2\le1/f_j^2$ (39)$''$.
+\Conclusion
+\[
+c_j\le d_j,\qquad j=1,\dots,n.\tag{39}
+\]
+If either inequality in (38) is strict, all the inequalities in (39) are strict. If we stiffen the forces binding the
+particles to each other and reduce the masses of all the particles, then \emph{all} natural frequencies of the system
+increase.
+\end{application}
+
+\section{Chapter 12: Convexity}
+
+\begin{application}[Doubly stochastic matrices are convex combinations of permutation matrices; Theorems 10 and 11, p.~197]
+\Problem
+An $n\times n$ matrix $S=(s_{ij})$ is \emph{doubly stochastic} if its entries are nonnegative and every row sum and
+every column sum is $1$ (24). Such matrices arise in probability theory. The simplest ones are the permutation matrices
+(25). Describe all of them in terms of these. Lax introduces this as an application of Carath\'eodory's theorem.
+\Uses
+Carath\'eodory's theorem (Theorem~10): every point of a nonempty closed bounded convex set in a space of dimension $n$
+is a convex combination of at most $n+1$ extreme points. Extreme points of a closed convex set.
+\How
+The doubly stochastic matrices form a bounded, closed convex set in the space of all $n\times n$ matrices. Its extreme
+points are found in Theorem~11 (K\"onig, Birkhoff). A permutation matrix $P$ is extreme: if $P=\frac{A+B}{2}$ with $A$,
+$B$ doubly stochastic, their entries lie between $0$ and $1$, so they equal $1$ where $P$ has a $1$ and $0$ where $P$
+has a $0$, and $A=B=P$. Conversely, if $S$ has an entry with $0<s_{i_0j_0}<1$, the row and column sums force further
+such entries, alternately in the same row and the same column, until a closed chain is formed. Let $N$ be $+1$ and $-1$
+in succession on the chain and zero elsewhere; its row and column sums are zero. For small $\eps$, $A=S+\eps N$ and
+$B=S-\eps N$ are doubly stochastic, $A\ne B$ and $S=\frac{A+B}{2}$, so $S$ is not extreme. Hence an extreme point has
+entries $0$ or $1$, with exactly one $1$ in each row and column: it is a permutation matrix.
+\Conclusion
+The permutation matrices are the extreme points of the set of doubly stochastic matrices (Theorem~11), and by
+Theorem~10 every doubly stochastic matrix can be written as a convex combination of permutation matrices:
+\[
+S=\sum c(P)P,\qquad c(P)\ge0,\qquad\sum c(P)=1.
+\]
+For example, $\begin{psmallmatrix}1/2&1/2\\1/2&1/2\end{psmallmatrix}
+=\frac12\begin{psmallmatrix}1&0\\0&1\end{psmallmatrix}+\frac12\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$. Except
+in two dimensions the representation is not unique (Book Ex.~19). (In the proof of Theorem~11 the chain must have even
+length, with row and column moves alternating all the way round, for the signs of $N$ to cancel; the book does not say
+so.)
+\end{application}
+
+\begin{application}[Helly's theorem on intersecting convex sets; Theorem 12, p.~201]
+\Problem
+$K_1,\dots,K_N$ are convex sets in a real linear space $X$ of dimension $n$, and every $n+1$ of them have a common
+point. Show that all $N$ of them have a common point. On the line, $n=1$, this says that intervals which intersect
+pairwise have a common point.
+\Uses
+A homogeneous system of linear equations with fewer equations than unknowns has a nontrivial solution (Ch.~3,
+Corollary~A$'$); convex combinations stay in a convex set (Book Ex.~16).
+\How
+The proof is Radon's, by induction on $N$, starting with $N=n+1$. Let $N>n+1$. By the induction hypothesis, for each
+$i$ the sets other than $K_i$ have a common point $x_i$: $x_i\in K_j$ for $j\ne i$ (27). The equations
+\[
+\sum_1^Na_ix_i=0\quad(28),\qquad\sum_1^Na_i=0\quad(28)'
+\]
+are $n+1$ equations for the $N$ unknowns $a_i$, and $n+1<N$, so they have a solution with not all $a_i$ zero. By (28)$'$
+some $a_i$ are positive and some negative; renumber so that $a_1,\dots,a_p$ are positive and the rest nonpositive. Put
+$a=\sum_1^pa_i=-\sum_{p+1}^Na_i$ (29), (29)$'$, and
+\[
+y=\frac1a\sum_1^pa_ix_i=\frac{-1}{a}\sum_{p+1}^Na_ix_i.\tag*{(30), (30)$'$}
+\]
+The first expression is a convex combination of $x_1,\dots,x_p$, each of which lies in $K_j$ for every $j>p$; so $y$ is
+in $K_j$ for $j>p$. The second is a convex combination of $x_{p+1},\dots,x_N$, each of which lies in $K_j$ for every
+$j\le p$; so $y$ is in $K_j$ for $j\le p$.
+\Conclusion
+The point $y$ belongs to every $K_j$: if every subcollection of $n+1$ of the convex sets has a nonempty intersection,
+the whole collection has a common point. Lax calls the theorem a kind of dual of Carath\'eodory's theorem. (The book
+cites Corollary~A$'$ as belonging to Theorem~1 of Chapter~3; it belongs to Theorem~2.)
+\end{application}
+
+\section{Chapter 13: The Duality Theorem}
+
+\begin{application}[Optimization under linear inequalities: the duality theorem; Theorem 3]
+\Problem
+Let $Y$ be an $n\times m$ matrix, $y$ a column vector with $n$ components and $\gamma$ a row vector with $m$
+components; inequalities between vectors are meant component by component. Find
+\[
+S=\sup_p\gamma p\quad(16)\qquad\text{over all column vectors $p$ with}\qquad y\ge Yp,\quad p\ge0.\tag{17}
+\]
+Next to it stands a second problem with the same data:
+\[
+s=\inf_\xi\xi y\quad(18)\qquad\text{over all row vectors $\xi$ with}\qquad\gamma\le\xi Y,\quad\xi\ge0.\tag{19}
+\]
+How are $S$ and $s$ related?
+\Uses
+Theorem~2: $y\ge Yp$, $p\ge0$ (13) can be satisfied iff every $\xi$ with $\xi Y\ge0$, $\xi\ge0$ (14) also satisfies
+$\xi y\ge0$ (15). Theorem~2 follows from the Farkas--Minkowski theorem (Theorems~1, 1$'$), which rests on the hyperplane
+separation theorem (Ch.~12, Theorem~7).
+\How
+For admissible $p$ and $\xi$, multiplying (17) by $\xi$ on the left and (19) by $p$ on the right gives
+$\xi y\ge\xi Yp\ge\gamma p$, so $s\ge S$ (20). For equality one needs an admissible $p$ with $\gamma p\ge s$ (21).
+Conditions (17) and (21) together form one system of the type (13), with the matrix $Y$ augmented by the extra row
+$-\gamma$ and the vector $y$ by the extra component $-s$ (22). If that system had no solution, Theorem~2 would give a
+row vector $\xi\ge0$ and a scalar $\alpha\ge0$ with $\xi Y-\alpha\gamma\ge0$ and $\xi y-\alpha s<0$ (23), (24). The case
+$\alpha=0$ contradicts the existence of an admissible $p$, again by Theorem~2. So $\alpha>0$, and one may take
+$\alpha=1$; then $\xi$ is admissible for the inf problem (25) and $\xi y<s$ (26), which contradicts the definition of
+$s$.
+\Conclusion
+If there are admissible vectors $p$ and $\xi$, then $S$ and $s$ are finite and
+\[
+S=s.
+\]
+The sup and the inf are a maximum and a minimum (Book Ex.~3). Any admissible pair $p$, $\xi$ gives the two-sided bound
+$\gamma p\le S=s\le\xi y$.
+\end{application}
+
+\begin{application}[The diet problem: minimum cost and the value of nutrients; pp.~208--209]
+\Problem
+There are $n$ kinds of food and $m$ kinds of nutrients. One unit of the $i$th food contains $y_{ij}$ units of the $j$th
+nutrient and costs $y_i$; the minimum daily requirement of the $j$th nutrient is $\gamma_j$. All these quantities are
+nonnegative. What is the minimal cost of a daily purchase of food that satisfies all the daily minimum requirements?
+\Uses
+The duality theorem (Theorem~3).
+\How
+A purchase of $\xi_i$ units of the $i$th food, $\xi\ge0$, meets the requirements if
+$\sum_i\xi_iy_{ij}\ge\gamma_j$ for $j=1,\dots,m$ (27), and it costs $\sum_i\xi_iy_i$ (28). With $y$ the column vector of
+prices, $\gamma$ the row vector of requirements and $Y=(y_{ij})$, (27) is the admissibility condition (19) and (28) is
+the quantity $\xi y$ of (18). So the minimum cost is the infimum $s$ of the duality theorem. Condition (27) can be
+satisfied provided that each nutrient is present in at least one of the foods. For the sup problem, call nonnegative
+numbers $p_j$ a set of \emph{values} for the nutrients, consistent with the prices, if
+$y_i\ge\sum_jy_{ij}p_j$ for $i=1,\dots,n$ (29). This is (17), and the value $\sum_j\gamma_jp_j$ (30) of the minimum
+daily requirement is the quantity $\gamma p$ maximized in (16).
+\Conclusion
+The minimum cost of an adequate diet is $s$, and the largest possible value of the total daily requirement, consistent
+with the prices, is $S$. By the duality theorem the two are equal. (Admissible $p$ exist: $p=0$ satisfies (29) because
+prices are nonnegative. Lax stops at the two interpretations and leaves the conclusion $S=s$ to the reader.)
+\end{application}
+
+\begin{application}[Matrix games: von Neumann's minmax theorem; Theorem 4, pp.~209--213]
+\Problem
+In a two-person, deterministic, zero-sum game presented as a matrix game, player $C$ picks a column $j$ and player $R$ a
+row $i$ of the $n\times m$ payoff matrix $Y$, and $C$ pays $R$ the amount $Y_{ij}$. The game is played many times with
+mixed strategies: $C$ picks column $j$ with frequency $x_j$ and $R$ picks row $i$ with frequency $\eta_i$, where $x$ and
+$\eta$ are probability vectors (31), (31)$'$. The average payoff is $\eta Yx$ (32). A conservative $C$ can hold his loss
+to $\min_x\max_\eta\eta Yx$ (34); a conservative $R$ can secure the gain $\max_\eta\min_x\eta Yx$ (34)$'$. Are these two
+numbers the same?
+\Uses
+The duality theorem (Theorem~3), together with the fact that its sup and inf are attained (Book Ex.~3).
+\How
+Let $E$ be the $n\times m$ matrix of all $1$s. Since $\eta Ex=1$ for probability vectors, replacing $Y$ by $Y+kE$ adds
+$k$ to both (34) and (34)$'$, so one may assume that all entries of $Y$ are positive. Apply the duality theorem with
+$\gamma=(1,\dots,1)$ and $y$ the column vector of $n$ ones (36). Both problems have admissible vectors, and $S>0$. Let
+$p_0$ be a vector where the maximum in (37) is achieved and $\xi_0$ one where the minimum in (37)$'$ is reached. Then
+$x_0=p_0/S$ (38) and $\eta_0=\xi_0/s$ (38)$'$ are probability vectors. From $y\ge Yp_0$ one gets
+$1/S\ge\eta Yx_0$ for every probability vector $\eta$ (40), hence $1/S\ge\min_x\max_\eta\eta Yx$ (41) and
+$1/S\ge\max_\eta\min_x\eta Yx$ (42). From $\xi_0Y\ge\gamma$ one gets $\eta_0Yx\ge1/s$ for every probability vector $x$
+(40)$'$, hence the reverse inequalities with $1/s$ (41)$'$, (42)$'$. Since $S=s$, all four are equalities.
+\Conclusion
+\[
+\min_x\max_\eta\eta Yx=\max_\eta\min_x\eta Yx,\tag{35}
+\]
+where $x$ and $\eta$ range over probability vectors. This common quantity is the \emph{value} of the matrix game $Y$;
+for $Y$ with positive entries it equals $1/S=1/s$, and $x_0$, $\eta_0$ are optimal mixed strategies for $C$ and $R$.
+The theorem is due to von Neumann, and Lax remarks that it has important implications for economic theory.
+\end{application}
+
+\section{Chapter 14: Normed Linear Spaces}
+
+\noindent In this chapter a norm is written $\abs x$, as in Lax.
+
+\begin{application}[The triangle inequality for the $\ell^p$ norms; Theorem 1, pp.~215--217]
+\Problem
+For $x=(a_1,\dots,a_n)$ in $\R^n$ and a real number $p\ge1$ put
+$\abs x_p=\bigl(\sum\abs{a_j}^p\bigr)^{1/p}$ (6). Show that this is subadditive: for $z=(c_1,\dots,c_n)$,
+\[
+\Bigl(\sum\abs{a_j+c_j}^p\Bigr)^{1/p}\le\Bigl(\sum\abs{a_j}^p\Bigr)^{1/p}+\Bigl(\sum\abs{c_j}^p\Bigr)^{1/p}.
+\]
+This is an inequality of analysis (known as Minkowski's inequality). For $p=2$ it is the triangle inequality of
+Euclidean geometry (Ch.~7, Theorem~3).
+\Uses
+H\"older's inequality $xy\le\abs x_p\abs y_q$ (8), where $xy=\sum a_jb_j$ (9) and $\frac1p+\frac1q=1$ (7); Lax states it
+without proof (Book Ex.~4). Its Corollary, which writes the norm as a maximum of linear functions of $x$:
+$\abs x_p=\max_{\abs y_q=1}xy$ (10).
+\How
+Take $p>1$, so that (7) defines $q$. By (8), $xy$ cannot exceed $\abs x_p$ when $\abs y_q=1$, and the vector $y_0$ of
+(11) has $\abs{y_0}_q=1$ (13) and $xy_0=\abs x_p$ (13)$'$; this gives (10). A maximum of a sum is at most the sum of
+the maxima, so
+\[
+\abs{x+z}_p=\max_{\abs y_q=1}(x+z)y\le\max_{\abs y_q=1}xy+\max_{\abs y_q=1}zy=\abs x_p+\abs z_p .
+\]
+\Conclusion
+$\abs x_p$ is a norm on $\R^n$ (Theorem~1); positivity and homogeneity are obvious. The case $p=1$ is elementary
+(Book Ex.~3), and the maximum norm $\abs x_\infty=\max_j\abs{a_j}$ (3) is the limit of $\abs x_p$ as $p\to\infty$
+(Book Ex.~5). The device is general: a function that is a maximum of linear functions is subadditive.
+\end{application}
+
+\begin{application}[Best approximation by elements of a subspace; Theorem 9, pp.~223--224]
+\Problem
+Let $Z$ be a subspace of a normed linear space $X$ and $y$ a vector in $X$. How closely can $y$ be approximated by
+vectors of $Z$? That is, find the distance
+\[
+d(y,Z)=\inf_{z\text{ in }Z}\abs{y-z}.\tag{30}
+\]
+(The book prints $d(y,z)$ on the left.) Every $z$ in $Z$ gives an upper bound $\abs{y-z}$ for $d(y,Z)$; the question is
+how to get lower bounds.
+\Uses
+The norm $\abs l'=\sup_{x\ne0}\abs{l(x)}/\abs x$ of a linear function (23), with $\abs{l(x)}\le\abs l'\abs x$ (24); the
+Hahn--Banach theorem (Ch.~12, Theorem~4).
+\How
+Let $l$ be a linear function with $\abs l'\le1$ and $l(z)=0$ for $z$ in $Z$ (32). For every $z_0$ in $Z$,
+$l(y)=l(y-z_0)\le\abs l'\abs{y-z_0}\le\abs{y-z_0}$, so $l(y)\le d(y,Z)$ (34). For the opposite inequality, assume $y$ is
+not in $Z$ and on the subspace $U$ of all $u=z+ky$, $z$ in $Z$, $k$ real (35), define $m(u)=k\,d(y,Z)$ (36). Then $m$ is
+zero on $Z$ and $m(u)\le\abs u$ on $U$ (37). By Hahn--Banach, $m$ extends to all of $X$ with $m(x)\le\abs x$, so
+$\abs m'\le1$ (37)$'$, and $m(y)=d(y,Z)$.
+\Conclusion
+\[
+d(y,Z)=\max l(y)\tag{31}
+\]
+over all linear functions $l$ with $\abs l'\le1$ that vanish on $Z$ (32). So every such $l$ gives the lower bound
+$l(y)\le d(y,Z)$, and the best lower bound equals the distance. For $Z=\{0\}$ this is
+$\abs x=\max_{\abs l'=1}l(x)$ (29), which is part~(ii) of Theorem~7.
+\end{application}
+
+\section{Chapter 15: Linear Mappings Between Normed Linear Spaces}
+
+\noindent In this chapter a norm is written $\abs x$, as in Lax, and $\abs T$ is the norm (4) of a linear map.
+
+\begin{application}[Inverting a map close to an invertible one: the geometric series; Theorems 5 and 6]
+\Problem
+Let $T$ be an invertible linear map of a finite-dimensional normed linear space $X$ into another, $Y$, of the same
+dimension, and let $S$ be a map that differs from $T$ by a small error. Is $S$ still invertible, and how can $S^{-1}$
+be computed? The basic case is $Y=X$, $T=I$, $S=I-R$ (18) with $R$ small.
+\Uses
+The norm $\abs T=\sup_{x\ne0}\abs{Tx}/\abs x$ of a linear map (4), which is a norm on the space of linear maps
+(Theorem~2), and its multiplicative property $\abs{ST}\le\abs S\abs T$ (11) (Theorem~4). The completeness of
+finite-dimensional normed linear spaces (Ch.~14, Theorem~3). For Theorem~5, Ch.~3, Corollary~B: a one-to-one map
+between spaces of the same dimension is onto.
+\How
+Suppose $\abs R<1$ (17) and put $T_n=\sum_0^nR^k$. By (11), $\abs{R^k}\le\abs R^k$, so for $j<n$
+\[
+\abs{T_nx-T_jx}\le\Bigl(\sum_{j+1}^n\abs R^k\Bigr)\abs x ,\tag{20}
+\]
+which tends to zero as $n$ and $j$ tend to $\infty$. So $\{T_nx\}$ is a Cauchy sequence, and it has a limit $Tx$ (21).
+Since $(I-R)T_nx=x-R^{n+1}x$, letting $n\to\infty$ gives $(I-R)Tx=x$. For Theorem~5, if $Sx_0=0$ with $x_0\ne0$, then
+$x_0=T^{-1}(T-S)x_0$ and so $\abs{x_0}\le\abs{T^{-1}}\abs{T-S}\abs{x_0}<\abs{x_0}$ under hypothesis (14), a
+contradiction; so $S$ is one-to-one, hence onto.
+\Conclusion
+If $\abs R<1$, then $S=I-R$ is invertible and
+\[
+S^{-1}=\sum_0^\infty R^k \tag*{(18)$'$}
+\]
+(Theorem~6). If $\abs{S-T}<1/\abs{T^{-1}}$ (14), then $S$ is invertible (Theorem~5); this follows also from Theorem~6
+applied to $R=T^{-1}(T-S)$, since $S=T[I-T^{-1}(T-S)]$ (Book Ex.~4, with the sign corrected). The series is a means of
+computation with an error estimate: letting $n\to\infty$ in (20) gives
+$\abs{S^{-1}x-T_jx}\le\dfrac{\abs R^{j+1}}{1-\abs R}\abs x$, and in the same way $\abs{S^{-1}}\le\dfrac1{1-\abs R}$.
+These two bounds are not stated by Lax. For example, on $\R^2$ with the maximum norm,
+$R=\begin{psmallmatrix}0&1/2\\1/2&0\end{psmallmatrix}$ has $\abs R=\tfrac12$ by (23), and
+$(I-R)^{-1}=\begin{psmallmatrix}4/3&2/3\\2/3&4/3\end{psmallmatrix}$ has norm $2=1/(1-\abs R)$. Lax notes that the
+argument by series, unlike Corollary~B, carries over to complete normed linear spaces of infinite dimension.
+\end{application}
+
+\section{Chapter 16: Positive Matrices}
+
+\begin{application}[Long-run distribution of a population governed by transition probabilities; Theorem 3, p.~242]
+\Problem
+A collection consists of $l$ species, each of which can change into another: atomic nuclei, mutants sharing a common
+ecological environment, and many others. During a unit of time the fraction $s_{ij}$ of the population of the $j$th
+species is replaced by the $i$th species. Here $s_{ij}\ge0$ (13), and $\sum_is_{ij}=1$ for each $j$ (14), which says that
+the total population is preserved. If the population is so large that fluctuations are unimportant, the population
+vector $x$ becomes $y=Sx$ (18)$'$ after one unit of time and $S^Nx$ after $N$ units. What happens as $N\to\infty$?
+\Uses
+Perron's theorem (Theorem~1) for the positive matrices $S$ and $S^T$: a simple dominant eigenvalue with a positive
+eigenvector, all other eigenvalues smaller in absolute value, and no other nonnegative eigenvector. Ch.~6, Theorem~16
+($S$ and $S^T$ have the same eigenvalues), and the expansion of a vector in eigenvectors.
+\How
+Assume all $s_{ij}>0$. By (14) the row vector $\xi=(1,\dots,1)$ is a left eigenvector of $S$ with eigenvalue $1$. It is
+positive, so by Theorem~1(iv) applied to $S^T$ it is the dominant eigenvector of $S^T$, and the dominant eigenvalue of
+$S^T$, hence of $S$, is $1$. Expand $x=\sum c_jh_j$ in eigenvectors of $S$ (16), with $\lambda_1=1$, $h_1=h$ the
+dominant eigenvector, and $|\lambda_j|<1$ for $j\ne1$. Then $S^Nx=\sum c_j\lambda_j^Nh_j$ (16)$_N$ tends to $ch$,
+$c=c_1$ (17). Since $\xi S^N=\xi$, $(x,\xi)=(S^Nx,\xi)\to c\,(h,\xi)$ (17)$'$, and $c>0$ because $x\ge0$, $x\ne0$, and
+$\xi$, $h$ are positive. (Lax carries this out when $S$ has a basis of genuine eigenvectors and says the general case
+is similar.)
+\Conclusion
+For a positive stochastic matrix $S$ and every nonnegative $x\ne0$,
+\[
+\lim_{N\to\infty}S^Nx=ch,\qquad c>0.\tag{15}
+\]
+So such populations tend to a steady distribution that does not depend on where the population started from: the
+proportions of the species in the limit are those of $h$, and by (17)$'$ only the total size enters,
+$c=\sum x_i/\sum h_i$. Lax adds that Theorem~3 is the basis of Google's search strategy. When $S$ is only nonnegative
+the limit need not exist; Theorem~4 (Frobenius) then shows that the eigenvalues of absolute value $1$ are roots of
+unity $e^{2\pi ik/m}$, $m\le l$ (21), which Lax remarks can be used to study the asymptotically periodic behaviour of
+$S^Nx$ and cycles in population growth (p.~243; not developed in the book).
+\end{application}
+
+\section{Chapter 17: How to Solve Systems of Linear Equations}
+
+\begin{application}[Limits of accuracy in finite-digit arithmetic: the condition number; (5), p.~248]
+\Problem
+A computer solves $Ax=b$ (1), $A$ an invertible square matrix, in arithmetic with a finite number of digits. How
+accurately can the solution $x$ be determined at all, given that the data are only known up to rounding?
+\Uses
+The norm of a matrix, $\lvert A\rvert=\max\lvert Ax\rvert/\lvert x\rvert$, for a norm $\lvert\cdot\rvert$ of vectors that is
+convenient for the problem; eigenvalues; for self-adjoint $A$, Ch.~8, Theorem~12.
+\How
+Change $b$ to $b+\delta b$, and let $\delta x$ be the change in $x$: $A\,\delta x=\delta b$ (3). The ratio of the relative
+change in $x$ to that in $b$ is
+\[
+\frac{\lvert\delta x\rvert}{\lvert x\rvert}\Big/\frac{\lvert\delta b\rvert}{\lvert b\rvert}
+=\frac{\lvert Ax\rvert}{\lvert x\rvert}\,\frac{\lvert A^{-1}\delta b\rvert}{\lvert\delta b\rvert}.\tag*{(4)$'$}
+\]
+The maximum of the first factor is $\lvert A\rvert$, that of the second $\lvert A^{-1}\rvert$.
+\Conclusion
+The ratio cannot be larger than the \emph{condition number} $\kappa(A)=\lvert A\rvert\,\lvert A^{-1}\rvert$ (5). In
+$k$-digit floating point arithmetic the relative error in $b$ can be as large as $10^{-k}$, so the relative error in
+$x$ can be as large as $10^{-k}\kappa(A)$: finite-digit arithmetic places an absolute limitation on the accuracy. If
+$\beta$ and $\alpha$ are the largest and smallest absolute values of the eigenvalues of $A$, then
+$\beta/\alpha\le\kappa(A)$ (7); for $A$ real, self-adjoint and positive and the Euclidean norm, $\kappa(A)=\beta/\alpha$
+(12). The same number governs the speed of the iterative methods below.
+\end{application}
+
+\begin{application}[Solving $Ax=b$ by minimization: the method of steepest descent; Theorems 1 and 2]
+\Problem
+Solve $Ax=b$ for $A$ real, self-adjoint and positive by an iteration that uses only multiplications of vectors by $A$,
+and estimate how fast it converges.
+\Uses
+Positivity of $A$, $(v,Av)>0$ for $v\ne0$; the bounds $\alpha\le(r,Ar)/(r,r)\le\beta$ for the Rayleigh quotient (Ch.~8),
+where $\alpha$, $\beta$ are the smallest and largest eigenvalues of $A$, and the same bounds for $A^{-1}$.
+\How
+By Theorem~1 the solution $x$ minimizes $E(y)=\tfrac12(y,Ay)-(y,b)$ (13), because
+$E(y)+\tfrac12(x,b)=F(y)=\tfrac12\bigl(y-x,A(y-x)\bigr)$ (14)$'$. The gradient of $E$ at $y$ is $Ay-b$, the residual. Move
+from $x_n$ against the gradient, $x_{n+1}=x_n-sr_n$ (15)$'$, and choose the step length $s$ that makes $E(x_{n+1})$
+smallest: $s_n=(r_n,r_n)/(r_n,Ar_n)$ (16). Then
+\[
+F(x_{n+1})=F(x_n)\Bigl[1-s_n\frac{(r_n,r_n)}{(r_n,A^{-1}r_n)}\Bigr]\le\Bigl(1-\frac\alpha\beta\Bigr)F(x_n),\tag{19}
+\]
+by the Rayleigh quotient bounds (17), (17)$'$. (The book prints the left side of (15)$'$ as $x_{x+1}$.)
+\Conclusion
+The iteration converges to $x$ (Theorem~2), with
+\[
+\nrm{e_n}^2\le\frac2\alpha\Bigl(1-\frac1\kappa\Bigr)^nF(x_0),\qquad\kappa=\frac\beta\alpha.\tag{21}
+\]
+When the condition number $\kappa$ is large the convergence is very slow: the factor gained per step is only
+$1-1/\kappa$.
+\end{application}
+
+\begin{application}[Step lengths that are optimal after $N$ steps: the Chebyshev iteration; (22)--(32)]
+\Problem
+Speed up the iteration $x_{n+1}=(I-s_nA)x_n+s_nb$ (22) by choosing the step lengths $s_n$ to be optimal after $N$
+steps, and not after each step. Assumed known: bounds $0<m<\alpha$, $\beta<M$ for the eigenvalues of $A$.
+\Uses
+The spectral mapping theorem (Ch.~6, Theorem~4); the norm of a self-adjoint matrix is the largest absolute value of
+its eigenvalues (Ch.~8); the Chebyshev polynomials $T_N(u)=\cos N\theta$, $u=\cos\theta$ (28).
+\How
+The errors satisfy $e_{n+1}=(I-s_nA)e_n$ (23), so $e_N=P_N(A)e_0$ (24) with $P_N(a)=\prod_1^N(1-s_na)$ (24)$'$, a
+polynomial with $P_N(0)=1$ (27). Since the eigenvalues of $P_N(A)$ are the numbers $P_N(a)$, $a$ an eigenvalue of $A$,
+\[
+\nrm{e_N}\le\nrm{P_N(A)}\,\nrm{e_0}\le\max_{m\le a\le M}\lvert P_N(a)\rvert\;\nrm{e_0}.\tag*{(25), (26)}
+\]
+Among polynomials of degree $N$ with $P_N(0)=1$ the smallest maximum on $[m,M]$ belongs to the rescaled Chebyshev
+polynomial $P_N(a)=T_N\bigl(\frac{M+m-2a}{M-m}\bigr)\big/T_N\bigl(\frac{M+m}{M-m}\bigr)$ (29). So one picks $N$ and takes
+the $s_n$ to be the reciprocals of its roots, $s_k^{-1}=\frac12\bigl(M+m-(M-m)\cos\frac{(k+1/2)\pi}N\bigr)$,
+$k=0,\dots,N-1$.
+\Conclusion
+With $M/m\simeq\kappa$,
+\[
+\nrm{e_N}\le\nrm{e_0}\Big/T_N\Bigl(\frac{\kappa+1}{\kappa-1}\Bigr)\quad(30),\qquad
+\nrm{e_N}\le2\Bigl(1+\frac2{\sqrt\kappa}\Bigr)^{-N}\nrm{e_0}\simeq2\Bigl(1-\frac2{\sqrt\kappa}\Bigr)^N\nrm{e_0}.\quad(32)
+\]
+For $\kappa$ large, $\sqrt\kappa$ is very much smaller than $\kappa$, so far fewer steps are needed than with steepest
+descent (21) for the same accuracy. In exact arithmetic the order in which the $s_k$ are used does not matter; in
+floating point arithmetic it matters a great deal, because for the roots in the left half of $[m,M]$ the matrix
+$I-sA$ can magnify round-off errors. Lax's remedy is to alternate an unstable $s_k$ with a stable one.
+\end{application}
+
+\begin{application}[The same approximations from a three-term recursion; (33)--(35)]
+\Problem
+The Chebyshev iteration needs $N$ fixed in advance, gives its error bound only for the last iterate $x_N$, and is
+sensitive to the order of the step lengths. Generate approximations with $e_n=P_n(A)e_0$ for every $n$.
+\Uses
+The recursion $T_{n+1}(u)+T_{n-1}(u)=2uT_n(u)$, which follows from the addition formula for the cosine; polynomials in
+the matrix $A$.
+\How
+The rescaled Chebyshev polynomials (29) inherit a recursion $P_{n+1}(a)=(u_na+v_n)P_n(a)+w_nP_{n-1}(a)$ (33), and
+$P_n(0)=1$ gives $v_n+w_n=1$ (33)$'$. Pick $x_0$, set $x_1=(u_0A+1)x_0-u_0b$, and for $n\ge1$
+\[
+x_{n+1}=(u_nA+v_n)x_n+w_nx_{n-1}-u_nb.\tag{34}
+\]
+(The book says ``for $n>1$''; $x_2$ requires $n=1$.) Subtracting $x$ and using (33)$'$ and $Ax=b$ gives
+$e_{n+1}=(u_nA+v_n)e_n+w_ne_{n-1}$ (34)$'$, the recursion (33) with $a$ replaced by $A$.
+\Conclusion
+$e_n=P_n(A)e_0$ (35) for all $n$, and not just for a single preassigned $N$ as in (24). Each step uses $x_n$ and
+$x_{n-1}$ (a three-term recursion), where (15) and (22) use only $x_n$. The a priori bounds $m$, $M$ are still
+needed.
+\end{application}
+
+\begin{application}[The conjugate gradient method: optimal three-term recursion; Theorems 3 and 4]
+\Problem
+Solve $Ax=b$, $A$ real, self-adjoint and positive of order $K$, by a recursion
+$x_{n+1}=(s_nA+p_nI)x_n+q_nx_{n-1}-s_nb$ (36) whose coefficients are computed as the iteration proceeds, with no a priori
+estimates $m$, $M$ for the eigenvalues, and so that the residual $r_n=Ax_n-b$ is as small as a polynomial method allows.
+\Uses
+Euclidean structure on a space of polynomials and orthogonal polynomials (Ch.~7; the Gram--Schmidt process); an
+orthonormal basis of eigenvectors of $A$ and the spectral mapping theorem; the Cayley--Hamilton theorem (Ch.~6,
+Theorem~5).
+\How
+Let $Q_n$ minimize $\nrm{Q(A)r_0}$ (38) among polynomials of degree $\le n$ with $Q(0)=1$ (37). The minimum condition
+is $\bigl(Q_n(A)r_0,AR(A)r_0\bigr)=0$ for all $R$ of degree less than $n$ (39): $Q_n$ is orthogonal to the polynomials of
+lower degree in the scalar product $\{Q,R\}=\bigl(Q(A)r_0,AR(A)r_0\bigr)=\sum w_j^2a_jQ(a_j)R(a_j)$ (40), (44), where
+$r_0=\sum w_jf_j$ in orthonormal eigenvectors of $A$. By Theorem~3 this is a Euclidean structure on polynomials of
+degree less than $K$ when no $w_j$ is $0$ and the $a_j$ are distinct. Because $A$ is self-adjoint,
+$\{aQ_n,Q_j\}=\{Q_n,aQ_j\}$, which vanishes for $j<n-1$, so
+\[
+aQ_n=b_nQ_{n+1}+c_nQ_n+d_nQ_{n-1},\qquad b_n+c_n+d_n=0,\tag*{(48), (49)}
+\]
+that is, $Q_{n+1}=(s_na+p_n)Q_n+q_nQ_{n-1}$ (51) with $s_n=1/b_n$, $p_n=-c_n/b_n$, $q_n=-d_n/b_n$ (52), $p_n+q_n=1$ (53),
+and $d_0=0$ (the book prints ``for $n=1$, $d_1=0$''). With these coefficients in (36), $e_n=Q_n(A)e_0$ (55) and
+$r_n=Q_n(A)r_0$ (57), and the scalar products of polynomials become computable from the residuals:
+\[
+c_n=\frac{(Ar_n,Ar_n)}{(r_n,Ar_n)},\qquad d_n=\frac{(Ar_n,Ar_{n-1})}{(r_{n-1},Ar_{n-1})}.\tag{60}
+\]
+\Conclusion
+The algorithm: choose $x_0$; at each step compute $c_n$, $d_n$ from (60), $b_n=-(c_n+d_n)$, then $s_n$, $p_n$, $q_n$ from
+(52), then $x_{n+1}$ from (36) and $r_{n+1}=(s_nA+p_nI)r_n+q_nr_{n-1}$ (58). Each $x_n$ has the smallest residual
+$\nrm{Q(A)r_0}$ attainable with a polynomial $Q$ of degree $\le n$, $Q(0)=1$. By Theorem~4, $Ax_K=b$: since
+$Q_K=p_A/p_A(0)$, $p_A$ the characteristic polynomial, $r_K=Q_K(A)r_0=0$ by the Cayley--Hamilton theorem. So in exact
+arithmetic the method ends after at most $K$ steps, although that is not its main virtue (see the next entry). Lax
+attributes the method to Lanczos, Stiefel, and Hestenes.
+\end{application}
+
+\begin{application}[Fast convergence when the eigenvalues cluster: identity plus compact; (61)--(66), p.~260]
+\Problem
+$A$ is the discretization of an operator of the form identity plus a compact operator, so that most of its eigenvalues
+are clustered around $1$: all but the first $k$ eigenvalues $a_j$ lie in $(1-\delta,1+\delta)$. How good is the
+approximation $x_n$ of the conjugate gradient method after far fewer than $K$ steps?
+\Uses
+The minimizing property of $Q_n$ and $r_n=Q_n(A)r_0$ (57); the expansion (43) in orthonormal eigenvectors; the
+Chebyshev polynomials: $\lvert T_l\rvert\le1$ on $(-1,1)$, leading term $2^{l-1}a^l$.
+\How
+For every polynomial $Q$ of degree $n$ with $Q(0)=1$, $\nrm{r_n}^2\le\nrm{Q(A)r_0}^2=\sum w_j^2Q^2(a_j)$ (61) (corrected:
+the book has an extra factor $a_j$). Take $n=k+l$ and
+\[
+Q(a)=\prod_1^k\Bigl(1-\frac a{a_j}\Bigr)\,T_l\Bigl(\frac{a-1}\delta\Bigr)\Big/T_l(-1/\delta),\tag{62}
+\]
+which vanishes at $a_1,\dots,a_k$ and satisfies $\lvert Q(a_j)\rvert\le\mathrm{const}\,(\delta/2)^l$ for $j>k$ (64),
+since $\lvert T_l(-1/\delta)\rvert\simeq\frac12(2/\delta)^l$ (63).
+\Conclusion
+\[
+\nrm{r_{k+l}}^2\le\mathrm{const}^2\Bigl(\frac\delta2\Bigr)^{2l}\nrm{r_0}^2,\qquad
+\mathrm{const}\simeq2\prod_1^k\Bigl\lvert1-\frac1{a_j}\Bigr\rvert.\tag*{(66), (65)}
+\]
+For example, if $\lvert a_j-1\rvert<0.2$ for $j>10$ and the constant is less than $10$, then $l=20$ gives
+$\nrm{r_{30}}<10^{-19}\nrm{r_0}$. The algorithm itself needs no knowledge of $k$, $\delta$ or the $a_j$; the polynomial
+(62) appears only in the estimate.
+\end{application}
+
+\section{Chapter 18: How to Calculate the Eigenvalues of Self-Adjoint Matrices}
+
+\begin{application}[Solving a linear system with the QR factorization; (4), p.~263]
+\Problem
+Solve $Ax=u$ for a real invertible square matrix $A$.
+\Uses
+Theorem~1: $A=QR$ (1) with $Q$ orthogonal and $R$ upper triangular with positive diagonal entries. It is proved by
+Gram--Schmidt orthonormalization of the columns of $A$ (Ch.~7).
+\How
+Replace $A$ by $QR$ and multiply by $Q^{\mathrm T}$ on the left; since $Q^{\mathrm T}Q=I$, the system becomes
+$Rx=Q^{\mathrm T}u$ (4).
+\Conclusion
+Because $R$ is upper triangular with nonzero diagonal entries, (4) is solved recursively: the $n$th equation gives
+$x_n$, the $(n-1)$st gives $x_{n-1}$, and so on down to $x_1$.
+\end{application}
+
+\begin{application}[Eigenvalues of a symmetric matrix: the QR algorithm; (5)--(15)$'$]
+\Problem
+Calculate approximately the eigenvalues of a real symmetric matrix $A$. (One may assume $A$ invertible, by adding a
+constant multiple of the identity.)
+\Uses
+The QR factorization (Theorem~1); orthogonal similarity; the spectral representation $A=UDU^{\mathrm T}$ (15) (Ch.~8);
+the second-order accuracy of the Rayleigh quotient at an eigenvector (Ch.~8, (45)$'$).
+\How
+Factor $A=QR$ and switch the factors: $A_1=RQ$ (5). Since $R=Q^{\mathrm T}A$, $A_1=Q^{\mathrm T}AQ$ (6), so $A_1$ is
+symmetric with the same eigenvalues as $A$. Repeat: $A_{k-1}=Q_kR_k$ (7)$_k$, $A_k=R_kQ_k$ (8)$_k$. With
+$Q^{(k)}=Q_1\cdots Q_k$ (11) and $R^{(k)}=R_k\cdots R_1$ (12),
+\[
+A_k=Q^{(k)\mathrm T}AQ^{(k)}\quad(10)_k,\qquad A^k=Q^{(k)}R^{(k)}.\quad(13)_k
+\]
+So (13)$_k$ is the QR factorization of $A^k$. By (15), $A^k=UD^kU^{\mathrm T}$ (15)$_k$, so each column of $A^k$ has the
+form $b_1d_1^ku_1+\dots+b_nd_n^ku_n$ (15)$'$ with $b_j$ independent of $k$. Assume $d_1>d_2>\dots>d_n>0$. If $b_1\ne0$,
+the first column of $A^k$ is for large $k$ very close to a multiple of $u_1$, so the first column $q_1^{(k)}$ of
+$Q^{(k)}$ is very close to $u_1$; similarly $q_2^{(k)}$ is close to $u_2$, and so on. (The book writes $m$ for the order
+of the matrix in this passage.)
+\Conclusion
+By (10)$_k$ the $i$th diagonal entry of $A_k$ is $\bigl(q_i^{(k)},Aq_i^{(k)}\bigr)$, the Rayleigh quotient of $A$ at
+$q_i^{(k)}$; if $q_i^{(k)}$ differs by $\eps$ from the $i$th eigenvector, this differs by $O(\eps^2)$ from $d_i$. So if
+the QR algorithm is carried far enough, the diagonal entries of $A_k$ are very good approximations to the eigenvalues
+of $A$, arranged in decreasing order, and the off-diagonal entries tend to zero (Lax's Exercise~1). Lax gives the
+argument for the first column and says the others are similar.
+\end{application}
+
+\begin{application}[Computing the QR factorization by Householder reflections; (16), (17)]
+\Problem
+Carry out the QR factorization of a matrix $A$ on a computer, by orthogonal transformations that are simple to form
+and apply, and without the loss of accuracy that occurs when nearly equal numbers are subtracted.
+\Uses
+Reflection across a hyperplane $v^{\mathrm T}x=0$: $Hx=x-2\dfrac{v^{\mathrm T}x}{\nrm v^2}v$ (16), a norm-preserving
+(orthogonal) map; products of orthogonal matrices are orthogonal.
+\How
+Choose $H_1$ so that the first column of $H_1A$ is a multiple of $e_1$. Since $H_1$ preserves norms,
+$H_1a_1=\pm\nrm{a_1}e_1$, which gives $v_+=a_1-\nrm{a_1}e_1$ or $v_-=a_1+\nrm{a_1}e_1$ (17). To avoid subtracting nearly
+equal numbers, take the \emph{larger} of the two vectors. Then $H_1A$ has first column $(\times,0,\dots,0)^{\mathrm T}$.
+Next take $H_2=\begin{psmallmatrix}1&0\\0&H^{(2)}\end{psmallmatrix}$, with $H^{(2)}$ a reflection that does the same for
+the remaining $(n-1)\times(n-1)$ block; this leaves the first column alone and makes the second of the form
+$(\times,\times,0,\dots,0)^{\mathrm T}$. Continue for $n$ steps.
+\Conclusion
+$H_n\cdots H_1A=R$ is upper triangular, and $A=QR$ with $Q=H_1^{\mathrm T}\cdots H_n^{\mathrm T}$. (The book announces
+$Q=H_nH_{n-1}\cdots H_1$ on p.~266; that product is $Q^{\mathrm T}$.) The algorithm is due to Alston Householder.
+\end{application}
+
+\begin{application}[Reduction to tridiagonal form before the QR algorithm; (18), Theorem 2]
+\Problem
+Each step of the QR algorithm on a full symmetric matrix is expensive. Bring $A$ first into a form with few nonzero
+entries that has the same eigenvalues and that the QR algorithm preserves.
+\Uses
+Householder reflections of the block form (19), (20); orthogonal similarity preserves symmetry and eigenvalues; the
+QR factorization by Gram--Schmidt (Theorem~1).
+\How
+Take $H_1=\begin{psmallmatrix}1&0\\0&H^{(1)}\end{psmallmatrix}$ (19), with $H^{(1)}$ a reflection in $\R^{n-1}$ that
+maps the last $n-1$ entries of the first column of $A$ into a vector whose last $n-2$ components are zero.
+Multiplying on the right by $H_1^{\mathrm T}$ leaves the first column unaltered, so $A_1=H_1AH_1^{\mathrm T}$ has zeros
+in the last $n-2$ places of its first column. Treat the second column with $H_2$ of the form (20), and so on. With
+$O=H_{n-1}\cdots H_1$ (18)$'$, the entries of $OAO^{\mathrm T}$ with $i>j+1$ are zero, and by symmetry so are those with
+$j>i+1$. (The book prints the matrix $O$ as the digit $0$.)
+\Conclusion
+$OAO^{\mathrm T}=L$ (18) is tridiagonal, symmetric, and has the eigenvalues of $A$. By Theorem~2, when the QR algorithm
+is applied to a real symmetric tridiagonal $L$, all the matrices $L_k$ it produces are real, symmetric and
+tridiagonal with the same eigenvalues. This greatly reduces the number of arithmetic operations. The strategy: carry
+out the QR iteration until the off-diagonal entries of $L_k$ are less than a small number; the diagonal entries of
+$L_k$ are then good approximations to the eigenvalues of $L$. Lax notes that Jacobi proposed an algorithm for
+tridiagonalizing symmetric matrices, implemented by Wallace Givens.
+\end{application}
+
+\begin{application}[Eigenvalues from a differential equation: the Toda flow; Theorems 3 and 7, pp.~269--276]
+\Problem
+The Toda flow is the system $\frac{d}{dt}a_k=2(b_k^2-b_{k-1}^2)$, $\frac{d}{dt}b_k=b_k(a_{k+1}-a_k)$ (24),
+$b_0=b_n=0$. Describe its solutions as $t\to\pm\infty$, and relate them to the eigenvalues of the symmetric tridiagonal
+matrix $L$ (22) with diagonal entries $a_k$ and off-diagonal entries $b_k$.
+\Uses
+Orthogonal matrices and orthogonal similarity; differentiation of matrix-valued functions (Ch.~9); the spectral
+representation $L=UDU^{\mathrm T}$ (29); the eigenvalue equation of a tridiagonal matrix.
+\How
+By Flaschka, (24) is the commutator equation $\frac{d}{dt}L=BL-LB$ (21) with $B$ the antisymmetric matrix (23). Let
+$\frac{d}{dt}V=BV$, $V(0)=I$ (25). Since $B$ is antisymmetric, $V^{\mathrm T}V$ has derivative zero, so $V(t)$ is
+orthogonal, and likewise $V^{\mathrm T}(t)L(t)V(t)=L(0)$ (28). So the flow is isospectral (Theorem~3); $L(t)$ stays
+symmetric and uniformly bounded, and the solution exists for all $t$. Assume no $b_k(0)$ is zero. Then no $b_k(t)$ is
+ever zero (Lemma~4), the eigenvalues $d_1>\dots>d_n$ are simple and every eigenvector has nonzero first component
+(Lemma~5), and the $d_k$ together with the first components $u_{1k}$ of the normalized eigenvectors determine $L$
+(Lemma~6; the signs of the $b_k$, which do not change along the flow, are also needed). The eigenvectors
+$u_k(t)=V(t)u_k(0)$ satisfy $\frac{d}{dt}u_k=Bu_k$ (37), whose first component is
+$\frac{d}{dt}u_{1k}=(d_k-a_1)u_{1k}$ (37)$''$. This integrates to the explicit formula of Lemma~8,
+\[
+u(t)=\frac{u(0)e^{Dt}}{\nrm{u(0)e^{Dt}}},\qquad u=(u_{11},\dots,u_{1n}).\tag{36}
+\]
+\Conclusion
+Theorem~7 (Moser): $\lim_{t\to\infty}L(t)=D$ (34), the diagonal matrix of the eigenvalues in decreasing order, and
+$\lim_{t\to-\infty}L(t)=D_-$ (34)$_-$, with the eigenvalues in increasing order. By (36) the component $u_{11}$
+dominates exponentially as $t\to\infty$, so $a_1=\sum_kd_ku_{1k}^2\to d_1$ and $b_1\to0$ at an exponential rate; Lax
+carries the argument through the second row and refers to Deift et al.\ for the rest. Moser's theorem is a continuous
+analogue of the convergence of the QR algorithm for a tridiagonal matrix (Note~2). And solving (21) numerically until
+the off-diagonal entries are less than a preassigned small number is a valid numerical method for finding
+approximately the eigenvalues of $L$ (Note~4; the book writes $b_1,\dots,b_n$ for the off-diagonal entries
+$b_1,\dots,b_{n-1}$).
+\end{application}
+
+%======================================================================
+\section{Which result each application uses}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lp{0.37\textwidth}p{0.54\textwidth}@{}}
+\hline
+ & \textbf{Application} & \textbf{Rests on} \\
+\hline
+1.1 & Mass on a spring & Linear space, isomorphism (Ch.~1) \\
+2.1 & Quadrature formula & $\dim X'=\dim X$ (Ch.~2, Theorem~2) \\
+3.1 & Polynomial interpolation & Rank--nullity, Corollary~B (Ch.~3) \\
+3.2 & Prescribed averages & Corollary~B (Ch.~3) \\
+3.3 & Discrete Laplace equation & Corollary~B$'$ (Ch.~3) \\
+4.1 & Gaussian elimination & Linearity of the equations (Ch.~4) \\
+4.2 & Solvability of a singular system & Elimination; left nullvectors (Ch.~3, Theorem~5$'$) \\
+4.3 & Pivoting & Freedom in the order of elimination (Ch.~4) \\
+5.1 & Signed volume of a simplex & Axioms for the determinant (Ch.~5, Theorem~1) \\
+5.2 & Cramer's rule, inverse matrix & Multilinearity; Laplace expansion (Ch.~5, Theorem~6) \\
+6.1 & Stability of an iterated map & Eigenvector basis (Ch.~6, Theorem~2) \\
+6.2 & Fibonacci numbers & Eigenvalues of a $2\times2$ matrix (Ch.~6) \\
+7.1 & Least squares & Adjoint; orthogonal projection (Ch.~7, Theorems~8, 10) \\
+7.2 & Cross product & Representation of linear functions (Ch.~7, Theorem~5) \\
+8.1 & Critical points, the Hessian & Quadratic forms, law of inertia (Ch.~8, Theorem~1) \\
+8.2 & Principal axes & Spectral theorem (Ch.~8, Theorems~4, 4$'$) \\
+8.3 & Functions of a self-adjoint map & Spectral resolution (Ch.~8, Theorem~5) \\
+8.4 & Eigenvalues from the Rayleigh quotient & Minmax principle (Ch.~8, Theorem~10) \\
+9.1 & Exponential of a square matrix & Matrix norm inequalities (Ch.~7, Theorem~14); Ch.~9, Theorem~5 \\
+9.2 & Derivative of a simple eigenvalue and eigenvector & Simple roots (Ch.~9, Theorems~7, 8, 11); range and transpose (Ch.~3, Theorem~5$'$) \\
+9.3 & Splitting of a multiple eigenvalue & Spectral resolution (Ch.~8); Ch.~9, Theorem~12 \\
+9.4 & Avoidance of crossing & Spectral theorem (Ch.~8, Theorem~4); parameter count \\
+10.1 & Hadamard's inequality, volume & Determinant of a positive matrix (Ch.~10, Theorems~10, 11) \\
+10.2 & Gaussian integral & Spectral theorem; determinant as product of eigenvalues (Ch.~10, Theorem~12) \\
+10.3 & Eigenvalues of a perturbed matrix & Partial order, minmax principle (Ch.~10, Theorems~16--18) \\
+11.1 & Rigid body motion is a rotation & Isometries; eigenvalues; trace (Ch.~11, Theorem~1) \\
+11.2 & Infinitesimal generator, angular velocity & Antisymmetric matrices; matrix calculus (Ch.~9; Ch.~11, (11), (18)) \\
+11.3 & Vorticity of a fluid flow & Polar decomposition (Ch.~10, Theorem~22$^*$); self-adjoint and anti-self-adjoint parts \\
+11.4 & Rate of expansion of a fluid flow & Derivative of $\log\det$ (Ch.~9, Theorem~4) \\
+11.5 & Small vibrations: energy and uniqueness & Positive matrices (Ch.~10, (5)$'$; Ch.~11, Theorems~2, 5) \\
+11.6 & Normal modes, natural frequencies & Spectral theorem for $M^{-1/2}KM^{-1/2}$ (Ch.~8; Ch.~11, Theorem~3) \\
+11.7 & Frequencies under stiffening & Monotonicity of eigenvalues (Ch.~10, Theorem~16; Ch.~11, Theorem~4) \\
+12.1 & Doubly stochastic matrices & Carath\'eodory's theorem; extreme points (Ch.~12, Theorems~10, 11) \\
+12.2 & Helly's theorem & Underdetermined homogeneous systems (Ch.~3, Corollary~A$'$) \\
+13.1 & Optimization under linear inequalities & Farkas--Minkowski theorem; duality theorem (Ch.~13, Theorems~2, 3) \\
+13.2 & The diet problem & Duality theorem (Ch.~13, Theorem~3) \\
+13.3 & Matrix games, minmax theorem & Duality theorem (Ch.~13, Theorems~3, 4) \\
+14.1 & Triangle inequality for the $\ell^p$ norms & H\"older's inequality and its Corollary (10) (Ch.~14, Theorem~1) \\
+14.2 & Best approximation by a subspace & Dual norm; Hahn--Banach (Ch.~14, Theorem~9; Ch.~12, Theorem~4) \\
+15.1 & Inverting a map close to an invertible one & Norm of a map; geometric series (Ch.~15, Theorems~4, 5, 6) \\
+16.1 & Long-run distribution of a population & Perron's theorem; positive stochastic matrices (Ch.~16, Theorems~1, 3) \\
+17.1 & Condition number and finite-digit accuracy & Norm of a matrix and of its inverse (Ch.~17, (5); Ch.~8, Theorem~12) \\
+17.2 & Steepest descent & Positive matrices; Rayleigh quotient bounds (Ch.~17, Theorems~1, 2) \\
+17.3 & Chebyshev iteration & Spectral mapping theorem; norm of a self-adjoint matrix (Ch.~6, Theorem~4; Ch.~8) \\
+17.4 & Three-term Chebyshev iteration & Recursion for Chebyshev polynomials; polynomials in a matrix (Ch.~17, (33)--(35)) \\
+17.5 & Conjugate gradient method & Orthogonal polynomials; Cayley--Hamilton (Ch.~17, Theorems~3, 4; Ch.~6, Theorem~5) \\
+17.6 & Clustered eigenvalues & Minimizing property of $Q_n$; Chebyshev polynomials (Ch.~17, (61)--(66)) \\
+18.1 & Linear systems by QR factorization & QR factorization via Gram--Schmidt (Ch.~18, Theorem~1) \\
+18.2 & The QR algorithm & QR factorization of $A^k$; Rayleigh quotient (Ch.~18, (13)$_k$; Ch.~8, (45)$'$) \\
+18.3 & QR factorization by Householder reflections & Reflections are orthogonal (Ch.~18, (16), (17)) \\
+18.4 & Reduction to tridiagonal form & Orthogonal similarity; Ch.~18, (18), Theorem~2 \\
+18.5 & The Toda flow & Isospectral commutator equations; Moser's theorem (Ch.~18, Theorems~3, 7) \\
+\hline
+\end{tabular}
+\end{center}
+
+\end{document}

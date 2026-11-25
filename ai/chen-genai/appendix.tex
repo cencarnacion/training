@@ -1,0 +1,712 @@
+% ======================================================================
+\section{Gaussian Algebra and Completing the Square}
+\label{sec:appA}
+% ======================================================================
+
+Chapter~2 derived the PPCA marginal $p(\mathbf{x})$ by a direct
+linear-Gaussian argument. This appendix collects the explicit Gaussian
+algebra that the main text uses implicitly: the \emph{completing-the-square}
+identities, the product and conditioning rules for Gaussians that follow from
+them, and a second derivation of the PPCA posterior $p(\mathbf{z}\mid\mathbf{x})$
+and marginal $p(\mathbf{x})$ in which both quantities fall out of a single
+completed square. The same algebraic structure reappears whenever Gaussian
+latent-variable models are manipulated explicitly, in particular in the
+diffusion reverse-posterior derivation of \cref{sec:appB}.
+
+% ----------------------------------------------------------------------
+\subsection{Completing the square}
+
+A Gaussian density is an exponential of a quadratic form. Whenever the
+log-density of a variable is a quadratic function of that variable, it can
+be reorganised into the form
+\[
+  -\tfrac12\,(\text{variable}-\text{mean})^\T(\text{precision})
+  (\text{variable}-\text{mean})+\text{constant},
+\]
+from which the mean and the covariance (the inverse precision) can be read
+off directly. Completing the square is the algebraic tool that performs this
+rewriting.
+
+\begin{lemma}[Completing the square, scalar form]\label{lem:appA-cts-scalar}
+Let $a>0$ and $b\in\R$. Then for all $x\in\R$,
+\[
+  -\tfrac12\,a x^2 + b x
+  \;=\; -\tfrac12\,a\Bigl(x-\frac{b}{a}\Bigr)^{2} + \frac{b^2}{2a}.
+\]
+Consequently a density on $\R$ proportional to
+$\exp(-\tfrac12 a x^2+bx)$ is $\Normal(x\mid b/a,\,1/a)$.
+\end{lemma}
+\begin{proof}
+Expanding the right-hand side,
+$-\tfrac12 a(x-b/a)^2+b^2/(2a)
+ = -\tfrac12 a x^2 + bx - b^2/(2a) + b^2/(2a)
+ = -\tfrac12 a x^2 + bx$.
+The density statement follows because
+$\exp\bigl(-\tfrac12 a(x-b/a)^2\bigr)$ is, up to a constant, the
+$\Normal(b/a,1/a)$ density, and the constant $b^2/(2a)$ is absorbed into
+the normaliser.
+\end{proof}
+
+\begin{lemma}[Completing the square, matrix form]\label{lem:appA-cts-matrix}
+Let $\mathbf{A}\in\R^{n\times n}$ be symmetric positive definite and
+$\mathbf{b}\in\R^{n}$. Then for all $\mathbf{x}\in\R^{n}$,
+\begin{equation}\label{eq:appA-cts}
+  -\tfrac12\,\mathbf{x}^\T\mathbf{A}\mathbf{x}+\mathbf{b}^\T\mathbf{x}
+  \;=\;
+  -\tfrac12\,(\mathbf{x}-\mathbf{A}^{-1}\mathbf{b})^\T
+      \mathbf{A}\,(\mathbf{x}-\mathbf{A}^{-1}\mathbf{b})
+  +\tfrac12\,\mathbf{b}^\T\mathbf{A}^{-1}\mathbf{b}.
+\end{equation}
+The vector $\mathbf{A}^{-1}\mathbf{b}$ is the centre of the quadratic and
+$\mathbf{A}$ is its precision matrix, whose inverse is the covariance.
+\end{lemma}
+\begin{proof}
+Expand the right-hand side, using $\mathbf{A}^\T=\mathbf{A}$ and
+$(\mathbf{A}^{-1})^\T=\mathbf{A}^{-1}$:
+\begin{align*}
+  &-\tfrac12\,(\mathbf{x}-\mathbf{A}^{-1}\mathbf{b})^\T
+      \mathbf{A}\,(\mathbf{x}-\mathbf{A}^{-1}\mathbf{b})
+   +\tfrac12\,\mathbf{b}^\T\mathbf{A}^{-1}\mathbf{b}\\
+  &\qquad= -\tfrac12\,\mathbf{x}^\T\mathbf{A}\mathbf{x}
+     +\mathbf{b}^\T\mathbf{x}
+     -\tfrac12\,\mathbf{b}^\T\mathbf{A}^{-1}\mathbf{b}
+     +\tfrac12\,\mathbf{b}^\T\mathbf{A}^{-1}\mathbf{b}
+     \quad\text{(expand; } \mathbf{x}^\T\mathbf{A}\mathbf{A}^{-1}\mathbf{b}
+       =\mathbf{b}^\T\mathbf{x}\text{)}\\
+  &\qquad= -\tfrac12\,\mathbf{x}^\T\mathbf{A}\mathbf{x}+\mathbf{b}^\T\mathbf{x}.
+\end{align*}
+So the two expressions are identical; the second is the first rewritten in
+Gaussian-centred form.
+\end{proof}
+
+\begin{corollary}[Reading off a Gaussian from a quadratic log-density]
+\label{cor:appA-readoff}
+Let $\mathbf{A}$ be symmetric positive definite. If a density
+$p$ on $\R^{n}$ satisfies
+\[
+  \log p(\mathbf{x})
+  = -\tfrac12\,\mathbf{x}^\T\mathbf{A}\mathbf{x}+\mathbf{b}^\T\mathbf{x}
+    +\text{const}
+\]
+(the constant not depending on $\mathbf{x}$), then
+$p(\mathbf{x})=\Normal(\mathbf{x}\mid\mathbf{A}^{-1}\mathbf{b},\,\mathbf{A}^{-1})$.
+\end{corollary}
+\begin{proof}
+(Proof supplied; the book states this without proof.)
+By \cref{lem:appA-cts-matrix},
+$p(\mathbf{x})\propto\exp\bigl(-\tfrac12(\mathbf{x}-\mathbf{A}^{-1}\mathbf{b})^\T
+\mathbf{A}(\mathbf{x}-\mathbf{A}^{-1}\mathbf{b})\bigr)$, the
+$\mathbf{x}$-independent term $\tfrac12\mathbf{b}^\T\mathbf{A}^{-1}\mathbf{b}$
+having been absorbed into the normaliser. Because $\mathbf{A}$ is positive
+definite the quadratic is strictly concave, so this exponential is integrable
+and is the kernel of $\Normal(\mathbf{A}^{-1}\mathbf{b},\mathbf{A}^{-1})$;
+since both sides are normalised densities they coincide.
+\end{proof}
+
+% ----------------------------------------------------------------------
+\subsection{Products and conditioning of Gaussians}
+
+Two consequences of \cref{cor:appA-readoff} are used repeatedly: the
+product of two Gaussian kernels in the same variable is again a Gaussian
+kernel, and a Gaussian prior combined with a linear-Gaussian likelihood has
+a Gaussian posterior.
+
+\begin{lemma}[Product of two Gaussians in the same variable]
+\label{lem:appA-product}
+Let $\Sigmab_1,\Sigmab_2$ be symmetric positive definite. Then, as functions
+of $\mathbf{x}\in\R^{n}$,
+\[
+  \Normal(\mathbf{x}\mid\mub_1,\Sigmab_1)\,
+  \Normal(\mathbf{x}\mid\mub_2,\Sigmab_2)
+  \;\propto\;
+  \Normal(\mathbf{x}\mid\mub,\Sigmab),
+  \qquad
+  \Sigmab^{-1}=\Sigmab_1^{-1}+\Sigmab_2^{-1},\quad
+  \mub=\Sigmab\bigl(\Sigmab_1^{-1}\mub_1+\Sigmab_2^{-1}\mub_2\bigr).
+\]
+That is, precisions add and the mean is the precision-weighted average.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states this without proof.)
+The logarithm of the product is, up to $\mathbf{x}$-independent constants,
+\begin{align*}
+  &-\tfrac12(\mathbf{x}-\mub_1)^\T\Sigmab_1^{-1}(\mathbf{x}-\mub_1)
+   -\tfrac12(\mathbf{x}-\mub_2)^\T\Sigmab_2^{-1}(\mathbf{x}-\mub_2)\\
+  &\qquad= -\tfrac12\,\mathbf{x}^\T(\Sigmab_1^{-1}+\Sigmab_2^{-1})\mathbf{x}
+    +(\Sigmab_1^{-1}\mub_1+\Sigmab_2^{-1}\mub_2)^\T\mathbf{x}+\text{const}.
+\end{align*}
+Apply \cref{cor:appA-readoff} with
+$\mathbf{A}=\Sigmab_1^{-1}+\Sigmab_2^{-1}$ (positive definite as a sum of
+positive definite matrices) and
+$\mathbf{b}=\Sigmab_1^{-1}\mub_1+\Sigmab_2^{-1}\mub_2$.
+\end{proof}
+
+\begin{lemma}[Gaussian conditioning for a linear-Gaussian model]
+\label{lem:appA-conditioning}
+Let $p(\mathbf{z})=\Normal(\mathbf{z}\mid\mathbf{m}_0,\mathbf{S}_0)$ on
+$\R^{d}$ and $p(\mathbf{x}\mid\mathbf{z})
+=\Normal(\mathbf{x}\mid\mathbf{W}\mathbf{z}+\mub,\Sigmab)$ on $\R^{D}$, with
+$\mathbf{S}_0$ and $\Sigmab$ symmetric positive definite. Then
+\[
+  p(\mathbf{z}\mid\mathbf{x})=\Normal(\mathbf{z}\mid\mathbf{m},\mathbf{S}),
+  \qquad
+  \mathbf{S}^{-1}=\mathbf{S}_0^{-1}+\mathbf{W}^\T\Sigmab^{-1}\mathbf{W},
+  \quad
+  \mathbf{m}=\mathbf{S}\bigl(\mathbf{S}_0^{-1}\mathbf{m}_0
+     +\mathbf{W}^\T\Sigmab^{-1}(\mathbf{x}-\mub)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states this without proof.)
+By Bayes' rule, $\log p(\mathbf{z}\mid\mathbf{x})
+=\log p(\mathbf{x}\mid\mathbf{z})+\log p(\mathbf{z})+\text{const}$, the
+constant being $-\log p(\mathbf{x})$ plus normalisers. Regarding
+$\mathbf{x}$ as fixed and keeping only $\mathbf{z}$-dependent terms,
+\begin{align*}
+  \log p(\mathbf{z}\mid\mathbf{x})
+  &= -\tfrac12(\mathbf{x}-\mub-\mathbf{W}\mathbf{z})^\T\Sigmab^{-1}
+      (\mathbf{x}-\mub-\mathbf{W}\mathbf{z})
+     -\tfrac12(\mathbf{z}-\mathbf{m}_0)^\T\mathbf{S}_0^{-1}
+      (\mathbf{z}-\mathbf{m}_0)+\text{const}\\
+  &= -\tfrac12\,\mathbf{z}^\T\bigl(\mathbf{W}^\T\Sigmab^{-1}\mathbf{W}
+      +\mathbf{S}_0^{-1}\bigr)\mathbf{z}
+     +\bigl(\mathbf{W}^\T\Sigmab^{-1}(\mathbf{x}-\mub)
+      +\mathbf{S}_0^{-1}\mathbf{m}_0\bigr)^\T\mathbf{z}+\text{const}.
+\end{align*}
+(expanding both quadratics and discarding the $\mathbf{z}$-free terms).
+
+The matrix $\mathbf{W}^\T\Sigmab^{-1}\mathbf{W}+\mathbf{S}_0^{-1}$ is
+positive definite (the first term is positive semidefinite, the second
+positive definite), so \cref{cor:appA-readoff} gives the result.
+\end{proof}
+
+% ----------------------------------------------------------------------
+\subsection{The PPCA posterior and marginal by completing the square}
+
+\begin{definition}[PPCA model]\label{def:appA-ppca}
+Probabilistic PCA (Chapter~2) is the linear-Gaussian latent-variable model
+on $\mathbf{z}\in\R^{d}$, $\mathbf{x}\in\R^{D}$ given by
+\[
+  p(\mathbf{z})=\Normal(\mathbf{z}\mid\mathbf{0},\bI),
+  \qquad
+  p(\mathbf{x}\mid\mathbf{z})
+   =\Normal(\mathbf{x}\mid\mathbf{W}\mathbf{z}+\mub,\;\alpha^{2}\bI),
+\]
+with loading matrix $\mathbf{W}\in\R^{D\times d}$, mean $\mub\in\R^{D}$ and
+isotropic noise variance $\alpha^{2}>0$. The joint is
+$p(\mathbf{x},\mathbf{z})=p(\mathbf{x}\mid\mathbf{z})\,p(\mathbf{z})$.
+Throughout we write
+\begin{equation}\label{eq:appA-Mm}
+  \mathbf{M}=\mathbf{W}^\T\mathbf{W}+\alpha^{2}\bI\in\R^{d\times d},
+  \qquad
+  \mathbf{m}=\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub)\in\R^{d}.
+\end{equation}
+\end{definition}
+
+The matrix $\mathbf{M}$ is symmetric positive definite, since
+$\mathbf{W}^\T\mathbf{W}$ is positive semidefinite and $\alpha^{2}>0$.
+
+\begin{proposition}[PPCA posterior $p(\mathbf{z}\mid\mathbf{x})$]
+\label{prop:appA-posterior}
+In the PPCA model of \cref{def:appA-ppca}, for every $\mathbf{x}$,
+\[
+  p(\mathbf{z}\mid\mathbf{x})
+  =\Normal\bigl(\mathbf{z}\mid\mathbf{m},\,\alpha^{2}\mathbf{M}^{-1}\bigr)
+  =\Normal\bigl(\mathbf{z}\mid
+     \mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub),\;
+     \alpha^{2}\mathbf{M}^{-1}\bigr),
+  \qquad \mathbf{M}=\mathbf{W}^\T\mathbf{W}+\alpha^{2}\bI .
+\]
+Moreover the log-joint admits the completed-square form
+\begin{equation}\label{eq:appA-logjoint-cs}
+  \log p(\mathbf{x},\mathbf{z})
+  = -\frac{1}{2\alpha^{2}}(\mathbf{z}-\mathbf{m})^\T\mathbf{M}(\mathbf{z}-\mathbf{m})
+    -\frac{1}{2\alpha^{2}}(\mathbf{x}-\mub)^\T(\mathbf{x}-\mub)
+    +\frac{1}{2\alpha^{2}}\mathbf{m}^\T\mathbf{M}\mathbf{m}+\text{const},
+\end{equation}
+where the constant depends on neither $\mathbf{x}$ nor $\mathbf{z}$.
+\end{proposition}
+\begin{proof}
+\emph{Step 1 (joint density).} Since Gaussian densities are exponentials
+of quadratic forms, work with the log-joint:
+\[
+  \log p(\mathbf{x},\mathbf{z})
+  = -\frac{1}{2\alpha^{2}}\norm{\mathbf{x}-\mub-\mathbf{W}\mathbf{z}}^{2}
+    -\frac12\norm{\mathbf{z}}^{2}+\text{const},
+\]
+the constant collecting the two Gaussian normalisers.
+
+\emph{Step 2 (expand the quadratic in $\mathbf{z}$).} Expanding the first
+norm,
+\[
+  \norm{\mathbf{x}-\mub-\mathbf{W}\mathbf{z}}^{2}
+  = (\mathbf{x}-\mub)^\T(\mathbf{x}-\mub)
+    -2\,\mathbf{z}^\T\mathbf{W}^\T(\mathbf{x}-\mub)
+    +\mathbf{z}^\T\mathbf{W}^\T\mathbf{W}\mathbf{z}.
+\]
+Substituting back,
+\[
+  \log p(\mathbf{x},\mathbf{z})
+  = -\frac{1}{2\alpha^{2}}(\mathbf{x}-\mub)^\T(\mathbf{x}-\mub)
+    +\frac{1}{\alpha^{2}}\mathbf{z}^\T\mathbf{W}^\T(\mathbf{x}-\mub)
+    -\frac12\,\mathbf{z}^\T\Bigl(\frac{1}{\alpha^{2}}\mathbf{W}^\T\mathbf{W}
+      +\bI\Bigr)\mathbf{z}+\text{const}.
+\]
+Now regard $\mathbf{x}$ as fixed. The log-joint is then a quadratic function
+of $\mathbf{z}$, so it can be rewritten as a Gaussian in $\mathbf{z}$ by
+completing the square.
+
+\emph{Step 3 (complete the square).} With $\mathbf{M}$ and $\mathbf{m}$ as
+in \eqref{eq:appA-Mm}, $\frac{1}{\alpha^{2}}\mathbf{W}^\T\mathbf{W}+\bI
+=\frac{1}{\alpha^{2}}\mathbf{M}$, so the $\mathbf{z}$-dependent part of the
+log-joint is
+\[
+  -\frac{1}{2\alpha^{2}}\mathbf{z}^\T\mathbf{M}\mathbf{z}
+  +\frac{1}{\alpha^{2}}\mathbf{z}^\T\mathbf{W}^\T(\mathbf{x}-\mub),
+\]
+which is exactly the form of \cref{lem:appA-cts-matrix} with
+\[
+  \mathbf{A}=\frac{1}{\alpha^{2}}\mathbf{M},
+  \qquad
+  \mathbf{b}=\frac{1}{\alpha^{2}}\mathbf{W}^\T(\mathbf{x}-\mub),
+  \qquad\text{so}\qquad
+  \mathbf{A}^{-1}\mathbf{b}=\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub)
+  =\mathbf{m}.
+\]
+Applying the identity \eqref{eq:appA-cts},
+\[
+  -\frac{1}{2\alpha^{2}}\mathbf{z}^\T\mathbf{M}\mathbf{z}
+  +\frac{1}{\alpha^{2}}\mathbf{z}^\T\mathbf{W}^\T(\mathbf{x}-\mub)
+  = -\frac{1}{2\alpha^{2}}(\mathbf{z}-\mathbf{m})^\T\mathbf{M}(\mathbf{z}-\mathbf{m})
+    +\frac{1}{2\alpha^{2}}\mathbf{m}^\T\mathbf{M}\mathbf{m},
+\]
+since $\tfrac12\mathbf{b}^\T\mathbf{A}^{-1}\mathbf{b}
+=\tfrac12\,\alpha^{-4}(\mathbf{x}-\mub)^\T\mathbf{W}\,\alpha^{2}\mathbf{M}^{-1}
+\mathbf{W}^\T(\mathbf{x}-\mub)=\tfrac{1}{2\alpha^{2}}\mathbf{m}^\T\mathbf{M}\mathbf{m}$.
+Substituting back gives \eqref{eq:appA-logjoint-cs}. The Gaussian structure
+in $\mathbf{z}$ is now explicit.
+
+\emph{Why this identifies a Gaussian posterior.} Once $\mathbf{x}$ is fixed,
+every term independent of $\mathbf{z}$ belongs to the normalising constant of
+$p(\mathbf{z}\mid\mathbf{x})=p(\mathbf{x},\mathbf{z})/p(\mathbf{x})$. The only
+$\mathbf{z}$-dependent term is
+$-\frac{1}{2\alpha^{2}}(\mathbf{z}-\mathbf{m})^\T\mathbf{M}(\mathbf{z}-\mathbf{m})$,
+the log-kernel of a Gaussian with precision $\alpha^{-2}\mathbf{M}$; because
+$\mathbf{M}$ is positive definite, this quadratic is concave in $\mathbf{z}$
+and defines a proper Gaussian distribution.
+
+\emph{Step 4 (read off the posterior).} By \cref{cor:appA-readoff},
+$p(\mathbf{z}\mid\mathbf{x})=\Normal(\mathbf{z}\mid\mathbf{m},\alpha^{2}\mathbf{M}^{-1})$:
+the posterior mean is the latent estimate $\mathbf{m}$ and the posterior
+covariance is $\alpha^{2}\mathbf{M}^{-1}$.
+\end{proof}
+
+\Cref{prop:appA-posterior} is the special case
+$\mathbf{m}_0=\mathbf{0}$, $\mathbf{S}_0=\bI$, $\Sigmab=\alpha^{2}\bI$ of
+\cref{lem:appA-conditioning}: there
+$\mathbf{S}^{-1}=\bI+\alpha^{-2}\mathbf{W}^\T\mathbf{W}=\alpha^{-2}\mathbf{M}$
+and $\mathbf{m}=\alpha^{2}\mathbf{M}^{-1}\alpha^{-2}\mathbf{W}^\T(\mathbf{x}-\mub)$,
+as claimed.
+
+\begin{proposition}[PPCA marginal $p(\mathbf{x})$]\label{prop:appA-marginal}
+In the PPCA model of \cref{def:appA-ppca},
+\[
+  p(\mathbf{x})=\int p(\mathbf{x},\mathbf{z})\dd\mathbf{z}
+  =\Normal\bigl(\mathbf{x}\mid\mub,\;\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI\bigr).
+\]
+\end{proposition}
+\begin{proof}
+\emph{Step 5 (integrate out $\mathbf{z}$).} Exponentiate the
+completed-square form \eqref{eq:appA-logjoint-cs}. The
+$\mathbf{z}$-dependent factor is
+$\exp\bigl(-\frac{1}{2\alpha^{2}}(\mathbf{z}-\mathbf{m})^\T\mathbf{M}
+(\mathbf{z}-\mathbf{m})\bigr)$, a Gaussian kernel in $\mathbf{z}$ centred at
+$\mathbf{m}$ with covariance $\alpha^{2}\mathbf{M}^{-1}$. Integrating over
+$\mathbf{z}$ therefore removes it, contributing only the normalisation
+constant $(2\pi)^{d/2}\det(\alpha^{2}\mathbf{M}^{-1})^{1/2}$, which does not
+depend on $\mathbf{x}$ (the centre $\mathbf{m}$ depends on $\mathbf{x}$, but
+the integral of a Gaussian kernel does not depend on its centre). What
+remains is
+\begin{equation}\label{eq:appA-logmarg}
+  \log p(\mathbf{x})
+  = -\frac{1}{2\alpha^{2}}(\mathbf{x}-\mub)^\T(\mathbf{x}-\mub)
+    +\frac{1}{2\alpha^{2}}\mathbf{m}^\T\mathbf{M}\mathbf{m}+\text{const},
+\end{equation}
+a quadratic function of $\mathbf{x}-\mub$, so the marginal is Gaussian.
+
+\emph{The remaining algebra.} (Supplied; the book states the result of this
+step without showing it.) Using $\mathbf{m}=\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub)$
+and the symmetry of $\mathbf{M}$,
+\[
+  \mathbf{m}^\T\mathbf{M}\mathbf{m}
+  =(\mathbf{x}-\mub)^\T\mathbf{W}\mathbf{M}^{-1}\mathbf{M}\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub)
+  =(\mathbf{x}-\mub)^\T\mathbf{W}\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub),
+\]
+so \eqref{eq:appA-logmarg} reads
+\[
+  \log p(\mathbf{x})
+  = -\tfrac12(\mathbf{x}-\mub)^\T\mathbf{P}(\mathbf{x}-\mub)+\text{const},
+  \qquad
+  \mathbf{P}=\frac{1}{\alpha^{2}}\bigl(\bI-\mathbf{W}\mathbf{M}^{-1}\mathbf{W}^\T\bigr).
+\]
+We claim $\mathbf{P}=(\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI)^{-1}$. Indeed,
+\begin{align*}
+  (\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI)\,\alpha^{2}\mathbf{P}
+  &= \mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI
+     -\mathbf{W}\mathbf{W}^\T\mathbf{W}\mathbf{M}^{-1}\mathbf{W}^\T
+     -\alpha^{2}\mathbf{W}\mathbf{M}^{-1}\mathbf{W}^\T\\
+  &= \mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI
+     -\mathbf{W}\bigl(\mathbf{W}^\T\mathbf{W}+\alpha^{2}\bI\bigr)\mathbf{M}^{-1}\mathbf{W}^\T
+     \quad\text{(factor } \mathbf{W}\text{ on the left)}\\
+  &= \mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI-\mathbf{W}\mathbf{W}^\T
+     \quad\text{(since } \mathbf{W}^\T\mathbf{W}+\alpha^{2}\bI=\mathbf{M}\text{)}\\
+  &= \alpha^{2}\bI ,
+\end{align*}
+so $(\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI)\mathbf{P}=\bI$. Since
+$\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI$ is symmetric positive definite, so is
+$\mathbf{P}$, and \cref{cor:appA-readoff} (applied to the variable
+$\mathbf{x}-\mub$) yields
+$p(\mathbf{x})=\Normal(\mathbf{x}\mid\mub,\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI)$.
+\end{proof}
+
+Thus, by completing the square once, we obtain both
+$p(\mathbf{z}\mid\mathbf{x})=\Normal(\mathbf{z}\mid\mathbf{M}^{-1}\mathbf{W}^\T(\mathbf{x}-\mub),\alpha^{2}\mathbf{M}^{-1})$
+and $p(\mathbf{x})=\Normal(\mathbf{x}\mid\mub,\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI)$,
+in agreement with the direct linear-Gaussian derivation of Chapter~2.
+
+\begin{example}[One-dimensional PPCA]\label{ex:appA-1d}
+Take $D=d=1$, $\mathbf{W}=w\in\R$, $\mub=\mu$. Then
+$\mathbf{M}=w^{2}+\alpha^{2}$ and
+\[
+  p(z\mid x)=\Normal\Bigl(z\;\Big|\;\frac{w\,(x-\mu)}{w^{2}+\alpha^{2}},\;
+     \frac{\alpha^{2}}{w^{2}+\alpha^{2}}\Bigr),
+  \qquad
+  p(x)=\Normal\bigl(x\mid\mu,\;w^{2}+\alpha^{2}\bigr).
+\]
+Directly: $\log p(x,z)=-\frac{(x-\mu-wz)^{2}}{2\alpha^{2}}-\frac{z^{2}}{2}+\text{const}$,
+whose $z$-part is $-\tfrac12\frac{w^{2}+\alpha^{2}}{\alpha^{2}}z^{2}
++\frac{w(x-\mu)}{\alpha^{2}}z$; \cref{lem:appA-cts-scalar} with
+$a=(w^{2}+\alpha^{2})/\alpha^{2}$, $b=w(x-\mu)/\alpha^{2}$ gives mean
+$b/a=w(x-\mu)/(w^{2}+\alpha^{2})$ and variance
+$1/a=\alpha^{2}/(w^{2}+\alpha^{2})$. For the marginal, the precision
+$\mathbf{P}=\alpha^{-2}\bigl(1-w^{2}/(w^{2}+\alpha^{2})\bigr)
+=1/(w^{2}+\alpha^{2})$, as \cref{prop:appA-marginal} predicts. As
+$\alpha^{2}\to0$ the posterior concentrates on $z=(x-\mu)/w$ (the
+deterministic inverse), and as $\alpha^{2}\to\infty$ it returns to the
+prior $\Normal(0,1)$.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Verify the matrix completing-the-square identity \eqref{eq:appA-cts} for
+$n=2$ with $\mathbf{A}=\begin{pmatrix}2&1\\1&2\end{pmatrix}$ and
+$\mathbf{b}=(1,0)^\T$: compute $\mathbf{A}^{-1}\mathbf{b}$ and
+$\tfrac12\mathbf{b}^\T\mathbf{A}^{-1}\mathbf{b}$, expand the right-hand side
+in the components $x_1,x_2$, and check that it equals
+$-x_1^{2}-x_1x_2-x_2^{2}+x_1$.
+\end{exercise}
+
+\begin{exercise}[H]
+Use \cref{lem:appA-product} to show that, for scalar Gaussians,
+$\Normal(x\mid\mu_1,\sigma_1^{2})\,\Normal(x\mid\mu_2,\sigma_2^{2})
+\propto\Normal\bigl(x\mid\tfrac{\sigma_2^{2}\mu_1+\sigma_1^{2}\mu_2}
+{\sigma_1^{2}+\sigma_2^{2}},\;\tfrac{\sigma_1^{2}\sigma_2^{2}}
+{\sigma_1^{2}+\sigma_2^{2}}\bigr)$. Then compute the
+$x$-independent proportionality constant by evaluating the dropped terms
+and completing the square in $\mu_1-\mu_2$; show it equals
+$\Normal(\mu_1\mid\mu_2,\sigma_1^{2}+\sigma_2^{2})$.
+\end{exercise}
+
+\begin{exercise}
+In \cref{prop:appA-marginal} the identity
+$\alpha^{-2}(\bI-\mathbf{W}\mathbf{M}^{-1}\mathbf{W}^\T)
+=(\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI)^{-1}$ was verified by direct
+multiplication. Derive it instead from the Woodbury identity
+$(\mathbf{C}+\mathbf{U}\mathbf{V}^\T)^{-1}
+=\mathbf{C}^{-1}-\mathbf{C}^{-1}\mathbf{U}(\bI+\mathbf{V}^\T\mathbf{C}^{-1}\mathbf{U})^{-1}
+\mathbf{V}^\T\mathbf{C}^{-1}$ with $\mathbf{C}=\alpha^{2}\bI$,
+$\mathbf{U}=\mathbf{V}=\mathbf{W}$. Explain why this is computationally
+preferable when $d\ll D$: the inverse on the right is $d\times d$ rather
+than $D\times D$.
+\end{exercise}
+
+\begin{exercise}[H]
+Take $D=2$, $d=1$, $\mathbf{W}=(1,1)^\T$, $\mub=\mathbf{0}$, $\alpha^{2}=1$,
+and $\mathbf{x}=(2,0)^\T$. Compute $\mathbf{M}$, the posterior mean
+$\mathbf{m}$ and variance $\alpha^{2}\mathbf{M}^{-1}$ from
+\cref{prop:appA-posterior}, and the marginal covariance
+$\mathbf{W}\mathbf{W}^\T+\alpha^{2}\bI$ from \cref{prop:appA-marginal}.
+Check that the posterior mean depends on $\mathbf{x}$ only through
+$\mathbf{W}^\T\mathbf{x}=x_1+x_2$, and interpret this in terms of the
+one-dimensional subspace spanned by $\mathbf{W}$.
+\end{exercise}
+
+% ======================================================================
+\section{Diffusion Reverse-Posterior Derivations}
+\label{sec:appB}
+% ======================================================================
+
+Section~4.4 of the book (Chapter~4 of these notes) states that the true
+reverse posterior $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$ of the
+DDPM forward process is Gaussian, and gives its mean and variance in closed
+form. The derivation follows the same idea as the PPCA computation of
+\cref{sec:appA}: once all relevant factors are Gaussian, collect the
+quadratic terms in the variable of interest and complete the square.
+
+% ----------------------------------------------------------------------
+\subsection{Setting and Bayes' rule}
+
+\begin{definition}[DDPM forward process and notation]\label{def:appB-forward}
+Fix a variance schedule $\beta_1,\dots,\beta_T\in(0,1)$ and set
+\[
+  \alpha_t=1-\beta_t,
+  \qquad
+  \bar\alpha_t=\prod_{s=1}^{t}\alpha_s,
+  \qquad\text{so that}\qquad
+  \bar\alpha_t=\alpha_t\,\bar\alpha_{t-1},\quad \bar\alpha_0=1 .
+\]
+The forward (noising) process is the Markov chain
+\[
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1})
+  =\Normal\bigl(\mathbf{x}_t\mid\sqrt{\alpha_t}\,\mathbf{x}_{t-1},\;(1-\alpha_t)\bI\bigr),
+\]
+and its closed-form marginal given $\mathbf{x}_0$ (Chapter~4) is
+\[
+  q(\mathbf{x}_t\mid\mathbf{x}_0)
+  =\Normal\bigl(\mathbf{x}_t\mid\sqrt{\bar\alpha_t}\,\mathbf{x}_0,\;(1-\bar\alpha_t)\bI\bigr).
+\]
+The \emph{reverse posterior} is the conditional
+$q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$ for $t\ge1$ (with
+$1-\bar\alpha_{t-1}>0$, i.e.\ $t\ge2$, in the formulas below; for $t=1$ the
+posterior is the point mass at $\mathbf{x}_0$).
+\end{definition}
+
+\begin{lemma}[Bayes' rule for the reverse posterior]\label{lem:appB-bayes}
+For the forward process of \cref{def:appB-forward},
+\[
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+  =\frac{q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)\,
+         q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)}{q(\mathbf{x}_t\mid\mathbf{x}_0)}
+  \;\propto\;
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1})\,q(\mathbf{x}_{t-1}\mid\mathbf{x}_0),
+\]
+where $\propto$ means equality up to a factor not depending on
+$\mathbf{x}_{t-1}$, and the two Gaussian factors are
+\[
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1})
+  =\Normal\bigl(\mathbf{x}_t\mid\sqrt{\alpha_t}\,\mathbf{x}_{t-1},(1-\alpha_t)\bI\bigr),
+  \qquad
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)
+  =\Normal\bigl(\mathbf{x}_{t-1}\mid\sqrt{\bar\alpha_{t-1}}\,\mathbf{x}_0,(1-\bar\alpha_{t-1})\bI\bigr).
+\]
+\end{lemma}
+\begin{proof}
+The first equality is Bayes' rule conditioned throughout on $\mathbf{x}_0$.
+The denominator $q(\mathbf{x}_t\mid\mathbf{x}_0)$ does not depend on
+$\mathbf{x}_{t-1}$, so as a function of $\mathbf{x}_{t-1}$ it is only a
+normalising constant. Because the forward process is Markovian,
+$q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)=q(\mathbf{x}_t\mid\mathbf{x}_{t-1})$,
+and the two factors are the forward transition and the closed-form marginal
+of \cref{def:appB-forward} evaluated at $t-1$.
+\end{proof}
+
+% ----------------------------------------------------------------------
+\subsection{The reverse posterior}
+
+\begin{theorem}[DDPM reverse posterior]\label{thm:appB-posterior}
+For the forward process of \cref{def:appB-forward} and $t\ge2$,
+\[
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+  =\Normal\bigl(\mathbf{x}_{t-1}\mid\tilde{\mub}_t(\mathbf{x}_t,\mathbf{x}_0),\;
+     \tilde\beta_t\bI\bigr),
+\]
+with
+\begin{equation}\label{eq:appB-mean-var}
+  \tilde{\mub}_t(\mathbf{x}_t,\mathbf{x}_0)
+  =\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\,\mathbf{x}_0
+   +\frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,\mathbf{x}_t,
+  \qquad
+  \tilde\beta_t=\frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t .
+\end{equation}
+This is the exact local reverse target that the learned denoising transition
+$\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ is asked to match inside the
+ELBO (Chapter~4).
+\end{theorem}
+\begin{proof}
+\emph{Step 1 (Bayes' rule).} By \cref{lem:appB-bayes},
+$q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)\propto
+q(\mathbf{x}_t\mid\mathbf{x}_{t-1})\,q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)$.
+
+\emph{Step 2 (product in exponential form).} Ignoring normalising constants
+that do not depend on $\mathbf{x}_{t-1}$,
+\begin{align*}
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+  &\propto \exp\Bigl(-\frac{1}{2(1-\alpha_t)}
+      \norm{\mathbf{x}_t-\sqrt{\alpha_t}\,\mathbf{x}_{t-1}}^{2}\Bigr)
+    \exp\Bigl(-\frac{1}{2(1-\bar\alpha_{t-1})}
+      \norm{\mathbf{x}_{t-1}-\sqrt{\bar\alpha_{t-1}}\,\mathbf{x}_0}^{2}\Bigr)\\
+  &= \exp\Bigl(-\frac{1}{2(1-\alpha_t)}
+      \norm{\mathbf{x}_t-\sqrt{\alpha_t}\,\mathbf{x}_{t-1}}^{2}
+      -\frac{1}{2(1-\bar\alpha_{t-1})}
+      \norm{\mathbf{x}_{t-1}-\sqrt{\bar\alpha_{t-1}}\,\mathbf{x}_0}^{2}\Bigr).
+\end{align*}
+
+\emph{Step 3 (expand the quadratic terms in $\mathbf{x}_{t-1}$).} Expanding
+the two squared norms,
+\begin{align*}
+  \norm{\mathbf{x}_t-\sqrt{\alpha_t}\,\mathbf{x}_{t-1}}^{2}
+  &= \mathbf{x}_t^\T\mathbf{x}_t
+     -2\sqrt{\alpha_t}\,\mathbf{x}_t^\T\mathbf{x}_{t-1}
+     +\alpha_t\,\mathbf{x}_{t-1}^\T\mathbf{x}_{t-1},\\
+  \norm{\mathbf{x}_{t-1}-\sqrt{\bar\alpha_{t-1}}\,\mathbf{x}_0}^{2}
+  &= \mathbf{x}_{t-1}^\T\mathbf{x}_{t-1}
+     -2\sqrt{\bar\alpha_{t-1}}\,\mathbf{x}_{t-1}^\T\mathbf{x}_0
+     +\bar\alpha_{t-1}\,\mathbf{x}_0^\T\mathbf{x}_0 .
+\end{align*}
+Substituting into the exponent and dropping the terms
+$\mathbf{x}_t^\T\mathbf{x}_t$ and $\mathbf{x}_0^\T\mathbf{x}_0$, which are
+independent of $\mathbf{x}_{t-1}$,
+\[
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+  \propto\exp\biggl(
+    -\frac12\Bigl[\frac{\alpha_t}{1-\alpha_t}+\frac{1}{1-\bar\alpha_{t-1}}\Bigr]
+      \mathbf{x}_{t-1}^\T\mathbf{x}_{t-1}
+    +\Bigl[\frac{\sqrt{\alpha_t}}{1-\alpha_t}\mathbf{x}_t
+      +\frac{\sqrt{\bar\alpha_{t-1}}}{1-\bar\alpha_{t-1}}\mathbf{x}_0\Bigr]^\T
+      \mathbf{x}_{t-1}\biggr).
+\]
+This is the standard Gaussian quadratic form
+$-\tfrac12 A\,\mathbf{x}_{t-1}^\T\mathbf{x}_{t-1}+\mathbf{b}^\T\mathbf{x}_{t-1}$
+with scalar precision coefficient $A$ and vector $\mathbf{b}$,
+\begin{equation}\label{eq:appB-Ab}
+  A=\frac{\alpha_t}{1-\alpha_t}+\frac{1}{1-\bar\alpha_{t-1}},
+  \qquad
+  \mathbf{b}=\frac{\sqrt{\alpha_t}}{1-\alpha_t}\,\mathbf{x}_t
+    +\frac{\sqrt{\bar\alpha_{t-1}}}{1-\bar\alpha_{t-1}}\,\mathbf{x}_0 .
+\end{equation}
+
+\emph{Step 4 (complete the square).} By \cref{lem:appA-cts-matrix} with
+precision matrix $A\bI$ (positive definite since $A>0$),
+\[
+  -\tfrac12 A\,\mathbf{x}^\T\mathbf{x}+\mathbf{b}^\T\mathbf{x}
+  = -\tfrac12 A\,\norm{\mathbf{x}-A^{-1}\mathbf{b}}^{2}+\text{constant},
+\]
+so by \cref{cor:appA-readoff} the posterior is Gaussian with isotropic
+covariance $\tilde\beta_t\bI$ and mean $\tilde{\mub}_t$, where
+\[
+  \tilde\beta_t=A^{-1},\qquad \tilde{\mub}_t=A^{-1}\mathbf{b}.
+\]
+\emph{Simplify $A$.} Putting the two fractions over a common denominator,
+\begin{align*}
+  A &= \frac{\alpha_t}{1-\alpha_t}+\frac{1}{1-\bar\alpha_{t-1}}
+     = \frac{\alpha_t(1-\bar\alpha_{t-1})+(1-\alpha_t)}{(1-\alpha_t)(1-\bar\alpha_{t-1})}\\
+    &= \frac{1-\bar\alpha_t}{\beta_t(1-\bar\alpha_{t-1})},
+\end{align*}
+because the numerator is
+$\alpha_t-\alpha_t\bar\alpha_{t-1}+1-\alpha_t=1-\bar\alpha_t$ (using
+$\bar\alpha_t=\alpha_t\bar\alpha_{t-1}$) and $1-\alpha_t=\beta_t$ in the
+denominator. Hence
+\[
+  \tilde\beta_t=A^{-1}=\frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t .
+\]
+\emph{Compute the mean.} Using $\tilde{\mub}_t=A^{-1}\mathbf{b}=\tilde\beta_t\mathbf{b}$,
+$1-\alpha_t=\beta_t$ and the value of $\tilde\beta_t$ just found,
+\begin{align*}
+  \tilde{\mub}_t
+  &= \tilde\beta_t\Bigl(\frac{\sqrt{\alpha_t}}{1-\alpha_t}\,\mathbf{x}_t
+     +\frac{\sqrt{\bar\alpha_{t-1}}}{1-\bar\alpha_{t-1}}\,\mathbf{x}_0\Bigr)\\
+  &= \frac{1-\bar\alpha_{t-1}}{1-\bar\alpha_t}\,\beta_t
+     \Bigl(\frac{\sqrt{\alpha_t}}{\beta_t}\,\mathbf{x}_t
+     +\frac{\sqrt{\bar\alpha_{t-1}}}{1-\bar\alpha_{t-1}}\,\mathbf{x}_0\Bigr)
+     \quad\text{(substitute } \tilde\beta_t,\ 1-\alpha_t=\beta_t\text{)}\\
+  &= \frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\,\mathbf{x}_t
+     +\frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\,\mathbf{x}_0
+     \quad\text{(cancel } \beta_t \text{ and } 1-\bar\alpha_{t-1}\text{)}.
+\end{align*}
+
+\emph{Step 5 (final result).} Putting everything together,
+$q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+=\Normal(\mathbf{x}_{t-1}\mid\tilde{\mub}_t(\mathbf{x}_t,\mathbf{x}_0),\tilde\beta_t\bI)$
+with $\tilde{\mub}_t$ and $\tilde\beta_t$ as in \eqref{eq:appB-mean-var}.
+\end{proof}
+
+The same result can be read off from \cref{lem:appA-product}: as a function
+of $\mathbf{x}_{t-1}$, the factor
+$\Normal(\mathbf{x}_t\mid\sqrt{\alpha_t}\mathbf{x}_{t-1},(1-\alpha_t)\bI)$ is
+proportional to
+$\Normal(\mathbf{x}_{t-1}\mid\mathbf{x}_t/\sqrt{\alpha_t},\;\tfrac{1-\alpha_t}{\alpha_t}\bI)$,
+so the two precisions $\alpha_t/(1-\alpha_t)$ and $1/(1-\bar\alpha_{t-1})$
+add to give $A$ in \eqref{eq:appB-Ab}, and the posterior mean is the
+precision-weighted average of $\mathbf{x}_t/\sqrt{\alpha_t}$ and
+$\sqrt{\bar\alpha_{t-1}}\mathbf{x}_0$.
+
+\begin{example}[A two-step numerical instance]\label{ex:appB-numeric}
+Let $\beta_1=0.1$, $\beta_2=0.2$, so $\alpha_1=0.9$, $\alpha_2=0.8$,
+$\bar\alpha_1=0.9$, $\bar\alpha_2=0.72$. For $t=2$, \eqref{eq:appB-Ab} gives
+$A=\frac{0.8}{0.2}+\frac{1}{0.1}=4+10=14$, and the closed form agrees:
+$\frac{1-\bar\alpha_2}{\beta_2(1-\bar\alpha_1)}=\frac{0.28}{0.2\times0.1}=14$.
+Hence $\tilde\beta_2=1/14=\frac{1-\bar\alpha_1}{1-\bar\alpha_2}\beta_2
+=\frac{0.1}{0.28}\times0.2\approx0.0714$, and
+\[
+  \tilde{\mub}_2
+  =\frac{\sqrt{0.9}\times0.2}{0.28}\,\mathbf{x}_0
+   +\frac{\sqrt{0.8}\times0.1}{0.28}\,\mathbf{x}_2
+  \approx 0.678\,\mathbf{x}_0+0.319\,\mathbf{x}_2 .
+\]
+The posterior variance $\tilde\beta_2\approx0.071$ is smaller than both the
+forward step variance $\beta_2=0.2$ and the marginal variance
+$1-\bar\alpha_1=0.1$ of $\mathbf{x}_1$ given $\mathbf{x}_0$, as expected
+when two Gaussian sources of information about $\mathbf{x}_1$ are combined.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Carry out Step~3 of the proof of \cref{thm:appB-posterior} in one dimension
+($\mathbf{x}_t=x_t\in\R$), writing out all six terms of the expanded
+exponent, and identify which two are dropped and why.
+\end{exercise}
+
+\begin{exercise}[H]
+Show directly that the two coefficients in $\tilde{\mub}_t$ satisfy
+\[
+  \frac{\sqrt{\bar\alpha_{t-1}}\,\beta_t}{1-\bar\alpha_t}\cdot\frac{1}{\sqrt{\bar\alpha_{t-1}}}
+  +\frac{\sqrt{\alpha_t}\,(1-\bar\alpha_{t-1})}{1-\bar\alpha_t}\cdot\sqrt{\alpha_t}
+  =1,
+\]
+and interpret this as the statement that $\tilde{\mub}_t$ is a convex
+combination of the two ``candidate'' estimates
+$\sqrt{\bar\alpha_{t-1}}\mathbf{x}_0$ and $\mathbf{x}_t/\sqrt{\alpha_t}$ of
+$\mathbf{x}_{t-1}$, with weights proportional to their precisions
+(cf.\ \cref{lem:appA-product}).
+\end{exercise}
+
+\begin{exercise}
+Using the closed-form marginal of \cref{def:appB-forward}, write
+$\mathbf{x}_t=\sqrt{\bar\alpha_t}\,\mathbf{x}_0+\sqrt{1-\bar\alpha_t}\,\epsb$
+with $\epsb\sim\Normal(\mathbf{0},\bI)$, solve for $\mathbf{x}_0$ in terms of
+$\mathbf{x}_t$ and $\epsb$, and substitute into
+\eqref{eq:appB-mean-var} to show that
+\[
+  \tilde{\mub}_t
+  =\frac{1}{\sqrt{\alpha_t}}\Bigl(\mathbf{x}_t
+    -\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\,\epsb\Bigr).
+\]
+(Hint: use $\bar\alpha_t=\alpha_t\bar\alpha_{t-1}$ to combine the
+$\mathbf{x}_t$ coefficients, as in the simplification of $A$.) This is the
+form matched by the noise-prediction parameterisation of Chapter~4.
+\end{exercise}
+
+\begin{exercise}[H]
+Verify the limiting cases of \cref{thm:appB-posterior}: (a) as
+$\beta_t\to0$ (so $\alpha_t\to1$ and $\bar\alpha_t\to\bar\alpha_{t-1}$),
+show $\tilde\beta_t\to0$ and $\tilde{\mub}_t\to\mathbf{x}_t$;
+(b) for $t=2$ with $\bar\alpha_1=\alpha_1$, show that
+$\tilde\beta_2=\beta_1\beta_2/(1-\alpha_1\alpha_2)$ and check it against
+\cref{ex:appB-numeric}.
+\end{exercise}

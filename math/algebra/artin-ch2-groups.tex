@@ -1,0 +1,1127 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\lcm}{lcm}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Artin, \emph{Algebra} (2nd ed.), Chapter 2\\[2pt]
+\large Groups\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, proposition, theorem and corollary of Chapter~2 is stated
+with the book's numbering. Section $k$ here is Artin's \S2.$k$. Each result is followed by an
+outline of the book's argument when the argument has steps worth separating. Every step the book
+skips (``it is easy to check'', ``the other proofs are analogous'', ``we omit the verification'',
+``similar'', ``left as an exercise'', or a result stated with $\square$ and no proof) is marked
+\gapref{gap:inv} and points to a numbered \emph{gap exercise}. Gap exercises are numbered by section,
+so Exercise~8.3 belongs to \S2.8. Doing every gap exercise in a section gives a complete proof of
+that section's results, using only earlier material.
+
+Where a gap is (part of) one of the book's end-of-chapter exercises, that is noted as
+``(= Book Ex.~$n$)''. The last two sections list claims the chapter makes but proves elsewhere,
+and cross-reference gap exercises with book exercises.
+
+Notation: $G$ is a group written multiplicatively with identity $1$, unless stated otherwise.
+$|S|$ is the number of elements of a set $S$. For subsets $A,B\subseteq G$,
+$AB=\{ab: a\in A,\ b\in B\}$ and $gA=\{ga:a\in A\}$.
+
+%======================================================================
+\section{Laws of composition (\S2.1)}
+%======================================================================
+
+\begin{defn}{Definition (law of composition)}
+A \emph{law of composition} on a set $S$ is a map $S\times S\to S$, $(a,b)\mapsto ab$. It is
+\emph{associative} if $(ab)c=a(bc)$ for all $a,b,c$ (2.1.1), and \emph{commutative} if $ab=ba$ for
+all $a,b$ (2.1.2). Additive notation $a+b$ is reserved for commutative laws.
+\end{defn}
+
+\begin{gap}[Composition of maps]\label{gap:comp}
+\begin{enumerate}[(a)]
+\item Let $T$ be a set. Prove that composition $(g,f)\mapsto g\circ f$ on maps $T\to T$ is associative,
+by evaluating $((h\circ g)\circ f)(t)$ and $(h\circ(g\circ f))(t)$.
+\item For $T=\{a,b\}$, verify the multiplication table (2.1.3) for the four maps
+$i,\tau,\alpha,\beta$. Confirm $\tau\circ\alpha=\beta$ and $\alpha\circ\tau=\alpha$, so the law is not commutative.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 2.1.4 (general associativity)}
+Let an associative law of composition be given on $S$. There is a unique way to define, for every
+$n\ge1$, a product $[a_1\cdots a_n]$ of $n$ elements of $S$ such that
+(i) $[a_1]=a_1$; (ii) $[a_1a_2]=a_1a_2$; (iii) for every $1\le i<n$,
+$[a_1\cdots a_n]=[a_1\cdots a_i][a_{i+1}\cdots a_n]$.
+\end{result}
+
+\begin{outline}
+Induction on $n$. Define $[a_1\cdots a_n]=[a_1\cdots a_{n-1}][a_n]$. Uniqueness: (iii) with
+$i=n-1$ forces this. Existence: check (iii) for $i<n-1$ by a four-line computation using the
+induction hypothesis twice and associativity once \gapref{gap:genassoc}.
+\end{outline}
+
+\begin{gap}\label{gap:genassoc}
+\begin{enumerate}[(a)]
+\item State the induction hypothesis precisely. It must cover both existence and uniqueness for
+\emph{all} $r\le n-1$, since the computation applies it to the strings $a_1\cdots a_{n-1}$ and
+$a_{i+1}\cdots a_n$ of different lengths.
+\item Write out the four-line computation and label each equality. Which equality uses the
+induction hypothesis for the string $a_{i+1}\cdots a_{n-1}a_n$, and why does that string have length $<n$?
+\item Explain why the uniqueness argument shows any two products satisfying (i)--(iii) agree.
+\item Conclude that \emph{every} way of bracketing $a_1a_2\cdots a_n$ (in this order) gives the same
+element. \emph{Hint:} any bracketing has an outermost split $(\cdots)(\cdots)$; induct on $n$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (identity)}
+An \emph{identity} is an element $e$ with $ea=a=ae$ for all $a$ (2.1.5). There is at most one:
+$e=ee'=e'$. It is written $1$ (multiplicatively) or $0$ (additively).
+\end{defn}
+
+\begin{defn}{Definition (invertible, inverse)}
+Let the law be associative with identity $1$. Then $a$ is \emph{invertible} if there is $b$ with $ab=1$ and
+$ba=1$. Such a $b$ is the \emph{inverse} $a^{-1}$ (additively $-a$).
+\end{defn}
+
+\begin{result}{Properties of inverses (listed without proof)}
+\begin{itemize}
+\item If $la=1$ and $ar=1$, then $l=r$, $a$ is invertible, and $r=a^{-1}$.
+\item If $a$ is invertible, its inverse is unique.
+\item If $a,b$ are invertible, so is $ab$, and $(ab)^{-1}=b^{-1}a^{-1}$.
+\item An element may have a left inverse or a right inverse without being invertible.
+\end{itemize}
+\end{result}
+
+\begin{gap}[= Book Ex.~1.2 and 1.3]\label{gap:inv}
+\begin{enumerate}[(a)]
+\item Prove the first bullet: $l=l(ar)=(la)r=r$.
+\item Deduce the second bullet from the first.
+\item Prove the third bullet by checking both $(ab)(b^{-1}a^{-1})=1$ and $(b^{-1}a^{-1})(ab)=1$.
+Which associativity statement (Prop.~2.1.4) are you using?
+\item (= Book Ex.~1.3) For the shift $s:\N\to\N$, $s(n)=n+1$, show $s$ has no right inverse but has
+infinitely many left inverses.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (powers)}
+For $n>0$: $a^n=a\cdots a$ ($n$ factors), $a^0=1$, and if $a$ is invertible $a^{-n}=(a^{-1})^n$.
+Additively: $na$.
+\end{defn}
+
+\begin{gap}[The rules for powers, stated without proof]\label{gap:powers}
+Let $a$ be invertible.
+\begin{enumerate}[(a)]
+\item Show $(a^n)^{-1}=a^{-n}$ for $n\ge0$ (third bullet above and induction).
+\item Prove $a^ra^s=a^{r+s}$ for all $r,s\in\Z$. Do $r,s\ge0$ by Prop.~2.1.4. Then handle
+the sign cases using $aa^{-1}=1$ to cancel adjacent factors.
+\item Prove $(a^r)^s=a^{rs}$ for all $r,s\in\Z$ (induct on $s\ge0$ using (b), then use (a) for $s<0$).
+\item Show that if $ab=ba$ then $(ab)^n=a^nb^n$, and give an example in a non-commutative setting where this fails.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Groups and subgroups (\S2.2)}
+%======================================================================
+
+\begin{defn}{Definition (group, abelian group, order)}
+A \emph{group} is a set $G$ with an associative law of composition that has an identity $1$, in
+which every element has an inverse. It is \emph{abelian} if the law is commutative. The \emph{order}
+$|G|$ is the number of elements (2.2.1). $G$ is \emph{finite} or \emph{infinite} accordingly.
+Standard examples (2.2.2): $\Z^+$, $\R^+$, $\R^\times$, $\C^+$, $\C^\times$.
+\end{defn}
+
+\begin{result}{Proposition 2.2.3 (Cancellation Law)}
+If $ab=ac$ or $ba=ca$, then $b=c$. If $ab=a$ or $ba=a$, then $b=1$.
+\end{result}
+
+\begin{gap}[``The other proofs are analogous'']\label{gap:cancel}
+\begin{enumerate}[(a)]
+\item Prove all four statements. For the last two, write $a=a1$.
+\item Give a $2\times2$ matrix example where $AB=AC$ but $B\ne C$, and say which hypothesis fails.
+\item Show: in a group, the equations $ax=b$ and $ya=b$ have unique solutions $x,y$. Conclude
+that each row and each column of a finite group's multiplication table is a permutation of $G$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (general linear group, permutations, symmetric group)}
+$\GL_n=\{n\times n$ invertible matrices$\}$ under matrix multiplication (2.2.4). A
+\emph{permutation} of a set $T$ is a bijective map $T\to T$. The permutations of $T$ form a group under
+composition. $S_n$ is the group of permutations of $\{1,\dots,n\}$ (2.2.5).
+\end{defn}
+
+\begin{gap}\label{gap:perm}
+\begin{enumerate}[(a)]
+\item Show a map $f:T\to T$ has a two-sided inverse function if and only if it is bijective.
+\item Using (a) and Ex.~\ref{gap:comp}(a), show the permutations of $T$ form a group.
+\item (= Book Ex.~2.2) More generally, show the invertible elements of any set with an associative
+law and identity form a group. Deduce that $\GL_n$ is a group.
+\item Show $|S_n|=n!$ by induction on $n$ (count the possible values $p(n)$, then the remaining bijections).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (groups of order 2)}
+There is essentially only one group of order two: its law must be $11=1$, $1g=g1=g$, $gg=1$.
+\end{result}
+
+\begin{gap}\label{gap:order2}
+Justify $gg\ne g$ using Prop.~2.2.3, and conclude $gg=1$. Then show the same idea gives a unique law on
+a set of order $3$, namely $\{1,g,g^2\}$. \emph{Hint:} is $gg=1$ possible when $|G|=3$? Use
+Ex.~\ref{gap:cancel}(c) on the row of $g$.
+\end{gap}
+
+\begin{result}{The usual presentation of $S_3$ (2.2.6), (2.2.7)}
+With $x=(123)$ and $y=(12)$: $x^3=1$, $y^2=1$, $yx=x^2y$. The six elements
+$1,x,x^2,y,xy,x^2y$ are distinct, so $S_3=\{1,x,x^2,y,xy,x^2y\}$, which is not abelian.
+\end{result}
+
+\begin{gap}[``easy to verify''; ``using the cancellation law, one sees'']\label{gap:S3}
+\begin{enumerate}[(a)]
+\item Verify the three relations by computing with the permutations. Recall the book's
+convention: $qp=q\circ p$ (apply $p$ first).
+\item Using only the relations and cancellation, show the six listed elements are distinct.
+(Suppose two are equal and cancel down to $x^k=1$ with $0<k<3$, or $x^k=y$, or $y=1$, and
+check against the permutations.)
+\item Verify the computation (2.2.8), $x^{-1}y^{-1}x^2y=1$, step by step.
+\item (= Book Ex.~2.1) Write out the full multiplication table of $S_3$ from the relations.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition 2.2.9 (subgroup)}
+A subset $H\subseteq G$ is a \emph{subgroup} if it is closed ($a,b\in H\Rightarrow ab\in H$), contains $1$,
+and is closed under inverses. $G$ and $\{1\}$ are subgroups. A subgroup is \emph{proper} if it
+is neither of these.
+\end{defn}
+
+\begin{gap}[Associativity is inherited; equivalent tests]\label{gap:subgp}
+\begin{enumerate}[(a)]
+\item Show that if $H$ satisfies (2.2.9), the induced law makes $H$ a group. Why is
+associativity automatic?
+\item (= Book Ex.~2.5) Conversely, suppose $H\subseteq G$ is a group under the induced law with
+\emph{some} identity $e_H$. Show $e_H=1$, and that inverses in $H$ are inverses in $G$.
+\item Show $H\ne\emptyset$ is a subgroup if and only if $ab^{-1}\in H$ for all $a,b\in H$.
+\item Show any intersection of subgroups is a subgroup.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Examples 2.2.10}
+(a) The unit circle $\{z\in\C:|z|=1\}$ is a subgroup of $\C^\times$ (the circle group).
+(b) $\SL_n(\R)=\{A:\det A=1\}$ is a subgroup of $\GL_n(\R)$ (2.2.11).
+Also: the invertible upper triangular $2\times2$ real matrices form a subgroup of $\GL_2$.
+\end{result}
+
+\begin{gap}[``often very easy to verify \dots\ we may not carry the verification out'']\label{gap:subex}
+Verify (2.2.9) for each of the three examples. For the triangular matrices, compute the product and
+the inverse of $\begin{psmallmatrix}a&b\\0&d\end{psmallmatrix}$ explicitly.
+\end{gap}
+
+%======================================================================
+\section{Subgroups of the additive group of integers (\S2.3)}
+%======================================================================
+
+\begin{defn}{Definition (subgroups of $\Z^+$, $\Z a$)}
+In additive notation a subgroup $S$ of $\Z^+$ is closed under $+$, contains $0$, and is closed under
+$a\mapsto-a$ (2.3.1). For $a\in\Z$, $\Z a=\{ka:k\in\Z\}$ (2.3.2).
+\end{defn}
+
+\begin{gap}\label{gap:Za}
+Show $\Z a$ is a subgroup of $\Z^+$, and that $\Z a=\Z(-a)$.
+\end{gap}
+
+\begin{result}{Theorem 2.3.3}
+Let $S$ be a subgroup of $\Z^+$. Either $S=\{0\}$, or $S=\Z a$ where $a$ is the smallest positive
+integer in $S$.
+\end{result}
+
+\begin{outline}
+$S\ne\{0\}$ contains a positive integer, so it has a least one, $a$ \gapref{gap:wo}. Then
+$\Z a\subseteq S$ by closure and induction. For $n\in S$ write $n=qa+r$, $0\le r<a$
+\gapref{gap:wo}. Then $r=n-qa\in S$, so $r=0$ by minimality of $a$.
+\end{outline}
+
+\begin{gap}[Well-ordering and division with remainder]\label{gap:wo}
+\begin{enumerate}[(a)]
+\item State the well-ordering principle and use it to justify ``the smallest positive integer in $S$''.
+\item Prove division with remainder: for $n\in\Z$ and $a>0$ there are unique $q,r$ with $n=qa+r$,
+$0\le r<a$. \emph{Hint:} let $r$ be the least element of $\{n-qa:q\in\Z\}\cap\Z_{\ge0}$. Why is
+that set nonempty? (The OCR reads ``$0<r<a$''; the correct range is $0\le r<a$.)
+\item In the proof, ``closure and induction show $ka\in S$'': write that induction.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (gcd, relatively prime)}
+For $a,b$ not both $0$, $\Z a+\Z b=\{ra+sb\}$ (2.3.4) is a subgroup. By Theorem~2.3.3,
+$\Z a+\Z b=\Z d$ for a unique $d>0$, the \emph{greatest common divisor} $\gcd(a,b)$. Nonzero $a,b$ are
+\emph{relatively prime} if $1$ is their only common positive divisor.
+\end{defn}
+
+\begin{gap}\label{gap:Zab}
+\begin{enumerate}[(a)]
+\item Show $\Z a+\Z b$ is a subgroup and that it is the \emph{smallest} subgroup containing $a$ and $b$.
+\item Why is the positive generator $d$ unique? (If $\Z d=\Z d'$ with $d,d'>0$, then $d\mid d'$ and $d'\mid d$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 2.3.5}
+With $d=\gcd(a,b)$: (a) $d\mid a$ and $d\mid b$; (b) if $e\mid a$ and $e\mid b$ then $e\mid d$;
+(c) $d=ra+sb$ for some integers $r,s$.
+\end{result}
+
+\begin{gap}[The Euclidean algorithm]\label{gap:euclid}
+\begin{enumerate}[(a)]
+\item If $a=qb+r$, show $\Z a+\Z b=\Z b+\Z r$, hence $\gcd(a,b)=\gcd(b,r)$.
+\item Prove that repeated division terminates and that the last nonzero remainder is $\gcd(a,b)$.
+\item Run it on $314,136$ and back-substitute to find $r,s$ with $2=314r+136s$.
+(= Book Ex.~3.1 for $123,321$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 2.3.6}
+$a,b$ are relatively prime if and only if $ra+sb=1$ for some integers $r,s$.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:relprime}
+Prove Corollary~2.3.6 in both directions from Prop.~2.3.5.
+\end{gap}
+
+\begin{result}{Corollary 2.3.7 (Euclid's lemma)}
+If a prime $p$ divides $ab$, then $p\mid a$ or $p\mid b$.
+\end{result}
+
+\begin{gap}\label{gap:euclidlemma}
+In the proof, justify ``Since $p$ does not divide $a$, $\gcd(a,p)=1$''. Extend by induction:
+if $p\mid a_1\cdots a_k$ then $p\mid a_i$ for some $i$.
+\end{gap}
+
+\begin{defn}{Definition (lcm)}
+For nonzero $a,b$, $\Z a\cap\Z b$ is a nonzero subgroup, so it equals $\Z m$ for a unique $m>0$, the
+\emph{least common multiple} $\lcm(a,b)$.
+\end{defn}
+
+\begin{gap}\label{gap:lcm}
+Show $\Z a\cap\Z b$ is a subgroup (Ex.~\ref{gap:subgp}(d)) and is nonzero.
+\end{gap}
+
+\begin{result}{Proposition 2.3.8}
+With $m=\lcm(a,b)$: (a) $a\mid m$ and $b\mid m$; (b) if $a\mid n$ and $b\mid n$ then $m\mid n$.
+\end{result}
+
+\begin{result}{Corollary 2.3.9}
+For positive $a,b$ with $d=\gcd(a,b)$ and $m=\lcm(a,b)$: $ab=dm$.
+\end{result}
+
+\begin{gap}\label{gap:abdm}
+In the proof, justify ``$m$ divides $ab/d$, and $dm$ divides $ab$'' and ``both terms $ram$, $sbm$ are
+divisible by $ab$''. Then prove: if positive integers $u,v$ divide each other, $u=v$.
+\end{gap}
+
+%======================================================================
+\section{Cyclic groups (\S2.4)}
+%======================================================================
+
+\begin{defn}{Definition (cyclic subgroup)}
+The \emph{cyclic subgroup generated by $x$} is
+\[\gen x=\{\dots,x^{-2},x^{-1},1,x,x^2,\dots\}\qquad(2.4.1).\]
+\end{defn}
+
+\begin{gap}\label{gap:cyc}
+Show $\gen x$ is a subgroup (use Ex.~\ref{gap:powers}) and that it is the smallest subgroup containing $x$.
+\end{gap}
+
+\begin{result}{Proposition 2.4.2}
+Let $S=\{k\in\Z: x^k=1\}$.
+(a) $S$ is a subgroup of $\Z^+$.
+(b) $x^r=x^s$ if and only if $r-s\in S$.
+(c) If $S\ne\{0\}$, then $S=\Z n$ for some $n>0$; the powers $1,x,\dots,x^{n-1}$ are the distinct
+elements of $\gen x$, and $|\gen x|=n$.
+\end{result}
+
+\begin{gap}[``(b) follows from the Cancellation Law'']\label{gap:242}
+\begin{enumerate}[(a)]
+\item Prove (b): $x^r=x^s\iff x^{r-s}=1$, using Ex.~\ref{gap:powers}(b) and Prop.~2.2.3.
+\item In (c), spell out why $1,x,\dots,x^{n-1}$ are distinct: if $x^i=x^j$ with $0\le i<j<n$, then
+$j-i\in S$ is a positive element smaller than $n$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (order of an element, cyclic group)}
+$x$ has \emph{order} $n$ if $n$ is the least positive integer with $x^n=1$, equivalently
+$|\gen x|=n$. Then $\gen x$ is a \emph{cyclic group of order $n$}. If $x^n\ne1$ for all $n>0$, $x$ has
+\emph{infinite order} and $\gen x$ is \emph{infinite cyclic}.
+\end{defn}
+
+\begin{gap}[Claims in the text]\label{gap:orderclaims}
+\begin{enumerate}[(a)]
+\item Show the identity is the only element of order $1$, and that in $S_3$, $x$ has order $3$ and $y$ order $2$.
+\item Show $\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ has infinite order (compute its $n$th power), and that
+$A=\begin{psmallmatrix}1&-1\\1&0\end{psmallmatrix}$ has order $6$. (Compute $A^2$ and $A^3=-I$, or use
+$A^2-A+I=0$.)
+\item Show that if $x$ has infinite order, then the powers $x^k$ are pairwise distinct.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 2.4.3}
+Let $x$ have order $n$ and $k=nq+r$ with $0\le r<n$. Then $x^k=x^r$; $x^k=1$ iff $r=0$; and
+the order of $x^k$ is $n/d$ with $d=\gcd(k,n)$.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:243}
+\begin{enumerate}[(a)]
+\item Prove the first two bullets from Prop.~2.4.2.
+\item Prove the third. $(x^k)^m=1\iff n\mid km\iff\frac nd\mid\frac kd m\iff\frac nd\mid m$. Justify the
+last step: $\gcd(n/d,k/d)=1$ (Book Ex.~3.3(b)) and Euclid's lemma generalised to
+``$u\mid vw$, $\gcd(u,v)=1\Rightarrow u\mid w$'' (prove it with Cor.~2.3.6).
+\item (Corollary, = Book Ex.~4.6(b)) $x^k$ generates $\gen x$ iff $\gcd(k,n)=1$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (subgroup generated by a subset)}
+For $U\subseteq G$, the subgroup generated by $U$ is the smallest subgroup containing $U$. It consists
+of all products of strings of elements of $U$ and their inverses. $U$ \emph{generates} $G$ if this
+is $G$.
+\end{defn}
+
+\begin{gap}\label{gap:genU}
+Let $W$ be the set of all finite products $u_1^{\pm1}\cdots u_k^{\pm1}$ ($u_i\in U$), with the empty product $=1$.
+Show $W$ is a subgroup, that $W$ is contained in every subgroup containing $U$, and that $W$ equals the
+intersection of all subgroups containing $U$. Why does the book need inverses in general, but not for
+finite $G$? (\emph{Hint:} in a finite group, $u^{-1}=u^{m-1}$ where $m$ is the order of $u$.)
+\end{gap}
+
+\begin{result}{Examples (2.4.4)--(2.4.6)}
+The \emph{Klein four group} $V=\{\pm\begin{psmallmatrix}1&0\\0&1\end{psmallmatrix},\pm\begin{psmallmatrix}-1&0\\0&1\end{psmallmatrix}\}$
+is not cyclic, and any two non-identity elements generate it. The \emph{quaternion group}
+$H=\{\pm\mathbf 1,\pm\mathbf i,\pm\mathbf j,\pm\mathbf k\}$ of $2\times2$ complex matrices satisfies
+$\mathbf i^2=\mathbf j^2=\mathbf k^2=-\mathbf 1$, $\mathbf{ij}=-\mathbf{ji}=\mathbf k$,
+$\mathbf{jk}=-\mathbf{kj}=\mathbf i$, $\mathbf{ki}=-\mathbf{ik}=\mathbf j$, and $\mathbf i,\mathbf j$ generate $H$.
+\end{result}
+
+\begin{gap}[``Computation leads to the formulas'']\label{gap:quat}
+\begin{enumerate}[(a)]
+\item For $V$: show every element has order $\le2$, so $V$ is not cyclic, and any two non-identity
+elements generate $V$.
+\item With $\mathbf i=\begin{psmallmatrix}i&0\\0&-i\end{psmallmatrix}$,
+$\mathbf j=\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$, $\mathbf k=\begin{psmallmatrix}0&i\\i&0\end{psmallmatrix}$,
+verify the relations (2.4.6). Show the eight matrices are closed under multiplication and inverses,
+and that $\mathbf i,\mathbf j$ generate $H$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Homomorphisms (\S2.5)}
+%======================================================================
+
+\begin{defn}{Definition (homomorphism)}
+A map $\varphi:G\to G'$ with $\varphi(ab)=\varphi(a)\varphi(b)$ for all $a,b$ (2.5.1). Examples: the
+trivial homomorphism, and the inclusion of a subgroup.
+\end{defn}
+
+\begin{result}{Examples 2.5.2}
+$\det:\GL_n(\R)\to\R^\times$; the sign $\sigma:S_n\to\{\pm1\}$; $\exp:\R^+\to\R^\times$;
+$\Z^+\to G$, $n\mapsto a^n$; $|\cdot|:\C^\times\to\R^\times$.
+\end{result}
+
+\begin{gap}\label{gap:homex}
+Verify that each map in Examples~2.5.2 is a homomorphism. For $\det$ and $\sigma$ cite the relevant
+fact from Chapter~1 (multiplicativity of $\det$, and of sign). For $n\mapsto a^n$ use Ex.~\ref{gap:powers}(b).
+\end{gap}
+
+\begin{result}{Proposition 2.5.3}
+(a) $\varphi(a_1\cdots a_k)=\varphi(a_1)\cdots\varphi(a_k)$. (b) $\varphi(1)=1$. (c) $\varphi(a^{-1})=\varphi(a)^{-1}$.
+\end{result}
+
+\begin{gap}\label{gap:253}
+Write out the induction for (a). Also show $\varphi(a^n)=\varphi(a)^n$ for all $n\in\Z$.
+\end{gap}
+
+\begin{defn}{Definition (image, kernel)}
+$\im\varphi=\{x\in G':x=\varphi(a)$ for some $a\}$ (2.5.4) and
+$\ker\varphi=\{a\in G:\varphi(a)=1\}$ (2.5.5). The kernel of $\sigma$ is the \emph{alternating group}
+$A_n$ (2.5.6), and the kernel of $\det$ is $\SL_n$.
+\end{defn}
+
+\begin{gap}[``we omit the other verifications''; ``and so on'']\label{gap:imker}
+\begin{enumerate}[(a)]
+\item Complete the proof that $\im\varphi$ is a subgroup of $G'$ (identity and inverses, via Prop.~2.5.3).
+\item Complete the proof that $\ker\varphi$ is a subgroup of $G$.
+\item Show the image of $n\mapsto a^n$ is $\gen a$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (left coset)}
+For a subgroup $H$ and $a\in G$: $aH=\{ah:h\in H\}$ (2.5.7).
+\end{defn}
+
+\begin{result}{Proposition 2.5.8}
+Let $K=\ker\varphi$. The following are equivalent: $\varphi(a)=\varphi(b)$; $a^{-1}b\in K$; $b\in aK$; $bK=aK$.
+\end{result}
+
+\begin{gap}[``Their equivalence with the other bullets follows'']\label{gap:258}
+Prove $a^{-1}b\in K\iff b\in aK$ and $b\in aK\iff bK=aK$. For the last, show $b=ak\Rightarrow bK=akK=aK$,
+using $kK=K$ for $k\in K$ (why?). For the converse use $b\in bK$.
+\end{gap}
+
+\begin{result}{Corollary 2.5.9}
+$\varphi$ is injective if and only if $\ker\varphi=\{1\}$.
+\end{result}
+
+\begin{defn}{Definition 2.5.10 (conjugate, normal subgroup)}
+$gag^{-1}$ is the \emph{conjugate} of $a$ by $g$. A subgroup $N$ is \emph{normal} if $gag^{-1}\in N$ for all $a\in N$,
+$g\in G$.
+\end{defn}
+
+\begin{result}{Proposition 2.5.11}
+The kernel of a homomorphism is a normal subgroup.
+\end{result}
+
+\begin{gap}[Normality claims in the text]\label{gap:normalclaims}
+\begin{enumerate}[(a)]
+\item Show every subgroup of an abelian group is normal.
+\item In $S_3$, show $\gen y$ is not normal by computing $xyx^{-1}=x^2y$ from (2.2.6).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (center)}
+$Z=\{z\in G:zx=xz$ for all $x\in G\}$ (2.5.12).
+\end{defn}
+
+\begin{gap}[Stated without proof]\label{gap:center}
+\begin{enumerate}[(a)]
+\item Show $Z$ is a normal subgroup of $G$.
+\item Show the center of $\SL_2(\R)$ is $\{\pm I\}$. \emph{Hint:} commute $A$ with
+$\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ and $\begin{psmallmatrix}1&0\\1&1\end{psmallmatrix}$.
+\item Show the center of $S_n$ is trivial for $n\ge3$. \emph{Hint:} if $p\ne1$, pick $i$ with $p(i)=j\ne i$,
+and $k\notin\{i,j\}$. Compare $p\circ(jk)$ and $(jk)\circ p$ at $i$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2.5.13 (a homomorphism $S_4\to S_3$)}
+$S_4$ permutes the three partitions $\Pi_1=\{12\}\{34\}$, $\Pi_2=\{13\}\{24\}$, $\Pi_3=\{14\}\{23\}$
+(2.5.14). This defines a surjective homomorphism $\varphi:S_4\to S_3$ with kernel
+$K=\{1,(12)(34),(13)(24),(14)(23)\}$ (2.5.15).
+\end{result}
+
+\begin{gap}[``The map is surjective''; ``its kernel can be computed'']\label{gap:S4S3}
+\begin{enumerate}[(a)]
+\item Explain why $p\in S_4$ sends a partition into two pairs to another such partition, so $\varphi(p)$ is a
+permutation of $\{\Pi_1,\Pi_2,\Pi_3\}$, and why $\varphi(pq)=\varphi(p)\varphi(q)$.
+\item Verify that $(1234)$ acts as $(\Pi_1\,\Pi_3)$. Compute $\varphi((123))$ and $\varphi((12))$ and conclude
+$\varphi$ is surjective (Ex.~\ref{gap:S3}).
+\item Show $K$ is exactly the kernel. Check each listed element fixes all $\Pi_i$. Conversely, an element
+fixing $\Pi_1,\Pi_2,\Pi_3$ is either $1$ or moves $1$; consider where $1$ goes.
+\item Cross-check with Cor.~2.8.13 later: $24=|K|\cdot6$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Isomorphisms (\S2.6)}
+%======================================================================
+
+\begin{defn}{Definition (isomorphism, isomorphic)}
+A bijective homomorphism. $G\approx G'$ if an isomorphism $G\to G'$ exists (2.6.3). The
+\emph{isomorphism class} of $G$ is the class of groups isomorphic to $G$.
+\end{defn}
+
+\begin{result}{Examples 2.6.1}
+$\exp:\R^+\to\R_{>0}^\times$; $n\mapsto a^n$ for $a$ of infinite order, $\Z^+\to\gen a$;
+$S_n\to\{$permutation matrices$\}$.
+\end{result}
+
+\begin{gap}\label{gap:isoex}
+Prove each is an isomorphism. Use Cor.~2.5.9 for injectivity, and for the second example use
+Ex.~\ref{gap:orderclaims}(c).
+\end{gap}
+
+\begin{result}{Lemma 2.6.2}
+If $\varphi$ is an isomorphism, so is $\varphi^{-1}$.
+\end{result}
+
+\begin{gap}[Isomorphism is an equivalence]\label{gap:isoequiv}
+Show that $\approx$ is reflexive, symmetric and transitive (composition of isomorphisms; Lemma~2.6.2).
+Show that isomorphic groups have the same order, and that an isomorphism preserves the order of each
+element and sends abelian groups to abelian groups.
+\end{gap}
+
+\begin{defn}{Definition (automorphism, conjugation)}
+An \emph{automorphism} is an isomorphism $G\to G$. For fixed $g$, \emph{conjugation by $g$},
+$\varphi(x)=gxg^{-1}$ (2.6.4), is an automorphism. $x,x'$ are \emph{conjugate} if $x'=gxg^{-1}$ for some $g$.
+\end{defn}
+
+\begin{gap}[Claims about conjugation]\label{gap:conj}
+\begin{enumerate}[(a)]
+\item Show the inverse of conjugation by $g$ is conjugation by $g^{-1}$.
+\item Show conjugate elements have the same order (Ex.~\ref{gap:isoequiv}).
+\item In $S_3$, show conjugation by $y$ swaps $x$ and $x^2$.
+\item Show: $G$ is abelian iff every conjugation is the identity map.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (commutator)}
+$aba^{-1}b^{-1}$.
+\end{defn}
+
+\begin{result}{Lemma 2.6.5}
+$ab=ba\iff aba^{-1}=b\iff aba^{-1}b^{-1}=1$.
+\end{result}
+
+\begin{gap}[``follows by moving things from one side to the other'']\label{gap:265}
+Prove Lemma~2.6.5, naming which multiplication (on which side, by what) gives each implication.
+\end{gap}
+
+%======================================================================
+\section{Equivalence relations and partitions (\S2.7)}
+%======================================================================
+
+\begin{defn}{Definition (partition, equivalence relation)}
+A \emph{partition} of $S$ is a family of pairwise disjoint nonempty subsets whose union is $S$ (2.7.1).
+An \emph{equivalence relation} is a relation $\sim$ that is transitive, symmetric and reflexive (2.7.3).
+\end{defn}
+
+\begin{gap}[= Book Ex.~7.1: conjugacy; ``we check transitivity'']\label{gap:conjequiv}
+Complete the proof that conjugacy is an equivalence relation on $G$ by checking symmetry and
+reflexivity. Also verify that ``having the same order'' is an equivalence relation, and list its
+classes for $S_3$ (2.7.2).
+\end{gap}
+
+\begin{result}{Proposition 2.7.4}
+An equivalence relation on $S$ determines a partition of $S$, and conversely.
+\end{result}
+
+\begin{defn}{Definition (equivalence class)}
+$C_a=\{b\in S:a\sim b\}$ (2.7.5).
+\end{defn}
+
+\begin{result}{Lemma 2.7.6}
+The equivalence classes partition $S$.
+\end{result}
+
+\begin{gap}[``The axioms are obviously satisfied''; the correspondence is a bijection]\label{gap:274}
+\begin{enumerate}[(a)]
+\item Given a partition, show ``$a\sim b$ iff $a,b$ lie in the same block'' is an equivalence relation.
+\item Show the two constructions are mutually inverse. The relation built from the classes of $\sim$
+is $\sim$, and the partition built from the relation of a partition $P$ is $P$. (This is what
+``logically equivalent'' should mean.)
+\item In Lemma~2.7.6 the book shows $C_a\cap C_b\ne\emptyset\Rightarrow C_b\subseteq C_a$. Explain carefully why
+``interchanging $a$ and $b$'' gives the reverse inclusion.
+\item Show $C_a=C_b\iff a\sim b$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (quotient set, canonical map, bar notation)}
+$\overline S$ is the set whose elements are the classes $[C_a]$. The \emph{natural map}
+$\pi:S\to\overline S$, $\pi(a)=[C_a]=\bar a$ (2.7.8), is surjective, and $\bar a=\bar b\iff a\sim b$ (2.7.9).
+A \emph{representative} of a class is any element of it.
+\end{defn}
+
+\begin{defn}{Definition (the relation defined by a map; fibres)}
+A map $f:S\to T$ defines $a\sim b\iff f(a)=f(b)$. The \emph{fibre} (inverse image) of $t$ is
+$f^{-1}(t)=\{s:f(s)=t\}$ (2.7.11). The nonempty fibres are the equivalence classes, and they correspond
+bijectively to the elements of $f(S)$.
+\end{defn}
+
+\begin{gap}\label{gap:fibres}
+\begin{enumerate}[(a)]
+\item Show $f(a)=f(b)$ defines an equivalence relation whose classes are the nonempty fibres.
+\item Show $[f^{-1}(t)]\mapsto t$ is a well-defined bijection from $\overline S$ to $f(S)$.
+\item Conversely, show every equivalence relation on $S$ is the relation defined by its canonical map $\pi$.
+\item Describe the fibres of $|\cdot|:\C^\times\to\R^\times$ (2.7.12) and of the order map of Example~2.7.13.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 2.7.15}
+Let $K=\ker\varphi$. The fibre of $\varphi$ containing $a$ is the coset $aK$. These cosets partition $G$
+and correspond to the elements of $\im\varphi$.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:2715}
+Deduce Prop.~2.7.15 from Prop.~2.5.8 and Ex.~\ref{gap:fibres}. (The congruence $a\equiv b$ of (2.7.14)
+is the relation defined by $\varphi$.)
+\end{gap}
+
+%======================================================================
+\section{Cosets (\S2.8)}
+%======================================================================
+
+\begin{defn}{Definition (left coset congruence, index)}
+For a subgroup $H$, $a\equiv b$ iff $b=ah$ for some $h\in H$ (2.8.2). Its classes are the left cosets $aH$ (2.8.1).
+The \emph{index} $[G:H]$ is the number of left cosets (2.8.6).
+\end{defn}
+
+\begin{result}{Corollary 2.8.3}
+The left cosets of $H$ partition $G$.
+\end{result}
+
+\begin{gap}[The equivalences (2.8.5) and an example]\label{gap:285}
+\begin{enumerate}[(a)]
+\item Prove that the three bullets of (2.8.5) are equivalent, following Ex.~\ref{gap:258} with $H$ in place
+of $K$. (Here $H$ need not be a kernel.)
+\item Verify the coset lists (2.8.4) for $H=\gen y$ in $S_3$, and the alternative names such as $xH=xyH$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 2.8.7}
+All left cosets of $H$ have the same order as $H$.
+\end{result}
+
+\begin{result}{Counting Formula (2.8.8)}
+$|G|=|H|\,[G:H]$.
+\end{result}
+
+\begin{gap}\label{gap:counting}
+\begin{enumerate}[(a)]
+\item In Lemma~2.8.7, check that $h\mapsto ah$ is surjective onto $aH$ and injective (cancellation),
+and that $x\mapsto a^{-1}x$ is its inverse.
+\item For finite $G$, prove (2.8.8) from Cor.~2.8.3 and Lemma~2.8.7: $|G|$ is the sum of the sizes of the
+disjoint blocks of a partition.
+\item Interpret (2.8.8) when $G$ is infinite. Show that $|H|$ and $[G:H]$ cannot both be finite.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2.8.9 (Lagrange)}
+If $H$ is a subgroup of a finite group $G$, then $|H|$ divides $|G|$.
+\end{result}
+
+\begin{result}{Corollary 2.8.10}
+The order of an element of a finite group divides the order of the group.
+\end{result}
+
+\begin{result}{Corollary 2.8.11}
+A group of prime order $p$ is cyclic, generated by any $a\ne1$.
+\end{result}
+
+\begin{gap}\label{gap:lagrangecor}
+\begin{enumerate}[(a)]
+\item Deduce Lagrange from (2.8.8), and Cor.~2.8.10 from Lagrange and Prop.~2.4.2(c).
+\item Show $a^{|G|}=1$ for every $a$ in a finite group $G$.
+\item In Cor.~2.8.11, why does $\gen a=G$ follow from $|\gen a|=|G|$? Then show all groups of order $p$ are
+isomorphic (send $a^k\mapsto b^k$; check it is well defined and a homomorphism).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{(2.8.12) and Corollary 2.8.13}
+For a homomorphism $\varphi$, $[G:\ker\varphi]=|\im\varphi|$. If $G,G'$ are finite:
+$|G|=|\ker\varphi|\cdot|\im\varphi|$, $|\ker\varphi|$ divides $|G|$, and $|\im\varphi|$ divides both $|G|$ and $|G'|$.
+\end{result}
+
+\begin{gap}\label{gap:2812}
+\begin{enumerate}[(a)]
+\item Prove (2.8.12) from Prop.~2.7.15 (cosets of $\ker\varphi$ correspond bijectively to $\im\varphi$).
+\item Show $\sigma:S_n\to\{\pm1\}$ is surjective for $n\ge2$, and deduce $|A_n|=n!/2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 2.8.14 (multiplicative property of the index)}
+If $G\supseteq H\supseteq K$ are subgroups, then $[G:K]=[G:H][H:K]$.
+\end{result}
+
+\begin{outline}
+For finite indices $m,n$, pick coset representatives $G=\bigsqcup_ig_iH$ and $H=\bigsqcup_jh_jK$.
+Then $g_iH=\bigsqcup_jg_ih_jK$, so $G=\bigsqcup_{i,j}g_ih_jK$, giving $mn$ cosets \gapref{gap:2814}.
+\end{outline}
+
+\begin{gap}[``partition''; ``the reasoning when one is infinite is similar'']\label{gap:2814}
+\begin{enumerate}[(a)]
+\item Show that left multiplication by $g$ is a bijection $G\to G$ that maps a partition of $H$ to a
+partition of $gH$. Deduce that $g_ih_1K,\dots,g_ih_nK$ partition $g_iH$.
+\item Show that the $mn$ cosets $g_ih_jK$ are pairwise distinct and are \emph{all} the left cosets of $K$.
+\item Show: if either index on the right is infinite, then $[G:K]$ is infinite.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (right cosets)}
+$Ha=\{ha:h\in H\}$ (2.8.15), the classes of $a\equiv b\iff b=ha$ for some $h\in H$.
+\end{defn}
+
+\begin{gap}\label{gap:right}
+Show right congruence is an equivalence relation, so the right cosets partition $G$. Verify the list
+(2.8.16) for $\gen y\subseteq S_3$, and observe it differs from (2.8.4).
+\end{gap}
+
+\begin{result}{Proposition 2.8.17}
+For a subgroup $H$, the following are equivalent: (i) $H$ is normal; (ii) $gHg^{-1}=H$ for all $g$;
+(iii) $gH=Hg$ for all $g$; (iv) every left coset is a right coset.
+\end{result}
+
+\begin{gap}[``One sees similarly''; the book's misprint ``(ii) implies (ii)'']\label{gap:2817}
+\begin{enumerate}[(a)]
+\item Prove (iii)$\Rightarrow$(ii), which the text calls ``similar'': multiply $gH=Hg$ on the right by $g^{-1}$.
+Make precise what multiplying a \emph{set} by an element means, and why it preserves equality.
+\item Prove (ii)$\Rightarrow$(i), which the text calls ``clear''.
+\item In (iv)$\Rightarrow$(iii), justify ``the left coset $gH$ and the right coset $Hg$ have an element in common,
+so if $gH$ equals any right coset, it is $Hg$''. Use the fact that right cosets partition $G$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 2.8.18}
+(a) $gHg^{-1}$ is a subgroup. (b) If $G$ has exactly one subgroup of order $r$, it is normal.
+\end{result}
+
+\begin{gap}[= Book Ex.~6.7]\label{gap:2818}
+\begin{enumerate}[(a)]
+\item Prove that the image of a subgroup under a homomorphism is a subgroup (Ex.~\ref{gap:imker}(a)
+applied to the restriction). Deduce (a).
+\item In (b), why does $gHg^{-1}$ have order $r$? Then apply Prop.~2.8.17(ii).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Note (number of left and right cosets)}
+The number of left cosets equals the number of right cosets, also for infinite $G$.
+\end{result}
+
+\begin{gap}[Book refers to Ex.~M.8, which is a different exercise in this printing]\label{gap:leftright}
+Show $aH\mapsto Ha^{-1}$ is a well-defined bijection from left cosets to right cosets. Check that
+$aH=bH\iff Ha^{-1}=Hb^{-1}$.
+\end{gap}
+
+%======================================================================
+\section{Modular arithmetic (\S2.9)}
+%======================================================================
+
+\begin{defn}{Definition (congruence mod $n$)}
+$a\equiv b \pmod n$ if $n\mid b-a$ (2.9.1). The congruence class $\bar a=\{a+kn:k\in\Z\}$ (2.9.2) is the coset
+$a+\Z n$ (2.9.3). $\Z/\Z n$ is the set of classes, with $\bar a+\bar b=\overline{a+b}$ and
+$\bar a\,\bar b=\overline{ab}$ (2.9.5).
+\end{defn}
+
+\begin{gap}[``It is easy to check'']\label{gap:congequiv}
+Show congruence mod $n$ is an equivalence relation, and that it is exactly the left-coset congruence
+(2.8.2) for $H=\Z n\subseteq\Z^+$ in additive notation.
+\end{gap}
+
+\begin{result}{Proposition 2.9.4}
+There are $n$ congruence classes, $\bar0,\bar1,\dots,\overline{n-1}$, and $[\Z:\Z n]=n$.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:294}
+Prove Prop.~2.9.4 with division with remainder (Ex.~\ref{gap:wo}(b)). Existence of $r$ shows every class is
+some $\bar r$, and uniqueness of $r$ shows the $n$ classes are distinct.
+\end{gap}
+
+\begin{result}{Lemma 2.9.6}
+If $a'\equiv a$ and $b'\equiv b$ mod $n$, then $a'+b'\equiv a+b$ and $a'b'\equiv ab$ mod $n$.
+\end{result}
+
+\begin{gap}[``The verifications of other laws are similar, and we omit them'']\label{gap:ringlaws}
+\begin{enumerate}[(a)]
+\item Explain why Lemma~2.9.6 is exactly what makes (2.9.5) well defined.
+\item Verify associativity and commutativity of $+$ and $\times$ on $\Z/\Z n$, the identities $\bar0,\bar1$,
+additive inverses $-\bar a=\overline{-a}$, and the distributive law, following the book's model.
+\item Show $\Z\to\Z/\Z n$, $a\mapsto\bar a$, is a surjective homomorphism of additive groups with kernel $\Z n$.
+\item Check the book's sample computation $\overline{35}\cdot(\overline{17}+\bar7)=-\bar1$ in $\Z/\Z29$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The Correspondence Theorem (\S2.10)}
+%======================================================================
+
+\begin{defn}{Definition (restriction)}
+For a subgroup $H\subseteq G$, the restriction $\varphi|_H:H\to G'$ has
+$\ker(\varphi|_H)=(\ker\varphi)\cap H$ (2.10.2) and image $\varphi(H)$.
+\end{defn}
+
+\begin{gap}\label{gap:restr}
+Prove (2.10.2), which the text calls ``clear from the definition''. Then prove the claim after it: if
+$\gcd(|H|,|G'|)=1$ then $H\subseteq\ker\varphi$. (Use Cor.~2.8.13 for $\varphi|_H$.)
+\end{gap}
+
+\begin{result}{Example 2.10.3}
+A subgroup of $S_n$ of odd order lies in $A_n$. In particular, a permutation of odd order is even.
+\end{result}
+
+\begin{gap}\label{gap:2103}
+Deduce Example~2.10.3 from Ex.~\ref{gap:restr}. Give an odd permutation of even order and an even
+permutation of even order.
+\end{gap}
+
+\begin{result}{Proposition 2.10.4}
+Let $\varphi:G\to\mathcal G$ have kernel $K$, let $\mathcal H\subseteq\mathcal G$ be a subgroup, and let
+$H=\varphi^{-1}(\mathcal H)$. Then $H$ is a subgroup containing $K$. If $\mathcal H$ is normal, so is $H$.
+If $\varphi$ is surjective and $H$ is normal in $G$, then $\mathcal H$ is normal in $\mathcal G$.
+\end{result}
+
+\begin{gap}\label{gap:2104}
+\begin{enumerate}[(a)]
+\item Show surjectivity is needed in the last sentence. Let $\varphi:C_2\to S_3$ send the generator to $y$,
+and take $\mathcal H=\gen y$. Then $H=\varphi^{-1}(\mathcal H)=C_2$ is normal in $C_2$, but $\mathcal H$ is not normal
+in $S_3$ (Ex.~\ref{gap:normalclaims}(b)).
+\item Note that $\mathcal H=\varphi(H)$ when $\varphi$ is surjective (Ex.~\ref{gap:sets}(a)). Conclude that for surjective
+$\varphi$ and \emph{any} normal $N\subseteq G$, $\varphi(N)$ is normal in $\mathcal G$. (Prove this directly.)
+\item Verify the example: $\{A:\det A>0\}$ is normal in $\GL_n(\R)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2.10.5 (Correspondence Theorem)}
+Let $\varphi:G\to\mathcal G$ be surjective with kernel $K$. Then $H\mapsto\varphi(H)$ and
+$\mathcal H\mapsto\varphi^{-1}(\mathcal H)$ are inverse bijections
+\[
+\{\text{subgroups of }G\text{ containing }K\}\longleftrightarrow\{\text{subgroups of }\mathcal G\}.
+\]
+Corresponding subgroups satisfy: $H$ is normal in $G$ iff $\mathcal H$ is normal in $\mathcal G$, and
+$|H|=|\mathcal H|\,|K|$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item $\varphi(H)$ is a subgroup (image of $\varphi|_H$); $\varphi^{-1}(\mathcal H)$ is a subgroup containing $K$
+(Prop.~2.10.4).
+\item Normality in both directions (Prop.~2.10.4) \gapref{gap:corrnormal}.
+\item $\varphi(\varphi^{-1}(\mathcal H))=\mathcal H$ and $H\subseteq\varphi^{-1}(\varphi(H))$ hold for any map of sets
+\gapref{gap:sets}. The reverse inclusion uses $K\subseteq H$.
+\item $|\varphi^{-1}(\mathcal H)|=|\mathcal H||K|$ \gapref{gap:corrcount}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[``We omit the verification of these facts'']\label{gap:sets}
+Let $f:S\to S'$ be any map, $A\subseteq S$, $B\subseteq S'$.
+\begin{enumerate}[(a)]
+\item Prove $f(f^{-1}(B))\subseteq B$, with equality if $f$ is surjective.
+\item Prove $A\subseteq f^{-1}(f(A))$, and give an example where the inclusion is strict.
+\item Where in the proof of $\varphi^{-1}(\varphi(H))\subseteq H$ is $K\subseteq H$ used? Give an example showing it is necessary.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Normality, both directions]\label{gap:corrnormal}
+Using $H=\varphi^{-1}(\varphi(H))$ and $\mathcal H=\varphi(\varphi^{-1}(\mathcal H))$, explain why the two halves of
+Prop.~2.10.4 give ``$H$ normal $\iff\mathcal H$ normal'' for \emph{corresponding} subgroups.
+\end{gap}
+
+\begin{gap}[``We leave the proof of the last bullet as an exercise'']\label{gap:corrcount}
+Prove $|\varphi^{-1}(\mathcal H)|=|\mathcal H|\,|K|$. By Prop.~2.7.15, $\varphi^{-1}(\mathcal H)$ is the disjoint union
+of the fibres $\varphi^{-1}(y)$, $y\in\mathcal H$, and each nonempty fibre is a coset of $K$ of size $|K|$. Why is every
+fibre over $\mathcal H$ nonempty? Also show $[G:H]=[\mathcal G:\mathcal H]$ (= Book Ex.~10.4).
+\end{gap}
+
+\begin{result}{Example 2.10.6}
+For $\varphi:S_4\to S_3$ of Example~2.5.13 ($|K|=4$): $S_3$ has four proper subgroups, so $S_4$ has four
+proper subgroups containing $K$: $A_4$ (order 12, corresponding to $\gen x$) and three of order 8 (the
+symmetries of a square, for the three labellings).
+\end{result}
+
+\begin{gap}[= Book Ex.~10.5, in part]\label{gap:2106}
+\begin{enumerate}[(a)]
+\item List the subgroups of $S_3$ (use Lagrange and Ex.~\ref{gap:S3}).
+\item Show $\varphi^{-1}(\gen x)=A_4$. \emph{Hint:} both have order $12$ and contain $K$; compute $\varphi$ on a
+$3$-cycle and use Example~2.10.3.
+\item Show $D=\gen{(1234),(24)}$ has order 8 and contains $K$. Identify which order-2 subgroup of $S_3$ it
+corresponds to.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Product groups (\S2.11)}
+%======================================================================
+
+\begin{defn}{Definition (product group)}
+$G\times G'$ with $(a,a')(b,b')=(ab,a'b')$ (2.11.1). The maps $i(x)=(x,1)$, $i'(x')=(1,x')$, $p(x,x')=x$, $p'(x,x')=x'$
+(2.11.2) are homomorphisms; $i,i'$ are injective, $p,p'$ are surjective, $\ker p=1\times G'$ and $\ker p'=G\times1$.
+\end{defn}
+
+\begin{gap}\label{gap:prod}
+Verify all the claims in this definition: group axioms (identity $(1,1)$, inverse $(a^{-1},a'^{-1})$,
+associativity), that the four maps are homomorphisms, and the injectivity, surjectivity and kernels.
+Show $G\times1$ and $1\times G'$ are normal and commute elementwise.
+\end{gap}
+
+\begin{result}{Example ($C_6\approx C_2\times C_3$) and Proposition 2.11.3}
+If $\gcd(r,s)=1$, a cyclic group of order $rs$ is isomorphic to $C_r\times C_s$.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:2113}
+\begin{enumerate}[(a)]
+\item With $C_r=\gen y$, $C_s=\gen z$, show $(y,z)^k=(1,1)\iff r\mid k$ and $s\mid k$ $\iff rs\mid k$ (use
+Cor.~2.3.9 or Euclid's lemma). Hence $(y,z)$ has order $rs$ and generates $C_r\times C_s$.
+\item Show any two cyclic groups of the same order $n$ are isomorphic (cf.\ Ex.~\ref{gap:lagrangecor}(c)). Conclude.
+\item Show $C_4\not\approx C_2\times C_2$, and more generally $C_r\times C_s$ is not cyclic if $\gcd(r,s)>1$.
+\item Relate (a) to the Chinese Remainder Theorem (Book Ex.~9.6).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 2.11.4}
+Let $H,K\subseteq G$ be subgroups and $f:H\times K\to G$, $f(h,k)=hk$, with image $HK$.
+(a) $f$ is injective iff $H\cap K=\{1\}$.
+(b) $f$ is a homomorphism iff $hk=kh$ for all $h\in H$, $k\in K$.
+(c) If $H$ is normal, $HK$ is a subgroup.
+(d) $f$ is an isomorphism onto $G$ iff $H\cap K=\{1\}$, $HK=G$, and $H,K$ are both normal.
+\end{result}
+
+\begin{gap}[Filling in (c) and (d)]\label{gap:2114}
+\begin{enumerate}[(a)]
+\item Show products of subsets are associative, $(AB)C=A(BC)$, and that $HH=H$ for a subgroup $H$. Then
+justify $HKHK=HHKK=HK$ in (c), using $KH=HK$.
+\item In (c), show $KH=\bigcup_{k}kH$ and $HK=\bigcup_kHk$, and why normality gives $HK=KH$. Then check
+$1\in HK$ and $(hk)^{-1}\in HK$.
+\item In (d) ($\Leftarrow$), why is $hkh^{-1}k^{-1}$ in $K$ (normality of $K$) and in $H$ (normality of $H$)?
+\item (d) ($\Rightarrow$), which the book leaves: if $f$ is an isomorphism, show $H\cap K=\{1\}$, $HK=G$, and $H,K$
+normal. (Transport via $f$: the images of $H\times1$ and $1\times K$ are $H$ and $K$, and these are normal
+in $H\times K$ by Ex.~\ref{gap:prod}.)
+\item Show that for $G=S_3$, $H=\gen x$, $K=\gen y$, $f$ is bijective but not a homomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 2.11.5}
+There are exactly two isomorphism classes of groups of order 4: $C_4$ and the Klein four group
+$V\approx C_2\times C_2$.
+\end{result}
+
+\begin{gap}\label{gap:2115}
+\begin{enumerate}[(a)]
+\item In Case 2, justify ``$xy$ has order 2'' (including when $xy=1$) and the deduction $xy=yx$ via Lemma~2.6.5.
+\item With distinct non-identity $x,y$ and $H=\gen x$, $K=\gen y$, check $H\cap K=\{1\}$ and $HK=G$ (count: $|HK|=4$
+by Prop.~2.11.4(a)). Conclude $G\approx C_2\times C_2$.
+\item Show $V\approx C_2\times C_2$ (Ex.~\ref{gap:quat}(a)), and that $C_4\not\approx C_2\times C_2$
+(Ex.~\ref{gap:2113}(c)). So there are exactly two classes.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Quotient groups (\S2.12)}
+%======================================================================
+
+\begin{defn}{Definition (quotient set, product set)}
+For a normal subgroup $N$, $G/N=\overline G$ is the set of cosets of $N$ (2.12.1). For subsets $A,B$:
+$AB=\{ab:a\in A,b\in B\}$ (2.12.4).
+\end{defn}
+
+\begin{result}{Theorem 2.12.2}
+If $N$ is normal in $G$, there is a law of composition on $\overline G=G/N$ that makes it a group, such that
+$\pi:G\to\overline G$, $\pi(a)=\bar a=aN$, is a surjective homomorphism with kernel $N$ (the
+\emph{canonical map}).
+\end{result}
+
+\begin{result}{Corollary 2.12.3}
+If $a_1\cdots a_k\in N$, then $\bar a_1\cdots\bar a_k=\bar1$.
+\end{result}
+
+\begin{result}{Lemma 2.12.5}
+If $N$ is normal, then $(aN)(bN)=abN$.
+\end{result}
+
+\begin{gap}[Making the ``formal manipulation'' rigorous]\label{gap:2125}
+\begin{enumerate}[(a)]
+\item Show $(aN)(bN)=a(Nb)N$, $NN=N$, and $a(bN)N=ab(NN)$, all as equalities of sets (Ex.~\ref{gap:2114}(a)).
+\item Deduce that $[C_1][C_2]=[C_1C_2]$ is well defined on cosets, and does not depend on representatives:
+if $aN=a'N$ and $bN=b'N$, then $abN=a'b'N$.
+\item (= Book Ex.~12.1) Show that for $H=\gen y\subseteq S_3$ the product set $(1H)(xH)$ has four elements, so it
+is not a coset. More generally, if $H$ is not normal, find left cosets whose product is not a coset.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 2.12.8}
+If $G$ is a group, $Y$ a set with a law of composition, and $\varphi:G\to Y$ a surjective map with
+$\varphi(ab)=\varphi(a)\varphi(b)$, then $Y$ is a group and $\varphi$ is a homomorphism.
+\end{result}
+
+\begin{gap}[``The verifications of the other group axioms are similar'']\label{gap:2128}
+Show $\varphi(1)$ is an identity for $Y$, and $\varphi(a^{-1})$ is an inverse of $\varphi(a)$. Where is surjectivity used?
+Give an example showing the lemma fails without surjectivity (the law on $Y\setminus\im\varphi$ can be anything).
+\end{gap}
+
+\begin{gap}[Completing Theorem 2.12.2 and Corollary 2.12.3]\label{gap:2122}
+\begin{enumerate}[(a)]
+\item Assemble the proof: the law (2.12.6), Lemma~2.12.8 applied to $\pi$, and the kernel computation
+$\pi(a)=\bar1\iff aN=N\iff a\in N$ (justify the last step).
+\item Identify the identity of $G/N$ and the inverse of $aN$. Show $|G/N|=[G:N]$.
+\item Prove Cor.~2.12.3, using Prop.~2.5.3(a).
+\item Show $\Z^+/\Z n$ is the additive group of $\Z/\Z n$ from \S2.9, and $\R^+/2\pi\Z$ is ``the group of angles''.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2.12.10 (First Isomorphism Theorem)}
+Let $\varphi:G\to G'$ be a surjective homomorphism with kernel $N$. There is a unique isomorphism
+$\bar\varphi:G/N\to G'$ with $\varphi=\bar\varphi\circ\pi$.
+\end{result}
+
+\begin{gap}[Well-definedness and uniqueness, which the book does not address]\label{gap:first}
+\begin{enumerate}[(a)]
+\item Define $\bar\varphi(aN)=\varphi(a)$. Show this is well defined: $aN=bN\Rightarrow\varphi(a)=\varphi(b)$ (Prop.~2.5.8).
+\item Show $\bar\varphi$ is injective (the converse direction of Prop.~2.5.8) and surjective.
+\item Show $\bar\varphi$ is a homomorphism: $\bar\varphi(\bar a\bar b)=\bar\varphi(\overline{ab})=\varphi(ab)$.
+\item Uniqueness: if $\psi\circ\pi=\varphi$ then $\psi(\bar a)=\varphi(a)$ for all $a$; why does this determine $\psi$?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 2.12.11}
+If $\varphi:G\to G'$ has kernel $N$ and image $H'$, then $G/N\approx H'$.
+\end{result}
+
+\begin{gap}\label{gap:21211}
+\begin{enumerate}[(a)]
+\item Deduce Cor.~2.12.11 by applying Theorem~2.12.10 to $\varphi:G\to H'$.
+\item Verify the two examples: $\C^\times/U\approx\R_{>0}^\times$ via $|\cdot|$, and $\GL_n(\R)/\SL_n(\R)\approx\R^\times$ via $\det$.
+For the latter, show $\det$ is surjective (diagonal matrices suffice).
+\item Use Cor.~2.12.11 to give a second proof of $|G|=|\ker\varphi||\im\varphi|$ for finite $G$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 2 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these and does not depend on them. They need no gap exercise here.
+\begin{itemize}
+\item Multiplicativity of $\det$, and the sign of a permutation as a homomorphism (Chapter~1, 1.4.10 and 1.5.11).
+\item Elementary matrices generate $\GL_n$ (1.2.16).
+\item Defining relations for groups (Chapter~7). Five isomorphism classes of groups of order 12 (7.8.1).
+\item gcd via prime factorization, and unique factorization (Chapter~12).
+\item The Second and Third Isomorphism Theorems (mentioned, not stated).
+\item The congruence-mod-prime results announced for the start of Chapter~3.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:inv} & 1.2, 1.3 & properties of inverses \\
+\ref{gap:perm}(c) & 2.2 & $\GL_n$, permutations form groups \\
+\ref{gap:S3}(d) & 2.1 & presentation of $S_3$ \\
+\ref{gap:subgp}(b) & 2.5 & definition of subgroup \\
+\ref{gap:euclid}(c) & 3.1 & Euclidean algorithm \\
+\ref{gap:243} & 3.3(b), 4.6(b) & Prop.~2.4.3 \\
+\ref{gap:2818} & 6.7 & Prop.~2.8.18(a) \\
+\ref{gap:conjequiv} & 7.1 & conjugacy is an equivalence relation \\
+\ref{gap:2113}(d) & 9.6 & Prop.~2.11.3 \\
+\ref{gap:corrcount} & 10.4 & Correspondence Theorem \\
+\ref{gap:2106} & 10.5 & Example~2.10.6 \\
+\ref{gap:2114} & 11.9 (related) & Prop.~2.11.4(c) \\
+\ref{gap:2125}(c) & 12.1 & Lemma~2.12.5 note \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text treats as obvious, omits, or states without proof.
+
+\end{document}

@@ -1,0 +1,1061 @@
+% ======================================================================
+\section{Exact Density Models: Normalising Flows and Autoregressive Factorisation (Chapter 7)}
+\label{sec:ch7}
+% ======================================================================
+
+The previous chapters built generative models around an intractable latent
+marginal (VAEs, Chapter~3) or around reversing a stochastic corruption
+process (diffusion and score-based models, Chapters~4--6). This chapter turns
+to \emph{exact density modelling}: generative models for which the density of
+an observed data point can be evaluated directly, by design. Two routes are
+developed. A \emph{normalising flow} pushes a simple base variable
+$\mathbf{z}\sim p_Z$ through a differentiable, invertible map
+$\mathbf{x}=f(\mathbf{z})$ and tracks the density change through the Jacobian
+determinant (change of variables); likelihood evaluation runs
+$\mathbf{x}\to\mathbf{z}$ and adds log-determinants, sampling runs
+$\mathbf{z}\to\mathbf{x}$ through the forward maps. An \emph{autoregressive
+model} instead writes the joint density directly by the chain rule,
+$p(\mathbf{x})=\prod_{i=1}^d p(x_i\mid\mathbf{x}_{<i})$; likelihood is a sum
+of conditional log-densities and sampling proceeds $x_1\to x_2\to\dots\to x_d$.
+Both routes obey one design principle, \emph{tractability by structure}:
+triangular Jacobians in coupling flows correspond to triangular dependency
+masks in autoregressive models.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Route 1: normalising flows & Route 2: autoregressive factorisation\\
+\midrule
+structure & invertible map $\mathbf{z}\overset{f}{\leftrightarrow}\mathbf{x}$, tractable Jacobian & ordered conditionals $p(\mathbf{x})=\prod_i p(x_i\mid\mathbf{x}_{<i})$\\
+likelihood & $\mathbf{x}\to\mathbf{z}$ plus log-determinants & sum of conditional log-densities\\
+sampling & $\mathbf{z}\to\mathbf{x}$ through forward maps & $x_1\to x_2\to\dots\to x_d$ sequentially\\
+tractability & triangular Jacobian & triangular dependency mask\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ----------------------------------------------------------------------
+\subsection{Normalising flows: exact density via invertible transformations}
+\label{sec:ch7-flows}
+
+\begin{definition}[Normalising flow]\label{def:ch7-flow}
+A \emph{normalising flow} is a generative model that constructs an explicit
+mapping between a simple reference (\emph{base}) distribution $p_Z$ on
+$\R^d$, typically a standard Gaussian, and the data distribution, by applying a
+sequence of differentiable, invertible transformations, while retaining exact
+likelihood evaluation throughout. The term refers to the whole family of
+invertible density models; planar flows (\cref{def:ch7-planar}), affine
+coupling layers (\cref{def:ch7-coupling}) and related architectures are
+different ways of designing the transformations so that they remain
+expressive, invertible and computationally tractable. Each transformation is
+a controlled deformation of space, locally stretching or compressing volume
+in a way that is accounted for exactly by its Jacobian determinant.
+\end{definition}
+
+\subsubsection{Revisiting the change-of-variables formula}
+
+The change-of-variables formula was introduced in Chapter~5 from the
+viewpoint of deterministic density transport; it is the modelling principle
+of normalising flows. The density of $Y=f(X)$ must account for two things:
+where the mass came from (the pre-image $x=f^{-1}(y)$ and its density under
+$p_X$), and how the map stretches or compresses space (density is probability
+per unit length, area or volume, so local spacing matters).
+
+\begin{theorem}[One-dimensional change of variables]\label{thm:ch7-cov1d}
+Let $X$ have density $p_X$ on $\R$ and let $f:\R\to\R$ be differentiable and
+invertible. Then $Y=f(X)$ has density
+\begin{equation}\label{eq:ch7-cov1d}
+  p_Y(y)=p_X\!\left(f^{-1}(y)\right)\,\left|\frac{\dd f^{-1}(y)}{\dd y}\right|.
+\end{equation}
+The first factor says which $x$ generated $y$; the second is the scaling
+factor for how stretched or compressed the neighbourhood of $x$ becomes when
+mapped to $y$.
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book states this without proof.) A differentiable
+invertible map of $\R$ is strictly monotone. If $f$ is increasing,
+$P(Y\le y)=P(X\le f^{-1}(y))=F_X(f^{-1}(y))$, and differentiating with the
+chain rule gives $p_Y(y)=p_X(f^{-1}(y))\,(f^{-1})'(y)$ with $(f^{-1})'>0$. If
+$f$ is decreasing, $P(Y\le y)=1-F_X(f^{-1}(y))$ and
+$p_Y(y)=-p_X(f^{-1}(y))\,(f^{-1})'(y)$ with $(f^{-1})'<0$. Both cases are
+\eqref{eq:ch7-cov1d}.
+\end{proof}
+
+\begin{example}[Doubling a uniform variable]\label{ex:ch7-uniform}
+Let $X\sim\mathrm{Uniform}(0,1)$ and $Y=f(X)=2X$, which stretches $[0,1]$ to
+$[0,2]$. The inverse is $x=f^{-1}(y)=y/2$, so $\dd f^{-1}(y)/\dd y=1/2$ and
+\eqref{eq:ch7-cov1d} gives
+\[
+  p_Y(y)=p_X\!\left(\tfrac{y}{2}\right)\tfrac12 .
+\]
+On the new domain $[0,2]$ the original density satisfies $p_X(y/2)=1$, so
+$p_Y(y)=\tfrac12$ for $0\le y\le2$: the same total probability fills an
+interval twice as wide, so the density is halved.
+\end{example}
+
+\begin{definition}[Jacobian matrix]\label{def:ch7-jacobian}
+For a differentiable function $f:\R^d\to\R^d$ the \emph{Jacobian} at
+$\mathbf{x}$ is the $d\times d$ matrix
+\[
+  [\mathbf{J}_f(\mathbf{x})]_{ij}=\frac{\partial f_i(\mathbf{x})}{\partial x_j}.
+\]
+\end{definition}
+
+\begin{lemma}[The Jacobian as a local linear lens]\label{lem:ch7-lens}
+Around a point $\mathbf{x}$, a small displacement $\delta\mathbf{x}$ is
+transformed approximately linearly,
+\[
+  f(\mathbf{x}+\delta\mathbf{x})\approx f(\mathbf{x})+\mathbf{J}_f(\mathbf{x})\,\delta\mathbf{x},
+\]
+so $\mathbf{J}_f(\mathbf{x})$ describes how an infinitesimal neighbourhood of
+$\mathbf{x}$ is distorted when mapped to $\mathbf{y}=f(\mathbf{x})$, and
+$|\det\mathbf{J}_f(\mathbf{x})|$ is the factor by which the corresponding
+local volume expands or contracts.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states this without proof.) The displayed
+approximation is the first-order Taylor expansion of each component $f_i$,
+whose gradient is row $i$ of $\mathbf{J}_f$. A linear map
+$\delta\mathbf{x}\mapsto\mathbf{A}\,\delta\mathbf{x}$ multiplies the volume of
+every region by $|\det\mathbf{A}|$, so an infinitesimal box at $\mathbf{x}$
+of volume $V$ is mapped to a parallelepiped of volume
+$|\det\mathbf{J}_f(\mathbf{x})|\,V$.
+\end{proof}
+
+\begin{theorem}[Multivariate change of variables]\label{thm:ch7-cov}
+Let $X$ have density $p_X$ on $\R^d$ and let $f:\R^d\to\R^d$ be differentiable
+and invertible with differentiable inverse. Then $Y=f(X)$ has density
+\begin{equation}\label{eq:ch7-cov}
+  p_Y(\mathbf{y})=p_X\!\left(f^{-1}(\mathbf{y})\right)\,\left|\det\mathbf{J}_{f^{-1}}(\mathbf{y})\right|
+  =p_X(\mathbf{x})\,\frac{1}{\left|\det\mathbf{J}_f(\mathbf{x})\right|},
+  \qquad \mathbf{y}=f(\mathbf{x}).
+\end{equation}
+\end{theorem}
+\begin{proof}
+(Proof supplied; the book states this without proof.) The derivative of a
+volume element is given by \cref{lem:ch7-lens}: a region $B$ in
+$\mathbf{y}$-space has pre-image $f^{-1}(B)$, and
+$P(Y\in B)=P(X\in f^{-1}(B))=\int_{f^{-1}(B)}p_X(\mathbf{x})\dd\mathbf{x}$.
+Substituting $\mathbf{x}=f^{-1}(\mathbf{y})$, the volume element transforms
+as $\dd\mathbf{x}=|\det\mathbf{J}_{f^{-1}}(\mathbf{y})|\dd\mathbf{y}$, so
+$P(Y\in B)=\int_B p_X(f^{-1}(\mathbf{y}))\,|\det\mathbf{J}_{f^{-1}}(\mathbf{y})|\dd\mathbf{y}$
+for every $B$; the integrand is $p_Y$. The second form follows from
+\cref{lem:ch7-invjac}.
+\end{proof}
+
+\begin{lemma}[Jacobian of the inverse]\label{lem:ch7-invjac}
+If $f$ is differentiable and invertible with differentiable inverse and
+$\mathbf{y}=f(\mathbf{x})$, then
+$\mathbf{J}_{f^{-1}}(\mathbf{y})=\mathbf{J}_f(\mathbf{x})^{-1}$ and hence
+$\left|\det\mathbf{J}_{f^{-1}}(\mathbf{y})\right|=\left|\det\mathbf{J}_f(\mathbf{x})\right|^{-1}$.
+\end{lemma}
+\begin{proof}
+(Proof supplied.) Differentiating $f^{-1}(f(\mathbf{x}))=\mathbf{x}$ by the
+chain rule gives $\mathbf{J}_{f^{-1}}(\mathbf{y})\,\mathbf{J}_f(\mathbf{x})=\bI$,
+and $\det$ is multiplicative.
+\end{proof}
+
+\begin{corollary}[Linear maps]\label{cor:ch7-linear}
+If $f(\mathbf{x})=\mathbf{A}\mathbf{x}$ with $\mathbf{A}$ invertible, then
+$\mathbf{J}_f\equiv\mathbf{A}$ and
+\[
+  p_Y(\mathbf{y})=p_X(\mathbf{A}^{-1}\mathbf{y})\,\frac{1}{|\det\mathbf{A}|}.
+\]
+\end{corollary}
+
+\begin{example}[Stretching areas]\label{ex:ch7-diag}
+For $f(\mathbf{x})=\mathbf{A}\mathbf{x}$ with
+$\mathbf{A}=\begin{bmatrix}2&0\\0&3\end{bmatrix}$, local area is multiplied by
+$|\det\mathbf{A}|=6$, so $p_Y(\mathbf{y})=p_X(\mathbf{A}^{-1}\mathbf{y})/6$:
+the same mass occupies six times the local area, and the density falls by
+the reciprocal factor. (The book's Figure~7.1 shows the same effect for a
+linear map $\mathbf{x}=\mathbf{A}\mathbf{z}$ that turns a base-space
+neighbourhood of area $V_z$ into one of area $2.05\,V_z$; for a nonlinear
+flow the Jacobian gives the corresponding scaling point by point. This is the
+geometric origin of the log-determinant correction.)
+\end{example}
+
+\begin{proposition}[Standard normalising flows preserve dimension]\label{prop:ch7-dim}
+Standard normalising flows use transformations $f:\R^d\to\R^d$ between spaces
+of equal dimension. This is required by \cref{thm:ch7-cov}: the Jacobian must
+be square for $\det\mathbf{J}_f(\mathbf{x})$ to be defined and to measure
+local volume change.
+\end{proposition}
+\begin{proof}
+If $f$ sent $\R^d$ to a lower-dimensional space, information would be
+collapsed and different inputs could map to the same output, so $f$ would
+not be invertible. If $f$ sent $\R^d$ into a higher-dimensional space, the
+image would lie on a lower-dimensional manifold and would not define an
+ordinary full-dimensional density without extra structure. Without
+full-dimensional invertibility, probability mass cannot be traced exactly by
+the change-of-variables formula.
+\end{proof}
+
+\subsubsection{Planar flows}
+
+Linear maps can stretch, rotate or shear space but cannot bend or warp it.
+Expressive flows need controlled nonlinearity while keeping the two core
+requirements: invertibility and a tractable Jacobian determinant. Planar flows
+(Rezende and Mohamed) are the classic example of this trade-off.
+
+\begin{definition}[Planar flow]\label{def:ch7-planar}
+A \emph{planar flow} layer is the map
+\begin{equation}\label{eq:ch7-planar}
+  f(\mathbf{x})=\mathbf{x}+\mathbf{u}\,h(\mathbf{w}^\T\mathbf{x}+b),
+\end{equation}
+where $\mathbf{x}\in\R^d$ is the input to this layer (in a stacked flow,
+usually an intermediate variable), $\mathbf{u},\mathbf{w}\in\R^d$, $b\in\R$,
+and $h:\R\to\R$ is a smooth activation such as $\tanh$ or the sigmoid. The
+affine projection $\mathbf{w}^\T\mathbf{x}+b$ reduces $\mathbf{x}$ to a
+scalar; $h$ squashes it into a bounded range, acting as a soft gate; the gated
+scalar multiplies $\mathbf{u}$ to give a perturbation along the fixed
+direction $\mathbf{u}$ whose magnitude depends nonlinearly on the projection;
+and adding it back to $\mathbf{x}$ keeps the output in $\R^d$.
+\end{definition}
+
+\begin{proposition}[Residual structure]\label{prop:ch7-residual}
+The planar flow has the residual form $f(\mathbf{x})=\mathbf{x}+(\text{learned
+perturbation})$, which preserves the identity map while adding a controlled
+deformation. The nonlinear term alone, $\mathbf{x}\mapsto\mathbf{u}\,h(\mathbf{w}^\T\mathbf{x}+b)$,
+has image contained in the one-dimensional line $\{\alpha\mathbf{u}:\alpha\in\R\}$
+and so would destroy the full-dimensional structure a flow needs; the residual
+connection keeps all of $\R^d$ accessible.
+\end{proposition}
+\begin{proof}
+$h(\cdot)$ produces a scalar, so every output of the nonlinear term is a
+scalar multiple of $\mathbf{u}$; such a map cannot be invertible on $\R^d$
+for $d>1$ (\cref{prop:ch7-dim}).
+\end{proof}
+
+\begin{proposition}[Jacobian of a planar flow]\label{prop:ch7-planarjac}
+Write $a=\mathbf{w}^\T\mathbf{x}+b$, so $f(\mathbf{x})=\mathbf{x}+\mathbf{u}h(a)$.
+Then
+\begin{equation}\label{eq:ch7-planarjac}
+  \mathbf{J}_f(\mathbf{x})=\bI+\mathbf{u}\mathbf{w}^\T h'(a)
+  =\bI+\mathbf{u}\,\psi(\mathbf{x})^\T,
+  \qquad
+  \psi(\mathbf{x}):=h'(\mathbf{w}^\T\mathbf{x}+b)\,\mathbf{w}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Differentiating with respect to $\mathbf{x}$ and applying the chain rule,
+\[
+  \frac{\partial f(\mathbf{x})}{\partial\mathbf{x}}
+  =\bI+\mathbf{u}\,h'(a)\,\frac{\partial a}{\partial\mathbf{x}},
+  \qquad
+  \frac{\partial a}{\partial\mathbf{x}}=\mathbf{w}^\T,
+\]
+which is \eqref{eq:ch7-planarjac}.
+\end{proof}
+
+\begin{lemma}[Outer products have rank one]\label{lem:ch7-rankone}
+For $\mathbf{u},\mathbf{w}\in\R^d$, the matrix $\mathbf{u}\mathbf{w}^\T$ has
+rank one.
+\end{lemma}
+\begin{proof}
+Applied to any $\mathbf{v}$, $\mathbf{u}\mathbf{w}^\T\mathbf{v}=\mathbf{u}\,(\mathbf{w}^\T\mathbf{v})$.
+The scalar $\mathbf{w}^\T\mathbf{v}$ changes with $\mathbf{v}$, but the output
+is always a scalar multiple of $\mathbf{u}$: the matrix has only one
+independent output direction. (This is why the planar flow's volume change is
+simple: it is a one-directional deformation, not an arbitrary nonlinear
+deformation of all dimensions at once.)
+\end{proof}
+
+\begin{lemma}[Matrix determinant lemma]\label{lem:ch7-mdl}
+For $\mathbf{u},\mathbf{v}\in\R^d$,
+\[
+  \det(\bI+\mathbf{u}\mathbf{v}^\T)=1+\mathbf{v}^\T\mathbf{u}.
+\]
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states this without proof.) Every vector in the
+$(d-1)$-dimensional subspace $\mathbf{v}^\perp$ is fixed by
+$\bI+\mathbf{u}\mathbf{v}^\T$, so $1$ is an eigenvalue of geometric (hence
+algebraic) multiplicity at least $d-1$. The eigenvalues sum to the trace
+$\tr(\bI+\mathbf{u}\mathbf{v}^\T)=d+\mathbf{v}^\T\mathbf{u}$, so the remaining
+eigenvalue is $1+\mathbf{v}^\T\mathbf{u}$, and the determinant, the product
+of the eigenvalues, is $1\cdot(1+\mathbf{v}^\T\mathbf{u})$.
+\end{proof}
+
+\begin{theorem}[Log-determinant of a planar flow]\label{thm:ch7-planardet}
+For the planar flow \eqref{eq:ch7-planar},
+\begin{equation}\label{eq:ch7-planardet}
+\begin{aligned}
+  \det\mathbf{J}_f(\mathbf{x})&=1+\psi(\mathbf{x})^\T\mathbf{u}
+  =1+h'(\mathbf{w}^\T\mathbf{x}+b)\,\mathbf{w}^\T\mathbf{u},\\
+  \log|\det\mathbf{J}_f(\mathbf{x})|&=\log\left|1+h'(\mathbf{w}^\T\mathbf{x}+b)\,\mathbf{w}^\T\mathbf{u}\right|.
+\end{aligned}
+\end{equation}
+The determinant therefore costs $\Oh(d)$ instead of the $\Oh(d^3)$ of a
+general $d\times d$ determinant, which makes planar flows tractable for
+likelihood-based training.
+\end{theorem}
+\begin{proof}
+By \cref{prop:ch7-planarjac} the Jacobian is the identity perturbed by the
+rank-one matrix $\mathbf{u}\psi(\mathbf{x})^\T$. \Cref{lem:ch7-mdl} with
+$\mathbf{v}=\psi(\mathbf{x})$ gives
+$\det\mathbf{J}_f(\mathbf{x})=1+\psi(\mathbf{x})^\T\mathbf{u}$; substituting
+$\psi(\mathbf{x})=h'(\mathbf{w}^\T\mathbf{x}+b)\mathbf{w}$ gives the second
+form, and taking logarithms the third. Evaluating it needs only the inner
+product $\mathbf{w}^\T\mathbf{u}$ and one scalar derivative.
+\end{proof}
+
+\begin{example}[Geometry of a planar flow (Fig.~7.2)]\label{ex:ch7-planargeom}
+Applying one planar flow to a regular grid in $\R^2$ bends the grid lines:
+the displacement $f(\mathbf{x})-\mathbf{x}=\mathbf{u}\,h(\mathbf{w}^\T\mathbf{x}+b)$
+varies with location through the scalar nonlinear response, but every
+residual displacement is parallel to the same vector $\mathbf{u}$. The map is
+nonlinear but directionally constrained, which is the geometric consequence
+of the rank-one structure in \cref{prop:ch7-planarjac}.
+\end{example}
+
+\begin{proposition}[Invertibility condition for planar flows]\label{prop:ch7-planarinv}
+The inverse of a planar flow is not generally available in closed form, so
+invertibility is controlled through a parameter constraint. If
+$\det\mathbf{J}_f(\mathbf{x})=0$ at some $\mathbf{x}$ the layer locally
+collapses volume and cannot be locally inverted; a common sufficient
+condition is to keep the determinant positive for all $\mathbf{x}$. For an
+activation whose derivative satisfies $0\le h'(a)\le1$ (such as $\tanh$), it
+suffices to require
+\begin{equation}\label{eq:ch7-planarcond}
+  \mathbf{w}^\T\mathbf{u}>-1,
+\end{equation}
+for then $1+h'(a)\,\mathbf{w}^\T\mathbf{u}>0$ for all $a$. In practice the
+condition is enforced by reparameterising $\mathbf{u}$.
+\end{proposition}
+\begin{proof}
+By \cref{thm:ch7-planardet}, $\det\mathbf{J}_f(\mathbf{x})=1+h'(a)\mathbf{w}^\T\mathbf{u}$
+with $a=\mathbf{w}^\T\mathbf{x}+b$. If $\mathbf{w}^\T\mathbf{u}\ge0$ the
+determinant is at least $1$. If $-1<\mathbf{w}^\T\mathbf{u}<0$, then since
+$0\le h'(a)\le1$, $h'(a)\mathbf{w}^\T\mathbf{u}\ge\mathbf{w}^\T\mathbf{u}>-1$,
+so the determinant is positive. Hence the layer avoids local volume collapse
+everywhere.
+\end{proof}
+
+Planar flows thus illustrate the central design trade-off: nonlinearity through
+a simple residual perturbation, a Jacobian determinant that stays analytically
+tractable, and invertibility controllable through one scalar condition. Their
+practical limitation is the lack of a closed-form inverse.
+
+% ----------------------------------------------------------------------
+\subsection{Normalising flows in practice: coupling layers and composition}
+\label{sec:ch7-coupling}
+
+\emph{Coupling} preserves exact invertibility by transforming only part of the
+input at a time while using the remaining part as a conditioning signal. This
+yields a triangular Jacobian, a closed-form inverse, and layers that stack
+efficiently; composition then turns simple local transformations into an
+expressive density model with exact likelihood evaluation and exact sampling.
+
+\subsubsection{Affine coupling layers and triangular Jacobians}
+
+\begin{definition}[Affine coupling layer]\label{def:ch7-coupling}
+Split the input $\mathbf{x}\in\R^d$ as $\mathbf{x}=(\mathbf{x}_1,\mathbf{x}_2)$
+with $\mathbf{x}_1\in\R^{d_1}$, $\mathbf{x}_2\in\R^{d_2}$, $d_1+d_2=d$. The
+\emph{affine coupling} transformation (NICE, RealNVP) is
+\begin{equation}\label{eq:ch7-coupling}
+  \mathbf{y}_1=\mathbf{x}_1,\qquad
+  \mathbf{y}_2=\mathbf{x}_2\odot\exp\!\big(s(\mathbf{x}_1)\big)+t(\mathbf{x}_1),
+\end{equation}
+where $s,t:\R^{d_1}\to\R^{d_2}$ are functions, usually neural networks, and
+$\odot$ is elementwise multiplication. The first part is a \emph{context}
+left unchanged; the second is scaled and translated elementwise by scale and
+shift predicted from the context. The map is affine in $\mathbf{x}_2$ but
+$s,t$ may be highly nonlinear; the layer is deliberately asymmetric,
+sacrificing full simultaneous mixing within one layer for exact inversion and
+an efficient determinant.
+\end{definition}
+
+\begin{lemma}[Determinant of a triangular matrix]\label{lem:ch7-triangular}
+The determinant of a (lower or upper) triangular matrix is the product of its
+diagonal entries; for a block-triangular matrix it is the product of the
+determinants of the diagonal blocks. In particular, for an identity block and
+a diagonal block,
+$\det\begin{bmatrix}\bI&\mathbf{0}\\ \ast&\diag(\mathbf{e})\end{bmatrix}=\det(\bI)\det\diag(\mathbf{e})=\prod_i e_i$,
+whatever the block $\ast$.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states this without proof.) In the Leibniz
+expansion $\det\mathbf{M}=\sum_\sigma\operatorname{sgn}(\sigma)\prod_i M_{i\sigma(i)}$
+of a lower-triangular matrix, any permutation other than the identity has
+some $i$ with $\sigma(i)>i$, and the corresponding factor $M_{i\sigma(i)}$ is
+zero; only the identity term survives. The displayed matrix is itself lower
+triangular with diagonal $(1,\dots,1,e_1,\dots,e_{d_2})$.
+\end{proof}
+
+\begin{proposition}[Jacobian of an affine coupling layer]\label{prop:ch7-couplingjac}
+Write
+\[
+  \mathbf{y}=\begin{bmatrix}\mathbf{y}_1\\ \mathbf{y}_2\end{bmatrix}
+  =\begin{bmatrix}\mathbf{x}_1\\ \mathbf{x}_2\odot\exp(s(\mathbf{x}_1))+t(\mathbf{x}_1)\end{bmatrix}.
+\]
+The Jacobian has the block lower-triangular form
+\begin{equation}\label{eq:ch7-couplingjac}
+  \mathbf{J}=\frac{\partial\mathbf{y}}{\partial\mathbf{x}}
+  =\begin{bmatrix}
+     \dfrac{\partial\mathbf{y}_1}{\partial\mathbf{x}_1} & \dfrac{\partial\mathbf{y}_1}{\partial\mathbf{x}_2}\\[1.2ex]
+     \dfrac{\partial\mathbf{y}_2}{\partial\mathbf{x}_1} & \dfrac{\partial\mathbf{y}_2}{\partial\mathbf{x}_2}
+   \end{bmatrix}
+  =\begin{bmatrix}
+     \bI & \mathbf{0}\\
+     \ast & \diag\!\big(\exp(s(\mathbf{x}_1))\big)
+   \end{bmatrix},
+\end{equation}
+where the lower-left block $\ast=\partial\mathbf{y}_2/\partial\mathbf{x}_1$
+contains derivatives of the networks $s$ and $t$ and may be complicated.
+\end{proposition}
+\begin{proof}
+Since $\mathbf{y}_1=\mathbf{x}_1$, $\partial\mathbf{y}_1/\partial\mathbf{x}_1=\bI$
+and $\partial\mathbf{y}_1/\partial\mathbf{x}_2=\mathbf{0}$. For the lower-right
+block, each component is $y_{2,i}=x_{2,i}\exp(s_i(\mathbf{x}_1))+t_i(\mathbf{x}_1)$;
+differentiating with respect to $x_{2,j}$ while holding $\mathbf{x}_1$ fixed,
+\[
+  \frac{\partial y_{2,i}}{\partial x_{2,j}}=
+  \begin{cases}\exp(s_i(\mathbf{x}_1)),& i=j,\\ 0,& i\ne j,\end{cases}
+  \qquad\text{so}\qquad
+  \frac{\partial\mathbf{y}_2}{\partial\mathbf{x}_2}=\diag\!\big(\exp(s(\mathbf{x}_1))\big).
+\]
+\end{proof}
+
+\begin{theorem}[Log-determinant of an affine coupling layer]\label{thm:ch7-couplingdet}
+For the affine coupling layer \eqref{eq:ch7-coupling},
+\begin{equation}\label{eq:ch7-couplingdet}
+  \det\mathbf{J}=\prod_{i=1}^{d_2}\exp\!\big(s_i(\mathbf{x}_1)\big),
+  \qquad
+  \log|\det\mathbf{J}|=\sum_{i=1}^{d_2}s_i(\mathbf{x}_1).
+\end{equation}
+The dense block $\partial\mathbf{y}_2/\partial\mathbf{x}_1$ never needs to be
+computed: the entire volume change is controlled by the scale output
+$s(\mathbf{x}_1)$, and the log-determinant is evaluated in time linear in the
+transformed dimension $d_2$.
+\end{theorem}
+\begin{proof}
+By \cref{prop:ch7-couplingjac} and \cref{lem:ch7-triangular},
+\begin{align*}
+  \det\mathbf{J}&=\det(\bI)\,\det\diag\!\big(\exp(s(\mathbf{x}_1))\big)
+    \quad\text{(block triangular)}\\
+  &=\prod_i\exp\!\big(s_i(\mathbf{x}_1)\big)
+    \quad\text{($\det\bI=1$; determinant of a diagonal matrix)}\\
+  \log|\det\mathbf{J}|&=\sum_i s_i(\mathbf{x}_1)
+    \quad\text{(each factor is positive)}.
+\end{align*}
+\end{proof}
+
+\begin{example}[A two-dimensional coupling layer]\label{ex:ch7-coupling2d}
+Take $d=2$, $d_1=d_2=1$, with scalar functions $s,t$:
+$y_1=x_1$, $y_2=x_2e^{s(x_1)}+t(x_1)$. Direct differentiation gives
+\[
+  \mathbf{J}=\begin{bmatrix}1&0\\ x_2e^{s(x_1)}s'(x_1)+t'(x_1)&e^{s(x_1)}\end{bmatrix},
+  \qquad \det\mathbf{J}=e^{s(x_1)},\qquad \log|\det\mathbf{J}|=s(x_1),
+\]
+in agreement with \eqref{eq:ch7-couplingdet}: the complicated lower-left
+entry plays no role.
+\end{example}
+
+\begin{proposition}[Closed-form inverse of an affine coupling layer]\label{prop:ch7-couplinginv}
+The affine coupling layer \eqref{eq:ch7-coupling} is invertible, with
+\begin{equation}\label{eq:ch7-couplinginv}
+  \mathbf{x}_1=\mathbf{y}_1,\qquad
+  \mathbf{x}_2=\big(\mathbf{y}_2-t(\mathbf{y}_1)\big)\odot\exp\!\big(-s(\mathbf{y}_1)\big).
+\end{equation}
+No root finding or iterative inversion is needed, and the inverse has
+essentially the same computational cost as the forward map.
+\end{proposition}
+\begin{proof}
+From $\mathbf{y}_1=\mathbf{x}_1$ we immediately recover $\mathbf{x}_1=\mathbf{y}_1$.
+Substituting into the second equation,
+$\mathbf{y}_2=\mathbf{x}_2\odot\exp(s(\mathbf{y}_1))+t(\mathbf{y}_1)$. Since
+$\exp(s(\mathbf{y}_1))$ is strictly positive componentwise, this elementwise
+affine map can be inverted componentwise, giving \eqref{eq:ch7-couplinginv}.
+\end{proof}
+
+The asymmetric information flow (the book's Figure~7.3) explains both
+properties at once: the subset $\mathbf{x}_1$ passes through unchanged while
+also determining the scale and shift applied to $\mathbf{x}_2$. The one-way
+dependency gives the block-triangular Jacobian, and the unchanged branch
+gives direct recovery in the inverse. This is an instance of a recurring
+principle in exact density modelling: nonlinear dependencies are arranged so
+that the high-dimensional probability calculation still factorises into
+simple terms.
+
+\subsubsection{Stacking flows: likelihood evaluation and sampling}
+
+\begin{definition}[Composed flow]\label{def:ch7-composed}
+Let $f_1,\dots,f_K$ be differentiable, invertible transformations of $\R^d$.
+Starting from a base variable $\mathbf{z}_0\sim p_Z(\mathbf{z}_0)$, define
+\[
+  \mathbf{z}_k=f_k(\mathbf{z}_{k-1}),\quad k=1,\dots,K,\qquad
+  \mathbf{x}=\mathbf{z}_K=f_K\circ f_{K-1}\circ\dots\circ f_1(\mathbf{z}_0).
+\]
+The intermediate $\mathbf{z}_k$ are the flow's intermediate variables and
+$p_{Z_k}$ denotes the density of $\mathbf{z}_k$ (so $p_{Z_0}=p_Z$ and
+$p_{Z_K}=p_X$).
+\end{definition}
+
+\begin{proposition}[Composition is invertible]\label{prop:ch7-composeinv}
+Because each layer is invertible, the full composition is invertible, with
+$(f_K\circ\dots\circ f_1)^{-1}=f_1^{-1}\circ\dots\circ f_K^{-1}$. One can
+therefore move in both directions,
+\[
+  \mathbf{z}_0\xrightarrow{f_1}\mathbf{z}_1\xrightarrow{f_2}\cdots\xrightarrow{f_K}\mathbf{z}_K=\mathbf{x},
+  \qquad
+  \mathbf{x}=\mathbf{z}_K\xrightarrow{f_K^{-1}}\mathbf{z}_{K-1}\xrightarrow{f_{K-1}^{-1}}\cdots\xrightarrow{f_1^{-1}}\mathbf{z}_0 .
+\]
+\end{proposition}
+\begin{proof}
+(Proof supplied.) Applying $f_1^{-1}\circ\dots\circ f_K^{-1}$ after
+$f_K\circ\dots\circ f_1$ cancels the layers pairwise from the inside out, and
+likewise in the other order.
+\end{proof}
+
+\begin{lemma}[One-layer recursion]\label{lem:ch7-onelayer}
+For one flow layer $\mathbf{z}_k=f_k(\mathbf{z}_{k-1})$,
+\begin{equation}\label{eq:ch7-onelayer}
+  p_{Z_k}(\mathbf{z}_k)=p_{Z_{k-1}}(\mathbf{z}_{k-1})\,\left|\det\mathbf{J}_{f_k}(\mathbf{z}_{k-1})\right|^{-1}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+This is \cref{thm:ch7-cov} applied to $X=\mathbf{z}_{k-1}$, $Y=\mathbf{z}_k$,
+$f=f_k$.
+\end{proof}
+
+\begin{theorem}[Flow likelihood]\label{thm:ch7-flowlik}
+For the composed flow of \cref{def:ch7-composed}, with
+$\mathbf{z}_0,\dots,\mathbf{z}_{K-1}$ obtained from $\mathbf{x}=\mathbf{z}_K$
+by the inverse maps,
+\begin{equation}\label{eq:ch7-flowlik}
+  p_X(\mathbf{x})=p_Z(\mathbf{z}_0)\prod_{k=1}^K\left|\det\mathbf{J}_{f_k}(\mathbf{z}_{k-1})\right|^{-1},
+  \qquad
+  \log p_X(\mathbf{x})=\log p_Z(\mathbf{z}_0)-\sum_{k=1}^K\log\left|\det\mathbf{J}_{f_k}(\mathbf{z}_{k-1})\right|.
+\end{equation}
+The base term $\log p_Z(\mathbf{z}_0)$ measures how plausible the
+inverse-transformed point is under the simple reference distribution; each
+layer contributes one additive volume-correction term.
+\end{theorem}
+\begin{proof}
+Apply \eqref{eq:ch7-onelayer} repeatedly:
+\begin{align*}
+  p_{Z_1}(\mathbf{z}_1)&=p_{Z_0}(\mathbf{z}_0)\,|\det\mathbf{J}_{f_1}(\mathbf{z}_0)|^{-1},\\
+  p_{Z_2}(\mathbf{z}_2)&=p_{Z_0}(\mathbf{z}_0)\,|\det\mathbf{J}_{f_1}(\mathbf{z}_0)|^{-1}\,|\det\mathbf{J}_{f_2}(\mathbf{z}_1)|^{-1},\\
+  &\ \,\vdots\\
+  p_{Z_K}(\mathbf{z}_K)&=p_{Z_0}(\mathbf{z}_0)\prod_{k=1}^K|\det\mathbf{J}_{f_k}(\mathbf{z}_{k-1})|^{-1}.
+\end{align*}
+Since $\mathbf{z}_K=\mathbf{x}$ this is the likelihood of the observed data
+point; taking logarithms turns the product into the sum.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Flow likelihood evaluation, data to base space (Section 7.2.2)}
+\label{alg:ch7-flowlik}
+\begin{algorithmic}[1]
+\Function{Flow-Log-Likelihood}{$\mathbf{x}$; $f_1,\dots,f_K$; $p_Z$}
+  \State $\mathbf{z}_K\gets\mathbf{x}$;\quad $\ell\gets0$
+  \For{$k=K$ \textbf{down to} $1$}
+    \State $\mathbf{z}_{k-1}\gets f_k^{-1}(\mathbf{z}_k)$ \Comment{closed form for coupling layers, \eqref{eq:ch7-couplinginv}}
+    \State $\ell\gets\ell-\log\left|\det\mathbf{J}_{f_k}(\mathbf{z}_{k-1})\right|$ \Comment{e.g.\ $-\sum_i s_i(\mathbf{z}_{k-1,1})$ by \eqref{eq:ch7-couplingdet}}
+  \EndFor
+  \State \Return $\log p_Z(\mathbf{z}_0)+\ell$ \Comment{$=\log p_X(\mathbf{x})$ by \eqref{eq:ch7-flowlik}}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[htbp]
+\caption{Flow sampling, base space to data space (Section 7.2.2)}
+\label{alg:ch7-flowsample}
+\begin{algorithmic}[1]
+\Function{Flow-Sample}{$f_1,\dots,f_K$; $p_Z$}
+  \State draw $\mathbf{z}_0\sim p_Z(\mathbf{z}_0)$
+  \For{$k=1$ \textbf{to} $K$}
+    \State $\mathbf{z}_k\gets f_k(\mathbf{z}_{k-1})$
+  \EndFor
+  \State \Return $\mathbf{x}=\mathbf{z}_K$ \Comment{an exact sample from $p_X$}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Exactness of flow sampling]\label{prop:ch7-flowexact}
+The output of \cref{alg:ch7-flowsample} is distributed exactly according to
+the model density $p_X$ of \eqref{eq:ch7-flowlik}: no Markov chain,
+variational approximation or numerical integration is involved. Once the
+transformations are learned, generation is sampling from the base
+distribution followed by a deterministic sequence of invertible maps.
+\end{proposition}
+\begin{proof}
+$\mathbf{x}=f_K\circ\dots\circ f_1(\mathbf{z}_0)$ with
+$\mathbf{z}_0\sim p_Z$ is by \cref{def:ch7-composed} precisely the random
+variable whose density \cref{thm:ch7-flowlik} computes.
+\end{proof}
+
+If the model is well fitted, the base-space point $\mathbf{z}_0$ recovered
+from a data point should look likely under $p_Z$. The contrast with diffusion
+models (Chapters~4 and~6) is sharp: diffusion models generate by simulating a
+learned reverse \emph{stochastic} process from noise to data, whereas flows
+apply a learned \emph{deterministic} invertible transformation.
+
+\begin{definition}[Maximum-likelihood training of a flow]\label{def:ch7-flowtrain}
+Given data $\mathbf{x}^{(1)},\dots,\mathbf{x}^{(N)}$ and layers $f_k$ with
+parameters $\theta$, the flow is trained by exact maximum likelihood,
+\[
+  \max_\theta\ \sum_{n=1}^N\log p_X(\mathbf{x}^{(n)})
+  =\max_\theta\ \sum_{n=1}^N\Big[\log p_Z(\mathbf{z}^{(n)}_0)-\sum_{k=1}^K\log\big|\det\mathbf{J}_{f_k}(\mathbf{z}^{(n)}_{k-1})\big|\Big],
+\]
+each term evaluated by \cref{alg:ch7-flowlik}.
+\end{definition}
+
+\begin{definition}[Mixing operations]\label{def:ch7-mixing}
+Practical flow models interleave nonlinear layers with simple invertible
+\emph{mixing} operations: permutations $\mathbf{z}\mapsto\mathbf{P}\mathbf{z}$
+with $\mathbf{P}$ a permutation matrix, or more general invertible linear maps
+$\mathbf{z}\mapsto\mathbf{A}\mathbf{z}$ with $\mathbf{A}$ invertible and
+$\det\mathbf{A}$ tractable. Their purpose is to change which coordinates
+interact in later layers: a variable left unchanged by one coupling layer may
+be moved into the transformed subset of the next. Geometrically, each mixing
+operation changes the coordinate system in which the next nonlinear
+deformation is applied. A modern flow is built from the repeated pattern
+\[
+  \text{mix coordinates}\ \longrightarrow\ \text{apply tractable nonlinear deformation}\ \longrightarrow\ \text{mix again}.
+\]
+\end{definition}
+
+\begin{lemma}[Log-determinant of mixing layers]\label{lem:ch7-mixdet}
+A permutation layer contributes $\log|\det\mathbf{P}|=0$ to
+\eqref{eq:ch7-flowlik}; a linear layer contributes the constant
+$\log|\det\mathbf{A}|$, independent of $\mathbf{z}$.
+\end{lemma}
+\begin{proof}
+(Proof supplied.) The Jacobian of a linear map is its matrix
+(\cref{cor:ch7-linear}), and $\det\mathbf{P}=\pm1$ for a permutation matrix.
+\end{proof}
+
+\begin{proposition}[Why mixing is needed]\label{prop:ch7-whymix}
+If every coupling layer in a stack used the same split
+$(\mathbf{x}_1,\mathbf{x}_2)$ with $\mathbf{x}_1$ as context, then the
+composed map would leave the coordinates $\mathbf{x}_1$ unchanged: those
+variables would act repeatedly as conditioning variables without ever being
+transformed, and their marginal under the model would remain that of the
+base distribution.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) Each layer satisfies
+$\mathbf{y}_1=\mathbf{x}_1$, so by induction the first block of
+$\mathbf{z}_K$ equals the first block of $\mathbf{z}_0$.
+\end{proof}
+
+Architectures such as RealNVP and Glow are built on this principle (Glow
+uses invertible $1\times1$ convolutions as its linear mixing). They differ in
+the details of the coupling transformation, scale parameterisation and
+coordinate mixing, but share the same structure: compose simple invertible
+layers, keep track of each layer's volume change, and train the whole model by
+exact maximum likelihood.
+
+% ----------------------------------------------------------------------
+\subsection{Autoregressive factorisation as a generative model}
+\label{sec:ch7-ar}
+
+Autoregressive models provide a second route to exact density modelling.
+Instead of transforming a base variable into data, they construct the joint
+density directly by factorising it into a sequence of conditional densities
+via the chain rule of probability. Structure is imposed not on a
+transformation but on the dependencies among the components of a data point:
+an ordering is chosen and each component depends only on previous ones. The
+price is the explicit ordering and sequential sampling.
+
+\subsubsection{The chain rule as an exact density model}
+
+\begin{lemma}[Product rule]\label{lem:ch7-productrule}
+For any random variables $a,b$ with joint density $p(a,b)$ and $p(b)>0$,
+$p(a,b)=p(a\mid b)\,p(b)$.
+\end{lemma}
+\begin{proof}
+(Proof supplied.) This is the definition of the conditional density
+$p(a\mid b)=p(a,b)/p(b)$.
+\end{proof}
+
+\begin{theorem}[Chain rule of probability]\label{thm:ch7-chainrule}
+Let $\mathbf{x}=(x_1,\dots,x_d)$ be a $d$-dimensional random vector with joint
+density $p$ and write $\mathbf{x}_{<i}:=(x_1,\dots,x_{i-1})$, with
+$p(x_1\mid\mathbf{x}_{<1})$ interpreted as $p(x_1)$. Then
+\begin{equation}\label{eq:ch7-chainrule}
+  p(x_1,\dots,x_d)=\prod_{i=1}^d p(x_i\mid\mathbf{x}_{<i}).
+\end{equation}
+The identity is exact: it makes no approximation and imposes no modelling
+assumption. Any joint distribution can be decomposed this way once an ordering
+of the variables has been chosen.
+\end{theorem}
+\begin{proof}
+Separate out the final variable with \cref{lem:ch7-productrule}:
+\[
+  p(x_1,\dots,x_d)=p(x_d\mid x_1,\dots,x_{d-1})\,p(x_1,\dots,x_{d-1}).
+\]
+Applying the same identity recursively to the remaining joint term,
+\[
+  p(x_1,\dots,x_d)=p(x_d\mid x_1,\dots,x_{d-1})\,p(x_{d-1}\mid x_1,\dots,x_{d-2})\cdots p(x_2\mid x_1)\,p(x_1),
+\]
+and reordering the factors gives \eqref{eq:ch7-chainrule}.
+\end{proof}
+
+\begin{definition}[Autoregressive model]\label{def:ch7-armodel}
+An \emph{autoregressive model} is obtained from \eqref{eq:ch7-chainrule} by
+parameterising the conditional densities:
+\begin{equation}\label{eq:ch7-armodel}
+  \ptheta(\mathbf{x})=\prod_{i=1}^d\ptheta(x_i\mid\mathbf{x}_{<i}).
+\end{equation}
+The modelling step is the choice of the conditionals; the factorisation
+itself is exact.
+\end{definition}
+
+\begin{proposition}[The autoregressive product is a valid density]\label{prop:ch7-arvalid}
+If each conditional density is normalised,
+$\int\ptheta(x_i\mid\mathbf{x}_{<i})\dd x_i=1$ for every $i$ and every
+$\mathbf{x}_{<i}$, then the joint \eqref{eq:ch7-armodel} is a properly
+normalised density. This is why autoregressive models give exact likelihoods
+by construction.
+\end{proposition}
+\begin{proof}
+Integrate from $x_d$ backwards. The only factor containing $x_d$ is the last,
+so
+\begin{align*}
+  \int\ptheta(\mathbf{x})\dd\mathbf{x}
+  &=\int\Big[\prod_{i=1}^{d-1}\ptheta(x_i\mid\mathbf{x}_{<i})\Big]
+    \Big[\int\ptheta(x_d\mid\mathbf{x}_{<d})\dd x_d\Big]\dd\mathbf{x}_{<d}
+    \quad\text{(inner integral $=1$)}\\
+  &=\int\Big[\prod_{i=1}^{d-2}\ptheta(x_i\mid\mathbf{x}_{<i})\Big]
+    \Big[\int\ptheta(x_{d-1}\mid\mathbf{x}_{<d-1})\dd x_{d-1}\Big]\dd\mathbf{x}_{<d-1}
+    \quad\text{(inner integral $=1$)}\\
+  &=\dots=\int\ptheta(x_1)\dd x_1=1 .
+\end{align*}
+Thus the product is not merely a convenient factorisation; it defines a valid
+density as long as each conditional term is valid.
+\end{proof}
+
+\begin{example}[Two orderings of two variables]\label{ex:ch7-ordering}
+For $d=2$ the chain rule may be applied in either order:
+$p(x_1,x_2)=p(x_1)\,p(x_2\mid x_1)=p(x_2)\,p(x_1\mid x_2)$. Both are exact;
+an autoregressive \emph{model} commits to one of them and parameterises its
+conditionals, so the ordering is a modelling choice even though the identity
+is not.
+\end{example}
+
+\subsubsection{Conditional parameterisation and generation}
+
+\begin{definition}[Shared conditional parameterisation]\label{def:ch7-shared}
+The conditionals $\ptheta(x_i\mid\mathbf{x}_{<i})$, $i=1,\dots,d$, are usually
+not $d$ unrelated models. A single parameterised function $f_\theta$, often a
+neural network, outputs the parameters of all conditional distributions while
+respecting the autoregressive ordering: the parameters $\theta$ are reused
+across the factorisation, and what changes from one conditional to the next
+is the conditioning context $\mathbf{x}_{<i}$. The model predicts a full
+conditional distribution at each step, not merely a point estimate.
+\end{definition}
+
+\begin{definition}[Gaussian conditionals]\label{def:ch7-gausscond}
+For continuous variables a common choice is
+\[
+  \ptheta(x_i\mid\mathbf{x}_{<i})=\Normal\!\big(x_i;\ \mu_i(\mathbf{x}_{<i}),\ \sigma_i^2(\mathbf{x}_{<i})\big),
+\]
+with mean and variance functions of the previous variables. More flexible
+conditionals use mixtures of Gaussians, discretised logistic mixtures, or
+other expressive one-dimensional distributions.
+\end{definition}
+
+\begin{definition}[Categorical conditionals]\label{def:ch7-catcond}
+For discrete variables the model outputs a probability vector,
+\[
+  \ptheta(x_i\mid\mathbf{x}_{<i})=\mathrm{Categorical}\!\big(\pi_i(\mathbf{x}_{<i})\big).
+\]
+\end{definition}
+
+\begin{example}[A three-variable autoregressive model]\label{ex:ch7-three}
+For $\mathbf{x}=(x_1,x_2,x_3)$ the chain rule gives
+\[
+  \ptheta(x_1,x_2,x_3)=\ptheta(x_1)\,\ptheta(x_2\mid x_1)\,\ptheta(x_3\mid x_1,x_2).
+\]
+With Gaussian conditionals, a shared parameter-generating function $f_\theta$
+produces
+\[
+  (\mu_1,\sigma_1^2)=f_\theta(\emptyset),\qquad
+  (\mu_2,\sigma_2^2)=f_\theta(x_1),\qquad
+  (\mu_3,\sigma_3^2)=f_\theta(x_1,x_2),
+\]
+where $f_\theta(\emptyset)$ means the first conditional has nothing to
+condition on and yields the unconditional parameters of $\ptheta(x_1)$. Thus
+$\ptheta(x_2\mid x_1)=\Normal(x_2;\mu_2,\sigma_2^2)$ with
+$(\mu_2,\sigma_2^2)=f_\theta(x_1)$, and
+$\ptheta(x_3\mid x_1,x_2)=\Normal(x_3;\mu_3,\sigma_3^2)$ with
+$(\mu_3,\sigma_3^2)=f_\theta(x_1,x_2)$. The same $\theta$ is reused
+throughout; only the amount of conditioning information changes. This resolves
+a common misconception: the factorisation lists a sequence of conditionals,
+but one does not train a separate unrelated model for each factor.
+\end{example}
+
+\begin{proposition}[Sequential (ancestral) sampling]\label{prop:ch7-arsample}
+Given \eqref{eq:ch7-armodel}, generating
+\[
+  x_1\sim\ptheta(x_1),\quad x_2\sim\ptheta(x_2\mid x_1),\quad
+  x_3\sim\ptheta(x_3\mid x_1,x_2),\quad\dots,\quad
+  x_d\sim\ptheta(x_d\mid x_1,\dots,x_{d-1}),
+\]
+each draw conditioned on the components already generated, produces a vector
+$\mathbf{x}=(x_1,\dots,x_d)$ that is an exact sample from $\ptheta$. The model
+neither samples a latent variable and decodes it nor runs a stochastic
+denoising process; it constructs the data point directly, one component at a
+time.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) By construction the
+joint density of the generated vector is the product of the densities used at
+each step, $\prod_{i=1}^d\ptheta(x_i\mid\mathbf{x}_{<i})$, which is
+\eqref{eq:ch7-armodel}.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Autoregressive sampling (Sections 7.3.2--7.3.3)}
+\label{alg:ch7-arsample}
+\begin{algorithmic}[1]
+\Function{AR-Sample}{$f_\theta$, $d$}
+  \State $\mathbf{x}_{<1}\gets\emptyset$
+  \For{$i=1$ \textbf{to} $d$}
+    \State $\eta_i\gets f_\theta(\mathbf{x}_{<i})$ \Comment{parameters of the $i$-th conditional, e.g.\ $(\mu_i,\sigma_i^2)$ or $\pi_i$}
+    \State draw $x_i\sim\ptheta(x_i\mid\mathbf{x}_{<i})$ with parameters $\eta_i$
+    \State $\mathbf{x}_{<i+1}\gets(\mathbf{x}_{<i},x_i)$ \Comment{the new component joins the context}
+  \EndFor
+  \State \Return $\mathbf{x}=(x_1,\dots,x_d)$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Parallel training, sequential sampling, and masking}
+
+\begin{proposition}[Autoregressive log-likelihood]\label{prop:ch7-arloglik}
+For an observed $\mathbf{x}=(x_1,\dots,x_d)$,
+\begin{equation}\label{eq:ch7-arloglik}
+  \log\ptheta(\mathbf{x})=\sum_{i=1}^d\log\ptheta(x_i\mid\mathbf{x}_{<i}).
+\end{equation}
+During training every conditioning context $\mathbf{x}_{<i}$ is read directly
+from the observed data, so no sampling is required: the model evaluates
+$\log\ptheta(x_1),\ \log\ptheta(x_2\mid x_1),\ \dots,\ \log\ptheta(x_d\mid\mathbf{x}_{<d})$
+against the ground-truth previous components, and, depending on the
+architecture, many or all of these terms can be computed in parallel.
+\end{proposition}
+\begin{proof}
+Take logarithms in \eqref{eq:ch7-armodel}. Each term depends only on observed
+quantities, so the $d$ terms are independent computations.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{Autoregressive likelihood evaluation for training (Section 7.3.3)}
+\label{alg:ch7-artrain}
+\begin{algorithmic}[1]
+\Function{AR-Log-Likelihood}{$\mathbf{x}$, $f_\theta$}
+  \State $(\eta_1,\dots,\eta_d)\gets f_\theta(\mathbf{x})$ \Comment{one masked pass; $\eta_i$ depends only on $\mathbf{x}_{<i}$}
+  \State \Return $\sum_{i=1}^d\log\ptheta(x_i\mid\mathbf{x}_{<i})$ with parameters $\eta_i$ \Comment{terms evaluated in parallel}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Computational asymmetry]\label{prop:ch7-asymmetry}
+Autoregressive likelihood evaluation can often be parallelised, while
+sampling is inherently sequential: when generating, future components are
+unknown because they have not yet been produced, so one must proceed in order
+as in \cref{alg:ch7-arsample}, each newly sampled component becoming part of
+the context for the next. This is also why likelihood training is exact and
+stable: the model is never asked to generate $x_1$ and use the generated value
+to evaluate $x_2$.
+\end{proposition}
+\begin{proof}
+Immediate from \cref{prop:ch7-arloglik} (all contexts observed) and
+\cref{prop:ch7-arsample} (each context contains the previous draws).
+\end{proof}
+
+\begin{definition}[Masking and the dependency matrix]\label{def:ch7-mask}
+To implement the factorisation in a neural network, the parameters of the
+$i$-th conditional must depend only on $\mathbf{x}_{<i}$, not on $x_i$ or on
+future variables. This is enforced by \emph{masking}: a mask blocks forbidden
+connections so that information flows only from earlier to later variables.
+Define the \emph{dependency matrix} $\mathbf{D}$ by $D_{ij}=1$ if the
+conditional for $x_i$ is allowed to depend on $x_j$ and $D_{ij}=0$ otherwise.
+Autoregressive ordering requires
+\begin{equation}\label{eq:ch7-mask}
+  D_{ij}=0\quad\text{whenever}\quad j\ge i,
+\end{equation}
+i.e.\ $\mathbf{D}$ is strictly lower triangular:
+\[
+  \mathbf{D}=\begin{bmatrix}
+   0&0&0&\cdots&0\\
+   \ast&0&0&\cdots&0\\
+   \ast&\ast&0&\cdots&0\\
+   \vdots&\vdots&\vdots&\ddots&0\\
+   \ast&\ast&\ast&\cdots&0
+  \end{bmatrix},
+\]
+where $\ast$ denotes a permitted dependency.
+\end{definition}
+
+\begin{proposition}[Triangular dependency gives tractability]\label{prop:ch7-triangular}
+Under \eqref{eq:ch7-mask}, even if the network processes the whole vector
+$\mathbf{x}$ at once during training, the output parameters for $x_i$ cannot
+depend on $x_i,x_{i+1},\dots,x_d$: the computation may be parallel, but the
+dependency structure remains ordered. The triangular pattern avoids cyclic
+relationships ($x_i$ may depend on earlier components, but earlier components
+do not simultaneously depend on $x_i$), and as a result the joint likelihood
+decomposes into the sum \eqref{eq:ch7-arloglik}.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states this without proof.) If the network's
+output $\eta_i$ is a function of $\mathbf{x}_{<i}$ only, then
+$\ptheta(x_i\mid\mathbf{x}_{<i})$ with parameters $\eta_i$ is a genuine
+conditional of $x_i$ given $\mathbf{x}_{<i}$, so the product of the outputs
+is exactly \eqref{eq:ch7-armodel} and \cref{prop:ch7-arvalid} applies. A
+dependency of $\eta_i$ on $x_j$ with $j\ge i$ would make the ``conditional''
+depend on its own argument or on later variables, and the product would no
+longer be a chain-rule factorisation.
+\end{proof}
+
+\begin{example}[Dependency matrix for $d=3$]\label{ex:ch7-mask3}
+For \cref{ex:ch7-three}, $\mathbf{D}=\begin{bmatrix}0&0&0\\1&0&0\\1&1&0\end{bmatrix}$:
+$\eta_1$ depends on nothing, $\eta_2$ on $x_1$, $\eta_3$ on $(x_1,x_2)$. A
+masked feedforward network (MADE) realises this by zeroing weights so that
+no path connects input $x_j$ to output $\eta_i$ when $j\ge i$.
+\end{example}
+
+\begin{proposition}[Common design principle: tractability by structure]\label{prop:ch7-principle}
+Triangular dependency in autoregressive models plays the same role as the
+triangular Jacobian in coupling-based flows (\cref{prop:ch7-couplingjac}):
+in both cases dependencies are organised in one direction so that a
+high-dimensional probability calculation factorises into simple terms---a
+sum of per-dimension log-scales in \eqref{eq:ch7-couplingdet}, a sum of
+conditional log-densities in \eqref{eq:ch7-arloglik}.
+\end{proposition}
+\begin{proof}
+In a coupling layer, block $\mathbf{y}_2$ depends on $\mathbf{x}_1$ but
+$\mathbf{y}_1$ does not depend on $\mathbf{x}_2$, giving the zero upper-right
+block in \eqref{eq:ch7-couplingjac} and the determinant
+\eqref{eq:ch7-couplingdet} by \cref{lem:ch7-triangular}. In an autoregressive
+model, $x_i$ depends on $\mathbf{x}_{<i}$ but not conversely, giving the zero
+upper triangle in \eqref{eq:ch7-mask} and the sum \eqref{eq:ch7-arloglik} by
+\cref{thm:ch7-chainrule}.
+\end{proof}
+
+\begin{example}[Architectures]\label{ex:ch7-architectures}
+With this principle in place, well-known architectures can be understood
+structurally: MADE uses masking to enforce autoregressive structure in
+feedforward networks; PixelRNN and PixelCNN apply the autoregressive
+factorisation to images, pixel by pixel; WaveNet uses causal convolutions
+(a convolutional realisation of the mask) for raw audio generation.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+Exact density modelling evaluates likelihoods directly, without variational
+bounds, stochastic noising processes or learned score fields. Normalising
+flows transform a simple base distribution into the data distribution through
+differentiable, invertible maps; the change-of-variables formula
+\eqref{eq:ch7-cov} tracks local volume change, giving the design requirements
+of invertibility, dimension preservation and tractable Jacobian determinants.
+Planar flows achieve tractability through a rank-one perturbation
+\eqref{eq:ch7-planardet}; affine coupling layers transform only part of the
+input conditioned on the rest, giving a closed-form inverse
+\eqref{eq:ch7-couplinginv} and a linear-time log-determinant
+\eqref{eq:ch7-couplingdet}; stacking such layers with coordinate mixing gives
+expressive models with exact likelihood \eqref{eq:ch7-flowlik} and exact
+sampling. Autoregressive models use the chain rule \eqref{eq:ch7-chainrule}
+to factorise the joint into conditionals, giving exact likelihoods without
+latent variables, bounds or Jacobians at the price of an imposed ordering and
+sequential sampling; masking \eqref{eq:ch7-mask} enforces the ordered
+information flow so that likelihood terms are evaluated in parallel during
+training. In both families, exact likelihoods are made possible by structural
+constraints: invertibility and tractable Jacobians on one side, ordered
+conditional dependencies on the other. Key references: Rezende and Mohamed
+(normalising flows, planar flows); Dinh et al.\ (NICE, RealNVP); Kingma and
+Dhariwal (Glow); Papamakarios et al.\ (review); Germain et al.\ (MADE); van
+den Oord et al.\ (PixelRNN/PixelCNN, WaveNet).
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Let $X\sim\mathrm{Uniform}(0,1)$ and $Y=f(X)=3X+1$. Compute $f^{-1}$, the
+scaling factor $|\dd f^{-1}/\dd y|$ and $p_Y$ via \eqref{eq:ch7-cov1d}, and
+check that $p_Y$ integrates to one. Repeat for $Y=X^2$ (restricted to
+$(0,1)$), where the scaling factor is no longer constant.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $\mathbf{z}\sim\Normal(\mathbf{0},\bI_2)$ and
+$\mathbf{x}=\mathbf{A}\mathbf{z}$ with
+$\mathbf{A}=\begin{bmatrix}2&1\\0&1\end{bmatrix}$. Use
+\cref{cor:ch7-linear} to write $p_X(\mathbf{x})$ explicitly and verify that it
+is the density $\Normal(\mathbf{x};\mathbf{0},\mathbf{A}\mathbf{A}^\T)$ (compare
+Appendix~A).
+\end{exercise}
+
+\begin{exercise}[H]
+Verify \cref{lem:ch7-mdl} directly for $d=2$ by expanding
+$\det(\bI+\mathbf{u}\mathbf{v}^\T)$ with $\mathbf{u}=(u_1,u_2)^\T$,
+$\mathbf{v}=(v_1,v_2)^\T$. Then take the planar flow with $h=\tanh$,
+$\mathbf{u}=(1,0)^\T$, $\mathbf{w}=(0,1)^\T$, $b=0$ in $\R^2$, write
+$\mathbf{J}_f(\mathbf{x})$ explicitly and confirm \eqref{eq:ch7-planardet}.
+\end{exercise}
+
+\begin{exercise}
+Show that the condition \eqref{eq:ch7-planarcond} is sufficient but not
+necessary for $\det\mathbf{J}_f(\mathbf{x})>0$ for all $\mathbf{x}$ when
+$h=\tanh$ (consider how large $h'(a)$ can actually become on the range of
+$a$ for a bounded domain). Explain why the reparameterisation
+$\hat{\mathbf{u}}=\mathbf{u}+\big(m(\mathbf{w}^\T\mathbf{u})-\mathbf{w}^\T\mathbf{u}\big)\mathbf{w}/\norm{\mathbf{w}}^2$
+with $m(a)=-1+\log(1+e^{a})$ guarantees $\mathbf{w}^\T\hat{\mathbf{u}}>-1$.
+\end{exercise}
+
+\begin{exercise}[H]
+For the two-dimensional coupling layer of \cref{ex:ch7-coupling2d} with
+$s(x_1)=x_1$ and $t(x_1)=x_1^2$, compute the forward image of
+$(x_1,x_2)=(1,2)$, invert it with \eqref{eq:ch7-couplinginv} to recover the
+input, and evaluate $\log|\det\mathbf{J}|$ at that point. If
+$p_Z=\Normal(\mathbf{0},\bI_2)$ is the base density and this layer is the only
+layer, compute $\log p_X(\mathbf{y})$ at $\mathbf{y}=(1,2e+1)$.
+\end{exercise}
+
+\begin{exercise}
+Prove by induction on $K$ the product form \eqref{eq:ch7-flowlik}, and show
+that \cref{alg:ch7-flowlik} computes the same quantity whether one
+accumulates $-\log|\det\mathbf{J}_{f_k}(\mathbf{z}_{k-1})|$ or
+$+\log|\det\mathbf{J}_{f_k^{-1}}(\mathbf{z}_k)|$ (\cref{lem:ch7-invjac}).
+\end{exercise}
+
+\begin{exercise}[H]
+Consider two coupling layers in $\R^2$, both with context $x_1$, separated by
+the swap permutation $\mathbf{P}=\begin{bmatrix}0&1\\1&0\end{bmatrix}$. Write
+the composed map explicitly, show that both coordinates are transformed, and
+compute its log-determinant via \cref{thm:ch7-couplingdet,lem:ch7-mixdet}.
+Then remove the permutation and confirm \cref{prop:ch7-whymix}.
+\end{exercise}
+
+\begin{exercise}[H]
+Let $d=2$ with Gaussian conditionals $\ptheta(x_1)=\Normal(x_1;0,1)$ and
+$\ptheta(x_2\mid x_1)=\Normal(x_2;ax_1,\sigma^2)$. Write
+$\log\ptheta(x_1,x_2)$ as the sum \eqref{eq:ch7-arloglik}, and show that the
+joint is $\Normal(\mathbf{0},\Sigmab)$ with
+$\Sigmab=\begin{bmatrix}1&a\\a&a^2+\sigma^2\end{bmatrix}$. Which ordering of
+\cref{ex:ch7-ordering} gives the conditional $p(x_1\mid x_2)$, and what are
+its mean and variance?
+\end{exercise}
+
+\begin{exercise}
+Prove \cref{prop:ch7-arvalid} for discrete variables with categorical
+conditionals (\cref{def:ch7-catcond}), replacing integrals by sums. Then
+write down the dependency matrix $\mathbf{D}$ for $d=4$ and explain why a
+single nonzero entry with $j\ge i$ would break the proof.
+\end{exercise}
+
+\begin{exercise}
+Relate the two routes: show that an autoregressive model with Gaussian
+conditionals $x_i=\mu_i(\mathbf{x}_{<i})+\sigma_i(\mathbf{x}_{<i})\,z_i$,
+$z_i\sim\Normal(0,1)$, defines an invertible map
+$\mathbf{z}\mapsto\mathbf{x}$ whose Jacobian is triangular, and compute
+$\log|\det\mathbf{J}|$. Conclude that its likelihood can be written in the
+flow form \eqref{eq:ch7-flowlik} with $K=1$, and compare the cost of
+sampling in the two descriptions.
+\end{exercise}

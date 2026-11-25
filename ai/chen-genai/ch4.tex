@@ -1,0 +1,1311 @@
+% ======================================================================
+\section{Denoising Diffusion Probabilistic Models (Chapter 4)}
+\label{sec:ch4}
+% ======================================================================
+% chapter-local macros (chapter-unique prefix; never collide with preamble)
+\providecommand{\ChFourab}{\bar{\alpha}}            % cumulative signal retention
+\providecommand{\ChFourmut}{\tilde{\mub}}           % true reverse-posterior mean
+\providecommand{\ChFourbt}{\tilde{\beta}}           % true reverse-posterior variance coeff
+\providecommand{\ChFourLE}{\ELBO_{\mathrm{ELBO}}}   % dataset-level ELBO
+\providecommand{\ChFourLS}{\ELBO_{\mathrm{simple}}} % simplified DDPM objective
+\providecommand{\ChFourepsth}{\epsb_{\theta}}       % noise-prediction network
+
+\emph{Diffusion models} generate a sample not in a single decoding step but
+by gradually transforming noise into structured data through a sequence of
+denoising operations. This chapter treats the discrete-time
+\emph{Denoising Diffusion Probabilistic Model} (DDPM) of Ho, Jain and Abbeel,
+building on the earlier framework of Sohl-Dickstein et al., whose physical
+inspiration is a process in which randomness accumulates gradually (a drop of
+ink dispersing in water until its structure is indistinguishable from its
+surroundings); diffusion models reverse this picture and learn to reconstruct
+structure from noise. The book approaches DDPMs from the probabilistic,
+latent-variable viewpoint developed for PPCA and the VAE (Chapters 2 and 3):
+instead of a single latent code, a data point is associated with a whole
+time-indexed sequence of latent states, giving two linked phases, a
+\emph{fixed forward process} that corrupts data into noise and a
+\emph{learned reverse process} that reconstructs data from noise. The
+continuous-time, dynamical and density-evolution viewpoints are deferred to
+Chapters 5 and 6.
+
+The chapter proceeds as follows. The forward process corrupts a clean sample
+$\mathbf{x}_0$ by Gaussian noise over $T$ steps, producing a latent
+trajectory $\mathbf{x}_1,\dots,\mathbf{x}_T$; it is a fixed Markov chain with
+a closed-form relation between any $\mathbf{x}_t$ and $\mathbf{x}_0$
+(\cref{sec:ch4-forward}). The reverse process is the learned generative
+model, a Markov chain started from a Gaussian prior at time $T$
+(\cref{sec:ch4-reverse}). Treating $\mathbf{x}_0$ as observed and
+$\mathbf{x}_{1:T}$ as latent, the known forward process plays the role of the
+auxiliary distribution in an ELBO, which decomposes into local terms
+comparing the learned transition $\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$
+with the true reverse posterior
+$q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$
+(\cref{sec:ch4-stepwise}). That posterior is Gaussian; reparameterising its
+mean through the noise variable removes the explicit dependence on
+$\mathbf{x}_0$ and yields the standard DDPM parameterisation, under which
+training is regression on Gaussian noise and sampling is iterative denoising
+(\cref{sec:ch4-ddpm}). In the book's ``DDPM at a glance'' diagram the
+forward chain $\mathbf{x}_0\to\mathbf{x}_1\to\dots\to\mathbf{x}_T$ adds noise
+under the fixed $q$, the learned $\ptheta$ denoises in the opposite
+direction, and the training shortcut is to sample $t$ and $\epsb$ and jump
+directly to $\mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb$,
+then predict $\epsb$ from $(\mathbf{x}_t,t)$.
+
+% ----------------------------------------------------------------------
+\subsection{The forward diffusion process: from data to noise}
+\label{sec:ch4-forward}
+
+In PPCA and the VAE each observation has a comparatively direct latent
+representation; in diffusion models a data point is associated with a
+sequence of latent states recording a gradual transformation through time,
+so generation is a trajectory rather than a one-off decoding step. We begin
+with the simpler half of the model, the forward process, conventionally
+denoted $q$. It is fixed and known, not learned.
+
+\subsubsection{Gaussian noising and the closed-form forward process}
+
+\begin{definition}[Forward (noising) process; noise schedule]
+\label{def:ch4-forward}
+Let $\mathbf{x}_0\in\R^D$ be an observed data sample and let $T$ be a number
+of time steps. A \emph{noise schedule} is a sequence $\{\beta_t\}_{t=1}^T$
+with $\beta_t\in(0,1)$. The \emph{forward diffusion process} is the sequence
+of latent states $\mathbf{x}_1,\mathbf{x}_2,\dots,\mathbf{x}_T$ generated
+from $\mathbf{x}_0$ by the Gaussian transitions
+\begin{equation}\label{eq:ch4-fwd-step}
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1})
+  = \Normal\!\left(\mathbf{x}_t \,\middle|\, \sqrt{1-\beta_t}\,\mathbf{x}_{t-1},\ \beta_t\bI\right),
+  \qquad t=1,\dots,T .
+\end{equation}
+The coefficient $\beta_t$ controls how much fresh Gaussian noise is injected
+at step $t$, and therefore how quickly the original structure of the data is
+destroyed.
+\end{definition}
+
+\begin{proposition}[One-step update in sampling form]\label{prop:ch4-onestep}
+The transition \eqref{eq:ch4-fwd-step} is equivalent to the update
+\begin{equation}\label{eq:ch4-fwd-update}
+  \mathbf{x}_t=\sqrt{1-\beta_t}\,\mathbf{x}_{t-1}+\sqrt{\beta_t}\,\mathbf{z}_t,
+  \qquad \mathbf{z}_t\sim\Normal(\mathbf{0},\bI),
+\end{equation}
+with $\mathbf{z}_t$ independent of $\mathbf{x}_{t-1}$ and of
+$\mathbf{z}_1,\dots,\mathbf{z}_{t-1}$.
+\end{proposition}
+\begin{proof}
+Given $\mathbf{x}_{t-1}$, the right-hand side of \eqref{eq:ch4-fwd-update} is
+an affine image of a standard Gaussian, hence Gaussian, with mean
+$\sqrt{1-\beta_t}\,\mathbf{x}_{t-1}$ and covariance
+$(\sqrt{\beta_t})^2\,\Cov(\mathbf{z}_t)=\beta_t\bI$, which is
+\eqref{eq:ch4-fwd-step}.
+\end{proof}
+
+The update has a simple interpretation: $\sqrt{1-\beta_t}$ preserves part of
+the previous signal, while $\sqrt{\beta_t}$ scales the fresh Gaussian
+perturbation, so each new state $\mathbf{x}_t$ is slightly noisier than the
+one before it. The one-step rule tells us how $\mathbf{x}_t$ depends on
+$\mathbf{x}_{t-1}$; it is more useful to relate $\mathbf{x}_t$ directly to
+$\mathbf{x}_0$, which lets us jump to any time step without simulating the
+chain.
+
+\begin{example}[Two forward steps]\label{ex:ch4-twosteps}
+Substituting $\mathbf{x}_1=\sqrt{1-\beta_1}\,\mathbf{x}_0+\sqrt{\beta_1}\,\mathbf{z}_1$
+into $\mathbf{x}_2=\sqrt{1-\beta_2}\,\mathbf{x}_1+\sqrt{\beta_2}\,\mathbf{z}_2$ gives
+\[
+  \mathbf{x}_2=\sqrt{(1-\beta_2)(1-\beta_1)}\,\mathbf{x}_0
+  +\sqrt{1-\beta_2}\sqrt{\beta_1}\,\mathbf{z}_1+\sqrt{\beta_2}\,\mathbf{z}_2 .
+\]
+The signal inherited from $\mathbf{x}_0$ is scaled by the product of the
+retention factors, and two independent Gaussian noises accumulate.
+\end{example}
+
+\begin{definition}[Signal-retention factors]\label{def:ch4-alpha}
+For the schedule $\{\beta_t\}$ define
+\[
+  \alpha_t = 1-\beta_t,\qquad
+  \ChFourab_t=\prod_{s=1}^{t}\alpha_s ,\qquad \ChFourab_0=1
+  \ \text{(empty product)}.
+\]
+$\alpha_t$ is the \emph{signal-retention factor} at step $t$ and
+$\ChFourab_t$ the \emph{cumulative signal-retention factor} up to time $t$.
+Since every $\alpha_s\in(0,1)$, the sequence $\ChFourab_t$ is strictly
+decreasing in $t$.
+\end{definition}
+
+\begin{lemma}[Cumulative signal coefficient]\label{lem:ch4-signalcoef}
+$\displaystyle\prod_{s=1}^{t}\sqrt{1-\beta_s}=\prod_{s=1}^{t}\sqrt{\alpha_s}=\sqrt{\ChFourab_t}$.
+\end{lemma}
+\begin{proof}
+$\sqrt{1-\beta_s}=\sqrt{\alpha_s}$ by \cref{def:ch4-alpha}, and a product of
+square roots of positive numbers is the square root of the product.
+\end{proof}
+
+\begin{lemma}[Gaussian closure of the accumulated noise]\label{lem:ch4-gaussclosure}
+If $\mathbf{z}_1,\dots,\mathbf{z}_t$ are independent $\Normal(\mathbf{0},\bI)$
+vectors and $c_1,\dots,c_t$ are scalars, then
+$\sum_{s=1}^t c_s\mathbf{z}_s\sim\Normal\big(\mathbf{0},(\sum_{s=1}^t c_s^2)\bI\big)$.
+\end{lemma}
+\begin{proof}[Proof (supplied)]
+(The book uses this as the standard fact that a weighted sum of independent
+Gaussians is Gaussian.) The vector $(\mathbf{z}_1,\dots,\mathbf{z}_t)$ is
+jointly Gaussian, so its linear image $\sum_s c_s\mathbf{z}_s$ is Gaussian;
+its mean is $\mathbf{0}$ and, by independence, its covariance is
+$\sum_s c_s^2\Cov(\mathbf{z}_s)=(\sum_s c_s^2)\bI$.
+\end{proof}
+
+\begin{theorem}[Closed-form forward relation]\label{thm:ch4-closedform}
+Under \cref{def:ch4-forward}, for every $t\in\{0,1,\dots,T\}$,
+\begin{equation}\label{eq:ch4-closedform}
+  \mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb,
+  \qquad \epsb\sim\Normal(\mathbf{0},\bI),
+\end{equation}
+or in probabilistic form
+\begin{equation}\label{eq:ch4-qxt-x0}
+  q(\mathbf{x}_t\mid\mathbf{x}_0)
+  =\Normal\!\left(\mathbf{x}_t\,\middle|\,\sqrt{\ChFourab_t}\,\mathbf{x}_0,\ (1-\ChFourab_t)\bI\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+By induction on $t$. For $t=0$, $\ChFourab_0=1$ and
+\eqref{eq:ch4-closedform} reads $\mathbf{x}_0=\mathbf{x}_0$. Suppose
+$\mathbf{x}_{t-1}=\sqrt{\ChFourab_{t-1}}\,\mathbf{x}_0+\sqrt{1-\ChFourab_{t-1}}\,\epsb'$
+with $\epsb'\sim\Normal(\mathbf{0},\bI)$ a combination of
+$\mathbf{z}_1,\dots,\mathbf{z}_{t-1}$, hence independent of $\mathbf{z}_t$.
+Substituting into \eqref{eq:ch4-fwd-update},
+\begin{align*}
+  \mathbf{x}_t
+  &=\sqrt{\alpha_t}\sqrt{\ChFourab_{t-1}}\,\mathbf{x}_0
+    +\sqrt{\alpha_t}\sqrt{1-\ChFourab_{t-1}}\,\epsb'+\sqrt{\beta_t}\,\mathbf{z}_t
+    &&\text{(\cref{prop:ch4-onestep}, $\sqrt{1-\beta_t}=\sqrt{\alpha_t}$)}\\
+  &=\sqrt{\ChFourab_t}\,\mathbf{x}_0
+    +\sqrt{\alpha_t}\sqrt{1-\ChFourab_{t-1}}\,\epsb'+\sqrt{\beta_t}\,\mathbf{z}_t
+    &&\text{(\cref{lem:ch4-signalcoef}: $\alpha_t\ChFourab_{t-1}=\ChFourab_t$).}
+\end{align*}
+By \cref{lem:ch4-gaussclosure} the two noise terms combine into a single
+Gaussian with covariance
+$\big[\alpha_t(1-\ChFourab_{t-1})+\beta_t\big]\bI
+=\big[\alpha_t-\ChFourab_t+1-\alpha_t\big]\bI=(1-\ChFourab_t)\bI$,
+so the accumulated noise is one standard Gaussian $\epsb$ scaled by the
+total variance factor $1-\ChFourab_t$. This is \eqref{eq:ch4-closedform};
+\eqref{eq:ch4-qxt-x0} follows as in \cref{prop:ch4-onestep}.
+\end{proof}
+
+\begin{definition}[Local and accumulated noise]\label{def:ch4-noises}
+In \eqref{eq:ch4-fwd-update} and \eqref{eq:ch4-closedform} the two noise
+symbols have different meanings: $\mathbf{z}_t$ denotes the \emph{local}
+Gaussian noise newly added at step $t$, while $\epsb$ denotes the
+\emph{overall accumulated noise} that summarises the effect of all noising
+steps up to time $t$.
+\end{definition}
+
+\begin{corollary}[Endpoints of the forward process]\label{cor:ch4-endpoints}
+After $t$ steps the sample $\mathbf{x}_t$ still contains the fraction
+$\sqrt{\ChFourab_t}$ of the original signal, the remainder having been
+replaced by Gaussian noise. At $t=0$, $\ChFourab_0=1$ and
+$\mathbf{x}_0$ is recovered exactly. If $T$ is large enough that
+$\ChFourab_T\approx0$, then $q(\mathbf{x}_T\mid\mathbf{x}_0)\approx\Normal(\mathbf{0},\bI)$
+for every $\mathbf{x}_0$: repeated corruption has washed out the original
+structure and the sample is driven close to isotropic Gaussian noise.
+\end{corollary}
+\begin{proof}
+Read off the mean $\sqrt{\ChFourab_t}\,\mathbf{x}_0$ and covariance
+$(1-\ChFourab_t)\bI$ in \eqref{eq:ch4-qxt-x0} at $t=0$ and at $t=T$ with
+$\ChFourab_T\approx0$.
+\end{proof}
+
+\begin{example}[A constant schedule]\label{ex:ch4-constschedule}
+Take $\beta_t=0.2$ for all $t$, so $\alpha_t=0.8$ and $\ChFourab_t=0.8^{t}$.
+Then $\ChFourab_1=0.8$, $\ChFourab_2=0.64$, $\ChFourab_3=0.512$,
+$\ChFourab_{10}\approx0.107$ and $\ChFourab_{50}\approx1.4\times10^{-5}$.
+The signal coefficients $\sqrt{\ChFourab_t}$ for $t=1,2,3$ are
+$0.894,\,0.800,\,0.716$ and the noise coefficients $\sqrt{1-\ChFourab_t}$
+are $0.447,\,0.600,\,0.699$; by $t=50$ the state is essentially pure noise.
+The book's Figure~4.1 shows the same two effects under an illustrative
+linear schedule with $T=1000$: the signal coefficient decreases
+monotonically from $1$ towards $0$ while the noise coefficient rises from
+$0$ towards $1$, and marginal samples drawn from $q(\mathbf{x}_t\mid\mathbf{x}_0)$
+at $t=0,100,400,1000$ progressively lose their structure (they are samples
+from the marginals at different times, not one realised Markov trajectory).
+\end{example}
+
+\subsubsection{The forward chain and the Markov assumption}
+
+\begin{definition}[Forward joint distribution]\label{def:ch4-fwdjoint}
+The full forward trajectory is described by the joint distribution
+$q(\mathbf{x}_{0:T})=q(\mathbf{x}_0)\,q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)$,
+where $q(\mathbf{x}_0)$ is the data distribution. By the chain rule of
+probability,
+\[
+  q(\mathbf{x}_{0:T})=q(\mathbf{x}_0)\prod_{t=1}^{T}
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_{t-2},\dots,\mathbf{x}_0).
+\]
+\end{definition}
+
+\begin{definition}[Markov assumption for the forward process]\label{def:ch4-markov}
+The forward process is \emph{Markovian}: each new state depends only on the
+immediately preceding one,
+\[
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_{t-2},\dots,\mathbf{x}_0)
+  =q(\mathbf{x}_t\mid\mathbf{x}_{t-1}),
+\]
+with the one-step transitions given by \eqref{eq:ch4-fwd-step}.
+\end{definition}
+
+\begin{proposition}[Factorisation of the forward chain]\label{prop:ch4-fwdfactor}
+Under \cref{def:ch4-markov},
+\begin{equation}\label{eq:ch4-fwdfactor}
+  q(\mathbf{x}_{0:T})=q(\mathbf{x}_0)\prod_{t=1}^{T}q(\mathbf{x}_t\mid\mathbf{x}_{t-1}),
+  \qquad
+  q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)=\prod_{t=1}^{T}q(\mathbf{x}_t\mid\mathbf{x}_{t-1})
+  =\prod_{t=1}^{T}q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Substitute the Markov identity into the chain-rule expansion of
+\cref{def:ch4-fwdjoint}; dividing by $q(\mathbf{x}_0)$ gives the conditional
+factorisation. The last form keeps the conditioning on $\mathbf{x}_0$
+explicit: by the Markov property it is redundant in each one-step
+transition, $q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)=q(\mathbf{x}_t\mid\mathbf{x}_{t-1})$,
+but keeping it visible will be useful when Bayes' rule is applied in
+\cref{sec:ch4-stepwise}.
+\end{proof}
+
+\begin{remark}[Forward-process summary]
+Once the data sample $\mathbf{x}_0$ and the noise schedule $\{\beta_t\}_{t=1}^T$
+are fixed, the forward process is fully known:
+\[
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1})=\Normal\big(\mathbf{x}_t\mid\sqrt{1-\beta_t}\,\mathbf{x}_{t-1},\beta_t\bI\big),
+  \quad \alpha_t=1-\beta_t,\quad \ChFourab_t=\prod_{s=1}^t\alpha_s,
+\]
+\[
+  \mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb,
+  \quad
+  q(\mathbf{x}_t\mid\mathbf{x}_0)=\Normal\big(\mathbf{x}_t\mid\sqrt{\ChFourab_t}\,\mathbf{x}_0,(1-\ChFourab_t)\bI\big),
+  \quad
+  q(\mathbf{x}_{0:T})=q(\mathbf{x}_0)\prod_{t=1}^T q(\mathbf{x}_t\mid\mathbf{x}_{t-1}).
+\]
+This makes the forward process tractable and easy to analyse, but it is not
+the object of learning. What matters for generation is the reverse process,
+which is not known analytically and must be learned.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{The reverse process and the ELBO formulation}
+\label{sec:ch4-reverse}
+
+The forward process moves $\mathbf{x}_0\to\mathbf{x}_1\to\dots\to\mathbf{x}_T$;
+the reverse process, conventionally denoted $p$, aims to model the opposite
+direction $\mathbf{x}_T\to\mathbf{x}_{T-1}\to\dots\to\mathbf{x}_0$, starting
+from a simple Gaussian sample and ending in a state that should look like a
+genuine data sample.
+
+\subsubsection{The learned reverse chain}
+
+\begin{definition}[Reverse (denoising) process, general form]\label{def:ch4-reverse}
+A \emph{parameterised reverse process} is a joint distribution
+$\ptheta(\mathbf{x}_{0:T})$ over the whole reverse trajectory. By the general
+chain rule it can always be expanded, from the final state backwards, as
+\begin{align*}
+  \ptheta(\mathbf{x}_{0:T})
+  &=\ptheta(\mathbf{x}_0\mid\mathbf{x}_{1:T})\,\ptheta(\mathbf{x}_{1:T})
+   =\ptheta(\mathbf{x}_0\mid\mathbf{x}_{1:T})\,\ptheta(\mathbf{x}_1\mid\mathbf{x}_{2:T})\,\ptheta(\mathbf{x}_{2:T})\\
+  &=\ptheta(\mathbf{x}_0\mid\mathbf{x}_{1:T})\,\ptheta(\mathbf{x}_1\mid\mathbf{x}_{2:T})\cdots
+    \ptheta(\mathbf{x}_{T-1}\mid\mathbf{x}_T)\,p(\mathbf{x}_T),
+\end{align*}
+in which each earlier state may depend on all later states.
+\end{definition}
+
+\begin{definition}[Reverse Markov assumption; prior]\label{def:ch4-revmarkov}
+As for the forward process, the reverse chain is assumed Markovian,
+\[
+  \ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_{t:T})=\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t),
+  \qquad t=1,\dots,T,
+\]
+and the chain is started from the fixed \emph{prior}
+$p(\mathbf{x}_T)=\Normal(\mathbf{0},\bI)$ at the final time step. The
+\emph{learned reverse transitions} $\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$
+are the key unknown object of the model; their parameters $\theta$ belong to
+a neural network trained to model the reverse denoising steps.
+\end{definition}
+
+\begin{proposition}[Factorisation of the reverse chain]\label{prop:ch4-revfactor}
+Under \cref{def:ch4-revmarkov},
+\begin{equation}\label{eq:ch4-revfactor}
+  \ptheta(\mathbf{x}_{0:T})=p(\mathbf{x}_T)\prod_{t=1}^{T}\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Apply the Markov identity to each factor of the expansion in
+\cref{def:ch4-reverse}. The product is read from right to left: start at the
+prior $p(\mathbf{x}_T)$ and apply the learned transitions until a sample at
+time $0$ is obtained.
+\end{proof}
+
+Unlike the forward process $q$, fully specified once $\{\beta_t\}$ is
+chosen, the reverse transitions are not known in closed form and must be
+learned from data.
+
+\subsubsection{Why the reverse process is difficult}
+
+\begin{proposition}[Bayes' rule for the true reverse transition]\label{prop:ch4-bayes-uncond}
+The forward transition $q(\mathbf{x}_t\mid\mathbf{x}_{t-1})$ is Gaussian and
+analytically defined, but the corresponding reverse transition induced by
+the forward process satisfies
+\[
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_t)
+  =\frac{q(\mathbf{x}_t\mid\mathbf{x}_{t-1})\,q(\mathbf{x}_{t-1})}{q(\mathbf{x}_t)},
+  \qquad
+  q(\mathbf{x}_t)=\int q(\mathbf{x}_t\mid\mathbf{x}_0)\,q(\mathbf{x}_0)\dd\mathbf{x}_0 ,
+\]
+and is therefore not available in a usable form: it depends on the
+marginals $q(\mathbf{x}_{t-1})$, $q(\mathbf{x}_t)$, which are induced by
+pushing the unknown data distribution $q(\mathbf{x}_0)$ through the noising
+chain, not fixed Gaussians chosen by hand.
+\end{proposition}
+\begin{proof}
+The first identity is Bayes' rule; the second is marginalisation of
+$q(\mathbf{x}_0,\mathbf{x}_t)=q(\mathbf{x}_0)q(\mathbf{x}_t\mid\mathbf{x}_0)$
+with $q(\mathbf{x}_t\mid\mathbf{x}_0)$ from \cref{thm:ch4-closedform}. Since
+$q(\mathbf{x}_0)$ is unknown, so are the marginals, and hence the reverse
+conditional cannot be evaluated or sampled directly.
+\end{proof}
+
+\begin{definition}[Marginal likelihood of the clean sample]\label{def:ch4-marglik}
+The model defines a joint over the whole reverse trajectory, but the
+quantity of interest is the marginal likelihood of the observed clean data,
+\begin{equation}\label{eq:ch4-marglik}
+  \ptheta(\mathbf{x}_0)=\int\ptheta(\mathbf{x}_{0:T})\dd\mathbf{x}_{1:T},
+\end{equation}
+the diffusion analogue of the marginal likelihoods of PPCA and the VAE: the
+observed variable is $\mathbf{x}_0$ and the trajectory $\mathbf{x}_{1:T}$
+plays the role of the latent variables that must be integrated out.
+\end{definition}
+
+$\ptheta(\mathbf{x}_0)$ measures how much probability the model assigns to a
+real data sample, and it is defined only indirectly through the reverse
+chain \eqref{eq:ch4-revfactor}; learning the reverse transitions well is
+precisely how one hopes to assign high likelihood to $\mathbf{x}_0$. But the
+integral in \eqref{eq:ch4-marglik} runs over a high-dimensional,
+time-indexed trajectory and is generally intractable. So, as in the VAE, the
+central learning problem is how to optimise the model when the exact
+marginal likelihood is unavailable in closed form, and the answer is again an
+evidence lower bound.
+
+\subsubsection{The diffusion ELBO}
+
+\begin{definition}[Diffusion-model quantities in ELBO form]\label{def:ch4-elboform}
+The generic latent-variable structure $p(\mathbf{x})=\int p(\mathbf{x},\mathbf{z})\dd\mathbf{z}$
+of Chapters 2 and 3 is specialised to diffusion by the correspondences
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Generic ELBO ingredient & Diffusion counterpart & Status \\
+\midrule
+observed variable $\mathbf{x}$ & $\mathbf{x}_0$ & observed clean sample\\
+latent variable $\mathbf{z}$ & $\mathbf{x}_{1:T}$ & whole noisy trajectory\\
+generative joint $p(\mathbf{x},\mathbf{z})$ & $\ptheta(\mathbf{x}_{0:T})=p(\mathbf{x}_T)\prod_{t=1}^T\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ & learned\\
+auxiliary distribution $Q(\mathbf{z})$ & $q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)$ & known (forward process)\\
+marginal likelihood $p(\mathbf{x})$ & $\ptheta(\mathbf{x}_0)=\int\ptheta(\mathbf{x}_{0:T})\dd\mathbf{x}_{1:T}$ & intractable\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{definition}
+
+\begin{remark}
+In the VAE the auxiliary distribution had to be introduced as a learned
+approximation $\qphi(\mathbf{z}\mid\mathbf{x})$ because the true posterior was
+intractable and no closed-form encoder was available. In diffusion the
+forward process already gives a complete conditional distribution over the
+latent trajectory once $\mathbf{x}_0$ is known: for a given clean point the
+model tells us exactly how to sample its noisy versions. So the variational
+distribution is not an extra learned construction; it is built into the
+model as the forward process itself, $Q(\mathbf{z})\to q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)$,
+and no separate encoder network is needed.
+\end{remark}
+
+\begin{theorem}[Diffusion ELBO]\label{thm:ch4-elbo}
+For every clean sample $\mathbf{x}_0$,
+\begin{equation}\label{eq:ch4-elbo}
+  \log\ptheta(\mathbf{x}_0)\ \ge\
+  \E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\!\left[\log\frac{\ptheta(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\right].
+\end{equation}
+\end{theorem}
+\begin{proof}
+This is the standard ELBO construction of Chapter 3 with the
+identifications of \cref{def:ch4-elboform}. Multiplying and dividing the
+integrand of \eqref{eq:ch4-marglik} by $q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)>0$,
+\[
+  \log\ptheta(\mathbf{x}_0)
+  =\log\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\!\left[\frac{\ptheta(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\right]
+  \ \ge\
+  \E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\!\left[\log\frac{\ptheta(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\right]
+\]
+by Jensen's inequality for the concave logarithm.
+\end{proof}
+
+\begin{definition}[Dataset-level diffusion objective]\label{def:ch4-LELBO}
+Taking the outer expectation over the empirical data distribution
+$q(\mathbf{x}_0)$ (the clean training samples) gives the overall objective
+\begin{equation}\label{eq:ch4-LELBO}
+  \ChFourLE=\E_{q(\mathbf{x}_0)}\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\!\left[\log\frac{\ptheta(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\right],
+\end{equation}
+built from the learned reverse model $\ptheta(\mathbf{x}_{0:T})$ and the
+known forward process $q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)$.
+\end{definition}
+
+\begin{corollary}[Lower bound on the expected log-likelihood]\label{cor:ch4-LELBO}
+$\E_{q(\mathbf{x}_0)}[\log\ptheta(\mathbf{x}_0)]\ge\ChFourLE$.
+\end{corollary}
+\begin{proof}
+Take $\E_{q(\mathbf{x}_0)}$ of both sides of \eqref{eq:ch4-elbo}.
+\end{proof}
+
+Thus diffusion models fit the general latent-variable framework: they are
+generative latent-variable models with a time-indexed latent sequence
+rather than a single code, trained by maximising a tractable lower bound
+rather than the intractable marginal likelihood. The next step is to expand
+this bound so that the learning problem decomposes across diffusion steps.
+
+% ----------------------------------------------------------------------
+\subsection{From the diffusion ELBO to a step-wise objective}
+\label{sec:ch4-stepwise}
+
+Although the likelihood involves the whole latent trajectory
+$\mathbf{x}_{1:T}$, the objective can be decomposed into local denoising
+steps.
+
+\subsubsection{Expanding the diffusion ELBO}
+
+\begin{proposition}[Expanded diffusion ELBO]\label{prop:ch4-expanded}
+Substituting the forward and reverse factorisations into \eqref{eq:ch4-LELBO},
+\begin{equation}\label{eq:ch4-expanded}
+  \ChFourLE
+  =\E_{q(\mathbf{x}_0)}\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\!\left[
+    \log p(\mathbf{x}_T)+\sum_{t=1}^{T}\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)}
+  \right].
+\end{equation}
+\end{proposition}
+\begin{proof}
+By \cref{prop:ch4-revfactor,prop:ch4-fwdfactor} (keeping the conditioning
+on $\mathbf{x}_0$ explicit),
+\[
+  \log\frac{\ptheta(\mathbf{x}_{0:T})}{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}
+  =\log\frac{p(\mathbf{x}_T)\prod_{t=1}^T\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{\prod_{t=1}^T q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)}
+  =\log p(\mathbf{x}_T)+\sum_{t=1}^T\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)},
+\]
+using the logarithm to turn products into sums.
+\end{proof}
+
+At first sight \eqref{eq:ch4-expanded} is already step-wise, but its
+denominators are forward \emph{noising} distributions whereas the model is
+trying to learn reverse \emph{denoising} transitions.
+
+\begin{definition}[Learned denoising transition and true reverse posterior]
+\label{def:ch4-two-objects}
+Two closely related objects must be distinguished:
+\begin{itemize}
+  \item the \emph{learned reverse process} (learned denoising process)
+        $\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$: given a noisy state
+        $\mathbf{x}_t$ it produces a distribution over the slightly cleaner
+        state $\mathbf{x}_{t-1}$; this is the model we parameterise and train;
+  \item the \emph{true reverse posterior} induced by the forward process,
+        $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$: the exact one-step
+        denoising distribution implied by the known noising mechanism once
+        the clean sample $\mathbf{x}_0$ is given.
+\end{itemize}
+The task of learning the reverse process is: \emph{train the modelled
+denoising transition $\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ to match the
+true reverse posterior $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$ at
+every diffusion step.}
+\end{definition}
+
+The forward process tells us exactly how real data are corrupted, hence
+what the correct one-step reversal of that corruption is; if the learned
+transition imitates it at every step, the whole learned chain can undo the
+noising and recover the data distribution. One does not work with the
+unconditional $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ of
+\cref{prop:ch4-bayes-uncond}, which is intractable; during training
+$\mathbf{x}_0$ is observed, and conditioning on it makes the relevant reverse
+distribution analytically tractable. This is why $\mathbf{x}_0$ is kept
+explicit.
+
+\subsubsection{Rewriting the ELBO with Bayes' rule}
+
+\begin{lemma}[Bayes' rule conditioned on the clean sample]\label{lem:ch4-bayes-cond}
+For $t=1,\dots,T$,
+\begin{equation}\label{eq:ch4-bayes-cond}
+\begin{aligned}
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)
+  &=\frac{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)\,q(\mathbf{x}_t\mid\mathbf{x}_0)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)},
+  \qquad\text{equivalently}\\
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+  &=\frac{q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)\,q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)}{q(\mathbf{x}_t\mid\mathbf{x}_0)}.
+\end{aligned}
+\end{equation}
+\end{lemma}
+\begin{proof}
+With every term conditioned on $\mathbf{x}_0$, the joint of the pair
+$(\mathbf{x}_{t-1},\mathbf{x}_t)$ can be written in two ways:
+\[
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)
+  =\frac{q(\mathbf{x}_{t-1},\mathbf{x}_t\mid\mathbf{x}_0)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)}
+  =\frac{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)\,q(\mathbf{x}_t\mid\mathbf{x}_0)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)}.
+\]
+Rearranging gives the second form, which exposes the true reverse posterior.
+\end{proof}
+
+\begin{lemma}[Telescoping sum]\label{lem:ch4-telescope}
+\[
+  \sum_{t=1}^{T}\log\frac{q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)}{q(\mathbf{x}_t\mid\mathbf{x}_0)}
+  =\log q(\mathbf{x}_0\mid\mathbf{x}_0)-\log q(\mathbf{x}_T\mid\mathbf{x}_0),
+\]
+where $q(\mathbf{x}_0\mid\mathbf{x}_0)$ is formally a degenerate distribution
+(a Dirac delta) concentrated at the observed $\mathbf{x}_0$; it contains no
+learnable parameters and contributes only an additive constant.
+\end{lemma}
+\begin{proof}
+Writing out the terms,
+\begin{align*}
+  \sum_{t=1}^{T}\log\frac{q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)}{q(\mathbf{x}_t\mid\mathbf{x}_0)}
+  &=\log\frac{q(\mathbf{x}_0\mid\mathbf{x}_0)}{q(\mathbf{x}_1\mid\mathbf{x}_0)}
+   +\log\frac{q(\mathbf{x}_1\mid\mathbf{x}_0)}{q(\mathbf{x}_2\mid\mathbf{x}_0)}
+   +\dots+\log\frac{q(\mathbf{x}_{T-1}\mid\mathbf{x}_0)}{q(\mathbf{x}_T\mid\mathbf{x}_0)}\\
+  &=\log\!\left[\frac{q(\mathbf{x}_0\mid\mathbf{x}_0)}{q(\mathbf{x}_1\mid\mathbf{x}_0)}\cdot
+     \frac{q(\mathbf{x}_1\mid\mathbf{x}_0)}{q(\mathbf{x}_2\mid\mathbf{x}_0)}\cdots
+     \frac{q(\mathbf{x}_{T-1}\mid\mathbf{x}_0)}{q(\mathbf{x}_T\mid\mathbf{x}_0)}\right]\\
+  &=\log\frac{q(\mathbf{x}_0\mid\mathbf{x}_0)}{q(\mathbf{x}_T\mid\mathbf{x}_0)}
+   =\log q(\mathbf{x}_0\mid\mathbf{x}_0)-\log q(\mathbf{x}_T\mid\mathbf{x}_0),
+\end{align*}
+because all intermediate terms cancel pairwise.
+\end{proof}
+
+\begin{proposition}[ELBO with the true reverse posterior exposed]\label{prop:ch4-elbo-posterior}
+Up to an additive constant independent of $\theta$,
+\begin{equation}\label{eq:ch4-elbo-posterior}
+  \ChFourLE
+  =\E_{q(\mathbf{x}_0)}\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\!\left[
+    \log p(\mathbf{x}_T)-\log q(\mathbf{x}_T\mid\mathbf{x}_0)
+    +\sum_{t=1}^{T}\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}
+  \right]+\text{const}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Write $\E$ for the double expectation
+$\E_{q(\mathbf{x}_0)}\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}$ throughout.
+Substitute the first form of \eqref{eq:ch4-bayes-cond} into the denominator
+of \eqref{eq:ch4-expanded} and split the logarithms:
+\begin{align*}
+  \ChFourLE
+  &=\E\!\left[
+    \log p(\mathbf{x}_T)+\sum_{t=1}^{T}\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)\,q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)\,q(\mathbf{x}_t\mid\mathbf{x}_0)}\right]
+    &&\text{(\cref{lem:ch4-bayes-cond})}\\
+  &=\E\!\left[
+    \log p(\mathbf{x}_T)+\sum_{t=1}^{T}\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}
+    +\sum_{t=1}^{T}\log\frac{q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)}{q(\mathbf{x}_t\mid\mathbf{x}_0)}\right]
+    &&\text{(log of product)}\\
+  &=\E\!\left[
+    \log p(\mathbf{x}_T)-\log q(\mathbf{x}_T\mid\mathbf{x}_0)
+    +\sum_{t=1}^{T}\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}\right]+\text{const}
+    &&\text{(\cref{lem:ch4-telescope}),}
+\end{align*}
+the constant being $\log q(\mathbf{x}_0\mid\mathbf{x}_0)$, which may be
+ignored for optimisation.
+\end{proof}
+
+\subsubsection{From the global ELBO to local learning terms}
+
+Two pieces remain: the boundary term involving only the endpoint
+$\mathbf{x}_T$, and the time-step terms involving the learned transitions.
+Both are handled by marginalising the inner expectation
+$\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}$ down to the variables that actually
+appear.
+
+\begin{lemma}[Localisation of the inner expectation]\label{lem:ch4-localise}
+Let $f$ be a function of $(\mathbf{x}_{t-1},\mathbf{x}_t,\mathbf{x}_0)$ only,
+for some $t\in\{2,\dots,T\}$. Then
+\[
+  \E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}[f]
+  =\E_{q(\mathbf{x}_{t-1},\mathbf{x}_t\mid\mathbf{x}_0)}[f]
+  =\E_{q(\mathbf{x}_t\mid\mathbf{x}_0)}\E_{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}[f].
+\]
+Likewise, if $f$ depends only on $(\mathbf{x}_1,\mathbf{x}_0)$ then
+$\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}[f]=\E_{q(\mathbf{x}_1\mid\mathbf{x}_0)}[f]$,
+and if only on $\mathbf{x}_T$ then
+$\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}[f]=\E_{q(\mathbf{x}_T\mid\mathbf{x}_0)}[f]$.
+\end{lemma}
+\begin{proof}
+Integrating the joint $q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)$ over all latent
+variables other than those $f$ depends on leaves the corresponding marginal
+under the forward chain (the other variables are marginalised out). The
+last equality is the chain rule
+$q(\mathbf{x}_{t-1},\mathbf{x}_t\mid\mathbf{x}_0)=q(\mathbf{x}_t\mid\mathbf{x}_0)\,q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$,
+i.e.\ the tower property of expectation.
+\end{proof}
+
+\begin{lemma}[Prior-matching (boundary) term]\label{lem:ch4-priorterm}
+\[
+  \E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\big[\log p(\mathbf{x}_T)-\log q(\mathbf{x}_T\mid\mathbf{x}_0)\big]
+  =-\KL{q(\mathbf{x}_T\mid\mathbf{x}_0)}{p(\mathbf{x}_T)}.
+\]
+\end{lemma}
+\begin{proof}
+\begin{align*}
+  \E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\big[\log p(\mathbf{x}_T)-\log q(\mathbf{x}_T\mid\mathbf{x}_0)\big]
+  &=\E_{q(\mathbf{x}_T\mid\mathbf{x}_0)}\big[\log p(\mathbf{x}_T)-\log q(\mathbf{x}_T\mid\mathbf{x}_0)\big]
+   &&\text{(\cref{lem:ch4-localise})}\\
+  &=-\E_{q(\mathbf{x}_T\mid\mathbf{x}_0)}\!\left[\log\frac{q(\mathbf{x}_T\mid\mathbf{x}_0)}{p(\mathbf{x}_T)}\right]
+   &&\text{(flip the ratio)}\\
+  &=-\KL{q(\mathbf{x}_T\mid\mathbf{x}_0)}{p(\mathbf{x}_T)}
+   &&\text{(definition of KL).}
+\end{align*}
+\end{proof}
+
+This term compares the distribution reached by the forward process at its
+final step with the simple Gaussian prior from which the learned reverse
+process begins.
+
+\begin{lemma}[Reconstruction term, $t=1$]\label{lem:ch4-reconterm}
+Up to an additive constant,
+\[
+  \E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\!\left[\log\frac{\ptheta(\mathbf{x}_0\mid\mathbf{x}_1)}{q(\mathbf{x}_0\mid\mathbf{x}_1,\mathbf{x}_0)}\right]
+  =\E_{q(\mathbf{x}_1\mid\mathbf{x}_0)}\big[\log\ptheta(\mathbf{x}_0\mid\mathbf{x}_1)\big]+\text{const}.
+\]
+\end{lemma}
+\begin{proof}
+The summand depends only on $(\mathbf{x}_1,\mathbf{x}_0)$, so by
+\cref{lem:ch4-localise} the expectation reduces to
+$\E_{q(\mathbf{x}_1\mid\mathbf{x}_0)}$. The denominator
+$q(\mathbf{x}_0\mid\mathbf{x}_1,\mathbf{x}_0)$ is degenerate once
+$\mathbf{x}_0$ is conditioned on (a point mass at the observed value) and
+contains no learnable parameters, so it contributes only an additive
+constant.
+\end{proof}
+
+\begin{lemma}[Step-wise denoising terms, $t=2,\dots,T$]\label{lem:ch4-stepterm}
+For $t\in\{2,\dots,T\}$,
+\[
+  \E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}\!\left[\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}\right]
+  =-\E_{q(\mathbf{x}_t\mid\mathbf{x}_0)}\Big[\KL{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}\Big].
+\]
+\end{lemma}
+\begin{proof}
+The summand depends only on the local variables $\mathbf{x}_{t-1},\mathbf{x}_t$
+and the observed $\mathbf{x}_0$. Abbreviate
+$\E_{1:T}=\E_{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}$,
+$\E_{t-1,t}=\E_{q(\mathbf{x}_{t-1},\mathbf{x}_t\mid\mathbf{x}_0)}$,
+$\E_{t}=\E_{q(\mathbf{x}_t\mid\mathbf{x}_0)}$ and
+$\E_{t-1\mid t}=\E_{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}$. Then
+\begin{align*}
+  \E_{1:T}\!\left[\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}\right]
+  &=\E_{t-1,t}\!\left[\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}\right]
+   &&\text{(\cref{lem:ch4-localise})}\\
+  &=\E_{t}\,\E_{t-1\mid t}\!\left[\log\frac{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}\right]
+   &&\text{(chain rule)}\\
+  &=-\E_{t}\,\E_{t-1\mid t}\!\left[\log\frac{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}\right]
+   &&\text{(flip the ratio)}\\
+  &=-\E_{t}\Big[\KL{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}\Big]
+   &&\text{(definition of KL).}
+\end{align*}
+\end{proof}
+
+\begin{theorem}[Step-wise decomposition of the negative ELBO]\label{thm:ch4-decomp}
+Up to an additive constant independent of $\theta$,
+\begin{equation}\label{eq:ch4-decomp}
+\begin{aligned}
+  -\ChFourLE
+  &=\E_{q(\mathbf{x}_0)}\Big[\underbrace{\KL{q(\mathbf{x}_T\mid\mathbf{x}_0)}{p(\mathbf{x}_T)}}_{\text{prior-matching term}}
+  +\sum_{t=2}^{T}\underbrace{\E_{q(\mathbf{x}_t\mid\mathbf{x}_0)}\Big[\KL{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}\Big]}_{\text{step-wise denoising terms}}\\
+  &\qquad\quad
+  -\underbrace{\E_{q(\mathbf{x}_1\mid\mathbf{x}_0)}\big[\log\ptheta(\mathbf{x}_0\mid\mathbf{x}_1)\big]}_{\text{reconstruction term}}\Big].
+\end{aligned}
+\end{equation}
+\end{theorem}
+\begin{proof}
+Split the sum in \eqref{eq:ch4-elbo-posterior} into the term $t=1$ and the
+terms $t\ge2$, and apply
+\cref{lem:ch4-priorterm,lem:ch4-reconterm,lem:ch4-stepterm} to the
+boundary, reconstruction and intermediate contributions respectively; then
+negate. The constants from \cref{lem:ch4-telescope,lem:ch4-reconterm} are
+absorbed.
+\end{proof}
+
+\begin{definition}[The three roles in the decomposition]\label{def:ch4-threeterms}
+The decomposition \eqref{eq:ch4-decomp} separates three roles along the
+chain: \emph{prior matching} at the noisy endpoint $\mathbf{x}_T$;
+\emph{local reverse-transition matching} at the intermediate steps
+$t=2,\dots,T$, each comparing the learned transition
+$\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ with the exact posterior
+$q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$; and \emph{reconstruction}
+at the data end, $t=1$. (The book's Figure~4.2 draws these three groups of
+terms sitting along the forward chain $q$ and the reverse chain $\ptheta$:
+reconstruction at $\mathbf{x}_0$, the KL terms at each intermediate pair
+$(\mathbf{x}_{t-1},\mathbf{x}_t)$, and prior matching at $\mathbf{x}_T$.)
+\end{definition}
+
+\begin{corollary}[Only the denoising and reconstruction terms are trainable]
+\label{cor:ch4-trainable}
+The prior-matching term contains no parameters: $q(\mathbf{x}_T\mid\mathbf{x}_0)$
+is fixed by the schedule (\cref{thm:ch4-closedform}) and $p(\mathbf{x}_T)$ is
+the fixed prior. Hence minimising $-\ChFourLE$ over $\theta$ is equivalent
+to minimising the step-wise denoising terms together with the negative
+reconstruction term.
+\end{corollary}
+\begin{proof}[Proof (supplied; the book states this without proof.)]
+Neither factor of $\KL{q(\mathbf{x}_T\mid\mathbf{x}_0)}{p(\mathbf{x}_T)}$
+depends on $\theta$, so the term is an additive constant in $\theta$ and
+does not affect the minimiser.
+\end{proof}
+
+\begin{example}[The decomposition for $T=2$]\label{ex:ch4-T2}
+With two diffusion steps, \eqref{eq:ch4-decomp} reads
+\begin{align*}
+  -\ChFourLE=\E_{q(\mathbf{x}_0)}\Big[
+   &\KL{q(\mathbf{x}_2\mid\mathbf{x}_0)}{p(\mathbf{x}_2)}
+   +\E_{q(\mathbf{x}_2\mid\mathbf{x}_0)}\KL{q(\mathbf{x}_1\mid\mathbf{x}_2,\mathbf{x}_0)}{\ptheta(\mathbf{x}_1\mid\mathbf{x}_2)}\\
+   &-\E_{q(\mathbf{x}_1\mid\mathbf{x}_0)}\log\ptheta(\mathbf{x}_0\mid\mathbf{x}_1)\Big],
+\end{align*}
+one term of each kind. Here $q(\mathbf{x}_2\mid\mathbf{x}_0)=\Normal(\sqrt{\alpha_1\alpha_2}\,\mathbf{x}_0,(1-\alpha_1\alpha_2)\bI)$,
+so the prior-matching term is small only if $\alpha_1\alpha_2\approx0$; with
+so few steps the schedule would have to be very aggressive.
+\end{example}
+
+The key consequence of \cref{thm:ch4-decomp} is that learning reduces to
+matching, at each time step, $\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ to
+$q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$. The next step is to work
+out the analytical form of this posterior.
+
+% ----------------------------------------------------------------------
+\subsection{From the true reverse posterior to DDPM learning}
+\label{sec:ch4-ddpm}
+
+This section first identifies the exact Gaussian reverse posterior implied
+by the forward process, then shows how it leads to the practical DDPM
+objective and sampling procedure.
+
+\subsubsection{The true reverse posterior from known forward quantities}
+
+\begin{lemma}[Gaussian ingredients of the posterior]\label{lem:ch4-ingredients}
+Every term on the right of
+$q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+=q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)\,q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)/q(\mathbf{x}_t\mid\mathbf{x}_0)$
+is a known Gaussian determined by the forward process:
+\begin{align*}
+  q(\mathbf{x}_t\mid\mathbf{x}_{t-1},\mathbf{x}_0)=q(\mathbf{x}_t\mid\mathbf{x}_{t-1})
+  &=\Normal\big(\mathbf{x}_t\mid\sqrt{\alpha_t}\,\mathbf{x}_{t-1},\,(1-\alpha_t)\bI\big),\\
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)
+  &=\Normal\big(\mathbf{x}_{t-1}\mid\sqrt{\ChFourab_{t-1}}\,\mathbf{x}_0,\,(1-\ChFourab_{t-1})\bI\big),\\
+  q(\mathbf{x}_t\mid\mathbf{x}_0)
+  &=\Normal\big(\mathbf{x}_t\mid\sqrt{\ChFourab_t}\,\mathbf{x}_0,\,(1-\ChFourab_t)\bI\big).
+\end{align*}
+\end{lemma}
+\begin{proof}
+The first line is \eqref{eq:ch4-fwd-step} with $\alpha_t=1-\beta_t$ and the
+Markov property; the other two are \cref{thm:ch4-closedform} at times $t-1$
+and $t$.
+\end{proof}
+
+\begin{proposition}[The true reverse posterior is Gaussian]\label{prop:ch4-posterior-gaussian}
+For each $t\ge1$ there exist a mean $\ChFourmut_t(\mathbf{x}_t,\mathbf{x}_0)$
+and a variance coefficient $\ChFourbt_t\ge0$ such that
+\[
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)
+  =\Normal\big(\mathbf{x}_{t-1}\mid\ChFourmut_t(\mathbf{x}_t,\mathbf{x}_0),\,\ChFourbt_t\bI\big).
+\]
+\end{proposition}
+\begin{proof}
+As a function of $\mathbf{x}_{t-1}$ (with $\mathbf{x}_t,\mathbf{x}_0$ fixed),
+the denominator $q(\mathbf{x}_t\mid\mathbf{x}_0)$ is constant, and the
+numerator is the product of two Gaussian factors of \cref{lem:ch4-ingredients}:
+the forward marginal $q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)$ and the transition
+likelihood $q(\mathbf{x}_t\mid\mathbf{x}_{t-1})$, viewed as a function of
+$\mathbf{x}_{t-1}$. Its logarithm is a sum of two quadratics in
+$\mathbf{x}_{t-1}$, each with an isotropic negative-definite Hessian, hence
+again such a quadratic, and the normalised exponential of a quadratic with
+isotropic Hessian is an isotropic Gaussian. The book's Figure~4.3 draws
+this ``Gaussian fusion'' in one dimension: the two factors are bell curves
+in the candidate previous state $x_{t-1}$, and their product is a narrower
+bell curve, the posterior.
+\end{proof}
+
+\begin{theorem}[True reverse posterior; Appendix B]\label{thm:ch4-posterior}
+The mean and variance in \cref{prop:ch4-posterior-gaussian} are
+\begin{equation}\label{eq:ch4-posterior}
+  \ChFourmut_t(\mathbf{x}_t,\mathbf{x}_0)
+  =\frac{\sqrt{\ChFourab_{t-1}}\,\beta_t}{1-\ChFourab_t}\,\mathbf{x}_0
+  +\frac{\sqrt{\alpha_t}\,(1-\ChFourab_{t-1})}{1-\ChFourab_t}\,\mathbf{x}_t,
+  \qquad
+  \ChFourbt_t=\frac{1-\ChFourab_{t-1}}{1-\ChFourab_t}\,\beta_t .
+\end{equation}
+\end{theorem}
+\begin{proof}
+The book obtains \eqref{eq:ch4-posterior} by the completing-the-square
+technique introduced for PPCA and the VAE; the full derivation is carried
+out in Appendix B, and only its structure is recorded here. Combining the
+exponents of the two factors of \cref{prop:ch4-posterior-gaussian} and
+completing the square in $\mathbf{x}_{t-1}$, the precisions add and the
+means combine with precision weights:
+\[
+  \frac{1}{\ChFourbt_t}=\frac{\alpha_t}{\beta_t}+\frac{1}{1-\ChFourab_{t-1}}
+  =\frac{\alpha_t(1-\ChFourab_{t-1})+\beta_t}{\beta_t(1-\ChFourab_{t-1})}
+  =\frac{1-\ChFourab_t}{\beta_t(1-\ChFourab_{t-1})},
+\]
+using $\alpha_t(1-\ChFourab_{t-1})+\beta_t=\alpha_t-\ChFourab_t+1-\alpha_t=1-\ChFourab_t$;
+inverting gives $\ChFourbt_t$. The mean is
+\[
+  \ChFourmut_t=\ChFourbt_t\!\left(\frac{\sqrt{\alpha_t}}{\beta_t}\,\mathbf{x}_t
+  +\frac{\sqrt{\ChFourab_{t-1}}}{1-\ChFourab_{t-1}}\,\mathbf{x}_0\right)
+  =\frac{\sqrt{\alpha_t}(1-\ChFourab_{t-1})}{1-\ChFourab_t}\,\mathbf{x}_t
+  +\frac{\sqrt{\ChFourab_{t-1}}\,\beta_t}{1-\ChFourab_t}\,\mathbf{x}_0 ,
+\]
+which is \eqref{eq:ch4-posterior}.
+\end{proof}
+
+The posterior mean is a weighted combination of two pieces of information:
+the clean sample $\mathbf{x}_0$ (where the trajectory began) and the current
+noisy state $\mathbf{x}_t$ (where we are at time $t$); the posterior
+identifies the most plausible slightly cleaner state by combining both. The
+variance $\ChFourbt_t\bI$ is fixed by the forward schedule, so once the
+noising process is chosen the uncertainty of the corresponding reverse step
+is determined too: the reverse model is asked to match a specific Gaussian
+target, not an arbitrary denoising distribution.
+
+\begin{corollary}[Properties of the posterior variance]\label{cor:ch4-betatilde}
+$\ChFourbt_1=0$, and for $t\ge2$, $0<\ChFourbt_t<\beta_t$. If moreover
+$\ChFourab_{t-1}\approx\ChFourab_t\approx0$ (late in a long chain) then
+$\ChFourbt_t\approx\beta_t$.
+\end{corollary}
+\begin{proof}[Proof (supplied; the book states this without proof.)]
+$\ChFourab_0=1$ gives $\ChFourbt_1=0$: given $\mathbf{x}_0$ and $\mathbf{x}_1$,
+the state $\mathbf{x}_0$ is known exactly. For $t\ge2$,
+$0<\ChFourab_t<\ChFourab_{t-1}<1$ (\cref{def:ch4-alpha}), so
+$0<(1-\ChFourab_{t-1})/(1-\ChFourab_t)<1$. The last claim is immediate from
+\eqref{eq:ch4-posterior}.
+\end{proof}
+
+\begin{example}[Gaussian fusion in one dimension, Fig.~4.3]\label{ex:ch4-fusion}
+Let $D=1$, $\beta_t=0.2$ for all $t$, and $t=2$, so $\alpha_2=0.8$,
+$\ChFourab_1=0.8$, $\ChFourab_2=0.64$. Take $x_0=1$ and $x_2=1.2$. By
+\eqref{eq:ch4-posterior},
+\[
+  \ChFourbt_2=\frac{1-0.8}{1-0.64}\cdot0.2=\frac{0.04}{0.36}=\frac19\approx0.111,
+  \qquad
+  \ChFourmut_2=\frac{\sqrt{0.8}\cdot0.2}{0.36}\,(x_0+x_2)\approx0.4969\times2.2\approx1.093 .
+\]
+Checking by direct fusion: the factor $q(x_1\mid x_0)$ is
+$\Normal(\sqrt{0.8},\,0.2)$ with precision $5$, and
+$q(x_2\mid x_1)\propto\exp\{-(1.2-\sqrt{0.8}\,x_1)^2/0.4\}$ is, as a function
+of $x_1$, proportional to $\Normal(1.2/\sqrt{0.8},\,0.25)$ with precision
+$4$. The precisions add to $9$ (variance $1/9$) and the precision-weighted
+mean is $(5\times0.8944+4\times1.3416)/9\approx1.093$, in agreement. The
+posterior is narrower than either factor.
+\end{example}
+
+Although this posterior is exact, it depends explicitly on $\mathbf{x}_0$.
+That is acceptable during training, when $\mathbf{x}_0$ is known, but not at
+generation time, when $\mathbf{x}_0$ is precisely the unknown object we wish
+to create.
+
+\subsubsection{Reparameterising the posterior through the noise variable}
+
+\begin{proposition}[Noise reparameterisation of the clean sample]\label{prop:ch4-x0-from-eps}
+Solving the closed-form relation \eqref{eq:ch4-closedform} for $\mathbf{x}_0$,
+\begin{equation}\label{eq:ch4-x0-from-eps}
+  \mathbf{x}_0=\frac{1}{\sqrt{\ChFourab_t}}\Big(\mathbf{x}_t-\sqrt{1-\ChFourab_t}\,\epsb\Big).
+\end{equation}
+\end{proposition}
+\begin{proof}
+Subtract $\sqrt{1-\ChFourab_t}\,\epsb$ from both sides of
+\eqref{eq:ch4-closedform} and divide by $\sqrt{\ChFourab_t}>0$.
+\end{proof}
+
+\begin{lemma}[Coefficient identities]\label{lem:ch4-coefids}
+For every $t\ge1$,
+\[
+  \ChFourab_t=\alpha_t\ChFourab_{t-1},\qquad
+  \frac{\sqrt{\ChFourab_{t-1}}}{\sqrt{\ChFourab_t}}=\frac{1}{\sqrt{\alpha_t}},\qquad
+  \beta_t+\alpha_t(1-\ChFourab_{t-1})=1-\ChFourab_t .
+\]
+\end{lemma}
+\begin{proof}
+The first is the definition of the product $\ChFourab_t$; the second is its
+square root rearranged; for the third,
+$\beta_t+\alpha_t(1-\ChFourab_{t-1})=(1-\alpha_t)+\alpha_t-\alpha_t\ChFourab_{t-1}=1-\ChFourab_t$
+using $\beta_t=1-\alpha_t$ and the first identity.
+\end{proof}
+
+\begin{theorem}[Posterior mean in the noise domain]\label{thm:ch4-mu-noise}
+Substituting \eqref{eq:ch4-x0-from-eps} into \eqref{eq:ch4-posterior}
+removes the explicit dependence on $\mathbf{x}_0$:
+\begin{equation}\label{eq:ch4-mu-noise}
+  \ChFourmut_t(\mathbf{x}_t,\epsb)
+  =\frac{1}{\sqrt{\alpha_t}}\left(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\ChFourab_t}}\,\epsb\right).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Starting from \eqref{eq:ch4-posterior} and substituting for $\mathbf{x}_0$,
+\begin{align*}
+  \ChFourmut_t(\mathbf{x}_t,\epsb)
+  &=\frac{\sqrt{\ChFourab_{t-1}}\,\beta_t}{1-\ChFourab_t}\cdot\frac{1}{\sqrt{\ChFourab_t}}
+    \Big(\mathbf{x}_t-\sqrt{1-\ChFourab_t}\,\epsb\Big)
+    +\frac{\sqrt{\alpha_t}(1-\ChFourab_{t-1})}{1-\ChFourab_t}\,\mathbf{x}_t
+    &&\text{(\cref{prop:ch4-x0-from-eps})}\\
+  &=\left[\frac{\beta_t}{\sqrt{\alpha_t}(1-\ChFourab_t)}
+    +\frac{\sqrt{\alpha_t}(1-\ChFourab_{t-1})}{1-\ChFourab_t}\right]\mathbf{x}_t
+    -\frac{\sqrt{\ChFourab_{t-1}}\,\beta_t}{\sqrt{\ChFourab_t}\,\sqrt{1-\ChFourab_t}}\,\epsb
+    &&\text{(collect $\mathbf{x}_t$, $\epsb$)}\\
+  &=\frac{\beta_t+\alpha_t(1-\ChFourab_{t-1})}{\sqrt{\alpha_t}(1-\ChFourab_t)}\,\mathbf{x}_t
+    -\frac{\beta_t}{\sqrt{\alpha_t}\sqrt{1-\ChFourab_t}}\,\epsb
+    &&\text{(\cref{lem:ch4-coefids}, second identity)}\\
+  &=\frac{1-\ChFourab_t}{\sqrt{\alpha_t}(1-\ChFourab_t)}\,\mathbf{x}_t
+    -\frac{\beta_t}{\sqrt{\alpha_t}\sqrt{1-\ChFourab_t}}\,\epsb
+    &&\text{(\cref{lem:ch4-coefids}, third identity)}\\
+  &=\frac{1}{\sqrt{\alpha_t}}\left(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\ChFourab_t}}\,\epsb\right).
+\end{align*}
+\end{proof}
+
+\begin{corollary}[True reverse posterior in the noise domain]\label{cor:ch4-posterior-noise}
+With $\epsb$ the accumulated noise that produced $\mathbf{x}_t$ from
+$\mathbf{x}_0$,
+\begin{equation}\label{eq:ch4-posterior-noise}
+  q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\epsb)
+  =\Normal\!\left(\mathbf{x}_{t-1}\,\middle|\,
+   \frac{1}{\sqrt{\alpha_t}}\Big(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\ChFourab_t}}\,\epsb\Big),\ \ChFourbt_t\bI\right).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Given $\mathbf{x}_t$, conditioning on $\epsb$ is the same as conditioning on
+$\mathbf{x}_0$ by \eqref{eq:ch4-x0-from-eps}; now substitute
+\cref{thm:ch4-mu-noise} into \cref{prop:ch4-posterior-gaussian}.
+\end{proof}
+
+This form is extremely important: the reverse step is characterised by the
+current noisy sample $\mathbf{x}_t$ and the aggregate noise $\epsb$ that
+produced it. So instead of trying to recover $\mathbf{x}_0$ directly, the
+model can aim to predict the underlying noise.
+
+\subsubsection{Parameterising the learned reverse process and the practical DDPM objective}
+
+\begin{definition}[Noise-prediction network; DDPM parameterisation]\label{def:ch4-epstheta}
+Since the true noise $\epsb$ is unknown to the model, introduce a neural
+network $\ChFourepsth(\mathbf{x}_t,t)$ that predicts it from the noisy sample
+and the time step. The learned reverse transition is defined as
+\begin{equation}\label{eq:ch4-ptheta}
+  \ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)
+  =\Normal\big(\mathbf{x}_{t-1}\mid\mub_\theta(\mathbf{x}_t,t),\,\ChFourbt_t\bI\big),
+  \qquad
+  \mub_\theta(\mathbf{x}_t,t)
+  =\frac{1}{\sqrt{\alpha_t}}\left(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\ChFourab_t}}\,\ChFourepsth(\mathbf{x}_t,t)\right),
+\end{equation}
+with the same fixed variance $\ChFourbt_t\bI$ as the true posterior.
+\end{definition}
+
+\begin{proposition}[Exact noise prediction gives the exact reverse step]\label{prop:ch4-exactmatch}
+If $\ChFourepsth(\mathbf{x}_t,t)=\epsb$ for the noise that produced
+$\mathbf{x}_t$, then $\mub_\theta(\mathbf{x}_t,t)=\ChFourmut_t(\mathbf{x}_t,\epsb)$
+and $\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)=q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$.
+\end{proposition}
+\begin{proof}
+Compare \eqref{eq:ch4-ptheta} with \eqref{eq:ch4-mu-noise} and
+\eqref{eq:ch4-posterior-noise}: the two means coincide and the variances
+are equal by construction.
+\end{proof}
+
+\begin{lemma}[KL divergence between equal-variance isotropic Gaussians]\label{lem:ch4-klgauss}
+For $\sigma^2>0$ and $\mub_1,\mub_2\in\R^D$,
+\[
+  \KL{\Normal(\mub_1,\sigma^2\bI)}{\Normal(\mub_2,\sigma^2\bI)}
+  =\frac{\norm{\mub_1-\mub_2}^2}{2\sigma^2}.
+\]
+\end{lemma}
+\begin{proof}[Proof (supplied; the book states this without proof.)]
+The normalising constants cancel, so with $\mathbf{x}\sim\Normal(\mub_1,\sigma^2\bI)$,
+\begin{align*}
+  \KL{\Normal(\mub_1,\sigma^2\bI)}{\Normal(\mub_2,\sigma^2\bI)}
+  &=\E\!\left[\frac{\norm{\mathbf{x}-\mub_2}^2-\norm{\mathbf{x}-\mub_1}^2}{2\sigma^2}\right]\\
+  &=\E\!\left[\frac{2(\mathbf{x}-\mub_1)^\T(\mub_1-\mub_2)+\norm{\mub_1-\mub_2}^2}{2\sigma^2}\right]
+   =\frac{\norm{\mub_1-\mub_2}^2}{2\sigma^2},
+\end{align*}
+since $\E[\mathbf{x}-\mub_1]=\mathbf{0}$.
+\end{proof}
+
+\begin{proposition}[Difference of the exact and learned reverse means]\label{prop:ch4-meandiff}
+\[
+  \ChFourmut_t(\mathbf{x}_t,\epsb)-\mub_\theta(\mathbf{x}_t,t)
+  =\frac{\beta_t}{\sqrt{\alpha_t}\sqrt{1-\ChFourab_t}}\Big(\epsb-\ChFourepsth(\mathbf{x}_t,t)\Big).
+\]
+\end{proposition}
+\begin{proof}
+Subtract \eqref{eq:ch4-ptheta} from \eqref{eq:ch4-mu-noise}; the
+$\mathbf{x}_t$ terms cancel and the shared coefficient of the noise terms
+factors out.
+\end{proof}
+
+\begin{theorem}[Local KL as noise-prediction error]\label{thm:ch4-kl-noise}
+Let $\mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb$.
+Then the step-wise denoising term of \cref{thm:ch4-decomp} is a weighted
+squared error in noise prediction,
+\begin{equation}\label{eq:ch4-kl-noise}
+  \KL{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}
+  =\frac{\beta_t^2}{2\,\ChFourbt_t\,\alpha_t\,(1-\ChFourab_t)}\,
+   \norm{\epsb-\ChFourepsth(\mathbf{x}_t,t)}^2
+  \ \propto\ \norm{\epsb-\ChFourepsth(\mathbf{x}_t,t)}^2 ,
+\end{equation}
+the proportionality constant depending only on $t$ (not on $\theta$).
+\end{theorem}
+\begin{proof}
+Both distributions are Gaussian with the same variance $\ChFourbt_t\bI$
+(\cref{cor:ch4-posterior-noise,def:ch4-epstheta}), so by
+\cref{lem:ch4-klgauss} their KL divergence reduces to a squared difference
+of means,
+$\KL{q}{\ptheta}=\norm{\ChFourmut_t(\mathbf{x}_t,\epsb)-\mub_\theta(\mathbf{x}_t,t)}^2/(2\ChFourbt_t)
+\propto\norm{\ChFourmut_t-\mub_\theta}^2$. Substituting
+\cref{prop:ch4-meandiff} and squaring the scalar coefficient gives
+\eqref{eq:ch4-kl-noise}.
+\end{proof}
+
+This is the central simplification in DDPMs: the local variational terms
+reduce, up to a time-dependent coefficient, to a regression problem in the
+added Gaussian noise. The exact ELBO therefore induces a \emph{weighted}
+noise-prediction mean-squared error.
+
+\begin{corollary}[ELBO denoising terms as weighted noise regression]\label{cor:ch4-weighted}
+For $t\ge2$, with $\epsb\sim\Normal(\mathbf{0},\bI)$ and
+$\mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb$,
+\[
+  \E_{q(\mathbf{x}_t\mid\mathbf{x}_0)}\Big[\KL{q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)}{\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)}\Big]
+  =w_t\,\E_{\epsb}\Big[\norm{\epsb-\ChFourepsth(\mathbf{x}_t,t)}^2\Big],
+\]
+where the time-dependent weight is
+\[
+  w_t=\frac{\beta_t^2}{2\,\ChFourbt_t\,\alpha_t(1-\ChFourab_t)}
+     =\frac{\beta_t}{2\,\alpha_t(1-\ChFourab_{t-1})}.
+\]
+\end{corollary}
+\begin{proof}[Proof (supplied; the book states this without proof.)]
+By \cref{thm:ch4-closedform}, drawing $\mathbf{x}_t\sim q(\mathbf{x}_t\mid\mathbf{x}_0)$
+is the same as drawing $\epsb\sim\Normal(\mathbf{0},\bI)$ and setting
+$\mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb$;
+apply \cref{thm:ch4-kl-noise} inside the expectation. The simplified form
+of $w_t$ follows by substituting $\ChFourbt_t$ from
+\eqref{eq:ch4-posterior}: $\beta_t^2(1-\ChFourab_t)/\big(2(1-\ChFourab_{t-1})\beta_t\alpha_t(1-\ChFourab_t)\big)$.
+\end{proof}
+
+\begin{definition}[Simplified DDPM objective]\label{def:ch4-Lsimple}
+The commonly used simplified objective of Ho et al.\ drops the
+time-dependent weighting $w_t$ and uses
+\begin{equation}\label{eq:ch4-Lsimple}
+  \ChFourLS=\E_{t,\mathbf{x}_0,\epsb}\Big[\norm{\epsb-\ChFourepsth(\mathbf{x}_t,t)}^2\Big],
+  \qquad
+  \mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb,
+\end{equation}
+with $t$ drawn uniformly from $\{1,\dots,T\}$, $\mathbf{x}_0\sim q(\mathbf{x}_0)$
+and $\epsb\sim\Normal(\mathbf{0},\bI)$.
+\end{definition}
+
+The book's Figure~4.4 summarises the algebraic bridge from local posterior
+matching to this loss as a chain of four boxes: exact reverse-posterior mean
+$\ChFourmut_t$ and learned mean $\mub_\theta$ written in the same form
+$\frac{1}{\sqrt{\alpha_t}}(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\ChFourab_t}}\,\cdot)$;
+a shared fixed variance $\ChFourbt_t\bI$, so the Gaussian KL becomes mean
+matching $\KL{q}{\ptheta}\propto\norm{\ChFourmut_t-\mub_\theta}^2$; shared
+coefficients leaving a time-dependent scale,
+$\norm{\ChFourmut_t-\mub_\theta}^2\propto\norm{\epsb-\ChFourepsth}^2$; and
+finally $\ChFourLS$, which drops the weighting.
+
+\begin{example}[Weights for the constant schedule]\label{ex:ch4-weights}
+For $\beta_t=0.2$ (\cref{ex:ch4-constschedule}),
+$w_t=\beta_t/(2\alpha_t(1-\ChFourab_{t-1}))=0.2/(1.6\,(1-0.8^{t-1}))=0.125/(1-0.8^{t-1})$,
+so $w_2=0.625$, $w_3\approx0.347$, $w_4\approx0.256$, $w_{10}\approx0.144$,
+and $w_t\to0.125$ as $t\to\infty$. (Check at $t=2$ from the unsimplified
+form: $\beta_2^2/(2\ChFourbt_2\alpha_2(1-\ChFourab_2))=0.04/(2\cdot\tfrac19\cdot0.8\cdot0.36)=0.04/0.064=0.625$.)
+The exact ELBO thus weights early (low-noise) steps most heavily; $\ChFourLS$
+treats all steps equally.
+\end{example}
+
+\subsubsection{How training and sampling work}
+
+The training loop is conceptually simple: for each clean sample
+$\mathbf{x}_0$, sample a time step $t$ and a noise $\epsb$, construct
+$\mathbf{x}_t$ directly from \eqref{eq:ch4-closedform}, and train the network
+to predict $\epsb$ from $(\mathbf{x}_t,t)$. Because $\mathbf{x}_t$ can be
+sampled directly from $\mathbf{x}_0$, training does not require simulating
+the forward chain step by step.
+
+\begin{algorithm}[htbp]
+\caption{\fn{DDPM-Train}: noise-prediction training (Section~4.4.4)}
+\label{alg:ch4-train}
+\begin{algorithmic}[1]
+\Require training data $\{\mathbf{x}_0\}\sim q(\mathbf{x}_0)$; schedule
+  $\{\beta_t\}_{t=1}^T$ with $\alpha_t=1-\beta_t$, $\ChFourab_t=\prod_{s\le t}\alpha_s$;
+  network $\ChFourepsth$
+\Ensure trained parameters $\theta$
+\Repeat
+  \State sample a clean data point $\mathbf{x}_0\sim q(\mathbf{x}_0)$
+  \State sample a time step $t\sim\mathrm{Uniform}\{1,\dots,T\}$
+  \State sample Gaussian noise $\epsb\sim\Normal(\mathbf{0},\bI)$
+  \State construct the noisy state
+         $\mathbf{x}_t\gets\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb$
+         \Comment{\cref{thm:ch4-closedform}; no chain simulation}
+  \State take a gradient step on
+         $\grad_\theta\norm{\epsb-\ChFourepsth(\mathbf{x}_t,t)}^2$
+         \Comment{$\ChFourLS$, \eqref{eq:ch4-Lsimple}}
+\Until{converged}
+\State \Return $\theta$
+\end{algorithmic}
+\end{algorithm}
+
+Once trained, the model generates data by running the learned reverse
+process iteratively: begin from $\mathbf{x}_T\sim\Normal(\mathbf{0},\bI)$ and,
+for $t=T,T-1,\dots,1$, sample $\mathbf{x}_{t-1}\sim\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$.
+At each step the model uses its predicted noise $\ChFourepsth(\mathbf{x}_t,t)$
+to compute the reverse mean and remove a small amount of corruption; the
+final state $\mathbf{x}_0$ is the generated sample.
+
+\begin{proposition}[Reverse step in sampling form]\label{prop:ch4-samplestep}
+Drawing $\mathbf{x}_{t-1}\sim\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ as in
+\eqref{eq:ch4-ptheta} is equivalent to
+\[
+  \mathbf{x}_{t-1}
+  =\frac{1}{\sqrt{\alpha_t}}\left(\mathbf{x}_t-\frac{\beta_t}{\sqrt{1-\ChFourab_t}}\,\ChFourepsth(\mathbf{x}_t,t)\right)
+  +\sqrt{\ChFourbt_t}\,\mathbf{z},\qquad \mathbf{z}\sim\Normal(\mathbf{0},\bI),
+\]
+and at the final step $t=1$ the noise term vanishes, $\mathbf{x}_0=\mub_\theta(\mathbf{x}_1,1)$.
+\end{proposition}
+\begin{proof}[Proof (supplied; the book states this without proof.)]
+Reparameterise the Gaussian \eqref{eq:ch4-ptheta} exactly as in
+\cref{prop:ch4-onestep}; $\ChFourbt_1=0$ by \cref{cor:ch4-betatilde}.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{\fn{DDPM-Sample}: iterative denoising from pure noise (Section~4.4.4)}
+\label{alg:ch4-sample}
+\begin{algorithmic}[1]
+\Require trained network $\ChFourepsth$; schedule $\{\beta_t\}_{t=1}^T$,
+  $\alpha_t$, $\ChFourab_t$, $\ChFourbt_t=\frac{1-\ChFourab_{t-1}}{1-\ChFourab_t}\beta_t$
+\Ensure a generated sample $\mathbf{x}_0$
+\State $\mathbf{x}_T\sim\Normal(\mathbf{0},\bI)$ \Comment{start from the prior $p(\mathbf{x}_T)$}
+\For{$t=T,T-1,\dots,1$}
+  \State $\mub_\theta\gets\dfrac{1}{\sqrt{\alpha_t}}\Big(\mathbf{x}_t-\dfrac{\beta_t}{\sqrt{1-\ChFourab_t}}\,\ChFourepsth(\mathbf{x}_t,t)\Big)$
+         \Comment{reverse mean from predicted noise}
+  \State $\mathbf{z}\sim\Normal(\mathbf{0},\bI)$ if $t>1$, else $\mathbf{z}\gets\mathbf{0}$
+         \Comment{$\ChFourbt_1=0$}
+  \State $\mathbf{x}_{t-1}\gets\mub_\theta+\sqrt{\ChFourbt_t}\,\mathbf{z}$
+         \Comment{$\mathbf{x}_{t-1}\sim\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$}
+\EndFor
+\State \Return $\mathbf{x}_0$
+\end{algorithmic}
+\end{algorithm}
+
+This completes the main probabilistic story of DDPMs in discrete time: the
+forward process is fixed, the reverse process is learned, the ELBO reduces
+to local denoising targets, and the final practical objective is noise
+prediction.
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+DDPMs extend the probabilistic latent-variable line of PPCA and the VAE to
+a full time-indexed latent trajectory $\mathbf{x}_{1:T}$ generated by a fixed
+Gaussian Markov noising process (\cref{def:ch4-forward}), with the
+closed-form relation $\mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0+\sqrt{1-\ChFourab_t}\,\epsb$
+(\cref{thm:ch4-closedform}). The reverse process is the learned part; the
+ELBO (\cref{thm:ch4-elbo}) expresses diffusion as a latent-variable model
+with intractable marginal likelihood and decomposes
+(\cref{thm:ch4-decomp}) into prior matching, step-wise denoising KL terms
+and reconstruction, so that the key trainable quantity at each step is the
+mismatch between $\ptheta(\mathbf{x}_{t-1}\mid\mathbf{x}_t)$ and the true
+reverse posterior $q(\mathbf{x}_{t-1}\mid\mathbf{x}_t,\mathbf{x}_0)$. The
+latter is Gaussian with closed-form mean and variance
+(\cref{thm:ch4-posterior}; full derivation in Appendix B) but depends on
+$\mathbf{x}_0$; reparameterising through the noise
+(\cref{thm:ch4-mu-noise}) turns the learning problem into noise prediction
+(\cref{thm:ch4-kl-noise}), giving the training and sampling procedures of
+\cref{alg:ch4-train,alg:ch4-sample}. Historically, the framework was
+introduced by Sohl-Dickstein et al.\ (fixed forward corruption, learned
+reversal, intermediate latent states, inspired by nonequilibrium
+thermodynamics); the modern DDPM formulation and its noise-prediction
+objective are due to Ho, Jain and Abbeel, with later refinements by Nichol
+and Dhariwal. The score-based and continuous-time viewpoints of Chapters 5
+and 6 give a complementary interpretation of the same denoising principle.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Starting from \cref{ex:ch4-twosteps}, verify directly (without the
+induction of \cref{thm:ch4-closedform}) that the signal coefficient of
+$\mathbf{x}_2$ equals $\sqrt{\ChFourab_2}$ and that the accumulated noise
+$\sqrt{1-\beta_2}\sqrt{\beta_1}\,\mathbf{z}_1+\sqrt{\beta_2}\,\mathbf{z}_2$
+has covariance $(1-\ChFourab_2)\bI$. Then carry out the third step and
+confirm the variance $1-\ChFourab_3$.
+\end{exercise}
+
+\begin{exercise}[H]
+Take the constant schedule $\beta_t=0.1$. Compute $\ChFourab_t$, the signal
+coefficient $\sqrt{\ChFourab_t}$ and the noise coefficient
+$\sqrt{1-\ChFourab_t}$ for $t=1,2,3$, and find the smallest $t$ for which
+the signal coefficient falls below $0.1$. Compare with
+\cref{ex:ch4-constschedule}.
+\end{exercise}
+
+\begin{exercise}
+Show that the gap in the diffusion ELBO \eqref{eq:ch4-elbo} is exactly
+\[
+  \KL{q(\mathbf{x}_{1:T}\mid\mathbf{x}_0)}{\ptheta(\mathbf{x}_{1:T}\mid\mathbf{x}_0)},
+  \qquad
+  \ptheta(\mathbf{x}_{1:T}\mid\mathbf{x}_0)=\ptheta(\mathbf{x}_{0:T})/\ptheta(\mathbf{x}_0),
+\]
+so that the bound is tight iff the forward process conditioned on
+$\mathbf{x}_0$ coincides with the model's posterior over trajectories.
+(Compare the corresponding statement for the VAE in Chapter 3.)
+\end{exercise}
+
+\begin{exercise}[H]
+Write out the telescoping sum of \cref{lem:ch4-telescope} explicitly for
+$T=3$ and check the pairwise cancellations. Then write out
+\eqref{eq:ch4-elbo-posterior} and \eqref{eq:ch4-decomp} for $T=3$ and
+identify the one prior-matching term, the two denoising terms and the one
+reconstruction term.
+\end{exercise}
+
+\begin{exercise}
+Prove \cref{lem:ch4-localise} from the Markov factorisation
+\eqref{eq:ch4-fwdfactor}: integrate $\prod_{s=1}^T q(\mathbf{x}_s\mid\mathbf{x}_{s-1})$
+over $\mathbf{x}_{t+1},\dots,\mathbf{x}_T$ (from the right) and over
+$\mathbf{x}_1,\dots,\mathbf{x}_{t-2}$ (from the left) and show that the
+result is $q(\mathbf{x}_{t-1}\mid\mathbf{x}_0)\,q(\mathbf{x}_t\mid\mathbf{x}_{t-1})
+=q(\mathbf{x}_{t-1},\mathbf{x}_t\mid\mathbf{x}_0)$.
+\end{exercise}
+
+\begin{exercise}[H]
+In one dimension with $\beta_t=0.2$ for all $t$, take $t=3$, $x_0=1$ and
+$x_3=0.5$. Compute $\ChFourbt_3$ and $\ChFourmut_3(x_3,x_0)$ from
+\eqref{eq:ch4-posterior}, and verify them by adding the precisions and
+precision-weighted means of the two factors $q(x_2\mid x_0)$ and
+$q(x_3\mid x_2)$ as in \cref{ex:ch4-fusion}. Then compute the accumulated
+noise $\epsilon=(x_3-\sqrt{\ChFourab_3}\,x_0)/\sqrt{1-\ChFourab_3}$ and
+check that \eqref{eq:ch4-mu-noise} gives the same mean.
+\end{exercise}
+
+\begin{exercise}[H]
+Show from \eqref{eq:ch4-posterior} that if $\mathbf{x}_t$ carries no noise,
+$\mathbf{x}_t=\sqrt{\ChFourab_t}\,\mathbf{x}_0$, then
+$\ChFourmut_t(\mathbf{x}_t,\mathbf{x}_0)=\sqrt{\ChFourab_{t-1}}\,\mathbf{x}_0$,
+i.e.\ the posterior mean is the noiseless state at time $t-1$. Confirm the
+same conclusion from \eqref{eq:ch4-mu-noise} with $\epsb=\mathbf{0}$.
+\end{exercise}
+
+\begin{exercise}
+Prove \cref{cor:ch4-betatilde} in detail, and show additionally that
+$\ChFourbt_t\to\beta_t$ along any schedule for which $\ChFourab_{t-1}\to0$.
+Explain why $\ChFourbt_1=0$ makes the last reverse step in
+\cref{alg:ch4-sample} deterministic, and why this is consistent with the
+reconstruction term of \cref{thm:ch4-decomp} being treated separately from
+the KL terms.
+\end{exercise}
+
+\begin{exercise}[H]
+Using the simplified form $w_t=\beta_t/(2\alpha_t(1-\ChFourab_{t-1}))$ of
+\cref{cor:ch4-weighted}, compute $w_2,w_3,w_4$ for the linear schedule
+$\beta_t=0.1\,t$, $t=1,\dots,4$. Explain in one sentence what replacing the
+$w_t$ by a constant (as in $\ChFourLS$, \cref{def:ch4-Lsimple}) changes
+about the relative importance of early and late diffusion steps.
+\end{exercise}

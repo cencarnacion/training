@@ -1,0 +1,1315 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ip}[1]{\frac{1}{2\pi}\int_{-\pi}^{\pi}#1}
+\newcommand{\supn}[1]{\lVert #1\rVert_\infty}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Stein \& Shakarchi, \emph{Fourier Analysis}, Chapter 2\\[2pt]
+\large Basic Properties of Fourier Series\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, proposition, theorem and corollary of Chapter~2 is stated
+with the book's numbering. After each result you get the book's argument as a short
+outline. Every step the book skips (``clearly'', ``a change of variables shows'',
+``left to the reader'', ``by the same kind of arguments'', a reference to the appendix
+or to an end-of-chapter exercise) is marked \gapref{gap:orth} and points to a numbered
+\emph{gap exercise}. Doing every gap exercise in a section gives a complete proof of
+that section's results, using only earlier material.
+
+Where a gap is exactly one of the book's end-of-chapter exercises, that is noted as
+``(= Book Ex.~$n$)''. Section~\ref{sec:deferred} lists claims the chapter makes but
+does not prove (they are proved later in the book or beyond it), and
+Section~\ref{sec:index} cross-references gap exercises and book exercises.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete computations
+(coefficients of a specific function, values of a kernel, one convolution, the first few Ces\`aro
+means) on which you can see the section's definitions and statements at work. They need only the
+definitions and the statements of the section, not the proofs, so read those first, do the warm-ups,
+and then start on the gap exercises. Several functions come back in later sections: the step
+function of Warm-up~\ref{w:step}, $|\theta|$ of Warm-up~\ref{w:abs} and $f(\theta)=\theta$ of Example~1.
+Answers are in the last section; all of them were computed by machine.
+
+Notation: $\supn{f}=\sup_x|f(x)|$. ``Integrable'' always means Riemann integrable.
+Functions are complex-valued unless stated otherwise.
+
+%======================================================================
+\section{Functions, Fourier coefficients, examples (book \S1)}
+%======================================================================
+
+\subsection*{Warm-ups}
+These use the definition of $\hat f(n)$ and $S_N(f)$ on $[-\pi,\pi]$, Euler's identities
+$\cos\theta=\tfrac12(e^{i\theta}+e^{-i\theta})$, $\sin\theta=\tfrac1{2i}(e^{i\theta}-e^{-i\theta})$, and the
+formulas of Examples~4 and~5.
+
+\begin{warm}[A trigonometric polynomial]\label{w:trigpoly}
+Let $f(\theta)=3+2\cos\theta-4\sin2\theta$. Write $f$ as $\sum c_ne^{in\theta}$ and read off $\hat f(n)$ for
+every $n$. What is the degree of $f$? Write $S_1(f)$ and $S_2(f)$.
+\end{warm}
+
+\begin{warm}[Powers of sine and cosine]\label{w:powers}
+Find all Fourier coefficients of $\cos^2\theta$ and of $\sin^3\theta$ by expanding with Euler's identities,
+with no integration. Which classical identities for $\cos^2\theta$ and $\sin^3\theta$ did you just prove?
+\end{warm}
+
+\begin{warm}[A step function]\label{w:step}
+Let $f(\theta)=1$ for $0\le\theta<\pi$ and $f(\theta)=0$ for $-\pi\le\theta<0$. Compute $\hat f(0)$ and
+$\hat f(n)$ for $n\ne0$; separate $n$ even and $n$ odd. Pair $n$ with $-n$ to write the Fourier series
+with sines. Evaluate $S_1(f)$ and $S_3(f)$ at $\theta=\pi/2$, and $S_N(f)(0)$ for every $N$.
+\end{warm}
+
+\begin{warm}[The function $|\theta|$]\label{w:abs}
+Let $f(\theta)=|\theta|$ on $[-\pi,\pi]$. Compute $\hat f(0)$ and $\hat f(n)$ for $n\ne0$, and write the
+Fourier series with cosines. Evaluate $S_1(f)(0)$ and $S_3(f)(0)$; the value of $f$ there is $0$.
+(This is the function of Book Ex.~6.)
+\end{warm}
+
+\begin{warm}[An interval of length $1$]\label{w:unit}
+Let $g(x)=x$ on $[0,1]$. Compute $\hat g(n)=\int_0^1xe^{-2\pi inx}\,dx$ for all $n$.
+\end{warm}
+
+\begin{warm}[Even, odd, real]\label{w:parity}
+For each of the functions of Warm-ups~\ref{w:trigpoly}--\ref{w:abs}, say whether it is even, odd or
+neither on $[-\pi,\pi]$, and compare $\hat f(n)$ with $\hat f(-n)$. Which of them have all coefficients
+real, and which have all coefficients with $n\ne0$ purely imaginary? State the rule you observe for a
+real-valued $f$.
+\end{warm}
+
+\begin{warm}[Values of the Dirichlet kernel]\label{w:dvalues}
+Write $D_1$ and $D_2$ with cosines. Compute $D_2(0)$, $D_2(\pi/2)$ and $D_2(\pi)$ from the sum and
+again from the closed form of Example~4. Find the zeros of $D_2$ in $(0,\pi]$.
+\end{warm}
+
+\begin{warm}[Values of the Poisson kernel]\label{w:pvalues}
+For $r=\tfrac12$ compute $P_r(0)$, $P_r(\pi/2)$ and $P_r(\pi)$ from the closed form of Example~5. Check
+$P_r(0)$ and $P_r(\pi)$ against the series $1+2\sum_{n\ge1}r^n\cos n\theta$. For general $r$, what are the
+maximum and the minimum of $P_r$, and what happens to each as $r\to1$?
+\end{warm}
+
+\subsection{Classes of functions}
+
+\begin{defn}{Definition (Riemann integrable, real-valued)}
+A real-valued function $f$ on $[0,L]$ is \emph{integrable} if it is bounded and for
+every $\eps>0$ there is a subdivision $0=x_0<x_1<\dots<x_N=L$ with $U-L<\eps$, where
+\[
+U=\sum_{j=1}^N\Big[\sup_{x_{j-1}\le x\le x_j}f(x)\Big](x_j-x_{j-1}),\qquad
+L=\sum_{j=1}^N\Big[\inf_{x_{j-1}\le x\le x_j}f(x)\Big](x_j-x_{j-1}).
+\]
+\end{defn}
+
+\begin{defn}{Definition (complex-valued integrable)}
+A complex-valued $f$ is integrable if $\operatorname{Re}f$ and $\operatorname{Im}f$ are
+integrable, and $\int f=\int\operatorname{Re}f+i\int\operatorname{Im}f$.
+\end{defn}
+
+\begin{defn}{Definition (continuous, piecewise continuous)}
+$f$ is \emph{continuous} on $[0,L]$ if it is continuous at every point.
+$f$ is \emph{piecewise continuous} if it is bounded with finitely many discontinuities.
+(Continuous $\subset$ piecewise continuous $\subset$ integrable.)
+\end{defn}
+
+The text asserts, without proof, that sums and products of integrable functions are
+integrable. All later estimates also use the facts in parts (c)--(e) below.
+
+\begin{gap}[Algebra of integrable functions]\label{gap:alg}
+Let $f,g$ be (complex) integrable on $[a,b]$.
+\begin{enumerate}[(a)]
+\item Show $f+g$ and $cf$ ($c\in\C$) are integrable, and $\int$ is $\C$-linear.
+\item Show $fg$ is integrable. \emph{Hint (real case first):} if $|f|,|g|\le B$, then on any
+subinterval $I$, $\operatorname{osc}_I(fg)\le B\operatorname{osc}_I f+B\operatorname{osc}_I g$,
+and $U-L=\sum_j\operatorname{osc}_{I_j}(f)\,|I_j|$. Use a common refinement.
+\item Show $|f|$ is integrable and $\bigl|\int_a^b f\bigr|\le\int_a^b|f|$.
+\emph{Hint:} $\operatorname{osc}|f|\le\operatorname{osc}\operatorname{Re}f+\operatorname{osc}\operatorname{Im}f$.
+For the inequality write $\int f=e^{i\alpha}\bigl|\int f\bigr|$ and take the real part of $e^{-i\alpha}\int f$.
+\item (Translation and reflection.) Show $x\mapsto f(x+c)$ is integrable on $[a-c,b-c]$
+and $x\mapsto f(-x)$ is integrable on $[-b,-a]$, with
+$\int_{a-c}^{b-c}f(x+c)\,dx=\int_a^bf$ and $\int_{-b}^{-a}f(-x)\,dx=\int_a^bf$.
+\item If $g=f$ except at finitely many points, show $g$ is integrable and $\int g=\int f$.
+Conclude that changing $f$ at finitely many points does not change its Fourier
+coefficients. (The book uses this to explain why pointwise convergence everywhere cannot hold in general.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}\label{gap:fig2}
+Show the function of Figure~2 ($f=1$ on $(1/(n+1),1/n]$ for $n$ odd, $0$ for $n$ even, $f(0)=0$)
+is integrable on $[0,1]$. \emph{Hint:} given $\eps$, handle $[0,\eps]$ with one
+subinterval; on $[\eps,1]$ there are only finitely many discontinuities.
+\end{gap}
+
+\begin{defn}{Definition (functions on the circle)}
+A function $F$ on the unit circle corresponds to the $2\pi$-periodic function
+$f(\theta)=F(e^{i\theta})$ on $\R$. $F$ is \emph{integrable} on the circle if $f$ is integrable on
+every interval of length $2\pi$; \emph{continuous} if $f$ is continuous on $\R$;
+\emph{continuously differentiable} if $f\in C^1(\R)$; and so on.
+Equivalently, a function on the circle is a function on an interval of length $2\pi$ taking
+equal values at the endpoints.
+\end{defn}
+
+\begin{gap}[Continuity on the circle]\label{gap:circle}
+\begin{enumerate}[(a)]
+\item Show that a continuous $f$ on $[0,2\pi]$ extends to a continuous $2\pi$-periodic
+function on $\R$ if and only if $f(0)=f(2\pi)$.
+\item Show that a continuous $2\pi$-periodic $f$ on $\R$ is bounded and \emph{uniformly}
+continuous on all of $\R$. \emph{Hint:} $f$ is uniformly continuous on $[-2\pi,2\pi]$. If
+$|s-t|<\delta\le\pi$, translate both $s,t$ by the same multiple of $2\pi$ so they land in $[-2\pi,2\pi]$.
+(This is used in Proposition~3.1(v) and in the uniform part of Theorem~4.1.)
+\end{enumerate}
+\end{gap}
+
+\subsection{Main definitions}
+
+\begin{defn}{Definition (Fourier coefficients and Fourier series)}
+If $f$ is integrable on $[a,b]$ with $b-a=L$, its $n$th \emph{Fourier coefficient} is
+\[
+\hat f(n)=\frac1L\int_a^b f(x)e^{-2\pi inx/L}\,dx,\qquad n\in\Z,
+\]
+and its \emph{Fourier series} is the formal series $\sum_{n=-\infty}^{\infty}\hat f(n)e^{2\pi inx/L}$,
+written $f(x)\sim\sum a_ne^{2\pi inx/L}$ with $a_n=\hat f(n)$. Special cases:
+on $[-\pi,\pi]$ or $[0,2\pi]$, $\hat f(n)=\frac1{2\pi}\int f(\theta)e^{-in\theta}\,d\theta$;
+on $[0,1]$, $\hat g(n)=\int_0^1g(x)e^{-2\pi inx}\,dx$. For a function on the circle, compute
+$\hat f(n)$ on any interval of length $2\pi$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~1: the interval does not matter]\label{gap:shift}
+Let $f$ be $2\pi$-periodic and integrable on every bounded interval.
+\begin{enumerate}[(a)]
+\item Prove $\int_a^b f=\int_{a+2\pi}^{b+2\pi}f=\int_{a-2\pi}^{b-2\pi}f$.
+\item Prove $\int_{-\pi}^{\pi}f(x+a)\,dx=\int_{-\pi}^{\pi}f(x)\,dx=\int_{-\pi+a}^{\pi+a}f(x)\,dx$
+for every $a\in\R$. \emph{Hint:} pick $k\in\Z$ with $2\pi k\in[c,c+2\pi]$, split
+$\int_c^{c+2\pi}$ at $2\pi k$, and shift one piece by $2\pi$.
+\item Conclude that the Fourier coefficients of a function on the circle do not depend on
+which interval of length $2\pi$ is used.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Changing the interval]\label{gap:rescale}
+Let $f$ be integrable on $[a,b]$, $L=b-a$, and $g(t)=f(a+Lt)$ on $[0,1]$. Show
+$\hat g(n)=e^{2\pi ina/L}\hat f(n)$. In particular, if $f$ is given on $[0,2\pi]$ and
+$g(x)=f(2\pi x)$, then $\hat g(n)=\hat f(n)$, as the text claims.
+\end{gap}
+
+\begin{defn}{Definition (trigonometric series and polynomials, partial sums)}
+A \emph{trigonometric series} is $\sum_{n\in\Z}c_ne^{2\pi inx/L}$ with $c_n\in\C$. If only
+finitely many $c_n\neq0$ it is a \emph{trigonometric polynomial}; its \emph{degree} is the
+largest $|n|$ with $c_n\ne0$. The \emph{$N$th partial sum} of the Fourier series of $f$ is
+the symmetric sum
+\[
+S_N(f)(x)=\sum_{n=-N}^{N}\hat f(n)e^{2\pi inx/L}.
+\]
+Convergence of a Fourier series always means convergence of $S_N(f)$ as $N\to\infty$.
+\end{defn}
+
+The following fact is used throughout the chapter without being stated.
+
+\begin{gap}[Orthogonality and its consequences]\label{gap:orth}
+\begin{enumerate}[(a)]
+\item Show $\ip{e^{in\theta}e^{-im\theta}\,d\theta}=1$ if $n=m$ and $0$ otherwise.
+\item If $P(\theta)=\sum_{|n|\le N}c_ne^{in\theta}$, show $\hat P(n)=c_n$ for $|n|\le N$ and
+$\hat P(n)=0$ for $|n|>N$.
+\item If $f$ is integrable and $P$ is as in (b), show
+$\ip{f(\theta)P(\theta)\,d\theta}=\sum_{|n|\le N}c_n\hat f(-n)$.
+Conclude: if $\hat f\equiv0$ then $\int_{-\pi}^{\pi}fP=0$ for every trigonometric polynomial $P$.
+\item Show $|\hat f(n)|\le\ip{|f(\theta)|\,d\theta}\le\supn f$ for every $n$.
+\item If $h_k\to h$ uniformly on $[-\pi,\pi]$ (all integrable), show $\hat h_k(n)\to\hat h(n)$ for every $n$.
+\end{enumerate}
+\end{gap}
+
+\subsection{The problem}
+\textbf{Problem.} In what sense does $S_N(f)$ converge to $f$ as $N\to\infty$?
+
+\subsection{Examples}
+
+\begin{result}{Example 1}
+For $f(\theta)=\theta$ on $[-\pi,\pi]$: $\hat f(0)=0$, $\hat f(n)=\dfrac{(-1)^{n+1}}{in}$ for $n\ne0$, and
+\[
+f(\theta)\sim\sum_{n\ne0}\frac{(-1)^{n+1}}{in}e^{in\theta}=2\sum_{n=1}^\infty(-1)^{n+1}\frac{\sin n\theta}{n}.
+\]
+\end{result}
+
+\begin{gap}\label{gap:ex1}
+\begin{enumerate}[(a)]
+\item Carry out the integration by parts in full, including evaluating the boundary term
+$\bigl[-\tfrac{\theta}{in}e^{-in\theta}\bigr]_{-\pi}^{\pi}$ and using $\int_{-\pi}^{\pi}e^{-in\theta}d\theta=0$.
+\item Pair the terms $n$ and $-n$ and use Euler's identity to obtain the sine series.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 2}
+For $f(\theta)=(\pi-\theta)^2/4$ on $[0,2\pi]$: $\displaystyle f(\theta)\sim\frac{\pi^2}{12}+\sum_{n=1}^\infty\frac{\cos n\theta}{n^2}$.
+\end{result}
+
+\begin{gap}[``successive integration by parts \dots\ yield'']\label{gap:ex2}
+\begin{enumerate}[(a)]
+\item Show $\hat f(0)=\pi^2/12$ and $\hat f(n)=1/(2n^2)$ for $n\neq0$, and deduce the stated series.
+\emph{Hint:} substitute $t=\theta-\pi$ so that $e^{-in\theta}=(-1)^ne^{-int}$, then
+integrate $t^2\cos nt$ by parts twice.
+\item (Optional, using Corollary~2.3 below.) $f$ is continuous on the circle and the series converges
+absolutely, so equality holds everywhere. Put $\theta=0$ to get $\sum 1/n^2=\pi^2/6$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 3}
+For $\alpha\notin\Z$ and $f(\theta)=\dfrac{\pi}{\sin\pi\alpha}e^{i(\pi-\theta)\alpha}$ on $[0,2\pi]$:
+$\displaystyle f(\theta)\sim\sum_{n\in\Z}\frac{e^{in\theta}}{n+\alpha}$.
+\end{result}
+
+\begin{gap}\label{gap:ex3}
+Verify Example~3: show $\hat f(n)=\dfrac{e^{i\pi\alpha}(1-e^{-2\pi i\alpha})}{2i\sin(\pi\alpha)(n+\alpha)}=\dfrac1{n+\alpha}$.
+Where is $\alpha\notin\Z$ used?
+\end{gap}
+
+\begin{result}{Example 4 (Dirichlet kernel)}
+$D_N(x)=\sum_{n=-N}^Ne^{inx}$. Its Fourier coefficients are $1$ for $|n|\le N$ and $0$ otherwise, and
+\[
+D_N(x)=\frac{\sin((N+\tfrac12)x)}{\sin(x/2)}.
+\]
+\end{result}
+
+\begin{gap}\label{gap:dirichlet}
+\begin{enumerate}[(a)]
+\item Deduce the Fourier coefficients of $D_N$ from Ex.~\ref{gap:orth}(b).
+\item With $\omega=e^{ix}$, $x\notin2\pi\Z$, verify
+$\sum_{n=0}^N\omega^n=\frac{1-\omega^{N+1}}{1-\omega}$ and $\sum_{n=-N}^{-1}\omega^n=\frac{\omega^{-N}-1}{1-\omega}$.
+Then multiply the numerator and denominator of $\frac{\omega^{-N}-\omega^{N+1}}{1-\omega}$ by
+$\omega^{-1/2}:=e^{-ix/2}$ and use $e^{is}-e^{-is}=2i\sin s$ to get the closed form.
+\item At $x\in2\pi\Z$ the closed form is $0/0$. Show $D_N(0)=2N+1$ equals the limit of
+the closed form, so the formula holds everywhere with that interpretation. Show $D_N$ is real and even.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example 5 (Poisson kernel)}
+For $0\le r<1$, $P_r(\theta)=\sum_{n\in\Z}r^{|n|}e^{in\theta}$ (absolutely and uniformly convergent),
+$\hat{P_r}(n)=r^{|n|}$, and
+\[
+P_r(\theta)=\frac{1-r^2}{1-2r\cos\theta+r^2}.
+\]
+\end{result}
+
+\begin{gap}\label{gap:poisson}
+Fix $0\le r<1$.
+\begin{enumerate}[(a)]
+\item Use the Weierstrass $M$-test to show the series converges absolutely and uniformly in
+$\theta$, so $P_r$ is continuous.
+\item Prove that a uniformly convergent series of integrable functions on $[-\pi,\pi]$
+may be integrated term by term. Deduce $\hat{P_r}(n)=r^{|n|}$.
+\item With $\omega=re^{i\theta}$, show $P_r=\sum_{n\ge0}\omega^n+\sum_{n\ge1}\bar\omega^{\,n}
+=\frac1{1-\omega}+\frac{\bar\omega}{1-\bar\omega}$, then combine over the common denominator
+$|1-\omega|^2$ to get $\frac{1-|\omega|^2}{|1-\omega|^2}$. Show $|1-\omega|^2=1-2r\cos\theta+r^2$.
+\item Conclude $P_r(\theta)>0$ for all $\theta$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Notation used later}
+
+\begin{defn}{Definition ($O$-notation)}
+$f(x)=O(g(x))$ as $x\to a$ means $|f(x)|\le C|g(x)|$ for some constant $C$ and all $x$
+near $a$. For example $\hat f(n)=O(1/|n|^2)$ means $|\hat f(n)|\le C/|n|^2$ for all large
+$|n|$. $f=O(1)$ means $f$ is bounded.
+\end{defn}
+
+\begin{defn}{Definition ($C^k$, H\"older)}
+$f\in C^k$ if $f$ is $k$ times continuously differentiable. $f$ satisfies a
+\emph{H\"older condition of order $\alpha$} if $\sup_\theta|f(\theta+t)-f(\theta)|\le A|t|^\alpha$ for all $t$.
+\end{defn}
+
+%======================================================================
+\section{Uniqueness of Fourier series (book \S2)}
+%======================================================================
+
+\subsection*{Warm-ups}
+These use the statements of Theorem~2.1, Corollaries~2.2--2.4 and the identity
+$\widehat{f'}(n)=in\hat f(n)$, together with the coefficients found in the warm-ups of Section~1.
+
+\begin{warm}[Two formulas, one function]\label{w:cos3}
+Find the Fourier coefficients of $\cos^3\theta$. Then name a function of the form
+$a\cos\theta+b\cos3\theta$ with the same coefficients. Which corollary says the two functions are equal?
+\end{warm}
+
+\begin{warm}[Why the theorem speaks of points of continuity]\label{w:point}
+Let $f(0)=1$ and $f(\theta)=0$ for $0<|\theta|\le\pi$. Compute all $\hat f(n)$. At which points does
+Theorem~2.1 give $f(\theta_0)=0$, and at which point does it say nothing?
+\end{warm}
+
+\begin{warm}[Corollary 2.3 on $|\theta|$]\label{w:abssum}
+For $f(\theta)=|\theta|$ (Warm-up~\ref{w:abs}), compute $\sum_{n\in\Z}|\hat f(n)|$; you may use
+$\sum_{n\ \mathrm{odd},\,n\ge1}1/n^2=\pi^2/8$. Corollary~2.3 then gives $S_N(f)\to f$ uniformly. Now do it the
+other way round: assume only that the sum is finite, apply the corollary at $\theta=0$, and
+\emph{deduce} the value of $\sum_{n\ \mathrm{odd},\,n\ge1}1/n^2$.
+\end{warm}
+
+\begin{warm}[Corollary 2.3 does not apply to the step function]\label{w:stepsum}
+For the step function of Warm-up~\ref{w:step}, show that $\sum_n|\hat f(n)|=\infty$. Which hypothesis of
+Corollary~2.3 fails besides this one? Compare $\lim_NS_N(f)(0)$ with $f(0)$.
+\end{warm}
+
+\begin{warm}[Differentiating multiplies by $in$]\label{w:deriv}
+Let $f(\theta)=\theta^2$ on $[-\pi,\pi]$. Compute $\hat f(0)$ and $\hat f(n)$. Check that
+$in\hat f(n)$ equals the $n$th coefficient of $f'(\theta)=2\theta$, using Example~1. Evaluate the Fourier
+series of $f$ at $\theta=\pi$ and at $\theta=0$ (it converges to $f$ by Corollary~2.3) to find
+$\sum_{n\ge1}1/n^2$ and $\sum_{n\ge1}(-1)^{n+1}/n^2$.
+\end{warm}
+
+\begin{warm}[Smoothness and decay]\label{w:decay}
+Let $g(\theta)=(\pi^2-\theta^2)^2$ on $[-\pi,\pi]$, extended periodically. Compare $g$, $g'$, $g''$ and
+$g'''$ at $\pi$ and $-\pi$: how many continuous derivatives does the periodic extension have? Predict
+the order of decay of $\hat g(n)$, then find $\hat g(n)$ exactly by applying the identity three times
+and using Example~1. Put next to it the decay of the step function, of $\theta$ (Example~1) and of
+$|\theta|$, and say what each of them fails to have.
+\end{warm}
+
+\begin{warm}[The peaked polynomials of the proof]\label{w:peak}
+In the proof of Theorem~2.1 take $\eps=\tfrac12$, so $p(\theta)=\tfrac12+\cos\theta$ and $p_k=p^k$. Write
+$p_2$ as a trigonometric polynomial. Compute $p_k(0)$, and give a bound for $|p_k(\theta)|$ valid on
+$\pi/2\le|\theta|\le\pi$. What is the ratio of the two when $k=10$?
+\end{warm}
+
+\begin{result}{Theorem 2.1}
+Suppose $f$ is integrable on the circle and $\hat f(n)=0$ for all $n\in\Z$. Then
+$f(\theta_0)=0$ whenever $f$ is continuous at $\theta_0$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Reduce to $f$ real, $\theta_0=0$, $f(0)>0$ \gapref{gap:wlog}.
+\item Pick $0<\delta\le\pi/2$ with $f(\theta)>f(0)/2$ for $|\theta|<\delta$ (continuity at $0$).
+\item Let $p(\theta)=\eps+\cos\theta$ with $\eps$ so small that $|p(\theta)|<1-\eps/2$ on
+$\delta\le|\theta|\le\pi$, and pick $0<\eta<\delta$ with $p(\theta)\ge1+\eps/2$ on
+$|\theta|<\eta$ \gapref{gap:peps}.
+\item $p_k=p^k$ is a trigonometric polynomial, so $\int f p_k=0$ \gapref{gap:pk}.
+\item Bound the integral over the three regions $\delta\le|\theta|\le\pi$,
+$\eta\le|\theta|<\delta$, $|\theta|<\eta$ to get $\int f p_k\to\infty$, a contradiction \gapref{gap:three}.
+\item Complex case: apply the real case to $u=\operatorname{Re}f$, $v=\operatorname{Im}f$ \gapref{gap:complex}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[The reductions]\label{gap:wlog}
+\begin{enumerate}[(a)]
+\item For $\theta_0\in\R$ let $g(\theta)=f(\theta+\theta_0)$. Show $\hat g(n)=e^{in\theta_0}\hat f(n)$
+(use Ex.~\ref{gap:shift}). Hence $\hat f\equiv0\Rightarrow\hat g\equiv0$, and $g$ is
+continuous at $0$ iff $f$ is continuous at $\theta_0$. So one may assume $\theta_0=0$.
+\item Explain why $f(0)<0$ reduces to $f(0)>0$.
+\item Where does the proof use that $f$ is bounded, and why is it?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Choosing $\eps$ and $\eta$]\label{gap:peps}
+Let $0<\delta\le\pi/2$ and $p(\theta)=\eps+\cos\theta$.
+\begin{enumerate}[(a)]
+\item Show that if $0<\eps<\tfrac23(1-\cos\delta)$ then $|p(\theta)|<1-\eps/2$ for
+$\delta\le|\theta|\le\pi$. (Check both the upper bound and the lower bound $p\ge\eps-1$.)
+\item Show $p(\theta)>0$ for $|\theta|<\delta$. Why is $\delta\le\pi/2$ needed here?
+\item Show there is $0<\eta<\delta$ with $p(\theta)\ge1+\eps/2$ for $|\theta|<\eta$.
+(For example, take $\eta$ with $\cos\eta\ge1-\eps/2$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$p_k$ is a trigonometric polynomial]\label{gap:pk}
+Expand $p_k(\theta)=\bigl(\eps+\tfrac12e^{i\theta}+\tfrac12e^{-i\theta}\bigr)^k$ with the
+multinomial theorem. Show $p_k$ is a trigonometric polynomial of degree $k$. Use
+Ex.~\ref{gap:orth}(c) to conclude $\int_{-\pi}^{\pi}f p_k=0$ for every $k$.
+\end{gap}
+
+\begin{gap}[The three estimates]\label{gap:three}
+Let $B=\supn f$. Justify each inequality.
+\begin{enumerate}[(a)]
+\item $\bigl|\int_{\delta\le|\theta|\le\pi}fp_k\bigr|\le2\pi B(1-\eps/2)^k$.
+\item $\int_{\eta\le|\theta|<\delta}fp_k\ge0$. (Uses $f>0$ and $p>0$ on $|\theta|<\delta$.)
+\item $\int_{|\theta|<\eta}fp_k\ge2\eta\cdot\frac{f(0)}2(1+\eps/2)^k$.
+\item Conclude $\int_{-\pi}^\pi fp_k\ge\eta f(0)(1+\eps/2)^k-2\pi B(1-\eps/2)^k\to\infty$,
+contradicting Ex.~\ref{gap:pk}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Complex-valued $f$]\label{gap:complex}
+\begin{enumerate}[(a)]
+\item Show $\widehat{\bar f}(n)=\overline{\hat f(-n)}$.
+\item With $u=(f+\bar f)/2$ and $v=(f-\bar f)/2i$, show $\hat u\equiv\hat v\equiv0$ when $\hat f\equiv0$.
+\item Show $u,v$ are integrable and continuous wherever $f$ is. Finish the proof.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 2.2}
+If $f$ is continuous on the circle and $\hat f(n)=0$ for all $n$, then $f=0$.
+\end{result}
+
+\begin{gap}\label{gap:cor22}
+\begin{enumerate}[(a)]
+\item Deduce Corollary~2.2 from Theorem~2.1.
+\item Conclude that two continuous functions on the circle with the same Fourier coefficients are equal.
+\item Show continuity cannot be dropped: give a nonzero integrable $f$ with $\hat f\equiv0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 2.3}
+If $f$ is continuous on the circle and $\sum_{n\in\Z}|\hat f(n)|<\infty$, then $S_N(f)\to f$ uniformly.
+\end{result}
+
+\begin{outline}
+Absolute summability makes $S_N(f)$ converge uniformly to a continuous $g$ \gapref{gap:cor23};
+$\hat g=\hat f$ by interchanging sum and integral; Corollary~2.2 applied to $f-g$ gives $f=g$.
+\end{outline}
+
+\begin{gap}\label{gap:cor23}
+\begin{enumerate}[(a)]
+\item Show $\supn{S_M(f)-S_N(f)}\le\sum_{N<|n|\le M}|\hat f(n)|$ for $M>N$, so $(S_N(f))$ is
+uniformly Cauchy and converges uniformly to some $g$.
+\item Prove that a uniform limit of continuous functions is continuous. Show $g$ is $2\pi$-periodic.
+\item Show $\hat g(m)=\hat f(m)$ for every $m$. \emph{Hint:} $\widehat{S_N(f)}(m)=\hat f(m)$ for
+$N\ge|m|$ by Ex.~\ref{gap:orth}(b); then use Ex.~\ref{gap:orth}(e).
+\item Apply Corollary~2.2 to $f-g$ and conclude.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary 2.4}
+If $f$ is a $C^2$ function on the circle, then $\hat f(n)=O(1/|n|^2)$ as $|n|\to\infty$, so the
+Fourier series of $f$ converges absolutely and uniformly to $f$.
+\end{result}
+
+\begin{outline}
+Integrate $2\pi\hat f(n)=\int_0^{2\pi}f(\theta)e^{-in\theta}\,d\theta$ by parts twice for $n\ne0$. The
+boundary terms vanish by periodicity, so $2\pi\hat f(n)=-\frac1{n^2}\int_0^{2\pi}f''(\theta)e^{-in\theta}d\theta$,
+hence $2\pi n^2|\hat f(n)|\le C$ \gapref{gap:cor24}. Then $\sum1/n^2<\infty$ and Corollary~2.3 apply.
+\end{outline}
+
+\begin{gap}\label{gap:cor24}
+\begin{enumerate}[(a)]
+\item State and prove integration by parts for complex-valued $C^1$ functions on $[a,b]$
+(reduce to real and imaginary parts).
+\item Explain why the boundary terms vanish. ``$C^2$ on the circle'' means the periodic
+extension is $C^2$, so $f(0)=f(2\pi)$ and $f'(0)=f'(2\pi)$. Also use $e^{-2\pi in}=1$.
+\item Show $|\hat f(n)|\le B/n^2$ with $B=\supn{f''}$. Why is $B<\infty$?
+\item Check that the hypotheses of Corollary~2.3 hold and conclude.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Identity (stated after Corollary 2.4)}
+If $f$ is $C^1$ on the circle, then $\widehat{f'}(n)=in\hat f(n)$ for all $n\in\Z$.
+\end{result}
+
+\begin{gap}[``if $n=0$ it is left as an exercise'']\label{gap:deriv}
+\begin{enumerate}[(a)]
+\item Prove the identity for $n\ne0$ (one integration by parts) and for $n=0$
+(use $f(2\pi)=f(0)$).
+\item If $f\in C^k$ on the circle, show $\widehat{f^{(k)}}(n)=(in)^k\hat f(n)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~10]\label{gap:ck}
+If $f\in C^k$ on the circle, show $\hat f(n)=O(1/|n|^k)$. \emph{Hint:} by Ex.~\ref{gap:deriv}(b)
+and Ex.~\ref{gap:orth}(d), $|n|^k|\hat f(n)|\le\supn{f^{(k)}}$.
+\end{gap}
+
+%======================================================================
+\section{Convolutions (book \S3)}
+%======================================================================
+
+\subsection*{Warm-ups}
+These use the definition of $f*g$, the formula $S_N(f)=f*D_N$, and the statements (iii) and (vi) of
+Proposition~3.1 ($f*g=g*f$ and $\widehat{f*g}(n)=\hat f(n)\hat g(n)$).
+
+\begin{warm}[Convolving with a constant]\label{w:const}
+Compute $f*1$ for $f(\theta)=\cos^2\theta$ directly from the definition.
+\end{warm}
+
+\begin{warm}[Sines and cosines]\label{w:trigconv}
+Compute $\cos*\cos$, $\sin*\sin$ and $\sin*\cos$ by integrating. (Use
+$\cos y\cos(x-y)=\tfrac12[\cos x+\cos(2y-x)]$ and its relatives.)
+\end{warm}
+
+\begin{warm}[Exponentials]\label{w:expconv}
+Let $e_n(\theta)=e^{in\theta}$. Compute $e_n*e_m$ for all $n,m\in\Z$. Redo Warm-up~\ref{w:trigconv} from
+this, with no integration.
+\end{warm}
+
+\begin{warm}[Proposition 3.1(vi) on an example]\label{w:mult}
+List the Fourier coefficients of $\cos$, of $\sin$ and of your three answers to
+Warm-up~\ref{w:trigconv}, and check $\widehat{f*g}(n)=\hat f(n)\hat g(n)$ in each case.
+\end{warm}
+
+\begin{warm}[Convolving with $D_N$ truncates]\label{w:trunc}
+Let $g(\theta)=3+\cos\theta+\sin2\theta$. Compute $g*D_1$ and $g*D_2$ without integrating. For
+$f(\theta)=\theta$ write $f*D_2$ and evaluate it at $x=\pi/2$.
+\end{warm}
+
+\begin{warm}[Convolution smooths]\label{w:box}
+Let $f$ be $1$ on $[-\pi/2,\pi/2]$ and $0$ on the rest of $[-\pi,\pi]$, extended periodically. For
+$0\le x\le\pi$, $(f*f)(x)$ is $\frac1{2\pi}$ times the length of the overlap of $[-\pi/2,\pi/2]$ with its
+translate by $x$. Find $f*f$ on $[-\pi,\pi]$ and sketch it. Is it continuous? Compute $\hat f(n)$,
+square it, and compare the rate of decay with that of $\hat f(n)$.
+\end{warm}
+
+\begin{defn}{Definition (convolution)}
+For $2\pi$-periodic integrable $f,g$ on $\R$,
+\[
+(f*g)(x)=\ip{f(y)g(x-y)\,dy}.
+\]
+\end{defn}
+
+\begin{gap}[Convolution is well defined]\label{gap:convdef}
+\begin{enumerate}[(a)]
+\item For fixed $x$, show $y\mapsto f(y)g(x-y)$ is integrable on $[-\pi,\pi]$
+(Ex.~\ref{gap:alg}(b),(d) and periodicity).
+\item Show $(f*g)(x)=\ip{f(x-y)g(y)\,dy}$ (substitute $y\mapsto x-y$, then use Ex.~\ref{gap:shift}).
+\item Show $f*g$ is $2\pi$-periodic.
+\item If $g\equiv1$, show $f*g\equiv\hat f(0)$, the average of $f$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Partial sums as convolutions}
+$S_N(f)=f*D_N$.
+\end{result}
+
+\begin{gap}\label{gap:SNconv}
+Verify $S_N(f)(x)=(f*D_N)(x)$ by substituting the definition of $\hat f(n)$ and exchanging the
+\emph{finite} sum with the integral. Note that $D_N(x-y)=\sum_{|n|\le N}e^{in(x-y)}$.
+\end{gap}
+
+\begin{result}{Proposition 3.1}
+Let $f,g,h$ be $2\pi$-periodic and integrable. Then:
+(i) $f*(g+h)=f*g+f*h$; \
+(ii) $(cf)*g=c(f*g)=f*(cg)$ for $c\in\C$; \
+(iii) $f*g=g*f$; \
+(iv) $(f*g)*h=f*(g*h)$; \
+(v) $f*g$ is continuous; \
+(vi) $\widehat{f*g}(n)=\hat f(n)\hat g(n)$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[A.]
+\item (i), (ii): linearity of the integral.
+\item Prove (iii)--(vi) when $f,g$ (and $h$) are continuous, where the order of integration may be
+interchanged \gapref{gap:fubini}, \gapref{gap:vi-cont}, \gapref{gap:iii}, \gapref{gap:iv-cont}, \gapref{gap:v-cont}.
+\item Lemma~3.2: approximate integrable functions by continuous ones in the $L^1$ sense with a uniform
+bound \gapref{gap:lemma32}.
+\item General case by approximation: \gapref{gap:v-gen}, \gapref{gap:vi-gen}, \gapref{gap:iv-gen}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Interchanging integrals for continuous integrands]\label{gap:fubini}
+Let $F$ be continuous on $[a,b]\times[c,d]$ (complex-valued).
+\begin{enumerate}[(a)]
+\item Show $x\mapsto\int_c^dF(x,y)\,dy$ is continuous (use uniform continuity of $F$).
+\item Prove $\int_a^b\!\int_c^dF\,dy\,dx=\int_c^d\!\int_a^bF\,dx\,dy$.
+\emph{Hint:} let $\Phi(t)=\int_a^b\!\int_c^tF\,dy\,dx$ and $\Psi(t)=\int_c^t\!\int_a^bF\,dx\,dy$;
+show $\Phi'=\Psi'$ and $\Phi(c)=\Psi(c)=0$.
+\item If $f,g$ are continuous and periodic, check that $F(x,y)=f(y)g(x-y)e^{-inx}$ is continuous on $[-\pi,\pi]^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(vi), continuous case]\label{gap:vi-cont}
+Write out the book's four-line computation. Justify the interchange (Ex.~\ref{gap:fubini})
+and the identity $\ip{g(x-y)e^{-in(x-y)}\,dx}=\hat g(n)$ for every fixed $y$ (Ex.~\ref{gap:shift}).
+\end{gap}
+
+\begin{gap}[(iii) holds directly]\label{gap:iii}
+\begin{enumerate}[(a)]
+\item For $F$ integrable and $2\pi$-periodic and any $x\in\R$, prove
+$\int_{-\pi}^{\pi}F(y)\,dy=\int_{-\pi}^{\pi}F(x-y)\,dy$ (reflection $y\mapsto-y$, then translation; Ex.~\ref{gap:alg}(d), \ref{gap:shift}).
+\item Apply this with $F(y)=f(y)g(x-y)$ to get $f*g=g*f$.
+\item Observe that this argument never used continuity, so (iii) holds for all integrable $f,g$ without Lemma~3.2.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(iv), continuous case]\label{gap:iv-cont}
+For continuous $f,g,h$ show
+\[
+((f*g)*h)(x)=\frac1{(2\pi)^2}\int_{-\pi}^\pi\!\int_{-\pi}^\pi f(y)g(z-y)h(x-z)\,dy\,dz.
+\]
+Interchange the integrals (Ex.~\ref{gap:fubini}) and substitute $z=w+y$ in the inner integral
+(Ex.~\ref{gap:shift}) to arrive at $(f*(g*h))(x)$.
+\end{gap}
+
+\begin{gap}[(v), continuous case]\label{gap:v-cont}
+\begin{enumerate}[(a)]
+\item Using the uniform continuity of $g$ on $\R$ (Ex.~\ref{gap:circle}(b)), fill in the estimate
+$|(f*g)(x_1)-(f*g)(x_2)|\le\eps B$ whenever $|x_1-x_2|<\delta$, where $B=\supn f$.
+\item Observe that the argument only needs $g$ continuous and $f$ bounded integrable.
+So $f*g$ is continuous as soon as \emph{one} factor is continuous.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 3.2}
+Suppose $f$ is integrable on the circle and $\supn f\le B$. Then there are continuous functions
+$f_k$ on the circle with $\supn{f_k}\le B$ for all $k$ and $\int_{-\pi}^\pi|f-f_k|\to0$ as $k\to\infty$.
+\end{result}
+
+\begin{gap}[Proof of Lemma 3.2; the book defers it to the appendix]\label{gap:lemma32}
+\begin{enumerate}[(a)]
+\item ($f$ real.) Given $\eps>0$, choose a partition $-\pi=x_0<\dots<x_N=\pi$ with $U-L<\eps$.
+Let $\varphi$ be the step function equal to $\sup_{[x_{j-1},x_j]}f$ on $(x_{j-1},x_j)$.
+Show $\int|f-\varphi|\le U-L<\eps$ and $|\varphi|\le B$.
+\item Modify $\varphi$ on intervals of length $\le\rho$ around each $x_j$ (including both
+endpoints $\pm\pi$) by linear interpolation. This gives a continuous $\psi$ with
+$\psi(-\pi)=\psi(\pi)$ and $|\psi|\le B$. Show $\int|\varphi-\psi|\le2B(N+1)\cdot2\rho$, then choose $\rho$ small.
+\item (Complex $f$.) Approximate $\operatorname{Re}f$ and $\operatorname{Im}f$ as in (a)--(b) to get continuous
+$g_k$ with $\int|f-g_k|\to0$; these satisfy only $|g_k|\le2B$. Fix this with the radial retraction
+$R(z)=z$ for $|z|\le B$ and $R(z)=Bz/|z|$ for $|z|>B$. Show $|R(z)-R(w)|\le|z-w|$, so
+$f_k=R\circ g_k$ is continuous, $|f_k|\le B$, and $|f-f_k|=|R\circ f-R\circ g_k|\le|f-g_k|$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(v), general case]\label{gap:v-gen}
+Let $f_k,g_k$ come from Lemma~3.2 with $\supn{f_k}\le\supn f$ and $\supn{g_k}\le\supn g$.
+\begin{enumerate}[(a)]
+\item Derive $f*g-f_k*g_k=(f-f_k)*g+f_k*(g-g_k)$ from (i), (ii) and their mirror images in the
+first variable.
+\item Prove the general bound $\supn{F*G}\le\supn G\cdot\ip{|F|}$ (Ex.~\ref{gap:alg}(c), \ref{gap:convdef}(b), \ref{gap:shift}).
+\item Deduce $f_k*g_k\to f*g$ uniformly. Point out exactly where the uniform bound
+$\supn{f_k}\le B$ from Lemma~3.2 is needed.
+\item Conclude (v), since uniform limits of continuous functions are continuous.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(vi), general case]\label{gap:vi-gen}
+\begin{enumerate}[(a)]
+\item Show $|\hat f(n)-\hat f_k(n)|\le\ip{|f-f_k|}$ for all $n$. This is Book Ex.~11: $\hat f_k\to\hat f$
+\emph{uniformly in $n$}.
+\item Using Ex.~\ref{gap:v-gen}(c) and Ex.~\ref{gap:orth}(e), show $\widehat{f_k*g_k}(n)\to\widehat{f*g}(n)$.
+\item Pass to the limit in $\widehat{f_k*g_k}(n)=\hat f_k(n)\hat g_k(n)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(iv), general case: ``the same kind of arguments'']\label{gap:iv-gen}
+\begin{enumerate}[(a)]
+\item Show $\supn{F*G}\le\supn F\supn G$.
+\item Using $(f*g)*h-(f_k*g_k)*h_k=(f*g-f_k*g_k)*h+(f_k*g_k)*(h-h_k)$ and Ex.~\ref{gap:v-gen}(b),
+show $(f_k*g_k)*h_k\to(f*g)*h$ uniformly. Similarly show $f_k*(g_k*h_k)\to f*(g*h)$ uniformly.
+\item Conclude (iv) from the continuous case.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Good kernels (book \S4)}
+%======================================================================
+
+\subsection*{Warm-ups}
+These use the definition of good kernels and the statement of Theorem~4.1. The \emph{box kernels} are
+\[
+B_n(x)=\begin{cases}\pi n&|x|\le1/n\\0&1/n<|x|\le\pi,\end{cases}\qquad n\ge1 .
+\]
+
+\begin{warm}[The box kernels are good kernels]\label{w:boxgood}
+Check properties (a), (b) and (c) for $\{B_n\}$: give $M$, and for a given $\delta>0$ say from which
+$n$ on the integral in (c) is exactly $0$. Show that $(f*B_n)(x)=\frac n2\int_{x-1/n}^{x+1/n}f(y)\,dy$, the
+average of $f$ over the interval of radius $1/n$ about $x$.
+\end{warm}
+
+\begin{warm}[Theorem 4.1 on two examples]\label{w:boxex}
+Compute $(f*B_n)(x)$ for $f(\theta)=\theta^2$ and $|x|+1/n\le\pi$, and compute $(f*B_n)(0)$ for
+$f(\theta)=|\theta|$. In each case give the error $|(f*B_n)(x)-f(x)|$. Which of the two goes to $0$ faster,
+and what property of $f$ at the point explains it?
+\end{warm}
+
+\begin{warm}[At a jump]\label{w:boxjump}
+For the step function of Warm-up~\ref{w:step}, compute $(f*B_n)(0)$ and $(f*B_n)(x)$ for $0<x<\pi$
+and all large $n$. Does this contradict Theorem~4.1?
+\end{warm}
+
+\begin{warm}[Property (c) is needed]\label{w:noc}
+Let $K_n\equiv1$ for all $n$. Which of (a), (b), (c) hold? Compute $f*K_n$ and say for which
+continuous $f$ the conclusion of Theorem~4.1 holds.
+\end{warm}
+
+\begin{warm}[A family that oscillates]\label{w:osc}
+Let $K_n(x)=1+2\cos nx$. Check (a). Show that (b) holds with $M=6\pi$. Write $f*K_n$ in terms of
+Fourier coefficients of $f$ and compute $\lim_n(f*K_n)(x)$ for $f(\theta)=\cos\theta$. Conclude that (c)
+must fail, and confirm it for $\delta=\pi/2$: the integral in (c) equals $4.51$ for every even $n$.
+\end{warm}
+
+\begin{warm}[The Dirichlet kernel for small $N$]\label{w:lebesgue}
+Check that $\{D_N\}$ has property (a). Compute $\int_{-\pi}^{\pi}|D_1(x)|\,dx$ exactly: find where
+$D_1=1+2\cos x$ changes sign and integrate piece by piece. Compare
+$L_1=\frac1{2\pi}\int_{-\pi}^\pi|D_1|$ with the table in the answers, which gives $L_N$ for
+$N=1,2,5,10,50,100$. Which property does the table suggest is failing?
+\end{warm}
+
+\begin{defn}{Definition (good kernels)}
+A family $\{K_n\}_{n\ge1}$ of integrable functions on the circle is a family of \emph{good kernels} if
+\begin{enumerate}[(a)]
+\item $\ip{K_n(x)\,dx}=1$ for all $n$;
+\item there is $M>0$ with $\int_{-\pi}^\pi|K_n(x)|\,dx\le M$ for all $n$;
+\item for every $\delta>0$, $\int_{\delta\le|x|\le\pi}|K_n(x)|\,dx\to0$ as $n\to\infty$.
+\end{enumerate}
+\end{defn}
+
+\begin{gap}\label{gap:pos}
+Show that if $K_n\ge0$ then (a) implies (b) with $M=2\pi$.
+\end{gap}
+
+\begin{result}{Theorem 4.1}
+Let $\{K_n\}$ be a family of good kernels and $f$ integrable on the circle. Then
+$\lim_{n\to\infty}(f*K_n)(x)=f(x)$ whenever $f$ is continuous at $x$. If $f$ is continuous
+everywhere, the limit is uniform. (So $\{K_n\}$ is an \emph{approximation to the identity}.)
+\end{result}
+
+\begin{outline}
+By (a), $(f*K_n)(x)-f(x)=\ip{K_n(y)[f(x-y)-f(x)]\,dy}$. Split into $|y|<\delta$, bounded
+using (b) by $\eps M/2\pi$, and $\delta\le|y|\le\pi$, bounded using (c) by $\frac{2B}{2\pi}\int_{\delta\le|y|\le\pi}|K_n|$ \gapref{gap:thm41}.
+\end{outline}
+
+\begin{gap}\label{gap:thm41}
+\begin{enumerate}[(a)]
+\item Justify $(f*K_n)(x)-f(x)=\ip{K_n(y)[f(x-y)-f(x)]\,dy}$, using (a) and Ex.~\ref{gap:convdef}(b).
+\item Justify $|f(x-y)-f(x)|\le2B$ with $B=\supn f$, and give the constant: show
+$|(f*K_n)(x)-f(x)|\le(\tfrac M{2\pi}+1)\eps$ for all large $n$.
+\item (Uniform version.) If $f$ is continuous on the circle, explain why both $\delta$ (from
+Ex.~\ref{gap:circle}(b)) and the threshold $n_0$ (from property (c)) can be chosen independent of $x$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Good kernels with a continuous parameter; needed for Lemma 5.5 and Theorem 5.6]\label{gap:contparam}
+A family $\{K_r\}_{0\le r<1}$ is a family of good kernels as $r\to1^-$ if (a), (b) hold for all $r$
+and $\int_{\delta\le|x|\le\pi}|K_r|\to0$ as $r\to1^-$ (book footnote~8).
+\begin{enumerate}[(a)]
+\item Show that for every sequence $r_n\to1^-$, $\{K_{r_n}\}$ is a family of good kernels in the
+sense above.
+\item Using the sequential characterization of limits, deduce $(f*K_r)(x)\to f(x)$ as $r\to1^-$ at points
+of continuity, uniformly in $x$ if $f$ is continuous.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The Dirichlet kernel is not a good kernel}
+$\ip{D_N}=1$, but $\int_{-\pi}^\pi|D_N|\ge c\log N$, so property (b) fails.
+\end{result}
+
+\begin{gap}[= Book Problem 2(a), the claim the text relies on]\label{gap:LN}
+\begin{enumerate}[(a)]
+\item Show $\ip{D_N(x)\,dx}=1$ (Ex.~\ref{gap:orth}(a)).
+\item Let $L_N=\ip{|D_N|}$. Using $|\sin(\theta/2)|\le|\theta|/2$, show
+$|D_N(\theta)|\ge2|\sin((N+\tfrac12)\theta)|/|\theta|$. Substitute to get
+$L_N\ge c\int_\pi^{N\pi}\frac{|\sin t|}{t}\,dt+O(1)$, split into $\sum_{k=1}^{N-1}\int_{k\pi}^{(k+1)\pi}$,
+and use $\sum_{k=1}^n1/k\ge c\log n$ to get $L_N\ge c\log N$.
+\item Conclude that $\{D_N\}$ violates property (b).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Ces\`aro and Abel summability (book \S5)}
+%======================================================================
+
+\subsection*{Warm-ups}
+These use the definitions of Ces\`aro and Abel summability, of $\sigma_N(f)$, $F_N$ and $A_r(f)$,
+and the statements of Lemma~5.1, Theorems~5.2, 5.6 and~5.7.
+
+\begin{warm}[A series that is summable but not convergent]\label{w:cesnum}
+Take the series $1+0-1+1+0-1+\cdots$, with terms $c_0,c_1,c_2,\ldots$ of period $3$. List the partial
+sums $s_0,\dots,s_5$ and the Ces\`aro means $\sigma_1,\dots,\sigma_6$. What is $\lim\sigma_N$?
+\end{warm}
+
+\begin{warm}[The same series by Abel's method]\label{w:abelnum}
+For the series of Warm-up~\ref{w:cesnum}, sum $A(r)=\sum c_kr^k$ in closed form and find
+$\lim_{r\to1^-}A(r)$. Evaluate $A(0.5)$, $A(0.9)$ and $A(0.99)$.
+\end{warm}
+
+\begin{warm}[The first Fej\'er kernels]\label{w:fejersmall}
+Write $F_1$, $F_2$ and $F_3$ with cosines, from $F_N=(D_0+\dots+D_{N-1})/N$. Check the coefficients of
+$F_3$ against the weights $1-|n|/N$. Evaluate $F_3$ at $0$, $2\pi/3$ and $\pi$ from your formula and
+from the closed form of Lemma~5.1. Is $D_1\ge0$? Is $F_2\ge0$?
+\end{warm}
+
+\begin{warm}[Ces\`aro means of the sawtooth]\label{w:sigtheta}
+For $f(\theta)=\theta$ (Example~1), write $S_1(f)$, $S_2(f)$, $S_3(f)$ and $\sigma_2(f)$,
+$\sigma_3(f)$. Evaluate all five at $x=\pi/2$, where $f=\pi/2=1.571$.
+\end{warm}
+
+\begin{warm}[No overshoot]\label{w:gibbs}
+Let $f$ be the step function of Warm-up~\ref{w:step}. Use $F_N\ge0$ and $\frac1{2\pi}\int F_N=1$ to show
+$0\le\sigma_N(f)(x)\le1$ for all $x$ and $N$. Why does the same argument not work for $S_N(f)$?
+The answers give $\max_xS_N(f)(x)$ and $\max_x\sigma_N(f)(x)$ for $N=9,49,199$. What do the partial
+sums do near the jump?
+\end{warm}
+
+\begin{warm}[Abel means of the sawtooth]\label{w:abeltheta}
+For $f(\theta)=\theta$, write the series for $A_r(f)(\theta)$. Use
+$\sum_{n\ge1}(-1)^{n+1}z^n/n=\log(1+z)$ for $|z|<1$ with $z=re^{i\theta}$ to show
+$A_r(f)(\theta)=2\arctan\dfrac{r\sin\theta}{1+r\cos\theta}$. Evaluate at $\theta=\pi/2$ for $r=0.5,0.9,0.99$
+and find the limit as $r\to1$. What is $A_r(f)(\pi)$, and why is that consistent with Theorem~5.6?
+\end{warm}
+
+\begin{warm}[Two Dirichlet problems solved by inspection]\label{w:dirichlet}
+For boundary data $f(\theta)=\cos^2\theta$ and then $f(\theta)=\sin^3\theta$, use the coefficients of
+Warm-up~\ref{w:powers} to write $u(r,\theta)=A_r(f)(\theta)$. Rewrite each $u$ as a polynomial in
+$x=r\cos\theta$, $y=r\sin\theta$ and check that its Laplacian is $0$. What is $u$ at the centre of the disc
+in each case, and what is that number in terms of $f$?
+\end{warm}
+
+\begin{warm}[How fast the Poisson kernel concentrates]\label{w:ptail}
+Using $\frac1{2\pi}\int_{-\delta}^{\delta}P_r(\theta)\,d\theta=\frac2\pi\arctan\Bigl(\frac{1+r}{1-r}\tan\frac\delta2\Bigr)$,
+compute the fraction of the mass of $P_r$ that lies in $\pi/2\le|\theta|\le\pi$ for $r=0.5,0.9,0.99$.
+Which property of good kernels is this?
+\end{warm}
+
+\subsection{Ces\`aro means and summation}
+
+\begin{defn}{Definition (Ces\`aro summability)}
+For a series $\sum_{k\ge0}c_k$ with partial sums $s_n=\sum_{k=0}^nc_k$, the \emph{$N$th Ces\`aro
+mean} is $\sigma_N=\frac{s_0+\dots+s_{N-1}}N$. The series is \emph{Ces\`aro summable} to $\sigma$ if
+$\sigma_N\to\sigma$. (For series starting at $k=1$ one uses $\sigma_N=(s_1+\dots+s_N)/N$.)
+For series of functions the limit is pointwise or uniform, depending on the context.
+\end{defn}
+
+\begin{gap}[Claims made in \S5.1]\label{gap:cesaro}
+\begin{enumerate}[(a)]
+\item Show $1-1+1-\cdots$ is Ces\`aro summable to $1/2$ (compute $\sigma_N$ exactly).
+\item (= Book Ex.~12) If $\sum c_n$ converges to $s$, show it is Ces\`aro summable to $s$.
+\emph{Hint:} reduce to $s=0$, then split $\frac1N\sum_{n<N}s_n$ into $n<n_0$ and $n\ge n_0$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Fej\'er's theorem}
+
+\begin{defn}{Definition (Ces\`aro means of a Fourier series; Fej\'er kernel)}
+\[
+\sigma_N(f)(x)=\frac{S_0(f)(x)+\dots+S_{N-1}(f)(x)}N=(f*F_N)(x),\qquad
+F_N(x)=\frac{D_0(x)+\dots+D_{N-1}(x)}N.
+\]
+\end{defn}
+
+\begin{gap}\label{gap:fejerdef}
+\begin{enumerate}[(a)]
+\item Prove $\sigma_N(f)=f*F_N$ from $S_n(f)=f*D_n$ and linearity.
+\item Show that grouping the Fourier series as $c_0=\hat f(0)$,
+$c_k=\hat f(k)e^{ikx}+\hat f(-k)e^{-ikx}$ for $k\ge1$ gives partial sums $s_n=S_n(f)(x)$. So
+$\sigma_N(f)(x)$ is the Ces\`aro mean in the sense of the definition above.
+\item Show $\sigma_N(f)(x)=\sum_{|n|<N}\bigl(1-\tfrac{|n|}N\bigr)\hat f(n)e^{inx}$. In particular
+$F_N(x)=\sum_{|n|<N}\bigl(1-\tfrac{|n|}N\bigr)e^{inx}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 5.1}
+$\displaystyle F_N(x)=\frac1N\frac{\sin^2(Nx/2)}{\sin^2(x/2)}$, and $\{F_N\}$ is a family of good kernels.
+\end{result}
+
+\begin{gap}[= Book Ex.~15: the formula]\label{gap:fejerformula}
+With $\omega=e^{ix}$, $x\notin2\pi\Z$, use Ex.~\ref{gap:dirichlet}(b) to write
+$NF_N(x)=\sum_{n=0}^{N-1}\frac{\omega^{-n}-\omega^{n+1}}{1-\omega}$. Sum the two geometric series and show
+\[
+NF_N(x)=\frac{2-\omega^N-\omega^{-N}}{(1-\omega)(1-\omega^{-1})}=\frac{|1-\omega^N|^2}{|1-\omega|^2}=\frac{\sin^2(Nx/2)}{\sin^2(x/2)}.
+\]
+Check that $F_N(0)=N$ agrees with the limit as $x\to0$.
+\end{gap}
+
+\begin{gap}[Good-kernel properties of $F_N$]\label{gap:fejergood}
+\begin{enumerate}[(a)]
+\item $F_N\ge0$ (from the closed form), so (b) follows from (a) by Ex.~\ref{gap:pos}.
+\item $\ip{F_N}=1$, since each $D_n$ has mean $1$.
+\item For $0<\delta\le|x|\le\pi$, show $\sin^2(x/2)\ge c_\delta:=\sin^2(\delta/2)$, hence
+$\int_{\delta\le|x|\le\pi}F_N\le\frac{2\pi}{N\sin^2(\delta/2)}\to0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 5.2 (Fej\'er)}
+If $f$ is integrable on the circle, its Fourier series is Ces\`aro summable to $f$ at every
+point of continuity of $f$. If $f$ is continuous on the circle, the Fourier series is uniformly
+Ces\`aro summable to $f$.
+\end{result}
+
+\begin{gap}\label{gap:fejer}
+Write out the deduction from Theorem~4.1, Lemma~5.1 and Ex.~\ref{gap:fejerdef}(b).
+\end{gap}
+
+\begin{result}{Corollary 5.3}
+If $f$ is integrable on the circle and $\hat f(n)=0$ for all $n$, then $f=0$ at every point of continuity of $f$.
+\end{result}
+
+\begin{gap}\label{gap:cor53}
+Prove Corollary~5.3 from Theorem~5.2. Every $S_N(f)\equiv0$, so every $\sigma_N(f)\equiv0$. This is a
+second proof of Theorem~2.1. Compare the two: which plays the role of the peaking polynomials $p_k$?
+\end{gap}
+
+\begin{result}{Corollary 5.4}
+Continuous functions on the circle can be uniformly approximated by trigonometric polynomials:
+if $f$ is continuous on $[-\pi,\pi]$ with $f(-\pi)=f(\pi)$ and $\eps>0$, there is a trigonometric
+polynomial $P$ with $|f(x)-P(x)|<\eps$ for all $x\in[-\pi,\pi]$.
+\end{result}
+
+\begin{gap}\label{gap:cor54}
+\begin{enumerate}[(a)]
+\item Show $\sigma_N(f)$ is a trigonometric polynomial of degree $\le N-1$ (Ex.~\ref{gap:fejerdef}(c)).
+\item Using Ex.~\ref{gap:circle}(a), explain why the hypotheses on $f$ make $f$ continuous on the circle. Conclude.
+\item (= Book Ex.~16, Weierstrass approximation.) Let $f$ be continuous on $[a,b]$. Rescale $[a,b]$ to
+$[0,\pi]$ and extend evenly to $[-\pi,\pi]$, so the endpoint values agree. Approximate by a
+trigonometric polynomial, then replace each $e^{inx}$ by a Taylor polynomial of the exponential,
+uniformly on a bounded interval.
+\end{enumerate}
+\end{gap}
+
+\subsection{Abel means and summation}
+
+\begin{defn}{Definition (Abel summability)}
+$\sum_{k\ge0}c_k$ is \emph{Abel summable} to $s$ if $A(r)=\sum_{k\ge0}c_kr^k$ converges for every
+$0\le r<1$ and $\lim_{r\to1^-}A(r)=s$. The $A(r)$ are the \emph{Abel means}.
+\end{defn}
+
+\begin{gap}[Claims made in \S5.3]\label{gap:abel}
+\begin{enumerate}[(a)]
+\item Show $\sum_{k\ge0}(-1)^k(k+1)r^k=\frac1{(1+r)^2}$, so $1-2+3-\cdots$ is Abel summable to $1/4$.
+\item (= Book Ex.~13(a)) Convergent to $s$ implies Abel summable to $s$.
+\item (= Book Ex.~13(c)) Ces\`aro summable to $\sigma$ implies Abel summable to $\sigma$.
+\emph{Hint:} $\sum c_nr^n=(1-r)^2\sum n\sigma_nr^n$.
+\item (= Book Ex.~13(d)) $1-2+3-\cdots$ is not Ces\`aro summable. \emph{Hint:} if $\sum c_n$ is Ces\`aro
+summable then $c_n/n\to0$.
+\end{enumerate}
+\end{gap}
+
+\subsection{The Poisson kernel and Dirichlet's problem in the unit disc}
+
+\begin{defn}{Definition (Abel means of a Fourier series)}
+For $f(\theta)\sim\sum a_ne^{in\theta}$ and $0\le r<1$,
+$\displaystyle A_r(f)(\theta)=\sum_{n\in\Z}r^{|n|}a_ne^{in\theta}$.
+\end{defn}
+
+\begin{gap}\label{gap:Ar}
+\begin{enumerate}[(a)]
+\item Using $|a_n|\le\supn f$ (Ex.~\ref{gap:orth}(d)), show the series for $A_r(f)$ converges
+absolutely and uniformly in $\theta$ for each fixed $r<1$.
+\item With $c_0=a_0$ and $c_n=a_ne^{in\theta}+a_{-n}e^{-in\theta}$, show
+$\sum_{n\ge0}c_nr^n=A_r(f)(\theta)$, so this matches the numerical definition.
+\item Prove $A_r(f)=f*P_r$. For fixed $\theta$, justify exchanging $\sum_n$ and $\int d\varphi$:
+the series $\sum_nr^{|n|}f(\varphi)e^{in(\theta-\varphi)}$ converges uniformly in $\varphi$
+(Ex.~\ref{gap:poisson}(b)). Check that the kernel that appears is $P_r(\theta-\varphi)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 5.5}
+For $0\le r<1$, $P_r(\theta)=\dfrac{1-r^2}{1-2r\cos\theta+r^2}$, and $\{P_r\}$ is a family of good
+kernels as $r\to1^-$.
+\end{result}
+
+\begin{gap}\label{gap:poissongood}
+\begin{enumerate}[(a)]
+\item The formula is Ex.~\ref{gap:poisson}(c). Verify $1-2r\cos\theta+r^2=(1-r)^2+2r(1-\cos\theta)$.
+\item For $\tfrac12\le r<1$ and $\delta\le|\theta|\le\pi$, show $1-2r\cos\theta+r^2\ge c_\delta:=1-\cos\delta>0$.
+\item Show $P_r\ge0$ and $\ip{P_r}=1$ (term-by-term integration, Ex.~\ref{gap:poisson}(b)).
+\item Show $\int_{\delta\le|\theta|\le\pi}P_r\le2\pi(1-r^2)/c_\delta\to0$ as $r\to1^-$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 5.6}
+The Fourier series of an integrable function on the circle is Abel summable to $f$ at every point
+of continuity. If $f$ is continuous on the circle, the Fourier series is uniformly Abel summable to $f$.
+\end{result}
+
+\begin{gap}\label{gap:thm56}
+Deduce Theorem~5.6 from Lemma~5.5, Ex.~\ref{gap:contparam} (Theorem~4.1 with a continuous
+parameter) and Ex.~\ref{gap:Ar}(a)--(c).
+\end{gap}
+
+\begin{result}{Theorem 5.7 (Dirichlet problem in the disc)}
+Let $f$ be integrable on the unit circle, and define in the unit disc
+$u(r,\theta)=(f*P_r)(\theta)$. Then:
+\begin{enumerate}[(i)]
+\item $u$ has two continuous derivatives in the unit disc and $\Delta u=0$.
+\item If $\theta$ is a point of continuity of $f$, then $\lim_{r\to1}u(r,\theta)=f(\theta)$;
+if $f$ is continuous everywhere, the limit is uniform.
+\item If $f$ is continuous, $u$ is the unique solution of $\Delta u=0$ in the disc satisfying (i) and (ii).
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) Write $u=\sum a_mr^{|m|}e^{im\theta}$ and differentiate term by term on discs of radius $\rho<1$ \gapref{gap:57i}.
+(ii) is Theorem~5.6 \gapref{gap:57ii}.
+(iii) If $v$ is another solution, its Fourier coefficients $a_n(r)$ in $\theta$ satisfy the ODE
+$a_n''+\frac1ra_n'-\frac{n^2}{r^2}a_n=0$ \gapref{gap:57ode}, so $a_n(r)=A_nr^n+B_nr^{-n}$ \gapref{gap:euler}.
+Boundedness kills $B_n$, and $r\to1$ identifies $A_n=\hat f(n)$ \gapref{gap:57const}. Uniqueness of
+Fourier series then gives $u=v$.
+\end{outline}
+
+\begin{gap}[Part (i)]\label{gap:57i}
+Write $z=x+iy=re^{i\theta}$.
+\begin{enumerate}[(a)]
+\item Show $r^{|m|}e^{im\theta}=z^m$ for $m\ge0$ and $=\bar z^{\,|m|}$ for $m<0$, so
+$u=\sum_{m\ge0}a_mz^m+\sum_{m\ge1}a_{-m}\bar z^{\,m}$. Check that this agrees with $f*P_r$ (Ex.~\ref{gap:Ar}(c)).
+\item On $|z|\le\rho<1$, show that the series of all first and second partial derivatives in $x,y$
+converge absolutely and uniformly. Use the $M$-test with $\sum m^2\rho^{m}\supn f<\infty$.
+\item State the theorem on term-by-term differentiation (pointwise convergence of $\sum u_k$ plus
+uniform convergence of $\sum\partial u_k$ gives $\partial\sum u_k=\sum\partial u_k$). Deduce
+$u\in C^2$ (indeed $C^\infty$) on $|z|<1$.
+\item Show each $z^m$ and $\bar z^{\,m}$ is harmonic: either in Cartesian coordinates, or by the
+polar formula $\Delta(r^{|m|}e^{im\theta})=(|m|^2-m^2)r^{|m|-2}e^{im\theta}=0$. Conclude $\Delta u=0$.
+\item (Optional) Derive $\Delta=\partial_r^2+\frac1r\partial_r+\frac1{r^2}\partial_\theta^2$ for $r>0$ by the chain rule.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Part (ii)]\label{gap:57ii}
+Explain why $u(r,\theta)=A_r(f)(\theta)$ and deduce (ii) from Theorem~5.6.
+\end{gap}
+
+\begin{gap}[Part (iii): the ODE (8)]\label{gap:57ode}
+Let $v$ be $C^2$ in the open disc with $\Delta v=0$, and let $v(r,\cdot)\to f$ uniformly as $r\to1^-$.
+Set $a_n(r)=\ip{v(r,\theta)e^{-in\theta}\,d\theta}$ for $0<r<1$.
+\begin{enumerate}[(a)]
+\item Since $\theta\mapsto v(r,\theta)$ is $2\pi$-periodic and $C^2$, show by two integrations by parts that
+\[\ip{\partial_\theta^2v(r,\theta)e^{-in\theta}\,d\theta}=-n^2a_n(r).\]
+\item (Differentiation under the integral sign.) If $F$ and $\partial_rF$ are continuous on
+$[r_1,r_2]\times[-\pi,\pi]$, prove $\frac{d}{dr}\int F(r,\theta)\,d\theta=\int\partial_rF(r,\theta)\,d\theta$.
+Check that $v$, $\partial_rv$, $\partial_r^2v$ are continuous in $(r,\theta)$ for $r>0$ (chain rule), and
+deduce formulas for $a_n'$ and $a_n''$.
+\item Multiply the polar Laplace equation (7) by $e^{-in\theta}$, integrate, and obtain
+$a_n''+\frac1ra_n'-\frac{n^2}{r^2}a_n=0$ on $(0,1)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ch.~1 Ex.~11: solving the Euler equation]\label{gap:euler}
+Substitute $r=e^s$ to turn $r^2a''+ra'-n^2a=0$ into $\ddot a-n^2a=0$. Show the solutions on $(0,1)$ are
+$a(r)=A_nr^n+B_nr^{-n}$ for $n\neq0$ and $a(r)=A_0+B_0\log r$ for $n=0$.
+\end{gap}
+
+\begin{gap}[Part (iii): the constants and the conclusion]\label{gap:57const}
+\begin{enumerate}[(a)]
+\item Show $v$ is bounded on the disc. \emph{Hint:} choose $r_0<1$ with $|v(r,\theta)-f(\theta)|\le1$ for
+$r_0\le r<1$; $v$ is continuous on the compact disc $|z|\le r_0$; $f$ is bounded.
+\item Deduce $|a_n(r)|\le\supn v$ for all $0<r<1$. Conclude $a_n(r)=A_nr^{|n|}$ for every $n\in\Z$.
+Note that the book's ``$B_n=0$'' must be read with $r^{-|n|}$ (for $n<0$ the roles of $r^n,r^{-n}$
+swap), and for $n=0$, $\log r\to-\infty$ as $r\to0$ forces $B_0=0$ (the book's ``similar argument'').
+\item Using uniform convergence and Ex.~\ref{gap:orth}(e), show $a_n(r)\to\hat f(n)$ as $r\to1^-$, hence $A_n=\hat f(n)$.
+\item For each $0<r<1$, show $u(r,\cdot)$ and $v(r,\cdot)$ are continuous on the circle with the same
+Fourier coefficients $\hat f(n)r^{|n|}$ (for $u$, use Ex.~\ref{gap:poisson}(b) on the series of
+Ex.~\ref{gap:Ar}). Apply Corollary~2.2 to get $u=v$ for $r>0$, and at the centre by continuity.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+If $\Delta u=0$ in the disc and $u\to0$ \emph{uniformly} as $r\to1$, then $u\equiv0$ by (iii).
+With only pointwise convergence this can fail.
+\end{remark}
+
+\begin{gap}[= Book Ex.~18: the remark's counterexample]\label{gap:ex18}
+Let
+\[u(r,\theta)=\partial_\theta P_r(\theta)=\frac{-2r(1-r^2)\sin\theta}{(1-2r\cos\theta+r^2)^2}.\]
+\begin{enumerate}[(a)]
+\item Show $\Delta u=0$ in the disc (differentiate the series for $P_r$ term by term).
+\item Show $u(r,\theta)\to0$ as $r\to1$ for every fixed $\theta$.
+\item Show $u(r,1-r)\sim-1/(1-r)^2$ as $r\to1^-$, so the convergence is not uniform and $u\not\equiv0$.
+Explain why this does not contradict Theorem~5.7(iii).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Claims stated in Chapter 2 but proved elsewhere}\label{sec:deferred}
+%======================================================================
+The chapter does not prove these and does not depend on them. They need no gap exercise here.
+\begin{itemize}
+\item An integrable function's discontinuities form a set of measure zero (book appendix).
+\item The series of Example~1 converges for every $\theta$, and to $f(\theta)$ (compare Book Ex.~8, 9).
+\item Du Bois-Reymond: a continuous function whose Fourier series diverges at a point (Chapter~3).
+\item Mean-square convergence $\frac1{2\pi}\int|S_N(f)-f|^2\to0$ for integrable $f$ (Chapter~3).
+\item Carleson's theorem (beyond the book).
+\item Absolute convergence of the Fourier series for $f\in C^1$, or for H\"older $\alpha>1/2$ (Chapter~3 exercises).
+\item The more careful estimate $L_N=\frac4{\pi^2}\log N+O(1)$ (Problem~2).
+\item Tauberian converses (Book Ex.~14, Problem~3).
+\end{itemize}
+
+%======================================================================
+\section{Index: gap exercises and book exercises}\label{sec:index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:shift} & Ex.~1 & Fourier coefficients on the circle; Prop.~3.1 \\
+\ref{gap:ex2}(b) & cf.\ Ex.~6(d) & Example~2 \\
+\ref{gap:ck} & Ex.~10 & remark after Cor.~2.4 \\
+\ref{gap:vi-gen}(a) & Ex.~11 & Prop.~3.1(vi) \\
+\ref{gap:LN} & Problem~2(a) & $D_N$ not a good kernel \\
+\ref{gap:cesaro}(b) & Ex.~12 & \S5.1 claim \\
+\ref{gap:fejerformula} & Ex.~15 & Lemma~5.1 \\
+\ref{gap:cor54}(c) & Ex.~16 & Weierstrass approximation \\
+\ref{gap:abel}(b)--(d) & Ex.~13 & \S5.3 claims \\
+\ref{gap:euler} & Ch.~1 Ex.~11 & Thm.~5.7(iii) \\
+\ref{gap:ex18} & Ex.~18 & remark after Thm.~5.7 \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text treats as obvious or ``left to the reader''.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+All values were computed by machine. Decimals are rounded.
+
+\ans{w:trigpoly} $f=3+e^{i\theta}+e^{-i\theta}+2ie^{2i\theta}-2ie^{-2i\theta}$, so $\hat f(0)=3$,
+$\hat f(\pm1)=1$, $\hat f(2)=2i$, $\hat f(-2)=-2i$, and $\hat f(n)=0$ for $|n|\ge3$. The degree is $2$.
+$S_1(f)=3+2\cos\theta$ and $S_2(f)=f$.
+
+\ans{w:powers} $\cos^2\theta$: $\hat f(0)=\tfrac12$, $\hat f(\pm2)=\tfrac14$, the rest $0$; this is
+$\cos^2\theta=\tfrac12+\tfrac12\cos2\theta$. $\sin^3\theta$: $\hat f(1)=-\tfrac{3i}8$, $\hat f(-1)=\tfrac{3i}8$,
+$\hat f(3)=\tfrac i8$, $\hat f(-3)=-\tfrac i8$, the rest $0$; this is
+$\sin^3\theta=\tfrac34\sin\theta-\tfrac14\sin3\theta$.
+
+\ans{w:step} $\hat f(0)=\tfrac12$; $\hat f(n)=\dfrac{1-(-1)^n}{2\pi in}$, which is $\dfrac1{\pi in}$ for $n$
+odd and $0$ for $n\ne0$ even. So
+$f(\theta)\sim\tfrac12+\tfrac2\pi\sum_{n\ \mathrm{odd},\,n\ge1}\frac{\sin n\theta}n$.
+$S_1(f)(\pi/2)=\tfrac12+\tfrac2\pi=1.137$, $S_3(f)(\pi/2)=\tfrac12+\tfrac4{3\pi}=0.924$, and
+$S_N(f)(0)=\tfrac12$ for every $N$.
+
+\ans{w:abs} $\hat f(0)=\tfrac\pi2$; $\hat f(n)=\dfrac{(-1)^n-1}{\pi n^2}$, which is $-\dfrac2{\pi n^2}$ for
+$n$ odd and $0$ for $n\ne0$ even. So
+$|\theta|\sim\tfrac\pi2-\tfrac4\pi\sum_{n\ \mathrm{odd},\,n\ge1}\frac{\cos n\theta}{n^2}$.
+$S_1(f)(0)=\tfrac\pi2-\tfrac4\pi=0.298$ and $S_3(f)(0)=\tfrac\pi2-\tfrac{40}{9\pi}=0.156$.
+
+\ans{w:unit} $\hat g(0)=\tfrac12$ and $\hat g(n)=\dfrac{i}{2\pi n}=-\dfrac1{2\pi in}$ for $n\ne0$.
+
+\ans{w:parity} \ref{w:trigpoly}: neither; $\hat f(-n)=\overline{\hat f(n)}$. $\cos^2\theta$ and $|\theta|$:
+even; coefficients real with $\hat f(-n)=\hat f(n)$. $\sin^3\theta$: odd; coefficients purely imaginary
+with $\hat f(-n)=-\hat f(n)$. The step function: neither, but $f-\tfrac12$ is odd except at the
+points $0$ and $\pm\pi$, so the coefficients with $n\ne0$ are purely imaginary. Rule: for real-valued $f$,
+$\hat f(-n)=\overline{\hat f(n)}$; if also $f$ is even the coefficients are real, and if $f$ is odd
+they are purely imaginary.
+
+\ans{w:dvalues} $D_1(x)=1+2\cos x$, $D_2(x)=1+2\cos x+2\cos2x$. $D_2(0)=5$, $D_2(\pi/2)=-1$,
+$D_2(\pi)=1$; the closed form gives $\sin(5\pi/4)/\sin(\pi/4)=-1$ and $\sin(5\pi/2)/\sin(\pi/2)=1$.
+Zeros in $(0,\pi]$: $x=2\pi/5$ and $x=4\pi/5$.
+
+\ans{w:pvalues} $P_{1/2}(0)=3$, $P_{1/2}(\pi/2)=\tfrac35$, $P_{1/2}(\pi)=\tfrac13$. The series gives
+$1+2\sum_{n\ge1}2^{-n}=3$ and $1+2\sum_{n\ge1}(-\tfrac12)^n=\tfrac13$. In general the maximum is
+$P_r(0)=\frac{1+r}{1-r}\to\infty$ and the minimum is $P_r(\pi)=\frac{1-r}{1+r}\to0$.
+
+\ans{w:cos3} $\hat f(\pm1)=\tfrac38$, $\hat f(\pm3)=\tfrac18$, the rest $0$. The function
+$\tfrac34\cos\theta+\tfrac14\cos3\theta$ has the same coefficients, and Corollary~2.2 applied to the
+difference shows the two are equal.
+
+\ans{w:point} $\hat f(n)=0$ for all $n$, since $f$ differs from $0$ at one point. The theorem gives
+$f(\theta_0)=0$ at every $\theta_0\ne0$, where $f$ is continuous, and says nothing at $\theta_0=0$.
+
+\ans{w:abssum} $\sum_n|\hat f(n)|=\tfrac\pi2+2\cdot\tfrac2\pi\cdot\tfrac{\pi^2}8=\pi$. Conversely, at $\theta=0$:
+$0=\tfrac\pi2-\tfrac4\pi\sum_{n\ \mathrm{odd}}1/n^2$, so the sum is $\pi^2/8$.
+
+\ans{w:stepsum} $\sum_n|\hat f(n)|=\tfrac12+\tfrac2\pi\sum_{n\ \mathrm{odd},\,n\ge1}\tfrac1n=\infty$. The
+function is also not continuous. $\lim S_N(f)(0)=\tfrac12$, while $f(0)=1$.
+
+\ans{w:deriv} $\hat f(0)=\pi^2/3$ and $\hat f(n)=2(-1)^n/n^2$. Then $in\hat f(n)=2i(-1)^n/n=2\cdot\frac{(-1)^{n+1}}{in}$,
+which is the coefficient of $2\theta$. At $\theta=\pi$: $\pi^2=\tfrac{\pi^2}3+4\sum1/n^2$, so
+$\sum1/n^2=\pi^2/6$. At $\theta=0$: $\sum(-1)^{n+1}/n^2=\pi^2/12$.
+
+\ans{w:decay} $g(\pm\pi)=0$, $g'(\pm\pi)=0$, $g''(\pm\pi)=8\pi^2$, and $g'''(\theta)=24\theta$ takes the
+values $\pm24\pi$. So the extension is $C^2$ and $g'''$ has a jump; expect $O(1/n^4)$. Exactly,
+$\hat g(0)=8\pi^4/15$ and $\hat g(n)=\widehat{g'''}(n)/(in)^3=24(-1)^{n+1}/n^4$. The step function and
+$\theta$ are not continuous on the circle and decay like $1/|n|$; $|\theta|$ is continuous but its
+derivative jumps, and it decays like $1/n^2$.
+
+\ans{w:peak} $p_2=\tfrac34+\cos\theta+\tfrac12\cos2\theta$. $p_k(0)=(3/2)^k$, and
+$|p_k(\theta)|\le(1/2)^k$ on $\pi/2\le|\theta|\le\pi$, where $-\tfrac12\le p\le\tfrac12$. For $k=10$ the
+ratio is $3^{10}=59049$.
+
+\ans{w:const} $f*1=\hat f(0)=\tfrac12$.
+
+\ans{w:trigconv} $\cos*\cos=\tfrac12\cos x$, $\sin*\sin=-\tfrac12\cos x$, $\sin*\cos=\tfrac12\sin x$.
+
+\ans{w:expconv} $e_n*e_m=e_n$ if $n=m$ and $0$ otherwise. For example
+$\cos*\cos=\tfrac14(e_1+e_{-1})*(e_1+e_{-1})=\tfrac14(e_1+e_{-1})=\tfrac12\cos x$.
+
+\ans{w:mult} $\cos$: $\tfrac12$ at $n=\pm1$. $\sin$: $-\tfrac i2$ at $n=1$ and $\tfrac i2$ at $n=-1$.
+Products: $\tfrac14,\tfrac14$ for $\cos*\cos$; $-\tfrac14,-\tfrac14$ for $\sin*\sin$; $-\tfrac i4$ and
+$\tfrac i4$ for $\sin*\cos$. These are the coefficients of $\tfrac12\cos x$, $-\tfrac12\cos x$ and
+$\tfrac12\sin x$.
+
+\ans{w:trunc} $g*D_1=S_1(g)=3+\cos x$ and $g*D_2=g$. $f*D_2=S_2(f)=2\sin x-\sin2x$, with value $2$ at
+$\pi/2$.
+
+\ans{w:box} $(f*f)(x)=\dfrac{\pi-|x|}{2\pi}$ on $[-\pi,\pi]$: a tent with value $\tfrac12$ at $0$ and $0$
+at $\pm\pi$. It is continuous although $f$ is not. $\hat f(0)=\tfrac12$ and
+$\hat f(n)=\dfrac{\sin(n\pi/2)}{\pi n}$, so $\widehat{f*f}(0)=\tfrac14$ and
+$\widehat{f*f}(n)=\dfrac1{\pi^2n^2}$ for $n$ odd, $0$ for $n\ne0$ even: decay $1/n^2$ in place of $1/|n|$.
+
+\ans{w:boxgood} (a) $\frac1{2\pi}\cdot\pi n\cdot\frac2n=1$. (b) $M=2\pi$, since $B_n\ge0$. (c) The integral is
+$0$ as soon as $1/n<\delta$.
+
+\ans{w:boxex} $\theta^2$: $(f*B_n)(x)=x^2+\dfrac1{3n^2}$, error $\dfrac1{3n^2}$. $|\theta|$ at $0$:
+$(f*B_n)(0)=\dfrac1{2n}$, error $\dfrac1{2n}$. The first is faster: $\theta^2$ is differentiable at
+every point, and $|\theta|$ has a corner at $0$.
+
+\ans{w:boxjump} $(f*B_n)(0)=\tfrac12$ for every $n$, and $(f*B_n)(x)=1$ once $1/n<\min(x,\pi-x)$. No
+contradiction: $0$ is not a point of continuity.
+
+\ans{w:noc} (a) and (b) hold, (c) fails. $f*K_n=\hat f(0)$, so the conclusion holds only for constant $f$.
+
+\ans{w:osc} $|K_n|\le3$ gives $M=6\pi$. $f*K_n=\hat f(0)+\hat f(n)e^{inx}+\hat f(-n)e^{-inx}$. For
+$f=\cos$: $f*K_1=\cos x$ and $f*K_n=0$ for $n\ge2$, so the limit is $0\ne f(x)$. For $\delta=\pi/2$ the
+integral in (c) is $1.88$ for $n=1$, $4.51$ for every even $n$ and $3.99$ for $n=5$; it does not tend to $0$.
+
+\ans{w:lebesgue} $D_1$ changes sign at $\pm2\pi/3$, and
+$\int_{-\pi}^{\pi}|D_1|=\tfrac{2\pi}3+4\sqrt3=9.023$, so $L_1=\tfrac13+\tfrac{2\sqrt3}\pi=1.436$.
+\begin{center}
+\begin{tabular}{l|cccccc}
+$N$&$1$&$2$&$5$&$10$&$50$&$100$\\\hline
+$L_N$&$1.436$&$1.642$&$1.961$&$2.223$&$2.860$&$3.139$
+\end{tabular}
+\end{center}
+The $L_N$ keep growing: from $N=50$ to $N=100$ by $0.28$, which is $\frac4{\pi^2}\log2$, the increment
+predicted by $L_N\approx\frac4{\pi^2}\log N+c$. So (b) fails.
+
+\ans{w:cesnum} $s_0,\dots,s_5=1,1,0,1,1,0$. $\sigma_1,\dots,\sigma_6=1,\ 1,\ \tfrac23,\ \tfrac34,\ \tfrac45,\ \tfrac23$.
+$\lim\sigma_N=\tfrac23$.
+
+\ans{w:abelnum} $A(r)=\dfrac{1-r^2}{1-r^3}=\dfrac{1+r}{1+r+r^2}\to\tfrac23$. $A(0.5)=0.857$, $A(0.9)=0.701$,
+$A(0.99)=0.670$.
+
+\ans{w:fejersmall} $F_1=1$, $F_2=1+\cos x$, $F_3=1+\tfrac43\cos x+\tfrac23\cos2x$; the weights for $N=3$
+are $1,\tfrac23,\tfrac13$, doubled when $n$ and $-n$ are paired. $F_3(0)=3$, $F_3(2\pi/3)=0$,
+$F_3(\pi)=\tfrac13$. $D_1(\pi)=-1<0$, while $F_2\ge0$.
+
+\ans{w:sigtheta} $S_1=2\sin x$, $S_2=2\sin x-\sin2x$, $S_3=2\sin x-\sin2x+\tfrac23\sin3x$,
+$\sigma_2=\sin x$, $\sigma_3=\tfrac43\sin x-\tfrac13\sin2x$. At $\pi/2$: $2,\ 2,\ \tfrac43$ and $1,\ \tfrac43$.
+
+\ans{w:gibbs} $\sigma_N(f)(x)$ is an average of values of $f$ with the nonnegative weight
+$\frac1{2\pi}F_N(x-y)\,dy$ of total mass $1$, so it lies between $\inf f=0$ and $\sup f=1$. $D_N$ takes
+negative values.
+\begin{center}
+\begin{tabular}{l|ccc}
+$N$&$9$&$49$&$199$\\\hline
+$\max S_N(f)$&$1.0912$&$1.0896$&$1.0895$\\
+$\max\sigma_N(f)$&$0.967$&$0.994$&$0.998$
+\end{tabular}
+\end{center}
+The partial sums overshoot the jump by about $9\%$ of its height at a point that moves towards the
+jump (for $N=9$ the maximum is at $x=\pi/10$); the overshoot does not die out, and its limit is
+$1.08949$.
+
+\ans{w:abeltheta} $A_r(f)(\theta)=2\sum_{n\ge1}(-1)^{n+1}r^n\frac{\sin n\theta}n=2\operatorname{Im}\log(1+re^{i\theta})$.
+At $\pi/2$ it is $2\arctan r$: $0.927$, $1.466$, $1.561$, with limit $\pi/2$. $A_r(f)(\pi)=0$ for all
+$r$; $\pi$ is not a point of continuity of $f$ on the circle, so the theorem says nothing there.
+
+\ans{w:dirichlet} $\cos^2\theta$: $u=\tfrac12+\tfrac12r^2\cos2\theta=\tfrac12+\tfrac12(x^2-y^2)$.
+$\sin^3\theta$: $u=\tfrac34r\sin\theta-\tfrac14r^3\sin3\theta=\tfrac34y-\tfrac14(3x^2y-y^3)$. Both are harmonic.
+At the centre $u=\tfrac12$ and $u=0$, which is $\hat f(0)$, the average of $f$ over the circle.
+
+\ans{w:ptail} $1-\tfrac2\pi\arctan\frac{1+r}{1-r}$: $0.205$, $0.0335$, $0.0032$. This is property (c)
+with $\delta=\pi/2$.
+
+\end{document}

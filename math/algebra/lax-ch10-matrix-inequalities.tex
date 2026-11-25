@@ -1,0 +1,2095 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\spn}{span}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 10\\[2pt]
+\large Matrix Inequalities\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, theorem and numbered example of Chapter~10 is stated with Lax's own label
+(Theorem~4, Lemma~3, equation~(16)$'$, \dots). Earlier chapters are cited as ``Ch.~8, Theorem~4''. The
+four sections below are Lax's four numbered sections. In this chapter lemmas and theorems share one
+counter, so there is a Lemma~3 and a Lemma~13 but no Theorem~3 or Theorem~13. After each result the
+book's argument is outlined when it has steps worth separating. Every step the book skips (``clearly'',
+``it is not hard to show'', ``similarly'', ``it is easy to see'', a result stated without proof, or a
+book exercise) is marked like \gapref{gap:thm1} and points to a numbered \emph{gap exercise}. Gap
+exercises are numbered consecutively through the chapter. Doing all of them gives complete proofs
+from earlier material.
+
+Where a gap is one of Lax's sixteen exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Standing assumptions.} From calculus we assume: the mean value theorem; that a twice
+differentiable function with $f''\le0$ on an interval is concave; multiple integrals over $\R^n$, with
+the change-of-variables formula and the evaluation of an integral of a product $g(u)h(z)$ as a product
+of integrals; and H\"older's inequality for integrals. From Ch.~7 we use Theorem~16 (bounded sequences
+in a finite-dimensional Euclidean space have convergent subsequences) and the norm of a mapping. From
+Ch.~8 we use the spectral theorem (Theorems~4 and~4$'$), the functional calculus (33)$'$, the minmax
+principle (Theorem~10) and Theorem~11$'$. From Ch.~9 we use the rules for differentiating matrix-valued
+functions, in particular Theorem~2, formula (3): $\frac{d}{dt}A^{-1}=-A^{-1}\dot AA^{-1}$, and Theorem~4,
+formula (10): $\frac{d}{dt}\log\det Y=\tr(Y^{-1}\dot Y)$.
+
+Notation: $(x,y)$ is the scalar product, linear in $x$ and, in the complex case, conjugate-linear in $y$;
+$\nrm x=(x,x)^{1/2}$; $\nrm M=\max_{\nrm x=1}\nrm{Mx}$ is the norm of a mapping. All spaces are
+finite-dimensional Euclidean spaces, real or complex. $A^*$ is the adjoint. We write $0$ for the zero
+mapping (Lax prints $\mathrm O$), so ``$H>0$'' means $H$ is positive. The matrix of a mapping $H$ in an
+orthonormal basis $e_1,\dots,e_n$ has entries $h_{ij}=(He_j,e_i)$.
+
+\textbf{Misprints.} The chapter has a fair number of misprints and wrong cross-references. Each one is
+corrected in the statement or outline where it occurs and is listed again in the final section.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: explicit $2\times2$ and $3\times3$
+matrices with small integer entries on which you compute the objects the section defines and check its
+statements by hand. They need only the definitions and statements of the section, so read those first, do
+the warm-ups, and then start on the proofs. All warm-up matrices are real and act on $\R^n$ with the standard
+scalar product, so $A^*=A^T$. To decide whether a symmetric $2\times2$ matrix is positive, use Theorem~1(iv):
+both eigenvalues are positive iff the trace and the determinant are positive. Answers are in the last
+section; the numerical answers were checked by machine.
+
+%======================================================================
+\section{Positivity}
+%======================================================================
+
+\subsection*{Warm-ups}
+The warm-ups of this section use the symmetric matrices
+\[
+H=\begin{pmatrix}2&1\\1&2\end{pmatrix},\quad
+K=\begin{pmatrix}1&1\\1&1\end{pmatrix},\quad
+J=\begin{pmatrix}1&2\\2&1\end{pmatrix},\quad
+P=\begin{pmatrix}1&1\\1&2\end{pmatrix},\quad
+D=\begin{pmatrix}2&0\\0&4\end{pmatrix}.
+\]
+$H$, $K$ and $P$ return in the later sections.
+
+\begin{warm}[Positive, nonnegative, or neither?]\label{w:classify}
+\begin{enumerate}[(a)]
+\item For each of $H$, $K$, $J$, $P$ write $(x,Mx)$ as a polynomial in $x_1,x_2$, find the eigenvalues, and
+decide whether the matrix is positive, nonnegative, or neither. For $K$ find $x\ne0$ with $(x,Kx)=0$; for
+$J$ find $x$ with $(x,Jx)<0$.
+\item Check (5)$'$ for $H$ at $x=(1,-1)$ and at $x=(1,1)$.
+\item (Theorem~1(iii).) Let $Q=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$. Compute $Q^THQ$ and $Q^TKQ$ and
+classify them. Compute $K^THK$ ($K$ is not invertible) and classify it.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Square roots; Book Ex.~1 on an example]\label{w:sqrt}
+\begin{enumerate}[(a)]
+\item Compute $P^2$. What is the positive square root of the result, and which part of Theorem~1 says so?
+\item Find the eigenvalues and eigenvectors of $\begin{psmallmatrix}10&6\\6&10\end{psmallmatrix}$ and its
+positive square root by (6). Then list all symmetric matrices whose square is
+$\begin{psmallmatrix}10&6\\6&10\end{psmallmatrix}$.
+\item Compute $K^2$ and deduce the nonnegative square root of $K$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Order and inverses (Theorem~2)]\label{w:order}
+\begin{enumerate}[(a)]
+\item Show $P<D$.
+\item Compute $P^{-1}$ and $D^{-1}$, and check $P^{-1}>D^{-1}$. Do $P$ and $D$ commute?
+\item Is $H\le D$? Is $D\le H$?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Symmetrized product and Theorem~4; Book Ex.~3 on an example]\label{w:symprod}
+\begin{enumerate}[(a)]
+\item Let $A=\begin{psmallmatrix}1&0\\0&9\end{psmallmatrix}$, $B=\begin{psmallmatrix}2&1\\1&1\end{psmallmatrix}$.
+Check that both are positive. Compute $S=AB+BA$ and show it is not positive. For $x=(2,-1)$ compute $Ax$,
+$Bx$, $(Ax,Bx)$ and $(x,Sx)$, and compare with (14)$'$.
+\item Let $A_1=\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$. Compute $A_1H+HA_1$ and $A_1J+JA_1$. Which is
+positive? How does each result fit Theorem~4?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Roots and squares (Theorem~5; Book Ex.~5 on an example)]\label{w:roots}
+\begin{enumerate}[(a)]
+\item Let $M=P^2$ and $N=D^2$. Show $M<N$. Write down $\sqrt M$ and $\sqrt N$ and confirm (16)$'$.
+\item Let $N'=\begin{psmallmatrix}2&-1\\-1&7\end{psmallmatrix}$. Show $P<N'$. Compute $N'^2-P^2$. Is
+$P^2<N'^2$?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Gram matrices and Schur products]\label{w:gram}
+In $\R^3$ let $f_1=(1,1,0)$, $f_2=(0,1,1)$, $f_3=(1,0,1)$.
+\begin{enumerate}[(a)]
+\item Compute the Gram matrix of $f_1,f_2$ and the Gram matrix $G$ of $f_1,f_2,f_3$. Find $\det G$ and the
+eigenvalues of $G$.
+\item Compute the Gram matrix of $f_1,f_2,f_1+f_2$ and find a nullvector of it. How does (20)$'$ explain the
+nullvector?
+\item (Theorem~7.) Compute the entrywise products of $H$ with $P$ and of $J$ with $J$. Which is positive?
+\end{enumerate}
+\end{warm}
+
+\begin{defn}{Definition (positive, nonnegative)}
+A self-adjoint linear mapping $H$ from a real or complex Euclidean space into itself is \emph{positive} if
+\[
+(x,Hx)>0\qquad\text{for all }x\ne0.\tag{1}
+\]
+This is denoted $H>0$ or $0<H$. A self-adjoint map $K$ is \emph{nonnegative} if
+\[
+(x,Kx)\ge0\qquad\text{for all }x.\tag{2}
+\]
+This is denoted $K\ge0$ or $0\le K$.
+\end{defn}
+
+\begin{result}{Theorem 1}
+\begin{enumerate}[(i)]
+\item The identity $I$ is positive.
+\item If $M$ and $N$ are positive, so is their sum $M+N$, as well as $aM$ for any positive number $a$.
+\item If $H$ is positive and $Q$ is invertible, then $Q^*HQ>0$ (3).
+\item $H$ is positive iff all its eigenvalues are positive.
+\item Every positive mapping is invertible.
+\item Every positive mapping has a positive square root, uniquely determined.
+\item The set of all positive maps is an open subset of the space of all self-adjoint maps.
+\item The boundary points of the set of all positive maps are nonnegative maps that are not positive.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[(i)]
+\item follows from the positivity of the scalar product, and (ii) is ``obvious''.
+\setcounter{enumi}{2}
+\item $(x,Q^*HQx)=(Qx,HQx)=(y,Hy)$ (3)$'$ with $y=Qx$. Since $Q$ is invertible, $x\ne0$ gives $y\ne0$,
+and (1) applies \gapref{gap:thm1}.
+\item If $Hh=ah$, $h\neq0$, then $(h,Hh)=a(h,h)$, which is positive only if $a>0$. Conversely, by Ch.~8,
+Theorem~4, $H$ has an orthonormal basis of eigenvectors, $Hh_j=a_jh_j$ (4). Expand $x=\sum x_jh_j$ (4)$'$.
+Then $Hx=\sum x_ja_jh_j$ (4)$''$, and
+\[
+(x,x)=\sum|x_j|^2,\qquad(x,Hx)=\sum a_j|x_j|^2.\tag{5}
+\]
+So if all $a_j>0$, $H$ is positive. Also from (5): for positive $H$,
+\[
+(x,Hx)\ge a\nrm x^2\qquad\text{for all }x,\tag{5$'$}
+\]
+where $a$ is the smallest eigenvalue of $H$ \gapref{gap:thm1}.
+\item A noninvertible map has a nullvector, which is an eigenvector with eigenvalue zero. This contradicts
+(iv).
+\item With $x$ expanded as in (4)$'$, define
+\[
+\sqrt H\,x=\sum x_j\sqrt{a_j}\,h_j,\tag{6}
+\]
+$\sqrt{a_j}$ the positive square root. Comparing with (4)$''$, $(\sqrt H)^2=H$. ``Clearly'' $\sqrt H$ has
+positive eigenvalues, so it is positive by (iv). The book's proof does not address uniqueness
+\gapref{gap:sqrt}.
+\item Let $H$ be positive with smallest eigenvalue $a$, and let $N$ be self-adjoint with $\nrm{N-H}<a$.
+Put $M=N-H$. Then $\nrm{Mx}<a\nrm x$ for $x\ne0$, so by the Schwarz inequality
+$|(x,Mx)|\le\nrm x\nrm{Mx}<a\nrm x^2$. With (5)$'$,
+$(x,Nx)=(x,Hx)+(x,Mx)>a\nrm x^2-a\nrm x^2=0$. So $N$ is positive \gapref{gap:open}.
+\item A boundary point $K$ is a limit of mappings $H_n>0$. By the Schwarz inequality
+$(x,H_nx)\to(x,Kx)$, and a limit of positive numbers is nonnegative, so $K\ge0$. $K$ cannot be positive,
+for then by (vii) it would not be on the boundary \gapref{gap:open}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+In the proof of (vii) the book (p.~145) announces ``We claim that $N$ is invertible''. What it proves, and
+what (vii) needs, is that $N$ is positive.
+\end{remark}
+
+\begin{gap}[Theorem 1, parts (i)--(v)]\label{gap:thm1}
+\begin{enumerate}[(a)]
+\item Prove (i) and (ii). Where is self-adjointness of $M+N$ and $aM$ used, and why must $a$ be real?
+\item In (iii), show $Q^*HQ$ is self-adjoint. Show that if $Q$ is not invertible then $Q^*HQ$ is nonnegative
+but not positive.
+\item Derive (5) from (4)$'$, (4)$''$ and the orthonormality of the $h_j$. (Ch.~7, (17), (17)$'$, complex version.)
+\item Derive (5)$'$ from (5), and show equality holds iff $x$ lies in the eigenspace of the smallest
+eigenvalue. Show also $(x,Hx)\le a_{\max}\nrm x^2$. (Compare Ch.~8, (37), (37)$'$.)
+\item Give a second proof of (v) from (5)$'$: $a\nrm x^2\le(x,Hx)\le\nrm x\nrm{Hx}$, so
+$\nrm{Hx}\ge a\nrm x$.
+\item Show the inverse of a positive map is positive. \emph{Hint:} $H^{-1}=(H^{-1})^*H(H^{-1})$ and (iii); or
+its eigenvalues are $a_j^{-1}$.
+\item (Self-adjointness is part of the definition.) For the real matrix
+$M=\begin{psmallmatrix}1&1\\-1&1\end{psmallmatrix}$ show $(x,Mx)=\nrm x^2>0$ for real $x\ne0$, yet $M$ is not
+symmetric. In a \emph{complex} space, show that $(x,Hx)>0$ for all $x\ne0$ forces $H^*=H$ (Ch.~8, gap
+exercise on the self-adjoint part: $(x,Hx)$ real for all $x$ iff $H$ is self-adjoint).
+\item Show the diagonal entries of the matrix of a positive map in an orthonormal basis are positive:
+$h_{ii}=(He_i,e_i)$. Show the converse fails: $\begin{psmallmatrix}1&2\\2&1\end{psmallmatrix}$ has
+eigenvalues $3$ and $-1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The square root, part (vi); (d) = Book Ex.~1 (solution in book appendix)]\label{gap:sqrt}
+\begin{enumerate}[(a)]
+\item Show that (6) defines a linear map, that it is self-adjoint, and that $(\sqrt H)^2=H$. Check that
+$\sqrt H$ is the map $f(H)$ of Ch.~8, (33)$'$ for $f(a)=\sqrt a$, so it does not depend on the choice of the
+orthonormal eigenbasis $h_j$.
+\item (``Clearly.'') Show the $h_j$ are eigenvectors of $\sqrt H$ with eigenvalues $\sqrt{a_j}$, so $\sqrt H>0$
+by (iv).
+\item (Uniqueness, not proved in the book.) Let $R>0$ with $R^2=H$. Show every eigenvector of $R$ with
+eigenvalue $r$ is an eigenvector of $H$ with eigenvalue $r^2$. Since $r>0$, distinct eigenvalues of $R$ give
+distinct eigenvalues of $H$. Conclude that the eigenspace of $R$ for $r$ is the whole eigenspace of $H$ for
+$r^2$ (both families of eigenspaces span $X$; compare dimensions), and hence $R=\sqrt H$.
+\item (Ex.~1: how many square roots are there of a positive mapping?) Without the requirement of
+positivity: if $H$ has $n$ distinct eigenvalues, show that $H$ has exactly $2^n$ square roots, obtained by
+choosing a sign for each $\sqrt{a_j}$ in (6). \emph{Hint:} a square root commutes with $H$, so it maps
+each one-dimensional eigenspace of $H$ into itself. If some eigenvalue $a$ of $H$ is multiple, show there
+are infinitely many square roots: on a two-dimensional eigenspace, $\sqrt a$ times any reflection squares
+to $aI$.
+\item Compute $\sqrt H$ for $H=\begin{psmallmatrix}5&4\\4&5\end{psmallmatrix}$. \emph{Answer:} the eigenvalues
+are $9,1$ with eigenvectors $(1,1),(1,-1)$, and $\sqrt H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Open set and boundary, parts (vii) and (viii)]\label{gap:open}
+The self-adjoint maps of $X$ form a real linear space, with distance $\nrm{N-H}$.
+\begin{enumerate}[(a)]
+\item In (vii), why does $\nrm M<a$ give $\nrm{Mx}<a\nrm x$ for all $x\ne0$? State precisely what has been
+proved: the ball of radius $a$ about $H$ consists of positive maps. Why is that the meaning of ``open''?
+\item Show the radius $a$ is the best possible: $N=H-aP$, with $P$ the orthogonal projection onto the
+eigenspace of $a$, has $\nrm{N-H}=a$ and is not positive.
+\item In (viii), recall that a boundary point of an open set $\mathcal P$ is a point not in $\mathcal P$ that is a
+limit of points of $\mathcal P$. Prove $|(x,H_nx)-(x,Kx)|\le\nrm{H_n-K}\nrm x^2$.
+\item Prove the converse of (viii), which the book's wording asserts but its proof omits: every nonnegative
+$K$ that is not positive is a boundary point. \emph{Hint:} $K+\frac1nI>0$ and $K+\frac1nI\to K$.
+\item Conclude: the closure of the set of positive maps is the set of nonnegative maps.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~2: nonnegative mappings]\label{gap:nonneg}
+Formulate and prove the analogues of parts (i), (ii), (iii), (iv), (vi) of Theorem~1:
+\begin{enumerate}[(a)]
+\item $I$ and $0$ are nonnegative. Sums of nonnegative maps, and $aK$ for $a\ge0$, are nonnegative.
+\item If $K\ge0$ then $Q^*KQ\ge0$ for \emph{every} linear $Q$, invertible or not.
+\item $K\ge0$ iff all eigenvalues of $K$ are $\ge0$. (Use (5).)
+\item Every nonnegative map has a unique nonnegative square root. \emph{Hint:} existence by (6). For
+uniqueness repeat Ex.~\ref{gap:sqrt}(c): $r\mapsto r^2$ is one-to-one on $r\ge0$.
+\item A nonnegative map is positive iff it is invertible. So a nonnegative map that is not positive has
+the eigenvalue $0$. (This is used in the proof of Theorem~4.)
+\item If $K\ge0$ and $(x,Kx)=0$, then $Kx=0$. \emph{Hint:} $(x,Kx)=\nrm{\sqrt K\,x}^2$.
+Show this fails for self-adjoint maps that are not nonnegative.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (partial order)}
+Let $M$ and $N$ be self-adjoint mappings of a Euclidean space into itself. $M$ is \emph{less than} $N$,
+\[
+M<N\quad\text{or}\quad N>M,\tag{7}
+\]
+if $N-M$ is positive: $0<N-M$ (7)$'$. The relation $M\le N$ is defined analogously.
+\end{defn}
+
+\begin{result}{Properties (8), (9)}
+\emph{Additive property.} If $M_1<N_1$ and $M_2<N_2$ then $M_1+M_2<N_1+N_2$ (8).\\
+\emph{Transitive property.} If $L<M$ and $M<N$, then $L<N$.\\
+\emph{Multiplicative property.} If $M<N$ and $Q$ is invertible, then $Q^*MQ<Q^*NQ$ (9).
+\end{result}
+
+\begin{gap}[``Easy consequences of Theorem 1'']\label{gap:order}
+\begin{enumerate}[(a)]
+\item Prove the three properties, and their versions for $\le$ (in (9) with $\le$, $Q$ need not be invertible).
+\item Show $M\le N$ and $N\le M$ imply $M=N$. \emph{Hint:} a self-adjoint $K$ with $(x,Kx)=0$ for all $x$
+has only the eigenvalue $0$.
+\item Show $M<N$ iff $(x,Mx)<(x,Nx)$ for all $x\ne0$, and that $aI\le H\le bI$ iff all eigenvalues of $H$ lie
+in $[a,b]$.
+\item The order is only partial: for $M=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$,
+$N=\begin{psmallmatrix}0&0\\0&1\end{psmallmatrix}$ neither $M\le N$ nor $N\le M$.
+\item Show that ``$M\le N$ and $M\ne N$'' does not imply $M<N$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+Let $M$ and $N$ denote positive mappings that satisfy
+\[
+0<M<N.\tag{10}
+\]
+Then
+\[
+M^{-1}>N^{-1}.\tag{10$'$}
+\]
+\end{result}
+
+\begin{outline}
+\emph{First proof.}
+\begin{enumerate}[1.]
+\item Case $N=I$. $M<I$ means $I-M>0$, so by Theorem~1(iv) the eigenvalues of $M$ are less than $1$. As
+$M>0$ they lie between $0$ and $1$. The eigenvalues of $M^{-1}$ are their reciprocals, so they are greater than
+$1$, the eigenvalues of $M^{-1}-I$ are positive, and $M^{-1}>I$ by Theorem~1(iv) \gapref{gap:thm2}.
+\item General $N$. By Theorem~1(vi), $N=R^2$ with $R>0$, and $R$ is invertible by (v). By (9) with
+$Q=R^{-1}$,
+\[
+0<R^{-1}MR^{-1}<R^{-1}NR^{-1}=I.
+\]
+By step~1 the inverse of $R^{-1}MR^{-1}$ is greater than $I$: $RM^{-1}R>I$.
+\item By (9) once more with $Q=R^{-1}$: $M^{-1}>R^{-1}IR^{-1}=R^{-2}=N^{-1}$.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+In step~2 the book (p.~147) says ``property (9), with $Q=R$''. The displayed inequality needs $Q=R^{-1}$.
+\end{remark}
+
+\begin{gap}[Filling in the first proof of Theorem 2]\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item In step~1, show the eigenvalues of $I-M$ are $1-m_j$ and those of $M^{-1}-I$ are $m_j^{-1}-1$, with the
+same eigenvectors. Why is $M^{-1}$ self-adjoint?
+\item In step~2, why is $(R^{-1})^*=R^{-1}$, so that (9) with $Q=R^{-1}$ gives $R^{-1}MR^{-1}$? Why is
+$R^{-1}MR^{-1}>0$?
+\item Verify $(R^{-1}MR^{-1})^{-1}=RM^{-1}R$ and $R^{-2}=N^{-1}$.
+\item Prove the weak version: $0<M\le N$ implies $M^{-1}\ge N^{-1}$.
+\item Show positivity of $M$ cannot be dropped: $M=-I<N=I$, but $M^{-1}=-I<N^{-1}$.
+\item Check on $M=\begin{psmallmatrix}1&0\\0&1\end{psmallmatrix}$,
+$N=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$: $N-M$ is nonnegative but not positive, and
+$M^{-1}-N^{-1}=\frac13\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$ is likewise nonnegative but not positive.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 3}
+Let $A(t)$ be a differentiable function of the real variable $t$ whose values are self-adjoint mappings; the
+derivative $(d/dt)A$ is then also self-adjoint. Suppose that $(d/dt)A$ is positive. Then $A(t)$ is an
+increasing function, that is,
+\[
+A(s)<A(t)\qquad\text{when }s<t.\tag{11}
+\]
+\end{result}
+
+\begin{outline}
+For $x\ne0$ independent of $t$, $\dfrac{d}{dt}(x,Ax)=\Bigl(x,\dfrac{d}{dt}Ax\Bigr)>0$. By ordinary calculus
+$(x,A(t)x)$ is an increasing function of $t$: $(x,A(s)x)<(x,A(t)x)$ for $s<t$. This says $A(t)-A(s)>0$
+\gapref{gap:lemma3}.
+\end{outline}
+
+\begin{result}{Second proof of Theorem 2, (12)}
+Let $A(t)$ be as in Lemma~3 and in addition invertible. Then $A^{-1}(t)$ is a \emph{decreasing} function of
+$t$: by Ch.~9, Theorem~2,
+\[
+\frac{d}{dt}A^{-1}=-A^{-1}\frac{dA}{dt}A^{-1},
+\]
+and $A^{-1}(dA/dt)A^{-1}$ is positive by Theorem~1(iii), so the derivative of $A^{-1}(t)$ is negative, and
+Lemma~3 applies. Now define
+\[
+A(t)=M+t(N-M),\qquad0\le t\le1.\tag{12}
+\]
+Then $dA/dt=N-M>0$ by (10), and $A(t)=(1-t)M+tN$ is a sum of positive maps, hence positive and, by
+Theorem~1(v), invertible. So $A^{-1}(0)>A^{-1}(1)$, which is (10)$'$ \gapref{gap:lemma3}.
+\end{result}
+
+\begin{remark}
+Two misprints on p.~148. The displayed formula for $\frac{d}{dt}A^{-1}$ lacks its minus sign (compare Ch.~9,
+(3)). And the sentence before ``$A^{-1}(0)>A^{-1}(1)$'' reads ``$A(t)$ is a decreasing function''; it means
+$A^{-1}(t)$.
+\end{remark}
+
+\begin{gap}[Filling in Lemma 3 and the second proof]\label{gap:lemma3}
+\begin{enumerate}[(a)]
+\item Show the derivative of a self-adjoint-valued function is self-adjoint (the difference quotients are
+self-adjoint, and the self-adjoint maps form a closed set). Show $\frac{d}{dt}(x,A(t)x)=(x,\dot A(t)x)$ for
+fixed $x$.
+\item (``By ordinary calculus.'') Use the mean value theorem to show that a real function with positive
+derivative on an interval is strictly increasing.
+\item Prove the weak version: $\dot A(t)\ge0$ for all $t$ implies $A(s)\le A(t)$ for $s<t$.
+\item In the second proof, why is $A^{-1}$ self-adjoint, so that Theorem~1(iii) applies with $Q=A^{-1}$ and
+$H=\dot A$? Deduce ``$A^{-1}$ is decreasing'' by applying Lemma~3 to $-A^{-1}(t)$.
+\item For (12): at $t=0$ and $t=1$ one of the two terms of $(1-t)M+tN$ vanishes. Why is $A(t)$ still
+positive there?
+\item Lemma~3 has no converse in the strict form: find an increasing $A(t)$ whose derivative is not positive
+everywhere. ($A(t)=t^3I$.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (symmetrized product)}
+The product of two self-adjoint mappings is not, in general, self-adjoint. The \emph{symmetrized product} of
+self-adjoint $A$ and $B$ is
+\[
+S=AB+BA.\tag{13}
+\]
+Its quadratic form is
+\[
+(x,Sx)=(x,ABx)+(x,BAx)=(Ax,Bx)+(Bx,Ax).\tag{14}
+\]
+In the real case $(x,Sx)=2(Ax,Bx)$ (14)$'$.
+\end{defn}
+
+\begin{result}{Observation}
+The symmetrized product of two positive mappings need not be positive. The conditions $(x,Ax)>0$ and
+$(x,Bx)>0$ say that the pairs $x,Ax$ and $x,Bx$ make an angle less than $\pi/2$. This does not prevent
+$Ax,Bx$ from making an angle greater than $\pi/2$, which makes (14)$'$ negative.
+\end{result}
+
+\begin{gap}[= Book Ex.~3 (solution in book appendix)]\label{gap:symprod}
+\begin{enumerate}[(a)]
+\item Show $(AB)^*=BA$ for self-adjoint $A,B$. So $AB$ is self-adjoint iff $AB=BA$, and $S$ is always
+self-adjoint. Verify (14) and (14)$'$.
+\item Construct two real, positive $2\times2$ matrices whose symmetrized product is not positive.
+\emph{Answer (book's):} $A=\begin{psmallmatrix}1&2\\2&5\end{psmallmatrix}$,
+$B=\begin{psmallmatrix}1&-2\\-2&5\end{psmallmatrix}$. Both have trace $6$ and determinant $1$, so both are
+positive. $A$ maps $(1,0)$ to $(1,2)$, $B$ maps it to $(1,-2)$, and $(1,2)\cdot(1,-2)=-3<0$. Verify
+\[
+AB+BA=\begin{pmatrix}-6&0\\0&42\end{pmatrix}.
+\]
+\item Show that if positive $A$ and $B$ commute, then $AB$ is positive. \emph{Hint:} common spectral resolution,
+Ch.~8, Theorem~6; or $AB=\sqrt A\,B\sqrt A$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4}
+Let $A$ and $B$ denote two self-adjoint maps with the following properties:
+(i) $A$ is positive; (ii) the symmetrized product $S=AB+BA$ is positive. Then $B$ is positive.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Define $B(t)=B+tA$. For $t\ge0$ the symmetrized product of $A$ and $B(t)$ is
+$S(t)=AB(t)+B(t)A=AB+BA+2tA^2=S+2tA^2$, a sum of $S>0$ and a nonnegative map, so $S(t)>0$.
+\item For $t$ large, $B(t)$ is positive: $(x,B(t)x)=(x,Bx)+t(x,Ax)$ (15). By (5)$'$, $(x,Ax)\ge a\nrm x^2$
+with $a>0$, and by the Schwarz inequality $|(x,Bx)|\le\nrm x\nrm{Bx}\le\nrm B\nrm x^2$. Hence
+$(x,B(t)x)\ge(ta-\nrm B)\nrm x^2$, and $B(t)>0$ when $ta>\nrm B$.
+\item $B(t)$ depends continuously on $t$. If $B=B(0)$ were not positive, there would be a $t_0$,
+$0\le t_0\le\nrm B/a$, with $B(t_0)$ on the boundary of the set of positive mappings \gapref{gap:thm4}.
+\item By Theorem~1(viii), $B(t_0)$ is nonnegative but not positive. So it has nonnegative eigenvalues, at
+least one of which is zero: $B(t_0)y=0$ for some $y\ne0$.
+\item Setting $x=y$ in (14) with $B=B(t_0)$: $(y,S(t_0)y)=(Ay,B(t_0)y)+(B(t_0)y,Ay)=0$. This contradicts
+$S(t_0)>0$.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 4]\label{gap:thm4}
+\begin{enumerate}[(a)]
+\item Verify $S(t)=S+2tA^2$ and that $A^2$ is positive ($(x,A^2x)=\nrm{Ax}^2$ and Theorem~1(v)).
+\item (Step~3.) Let $T=\{t\ge0:B(t)>0\}$. Show: $T$ contains every $t>\nrm B/a$; if $t\in T$ and $t'>t$ then
+$t'\in T$; and $T$ is open in $[0,\infty)$ by Theorem~1(vii) and
+$\nrm{B(t)-B(s)}=|t-s|\nrm A$. Conclude that if $0\notin T$ then $T=(t_0,\infty)$ with
+$0\le t_0\le\nrm B/a$, and that $B(t_0)$ is a boundary point.
+\item (Step~4.) Cite Ex.~\ref{gap:nonneg}(c),(e) for the zero eigenvalue.
+\item Where is $t_0\ge0$ used in step~5?
+\item Show that hypothesis (i) cannot be weakened to $A\ge0$: take $A=0$. Show the theorem has no
+converse ($A>0$, $B>0$ do not give $S>0$), by Ex.~\ref{gap:symprod}(b).
+\item (A proof by eigenvectors.) Let $Bf=bf$, $\nrm f=1$. Show $(f,Sf)=2b(f,Af)$, so $b>0$. This proves
+Theorem~4 in two lines, using Theorem~1(iv).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 5}
+Let $M$ and $N$ denote positive mappings that satisfy
+\[
+0<M<N;\tag{16}
+\]
+then
+\[
+\sqrt M<\sqrt N,\tag{16$'$}
+\]
+where $\sqrt{\ }$ denotes the positive square root.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Let $A(t)=M+t(N-M)$ as in (12). It is positive for $0\le t\le1$, so define
+\[
+R(t)=\sqrt{A(t)},\qquad0\le t\le1.\tag{17}
+\]
+``It is not hard to show'' that $R(t)$ is differentiable \gapref{gap:sqrtdiff}.
+\item Differentiate $R^2=A$:
+\[
+\dot RR+R\dot R=\dot A.\tag{18}
+\]
+So the symmetrized product of $R$ and $\dot R$ is $\dot A$.
+\item $\dot A=N-M$ is positive by (16), and $R$ is positive by construction. By Theorem~4, $\dot R$ is
+positive on $[0,1]$.
+\item By Lemma~3, $R(t)$ is increasing: $R(0)<R(1)$, that is, $\sqrt M<\sqrt N$.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[``It is not hard to show'': the square root is differentiable]\label{gap:sqrtdiff}
+For a matrix $X$ write $\nrm X_2^2=\tr X^*X=\sum|x_{ij}|^2$ (the Hilbert--Schmidt norm (46) of Section~3). Recall
+$|\tr X^*Y|\le\nrm X_2\nrm Y_2$ and $\nrm{XY}_2\le\nrm X_2\nrm Y_2$ (Schwarz inequality).
+\begin{enumerate}[(a)]
+\item Let $R'$ be nonnegative and $R$ positive, with smallest eigenvalue $r>0$. Show for every matrix $X$
+\[
+\nrm{R'X+XR}_2\ \ge\ r\,\nrm X_2 .
+\]
+\emph{Hint:} $\tr\bigl(X^*(R'X+XR)\bigr)=\tr(X^*R'X)+\tr(XRX^*)$. The first term is $\sum_j(R'Xe_j,Xe_j)\ge0$,
+the second is $\sum_j(RX^*e_j,X^*e_j)\ge r\nrm{X^*}_2^2=r\nrm X_2^2$ by (5)$'$.
+\item Deduce that for $R>0$ and every self-adjoint $D$ the equation $RK+KR=D$ has exactly one solution $K$, and
+that $K$ is self-adjoint. \emph{Hint:} $X\mapsto RX+XR$ is a linear map of the space of matrices into itself
+with trivial nullspace. $K^*$ solves the same equation.
+\item Fix $t$, write $R=R(t)$, $R'=R(t+h)$, $\Delta=R'-R$ and $D=N-M$. Show
+$R'\Delta+\Delta R=R'^2-R^2=hD$. Deduce from (a) that $\nrm\Delta_2\le|h|\nrm D_2/r$. So $R(t)$ is continuous.
+\item Let $K$ solve $RK+KR=D$. Show $R'\bigl(\Delta/h-K\bigr)+\bigl(\Delta/h-K\bigr)R=-\Delta K$, and deduce
+from (a) and (c) that $\nrm{\Delta/h-K}_2\le|h|\nrm D_2\nrm K_2/r^2\to0$. So $\dot R(t)$ exists and equals $K$.
+\item Justify (18) by the product rule (Ch.~9), and check that it is the equation of (b).
+\item Check the scalar case: $R=\sqrt A$, $\dot R=\dot A/(2\sqrt A)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 5; (e) = Book Ex.~5 (solution in book appendix)]\label{gap:thm5}
+\begin{enumerate}[(a)]
+\item In step~3, name the maps that play the roles of $A$, $B$ and $S$ in Theorem~4. Why is $\dot R$
+self-adjoint?
+\item Prove the weak version: $0\le M\le N$ implies $\sqrt M\le\sqrt N$. \emph{Hint:} apply Theorem~5 to
+$M+\eps I<N+2\eps I$ and let $\eps\to0$. In the spectral resolution of $M$, $\sqrt{M+\eps I}$ has the same
+projections with coefficients $\sqrt{a_j+\eps}\to\sqrt{a_j}$; likewise for $N$.
+\item (Proof by eigenvectors, without calculus.) Let $R=\sqrt M$, $T=\sqrt N$, and suppose $(T-R)f=cf$,
+$\nrm f=1$. Show $(f,(N-M)f)=(f,(T(T-R)+(T-R)R)f)=c\,(f,(T+R)f)$. Conclude $c>0$.
+\item Check on $M=\begin{psmallmatrix}1&0\\0&1\end{psmallmatrix}$,
+$N=\begin{psmallmatrix}5&4\\4&5\end{psmallmatrix}$ using Ex.~\ref{gap:sqrt}(e): here $N-M$ and
+$\sqrt N-\sqrt M=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$ are nonnegative, in agreement with (b).
+\item (Ex.~5.) Construct a pair of mappings $0<M<N$ such that $M^2$ is \emph{not} less than $N^2$.
+\emph{Hint (book's):} with $A,B$ of Ex.~\ref{gap:symprod}(b) put $M=A$, $N=A+tB$, $t>0$. Then $M<N$ and
+$N^2-M^2=t(AB+BA)+t^2B^2$. Its $(1,1)$ entry is $-6t+5t^2$, negative for $0<t<6/5$. For $t=1$:
+$M=\begin{psmallmatrix}1&2\\2&5\end{psmallmatrix}$, $N=\begin{psmallmatrix}2&0\\0&10\end{psmallmatrix}$,
+$N^2-M^2=\begin{psmallmatrix}-1&-12\\-12&71\end{psmallmatrix}$.
+\item Show that if $0<M<N$ and $M$, $N$ commute, then $M^2<N^2$. ($N^2-M^2=(N-M)(N+M)$ and
+Ex.~\ref{gap:symprod}(c).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~4 (solution in book appendix)]\label{gap:roots}
+Let $0<M<N$. Fractional powers and the logarithm are defined by the functional calculus, Ch.~8, (33)$'$.
+\begin{enumerate}[(a)]
+\item Show $M^{1/4}<N^{1/4}$. (Theorem~5 twice. Why is $\sqrt{\sqrt M}=M^{1/4}$?)
+\item Show $M^{1/m}<N^{1/m}$ for $m$ a power of $2$. (Theorem~5 $k$ times, $m=2^k$.)
+\item Show $\log M\le\log N$. \emph{Hint (book's):} $\log M=\lim_{m\to\infty}m[M^{1/m}-I]$. Prove this from
+$m(a^{1/m}-1)\to\log a$ for each eigenvalue $a>0$. Then let $m=2^k\to\infty$ in
+$m[M^{1/m}-I]<m[N^{1/m}-I]$. A limit of positive maps is nonnegative (Ex.~\ref{gap:open}(e)).
+\item (The strict inequality.) Verify $\log s=\displaystyle\int_0^\infty\Bigl(\frac1{1+t}-\frac1{s+t}\Bigr)dt$
+for $s>0$, deduce
+\[
+\bigl(x,(\log N-\log M)x\bigr)=\int_0^\infty\bigl(x,[(M+tI)^{-1}-(N+tI)^{-1}]x\bigr)\,dt,
+\]
+and conclude from Theorem~2 that $\log M<\log N$.
+\item (Book's note: (b) holds for every real exponent $m>1$.) Take from calculus
+$\int_0^\infty\frac{u^{r-1}}{1+u}\,du=\frac{\pi}{\sin\pi r}$ for $0<r<1$. Deduce
+$s^r=\dfrac{\sin\pi r}{\pi}\displaystyle\int_0^\infty t^{r-1}\Bigl(1-\frac{t}{s+t}\Bigr)dt$ for $s>0$, and
+argue as in (d) that $M^r<N^r$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (monotone matrix function)}
+A real-valued function $f(s)$ defined for $s>0$ is a \emph{monotone matrix function} (mmf) if all pairs of
+self-adjoint mappings $M,N$ satisfying $0<M<N$ also satisfy $f(M)<f(N)$, where $f(M)$, $f(N)$ are defined by
+the functional calculus of Ch.~8.
+\end{defn}
+
+\begin{result}{Examples, and formula (19)}
+By Theorems~2 and~5 and Book Ex.~4, the functions $f(s)=-1/s$, $s^{1/m}$, $\log s$ are monotone matrix
+functions. By Book Ex.~5, $f(s)=s^2$ is not. Positive multiples, sums, and limits of mmf's are mmf's. Thus
+\[
+-\sum\frac{m_j}{s+t_j},\qquad m_j>0,\quad t_j>0,
+\]
+are mmf's, as is
+\[
+f(s)=as+b-\int_0^\infty\frac{dm(t)}{s+t},\tag{19}
+\]
+where $a$ is positive, $b$ is real, and $m(t)$ is a nonnegative measure for which the integral (19) converges.
+\end{result}
+
+\begin{result}{Theorem (Loewner)}
+Every monotone matrix function can be written in the form (19). \emph{(Stated without proof.)}
+\end{result}
+
+\begin{result}{Criterion}
+Every function $f$ of the form (19) can be extended as an analytic function in the upper half-plane, and has
+a positive imaginary part there (Book Ex.~6). Conversely, by a theorem of Herglotz and F.~Riesz, every
+function analytic in the upper half-plane whose imaginary part is positive there, and which is real on the
+positive real axis, is of the form (19). The functions $-1/s$, $s^{1/m}$ ($m>1$), $\log s$ have positive
+imaginary parts in the upper half-plane; $s^2$ does not.
+\end{result}
+
+\begin{remark}
+Book Ex.~6 (p.~152) asks to verify ``$\Im f(z)>0$ for $\Im x>0$''; it means $\Im z>0$. The statement that
+limits of mmf's are mmf's needs care: with the strict inequality in the definition, a limit only satisfies
+$f(M)\le f(N)$ (Ex.~\ref{gap:mmf}(c)).
+\end{remark}
+
+\begin{gap}[Mmf's; (d),(e) = Book Ex.~6 (solution in book appendix)]\label{gap:mmf}
+\begin{enumerate}[(a)]
+\item Show $f(s)=-(s+t)^{-1}$ is an mmf for each $t\ge0$: if $0<M<N$ then $0<M+tI<N+tI$, and Theorem~2
+applies. Show $f(s)=as+b$ is an mmf for $a>0$.
+\item Show $(cf+g)(M)=cf(M)+g(M)$, and that positive multiples and sums of mmf's are mmf's.
+\item Let $f_k$ be mmf's with $f_k(s)\to f(s)$ for every $s>0$. Show $f_k(M)\to f(M)$ and
+$f(M)\le f(N)$ whenever $0<M<N$. Show by the example $f_k(s)=s/k$ that the strict inequality can be lost.
+\item (Ex.~6.) For $\Im z>0$ and $t\ge0$ show $z+t\ne0$ and
+\[
+\Im\Bigl(-\frac1{z+t}\Bigr)=\frac{\Im z}{|z+t|^2}>0,\qquad\text{so}\qquad
+\Im f(z)=a\,\Im z+\int_0^\infty\frac{\Im z}{|z+t|^2}\,dm(t)>0 .
+\]
+\item (Ex.~6, analyticity.) Show that each $-(z+t)^{-1}$ is analytic in $\Im z>0$, and that the integral in
+(19) may be differentiated under the integral sign there, given that it converges for real $s>0$.
+\emph{Hint:} for $z$ in a compact subset of the upper half-plane, $|z+t|^{-1}\le C(1+t)^{-1}$, and convergence
+of (19) at $s=1$ is the statement $\int_0^\infty(1+t)^{-1}dm(t)<\infty$.
+\item Write $z=\rho e^{i\theta}$, $0<\theta<\pi$. Check the last sentence of the Criterion:
+$\Im(-1/z)=\rho^{-1}\sin\theta$, $\Im z^{1/m}=\rho^{1/m}\sin(\theta/m)$, $\Im\log z=\theta$, all positive; but
+$\Im z^2=\rho^2\sin2\theta<0$ for $\pi/2<\theta<\pi$.
+\item Show an mmf is an increasing function in the ordinary sense. (Apply the definition to $M=sI$, $N=s'I$.)
+The converse fails: $s^2$ is increasing for $s>0$ but is not an mmf.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (Gram matrix)}
+Let $f_1,\dots,f_m$ be an ordered set of vectors in a Euclidean space. The matrix $G$ with entries
+\[
+G_{ij}=(f_j,f_i)\tag{20}
+\]
+is the \emph{Gram matrix} of the set of vectors.
+\end{defn}
+
+\begin{result}{Theorem 6}
+(i) Every Gram matrix is nonnegative.
+(ii) The Gram matrix of a set of linearly independent vectors is positive.
+(iii) Every positive matrix can be represented as a Gram matrix.
+\end{result}
+
+\begin{outline}
+The quadratic form of a Gram matrix is
+\[
+(x,Gx)=\sum_{i,j}x_i\overline{G_{ij}}\,\bar x_j=\sum(f_i,f_j)x_i\bar x_j
+=\Bigl(\sum_ix_if_i,\sum_jx_jf_j\Bigr)=\Bigl\lVert\sum x_if_i\Bigr\rVert^2.\tag{20$'$}
+\]
+Parts (i) and (ii) follow ``immediately''. For (iii), let $H=(h_{ij})$ be positive and define on $\C^n$ the
+nonstandard scalar product $(x,y)_H=(x,Hy)$, where $(\,,)$ is the standard scalar product. The Gram matrix of
+the unit vectors $f_i=e_i$ with respect to $(\,,)_H$ is $H$ \gapref{gap:gram}.
+\end{outline}
+
+\begin{remark}
+The book (p.~153) writes $(e_i,e_j)_H=(e_i,He_j)=h_{ij}$. In the complex case $(e_i,He_j)=\overline{h_{ij}}=h_{ji}$.
+With definition (20) the correct computation is $G_{ij}=(e_j,e_i)_H=(e_j,He_i)=\overline{h_{ji}}=h_{ij}$. The
+conclusion is unaffected.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 6]\label{gap:gram}
+\begin{enumerate}[(a)]
+\item Show $G$ is self-adjoint: $G_{ji}=\overline{G_{ij}}$.
+\item Derive (20)$'$. (For the standard scalar product on $\C^m$, $(x,Gx)=\sum_ix_i\overline{(Gx)_i}$.)
+\item Prove (i) and (ii) from (20)$'$. Prove the converse of (ii): if the $f_i$ are linearly dependent, $G$
+has a nullvector. Show more precisely that $\rank G=\dim\spn(f_1,\dots,f_m)$. \emph{Hint:} by
+Ex.~\ref{gap:nonneg}(f) the nullspace of $G$ is $\{x:\sum x_if_i=0\}$.
+\item In (iii), check that $(x,y)_H$ is a scalar product: linear in $x$, $(y,x)_H=\overline{(x,y)_H}$, and
+positive. Which property of $H$ gives which axiom?
+\item (Second proof of (iii).) Let $R=\sqrt H$ and $f_i=Re_i$, the columns of $R$. Show
+$(f_j,f_i)=(He_j,e_i)=h_{ij}$ in the standard scalar product.
+\item Show every \emph{nonnegative} matrix is a Gram matrix, by (e) with the nonnegative square root.
+\item Show a matrix $H$ is nonnegative iff $H=T^*T$ for some matrix $T$. (The columns of $T$ are the $f_i$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example (21)}
+Take the Euclidean space of real-valued (continuous) functions on $[0,1]$ with the scalar product
+$(f,g)=\int_0^1f(t)g(t)\,dt$. Choose $f_j=t^{j-1}$, $j=1,\dots,n$. The associated Gram matrix is
+\[
+G_{ij}=\frac1{i+j-1}.\tag{21}
+\]
+\end{result}
+
+\begin{result}{Example (trigonometric moments)}
+Take the scalar product $(f,g)=\int_0^{2\pi}f(\theta)\overline{g(\theta)}\,w(\theta)\,d\theta$, where $w$ is a
+given positive real function. Choose $f_j=e^{ij\theta}$, $j=-n,\dots,n$. The associated
+$(2n+1)\times(2n+1)$ Gram matrix is $G_{kj}=c_{k-j}$, where $c_p=\int w(\theta)e^{-ip\theta}\,d\theta$.
+\end{result}
+
+\begin{gap}[The examples; (c) = Book Ex.~7 (solution in book appendix)]\label{gap:hilbert}
+\begin{enumerate}[(a)]
+\item Verify (21). Show the functions $1,t,\dots,t^{n-1}$ are linearly independent on $[0,1]$, so that the
+matrix (21) (the \emph{Hilbert matrix}) is positive. Check for $n=2$:
+$\det\begin{psmallmatrix}1&1/2\\1/2&1/3\end{psmallmatrix}=\frac1{12}$; and for $n=3$, $\det G=\frac1{2160}$.
+\item The space of continuous functions on $[0,1]$ is infinite-dimensional. Why may Theorem~6 be applied?
+(Work in the span of $f_1,\dots,f_n$.)
+\item (Ex.~7.) Given $m$ positive numbers $r_1,\dots,r_m$, show the matrix
+\[
+G_{ij}=\frac1{r_i+r_j+1}\tag{22}
+\]
+is positive. \emph{Hint (book's):} $G_{ij}=\int_0^1f_i(t)f_j(t)\,dt$ with $f_j(t)=t^{r_j}$. This shows $G\ge0$.
+For positivity the $r_j$ must be \emph{distinct} (if $r_1=r_2$ the first two rows of $G$ agree). For distinct
+exponents prove linear independence of the $t^{r_j}$: if $\sum x_jt^{r_j}=0$ on $(0,1]$, divide by the power
+with the smallest exponent and let $t\to0$.
+\item Verify $G_{kj}=c_{k-j}$ in the second example, using (20). Show $G$ is positive: a trigonometric
+polynomial $\sum_{-n}^nx_je^{ij\theta}$ that vanishes identically has all $x_j=0$.
+\item Deduce from (c): the matrix with entries $1/(i+j)$, $i,j=1,\dots,m$, is positive.
+(Take $r_i=i-\frac12$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 7 (I.~Schur)}
+Let $A=(A_{ij})$ and $B=(B_{ij})$ denote positive matrices. Then $M=(M_{ij})$, whose entries are the products
+of the entries of $A$ and $B$,
+\[
+M_{ij}=A_{ij}B_{ij},\tag{23}
+\]
+also is a positive matrix. \emph{(Stated without proof here; Appendix~4 gives a one-line proof using tensor
+products.)}
+\end{result}
+
+\begin{gap}[Theorem 7 is stated without proof]\label{gap:schur}
+\begin{enumerate}[(a)]
+\item Show $M$ is self-adjoint.
+\item Let $v^{(1)},\dots,v^{(n)}$ be an orthonormal basis of eigenvectors of $B$ with eigenvalues $b_k>0$.
+Show $B_{ij}=\sum_kb_kv^{(k)}_i\overline{v^{(k)}_j}$. (This is $B=\sum b_kP_k$, Ch.~8, (30), written in
+coordinates; or expand $e_j$ in the $v^{(k)}$.)
+\item For a vector $x$ define $y^{(k)}$ by $y^{(k)}_i=\overline{v^{(k)}_i}\,x_i$. Show
+\[
+(Mx,x)=\sum_{i,j}A_{ij}B_{ij}x_j\bar x_i=\sum_kb_k\bigl(Ay^{(k)},y^{(k)}\bigr)\ \ge0 .
+\]
+\item Show the sum in (c) is zero only if $x=0$. \emph{Hint:} if $x_i\ne0$ and all $y^{(k)}=0$, then
+$v^{(k)}_i=0$ for every $k$; but the $v^{(k)}$ span $\C^n$.
+\item State and prove the version for nonnegative $A$, $B$.
+\item Contrast with the ordinary product: for $A$, $B$ of Ex.~\ref{gap:symprod}(b), $AB$ is not even
+symmetric, while the entrywise product is $\begin{psmallmatrix}1&-4\\-4&25\end{psmallmatrix}$, with
+determinant $9$ and trace $26$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The determinant of positive matrices}
+%======================================================================
+
+\subsection*{Warm-ups}
+$H$, $K$, $J$ are the matrices of Section~1, and
+\[
+H_3=\begin{pmatrix}2&1&0\\1&2&1\\0&1&2\end{pmatrix}.
+\]
+
+\begin{warm}[Theorem~8 and principal submatrices]\label{w:minors}
+Check $(x,H_3x)=x_1^2+(x_1+x_2)^2+(x_2+x_3)^2+x_3^2$, so $H_3$ is positive. Compute $\det H_3$ and the
+determinants of its three $2\times2$ principal submatrices (rows and columns $\{1,2\}$, $\{1,3\}$, $\{2,3\}$).
+\end{warm}
+
+\begin{warm}[Theorem~9 on a segment]\label{w:logdet}
+Let $A=H$ and $B=\begin{psmallmatrix}1&0\\0&3\end{psmallmatrix}$. Write the matrix $tA+(1-t)B$ and compute
+$g(t)=\det(tA+(1-t)B)$ as a polynomial in $t$. What is the right side of (24)? Verify (24) for
+$0\le t\le1$. For which $t$ is there equality? Evaluate both sides at $t=\tfrac12$.
+\end{warm}
+
+\begin{warm}[Theorem~10 and its two proofs]\label{w:hadprod}
+\begin{enumerate}[(a)]
+\item Let $H_0=\begin{psmallmatrix}4&2\\2&9\end{psmallmatrix}$. Check (27). Form $D=\diag(d_i)$ and $B=DH_0D$
+as in the first proof, find $\det B$ and the eigenvalues of $B$, and check (28) and (29).
+\item Check (27) for $H_3$. Check also the inequality $\det H\le h_{11}\det H_{11}$ of the second proof for
+$H=H_3$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Hadamard's inequality]\label{w:hadamard}
+For each matrix compute $\det T$ and the product of the lengths of its columns, and say whether (30) is an
+equality:
+\[
+T_1=\begin{pmatrix}3&-4\\4&3\end{pmatrix},\qquad
+T_2=\begin{pmatrix}3&0\\4&5\end{pmatrix},\qquad
+T_3=\begin{pmatrix}1&1&1\\1&-1&1\\1&1&-1\end{pmatrix}.
+\]
+For $T_2$ compute also $T_2^TT_2$ and its determinant.
+\end{warm}
+
+\begin{warm}[The Gaussian integral (Theorem~12)]\label{w:gauss}
+\begin{enumerate}[(a)]
+\item Evaluate $\displaystyle\int_{\R^2}e^{-(2x_1^2+2x_1x_2+2x_2^2)}\,dx$ and
+$\displaystyle\int_{\R^2}e^{-(5x_1^2+8x_1x_2+5x_2^2)}\,dx$ by (31).
+\item Evaluate $\displaystyle\int_{\R^3}e^{-(x,H_3x)}\,dx$.
+\item For the first integral of (a), substitute $x=My$ with
+$M=\frac1{\sqrt2}\begin{psmallmatrix}1&1\\1&-1\end{psmallmatrix}$ as in (32). What does the exponent become?
+\item Why does (31) not apply to $\displaystyle\int_{\R^2}e^{-(x_1^2+4x_1x_2+x_2^2)}\,dx$?
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Theorem 8}
+The determinant of every positive matrix is positive.
+\end{result}
+
+\begin{outline}
+By Ch.~6, Theorem~3 the determinant is the product of the eigenvalues, and these are positive by Theorem~1(iv).
+\end{outline}
+
+\begin{gap}[Around Theorem 8]\label{gap:thm8}
+\begin{enumerate}[(a)]
+\item Show the converse fails: $-I$ in even dimension has positive determinant.
+\item Show every \emph{principal submatrix} of a positive matrix $H$ (delete the rows and columns with
+indices outside a set $J$) is positive, hence has positive determinant. \emph{Hint:} apply (1) to vectors
+$x$ with $x_i=0$ for $i\notin J$.
+\item Show $\det K\ge0$ for $K\ge0$, with $\det K=0$ iff $K$ is not positive.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 9}
+Let $A$ and $B$ denote real, self-adjoint, positive $n\times n$ matrices. Then for all $t$ between $0$ and $1$,
+\[
+\det(tA+(1-t)B)\ge(\det A)^t(\det B)^{1-t}.\tag{24}
+\]
+\end{result}
+
+\begin{outline}
+\emph{First proof.}
+\begin{enumerate}[1.]
+\item Take the logarithm of both sides. Since $\log$ is monotonic, (24) is equivalent to
+\[
+\log\det(tA+(1-t)B)\ge t\log\det A+(1-t)\log\det B\qquad(0\le t\le1).\tag{24$'$}
+\]
+\item A function $f$ is \emph{concave} if $f(ta+(1-t)b)\ge tf(a)+(1-t)f(b)$ for $t$ in $[0,1]$. So (24)$'$
+says that $\log\det H$ is concave on the set of positive matrices. (By Theorem~1, $tA+(1-t)B$ is positive
+for $0\le t\le1$.) A function whose second derivative is negative is concave.
+\item Let $Y(t)=B+t(A-B)$, so $\dot Y=A-B$ is independent of $t$. By Ch.~9, Theorem~4, formula (10),
+\[
+\frac{d}{dt}\log\det Y=\tr(Y^{-1}\dot Y).\tag{25}
+\]
+Differentiating again,
+\[
+\frac{d^2}{dt^2}\log\det Y=\tr(-Y^{-1}\dot YY^{-1}\dot Y)=-\tr(Y^{-1}\dot Y)^2.\tag{25$'$}
+\]
+\item By Ch.~6, Theorems~3 and~4, the trace of $(Y^{-1}\dot Y)^2$ is the sum of the squares of the eigenvalues
+$a_j$ of $Y^{-1}\dot Y$:
+\[
+\tr(Y^{-1}\dot Y)^2=\sum a_j^2.\tag{26}
+\]
+\item By Ch.~8, Theorem~11$'$, the eigenvalues of the product $Y^{-1}\dot Y$ of a positive matrix $Y^{-1}$ and a
+self-adjoint matrix $\dot Y$ are real. So (26) is nonnegative and the second derivative of $\log\det Y(t)$
+is $\le0$ \gapref{gap:thm9a}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~154) says ``Take the algorithm of both sides''; it means logarithm. On p.~155 it says (26) ``is
+positive''; it is nonnegative, and zero when $A=B$.
+\end{remark}
+
+\begin{gap}[Filling in the first proof of Theorem 9]\label{gap:thm9a}
+\begin{enumerate}[(a)]
+\item Why are both sides of (24) positive, so that logarithms may be taken? Why is $Y(t)$ invertible on $[0,1]$?
+\item Show that $f(t)=\log\det Y(t)$ with $f''\le0$ on $[0,1]$ gives $f(t)\ge tf(1)+(1-t)f(0)$, and that this
+is (24)$'$.
+\item Derive (25)$'$ from (25): the derivative of a trace is the trace of the derivative, and by Ch.~9, (3) and
+the product rule, $\frac{d}{dt}(Y^{-1}\dot Y)=-Y^{-1}\dot YY^{-1}\dot Y+Y^{-1}\ddot Y$ with $\ddot Y=0$.
+\item In step~5, Ch.~8, Theorem~11$'$ concerns $M^{-1}H$ with $M$ positive and $H$ self-adjoint. What are $M$
+and $H$ here?
+\item (Equality.) Show $Y^{-1}\dot Y$ is similar to the self-adjoint matrix $Y^{-1/2}\dot YY^{-1/2}$. Deduce
+that (26) vanishes only if $\dot Y=0$. Conclude: for $0<t<1$, equality holds in (24) iff $A=B$.
+\item Check (24) for $A=\diag(4,1)$, $B=I$, $t=\frac12$: the left side is $\frac52$, the right side is $2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Second proof of Theorem 9}
+Define $C=B^{-1}A$. By Ch.~8, Theorem~11$'$, the product $C$ of two positive matrices has positive eigenvalues
+$c_j$. Now
+\[
+\det(tA+(1-t)B)=\det B\bigl(tB^{-1}A+(1-t)I\bigr)=\det B\,\det(tC+(1-t)I).
+\]
+Dividing (24) by $\det B$, the right side becomes $(\det A)^t(\det B)^{-t}=(\det C)^t$. So what is to be shown is
+$\det(tC+(1-t)I)\ge(\det C)^t$, that is,
+\[
+\prod(tc_j+1-t)\ge\prod c_j^{\,t}.
+\]
+This holds factor by factor: $tc+(1-t)\ge c^t$ for $0\le t\le1$, because $c^t$ is a convex function of $t$ and
+equality holds when $t=0$ or $t=1$ \gapref{gap:thm9b}.
+\end{result}
+
+\begin{gap}[Filling in the second proof]\label{gap:thm9b}
+\begin{enumerate}[(a)]
+\item Apply Ch.~8, Theorem~11$'$ with $M=B$, $H=A$ to see that all $c_j>0$. Show directly that $C$ is similar
+to the positive matrix $B^{-1/2}AB^{-1/2}$.
+\item Show the eigenvalues of $tC+(1-t)I$, with algebraic multiplicities, are $tc_j+1-t$ (Ch.~6, Theorem~4),
+and that $\det C=\det A/\det B$.
+\item Prove $tc+(1-t)\ge c^t$ for $c>0$, $0\le t\le1$: $g(t)=c^t=e^{t\log c}$ has
+$g''=(\log c)^2c^t\ge0$, so $g$ lies below its chord through $(0,1)$ and $(1,c)$. Show equality for some
+$0<t<1$ forces $c=1$, and recover Ex.~\ref{gap:thm9a}(e).
+\item Check that this proof works verbatim for complex self-adjoint positive $A$, $B$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 10}
+The determinant of a positive matrix $H$ does not exceed the product of its diagonal elements:
+\[
+\det H\le\prod h_{ii}.\tag{27}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Since $H$ is positive, so are its diagonal entries. Let $d_i=1/\sqrt{h_{ii}}$, $D=\diag(d_i)$, and
+$B=DHD$. ``Clearly'' $B$ is symmetric and positive and its diagonal entries are all $1$.
+\item By the multiplicative property of determinants,
+\[
+\det B=\det H\det D^2=\frac{\det H}{\prod h_{ii}}.\tag{28}
+\]
+So (27) is the same as $\det B\le1$.
+\item Let $b_1,\dots,b_n>0$ be the eigenvalues of $B$. By the arithmetic--geometric mean inequality
+$\prod b_i\le\bigl(\sum b_i/n\bigr)^n$, that is,
+\[
+\det B\le\Bigl(\frac{\tr B}n\Bigr)^n.\tag{29}
+\]
+Since $\tr B=n$, $\det B\le1$ \gapref{gap:thm10}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 10]\label{gap:thm10}
+\begin{enumerate}[(a)]
+\item (``Clearly.'') Show $b_{ij}=d_ih_{ij}d_j$, so $b_{ii}=1$. Why is $B$ positive? (Theorem~1(iii) with
+$Q=D$.)
+\item Verify (28).
+\item Prove the arithmetic--geometric mean inequality from the concavity of $\log$:
+$\log\bigl(\frac1n\sum b_i\bigr)\ge\frac1n\sum\log b_i$. Show equality holds iff all $b_i$ are equal.
+\item (Equality.) Show equality holds in (27) iff $H$ is diagonal. \emph{Hint:} equality forces all $b_i=1$,
+so $B=I$.
+\item Show (27) holds for nonnegative $H$ (apply it to $H+\eps I$ and let $\eps\to0$). Show it can fail
+for self-adjoint matrices that are not nonnegative:
+$H=\begin{psmallmatrix}0&1&0\\1&0&0\\0&0&-1\end{psmallmatrix}$ has $\det H=1$ and $\prod h_{ii}=0$.
+\item Check on $H=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$: $3\le4$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 11 (Hadamard)}
+Let $T$ be any $n\times n$ matrix whose columns are $c_1,c_2,\dots,c_n$. Then the determinant of $T$ is in
+absolute value not greater than the product of the lengths of its columns:
+\[
+|\det T|\le\prod\nrm{c_j}.\tag{30}
+\]
+In the real case: among all parallelepipeds with given side lengths $\nrm{c_j}$, the one with the largest
+volume is rectangular.
+\end{result}
+
+\begin{outline}
+Define $H=T^*T$. Its diagonal elements are
+$h_{ii}=\sum_jt^*_{ij}t_{ji}=\sum_j\overline{t_{ji}}t_{ji}=\sum_j|t_{ji}|^2=\nrm{c_i}^2$. By Theorem~1, $T^*T$ is
+positive, except when $T$ is noninvertible, in which case $\det T=0$ and there is nothing to prove. By
+Theorem~10, $\det H\le\prod\nrm{c_i}^2$. Since $\det T^*=\overline{\det T}$,
+$\det H=\det T^*\det T=|\det T|^2$. Take the square root \gapref{gap:hadamard}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 11]\label{gap:hadamard}
+\begin{enumerate}[(a)]
+\item Show $T^*T$ is the Gram matrix of the columns of $T$, and that it is positive iff $T$ is invertible
+(Theorem~6, or Theorem~1(iii) with $H=I$, $Q=T$).
+\item Prove $\det T^*=\overline{\det T}$ from $\det T^T=\det T$ (Ch.~5).
+\item (Equality.) Show equality holds in (30) iff the columns are pairwise orthogonal or some column is
+zero. (Ex.~\ref{gap:thm10}(d).)
+\item Show $|\det T|\le\prod\nrm{r_i}$ for the rows $r_i$ as well.
+\item If all entries of $T$ satisfy $|t_{ij}|\le1$, show $|\det T|\le n^{n/2}$. Check that
+$\begin{psmallmatrix}1&1\\1&-1\end{psmallmatrix}$ attains the bound for $n=2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 12}
+Let $H$ be an $n\times n$ real, symmetric, positive matrix. Then
+\[
+\frac{\pi^{n/2}}{\sqrt{\det H}}=\int_{\R^n}e^{-(x,Hx)}\,dx.\tag{31}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item By (5)$'$ the integral converges.
+\item By Ch.~8, Theorem~4$'$ introduce new coordinates $x=My$ (32), $M$ orthogonal, so that
+\[
+(x,Hx)=(My,HMy)=(y,M^*HMy)=\sum a_jy_j^2.\tag{33}
+\]
+The $a_j$ are the eigenvalues of $H$. Since $M$ is an isometry, $|\det M|=1$ and volume is preserved.
+\item The integrand becomes a product of functions of single variables:
+\[
+\int e^{-\sum a_jy_j^2}dy=\int\prod e^{-a_jy_j^2}dy=\prod\int e^{-a_jy_j^2}dy_j.\tag{34}
+\]
+\item The change of variable $\sqrt{a_j}\,y_j=z$ turns each factor into $\int e^{-z^2}dz/\sqrt{a_j}$. By calculus
+\[
+\int_{-\infty}^\infty e^{-z^2}dz=\sqrt\pi,\tag{35}
+\]
+so the right side of (34) equals
+\[
+\frac{\pi^{n/2}}{\prod\sqrt{a_j}}=\frac{\pi^{n/2}}{(\prod a_j)^{1/2}}.\tag{34$'$}
+\]
+\item By Ch.~6, Theorem~3, formula (15), $\det H=\prod a_j$. So (31) follows from (34) and (34)$'$
+\gapref{gap:gauss}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~158 the display (34)$'$ is printed with the label (34); the text that follows refers to it correctly
+as (34)$'$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 12; (d) = Book Ex.~8]\label{gap:gauss}
+\begin{enumerate}[(a)]
+\item (Step~1.) From (5)$'$, $e^{-(x,Hx)}\le e^{-a\nrm x^2}=\prod e^{-ax_j^2}$. Why does this give convergence?
+\item (Step~2.) State the change-of-variables formula used and why $|\det M|=1$ (Ch.~7, (33)).
+\item (Step~4.) Carry out the substitution, with the limits of integration.
+\item (Ex.~8: look up a proof of (35).) The standard proof: with $J=\int_{-\infty}^\infty e^{-z^2}dz$,
+\[
+J^2=\iint e^{-(x^2+y^2)}dx\,dy=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2}r\,dr\,d\theta=2\pi\cdot\tfrac12=\pi .
+\]
+\item Check (31) for $n=1$, $H=(h)$, and for $H=I$.
+\item Where does the proof use that $H$ is positive rather than merely self-adjoint? What happens to the
+integral if some $a_j\le0$?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Third proof of Theorem 9, via (36)}
+Apply (31) to $H=tA+(1-t)B$, with $A,B$ real positive:
+\[
+\frac{\pi^{n/2}}{\sqrt{\det(tA+(1-t)B)}}=\int_{\R^n}e^{-(x,(tA+(1-t)B)x)}dx
+=\int_{\R^n}e^{-t(x,Ax)}e^{-(1-t)(x,Bx)}dx.\tag{36}
+\]
+By H\"older's inequality $\int fg\,dx\le\bigl(\int f^pdx\bigr)^{1/p}\bigl(\int g^qdx\bigr)^{1/q}$, where
+$\frac1p+\frac1q=1$, applied to $f=e^{-t(x,Ax)}$, $g=e^{-(1-t)(x,Bx)}$, $p=1/t$, $q=1/(1-t)$, the right side of
+(36) is not greater than
+\[
+\Bigl(\int_{\R^n}e^{-(x,Ax)}dx\Bigr)^t\Bigl(\int_{\R^n}e^{-(x,Bx)}dx\Bigr)^{1-t}
+=\Bigl(\frac{\pi^{n/2}}{\sqrt{\det A}}\Bigr)^t\Bigl(\frac{\pi^{n/2}}{\sqrt{\det B}}\Bigr)^{1-t}
+=\frac{\pi^{n/2}}{\sqrt{(\det A)^t(\det B)^{1-t}}}.
+\]
+Since this is an upper bound for (36), (24) follows \gapref{gap:holder}.
+\end{result}
+
+\begin{remark}
+The book (p.~158) begins ``We take in formula (35), $H=tA+(1-t)B$''; it means formula (31).
+\end{remark}
+
+\begin{gap}[Filling in the third proof]\label{gap:holder}
+\begin{enumerate}[(a)]
+\item Check $f^p=e^{-(x,Ax)}$, $g^q=e^{-(x,Bx)}$ and $\frac1p+\frac1q=1$. For which $t$ is H\"older's inequality
+applicable, and why are the excluded values trivial for (24)?
+\item Carry out the last step: from $\pi^{n/2}/\sqrt{\det(tA+(1-t)B)}\le\pi^{n/2}/\sqrt{(\det A)^t(\det B)^{1-t}}$
+deduce (24). Watch the direction of the inequality.
+\item (H\"older from Young.) Prove $uv\le u^p/p+v^q/q$ for $u,v\ge0$ from Ex.~\ref{gap:thm9b}(c), and deduce
+H\"older's inequality by applying it to $u=f/\nrm f_p$, $v=g/\nrm g_q$ and integrating. So the second and
+third proofs of Theorem~9 rest on the same scalar inequality.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Second proof of Theorem 10, (37), (37)$'$}
+In (31) write $x=ue_1+z$, where $u$ is the first component of $x$ and $z$ the rest. Then
+$(x,Hx)=h_{11}u^2+2ul(z)+(z,H_{11}z)$, where $l(z)$ is a linear function of $z$ and $H_{11}$ is $H$ with its
+first row and column removed. So
+\[
+\frac{\pi^{n/2}}{\sqrt{\det H}}=\iint e^{-h_{11}u^2-2ul-(z,H_{11}z)}du\,dz.\tag{37}
+\]
+Changing $u$ to $-u$ gives the same value with $+2ul$ in the exponent. Adding and dividing by $2$,
+\[
+\frac{\pi^{n/2}}{\sqrt{\det H}}=\iint e^{-h_{11}u^2-(z,H_{11}z)}\,\frac{c+c^{-1}}2\,du\,dz,\tag{37$'$}
+\]
+where $c=e^{2ul}$. Since $c>0$, $\frac{c+c^{-1}}2\ge1$, so (37)$'$ is bounded below by
+\[
+\iint e^{-h_{11}u^2}e^{-(z,H_{11}z)}du\,dz=\frac{\pi^{1/2}}{\sqrt{h_{11}}}\,\frac{\pi^{(n-1)/2}}{\sqrt{\det H_{11}}},
+\]
+both factors evaluated by (31). Hence $\det H\le h_{11}\det H_{11}$, and (27) follows by induction on the size
+of $H$ \gapref{gap:thm10b}.
+\end{result}
+
+\begin{remark}
+The book (p.~159) uses $H_{11}$ without defining it.
+\end{remark}
+
+\begin{gap}[Filling in the second proof of Theorem 10]\label{gap:thm10b}
+\begin{enumerate}[(a)]
+\item Verify the decomposition of $(x,Hx)$, with $l(z)=\sum_{j\ge2}h_{1j}z_j$. Why is $H_{11}$ positive, so
+that (31) applies to it? (Ex.~\ref{gap:thm8}(b).)
+\item Justify the substitution $u\to-u$ and the inequality $c+c^{-1}\ge2$ (it is $(\sqrt c-1/\sqrt c)^2\ge0$).
+\item Derive $\det H\le h_{11}\det H_{11}$ and write out the induction.
+\item (Equality.) Show $\det H=h_{11}\det H_{11}$ iff $l\equiv0$, that is, $h_{1j}=0$ for $j\ge2$.
+\item (Algebraic proof of the same inequality.) Complete the square in $u$ as in Ch.~8, (12):
+$(x,Hx)=h_{11}\bigl(u+l(z)/h_{11}\bigr)^2+(z,H_{11}z)-l(z)^2/h_{11}$. Deduce
+$\det H=h_{11}\det\bigl(H_{11}-h_{11}^{-1}ww^T\bigr)$ with $w=(h_{12},\dots,h_{1n})$, and then
+$\det H\le h_{11}\det H_{11}$ from Theorem~16 below (weak form), since $H_{11}-h_{11}^{-1}ww^T\le H_{11}$ and both
+are positive.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Eigenvalues}
+%======================================================================
+
+\subsection*{Warm-ups}
+$H$ and $H_3$ are as before. In addition
+\[
+C=\begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix},\qquad
+N=\begin{pmatrix}3&0\\0&5\end{pmatrix}.
+\]
+
+\begin{warm}[Lemma~13 on $C$]\label{w:inertia}
+Check $(Cu,u)=(u_1+u_2+u_3)^2-\nrm u^2$. Find the eigenvalues of $C$, and $p_+(C)$, $p_-(C)$. Give a subspace
+of dimension $p_+(C)$ on which $(Cu,u)$ is positive and one of dimension $p_-(C)$ on which it is negative.
+What is $(Ce_1,e_1)$?
+\end{warm}
+
+\begin{warm}[Theorems~14 and 15 on $C$]\label{w:interlaceC}
+\begin{enumerate}[(a)]
+\item Let $V=\{u:u_3=0\}$. Write the matrix of $B$ in the basis $e_1,e_2$ of $V$, find its eigenvalues and
+$p_\pm(B)$, and check (38)$_\pm$ and (39).
+\item Let $V=\{u:u_1+u_2+u_3=0\}$. Use the formula of Warm-up~\ref{w:inertia} to find $(Bv,v)$ for $v\in V$.
+What is $B$? Check (38)$_\pm$ and (39).
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Principal minors of $H_3$]\label{w:interlaceH}
+Check $\det(H_3-\lambda I)=(2-\lambda)\bigl((2-\lambda)^2-2\bigr)$ and list the eigenvalues of $H_3$. Find the
+eigenvalues of the first and of the second principal minor ($H_3$ with row and column $1$, respectively $2$,
+removed) and check (39) for each.
+\end{warm}
+
+\begin{warm}[Theorems~16 and 17]\label{w:weyl}
+Take $M=H$ and $N$ as above. Show $M<N$. List the eigenvalues $m_j$, $n_j$ and check (41). Find the
+eigenvalues of $N-M$ and $\nrm{N-M}$, and check (44).
+\end{warm}
+
+\begin{warm}[Theorem~18; Book Ex.~11 on an example]\label{w:wh}
+\begin{enumerate}[(a)]
+\item For the same $M$, $N$ compute both sides of (45). Compute $\tr(NM)$ and $\sum n_jm_j$ and check (47)$'$.
+Compute also the sum with the $n_j$ in the opposite order.
+\item For $m=(1,2,3)$ compute $\sum n_{p_j}m_j$ for all six arrangements of the numbers $4,5,6$. Which
+arrangement gives the largest sum, and which the smallest?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Theorem~19 on a segment]\label{w:concave}
+Let $L=H$ and $M=\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}$. Find the eigenvalues of $L$, of $M$, and of
+$tL+(1-t)M$ for $0\le t\le1$. Check (52) and (52)$'$. What happens at $t=\tfrac12$?
+\end{warm}
+
+\begin{result}{Lemma 13}
+Let $A$ be a self-adjoint map of a Euclidean space $U$ into itself. Denote by $p_+(A)$ the number of positive
+eigenvalues of $A$, and by $p_-(A)$ the number of its negative eigenvalues. Then
+
+$p_+(A)=$ maximum dimension of a subspace $S$ of $U$ such that $(Au,u)$ is positive on $S$;
+
+$p_-(A)=$ maximum dimension of a subspace $S$ of $U$ such that $(Au,u)$ is negative on $S$.
+\end{result}
+
+\begin{outline}
+``This follows from the minmax characterization of the eigenvalues of $A$; see Ch.~8, Theorem~10, as well as
+Ch.~8, Lemma~2'' \gapref{gap:lemma13}.
+\end{outline}
+
+\begin{gap}[Proof of Lemma 13]\label{gap:lemma13}
+Eigenvalues are counted with multiplicity. ``Positive on $S$'' means $(Au,u)>0$ for all $u\ne0$ in $S$.
+\begin{enumerate}[(a)]
+\item (Direct proof.) Let $f_1,\dots,f_n$ be an orthonormal basis of eigenvectors, $Af_i=a_if_i$. Show
+$(Au,u)$ is positive on $S_+=\spn\{f_i:a_i>0\}$ and $\le0$ on $S_{\le}=\spn\{f_i:a_i\le0\}$, using (5). If
+$\dim S>p_+(A)$, show $S\cap S_\le\ne\{0\}$ because $\dim S+\dim S_\le>n$.
+\item (From Ch.~8, Lemma~2.) In the real case, by Ch.~8, Theorem~4$'$ the quadratic form $(u,Au)$ is
+$\sum a_iz_i^2$ in suitable coordinates, so the numbers $p_\pm$ of Ch.~8, Theorem~1 are $p_\pm(A)$.
+\item (From minmax.) Use the maxmin form of Ch.~8, Theorem~10,
+\[a_j=\max_{\dim S=n-j+1}\ \min_{x\in S,\,x\ne0}R_A(x):\] a subspace of dimension $d$ on which $(Au,u)>0$ exists
+iff $a_{n-d+1}>0$.
+\item Deduce the statement for $p_-$ by replacing $A$ with $-A$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 14}
+Let $U$ and $A$ be as in Lemma~13, and let $V$ be a subspace of $U$ whose dimension is one less than the
+dimension of $U$: $\dim V=\dim U-1$. Denote by $P$ orthogonal projection onto $V$. Then $PAP$ is a self-adjoint
+map of $U$ into $U$ that maps $V$ into $V$; denote by $B$ the restriction of $PAP$ to $V$. Then
+\[
+p_+(A)-1\le p_+(B)\le p_+(A)\tag*{(38)$_+$}
+\]
+and
+\[
+p_-(A)-1\le p_-(B)\le p_-(A).\tag*{(38)$_-$}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Let $T$ be a subspace of $V$ of dimension $p_+(B)$ on which $B$ is positive: $(Bv,v)>0$ for $v\ne0$ in
+$T$. By the definition of $B$, $0<(PAPv,v)=(APv,Pv)$. Since $v\in V$, $Pv=v$. So $A$ is positive on $T$, and
+$p_+(B)\le p_+(A)$ by Lemma~13.
+\item Choose a subspace $S$ of $U$ of dimension $p_+(A)$ on which $A$ is positive, and put $T=S\cap V$.
+Claim: $\dim S-1\le\dim T$. If $S\subset V$ this is clear. If not, take a basis $s_1,\dots,s_k$ of $S$ with
+$s_1\notin V$. Then there are scalars $a_2,\dots,a_k$ such that $s_2-a_2s_1,\dots,s_k-a_ks_1$ belong to $V$,
+and these are linearly independent \gapref{gap:thm14}.
+\item $B$ is positive on $T$: for $v\ne0$ in $T$, $(Bv,v)=(PAPv,v)=(APv,Pv)=(Av,v)>0$.
+\item Hence $p_+(B)\ge\dim T\ge\dim S-1=p_+(A)-1$. (38)$_-$ is proved similarly.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 14]\label{gap:thm14}
+\begin{enumerate}[(a)]
+\item Show $P^*=P$ (Ch.~7, or Ch.~8, (32)), that $PAP$ is self-adjoint and maps $V$ into $V$, and that $B$ is
+a self-adjoint map of the Euclidean space $V$.
+\item In step~2, find the scalars: with $n$ a unit vector orthogonal to $V$, $a_j=(s_j,n)/(s_1,n)$. Why is
+$(s_1,n)\ne0$, and why are the $s_j-a_js_1$ independent?
+\item Give a second proof of $\dim(S\cap V)\ge\dim S-1$ from
+$\dim(S\cap V)=\dim S+\dim V-\dim(S+V)$ (Ch.~1).
+\item Prove (38)$_-$ by applying (38)$_+$ to $-A$.
+\item Let $A=\diag(1,-1)$ on $\R^2$. Find lines $V$ for which $(p_+(B),p_-(B))$ equals $(1,0)$, $(0,1)$ and
+$(0,0)$. So all cases allowed by (38)$_\pm$ occur.
+\item In an orthonormal basis of $U$ whose first $n-1$ vectors span $V$, show the matrix of $B$ is the matrix
+of $A$ with the last row and column removed.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 15}
+Let $U$, $V$, $A$ and $B$ be as in Theorem~14. Denote the eigenvalues of $A$ as $a_1,\dots,a_n$ and those of $B$
+as $b_1,\dots,b_{n-1}$ (in increasing order). The eigenvalues of $B$ separate the eigenvalues of $A$:
+\[
+a_1\le b_1\le a_2\le\dots\le b_{n-1}\le a_n.\tag{39}
+\]
+\end{result}
+
+\begin{outline}
+Apply Theorem~14 to $A-c$ and $B-c$: the number of $b_i$ less than $c$ is not greater than the number of
+$a_i$ less than $c$, and at most one less. Claim $a_i\le b_i$: if not, choose $b_i<c<a_i$ and obtain a
+contradiction. Analogously $b_i\le a_{i+1}$ \gapref{gap:thm15}.
+\end{outline}
+
+\begin{result}{Special case (principal minors)}
+Take $U=\R^n$ with the standard Euclidean structure, $A$ any $n\times n$ self-adjoint matrix, $i$ between $1$
+and $n$, and $V$ the set of all vectors whose $i$th component is zero. Then the eigenvalues of the $i$th
+principal minor of $A$ (the matrix $A$ with its $i$th row and column removed) separate the eigenvalues of $A$.
+\end{result}
+
+\begin{remark}
+The book (p.~162) says ``Theorem~14 says that the eigenvalues of the $i$th principal minor of $A$ separate the
+eigenvalues of $A$''. That statement is Theorem~15.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 15]\label{gap:thm15}
+\begin{enumerate}[(a)]
+\item Show that the map obtained from $A-cI$ by the construction of Theorem~14 is $B-cI_V$. Show
+$p_-(A-cI)$ is the number of $a_i$ less than $c$. State (38)$_-$ for $A-cI$ in these terms.
+\item Suppose $b_i<a_i$ and choose $b_i<c<a_i$. Show at least $i$ of the $b$'s and at most $i-1$ of the $a$'s
+are less than $c$, contradicting $p_-(B-c)\le p_-(A-c)$.
+\item Suppose $a_{i+1}<b_i$ and choose $a_{i+1}<c<b_i$. Show at least $i+1$ of the $a$'s and at most $i-1$ of the
+$b$'s are less than $c$, contradicting $p_-(A-c)-1\le p_-(B-c)$.
+\item (Proof by minmax.) Show $a_i\le b_i$ directly from Ch.~8, (40): for $x\in V$, $(x,Bx)=(x,Ax)$, and the
+subspaces of $V$ of dimension $i$ are among those of $U$. Get $b_i\le a_{i+1}$ from the maxmin form.
+\item Check on $A=\begin{psmallmatrix}2&1&0\\1&2&1\\0&1&2\end{psmallmatrix}$, with eigenvalues
+$2-\sqrt2,\,2,\,2+\sqrt2$, and its third principal minor $\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, with
+eigenvalues $1,3$: $0.586\le1\le2\le3\le3.414$.
+\item (Sylvester's criterion.) Deduce from (39) by induction on $n$: a real symmetric matrix is positive iff
+its leading principal minors $\det(a_{ij})_{i,j\le k}$, $k=1,\dots,n$, are all positive. \emph{Hint:} if the
+$(n-1)\times(n-1)$ leading submatrix is positive, then $a_2\ge b_1>0$, and $\det A=\prod a_i>0$ forces $a_1>0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~9: codimension $m$]\label{gap:codim}
+Extend Theorem~14 to the case $\dim V=\dim U-m$, $m>1$.
+\begin{enumerate}[(a)]
+\item Show $p_\pm(A)-m\le p_\pm(B)\le p_\pm(A)$. \emph{Hint:} in step~2 of the proof,
+$\dim(S\cap V)\ge\dim S-m$ by Ex.~\ref{gap:thm14}(c).
+\item Deduce the extension of Theorem~15: $a_i\le b_i\le a_{i+m}$ for $i=1,\dots,n-m$.
+\item Alternatively choose subspaces $V=V_m\subset V_{m-1}\subset\dots\subset V_0=U$ with dimensions dropping by
+one, and show that the map $B_k$ built from $A$ and $V_k$ is the map built from $B_{k-1}$ and $V_k$. \emph{Hint:}
+the orthogonal projections satisfy $P_kP_{k-1}=P_{k-1}P_k=P_k$. Then apply Theorems~14 and~15 $m$ times.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 16}
+Let $M$ and $N$ denote self-adjoint $k\times k$ matrices satisfying
+\[
+M<N.\tag{40}
+\]
+Denote the eigenvalues of $M$, arranged in increasing order, by $m_1\le\dots\le m_k$, and those of $N$ by
+$n_1\le\dots\le n_k$. Then
+\[
+m_j<n_j,\qquad j=1,\dots,k.\tag{41}
+\]
+If (40) is weakened to $M\le N$, the same argument gives $m_j\le n_j$.
+\end{result}
+
+\begin{outline}
+\emph{First proof.} By the minmax principle, Ch.~8, Theorem~10, formula (40),
+\[
+m_j=\min_{\dim S=j}\max_{x\in S}\frac{(x,Mx)}{(x,x)},\qquad
+n_j=\min_{\dim S=j}\max_{x\in S}\frac{(x,Nx)}{(x,x)}.\tag*{(42)$_m$, (42)$_n$}
+\]
+Let $T$ be the subspace of dimension $j$ for which the minimum in (42)$_n$ is reached, and $y$ the vector in
+$T$, normalized by $\nrm y=1$, where $(x,Mx)/(x,x)$ achieves its maximum. Then by (42)$_m$, $m_j\le(y,My)$,
+while from (42)$_n$, $(y,Ny)\le n_j$. Since (40) means $(y,My)<(y,Ny)$ for all $y\ne0$, (41) follows
+\gapref{gap:thm16a}.
+\end{outline}
+
+\begin{gap}[Filling in the first proof of Theorem 16]\label{gap:thm16a}
+\begin{enumerate}[(a)]
+\item Justify each inequality in $m_j\le\max_{x\in T}R_M(x)=(y,My)<(y,Ny)\le\max_{x\in T}R_N(x)=n_j$. Why are
+the maximum over $T$ and the minimum over $S$ attained? (Ch.~8, gap exercise on Theorem~10.)
+\item Write out the weak version $M\le N\Rightarrow m_j\le n_j$.
+\item Show the converse fails: $M=\diag(2,0)$, $N=\diag(1,3)$ have $m=(0,2)$, $n=(1,3)$, but $N-M=\diag(-1,3)$ is
+not positive.
+\item Deduce: if $0<M\le N$ then $\det M\le\det N$, and $\tr M\le\tr N$ whenever $M\le N$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Second proof of Theorem 16, (43), (43)$'$}
+Connect $M$ and $N$ by a straight line:
+\[
+A(t)=M+t(N-M).\tag{43}
+\]
+Assume for a moment that the eigenvalues of $A(t)$ are distinct. By Ch.~9, Theorem~7 they depend
+differentiably on $t$, and Ch.~9, formula (24) gives the derivative. Since $A$ is self-adjoint, the
+eigenvector $l$ of $A^T$ in that formula can be identified with the eigenvector $h$ of $A$. Normalizing
+$\nrm h=1$, the derivative of the eigenvalue $a$ in $Ah=ah$ is
+\[
+\frac{da}{dt}=\Bigl(h,\frac{dA}{dt}h\Bigr).\tag{43$'$}
+\]
+Here $dA/dt=N-M$ is positive by hypothesis (40), so $da/dt>0$, $a(t)$ is increasing, and $a(0)<a(1)$. Since
+$A(0)=M$, $A(1)=N$, this proves (41) when $A(t)$ has distinct eigenvalues for all $t$ in $[0,1]$.
+
+If $A(t)$ has multiple eigenvalues for a finite set of $t$, the argument shows each $a_j(t)$ is increasing
+between two such values of $t$, which is enough. Or use the observation at the end of Ch.~9 that the
+degenerate matrices form a variety of codimension $2$ and can be avoided by changing $M$ by a small amount and
+passing to the limit \gapref{gap:thm16b}.
+\end{result}
+
+\begin{remark}
+The book (p.~163) says ``$dA/dt=N-M$ is positive according to hypothesis (41)''; the hypothesis is (40).
+\end{remark}
+
+\begin{gap}[Filling in the second proof]\label{gap:thm16b}
+\begin{enumerate}[(a)]
+\item Derive (43)$'$ directly, granting that $a(t)$ and a unit eigenvector $h(t)$ are differentiable (Ch.~9,
+Theorems~7 and~8). Differentiate $a=(h,Ah)$:
+$\dot a=(\dot h,Ah)+(h,\dot Ah)+(h,A\dot h)=(h,\dot Ah)+a\,\frac{d}{dt}(h,h)=(h,\dot Ah)$.
+\item When the eigenvalues are distinct for all $t\in[0,1]$, why does the $j$th smallest eigenvalue of $M$ move
+to the $j$th smallest of $N$? (The ordered eigenvalues are continuous, Ch.~9, Theorem~6, and never collide.)
+\item (Finite exceptional set.) Let $a_1(t)\le\dots\le a_k(t)$ be the ordered eigenvalues. They are continuous
+on $[0,1]$. If each is increasing on every subinterval free of exceptional points, show each is increasing on
+$[0,1]$.
+\item (The limiting argument.) Passing to the limit from perturbed $M$ gives only $m_j\le n_j$. Recover the
+strict inequality: choose $\eps>0$ with $M+\eps I<N$ (Theorem~1(vii)) and apply the weak result to $M+\eps I$
+and $N$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 17}
+Let $M$ and $N$ be self-adjoint $k\times k$ matrices, $m_j$ and $n_j$ their eigenvalues arrayed in increasing
+order. Then
+\[
+|n_j-m_j|\le\nrm{M-N}.\tag{44}
+\]
+\end{result}
+
+\begin{outline}
+Denote $\nrm{M-N}$ by $d$. ``It is easy to see'' that
+\[
+N-dI\le M\le N+dI.\tag{44$'$}
+\]
+Inequality (44) follows from (44)$'$ and (41) (in its weak form) \gapref{gap:thm17}.
+\end{outline}
+
+\begin{gap}[Theorem 17; (a) = Book Ex.~10 (solution in book appendix)]\label{gap:thm17}
+\begin{enumerate}[(a)]
+\item (Ex.~10.) Prove (44)$'$. By the Schwarz inequality and the definition of the norm,
+$(u,(M-N)u)\le\nrm u\nrm{(M-N)u}\le d\nrm u^2$, so $(u,Mu)\le(u,(N+dI)u)$. Interchange $M$ and $N$ for the
+other half.
+\item Show the eigenvalues of $N\pm dI$ are $n_j\pm d$, in the same order, and deduce (44) from the weak form of
+Theorem~16.
+\item Show (44) is sharp: $N=M+dI$. Also $M=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, $N=0$ gives
+$|n_j-m_j|=1=\nrm{M-N}$ for $j=1,2$.
+\item Conclude that each ordered eigenvalue $a_j(H)$ is a Lipschitz continuous function of the self-adjoint
+matrix $H$, with constant $1$. Compare Ch.~9, Theorem~6, which gives continuity only.
+\item Show (44) can be far from an equality: $M=\diag(0,1)$ and $N=\diag(1,0)$ have the same ordered
+eigenvalues, while $\nrm{M-N}=1$. Show the ordering matters: pairing the eigenvalues of $M=\diag(0,3)$ and $N=M$
+in opposite orders gives differences $3>\nrm{M-N}=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 18 (Wielandt--Hoffman)}
+Let $M$, $N$ be self-adjoint $k\times k$ matrices and $m_j$ and $n_j$ their eigenvalues arranged in increasing
+order. Then
+\[
+\sum(n_j-m_j)^2\le\nrm{N-M}_2^2,\tag{45}
+\]
+where $\nrm{N-M}_2$ is the Hilbert--Schmidt norm defined by
+\[
+\nrm C_2^2=\sum|c_{ij}|^2.\tag{46}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item $\nrm C_2^2=\tr C^*C$ (46)$'$, and for $C$ self-adjoint $\nrm C_2^2=\tr C^2$ (46)$''$. So (45) reads
+$\sum(n_j-m_j)^2\le\tr(N-M)^2$.
+\item Expanding both sides, using the linearity and commutativity of the trace:
+\[
+\sum n_j^2-2n_jm_j+m_j^2\le\tr N^2-2\tr(NM)+\tr M^2.\tag{47}
+\]
+\item By Ch.~6, Theorem~3 and the spectral mapping theorem, $\sum n_j^2=\tr N^2$ and $\sum m_j^2=\tr M^2$. So
+(47) can be restated as
+\[
+\sum n_jm_j\ge\tr(NM).\tag{47$'$}
+\]
+\item Fix $M$ and consider all self-adjoint $N$ whose eigenvalues are $n_1,\dots,n_k$. They form a bounded set
+in the space of self-adjoint matrices. By compactness there is among them a matrix $N_{\max}$ that renders the
+right side of (47)$'$ largest.
+\item By calculus: if $N(t)$ is a differentiable function whose values are self-adjoint matrices with
+eigenvalues $n_1,\dots,n_k$ and $N(0)=N_{\max}$, then
+\[
+\frac{d}{dt}\tr(N(t)M)\Big|_{t=0}=0.\tag{48}
+\]
+\item Let $A$ be any anti-self-adjoint matrix. By Ch.~9, Theorem~5(e), $e^{At}$ is unitary for real $t$. Define
+\[
+N(t)=e^{At}N_{\max}e^{-At}.\tag{49}
+\]
+``Clearly'' $N(t)$ is self-adjoint and has the same eigenvalues as $N_{\max}$.
+\item By Ch.~9, Theorem~5(d), $\frac{d}{dt}e^{At}=Ae^{At}=e^{At}A$, so
+$\frac{d}{dt}N(t)=e^{At}(AN_{\max}-N_{\max}A)e^{-At}$. Setting this into (48) at $t=0$:
+$\tr(AN_{\max}M-N_{\max}AM)=0$. By the commutativity of trace,
+\[
+\tr\bigl(A(N_{\max}M-MN_{\max})\bigr)=0.\tag{48$'$}
+\]
+\item The commutator of two self-adjoint matrices is anti-self-adjoint, so we may choose
+\[
+A=N_{\max}M-MN_{\max}.\tag{50}
+\]
+Then (48)$'$ says $\tr A^2=0$. By (46)$'$, for anti-self-adjoint $A$, $\tr A^2=-\sum|a_{ij}|^2$. So $A=0$: the
+matrices $N_{\max}$ and $M$ commute.
+\item Commuting self-adjoint matrices can be diagonalized simultaneously. The diagonal entries are $n_j$ and
+$m_j$ in some order, so
+\[
+\tr(N_{\max}M)=\sum n_{p_j}m_j,\tag{51}
+\]
+where $p_j$, $j=1,\dots,k$, is a permutation of $1,\dots,k$.
+\item The sum (51) is largest when the $n_j$ are arranged in the same order as the $m_j$, that is,
+increasingly (Book Ex.~11). This proves (47)$'$ for $N_{\max}$ and hence for all $N$
+\gapref{gap:wh}, \gapref{gap:rearr}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 18; (g) = Book Ex.~16]\label{gap:wh}
+\begin{enumerate}[(a)]
+\item Prove (46)$'$ and (46)$''$. Show $\tr(X^*Y)$ is a scalar product on the space of $k\times k$ matrices,
+and that the self-adjoint matrices form a real Euclidean space of dimension $k^2$ under $\tr(XY)$.
+\item Verify (47) and the passage to (47)$'$. Where is $\tr(MN)=\tr(NM)$ used?
+\item (Step~4.) Let $\mathcal N$ be the set of self-adjoint matrices with eigenvalues $n_1,\dots,n_k$. Show
+every $N\in\mathcal N$ has $\nrm N_2^2=\sum n_j^2$, so $\mathcal N$ is bounded. Show $\mathcal N$ is closed: if
+$N_i\to N$, the characteristic polynomials converge coefficientwise. Then $N\mapsto\tr(NM)$ is continuous and
+attains its maximum on $\mathcal N$ (Ch.~7, Theorem~16, as in the proof that the Rayleigh quotient attains its
+minimum).
+\item (Step~5.) Why does (48) hold? ($t=0$ is an interior maximum of the differentiable real function
+$t\mapsto\tr(N(t)M)$.)
+\item (Step~6, ``clearly''.) With $U=e^{At}$ unitary and $e^{-At}=U^{-1}=U^*$, show $N(t)=UN_{\max}U^*$ is
+self-adjoint and similar to $N_{\max}$.
+\item (Step~7.) Derive the formula for $\dot N(t)$ by the product rule, using
+$\frac{d}{dt}e^{-At}=-Ae^{-At}$, and derive (48)$'$ from $\tr(N_{\max}AM)=\tr(AMN_{\max})$.
+\item (Ex.~16.) Verify that the commutator (50) of two self-adjoint matrices is anti-self-adjoint:
+$(NM-MN)^*=MN-NM$.
+\item (Step~8.) For $A^*=-A$ show $\tr A^2=-\tr A^*A=-\nrm A_2^2$.
+\item (Step~9.) Cite Ch.~8, Theorem~6 for an orthonormal basis of common eigenvectors $f_i$ of $N_{\max}$ and
+$M$, and compute $\tr(N_{\max}M)=\sum_i(N_{\max}Mf_i,f_i)$ to get (51).
+\item Show (45) is an equality when $M$ and $N$ commute and have a common eigenbasis ordered the same way. Check
+on $M=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, $N=0$: both sides equal $2$.
+\item Compare Theorems~17 and~18: show $\nrm C\le\nrm C_2\le\sqrt k\,\nrm C$ for self-adjoint $C$
+(eigenvalues), and that neither of (44), (45) implies the other.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~11 (solution in book appendix): the rearrangement inequality]\label{gap:rearr}
+Let $m_1\le\dots\le m_k$. Show that (51) is largest when the $n_i$ are arranged in the same order as the $m_j$.
+\begin{enumerate}[(a)]
+\item Suppose that for a pair of indices $i<j$ the numbers paired with $m_i$, $m_j$ are $n$, $n'$ with $n>n'$.
+Show that interchanging them does not decrease the sum:
+$nm_i+n'm_j\le n'm_i+nm_j$, because the difference is $(n-n')(m_i-m_j)\le0$.
+\item Conclude by a finite number of interchanges that $\sum n_{p_j}m_j\le\sum n_jm_j$ for every permutation
+$p$, with the $n_j$ in increasing order.
+\item Show likewise that the sum is smallest when the two sequences are oppositely ordered. Applying
+(47)$'$ to $-N$, deduce the companion bound $\tr(NM)\ge\sum n_{k+1-j}m_j$, that is,
+$\nrm{N-M}_2^2\le\sum(n_{k+1-j}-m_j)^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 19}
+Denote by $e_{\min}(H)$ the smallest eigenvalue of a self-adjoint mapping $H$ in a Euclidean space. Then
+$e_{\min}$ is a \emph{concave} function of $H$: for $0\le t\le1$,
+\[
+e_{\min}(tL+(1-t)M)\ge te_{\min}(L)+(1-t)e_{\min}(M)\tag{52}
+\]
+for any pair of self-adjoint maps $L$ and $M$. Similarly, $e_{\max}(H)$ is a \emph{convex} function of $H$:
+for $0\le t\le1$,
+\[
+e_{\max}(tL+(1-t)M)\le te_{\max}(L)+(1-t)e_{\max}(M).\tag{52$'$}
+\]
+\end{result}
+
+\begin{outline}
+By Ch.~8, equation (37),
+\[
+e_{\min}(H)=\min_{\nrm x=1}(x,Hx).\tag{53}
+\]
+Let $y$ be a unit vector where $(x,Hx)$, with $H=tL+(1-t)M$, reaches its minimum. Then
+\begin{align*}
+e_{\min}(tL+(1-t)M)&=t(y,Ly)+(1-t)(y,My)\\
+&\ge t\min_{\nrm x=1}(x,Lx)+(1-t)\min_{\nrm x=1}(x,Mx)
+=te_{\min}(L)+(1-t)e_{\min}(M).
+\end{align*}
+Since $-e_{\max}(A)=e_{\min}(-A)$, the convexity of $e_{\max}$ follows \gapref{gap:thm19}.
+
+The main thrust of the argument: any function characterized as the minimum of a collection of \emph{linear}
+functions is concave.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 19]\label{gap:thm19}
+\begin{enumerate}[(a)]
+\item Where is $0\le t\le1$ used in the displayed inequality?
+\item Verify $-e_{\max}(A)=e_{\min}(-A)$ and derive (52)$'$ from (52).
+\item Prove the general principle: if $F(H)=\min_{\alpha}l_\alpha(H)$ with each $l_\alpha$ linear in $H$, then
+$F$ is concave. What are the $l_\alpha$ in (53)?
+\item Deduce $e_{\min}(L+M)\ge e_{\min}(L)+e_{\min}(M)$ and $e_{\max}(L+M)\le e_{\max}(L)+e_{\max}(M)$. Check
+with $L=\diag(1,0)$, $M=\diag(0,1)$: $e_{\min}(L+M)=1>0$.
+\item Show that the sum of the $j$ smallest eigenvalues is also concave. \emph{Hint:} prove
+$a_1+\dots+a_j=\min\sum_{i=1}^j(x_i,Hx_i)$ over orthonormal $x_1,\dots,x_j$. For ``$\le$'' take eigenvectors.
+For ``$\ge$'' apply Theorem~15 and Ex.~\ref{gap:codim}(b) to the subspace $V=\spn(x_1,\dots,x_j)$: the sum is
+the trace of the map $B$ on $V$, whose eigenvalues satisfy $b_i\ge a_i$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Representation of arbitrary mappings}
+%======================================================================
+
+\subsection*{Warm-ups}
+$H$, $K$, $P$ are the matrices of Section~1. In addition
+\[
+Z_2=\begin{pmatrix}1&2\\0&2\end{pmatrix},\qquad
+Z_3=\begin{pmatrix}1&3\\0&2\end{pmatrix},\qquad
+A=\begin{pmatrix}1&-2\\2&-1\end{pmatrix}.
+\]
+
+\begin{warm}[Theorem~20; Book Ex.~15 on an example]\label{w:parts}
+\begin{enumerate}[(a)]
+\item Find the self-adjoint and anti-self-adjoint parts of $Z_2$ and of $Z_3$.
+\item For each of $Z_2$, $Z_3$ decide whether $Z+Z^*$ is positive, and find the eigenvalues of $Z$. What does
+Theorem~20 say in each case?
+\item Do the same for $Z=\begin{psmallmatrix}1&-2\\2&1\end{psmallmatrix}$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Book Ex.~12 on an example]\label{w:inversepart}
+Compute $Z_2^{-1}$ and $Z_2^{-1}+(Z_2^{-1})^*$. Is the self-adjoint part of $Z_2^{-1}$ positive?
+\end{warm}
+
+\begin{warm}[Theorem~21 with $a=1$]\label{w:cayley}
+\begin{enumerate}[(a)]
+\item For $w=(1-z)/(1+z)$ compute $w$ at $z=1$, $2$, $i$, $-2$, and compare $|w|$ with $1$.
+\item Compute $W=(I-Z)(I+Z)^{-1}$ for $Z=Z_2$ and for $Z=Z_3$. Find $\nrm W$ in each case. (A matrix whose only
+nonzero column is $c$ has norm $\nrm c$.) Compare with Warm-up~\ref{w:parts}(b).
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Polar decomposition (Theorems~22 and 22$^*$)]\label{w:polar}
+\begin{enumerate}[(a)]
+\item Compute $AA^*$, its positive square root $R$, and $U=R^{-1}A$. Check that $U$ is orthogonal.
+\item Compute $A^*A$ and its positive square root $S$. Check $A=US$ with the same $U$. Is $A$ normal?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Singular values; Book Ex.~13 and 14 on examples]\label{w:svd}
+\begin{enumerate}[(a)]
+\item Find the singular values of $A$. Check that their product is $|\det A|$ and the sum of their squares is
+$\nrm A_2^2$. What is $\nrm A$? Find the eigenvalues of $A$ and compare their absolute values with the
+singular values.
+\item With $W=\frac1{\sqrt2}\begin{psmallmatrix}1&1\\1&-1\end{psmallmatrix}$ and $D=\diag(3,1)$, check $R=WDW^*$
+and find $V$ in (64).
+\item Let $A_0=\begin{psmallmatrix}1&1\\0&0\end{psmallmatrix}$. Compute $A_0A_0^*$ and $A_0^*A_0$ and their
+eigenvalues. Find the singular values and the eigenvalues of $A_0$. Find $R$ and all real orthogonal $U$ with
+$A_0=RU$.
+\item Let $F=\begin{psmallmatrix}1&1&0\\0&1&1\end{psmallmatrix}$, a map $\R^3\to\R^2$. Compute $FF^*$ and $F^*F$
+and compare their eigenvalues.
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Decomposition (54), (54)$'$}
+Every linear mapping $Z$ of a complex Euclidean space into itself can be decomposed, uniquely, as a sum of a
+self-adjoint mapping and an anti-self-adjoint one:
+\[
+Z=H+A,\tag{54}
+\]
+where
+\[
+H^*=H,\qquad A^*=-A.\tag{54$'$}
+\]
+If (54) and (54)$'$ hold, $Z^*=H^*+A^*=H-A$, so $H=\dfrac{Z+Z^*}2$ and $A=\dfrac{Z-Z^*}2$. $H$ is the
+\emph{self-adjoint part} of $Z$, $A$ the \emph{anti-self-adjoint part}.
+\end{result}
+
+\begin{remark}
+The book (p.~167) prints $A=\dfrac{Z^*-Z}2$. Solving $Z=H+A$, $Z^*=H-A$ gives $A=\dfrac{Z-Z^*}2$, as in Ch.~8, (35).
+\end{remark}
+
+\begin{result}{Theorem 20}
+Suppose the self-adjoint part of $Z$ is positive: $Z+Z^*>0$. Then the eigenvalues of $Z$ have positive real
+part.
+\end{result}
+
+\begin{outline}
+For any vector $h$,
+\[
+2\Re(Zh,h)=(Zh,h)+\overline{(Zh,h)}=(Zh,h)+(h,Zh)=(Zh,h)+(Z^*h,h)=((Z+Z^*)h,h).
+\]
+Since $Z+Z^*$ is positive, $(Zh,h)$ has positive real part for $h\ne0$. Let $h$ be an eigenvector of $Z$ of
+norm $1$, $Zh=zh$. Then $(Zh,h)=z$ has positive real part \gapref{gap:thm20}.
+\end{outline}
+
+\begin{remark}
+On p.~167 the statement reads ``Suppose the self-adjoint part $Z$ is positive'' (the word ``of'' is missing),
+and the proof says ``we assumed in Theorem~18''; it means Theorem~20.
+\end{remark}
+
+\begin{gap}[Theorem 20; (d) = Book Ex.~15 (solution in book appendix)]\label{gap:thm20}
+\begin{enumerate}[(a)]
+\item Check that $H=(Z+Z^*)/2$ and $A=(Z-Z^*)/2$ satisfy (54) and (54)$'$, and prove uniqueness (as in
+Ch.~8 for the self-adjoint part (1)).
+\item In the identity, which step uses conjugate symmetry of the scalar product and which the definition of
+the adjoint?
+\item Prove the weak version: if $Z+Z^*\ge0$, the eigenvalues of $Z$ have nonnegative real part.
+\item (Ex.~15.) Give an example of a $2\times2$ matrix $Z$ whose eigenvalues have positive real part but
+$Z+Z^*$ is not positive. \emph{Answer (book's):} $Z=\begin{psmallmatrix}1&a\\0&2\end{psmallmatrix}$ has
+eigenvalues $1,2$, and $Z+Z^*=\begin{psmallmatrix}2&a\\a&4\end{psmallmatrix}$ has determinant $8-a^2$, so it is
+not positive when $a\ge\sqrt8$.
+\item Show the converse of Theorem~20 does hold for normal $Z$. (Ch.~8, Theorem~8: diagonalize $Z$ in an
+orthonormal basis.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Second proof of Theorem 4, (55), (56)}
+Let $A$ and $B$ be self-adjoint, and assume $A$ and $AB+BA=S$ are positive. By Theorem~1, $A$ has a square
+root $A^{1/2}$ that is invertible. Multiply $AB+BA=S$ by $A^{-1/2}$ from the right and the left:
+\[
+A^{1/2}BA^{-1/2}+A^{-1/2}BA^{1/2}=A^{-1/2}SA^{-1/2}.\tag{55}
+\]
+With the abbreviation
+\[
+A^{1/2}BA^{-1/2}=Z\tag{56}
+\]
+this is
+\[
+Z+Z^*=A^{-1/2}SA^{-1/2}.\tag{55$'$}
+\]
+Since $S$ is positive, so is $A^{-1/2}SA^{-1/2}$ by Theorem~1. So $Z+Z^*>0$, and by Theorem~20 the eigenvalues of
+$Z$ have positive real part. By (56), $Z$ and $B$ are similar, so they have the same eigenvalues. Since $B$ is
+self-adjoint its eigenvalues are real, hence positive, and $B$ is positive by Theorem~1(iv)
+\gapref{gap:thm4second}.
+\end{result}
+
+\begin{gap}[Filling in the second proof of Theorem 4]\label{gap:thm4second}
+\begin{enumerate}[(a)]
+\item Verify (55) term by term. Why is $A^{-1/2}=(A^{1/2})^{-1}$ self-adjoint?
+\item Show $Z^*=A^{-1/2}BA^{1/2}$.
+\item Which part of Theorem~1 gives $A^{-1/2}SA^{-1/2}>0$?
+\item Compare with Ex.~\ref{gap:thm4}(f). Both proofs reduce to the sign of the eigenvalues of $B$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~12 (solution in book appendix)]\label{gap:inverse}
+Prove that if the self-adjoint part of $Z$ is positive, then $Z$ is invertible, and the self-adjoint part of
+$Z^{-1}$ is positive.
+\begin{enumerate}[(a)]
+\item If $Z$ were not invertible it would have the eigenvalue $0$, contradicting Theorem~20.
+\item For $h\ne0$ put $k=Z^{-1}h\ne0$. Then $(Z^{-1}h,h)=(k,Zk)=\overline{(Zk,k)}$ has positive real part.
+Conclude with the identity in the proof of Theorem~20 applied to $Z^{-1}$.
+\item Alternatively verify $Z^{-1}+(Z^{-1})^*=Z^{-1}(Z+Z^*)(Z^{-1})^*$ and use Theorem~1(iii).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Motivation for Theorem 21}
+Decomposing $Z$ into self-adjoint and anti-self-adjoint parts is analogous to writing a complex number as the
+sum of its real and imaginary parts, and the norm is analogous to the absolute value. For a complex number
+$a$ with positive real part,
+\[
+z\mapsto\frac{1-az}{1+\bar az}=w
+\]
+maps the right half-plane $\Re z>0$ onto the unit disc $|w|<1$.
+\end{result}
+
+\begin{remark}
+The book (p.~168) prints the denominator as $a+\bar az$. With that denominator $z=0$ goes to $1/a$, which
+lies outside the unit disc when $|a|<1$. The formula matching (57) is $(1-az)/(1+\bar az)$
+(Ex.~\ref{gap:thm21}(a)).
+\end{remark}
+
+\begin{result}{Theorem 21}
+Let $a$ be a complex number with $\Re a>0$. Let $Z$ be a mapping whose self-adjoint part $Z+Z^*$ is positive.
+Then
+\[
+W=(I-aZ)(I+\bar aZ)^{-1}\tag{57}
+\]
+is a mapping of norm less than $1$. Conversely, $\nrm W<1$ implies that $Z+Z^*>0$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item By Theorem~20 the eigenvalues $z$ of $Z$ have positive real part. So the eigenvalues $1+\bar az$ of
+$I+\bar aZ$ are $\ne0$, and $I+\bar aZ$ is invertible.
+\item For any $x$ put $y=(I+\bar aZ)^{-1}x$. Then $(I-aZ)y=Wx$ and $(I+\bar aZ)y=x$.
+\item $\nrm W<1$ means $\nrm{Wx}^2<\nrm x^2$ for all $x\ne0$. In terms of $y$:
+\[
+\nrm{y-aZy}^2<\nrm{y+\bar aZy}^2.\tag{58}
+\]
+\item Expanding both sides,
+\[
+\nrm y^2+|a|^2\nrm{Zy}^2-a(Zy,y)-\bar a(y,Zy)<\nrm y^2+|a|^2\nrm{Zy}^2+\bar a(Zy,y)+a(y,Zy).\tag{59}
+\]
+Cancelling and rearranging,
+\[
+0<(a+\bar a)\bigl[(Zy,y)+(y,Zy)\bigr]=2\Re a\,\bigl((Z+Z^*)y,y\bigr).\tag{60}
+\]
+\item Since $\Re a>0$ and $Z+Z^*>0$, (60) is true. Conversely, if (60) holds for all $y$, $Z+Z^*$ is positive
+\gapref{gap:thm21}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 21]\label{gap:thm21}
+\begin{enumerate}[(a)]
+\item (Scalar case.) For complex $z\ne-1/\bar a$ show
+$|1+\bar az|^2-|1-az|^2=4\,\Re a\,\Re z$. Conclude $|w|<1$ iff $\Re z>0$. Show the map is onto the disc by
+solving for $z$: $z=(1-w)/(a+\bar aw)$.
+\item (Step~1.) Show $1+\bar az=0$ would force $z=-a/|a|^2$, which has negative real part.
+\item (Step~3.) Why is ``$\nrm{Wx}<\nrm x$ for all $x\ne0$'' equivalent to $\nrm W<1$? (The maximum of
+$\nrm{Wx}$ on the unit sphere is attained, Ch.~7.) Why does $y$ range over all nonzero vectors as $x$ does?
+\item (Step~4.) Verify (59) and (60), using $(y,aZy)=\bar a(y,Zy)$ and $(y,Zy)=(Z^*y,y)$.
+\item (Converse.) The converse presupposes that $I+\bar aZ$ is invertible, so that $W$ is defined. Under
+that assumption, read the steps backwards.
+\item Check on $Z=zI$: $W=wI$ with $w$ as in (a), and $\nrm W=|w|$.
+\item For $a=1$ and $Z=H$ positive, show $W=(I-H)(I+H)^{-1}$ is self-adjoint with eigenvalues
+$(1-h_j)/(1+h_j)\in(-1,1)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 22}
+Let $A$ be a linear mapping of a complex Euclidean space into itself. Then $A$ can be factored as
+\[
+A=RU,\tag{61}
+\]
+where $R$ is a nonnegative self-adjoint mapping, and $U$ is unitary. When $A$ is invertible, $R$ is positive.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Let $A$ be invertible; then so is $A^*$. For $x\ne0$, $(AA^*x,x)=(A^*x,A^*x)=\nrm{A^*x}^2>0$. So $AA^*$ is
+positive, and by Theorem~1 it has a unique positive square root $R$:
+\[
+AA^*=R^2.\tag{62}
+\]
+\item Define $U=R^{-1}A$. Then $U^*=A^*R^{-1}$, and by (62) $UU^*=R^{-1}AA^*R^{-1}=R^{-1}R^2R^{-1}=I$. So $U$ is
+unitary, and $A=RU$ by the definition of $U$.
+\item When $A$ is not invertible, $AA^*$ is nonnegative and has a uniquely determined nonnegative square root
+$R$. Then
+\[
+\nrm{Rx}^2=(Rx,Rx)=(R^2x,x)=(AA^*x,x)=(A^*x,A^*x)=\nrm{A^*x}^2.\tag{63}
+\]
+\item If $Rx=Ry$ then $\nrm{R(x-y)}=0$, so by (63) $\nrm{A^*(x-y)}=0$ and $A^*x=A^*y$. Hence for $u=Rx$ in the
+range of $R$ we can define $Vu$ as $A^*x$. By (63) $V$ is an isometry; therefore it can be extended to the
+whole space as a unitary mapping \gapref{gap:polar}.
+\item By definition $A^*=VR$. Taking adjoints, $A=RV^*$, which is (61) with $V^*=U$.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~169 the display reads $(A^*x,A^*x)=\nrm{A^*_x}^2$, and on p.~170 ``therefore $A^*_x=A^*y$''; both mean
+$A^*x$. In (60) the book prints the right side as ``$2\Re a[Z+Z^*]y,y)$'' with unbalanced brackets.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 22]\label{gap:polar}
+\begin{enumerate}[(a)]
+\item (Steps 1--2.) Why is $A^*$ invertible when $A$ is? Why is $(R^{-1})^*=R^{-1}$? Why does $UU^*=I$ imply
+that $U$ is unitary (Ch.~8, proof of Theorem~9)?
+\item (Step~3.) Cite Ex.~\ref{gap:nonneg}(d) for the nonnegative square root.
+\item (Step~4.) Show $V$ is well defined and linear on the range of $R$, with $\nrm{Vu}=\nrm u$, and that $V$
+maps the range of $R$ onto the range of $A^*$.
+\item (Extension, omitted in the book.) By (63), $R$ and $A^*$ have the same nullspace, so their ranges have the
+same dimension. Hence the orthogonal complements of the two ranges have the same dimension. Map an
+orthonormal basis of the first complement to one of the second and extend linearly. Show the resulting $V$
+preserves norms on the whole space, so it is unitary, and that $VR=A^*$ still holds.
+\item (Uniqueness.) Show that in any factorization (61), $R^2=AA^*$, so $R$ is unique. Show $U$ is unique iff
+$A$ is invertible.
+\item Example: for $A=\begin{psmallmatrix}0&-2\\1&0\end{psmallmatrix}$ find $R=\diag(2,1)$,
+$U=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$. For $A=\begin{psmallmatrix}0&2\\0&0\end{psmallmatrix}$ find
+$R=\diag(2,0)$ and $U=\begin{psmallmatrix}0&1\\c&0\end{psmallmatrix}$ for any $|c|=1$.
+\item For $1\times1$ matrices (61) is $z=re^{i\theta}$. For invertible normal $A$ show $R$ and $U$ commute. (\emph{Hint:}
+$R$ is a function of $AA^*=A^*A$, which commutes with $A$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Singular value decomposition (64)}
+By the spectral representation theorem, $R=WDW^*$, where $D$ is diagonal and $W$ is unitary. Setting this into
+(61) gives $A=WDW^*U$. Denoting $W^*U$ as $V$,
+\[
+A=WDV,\tag{64}
+\]
+where $W$ and $V$ are unitary and $D$ is diagonal, with nonnegative entries. Equation (64) is the \emph{singular
+value decomposition} of $A$. The diagonal entries of $D$ are the \emph{singular values} of $A$; they are the
+nonnegative square roots of the eigenvalues of $AA^*$.
+\end{result}
+
+\begin{gap}[Filling in (64)]\label{gap:svd}
+\begin{enumerate}[(a)]
+\item Derive $R=WDW^*$ from Ch.~8, Theorem~4 (complex version of (24)$'$): the columns of $W$ are orthonormal
+eigenvectors of $R$. Why is $V=W^*U$ unitary?
+\item From (64) compute $AA^*=WD^2W^*$ and $A^*A=V^*D^2V$. So the columns of $W$ are eigenvectors of $AA^*$ and
+the columns of $V^*$ are eigenvectors of $A^*A$.
+\item Show $\nrm A$ is the largest singular value (Ch.~8, Theorem~13 with Ex.~\ref{gap:aastar}), $|\det A|$ is
+the product of the singular values, and $\nrm A_2^2$ is the sum of their squares.
+\item Show the singular values of a normal map are the absolute values of its eigenvalues. Show this fails in
+general: $\begin{psmallmatrix}0&2\\0&0\end{psmallmatrix}$ has singular values $2,0$ and eigenvalues $0,0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 22$^*$}
+Taking the adjoint of (61) gives $A^*=U^*R$ (61)$^*$. Denote $A^*$ as $B$ and $U^*$ as $M$. Then: every linear
+mapping $B$ of a complex Euclidean space can be factored as
+\[
+B=MS,
+\]
+where $S$ is self-adjoint and nonnegative, and $M$ is unitary.
+
+\emph{Note.} When $B$ maps a \emph{real} Euclidean space into itself, so do $S$ and $M$.
+\end{result}
+
+\begin{gap}[Filling in Theorem 22$^*$ and the Note]\label{gap:polar2}
+\begin{enumerate}[(a)]
+\item Derive Theorem~22$^*$ from Theorem~22 applied to $A=B^*$. Show $S=\sqrt{B^*B}$.
+\item Show that in $A=RU=MS$ one may take $M=U$ and $S=U^*RU$, and that $R=S$ iff $A$ is normal.
+\item (The Note.) For a real matrix $A$, show $AA^T$ is real symmetric and nonnegative, that its nonnegative
+square root $R$ is real (Ch.~8, Theorem~4$'$ gives a real orthonormal eigenbasis), and that the isometry $V$ of
+Ex.~\ref{gap:polar}(d) can be built on $\R^n$. So $U$ is real orthogonal.
+\item Geometric meaning in the real case: every linear map is a rotation or reflection followed by stretching
+along mutually orthogonal axes. Describe the image of the unit sphere under $A=WDV$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~13 and 14 (solutions in book appendix)]\label{gap:aastar}
+\begin{enumerate}[(a)]
+\item (Ex.~13.) Let $A$ be any mapping of a Euclidean space into itself. Show that $AA^*$ and $A^*A$ have the
+same eigenvalues with the same multiplicity. \emph{Hint 1:} by (61), $AA^*=R^2$ and
+$A^*A=U^*R^2U=U^{-1}(AA^*)U$, so they are similar. \emph{Hint 2 (book's):} when $A$ is invertible,
+$A^*A=A^{-1}(AA^*)A$. For noninvertible $A$ pass to the limit: the coefficients of the characteristic
+polynomials of $AA^*$ and $A^*A$ are continuous functions of $A$, they agree for invertible $A$, and
+$A+\eps I$ is invertible for all small $\eps\ne0$.
+\item (Ex.~14.) Let $A$ be a mapping of a Euclidean space $X$ into another Euclidean space $U$. Show that
+$AA^*$ and $A^*A$ have the same \emph{nonzero} eigenvalues with the same multiplicity. \emph{Hint (book's):} if
+$A^*Au=ru$, $r\ne0$, put $v=Au$. Then $v\ne0$ and $AA^*v=rv$. So $A$ maps the eigenspace of $A^*A$ for $r$
+one-to-one into the eigenspace of $AA^*$ for $r$, and $A^*$ maps back one-to-one. Compare dimensions.
+\item Show ``nonzero'' cannot be dropped in (b) when $\dim X\ne\dim U$: for
+$A=\begin{psmallmatrix}1&0\end{psmallmatrix}:\R^2\to\R^1$, $AA^*=(1)$ and $A^*A=\diag(1,0)$.
+\item Since $AA^*$ and $A^*A$ are self-adjoint, geometric and algebraic multiplicities agree. Where is that
+used in (b)?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 10 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item Loewner's theorem that every monotone matrix function has the form (19) (not proved in the book).
+\item The theorem of Herglotz and F.~Riesz on functions with positive imaginary part in the upper half-plane
+(Lax, \emph{Functional Analysis}).
+\item The claim that $s^{1/m}$ is a monotone matrix function for every $m>1$, not only powers of $2$ (follows
+from Loewner's theory; Ex.~\ref{gap:roots}(e) gives a direct proof).
+\item Theorem~7 of Schur on entrywise products (Appendix~4, via tensor products; Ex.~\ref{gap:schur} gives a
+direct proof).
+\item The differentiability of $\sqrt{A(t)}$ in Theorem~5 (Ex.~\ref{gap:sqrtdiff}).
+\item The calculus facts: concavity from the second derivative, (35), H\"older's inequality, change of
+variables in multiple integrals.
+\item Differentiation rules for matrix functions, $\frac{d}{dt}A^{-1}$, $\frac{d}{dt}\log\det Y$, $e^{At}$
+unitary for anti-self-adjoint $A$, differentiability of simple eigenvalues and formula (24) of Ch.~9 (all Ch.~9).
+\item ``The degenerate matrices form a variety of codimension 2'' (end of Ch.~9, heuristic).
+\item The use of Theorem~16 in mathematical physics (Ch.~11, Theorem~4).
+\item A far-reaching extension of Theorem~20 (Appendix~14).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:sqrt}(d) & 1 & yes & Theorem~1(vi) \\
+\ref{gap:nonneg} & 2 & no & Theorems~1, 4, 22 \\
+\ref{gap:symprod}(b) & 3 & yes & symmetrized product; Ex.~5 \\
+\ref{gap:roots} & 4 & yes & monotone matrix functions \\
+\ref{gap:thm5}(e) & 5 & yes & $s^2$ is not an mmf \\
+\ref{gap:mmf}(d),(e) & 6 & yes & criterion for (19) \\
+\ref{gap:hilbert}(c) & 7 & yes & Gram matrices \\
+\ref{gap:gauss}(d) & 8 & no & Theorem~12, (35) \\
+\ref{gap:codim} & 9 & no & extension of Theorems~14, 15 \\
+\ref{gap:thm17}(a) & 10 & yes & Theorem~17, (44)$'$ \\
+\ref{gap:rearr} & 11 & yes & Theorem~18, (51) \\
+\ref{gap:inverse} & 12 & yes & after Theorem~20 \\
+\ref{gap:aastar}(a) & 13 & yes & singular values \\
+\ref{gap:aastar}(b) & 14 & yes & singular values \\
+\ref{gap:thm20}(d) & 15 & yes & converse of Theorem~20 fails \\
+\ref{gap:wh}(g) & 16 & no & Theorem~18, (50) \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear, obvious, easy or ``similar'', or results it
+states without proof (uniqueness of the square root, the differentiability of $\sqrt{A(t)}$, Lemma~13,
+Theorem~7).
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~143--171; the solutions on pp.~290--293).
+\begin{itemize}
+\item p.~145: in the proof of (vii), ``We claim that $N$ is invertible'' should be ``positive''.
+\item p.~147: ``property (9), with $Q=R$'' should be $Q=R^{-1}$.
+\item p.~148: the formula for $\frac{d}{dt}A^{-1}$ lacks a minus sign; ``$A(t)$ is a decreasing function''
+should be $A^{-1}(t)$.
+\item p.~152: Exercise~6, ``for $\Im x>0$'' should be $\Im z>0$.
+\item p.~153: ``$(e_i,e_j)_H=(e_i,He_j)=h_{ij}$'' is off by a conjugation in the complex case; by (20) the entry
+is $(e_j,e_i)_H=h_{ij}$.
+\item p.~154: ``Take the algorithm of both sides'' should be logarithm.
+\item p.~155: (26) ``is positive'' should be nonnegative.
+\item p.~158: the display labelled (34) after (35) should be (34)$'$; ``We take in formula (35)'' should be (31).
+\item p.~159: $H_{11}$ is used without definition.
+\item p.~162: ``Theorem~14 says that the eigenvalues of the $i$th principal minor\dots'' should be Theorem~15.
+\item p.~163: ``according to hypothesis (41)'' should be (40).
+\item p.~167: $A=\frac{Z^*-Z}2$ should be $\frac{Z-Z^*}2$; ``the self-adjoint part $Z$'' should be ``of $Z$'';
+``assumed in Theorem~18'' should be Theorem~20.
+\item p.~168: the scalar map is printed with denominator $a+\bar az$; it should be $1+\bar az$.
+\item p.~169: unbalanced brackets in (60); $\nrm{A^*_x}^2$ should be $\nrm{A^*x}^2$.
+\item p.~170: ``$A^*_x=A^*y$'' should be $A^*x=A^*y$.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:classify} (a) $H$: $2x_1^2+2x_1x_2+2x_2^2$, eigenvalues $1,3$, positive. $K$: $(x_1+x_2)^2$, eigenvalues
+$0,2$, nonnegative but not positive; $x=(1,-1)$. $J$: $x_1^2+4x_1x_2+x_2^2$, eigenvalues $-1,3$, neither;
+$x=(1,-1)$ gives $-2$. $P$: $x_1^2+2x_1x_2+2x_2^2=(x_1+x_2)^2+x_2^2$, eigenvalues $(3\pm\sqrt5)/2$, positive.
+(b) $a=1$. At $(1,-1)$: $(x,Hx)=2=1\cdot\nrm x^2$, equality (eigenvector of the smallest eigenvalue). At
+$(1,1)$: $6\ge2$.
+(c) $Q^THQ=\begin{psmallmatrix}2&3\\3&6\end{psmallmatrix}$, trace $8$, determinant $3$, positive.
+$Q^TKQ=\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$, determinant $0$, nonnegative but not positive.
+$K^THK=\begin{psmallmatrix}6&6\\6&6\end{psmallmatrix}$, nonnegative but not positive.
+
+\ans{w:sqrt} (a) $P^2=\begin{psmallmatrix}2&3\\3&5\end{psmallmatrix}$; its positive square root is $P$, by
+uniqueness in Theorem~1(vi), since $P>0$. (b) Eigenvalues $16$ and $4$ with eigenvectors $(1,1)$ and $(1,-1)$;
+the positive square root is $\begin{psmallmatrix}3&1\\1&3\end{psmallmatrix}$ (eigenvalues $4,2$). The four
+square roots are $\pm\begin{psmallmatrix}3&1\\1&3\end{psmallmatrix}$ and
+$\pm\begin{psmallmatrix}1&3\\3&1\end{psmallmatrix}$ (eigenvalues $\pm4$, $\pm2$ in all sign combinations).
+(c) $K^2=2K$, so $\sqrt K=K/\sqrt2$.
+
+\ans{w:order} (a) $D-P=\begin{psmallmatrix}1&-1\\-1&2\end{psmallmatrix}$, trace $3$, determinant $1$, positive.
+(b) $P^{-1}=\begin{psmallmatrix}2&-1\\-1&1\end{psmallmatrix}$, $D^{-1}=\diag(\tfrac12,\tfrac14)$,
+$P^{-1}-D^{-1}=\begin{psmallmatrix}3/2&-1\\-1&3/4\end{psmallmatrix}$, trace $\tfrac94$, determinant $\tfrac18$,
+positive. They do not commute: $PD=\begin{psmallmatrix}2&4\\2&8\end{psmallmatrix}$ is not symmetric.
+(c) Neither: $D-H=\begin{psmallmatrix}0&-1\\-1&2\end{psmallmatrix}$ has determinant $-1$, so it has one
+positive and one negative eigenvalue.
+
+\ans{w:symprod} (a) $A$ is diagonal with positive entries; $B$ has trace $3$ and determinant $1$.
+$S=\begin{psmallmatrix}4&10\\10&18\end{psmallmatrix}$, determinant $-28$, not positive. $Ax=(2,-9)$,
+$Bx=(3,1)$, $(Ax,Bx)=-3$, $(x,Sx)=-6=2(Ax,Bx)$.
+(b) $A_1H+HA_1=\begin{psmallmatrix}4&3\\3&8\end{psmallmatrix}$, determinant $23$, positive; Theorem~4 then
+gives $H>0$, which is true. $A_1J+JA_1=\begin{psmallmatrix}2&6\\6&4\end{psmallmatrix}$, determinant $-28$, not
+positive; by Theorem~4 it could not be positive, since $A_1>0$ and $J$ is not positive.
+
+\ans{w:roots} (a) $M=\begin{psmallmatrix}2&3\\3&5\end{psmallmatrix}$, $N=\diag(4,16)$,
+$N-M=\begin{psmallmatrix}2&-3\\-3&11\end{psmallmatrix}$, determinant $13$, positive. $\sqrt M=P$, $\sqrt N=D$,
+and $P<D$ by Warm-up~\ref{w:order}(a).
+(b) $N'-P=\begin{psmallmatrix}1&-2\\-2&5\end{psmallmatrix}$, trace $6$, determinant $1$, positive.
+$N'^2=\begin{psmallmatrix}5&-9\\-9&50\end{psmallmatrix}$ and
+$N'^2-P^2=\begin{psmallmatrix}3&-12\\-12&45\end{psmallmatrix}$, determinant $-9$. So $P^2<N'^2$ is false; not
+even $P^2\le N'^2$ holds.
+
+\ans{w:gram} (a) The Gram matrix of $f_1,f_2$ is $H$.
+$G=\begin{psmallmatrix}2&1&1\\1&2&1\\1&1&2\end{psmallmatrix}$, $\det G=4$, eigenvalues $1,1,4$; positive, as the
+$f_i$ are independent.
+(b) $\begin{psmallmatrix}2&1&3\\1&2&3\\3&3&6\end{psmallmatrix}$, with nullvector $x=(1,1,-1)$: by (20)$'$,
+$(x,Gx)=\nrm{f_1+f_2-(f_1+f_2)}^2=0$.
+(c) $\begin{psmallmatrix}2&1\\1&4\end{psmallmatrix}$, determinant $7$, positive, as Theorem~7 predicts.
+$\begin{psmallmatrix}1&4\\4&1\end{psmallmatrix}$, determinant $-15$, not positive; no contradiction, since $J$
+is not positive.
+
+\ans{w:minors} $\det H_3=4$. The $2\times2$ principal determinants are $3$, $4$, $3$. All are positive, as are
+the diagonal entries.
+
+\ans{w:logdet} $tA+(1-t)B=\begin{psmallmatrix}1+t&t\\t&3-t\end{psmallmatrix}$, $g(t)=3+2t-2t^2$. The right side
+is $3^t3^{1-t}=3$. $g(t)-3=2t(1-t)\ge0$ on $[0,1]$, with equality only at $t=0,1$. At $t=\tfrac12$:
+$\tfrac72\ge3$.
+
+\ans{w:hadprod} (a) $\det H_0=32\le36$. $D=\diag(\tfrac12,\tfrac13)$,
+$B=\begin{psmallmatrix}1&1/3\\1/3&1\end{psmallmatrix}$, $\det B=\tfrac89=\tfrac{32}{36}$, eigenvalues
+$\tfrac23,\tfrac43$, and $\tfrac89\le\bigl(\tfrac22\bigr)^2=1$.
+(b) $4\le8$, and $4\le2\cdot3=6$.
+
+\ans{w:hadamard} $T_1$: $\det=25=5\cdot5$, equality (the columns are orthogonal). $T_2$: $\det=15<5\cdot5$;
+$T_2^TT_2=\begin{psmallmatrix}25&20\\20&25\end{psmallmatrix}$, determinant $225=15^2$. $T_3$:
+$\det=4<(\sqrt3)^3=3\sqrt3\approx5.196$.
+
+\ans{w:gauss} (a) $\pi/\sqrt3$ (the matrix is $H$, $\det H=3$) and $\pi/3$ (the matrix is
+$\begin{psmallmatrix}5&4\\4&5\end{psmallmatrix}$, determinant $9$). (b) $\pi^{3/2}/2$. (c) $3y_1^2+y_2^2$.
+(d) The matrix is $J$, which is not positive; the integrand does not decay along $x_2=-x_1$, and the
+integral diverges.
+
+\ans{w:inertia} Eigenvalues $2,-1,-1$; $p_+(C)=1$, $p_-(C)=2$. On $\spn((1,1,1))$, $(Cu,u)=2\nrm u^2>0$. On
+$\{u:u_1+u_2+u_3=0\}$, $(Cu,u)=-\nrm u^2<0$. $(Ce_1,e_1)=0$.
+
+\ans{w:interlaceC} (a) $B=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, eigenvalues $-1,1$, $p_+(B)=1$,
+$p_-(B)=1$. (38): $0\le1\le1$ and $1\le1\le2$. (39): $-1\le-1\le-1\le1\le2$.
+(b) $(Bv,v)=(Cv,v)=-\nrm v^2$, so $B=-I$ on $V$, with eigenvalues $-1,-1$; $p_+(B)=0$, $p_-(B)=2$. (38):
+$0\le0\le1$ and $1\le2\le2$. (39): $-1\le-1\le-1\le-1\le2$.
+
+\ans{w:interlaceH} Eigenvalues $2-\sqrt2,\ 2,\ 2+\sqrt2$. First principal minor: $H$, eigenvalues $1,3$, and
+$0.586\le1\le2\le3\le3.414$. Second principal minor: $\diag(2,2)$, eigenvalues $2,2$, and
+$0.586\le2\le2\le2\le3.414$.
+
+\ans{w:weyl} $N-M=\begin{psmallmatrix}1&-1\\-1&3\end{psmallmatrix}$, trace $4$, determinant $2$, positive.
+$m=(1,3)$, $n=(3,5)$: $1<3$ and $3<5$. The eigenvalues of $N-M$ are $2\pm\sqrt2$, so
+$\nrm{N-M}=2+\sqrt2\approx3.414$, and $|n_j-m_j|=2\le3.414$ for $j=1,2$.
+
+\ans{w:wh} (a) $\sum(n_j-m_j)^2=4+4=8\le\nrm{N-M}_2^2=1+1+1+9=12$. $\tr(NM)=6+10=16\le\sum n_jm_j=3+15=18$.
+Opposite order: $5\cdot1+3\cdot3=14\le16$.
+(b) $(4,5,6)$: $32$; $(4,6,5)$: $31$; $(5,4,6)$: $31$; $(5,6,4)$: $29$; $(6,4,5)$: $29$; $(6,5,4)$: $28$.
+Largest in the same order, smallest in the opposite order.
+
+\ans{w:concave} $L$ and $M$ both have eigenvalues $1,3$. $tL+(1-t)M=\begin{psmallmatrix}2&2t-1\\2t-1&2\end{psmallmatrix}$
+has eigenvalues $2\pm|2t-1|$. So $e_{\min}=2-|2t-1|\ge1=t\cdot1+(1-t)\cdot1$ and
+$e_{\max}=2+|2t-1|\le3$. At $t=\tfrac12$ the matrix is $2I$: $e_{\min}=e_{\max}=2$.
+
+\ans{w:parts} (a) $Z_2$: self-adjoint part $\begin{psmallmatrix}1&1\\1&2\end{psmallmatrix}=P$, anti-self-adjoint
+part $\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$. $Z_3$: $\begin{psmallmatrix}1&3/2\\3/2&2\end{psmallmatrix}$
+and $\begin{psmallmatrix}0&3/2\\-3/2&0\end{psmallmatrix}$.
+(b) $Z_2+Z_2^*=\begin{psmallmatrix}2&2\\2&4\end{psmallmatrix}$, determinant $4$, positive; eigenvalues $1,2$, as
+Theorem~20 requires. $Z_3+Z_3^*=\begin{psmallmatrix}2&3\\3&4\end{psmallmatrix}$, determinant $-1$, not positive;
+the eigenvalues are still $1,2$, so Theorem~20 has no converse.
+(c) $Z+Z^*=2I>0$; eigenvalues $1\pm2i$, real part $1$.
+
+\ans{w:inversepart} $Z_2^{-1}=\begin{psmallmatrix}1&-1\\0&1/2\end{psmallmatrix}$,
+$Z_2^{-1}+(Z_2^{-1})^*=\begin{psmallmatrix}2&-1\\-1&1\end{psmallmatrix}$, trace $3$, determinant $1$: positive.
+
+\ans{w:cayley} (a) $w=0$, $-\tfrac13$, $-i$, $-3$; $|w|<1$ for $z=1,2$ ($\Re z>0$), $|w|=1$ for $z=i$
+($\Re z=0$), $|w|>1$ for $z=-2$.
+(b) $Z_2$: $W=\begin{psmallmatrix}0&-2/3\\0&-1/3\end{psmallmatrix}$, $\nrm W=\sqrt5/3\approx0.745<1$. $Z_3$:
+$W=\begin{psmallmatrix}0&-1\\0&-1/3\end{psmallmatrix}$, $\nrm W=\sqrt{10}/3\approx1.054>1$. This matches
+Theorem~21: $Z_2+Z_2^*>0$, while $Z_3+Z_3^*$ is not positive.
+
+\ans{w:polar} (a) $AA^*=\begin{psmallmatrix}5&4\\4&5\end{psmallmatrix}$, $R=H$,
+$U=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$, and $UU^*=I$.
+(b) $A^*A=\begin{psmallmatrix}5&-4\\-4&5\end{psmallmatrix}$, $S=\begin{psmallmatrix}2&-1\\-1&2\end{psmallmatrix}$,
+$US=A$. $A$ is not normal: $AA^*\ne A^*A$.
+
+\ans{w:svd} (a) The eigenvalues of $AA^*$ are $9,1$, so the singular values are $3,1$. $3\cdot1=3=|\det A|$,
+$9+1=10=\nrm A_2^2$, $\nrm A=3$. The eigenvalues of $A$ are $\pm i\sqrt3$, of absolute value $\sqrt3$, which is
+neither $3$ nor $1$.
+(b) $V=W^*U=\frac1{\sqrt2}\begin{psmallmatrix}1&-1\\-1&-1\end{psmallmatrix}$.
+(c) $A_0A_0^*=\diag(2,0)$ and $A_0^*A_0=K$, both with eigenvalues $2,0$. Singular values $\sqrt2,0$; eigenvalues
+of $A_0$: $1,0$. $R=\diag(\sqrt2,0)$ and $U=\frac1{\sqrt2}\begin{psmallmatrix}1&1\\c&-c\end{psmallmatrix}$ with
+$c=\pm1$.
+(d) $FF^*=H$, eigenvalues $1,3$. $F^*F=\begin{psmallmatrix}1&1&0\\1&2&1\\0&1&1\end{psmallmatrix}$, eigenvalues
+$0,1,3$: the same nonzero eigenvalues.
+
+\end{document}

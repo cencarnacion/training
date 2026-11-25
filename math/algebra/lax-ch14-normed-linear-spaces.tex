@@ -1,0 +1,1441 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\cls}[1]{\{#1\}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\spn}{span}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 14\\[2pt]
+\large Normed Linear Spaces\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, theorem and corollary of Chapter~14 (book pp.~214--228) is stated with Lax's own label
+(Theorem~2, Lemma~5, Corollary~6$'$, equation~(13)$'$, \dots). Earlier chapters are cited as
+``Ch.~7, Theorem~16''. Lax's Chapter~14 has no section headings, so the sections below are
+topical and follow the order of the text. After each result the book's
+argument is outlined when it has steps worth separating. Every step the book skips (``clearly'',
+``obviously'', ``it follows'', ``fairly obvious'', or a result stated as a book exercise) is marked
+like \gapref{gap:basic} and points to a numbered \emph{gap exercise}. Gap exercises
+are numbered consecutively through the chapter. Doing all of them gives complete proofs from
+earlier material.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Standing assumptions.} As in the book, $X$ is a \emph{finite-dimensional} linear space over $\R$, except in
+Theorem~4 and Lemma~5, where the dimension is arbitrary, and in Theorem~11, where the scalars are complex and the
+dimension is arbitrary. (The proof of Theorem~12 does not use finite dimension either.)
+From analysis we assume the completeness of $\R$ (a bounded set of reals has an infimum and a supremum), the
+continuity of $t\mapsto t^p$ and of the logarithm, and elementary one-variable calculus. From earlier chapters we use:
+\begin{itemize}
+\item Ch.~1: quotient spaces $X/Z$; Ch.~2: the dual $X'$, the identification $X''=X$, the annihilator.
+\item Ch.~7, Theorem~1 (Schwarz inequality), Theorem~3 (triangle inequality for the Euclidean norm), Theorem~5
+(every linear function on a Euclidean space is $l(x)=(x,y)$), and Theorem~16 (in a finite-dimensional Euclidean space
+every Cauchy sequence converges and every bounded sequence has a convergent subsequence).
+\item Ch.~12, Theorem~4 (Hahn--Banach): if $p$ is a real-valued, positive homogeneous, subadditive function on a
+real linear space $X$, and $l$ is a linear function on a subspace $U$ with $l(u)\le p(u)$ for all $u\in U$, then $l$ can
+be extended to all of $X$ as a linear function with $l(x)\le p(x)$ for all $x\in X$.
+\end{itemize}
+
+\textbf{Notation.} Following Lax, a norm is written $\abs x$, the same symbol as absolute value; the Euclidean norm of
+Ch.~7 is written $\nrm x$. The norm induced on the dual is $\abs l'$ and on the second dual $\abs f''$; here the prime
+is part of the symbol for the norm and is not a derivative or a transpose. For $x=(a_1,\dots,a_n)$ and
+$y=(b_1,\dots,b_n)$ in $\R^n$, $xy=\sum a_jb_j$. A congruence class modulo a subspace $Z$ is written $\cls x$.
+
+\textbf{Misprints.} Most of the misprints in this chapter are on pp.~223--228. Each is corrected in the
+statement or outline where it occurs and is listed again in the final section.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (explicit
+vectors, norms and linear functions on $\R^2$ and $\R^3$) on which you compute the objects the section defines and
+check its statements by hand. They need only the definitions and statements of the section, so read those first,
+do the warm-ups, and then start on the proofs. Answers are in the last section; the numerical answers were checked by
+machine.
+
+%======================================================================
+\section{Norms, balls, distance}
+%======================================================================
+
+\subsection*{Warm-ups}
+In $\R^2$, for $x=(a_1,a_2)$, put $\abs x_1=\abs{a_1}+\abs{a_2}$ and $\abs x_\infty=\max(\abs{a_1},\abs{a_2})$. These
+are Examples (c) and (a) of the next section; take for granted here that they are norms. The vectors $u=(3,-4)$
+and $v=(1,2)$ are used throughout the chapter.
+
+\begin{warm}[The three properties on numbers]\label{w:props}
+Compute $\abs u$, $\abs v$, $\abs{u+v}$ and $\abs{-2u}$ in both norms. Check (ii) for the pair $u$, $v$ and (iii)
+for $x=u$, $k=-2$.
+\end{warm}
+
+\begin{warm}[Three functions that are not norms]\label{w:notnorm}
+For $x=(a_1,a_2)$ let
+\[
+g_1(x)=\abs{a_1-a_2},\qquad g_2(x)=a_1^2+a_2^2,\qquad g_3(x)=\bigl(\sqrt{\abs{a_1}}+\sqrt{\abs{a_2}}\bigr)^2 .
+\]
+For each of them decide which of (i), (ii), (iii) fail, and give explicit vectors on which they fail.
+\end{warm}
+
+\begin{warm}[Distance and the triangle inequality]\label{w:dist}
+Compute the distance of $u$ and $v$ in both norms. With $z=(4,0)$, check (2) for $x=u$, $y=v$ in both norms. Now
+take $y=(3,0)$ instead, which is not on the segment from $u$ to $z$. Show that equality holds in (2) for
+$\abs\cdot_1$ and not for $\abs\cdot_\infty$.
+\end{warm}
+
+\begin{warm}[Balls]\label{w:balls}
+\begin{enumerate}[(a)]
+\item For each of the points $(\tfrac12,\tfrac13)$, $(\tfrac35,\tfrac35)$, $(1,0)$, $(-1,\tfrac12)$ and each of the
+two norms, decide whether the point lies in the open unit ball and whether it lies in the closed unit ball.
+\item Describe the ball $B(v,2)$ of the norm $\abs\cdot_\infty$ by inequalities on $a_1$ and $a_2$. Which of the
+points $(0,0)$, $(2,3)$, $u$ lie in $B(v,2)$ for $\abs\cdot_\infty$, and which for $\abs\cdot_1$?
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Motivation}
+By Ch.~12, Theorem~2, every open convex set $K$ containing the origin in a linear space $X$ over $\R$ is the set of
+$x$ with $p(x)<1$, where the gauge function $p$ of $K$ is subadditive, positive homogeneous, and positive except at
+the origin. A norm is such a function with one more property, evenness: $p(-x)=p(x)$.
+\end{result}
+
+\begin{defn}{Definition (norm, normed linear space), (1)}
+A \emph{norm} on a real linear space $X$ is a real-valued function $x\mapsto\abs x$ with the properties
+\begin{enumerate}[(i)]
+\item Positivity: $\abs x>0$ for $x\ne0$, $\abs0=0$.
+\item Subadditivity: $\abs{x+y}\le\abs x+\abs y$.
+\item Homogeneity: $\abs{kx}=\abs k\abs x$ for any real number $k$.
+\end{enumerate}
+These three properties are referred to as (1). A linear space with a norm is a \emph{normed linear space}.
+\end{defn}
+
+\begin{defn}{Definition (unit ball)}
+The set of $x$ with $\abs x<1$ is the \emph{open unit ball} around the origin; the set of $x$ with $\abs x\le1$ is the
+\emph{closed unit ball}.
+\end{defn}
+
+\begin{defn}{Definition (distance, open ball), (2)}
+The \emph{distance} of two vectors $x$ and $y$ is $\abs{x-y}$. It satisfies the \emph{triangle inequality}
+\[
+\abs{x-z}\le\abs{x-y}+\abs{y-z}.\tag{2}
+\]
+Given a point $y$ and a positive number $r$, the set of $x$ with $\abs{x-y}<r$ is the \emph{open ball of radius $r$,
+center $y$}, denoted $B(y,r)$.
+\end{defn}
+
+\begin{gap}[(b), (c) = Book Ex.~1; (d) = Book Ex.~2 (solution in book appendix)]\label{gap:basic}
+\begin{enumerate}[(a)]
+\item Show that (iii) alone gives $\abs0=0$ and $\abs{-x}=\abs x$, and that (ii) and (iii) give $\abs x\ge0$ for all $x$.
+(\emph{Hint:} $0=\abs{x+(-x)}\le2\abs x$.) So the content of (i) is that $\abs x=0$ only for $x=0$.
+\item (Ex.~1(a).) Show that the open and closed unit balls are convex: if $\abs x<1$, $\abs y<1$ and $0\le a\le1$, then
+$\abs{ax+(1-a)y}\le a\abs x+(1-a)\abs y<1$. Which of (i)--(iii) are used?
+\item (Ex.~1(b).) Show that the open and closed unit balls are symmetric with respect to the origin: if $x$ belongs to
+the ball, so does $-x$.
+\item (Ex.~2.) Prove (2). \emph{Hint:} $x-z=(x-y)+(y-z)$.
+\item Show that the distance is symmetric, $\abs{x-y}=\abs{y-x}$, vanishes only for $x=y$, and is translation invariant.
+Show $B(y,r)=y+rB(0,1)$, so every open ball is convex.
+\item (The link with Ch.~12.) Show that the gauge function of the open unit ball $K=\{\abs x<1\}$,
+$p_K(x)=\inf\{r>0:x/r\in K\}$, is $\abs x$. Conversely, let $K$ be an open convex set containing the origin with
+$K=-K$. Show its gauge function is even, and that it is a norm iff $K$ contains no ray $\{tx:t>0\}$, $x\ne0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Examples: the \texorpdfstring{$\ell^p$}{lp} norms}
+%======================================================================
+
+\subsection*{Warm-ups}
+The vectors are $u=(3,-4)$ and $v=(1,2)$ in $\R^2$, and $w=(1,-2,2)$ in $\R^3$.
+
+\begin{warm}[Three norms of two vectors]\label{w:three}
+Compute $\abs u_1$, $\abs u_2$, $\abs u_\infty$ and $\abs w_1$, $\abs w_2$, $\abs w_\infty$. Check on both vectors
+the chain $\abs x_\infty\le\abs x_2\le\abs x_1\le\sqrt n\,\abs x_2\le n\abs x_\infty$, with $n=2$ and $n=3$.
+\end{warm}
+
+\begin{warm}[Book Ex.~5 on an example]\label{w:plimit}
+For $x=(1,1)$ compute $\abs x_p$ for $p=1,2,4$ and for general $p$. What is the limit as $p\to\infty$, and what is
+$\abs x_\infty$? For $u$, check the bounds $\abs u_\infty\le\abs u_p\le2^{1/p}\abs u_\infty$ for $p=1$ and $p=2$.
+\end{warm}
+
+\begin{warm}[H\"older's inequality on numbers]\label{w:holder}
+Compute $uv$. Compute the right side of (8) for $x=u$, $y=v$ and $(p,q)=(2,2)$, and also for the limiting pairs
+$(1,\infty)$ and $(\infty,1)$. Check (8) in the three cases, for the pair $u$, $v$ and for the pair $u$, $-v$.
+\end{warm}
+
+\begin{warm}[The extremal vector (11)]\label{w:extremal}
+Take $p=4$, $q=\tfrac43$ and $x=(1,-2)$. Compute $\abs x_4$, the exponent $p/q$, the vector $z$ and the vector
+$y_0$ of (11). Check that $\abs{y_0}_{4/3}=1$ and $xy_0=\abs x_4$.
+\end{warm}
+
+\begin{warm}[The maximum (10) for $p=1,2,\infty$]\label{w:max}
+For $u$ find a vector $y$ with $\abs y_\infty=1$ and $uy=\abs u_1$; a vector $y$ with $\abs y_1=1$ and
+$uy=\abs u_\infty$; and a vector $y$ with $\abs y_2=1$ and $uy=\abs u_2$.
+\end{warm}
+
+\begin{warm}[Equality in subadditivity]\label{w:subeq}
+For each of the norms $\abs\cdot_1$, $\abs\cdot_2$, $\abs\cdot_\infty$ compare $\abs{u+v}$ with $\abs u+\abs v$. Do the
+same with $v'=(1,-2)$ in place of $v$. In which of the six cases does equality hold? Are $u$ and $v'$
+proportional?
+\end{warm}
+
+\begin{result}{Examples (a), (b), (c), (d); (3)--(6)}
+Let $X=\R^n$, $x=(a_1,\dots,a_n)$.
+\begin{enumerate}[(a)]
+\item $\abs x_\infty=\max_j\abs{a_j}$ (3). Properties (i) and (iii) are obvious; (ii) is ``easy to show''
+\gapref{gap:maxone}.
+\item The Euclidean norm $\abs x_2=\bigl(\sum\abs{a_j}^2\bigr)^{1/2}$ (4). Properties (i) and (iii) are obvious; (ii) is
+Ch.~7, Theorem~3.
+\item $\abs x_1=\sum\abs{a_j}$ (5). That this is a norm is Book Ex.~3 \gapref{gap:maxone}.
+\item For any real $p\ge1$, $\abs x_p=\bigl(\sum\abs{a_j}^p\bigr)^{1/p}$ (6). This includes (b) and (c), and (a) as
+the limit $p\to\infty$ (Book Ex.~5).
+\end{enumerate}
+\end{result}
+
+\begin{gap}[The max norm and the 1-norm; (b) = Book Ex.~3]\label{gap:maxone}
+\begin{enumerate}[(a)]
+\item Show $\abs x_\infty$ is subadditive: $\abs{a_j+b_j}\le\abs{a_j}+\abs{b_j}\le\abs x_\infty+\abs y_\infty$ for
+every $j$.
+\item (Ex.~3.) Show that $\abs x_1$ defined by (5) has all three properties (1).
+\item Sketch the closed unit balls of $\abs\cdot_\infty$, $\abs\cdot_2$, $\abs\cdot_1$ in $\R^2$: the square with vertices
+$(\pm1,\pm1)$, the disc, and the square with vertices $(\pm1,0)$, $(0,\pm1)$. Check Ex.~\ref{gap:basic}(b), (c) on
+the pictures.
+\item Prove, for $x\in\R^n$,
+\[
+\abs x_\infty\le\abs x_2\le\abs x_1\le\sqrt n\,\abs x_2\le n\abs x_\infty ,
+\]
+and show that each inequality is an equality for some $x\ne0$. \emph{Hint:} for $\abs x_2\le\abs x_1$ square both
+sides; for $\abs x_1\le\sqrt n\abs x_2$ apply the Schwarz inequality to $(\abs{a_1},\dots,\abs{a_n})$ and $(1,\dots,1)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1}
+$\abs x_p$ defined by (6) is a norm, that is, it has properties (1).
+\end{result}
+
+\begin{result}{H\"older's inequality (7)--(9)}
+Let $p$ and $q$ be positive numbers that satisfy
+\[
+\frac1p+\frac1q=1.\tag{7}
+\]
+Let $x=(a_1,\dots,a_n)$ and $y=(b_1,\dots,b_n)$ be two vectors. Then
+\[
+xy\le\abs x_p\,\abs y_q,\tag{8}
+\]
+where $xy=\sum a_jb_j$ (9) and $\abs x_p$, $\abs y_q$ are defined by (6). Equality holds in (8) iff $\abs{a_j}^p$ and
+$\abs{b_j}^q$ are proportional and $\sgn a_j=\sgn b_j$, $j=1,\dots,n$.
+For $p=q=2$, (8) is the Schwarz inequality (Ch.~7, Theorem~1).
+\end{result}
+
+\begin{remark}
+The book gives no proof of H\"older's inequality (Book Ex.~4: ``prove or look up a proof''). In the equality
+statement, ``$\abs{a_j}^p$ and $\abs{b_j}^q$ are proportional'' means that one of the vectors
+$(\abs{a_j}^p)$, $(\abs{b_j}^q)$ is a nonnegative multiple of the other, and ``$\sgn a_j=\sgn b_j$'' is to be read as
+$a_jb_j\ge0$ (Ex.~\ref{gap:holder}(d)).
+\end{remark}
+
+\begin{gap}[= Book Ex.~4: H\"older's inequality]\label{gap:holder}
+\begin{enumerate}[(a)]
+\item Show that (7) with $p,q>0$ forces $p>1$ and $q>1$, and that
+$q=\dfrac p{p-1}$, $(p-1)(q-1)=1$, $\dfrac pq=p-1$, $1+\dfrac pq=p$.
+\item (Young's inequality.) For real $a,b\ge0$ show
+\[
+ab\le\frac{a^p}p+\frac{b^q}q ,\qquad\text{with equality iff }a^p=b^q .
+\]
+\emph{Hint:} fix $b>0$ and minimize $f(a)=a^p/p+b^q/q-ab$ over $a\ge0$. $f'(a)=a^{p-1}-b$ vanishes only at
+$a=b^{1/(p-1)}=b^{q/p}$, where $f$ changes from decreasing to increasing, and $f(b^{q/p})=b^q/p+b^q/q-b^{q/p+1}=0$ by
+(a).
+\item Prove (8). If $x=0$ or $y=0$ there is nothing to prove. Otherwise, by homogeneity, reduce to
+$\abs x_p=\abs y_q=1$. Then
+\[
+xy\le\sum\abs{a_j}\abs{b_j}\le\sum\Bigl(\frac{\abs{a_j}^p}p+\frac{\abs{b_j}^q}q\Bigr)=\frac1p+\frac1q=1 .
+\]
+\item (Equality.) Show that for $x\ne0$, $y\ne0$ equality holds in (8) iff $a_jb_j\ge0$ for all $j$ and
+$\abs{a_j}^p/\abs x_p^p=\abs{b_j}^q/\abs y_q^q$ for all $j$. Note that then $a_j=0$ iff $b_j=0$, so the signs agree in
+the literal sense. What happens when $x=0$ or $y=0$?
+\item Check that for $p=q=2$ this is the Schwarz inequality with its case of equality.
+\item (The limiting pair $p=1$, $q=\infty$.) Show directly that $xy\le\abs x_1\abs y_\infty$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~5 (solution in book appendix)]\label{gap:plimit}
+\begin{enumerate}[(a)]
+\item Show $\abs x_\infty^p\le\abs x_p^p\le n\abs x_\infty^p$, hence
+$\abs x_\infty\le\abs x_p\le n^{1/p}\abs x_\infty$.
+\item Conclude $\abs x_\infty=\lim_{p\to\infty}\abs x_p$, with $\abs x_\infty$ defined by (3).
+\item Show that $\abs x_p$ is a nonincreasing function of $p$: if $1\le p\le r$ then $\abs x_r\le\abs x_p$.
+\emph{Hint:} normalize $\abs x_p=1$. Then every $\abs{a_j}\le1$, so $\abs{a_j}^r\le\abs{a_j}^p$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary (of H\"older's inequality), (10)}
+For any vector $x$,
+\[
+\abs x_p=\max_{\abs y_q=1}xy .\tag{10}
+\]
+\end{result}
+
+\begin{outline}
+By (8), $xy\le\abs x_p$ when $\abs y_q=1$. So it suffices to exhibit one vector $y_0$ with $\abs{y_0}_q=1$ and
+$xy_0=\abs x_p$. It is
+\[
+y_0=\frac z{\abs x_p^{p/q}},\qquad z=(c_1,\dots,c_n),\qquad c_j=\sgn a_j\,\abs{a_j}^{p/q}.\tag{11}
+\]
+``Clearly'' $\abs{y_0}_q=\abs z_q/\abs x_p^{p/q}$ (12), and
+$\abs z_q^q=\sum\abs{c_j}^q=\sum\abs{a_j}^p=\abs x_p^p$ (12)$'$. Combining,
+$\abs{y_0}_q=\abs x_p^{p/q}/\abs x_p^{p/q}=1$ (13). From (11),
+\[
+xy_0=\frac{xz}{\abs x_p^{p/q}}=\frac{\sum\abs{a_j}\abs{a_j}^{p/q}}{\abs x_p^{p/q}}
+=\frac{\sum\abs{a_j}^{1+p/q}}{\abs x_p^{p/q}}=\abs x_p^{p-p/q}=\abs x_p ,\tag{13$'$}
+\]
+where (7) was used to set $1+p/q=p$ \gapref{gap:corollary}.
+\end{outline}
+
+\begin{result}{Proof of Theorem 1 (subadditivity of $\abs x_p$)}
+For any two vectors $x$ and $z$, by (10),
+\[
+\abs{x+z}_p=\max_{\abs y_q=1}(x+z)y\le\max_{\abs y_q=1}xy+\max_{\abs y_q=1}zy=\abs x_p+\abs z_p .
+\]
+\end{result}
+
+\begin{gap}[Filling in the Corollary and Theorem 1]\label{gap:corollary}
+\begin{enumerate}[(a)]
+\item The vector $y_0$ in (11) is defined only for $x\ne0$. Dispose of $x=0$. Here $\sgn a=1,0,-1$ for $a>0$, $a=0$,
+$a<0$, so that $a\,\sgn a=\abs a$.
+\item Verify (12) (which property of the norm is it?) and (12)$'$.
+\item Verify each equality in (13)$'$. In the last one, $\sum\abs{a_j}^p=\abs x_p^p$ and $p-p/q=1$
+(Ex.~\ref{gap:holder}(a)).
+\item Check that $y_0$ is exactly the case of equality in H\"older's inequality: $\abs{c_j}^q=\abs{a_j}^p$ and
+$a_jc_j\ge0$.
+\item In the proof of Theorem~1, justify the middle inequality: the maximum of a sum of two functions is at most
+the sum of their maxima. State explicitly why (i) and (iii) hold for $\abs x_p$.
+\item The Corollary requires (7), so it proves Theorem~1 only for $p>1$. Which earlier exercise covers $p=1$?
+Show that (10) remains true for the pairs $(p,q)=(1,\infty)$ and $(\infty,1)$: for $p=1$ take $y_0$ with components
+$\pm1$; for $p=\infty$ take $y_0=\pm e_j$ with $\abs{a_j}=\abs x_\infty$.
+\item Numerical check with $p=3$, $q=3/2$, $x=(1,2)$: here $\abs x_3=9^{1/3}$, $z=(1,4)$, $y_0=(1,4)/9^{2/3}$. Verify
+$\abs{y_0}_{3/2}=1$ and $xy_0=9^{1/3}$.
+\item Show that for $0<p<1$ formula (6) does not define a norm: for $p=\tfrac12$, $x=(1,0)$, $y=(0,1)$ one gets
+$\abs{x+y}_{1/2}=4>2=\abs x_{1/2}+\abs y_{1/2}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Equivalence of norms}
+%======================================================================
+
+\subsection*{Warm-ups}
+On $\R^2$ let $N(x)=\abs{a_1}+2\abs{a_2}$ for $x=(a_1,a_2)$; it is a norm, by the same check as for
+$\abs x_1$. In these warm-ups $\abs x_1$, $\abs x_2$, $\abs x_\infty$ are the norms (5), (4), (3), $\nrm x=\abs x_2$,
+and $u=(3,-4)$.
+
+\begin{warm}[The constants in the proof of Theorem 2]\label{w:consts}
+Compute $N(e_1)$, $N(e_2)$ and the constant $c$ of (17) for the norm $N$. Find the minimum $m$ of $N$ on the
+Euclidean unit circle and the points where it is attained. Check $m\nrm u\le N(u)\le c\nrm u$. Find an $x\ne0$ with
+$N(x)=c\nrm x$.
+\end{warm}
+
+\begin{warm}[Best constants in $\R^2$]\label{w:best}
+Compute $\abs x_1/\abs x_\infty$ and $\abs x_1/\abs x_2$ for $x=u$, $x=(1,1)$ and $x=(1,0)$. Given that
+$\abs x_\infty\le\abs x_2\le\abs x_1$ for all $x$, what is the smallest $c$ for which (14) holds for the pair
+$\abs\cdot_1$, $\abs\cdot_\infty$ on $\R^2$? For the pair $\abs\cdot_1$, $\abs\cdot_2$?
+\end{warm}
+
+\begin{warm}[Nested balls]\label{w:nested}
+Let $B_1$ and $B_\infty$ be the open unit balls of $\abs\cdot_1$ and $\abs\cdot_\infty$ in $\R^2$. Which of the sets
+$\tfrac12B_\infty$, $B_1$, $B_\infty$ contain $p=(\tfrac25,\tfrac25)$, and which contain $q=(\tfrac35,\tfrac35)$?
+What is the smallest $r$ with $B_\infty\subseteq rB_1$?
+\end{warm}
+
+\begin{warm}[The constants grow with the dimension]\label{w:grow}
+For $x_n=(1,\dots,1)$ in $\R^n$ compute $\abs{x_n}_1$, $\abs{x_n}_2$, $\abs{x_n}_\infty$ for $n=4$ and $n=100$.
+\end{warm}
+
+\begin{defn}{Definition (equivalent norms), (14)}
+Two norms $\abs x_1$ and $\abs x_2$ in a finite-dimensional linear space $X$ are \emph{equivalent} if there is a
+constant $c$ such that for all $x$ in $X$
+\[
+\abs x_1\le c\abs x_2,\qquad\abs x_2\le c\abs x_1 .\tag{14}
+\]
+(Here the subscripts $1$, $2$ merely label two arbitrary norms.)
+\end{defn}
+
+\begin{result}{Theorem 2}
+In a finite-dimensional linear space, all norms are equivalent; that is, any two satisfy (14) with some $c$,
+depending on the pair of norms.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item $X$ is isomorphic to $\R^n$, $n=\dim X$, so take $X=\R^n$ \gapref{gap:thm2}. Let
+$\nrm x=\bigl(\sum_1^na_j^2\bigr)^{1/2}$, $x=(a_1,\dots,a_n)$ (15), be the Euclidean norm and $e_j$ the unit vectors, so
+that $x=\sum a_je_j$ (16).
+\item Let $\abs x$ be any other norm in $\R^n$. By subadditivity and homogeneity,
+$\abs x\le\sum\abs{a_j}\abs{e_j}$ (16)$'$.
+\item By the Schwarz inequality,
+$\abs x\le\bigl(\sum\abs{e_j}^2\bigr)^{1/2}\bigl(\sum a_j^2\bigr)^{1/2}=c\nrm x$ (17), with
+$c=\bigl(\sum\abs{e_j}^2\bigr)^{1/2}$. This is one half of (14).
+\item $\abs x$ is continuous with respect to the Euclidean distance: from $\abs x\le\abs{x-y}+\abs y$ and
+$\abs y\le\abs{x-y}+\abs x$ we get $\bigl|\abs x-\abs y\bigr|\le\abs{x-y}$, and with (17),
+$\bigl|\abs x-\abs y\bigr|\le c\nrm{x-y}$.
+\item The Euclidean unit sphere $S$, $\nrm x=1$, is compact (Ch.~7). So the continuous function $\abs x$ achieves its
+minimum $m$ on $S$. By (1), $\abs x>0$ at every point of $S$, so $m>0$:
+$0<m\le\abs x$ when $\nrm x=1$ (18).
+\item Both norms are homogeneous, so $m\nrm x\le\abs x$ for all $x$ in $\R^n$ (19). This is the other half of (14):
+every norm on $\R^n$ is equivalent to the Euclidean norm.
+\item Equivalence is transitive: two norms that are each equivalent to the Euclidean norm are equivalent to each
+other.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 2]\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item (Step 1.) Let $\phi:\R^n\to X$ be an isomorphism (Ch.~1). Show that for any norm $\abs\cdot$ on $X$,
+$a\mapsto\abs{\phi(a)}$ is a norm on $\R^n$, and that two norms on $X$ are equivalent iff the corresponding norms on
+$\R^n$ are. Which property of a norm needs $\phi$ to be one-to-one?
+\item (Step 2.) Prove (16)$'$ by induction on the number of terms.
+\item (Step 3.) Write out the application of the Schwarz inequality to the vectors $(\abs{a_1},\dots,\abs{a_n})$ and
+$(\abs{e_1},\dots,\abs{e_n})$ of $\R^n$.
+\item (Step 5.) What Ch.~7 proves is Theorem~16(ii). Deduce the statement used: \emph{a real-valued function $f$ on
+$\R^n$ that is continuous in the Euclidean distance attains its minimum on $S$}. Take $x_k\in S$ with
+$f(x_k)\to\inf_Sf$ (why is the infimum not $-\infty$ here?), pass to a subsequence converging to some $x$, show
+$\nrm x=1$ using $\bigl|\nrm{x_k}-\nrm x\bigr|\le\nrm{x_k-x}$, and conclude $f(x)=\inf_Sf$.
+\item (Step 6.) Derive (19) from (18): apply (18) to $x/\nrm x$ for $x\ne0$.
+\item (Step 7.) Suppose $\abs x_1\le c_1\nrm x$, $\nrm x\le c_1\abs x_1$, and the same for $\abs x_2$ with $c_2$. Show
+(14) holds with $c=c_1c_2$. Show that equivalence of norms is reflexive and symmetric as well.
+\item Read off from Ex.~\ref{gap:maxone}(d) the best constants $c$ in (14) for each pair among
+$\abs\cdot_\infty$, $\abs\cdot_2$, $\abs\cdot_1$ on $\R^n$: they are $\sqrt n$, $\sqrt n$ and $n$ for the pairs
+$(\infty,2)$, $(2,1)$, $(\infty,1)$. They grow with $n$.
+\item (Finite dimension is essential.) On the space of real sequences with only finitely many nonzero terms, define
+$\abs x_\infty$ and $\abs x_1$ by (3) and (5). Show they are norms and are not equivalent: for
+$x_n=(1,\dots,1,0,0,\dots)$ with $n$ ones, $\abs{x_n}_\infty=1$ and $\abs{x_n}_1=n$.
+\item (Geometric meaning.) Show that (14) holds iff the unit balls satisfy
+$c^{-1}B_2\subseteq B_1\subseteq cB_2$, where $B_i=\{x:\abs x_i<1\}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Convergence, completeness, local compactness}
+%======================================================================
+
+\subsection*{Warm-ups}
+All sequences and sets are in $\R^2$, with the norms $\abs\cdot_1$, $\abs\cdot_2$, $\abs\cdot_\infty$ of (5), (4), (3).
+
+\begin{warm}[One sequence, three norms]\label{w:seq}
+Let $x_n=(\tfrac1n,1-\tfrac1n)$ and $x=(0,1)$. Compute $\abs{x_n-x}$ in each of the three norms. For each norm find
+the smallest $n$ with $\abs{x_n-x}<\tfrac1{100}$.
+\end{warm}
+
+\begin{warm}[Bounded, not convergent]\label{w:bdd}
+Let $x_n=\bigl((-1)^n,\tfrac1n\bigr)$. Compute $\abs{x_n}_\infty$ and $\abs{x_{n+1}-x_n}_\infty$. Is the sequence
+bounded? Is it a Cauchy sequence? Name two convergent subsequences, as promised by Theorem~3(ii), and their limits.
+\end{warm}
+
+\begin{warm}[Closed? Bounded?]\label{w:closedbdd}
+For each set decide whether it is closed and whether it is bounded. When it is not closed, give a convergent
+sequence in the set whose limit is outside; when it is not bounded, give points of the set of arbitrarily large norm.
+(a) $\{x:\abs x_\infty<1\}$. (b) $\{x:\abs x_1=1\}$. (c) $\spn\{(1,2)\}$. (d) $\{(a_1,a_2):a_1a_2=1\}$.
+\end{warm}
+
+\begin{defn}{Definition (convergent sequence)}
+A sequence $\{x_n\}$ in a normed linear space is \emph{convergent} to the limit $x$, written $\lim x_n=x$, if
+$\lim\abs{x_n-x}=0$.
+\end{defn}
+
+\begin{result}{Remark of the text}
+``Obviously'' the notion of convergence of sequences is the same with respect to two equivalent norms; so by
+Theorem~2 it is the same for any two norms \gapref{gap:conv}.
+\end{result}
+
+\begin{defn}{Definition (closed set)}
+A set $S$ in a normed linear space is \emph{closed} if it contains the limits of all convergent sequences $\{x_n\}$,
+$x_n$ in $S$.
+\end{defn}
+
+\begin{defn}{Definition (bounded set)}
+A set $S$ in a normed linear space is \emph{bounded} if it is contained in some ball, that is, if there is an $R$ such
+that $\abs z\le R$ for all points $z$ in $S$. ``Clearly'', a set bounded in the sense of one norm is bounded in the
+sense of any equivalent norm, and so, by Theorem~2, for all norms.
+\end{defn}
+
+\begin{defn}{Definition (Cauchy sequence)}
+A sequence of vectors $\{x_k\}$ in a normed linear space is a \emph{Cauchy sequence} if $\abs{x_k-x_j}$ tends to zero
+as $k$ and $j$ tend to infinity.
+\end{defn}
+
+\begin{gap}[``Obviously'', ``clearly'': convergence and equivalent norms]\label{gap:conv}
+Let $\abs\cdot_1$, $\abs\cdot_2$ satisfy (14).
+\begin{enumerate}[(a)]
+\item Show $\abs{x_n-x}_1\to0$ iff $\abs{x_n-x}_2\to0$. Show likewise that the two norms have the same Cauchy
+sequences, the same bounded sets and the same closed sets.
+\item Show that a sequence has at most one limit, that a convergent sequence is a Cauchy sequence, and that a Cauchy
+sequence is bounded.
+\item Show that $x_n\to x$ and $y_n\to y$ imply $x_n+y_n\to x+y$, $kx_n\to kx$, and $\abs{x_n}\to\abs x$. For the last
+use $\bigl|\abs{x_n}-\abs x\bigr|\le\abs{x_n-x}$.
+\item Let $X$ be finite-dimensional with basis $u_1,\dots,u_n$, and $x_k=\sum_ja_{k,j}u_j$. Show $x_k\to\sum a_ju_j$
+iff $a_{k,j}\to a_j$ for each $j$. \emph{Hint:} by Theorem~2 you may use the norm $\max_j\abs{a_j}$.
+\item Show that the closed unit ball and every set $\{x:\abs{x-y}\le r\}$ are closed, and that the open unit ball is not
+closed (if $X\ne\{0\}$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~6 (solution in book appendix): subspaces are closed]\label{gap:closed}
+Prove that every subspace $Y$ of a finite-dimensional normed linear space $X$ is closed.
+\begin{enumerate}[(a)]
+\item (Route of the book's solution.) $Y$ with the norm of $X$ is itself a finite-dimensional normed linear space.
+Prove that it is complete: by Theorem~2 it suffices to use the norm $\max_j\abs{a_j}$ of the coordinates in a basis of
+$Y$; a Cauchy sequence then has Cauchy coordinate sequences, which converge because $\R$ is complete. (This is
+Theorem~3(i) below, proved without Ch.~7.)
+\item Conclude: if $y_n\in Y$ and $y_n\to x$ in $X$, then $\{y_n\}$ is Cauchy, so it has a limit $y$ in $Y$, and $x=y$ by
+uniqueness of limits.
+\item (Second route.) Complete a basis of $Y$ to a basis of $X$. Then $Y$ is the set of vectors whose last
+$\dim X-\dim Y$ coordinates vanish; use Ex.~\ref{gap:conv}(d).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3}
+(i) In a finite-dimensional normed linear space $X$, every Cauchy sequence converges to a limit.
+(ii) Every bounded infinite sequence $\{x_n\}$ in a finite-dimensional normed linear space $X$ has a convergent
+subsequence.
+
+Property (i) of $X$ is called \emph{completeness}, and property (ii) is called \emph{local compactness}.
+\end{result}
+
+\begin{outline}
+(i) Introduce a Euclidean structure in $X$. By Theorem~2 the Euclidean norm and the norm of $X$ are equivalent, so a
+Cauchy sequence in the norm of $X$ is a Cauchy sequence in the Euclidean norm. By Ch.~7, Theorem~16 it converges in
+the Euclidean norm, and then also in the norm of $X$.
+(ii) A sequence bounded in the norm of $X$ is bounded in the Euclidean norm. By Ch.~7, Theorem~16 it has a
+subsequence that converges in the Euclidean norm, and then also in the norm of $X$ \gapref{gap:thm3}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 3]\label{gap:thm3}
+\begin{enumerate}[(a)]
+\item ``Introduce a Euclidean structure in $X$'': choose a basis $u_1,\dots,u_n$ and define
+$\bigl(\sum a_ju_j,\sum b_ju_j\bigr)=\sum a_jb_j$. Check that this is a scalar product (Ch.~7) and that the basis is
+orthonormal for it.
+\item Write out both parts with the constant $c$ of (14), using Ex.~\ref{gap:conv}(a).
+\item (Compactness of the unit sphere and ball.) Show that every sequence in the unit sphere $\{\abs x=1\}$ has a
+subsequence converging to a point of the unit sphere, and the same for the closed unit ball.
+\item (Used in Theorem~7 and Ex.~\ref{gap:min}.) Let $f$ be a real-valued function on $X$ with
+$\abs{f(x)-f(y)}\le c\abs{x-y}$. Show that $f$ attains a maximum and a minimum on every nonempty closed bounded
+set. \emph{Hint:} as in Ex.~\ref{gap:thm2}(d).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Local compactness forces finite dimension}
+%======================================================================
+
+\subsection*{Warm-ups}
+In the first two warm-ups $X=\R^2$ and $x=(3,1)$. The line $\spn\{(1,2)\}$ and the point $(3,1)$ return in
+Sections~7 and~8.
+
+\begin{warm}[The number $d$ of Lemma 5 in three norms]\label{w:dthree}
+Let $Y=\spn\{(1,2)\}$. For each of the norms $\abs\cdot_1$, $\abs\cdot_\infty$, $\abs\cdot_2$ compute
+$d=\inf_t\abs{x-t(1,2)}$ and the point of $Y$ where the infimum is attained. (Sketch
+$t\mapsto\abs{(3-t,\,1-2t)}$.)
+\end{warm}
+
+\begin{warm}[Book Ex.~7 on an example]\label{w:nonunique}
+Let $Y=\spn\{(1,1)\}$ and use the norm $\abs\cdot_1$. Compute $\abs{x-(t,t)}_1$ as a function of $t$. Find $d$ and
+all points of $Y$ at distance $d$ from $x$.
+\end{warm}
+
+\begin{warm}[One step of the construction (21)]\label{w:step}
+In $\R^2$ with the norm $\abs\cdot_\infty$ let $y_1=(1,0)$, $Y=\spn\{y_1\}$ and $x=(1,3)$. Compute $d$. Check that
+$y_0=(5,0)$ satisfies $\abs{x-y_0}<2d$, and compute $y_2$ from (21). Compute $\abs{y_2}$, $\abs{y_2-y_1}$ and the
+distance from $y_2$ to $Y$. Why can the construction not be continued in $\R^2$?
+\end{warm}
+
+\begin{warm}[Finite sets with property (20)]\label{w:twenty}
+Consider the nine points of $\R^2$ with coordinates in $\{-1,0,1\}$. Check that they satisfy both conditions (20)
+for the norm $\abs\cdot_\infty$. Which of the nine satisfy $\abs y_1<2$? Do those satisfy the second condition of
+(20) for $\abs\cdot_1$?
+\end{warm}
+
+\begin{result}{Theorem 4 (F.~Riesz)}
+Let $X$ be a normed linear space that is locally compact, that is, in which every bounded sequence has a
+convergent subsequence. Then $X$ is finite-dimensional.
+\end{result}
+
+This is the converse of Theorem~3(ii), just as Ch.~7, Theorem~17 is the converse of Ch.~7, Theorem~16(ii).
+
+\begin{result}{Lemma 5}
+Let $Y$ be a finite-dimensional subspace of a normed linear space $X$. Let $x$ be a vector in $X$ that does not belong
+to $Y$. Then
+\[
+d=\inf_{y\text{ in }Y}\abs{x-y}
+\]
+is positive.
+\end{result}
+
+\begin{outline}
+Suppose not. Then there is a sequence $\{y_n\}$ in $Y$ with $\lim\abs{x-y_n}=0$, that is, $y_n\to x$. ``It follows
+that'' $\{y_n\}$ is a Cauchy sequence. By Theorem~3(i), $y_n$ converges to a limit in $Y$. So the limit $x$ of
+$\{y_n\}$ belongs to $Y$, contrary to the choice of $x$ \gapref{gap:riesz}.
+\end{outline}
+
+\begin{outline}
+(Theorem~4.) Suppose $X$ is infinite-dimensional. We construct a sequence $\{y_k\}$ in $X$ with
+\[
+\abs{y_k}<2,\qquad\abs{y_k-y_l}\ge1\quad\text{for }k\ne l .\tag{20}
+\]
+``Clearly'' such a sequence is bounded and, ``equally clearly'', contains no convergent subsequence.
+\begin{enumerate}[1.]
+\item Suppose $y_1,\dots,y_n$ have been chosen, and let $Y$ be the space spanned by them. Since $X$ is
+infinite-dimensional, there is an $x$ in $X$ that does not belong to $Y$. By Lemma~5, $d=\inf_{y\in Y}\abs{x-y}>0$.
+\item By definition of infimum there is a $y_0$ in $Y$ with $\abs{x-y_0}<2d$. Define
+\[
+y_{n+1}=\frac{x-y_0}d .\tag{21}
+\]
+Then $\abs{y_{n+1}}<2$.
+\item For any $y$ in $Y$, $y_0+dy$ belongs to $Y$, so $\abs{x-y_0-dy}\ge d$. Dividing by $d$:
+$\abs{y_{n+1}-y}\ge1$.
+\item Every $y_l$, $l=1,\dots,n$, belongs to $Y$, so $\abs{y_{n+1}-y_l}\ge1$ for $l=1,\dots,n$ \gapref{gap:riesz}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book prints (20) as ``$\abs{y_n}<2$, $\abs{y_k-y_l}\ge1$ for $k\ne l$'', with index $n$ in the first inequality; all
+$y_k$ are meant.
+\end{remark}
+
+\begin{gap}[Filling in Lemma 5 and Theorem 4]\label{gap:riesz}
+\begin{enumerate}[(a)]
+\item In Lemma~5, why is the convergent sequence $\{y_n\}$ a Cauchy sequence? Theorem~3(i) is applied to the
+finite-dimensional normed space $Y$, not to $X$ (which may be infinite-dimensional). The sequence then has a limit
+$y$ in $Y$ and the limit $x$ in $X$; why is $x=y$?
+\item Restate Lemma~5: a finite-dimensional subspace of any normed linear space is closed. Compare
+Ex.~\ref{gap:closed}.
+\item ``Clearly \dots\ equally clearly'': show that a sequence with (20) is bounded, and that a subsequence of it
+cannot be a Cauchy sequence, hence cannot converge.
+\item Start the recursion: what can $y_1$ be? Where exactly is the infinite dimensionality of $X$ used?
+\item Verify steps 2 and 3 of the outline, using homogeneity of the norm with $k=1/d$.
+\item Assemble the proof of Theorem~4 as a proof by contraposition.
+\item (Sharper form.) Show that for any $\eps>0$ the construction can be run with $\abs{y_k}<1+\eps$ in place of
+$\abs{y_k}<2$. Using Ex.~\ref{gap:min}(a), show that it can even be run with $\abs{y_k}=1$: an infinite-dimensional
+normed space contains infinitely many unit vectors at mutual distance $\ge1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~7: the infimum in Lemma 5 is a minimum]\label{gap:min}
+\begin{enumerate}[(a)]
+\item Show that there is a $y^*$ in $Y$ with $\abs{x-y^*}=d$. \emph{Hint:} take $y_n\in Y$ with $\abs{x-y_n}\to d$.
+Then $\abs{y_n}\le\abs x+\abs{x-y_n}$ is bounded, so by Theorem~3(ii), applied in $Y$, a subsequence converges to some
+$y^*$ in $Y$. Conclude with Ex.~\ref{gap:conv}(c).
+\item Show that the minimizing $y^*$ need not be unique: in $X=\R^2$ with the norm $\abs\cdot_\infty$, $Y=\spn\{(1,0)\}$
+and $x=(0,1)$, one has $\abs{x-(t,0)}_\infty=\max(\abs t,1)$, so $d=1$ is attained for every $\abs t\le1$. In a
+Euclidean space the closest point is unique (Ch.~7, Theorem~8).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Linear functions and the dual norm}
+%======================================================================
+
+\subsection*{Warm-ups}
+On $X=\R^2$ let $l(x)=3a_1-4a_2$ for $x=(a_1,a_2)$; that is, $l(x)=xu$ with $u=(3,-4)$. A general linear function
+is written $l(x)=sa_1+ta_2$.
+
+\begin{warm}[The norm of one linear function for three norms on $X$]\label{w:dual}
+For each of the norms $\abs\cdot_\infty$, $\abs\cdot_1$, $\abs\cdot_2$ on $X$ compute $\abs l'$ as the maximum of
+$\abs{l(x)}$ over the unit sphere $\abs x=1$, and give a point $x$ of the unit sphere where equality holds in (24),
+as in Theorem~7(i). (On a square, a linear function takes its maximum at a vertex.) Compare the three values with
+$\abs u_1$, $\abs u_\infty$, $\abs u_2$.
+\end{warm}
+
+\begin{warm}[Theorem 7(ii) on an example]\label{w:support}
+Let $x=(2,1)$. For each of the three norms on $X$ find $s,t$ such that $l(x)=sa_1+ta_2$ has $\abs l'=1$ and
+$l(x)=\abs x$. Use that $\abs l'$ equals $\abs s+\abs t$, $\max(\abs s,\abs t)$, $(s^2+t^2)^{1/2}$ when the norm on
+$X$ is $\abs\cdot_\infty$, $\abs\cdot_1$, $\abs\cdot_2$ respectively (Ex.~\ref{gap:dualnorm}(f)). Then take $x=(2,0)$
+and the norm $\abs\cdot_1$, and find \emph{all} such $l$.
+\end{warm}
+
+\begin{warm}[Formula (29) and Theorem 8]\label{w:bidual}
+Let $x=(2,1)$. With the norm $\abs\cdot_1$ on $X$, maximize $l(x)=2s+t$ over all $l$ with
+$\abs l'=\max(\abs s,\abs t)=1$, and compare with $\abs x_1$. With the norm $\abs\cdot_\infty$ on $X$, maximize
+$2s+t$ over $\abs s+\abs t=1$, and compare with $\abs x_\infty$.
+\end{warm}
+
+\begin{warm}[A weighted norm]\label{w:weighted}
+Give $X$ the norm $N(x)=\abs{a_1}+2\abs{a_2}$ of Section~3. Find the four vertices of its closed unit ball, the
+values of $l(x)=3a_1-4a_2$ there, and $\abs l'$. What is the smallest $c$ in (22)? Check (24) on $x=u$.
+\end{warm}
+
+\begin{result}{Derivation of Theorem 6}
+By Ch.~7, Theorem~5, every linear function $l$ on a Euclidean space can be written as $l(x)=(x,y)$. By the Schwarz
+inequality, $\abs{l(x)}\le\nrm x\nrm y$. Combining this with (19),
+$\abs{l(x)}\le c\abs x$ with $c=\nrm y/m$.
+\end{result}
+
+\begin{result}{Theorem 6}
+Let $X$ be a finite-dimensional normed linear space, and let $l$ be a linear function defined on $X$. Then there is a
+constant $c$ such that
+\[
+\abs{l(x)}\le c\abs x\tag{22}
+\]
+for all $x$ in $X$.
+\end{result}
+
+\begin{result}{Corollary 6$'$}
+Every linear function on a finite-dimensional normed linear space is continuous.
+\end{result}
+
+\begin{outline}
+By linearity and (22), $\abs{l(x)-l(y)}=\abs{l(x-y)}\le c\abs{x-y}$.
+\end{outline}
+
+\begin{defn}{Definition (norm of a linear function), (23), (24)}
+Denote by $c_0$ the infimum of all numbers $c$ for which (22) holds for all $x$. ``Clearly'' (22) holds for $c=c_0$,
+and $c_0$ is the smallest number $c$ for which (22) holds; $c_0$ is called the \emph{norm} of the linear function $l$,
+denoted $\abs l'$. It can also be characterized as
+\[
+\abs l'=\sup_{x\ne0}\frac{\abs{l(x)}}{\abs x}.\tag{23}
+\]
+It follows from (23) that for all $x$ and all $l$
+\[
+\abs{l(x)}\le\abs l'\abs x .\tag{24}
+\]
+\end{defn}
+
+\begin{gap}[Filling in Theorem 6 and the definition of $\abs l'$]\label{gap:dualnorm}
+\begin{enumerate}[(a)]
+\item In the derivation, $X$ has been given a Euclidean structure as in Ex.~\ref{gap:thm3}(a) and $m$ is the constant
+of (19). Write out $\abs{l(x)}\le\nrm x\nrm y\le m^{-1}\nrm y\abs x$.
+\item (Direct proof of Theorem~6.) With a basis $u_j$ and $x=\sum a_ju_j$, show
+$\abs{l(x)}\le\max_j\abs{a_j}\sum_j\abs{l(u_j)}$, and finish with Theorem~2.
+\item ``Clearly (22) holds for $c=c_0$'': if $\abs{l(x)}\le c\abs x$ for every $c>c_0$, let $c\to c_0$.
+\item Prove (23): a number $c$ satisfies (22) iff $c\ge\abs{l(x)}/\abs x$ for all $x\ne0$. Deduce (24).
+\item Show that Corollary~6$'$ gives: $x_n\to x$ implies $l(x_n)\to l(x)$.
+\item (The dual of $\ell^p$.) On $X=\R^n$ with the norm $\abs\cdot_p$, $1<p<\infty$, every linear function is $l(x)=xy$
+for a unique $y\in\R^n$ (Ch.~2). Show $\abs l'=\abs y_q$ with $q$ as in (7). \emph{Hint:} $\le$ is H\"older's inequality
+applied to $\pm x$; for $\ge$ use the Corollary (10) with the roles of $p$ and $q$ interchanged. Show also that for
+the norm $\abs\cdot_1$ one gets $\abs l'=\abs y_\infty$, and for $\abs\cdot_\infty$ one gets $\abs l'=\abs y_1$
+(Ex.~\ref{gap:corollary}(f)).
+\item (Theorem~6 fails in infinite dimensions.) On the space of real polynomials with the norm
+$\abs p=\max_{0\le t\le1}\abs{p(t)}$, let $l(p)=p'(0)$, the derivative at $0$. For $p_n(t)=(1-t)^n$ show $\abs{p_n}=1$ and
+$l(p_n)=-n$. So no constant $c$ satisfies (22).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 7}
+$X$ is a finite-dimensional normed linear space.
+\begin{enumerate}[(i)]
+\item Given a linear function $l$ defined on $X$, there is an $x$ in $X$, $x\ne0$, for which equality holds in (24).
+\item Given a vector $x$ in $X$, there is a linear function $l$ defined on $X$, $l\ne0$, for which equality holds in
+(24).
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) The ratio $\abs{l(x)}/\abs x$ does not change when $x$ is replaced by a multiple of $x$, so the supremum (23) may
+be taken over the unit sphere $\abs x=1$. By Corollary~6$'$, $l(x)$ is continuous, and so is $\abs{l(x)}$. Since $X$ is
+locally compact, $\abs{l(x)}$ takes on its maximum at some point $x$ of the unit sphere, and there equality holds in
+(24).
+
+(ii) If $x=0$ any $l$ will do. For $x\ne0$ define $l(x)=\abs x$, and so, by linearity, for any scalar $k$
+\[
+l(kx)=k\abs x .\tag{25}
+\]
+Apply the Hahn--Banach theorem (Ch.~12, Theorem~4) with $p(x)=\abs x$ and $U$ the subspace of all multiples of
+$x$. By (25), $l(u)\le\abs u$ for all $u$ in $U$. So $l$ can be extended to all of $X$ with $l(y)\le\abs y$ for all $y$.
+Setting $-y$ for $y$, $\abs{l(y)}\le\abs y$ as well. By (23), $\abs l'\le1$. Since $l(x)=\abs x$, $\abs l'=1$, and
+equality holds in (24) \gapref{gap:thm7}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 7]\label{gap:thm7}
+\begin{enumerate}[(a)]
+\item In (i), show $\abs l'=\sup_{\abs x=1}\abs{l(x)}$, and that the supremum is attained
+(Ex.~\ref{gap:thm3}(c), (d)). This uses $X\ne\{0\}$.
+\item In (ii), check that (25) defines a linear function on $U$, and that $l(u)\le\abs u$ on $U$:
+$k\abs x\le\abs k\abs x=\abs{kx}$.
+\item Check that $p(x)=\abs x$ satisfies the hypotheses of the Hahn--Banach theorem.
+\item Deduce $\abs{l(y)}\le\abs y$ from $l(y)\le\abs y$ and $l(-y)\le\abs{-y}$. Then show $\abs l'\le1$ and
+$\abs l'\ge1$.
+\item Note that part (ii) uses no compactness and holds in every normed linear space, while part (i) uses
+Theorem~3(ii).
+\item (The functional in (ii) need not be unique.) In $\R^2$ with the norm $\abs\cdot_\infty$ and $x=(1,1)$, show that
+$l(a)=ta_1+(1-t)a_2$ has $\abs l'=1$ and $l(x)=1=\abs x_\infty$ for every $0\le t\le1$ (use
+Ex.~\ref{gap:dualnorm}(f)). In a Euclidean space show that the only $l$ with $\nrm l'=1$ and $l(x)=\nrm x$, $x\ne0$,
+is $l(u)=(u,x)/\nrm x$ (equality in the Schwarz inequality).
+\item For $X=\R^n$ with the norm $\abs\cdot_p$, $1<p<\infty$, identify the $l$ of part (ii) with the vector $y_0$ of
+(11).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The second dual and the induced norms, (26)}
+The \emph{dual} $X'$ of a finite-dimensional linear space $X$ is the linear space of all linear functions $l$ on
+$X$ (Ch.~2), and the dual of $X'$ can be identified with $X$ itself, $X''=X$: for each $x$ in $X$ define a linear
+function $f$ over $X'$ by
+\[
+f(l)=l(x);\tag{26}
+\]
+these are all the linear functions on $X'$ (Ch.~2). When $X$ is a normed linear space, (23) defines an
+\emph{induced norm} $\abs l'$ in $X'$. This in turn induces a norm $\abs f''$ in the dual $X''$ of $X'$.
+\end{result}
+
+\begin{result}{Theorem 8}
+The norm induced in $X''$ by the induced norm in $X'$ is the same as the original norm in $X$.
+\end{result}
+
+\begin{outline}
+By (23) applied to $X'$, the norm of a linear function $f$ on $X'$ is
+$\abs f''=\sup_{l\ne0}\abs{f(l)}/\abs l'$ (27). With $f$ of the form (26),
+\[
+\abs f''=\sup_{l\ne0}\frac{\abs{l(x)}}{\abs l'}.\tag{28}
+\]
+By (24), $\abs{l(x)}/\abs l'\le\abs x$ for all $l\ne0$. By Theorem~7(ii), equality holds for some $l$. So
+$\abs f''=\abs x$ \gapref{gap:bidual}.
+\end{outline}
+
+\begin{gap}[(a) = Book Ex.~8; filling in Theorem 8 and (29)]\label{gap:bidual}
+\begin{enumerate}[(a)]
+\item (Ex.~8.) Show that $\abs l'$ defined by (23) satisfies all postulates (1) for a norm on $X'$. For positivity:
+$l\ne0$ means $l(x)\ne0$ for some $x$. For subadditivity:
+$\abs{(l+m)(x)}\le\abs{l(x)}+\abs{m(x)}\le(\abs l'+\abs m')\abs x$.
+\item Why does (27) presuppose (a)? Complete the proof of Theorem~8 from (28).
+\item Prove (29) below from Theorem~7(ii) and (24), including the fact that the maximum is attained.
+\item Check Theorem~8 on Ex.~\ref{gap:dualnorm}(f): the dual of $(\R^n,\abs\cdot_p)$ is $(\R^n,\abs\cdot_q)$, whose
+dual is $(\R^n,\abs\cdot_p)$ again; and $\abs\cdot_1$, $\abs\cdot_\infty$ are dual to each other.
+\item Compare (29) with (10).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Note of the text (infinite-dimensional spaces); (29)}
+The dual of an \emph{infinite-dimensional} normed linear space $X$ consists of all linear functions on $X$ that are
+\emph{bounded} in the sense of (22). The induced norm on $X'$ is defined by (23). Theorem~7 holds in
+infinite-dimensional spaces. The dual of $X'$ is defined analogously. For each $x$ in $X$, formula (26) defines a
+linear function $f$ on $X'$; $f$ is bounded and its bound equals $\abs x$. So $f$ lies in $X''$; but for many spaces
+$X$ used in analysis it is no longer true that all elements of $X''$ are of the form (26).
+
+Part (ii) of Theorem~7 can be stated as
+\[
+\abs x=\max_{\abs l'=1}l(x)\tag{29}
+\]
+for every vector $x$.
+\end{result}
+
+\begin{remark}
+Two wrong equation numbers on p.~223: the book says the induced norm on $X'$ ``is defined by (24)'', where (23) is
+meant, and that $f$ is defined ``by formula (25)'', where (26) is meant. Also, of Theorem~7 only part (ii) holds in
+every infinite-dimensional normed space (Ex.~\ref{gap:thm7}(e)); part (i) can fail there. That failure, like the rest
+of the Note, lies outside the book.
+\end{remark}
+
+%======================================================================
+\section{Distance to a subspace}
+%======================================================================
+
+\subsection*{Warm-ups}
+In the first two warm-ups $X=\R^2$, $Z=\spn\{(1,2)\}$ and $y=(3,1)$. By Warm-up~\ref{w:dthree},
+$d(y,Z)=\tfrac52$, $\tfrac53$, $\sqrt5$ for the norms $\abs\cdot_1$, $\abs\cdot_\infty$, $\abs\cdot_2$. The dual
+norms are as in Warm-up~\ref{w:support}; in $\R^3$ the same formulas hold with three coefficients.
+
+\begin{warm}[The linear functions that vanish on $Z$]\label{w:annih}
+Show that the linear functions on $X$ that vanish on $Z$ are $l_s(x)=s(2a_1-a_2)$, $s$ real. Compute
+$\abs{l_s}'$ when the norm on $X$ is $\abs\cdot_1$, $\abs\cdot_\infty$, $\abs\cdot_2$. For which $s$ does $l_s$
+satisfy (32)?
+\end{warm}
+
+\begin{warm}[Theorem 9 on the example]\label{w:thm9}
+Compute $l_s(y)$. For each of the three norms, maximize $l_s(y)$ over the $s$ allowed by (32), and compare with
+$d(y,Z)$.
+\end{warm}
+
+\begin{warm}[A line in $\R^3$]\label{w:line3}
+Let $X=\R^3$, $Z=\spn\{(1,1,1)\}$, $y=(1,2,4)$. For the norm $\abs\cdot_\infty$ compute
+$d(y,Z)=\min_t\max_i\abs{y_i-t}$, and find an $l$ satisfying (32) with $l(y)=d(y,Z)$. Do the same for the norm
+$\abs\cdot_1$, where $d(y,Z)=\min_t\sum_i\abs{y_i-t}$.
+\end{warm}
+
+\begin{warm}[A plane in $\R^3$]\label{w:plane3}
+Let $X=\R^3$, $Z=\{x:a_1+a_2+a_3=0\}$, $y=(1,2,4)$. The linear functions vanishing on $Z$ are
+$l_s(x)=s(a_1+a_2+a_3)$. Use (31) to compute $d(y,Z)$ for the norms $\abs\cdot_\infty$, $\abs\cdot_1$,
+$\abs\cdot_2$. For $\abs\cdot_\infty$ and for $\abs\cdot_1$ find a point $z$ of $Z$ with $\abs{y-z}=d(y,Z)$.
+\end{warm}
+
+\begin{result}{Theorem 9}
+Let $Z$ be a subspace of $X$, $y$ any vector in $X$. The distance $d(y,Z)$ of $y$ to $Z$ is defined to be
+\[
+d(y,Z)=\inf_{z\text{ in }Z}\abs{y-z}.\tag{30}
+\]
+Then
+\[
+d(y,Z)=\max l(y)\tag{31}
+\]
+over all $l$ in $X'$ satisfying
+\[
+\abs l'\le1,\qquad l(z)=0\ \text{ for $z$ in }Z .\tag{32}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item For any $\eps>0$ there is a $z_0$ in $Z$ with $\abs{y-z_0}<d(y,Z)+\eps$ (33). For any $l$ satisfying (32),
+\[
+l(y)=l(y)-l(z_0)=l(y-z_0)\le\abs l'\abs{y-z_0}<d(y,Z)+\eps .
+\]
+Since $\eps$ is arbitrary, $l(y)\le d(y,Z)$ (34) for all $l$ satisfying (32).
+\item It remains to exhibit a linear function $m$ satisfying (32) with $m(y)=d(y,Z)$. For $y$ in $Z$ the result is
+trivial, so assume $y$ does not belong to $Z$. Let $U$ be the subspace of all vectors
+$u=z+ky$, $z$ in $Z$, $k$ any real number (35), and define $m$ on $U$ by $m(u)=k\,d(y,Z)$ (36).
+\item ``Obviously'' $m$ is zero for $u$ in $Z$. From (35), (36) and the definition (30),
+$m(u)\le\abs u$ for $u$ in $U$ (37).
+\item By Hahn--Banach, $m$ can be extended to all of $X$ so that (37) holds for all $x$; then $\abs m'\le1$ (37)$'$.
+``Clearly'' $m$ satisfies (32), and by (35), (36), $m(y)=d(y,Z)$. With (34) this proves (31)
+\gapref{gap:thm9}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+Misprints on pp.~223--224. In (30) and (34) the book prints $d(y,z)$ for $d(y,Z)$, and again in ``such that
+$m(y)=d(y,z)$'' on p.~224. After (31) it says ``over all $\xi$ in $X'$''; $l$ is meant. In the display of step~1 it
+prints $\abs l\abs{y-z_0}$ without the prime on the norm of $l$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 9]\label{gap:thm9}
+\begin{enumerate}[(a)]
+\item Justify each step of the display in step~1. Which of the two conditions (32) is used where?
+\item Show that for $y\notin Z$ the representation $u=z+ky$ in (35) is unique, so that (36) defines a function on
+$U$, and that this function is linear.
+\item Prove (37). For $k>0$: $m(u)=k\,d(y,Z)\le k\abs{y+z/k}=\abs u$, because $-z/k$ belongs to $Z$. For $k\le0$:
+$m(u)\le0\le\abs u$.
+\item Deduce (37)$'$ from the extended inequality as in Ex.~\ref{gap:thm7}(d), and check that $m$ satisfies (32).
+\item The ``trivial'' case $y\in Z$: both sides of (31) are zero. Which $l$ attains the maximum?
+\item Show that for $y\notin Z$ the maximizing $l$ has $\abs l'=1$ exactly. Deduce that (29) is the case $Z=\{0\}$ of
+(31).
+\item (Euclidean check.) Let $X$ be Euclidean, $P$ the orthogonal projection onto $Z$ and $w=y-Py$. Show
+$d(y,Z)=\nrm w$ (Ch.~7, Theorem~8) and that for $w\ne0$ the maximum in (31) is attained by $l(u)=(u,w)/\nrm w$.
+\item (Another check.) $X=\R^2$ with the norm $\abs\cdot_\infty$, $Z=\spn\{(1,1)\}$, $y=(a,b)$. Show
+$d(y,Z)=\min_t\max(\abs{a-t},\abs{b-t})=\abs{a-b}/2$. The $l$ vanishing on $Z$ are $l(u)=s(u_1-u_2)$, with
+$\abs l'=2\abs s$ (Ex.~\ref{gap:dualnorm}(f)); so the maximum in (31) is again $\abs{a-b}/2$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The quotient norm}
+%======================================================================
+
+\subsection*{Warm-ups}
+As in Sections~5 and~7, $X=\R^2$ and $Z=\spn\{(1,2)\}$. The class $\cls x$ is the line through $x$ parallel to $Z$.
+
+\begin{warm}[Members of a class]\label{w:members}
+Which of the vectors $(2,-1)$, $(4,3)$, $(\tfrac52,0)$, $(\tfrac53,-\tfrac53)$, $(0,-4)$ belong to the class
+$\cls{(3,1)}$? For $(3,1)$ and for each of those that do, compute the norms $\abs\cdot_1$, $\abs\cdot_\infty$,
+$\abs\cdot_2$.
+\end{warm}
+
+\begin{warm}[The quotient norm of that class]\label{w:qnorm}
+For each of the three norms on $X$, find $\abs{\cls{(3,1)}}$ defined by (38) and a member of the class where the
+infimum is attained. Use Warm-up~\ref{w:dthree}.
+\end{warm}
+
+\begin{warm}[$X/Z$ is a line]\label{w:qline}
+Check that $2a_1-a_2$ has the same value at all members of $\cls{(3,1)}$ listed in Warm-up~\ref{w:members}. With
+the norm $\abs\cdot_1$ on $X$, compute the quotient norms of $\cls{(0,1)}$, of
+$\cls{(3,2)}=\cls{(3,1)}+\cls{(0,1)}$, of $\cls{(-6,-2)}=-2\cls{(3,1)}$ and of $\cls{(2,4)}$. Check subadditivity
+and homogeneity on these classes. Compare each value with $\abs{2a_1-a_2}/2$.
+\end{warm}
+
+\begin{result}{Recall (Ch.~1): the quotient space; (38)}
+Two vectors $x_1$, $x_2$ in $X$ are congruent mod $Z$, $x_1\equiv x_2\bmod Z$, if $x_1-x_2$ belongs to $Z$. This is an
+equivalence relation; the set of congruence classes $\cls{\ }$ is denoted $X/Z$ and is a linear space, whose zero
+element is the class $Z$. When $X$ is a normed linear space, define for the congruence classes
+\[
+\abs{\cls{\ }}=\inf\abs x,\qquad x\in\cls{\ }.\tag{38}
+\]
+\end{result}
+
+\begin{result}{Theorem 10}
+Definition (38) is a norm, that is, it has all three properties (1).
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Every member $x$ of a given class $\cls{\ }$ can be described as $x=x_0-z$, with $x_0$ some vector in
+$\cls{\ }$ and $z$ any vector in $Z$.
+\item \emph{Positivity:} for $\cls{\ }\ne0$, $\abs{\cls{\ }}>0$ (38)$'$. Suppose on the contrary that
+$\abs{\cls{\ }}=0$. By (38) there is a sequence $x_j$ in $\cls{\ }$ with $\lim\abs{x_j}=0$ (39). Write
+$x_j=x_0-z_j$, $z_j$ in $Z$. Then $\lim\abs{x_0-z_j}=0$. Since every linear subspace $Z$ is closed, $x_0$ belongs to
+$Z$. Then every point $x_0-z$ of $\cls{\ }$ belongs to $Z$, and $\cls{\ }=Z$ is the zero element of $X/Z$, a
+contradiction.
+\item \emph{Homogeneity} is ``fairly obvious''.
+\item \emph{Subadditivity:} given $\eps>0$, choose $x_0$ in $\cls x$ and $y_0$ in $\cls y$ with
+$\abs{x_0}<\abs{\cls x}+\eps$, $\abs{y_0}<\abs{\cls y}+\eps$ (40). Since $x_0+y_0$ belongs to $\cls x+\cls y$, by (38),
+subadditivity of $\abs\cdot$ and (40),
+\[
+\abs{\cls x+\cls y}\le\abs{x_0+y_0}\le\abs{x_0}+\abs{y_0}<\abs{\cls x}+\abs{\cls y}+2\eps .
+\]
+Since $\eps$ is arbitrary, $\abs{\cls x+\cls y}\le\abs{\cls x}+\abs{\cls y}$ \gapref{gap:quotient}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~225) says ``by Theorem~3 every linear subspace $Z$ is closed''. That statement is Book Ex.~6
+(Ex.~\ref{gap:closed}), whose proof uses Theorem~3(i). In the subadditivity step the book cites ``(39, 40)''; only (40)
+is used there, (39) belongs to the positivity argument. In the same passage ``subaddivity'' and
+``choose $x_0$ and $\cls x$'' are misprints for ``subadditivity'' and ``choose $x_0$ in $\cls x$''.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 10]\label{gap:quotient}
+\begin{enumerate}[(a)]
+\item Show $\abs{\cls x}=\inf_{z\in Z}\abs{x-z}=d(x,Z)$ in the notation (30). So the quotient norm of a class is the
+distance of any of its members to $Z$; in particular (38) does not depend on a choice of representative.
+\item Give the short proof of positivity: $\cls x\ne0$ means $x\notin Z$, so $d(x,Z)>0$ by Lemma~5. Check that the
+book's argument in step~2 is the proof of Lemma~5 repeated.
+\item (``Fairly obvious''.) Prove $\abs{k\cls x}=\abs k\abs{\cls x}$. For $k\ne0$ the members of $k\cls x=\cls{kx}$ are
+exactly the vectors $kx'$, $x'\in\cls x$. Treat $k=0$ separately.
+\item In step~4, why does $x_0+y_0$ belong to the class $\cls x+\cls y$, and why does (40) have a solution?
+\item Show $\abs{\cls x}\le\abs x$ for all $x$, and that if $Z\ne X$ there is an $x\ne0$ with $\abs{\cls x}=\abs x$
+(use Ex.~\ref{gap:min}(a)).
+\item (Duality.) By Ch.~2, the linear functions $L$ on $X/Z$ correspond to the linear functions $l$ on $X$ that vanish
+on $Z$, through $L\cls x=l(x)$. Show that $\abs L'=\abs l'$, where $\abs L'$ is induced by the quotient norm.
+\emph{Hint:} $\abs{L\cls x}=\abs{l(x-z)}\le\abs l'\abs{x-z}$ for all $z\in Z$ gives $\abs L'\le\abs l'$; the inequality
+in (e) gives $\abs l'\le\abs L'$. Then show that Theorem~9 is formula (29) for the normed space $X/Z$.
+\item Examples in $X=\R^2$, $Z=\spn\{(1,1)\}$. For the norm $\abs\cdot_1$ show
+$\abs{\cls{(a,b)}}=\min_t(\abs{a-t}+\abs{b-t})=\abs{a-b}$. For the norm $\abs\cdot_\infty$ show
+$\abs{\cls{(a,b)}}=\abs{a-b}/2$ (Ex.~\ref{gap:thm9}(h)).
+\item (Where finite dimension enters.) Positivity needs $Z$ closed. Check that homogeneity and subadditivity of (38)
+hold for any subspace $Z$ of any normed linear space.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Complex normed spaces. The complex Hahn--Banach theorem}
+%======================================================================
+
+\subsection*{Warm-ups}
+Here $X=\C^2$, with vectors $x=(x_1,x_2)$, and $\abs x_1=\abs{x_1}+\abs{x_2}$,
+$\abs x_\infty=\max(\abs{x_1},\abs{x_2})$, $\abs x_2=(\abs{x_1}^2+\abs{x_2}^2)^{1/2}$.
+
+\begin{warm}[Real and imaginary parts of a linear function]\label{w:reim}
+Let $l(x)=(1+i)x_1+2x_2$ and $y=(1,i)$. Compute $l(y)$ and $l(iy)$, read off $l_1$ and $l_2$ at $y$ and at $iy$,
+and check $l_1(iy)=-l_2(y)$.
+\end{warm}
+
+\begin{warm}[Formula (42)]\label{w:fortytwo}
+Let $l_1(x)=\Re x_1+\Im x_2$, a real-valued function that is linear over real $X$. For $x=(1+2i,\,3+4i)$ compute
+$l_1(x)$, $ix$, $l_1(ix)$ and the value $l(x)$ given by (42). Then find the formula for $l(x)$ in terms of $x_1$,
+$x_2$ and check it on this $x$.
+\end{warm}
+
+\begin{warm}[Complex norms and complex scalars]\label{w:cnorm}
+For $x=(3+4i,\,-5i)$ compute $\abs x_1$, $\abs x_\infty$, $\abs x_2$. Compute $(1+i)x$ and its norm $\abs\cdot_1$,
+and check property (iii) for $k=1+i$.
+\end{warm}
+
+\begin{warm}[The norm of a complex linear function; step 5]\label{w:cdual}
+Let $l(x)=x_1-ix_2$ and give $X$ the norm $\abs\cdot_\infty$. Compute $l(1,i)$, show $\abs{l(x)}\le2\abs x_\infty$,
+and conclude $\abs l'=2$. What is the maximum of $\abs{l(x)}$ over the \emph{real} vectors with $\abs x_\infty=1$?
+For $x=(1+2i,\,3+4i)$ write $l(x)=ar$ as in step~5 of the proof of Theorem~11 and check that $l(a^{-1}x)=r$.
+\end{warm}
+
+\begin{result}{Remark of the text}
+A norm in a linear space over the \emph{complex} numbers is defined entirely analogously, by the three properties
+(1), with $k$ complex in (iii). The theorems proved in the real case extend to the complex. To prove Theorems~7 and 9
+in the complex case one needs a complex version of the Hahn--Banach theorem, due to Bohnenblust--Sobczyk and
+Sukhomlinov.
+\end{result}
+
+\begin{result}{Theorem 11}
+$X$ is a linear space over $\C$, and $p$ is a real-valued function defined on $X$ with the following properties:
+\begin{enumerate}[(i)]
+\item $p$ is absolute homogeneous; that is, $p(ax)=\abs a\,p(x)$ for all complex numbers $a$ and all $x$ in $X$.
+\item $p$ is subadditive: $p(x+y)\le p(x)+p(y)$.
+\end{enumerate}
+Let $U$ be a subspace of $X$, and $l$ a linear functional defined on $U$ that satisfies
+\[
+\abs{l(u)}\le p(u)\tag{41}
+\]
+for all $u$ in $U$. Then $l$ can be extended as a linear functional to the whole space so that
+\[
+\abs{l(x)}\le p(x)\tag{41$'$}
+\]
+for all $x$ in $X$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item The complex linear space $X$ can also be regarded as a linear space over $\R$. Split a linear function on complex
+$X$ (or $U$) into real and imaginary parts, $l(u)=l_1(u)+il_2(u)$; $l_1$ and $l_2$ are real-valued and linear on real
+$U$, and are related by $l_1(iu)=-l_2(u)$.
+\item Conversely, if $l_1$ is a real-valued linear function over real $X$, then
+\[
+l(x)=l_1(x)-il_1(ix)\tag{42}
+\]
+is linear over complex $X$.
+\item By (41), the real part $l_1$ of $l$ satisfies on $U$ the inequality $l_1(u)\le p(u)$ (43). By the real
+Hahn--Banach theorem, $l_1$ can be extended to all of $X$ so that the extended $l_1$ is linear on real $X$ and satisfies
+(43).
+\item Define $l$ on $X$ by (42). ``Clearly'' it is linear over complex $X$ and is an extension of $l$ defined on $U$.
+\item To prove (41)$'$, factor $l(x)=ar$ with $r$ real and $\abs a=1$. Since $l(y)$ equals $l_1(y)$ whenever $l(y)$
+is real,
+\[
+\abs{l(x)}=r=a^{-1}l(x)=l(a^{-1}x)=l_1(a^{-1}x)\le p(a^{-1}x)=p(x)
+\]
+\gapref{gap:complexHB}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~225 the book spells the name ``Szobcyk''; it is Sobczyk. On p.~226 it says ``so that the extended $l$ is linear
+on real $X$''; the extended $l_1$ is meant.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 11]\label{gap:complexHB}
+\begin{enumerate}[(a)]
+\item (Step 1.) Show $l_1=\Re l$ and $l_2=\Im l$ are additive and real-homogeneous. Compare real and imaginary parts
+in $l(iu)=il(u)$ to get $l_1(iu)=-l_2(u)$. So $l$ is determined by its real part: $l(u)=l_1(u)-il_1(iu)$.
+\item (Step 2.) Show that $l$ defined by (42) is additive, real-homogeneous, and satisfies $l(ix)=il(x)$:
+$l(ix)=l_1(ix)-il_1(-x)=l_1(ix)+il_1(x)$. Conclude $l(ax)=al(x)$ for all complex $a$.
+\item (Step 3.) Derive (43) from (41). Check that $p$ meets the hypotheses of the real theorem: it is positive
+homogeneous by (i). Show also that (i) and (ii) force $p(x)\ge0$.
+\item (Step 4.) Why does the function (42), built from the extended $l_1$, agree with the original $l$ on $U$? (Use (a)
+and the fact that $U$ is a \emph{complex} subspace, so $iu\in U$.)
+\item (Step 5.) If $l(x)=0$ there is nothing to prove. Otherwise take $r=\abs{l(x)}$, $a=l(x)/r$, and justify each
+step of the chain; the last one uses (i) with $\abs{a^{-1}}=1$.
+\item (Complex Theorem~7(ii).) Let $X$ be a complex normed linear space and $x\ne0$. Define $l(kx)=k\abs x$ for complex
+$k$, check $\abs{l(u)}=\abs u$ on $U=\{kx\}$, and apply Theorem~11 with $p=\abs\cdot$ to get $l$ with $\abs l'=1$,
+$l(x)=\abs x$.
+\item (Complex Theorem~9.) State and prove it: $d(y,Z)=\max\abs{l(y)}$ over the complex linear $l$ satisfying (32).
+With $m(z+ky)=k\,d(y,Z)$ for complex $k$, show $\abs{m(u)}=\abs k\,d(y,Z)\le\abs u$.
+\item (The remaining theorems.) A complex normed linear space of dimension $n$ is also a real normed linear space of
+dimension $2n$. Which properties in (1) survive this change of scalars? Conclude that Theorems~2, 3, 4 and Lemma~5,
+whose statements involve only the norm and the additive structure, hold in the complex case without new proof.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Characterization of Euclidean norms}
+%======================================================================
+
+\subsection*{Warm-ups}
+Again $u=(3,-4)$ and $v=(1,2)$ in $\R^2$, so $u+v=(4,-2)$ and $u-v=(2,-6)$.
+
+\begin{warm}[Identity (44) for three norms]\label{w:para}
+Compute both sides of (44) for $u$, $v$ in each of the norms $\abs\cdot_2$, $\abs\cdot_1$, $\abs\cdot_\infty$.
+\end{warm}
+
+\begin{warm}[Formula (45) for three norms]\label{w:polar}
+Compute $(u,v)$ from (45) with the norm $\abs\cdot_2$, and compare with $3\cdot1+(-4)\cdot2$. Now use (45) with the
+norm $\abs\cdot_1$, and then with $\abs\cdot_\infty$, to compute $(x,y)$, $(z,y)$ and $(x+z,y)$ for $x=(1,0)$,
+$z=(0,1)$, $y=(1,0)$. Does (49) hold?
+\end{warm}
+
+\begin{warm}[A Euclidean norm that is not the standard one]\label{w:skew}
+Let $\abs x=\bigl(a_1^2+(a_1+a_2)^2\bigr)^{1/2}$ for $x=(a_1,a_2)$. Compute $\abs u^2$, $\abs v^2$, $\abs{u+v}^2$,
+$\abs{u-v}^2$, check (44), and compute $(u,v)$ from (45). Compute $(e_1,e_1)$, $(e_1,e_2)$, $(e_2,e_2)$ from (45)
+and check that the bilinear expression $2a_1b_1+a_1b_2+a_2b_1+a_2b_2$ they determine gives the same value of
+$(u,v)$.
+\end{warm}
+
+\begin{result}{Recall}
+In a Euclidean space every pair of vectors $u$, $v$ satisfies the parallelogram identity
+$\nrm{u+v}^2+\nrm{u-v}^2=2\nrm u^2+2\nrm v^2$ (Ch.~7, (56)).
+\end{result}
+
+\begin{remark}
+The book (p.~227) cites this as ``equation (53) of Chapter~7''. In Chapter~7 the identity is equation (56), in
+Exercise~21 (p.~100); equation (53) there concerns the vector product.
+\end{remark}
+
+\begin{result}{Theorem 12}
+This identity characterizes Euclidean space. That is, if in a real normed linear space $X$
+\[
+\abs{u+v}^2+\abs{u-v}^2=2\abs u^2+2\abs v^2\tag{44}
+\]
+for all pairs of vectors $u$, $v$, then the norm $\abs{\ }$ is Euclidean.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Define a scalar product in $X$ by
+\[
+4(x,y)=\abs{x+y}^2-\abs{x-y}^2 .\tag{45}
+\]
+The following ``follow immediately'': $(x,x)=\abs x^2$ (46); symmetry, $(y,x)=(x,y)$ (47); and $(x,-y)=-(x,y)$ (48).
+\item Additivity, $(x+z,y)=(x,y)+(z,y)$ (49). By (45), $4(x+z,y)=\abs{x+z+y}^2-\abs{x+z-y}^2$ (50). Apply (44) four
+times:
+\begin{align*}
+\text{(i) }u=x+y,\ v=z:&\quad\abs{x+y+z}^2+\abs{x+y-z}^2=2\abs{x+y}^2+2\abs z^2 &&(51)_{\mathrm i}\\
+\text{(ii) }u=y+z,\ v=x:&\quad\abs{x+y+z}^2+\abs{y+z-x}^2=2\abs{y+z}^2+2\abs x^2 &&(51)_{\mathrm{ii}}\\
+\text{(iii) }u=x-y,\ v=z:&\quad\abs{x-y+z}^2+\abs{x-y-z}^2=2\abs{x-y}^2+2\abs z^2 &&(51)_{\mathrm{iii}}\\
+\text{(iv) }u=z-y,\ v=x:&\quad\abs{z-y+x}^2+\abs{z-y-x}^2=2\abs{z-y}^2+2\abs x^2 &&(51)_{\mathrm{iv}}
+\end{align*}
+\item Add $(51)_{\mathrm i}$ and $(51)_{\mathrm{ii}}$, subtract $(51)_{\mathrm{iii}}$ and $(51)_{\mathrm{iv}}$, and
+divide by $2$:
+\[
+\abs{x+y+z}^2-\abs{x-y+z}^2=\abs{x+y}^2-\abs{x-y}^2+\abs{y+z}^2-\abs{y-z}^2 .\tag{52}
+\]
+\item The left side of (52) equals $4(x+z,y)$, and the right side is $4(x,y)+4(z,y)$. This proves (49).
+\item Homogeneity, $(kx,y)=k(x,y)$ for all real $k$, is Book Ex.~9 \gapref{gap:parallelogram}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~228 the book labels the first of the four identities $(50)_{\mathrm i}$, although (50) has already been used
+on p.~227, and then refers to it as $(51)_{\mathrm i}$. It is $(51)_{\mathrm i}$ above.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 12; (f), (g) = Book Ex.~9]\label{gap:parallelogram}
+\begin{enumerate}[(a)]
+\item Verify (46), (47), (48) from (45). For (46): $4(x,x)=\abs{2x}^2-\abs0^2$.
+\item Check the four identities $(51)_{\mathrm i}$--$(51)_{\mathrm{iv}}$ and carry out step~3. Which terms cancel?
+($\abs{x+y-z}=\abs{z-y-x}$ and $\abs{y+z-x}=\abs{x-y-z}$.)
+\item In step~4 the right side of (52) is $4(x,y)+4(y,z)$ by (45). Which of (46)--(48) turns this into
+$4(x,y)+4(z,y)$?
+\item Show $(0,y)=0$ and $(-x,y)=-(x,y)$.
+\item Show $(nx,y)=n(x,y)$ for every integer $n$, by induction from (49) and (d).
+\item (Ex.~9(i).) Show $(rx,y)=r(x,y)$ for all rational $r$. \emph{Hint:} for $r=n/m$,
+$m\bigl(\tfrac nmx,y\bigr)=(nx,y)=n(x,y)$ by (e).
+\item (Ex.~9(ii).) Show $(kx,y)=k(x,y)$ for all real $k$. \emph{Hint:} $k\mapsto\abs{kx\pm y}$ is continuous, since
+$\bigl|\abs{kx\pm y}-\abs{k'x\pm y}\bigr|\le\abs{k-k'}\abs x$. So $k\mapsto(kx,y)$ is continuous by (45). Take rational
+$r_n\to k$.
+\item Conclude: $(x,y)$ is symmetric, bilinear and positive, so it is a Euclidean structure on $X$ (Ch.~7), and its
+norm is the given one by (46). Note that the proof never uses that $X$ is finite-dimensional.
+\item Show that $\abs\cdot_\infty$ and $\abs\cdot_1$ on $\R^2$ violate (44) for $u=(1,0)$, $v=(0,1)$. Show that for
+$n\ge2$ the norm $\abs\cdot_p$ on $\R^n$ satisfies (44) only for $p=2$: the same $u$, $v$ give
+$2\cdot2^{2/p}=4$.
+\item (Complex case.) Let $X$ be a complex normed linear space satisfying (44). Let $B(x,y)$ be the real scalar
+product (45) on $X$ regarded as a real space. Show $B(ix,iy)=B(x,y)$, hence $B(ix,y)=-B(x,iy)$, and that
+\[
+(x,y)=B(x,y)+iB(x,iy)=\tfrac14\bigl(\abs{x+y}^2-\abs{x-y}^2+i\abs{x+iy}^2-i\abs{x-iy}^2\bigr)
+\]
+is linear in $x$, satisfies $(y,x)=\overline{(x,y)}$ and $(x,x)=\abs x^2$. So it is a complex Euclidean structure in
+the sense of Ch.~7.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 14 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The gauge function description of open convex sets (Ch.~12, Theorem~2).
+\item H\"older's inequality (8) and its case of equality: not proved in the book (Book Ex.~4, ``prove or look up'');
+proved here in Ex.~\ref{gap:holder}.
+\item Subadditivity of the Euclidean norm (Ch.~7, Theorem~3) and the Schwarz inequality (Ch.~7, Theorem~1).
+\item Completeness and local compactness of finite-dimensional Euclidean spaces (Ch.~7, Theorem~16), on which
+Theorems~2 and~3 rest; the converse for Euclidean spaces (Ch.~7, Theorem~17).
+\item Representation of linear functions on a Euclidean space (Ch.~7, Theorem~5).
+\item The real Hahn--Banach theorem (Ch.~12, Theorem~4), used in Theorems~7(ii), 9 and 11.
+\item The dual space and $X''=X$ (Ch.~2); quotient spaces (Ch.~1).
+\item The statements about infinite-dimensional spaces in the Note after Theorem~8: the dual consists of the bounded
+linear functions, and $X''$ may be larger than $X$ (outside the book).
+\item The attributions: Theorem~4 to F.~Riesz; Theorem~11 to Bohnenblust--Sobczyk and Sukhomlinov.
+\item The parallelogram identity in Euclidean spaces (Ch.~7, Book Ex.~21, equation (56)).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:basic}(b), (c) & 1 & no & unit balls \\
+\ref{gap:basic}(d) & 2 & yes & triangle inequality (2) \\
+\ref{gap:maxone}(b) & 3 & no & Example (c) \\
+\ref{gap:holder} & 4 & no & H\"older's inequality, Theorem~1 \\
+\ref{gap:plimit} & 5 & yes & Example (a) as a limit of (d) \\
+\ref{gap:closed} & 6 & yes & Theorem~10 (positivity) \\
+\ref{gap:min} & 7 & no & Lemma~5 \\
+\ref{gap:bidual}(a) & 8 & no & Theorem~8 \\
+\ref{gap:parallelogram}(f), (g) & 9 & no & Theorem~12 \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear, obvious or immediate, or computations it leaves
+unjustified.
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~214--228, and p.~297 of the solutions).
+\begin{itemize}
+\item p.~220: in (20), ``$\abs{y_n}<2$'' should be $\abs{y_k}<2$.
+\item p.~223: ``The induced norm on $X'$ is defined by (24)'' should be (23); ``define a linear function $f$ by formula
+(25)'' should be (26).
+\item p.~223: ``Theorem~7 holds in infinite-dimensional spaces'' is true of part (ii) only (an inaccuracy rather
+than a misprint).
+\item p.~223: in (30) and (34), $d(y,z)$ should be $d(y,Z)$; ``over all $\xi$ in $X'$'' should be ``over all $l$'';
+``$\le\abs l\abs{y-z_0}$'' lacks the prime on $\abs l'$.
+\item p.~224: ``such that $m(y)=d(y,z)$'' should be $d(y,Z)$.
+\item p.~225: ``by Theorem~3 every linear subspace $Z$ is closed'' is Book Ex.~6; ``(39, 40)'' should be (40);
+``subaddivity''; ``choose $x_0$ and $\cls x$'' should be ``$x_0$ in $\cls x$''; ``Szobcyk'' should be Sobczyk.
+\item p.~226: ``the extended $l$ is linear on real $X$'' should be the extended $l_1$.
+\item p.~227: ``equation (53) of Chapter~7'' should be (56).
+\item p.~228: the label $(50)_{\mathrm i}$ should be $(51)_{\mathrm i}$.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:props} $\abs u_1=7$, $\abs v_1=3$, $\abs{u+v}_1=\abs{(4,-2)}_1=6\le10$, $\abs{-2u}_1=14=2\cdot7$.
+$\abs u_\infty=4$, $\abs v_\infty=2$, $\abs{u+v}_\infty=4\le6$, $\abs{-2u}_\infty=8=2\cdot4$.
+
+\ans{w:notnorm} $g_1$ fails (i) only: $g_1(1,1)=0$. $g_2$ fails (iii), $g_2(2,0)=4\ne2g_2(1,0)=2$, and (ii),
+with $x=y=(1,0)$: $4>1+1$; it satisfies (i). $g_3$ fails (ii) only: $g_3(1,1)=4>g_3(1,0)+g_3(0,1)=2$.
+
+\ans{w:dist} $u-v=(2,-6)$: distance $8$ in $\abs\cdot_1$, $6$ in $\abs\cdot_\infty$. With $z=(4,0)$:
+$\abs{u-z}_1=5\le8+5$ and $\abs{u-z}_\infty=4\le6+3$. With $y=(3,0)$: $u-y=(0,-4)$, $y-z=(-1,0)$, so the right side of
+(2) is $4+1=5$ in both norms; it equals $\abs{u-z}_1=5$ and exceeds $\abs{u-z}_\infty=4$.
+
+\ans{w:balls} (a) The norms $\abs\cdot_1$ of the four points are $\tfrac56$, $\tfrac65$, $1$, $\tfrac32$; the norms
+$\abs\cdot_\infty$ are $\tfrac12$, $\tfrac35$, $1$, $1$. So $(\tfrac12,\tfrac13)$ is in all four balls;
+$(\tfrac35,\tfrac35)$ is in the open and closed balls of $\abs\cdot_\infty$ only; $(1,0)$ is in both closed balls and
+in neither open ball; $(-1,\tfrac12)$ is in the closed ball of $\abs\cdot_\infty$ only. (b) $-1<a_1<3$, $0<a_2<4$.
+The distances to $v$ in $(\abs\cdot_\infty,\abs\cdot_1)$ are $(2,3)$ for $(0,0)$, $(1,2)$ for $(2,3)$, $(6,8)$ for
+$u$. So only $(2,3)$ lies in $B(v,2)$ for $\abs\cdot_\infty$, and none of the three for $\abs\cdot_1$.
+
+\ans{w:three} $\abs u_1=7$, $\abs u_2=5$, $\abs u_\infty=4$; $\abs w_1=5$, $\abs w_2=3$, $\abs w_\infty=2$. Chains:
+$4\le5\le7\le5\sqrt2\approx7.07\le8$ and $2\le3\le5\le3\sqrt3\approx5.20\le6$.
+
+\ans{w:plimit} $\abs x_1=2$, $\abs x_2=\sqrt2$, $\abs x_4=2^{1/4}$, $\abs x_p=2^{1/p}\to1=\abs x_\infty$. For $u$:
+$4\le7\le8$ ($p=1$) and $4\le5\le4\sqrt2\approx5.66$ ($p=2$).
+
+\ans{w:holder} $uv=-5$ and $u(-v)=5$. Right sides: $\abs u_2\abs v_2=5\sqrt5\approx11.18$,
+$\abs u_1\abs v_\infty=14$, $\abs u_\infty\abs v_1=12$; they are the same for $-v$. Both $-5$ and $5$ are below all
+three.
+
+\ans{w:extremal} $\abs x_4=17^{1/4}$, $p/q=3$, $z=(1,-8)$, $y_0=(1,-8)/17^{3/4}$. Then
+$\abs z_{4/3}^{4/3}=1+16=17$, so $\abs{y_0}_{4/3}=17^{3/4}/17^{3/4}=1$, and $xy_0=17/17^{3/4}=17^{1/4}$.
+
+\ans{w:max} $y=(1,-1)$: $uy=7$. $y=(0,-1)$: $uy=4$. $y=(\tfrac35,-\tfrac45)$: $uy=5$.
+
+\ans{w:subeq} $u+v=(4,-2)$: $6<10$, $2\sqrt5<5+\sqrt5$, $4<6$; all strict. $u+v'=(4,-6)$:
+$10=7+3$, $2\sqrt{13}\approx7.21<5+\sqrt5\approx7.24$, $6=4+2$. Equality holds for $\abs\cdot_1$ and
+$\abs\cdot_\infty$ with $v'$, although $u$ and $v'$ are not proportional.
+
+\ans{w:consts} $N(e_1)=1$, $N(e_2)=2$, $c=\sqrt5$. $m=1$, attained at $(\pm1,0)$ only, since
+$N(x)\ge\abs{a_1}+\abs{a_2}\ge\nrm x$ with equality iff $a_2=0$. $\nrm u=5$, $N(u)=11$, and
+$5\le11\le5\sqrt5\approx11.18$. $x=(1,2)$: $N(x)=5=\sqrt5\cdot\sqrt5$.
+
+\ans{w:best} $\abs x_1/\abs x_\infty=\tfrac74$, $2$, $1$; $\abs x_1/\abs x_2=\tfrac75$, $\sqrt2$, $1$. The best
+constants are $c=2$ and $c=\sqrt2$, both attained at $(1,1)$ (the upper bounds $\abs x_1\le2\abs x_\infty$ and
+$\abs x_1\le\sqrt2\abs x_2$ are in Ex.~\ref{gap:maxone}(d)).
+
+\ans{w:nested} $p$ is in all three: $\abs p_\infty=\tfrac25<\tfrac12$, $\abs p_1=\tfrac45$. $q$ is in $B_\infty$
+only: $\abs q_\infty=\tfrac35$, $\abs q_1=\tfrac65$. $r=2$: the points $(t,t)$, $t<1$, have $\abs\cdot_1$ norm $2t$.
+
+\ans{w:grow} $n=4$: $4$, $2$, $1$. $n=100$: $100$, $10$, $1$. In general $n$, $\sqrt n$, $1$.
+
+\ans{w:seq} $x_n-x=(\tfrac1n,-\tfrac1n)$: $\tfrac2n$, $\tfrac{\sqrt2}n$, $\tfrac1n$ in $\abs\cdot_1$, $\abs\cdot_2$,
+$\abs\cdot_\infty$. Smallest $n$: $201$, $142$, $101$.
+
+\ans{w:bdd} $\abs{x_n}_\infty=1$ and $\abs{x_{n+1}-x_n}_\infty=2$ for all $n$. Bounded, not Cauchy, so not
+convergent. $x_{2k}\to(1,0)$ and $x_{2k+1}\to(-1,0)$.
+
+\ans{w:closedbdd} (a) Bounded, not closed: $(1-\tfrac1n,0)\to(1,0)$. (b) Closed and bounded. (c) Closed, not
+bounded: $n(1,2)$. (d) Closed, not bounded: $(n,\tfrac1n)$.
+
+\ans{w:dthree} $\abs\cdot_1$: $\abs{3-t}+\abs{1-2t}$ is smallest at $t=\tfrac12$; $d=\tfrac52$ at $(\tfrac12,1)$.
+$\abs\cdot_\infty$: $\max(\abs{3-t},\abs{1-2t})$ is smallest where $3-t=2t-1$, $t=\tfrac43$; $d=\tfrac53$ at
+$(\tfrac43,\tfrac83)$. $\abs\cdot_2$: $t=1$, $d=\abs{(2,-1)}_2=\sqrt5$ at $(1,2)$.
+
+\ans{w:nonunique} $\abs{3-t}+\abs{1-t}$ equals $2$ for $1\le t\le3$ and is larger otherwise. $d=2$, attained at
+every $(t,t)$ with $1\le t\le3$.
+
+\ans{w:step} $\abs{x-(t,0)}_\infty=\max(\abs{1-t},3)$, so $d=3$. $\abs{x-y_0}_\infty=\abs{(-4,3)}_\infty=4<6$.
+$y_2=(-\tfrac43,1)$, $\abs{y_2}_\infty=\tfrac43<2$, $\abs{y_2-y_1}_\infty=\abs{(-\tfrac73,1)}_\infty=\tfrac73\ge1$,
+and the distance from $y_2$ to $Y$ is $1$. Now $y_1,y_2$ span $\R^2$, so there is no $x$ outside their span.
+
+\ans{w:twenty} All nine have $\abs y_\infty\le1<2$, and two different ones differ by at least $1$ in some
+coordinate. The four corners $(\pm1,\pm1)$ have $\abs y_1=2$; the other five, $0$, $\pm e_1$, $\pm e_2$, have
+$\abs y_1\le1$ and mutual $\abs\cdot_1$ distances $1$ or $2$, so they satisfy (20).
+
+\ans{w:dual} $\abs\cdot_\infty$: $\abs l'=7$ at $x=(1,-1)$. $\abs\cdot_1$: $\abs l'=4$ at $x=(0,-1)$.
+$\abs\cdot_2$: $\abs l'=5$ at $x=(\tfrac35,-\tfrac45)$. These are $\abs u_1$, $\abs u_\infty$, $\abs u_2$.
+
+\ans{w:support} $\abs\cdot_\infty$: $\abs x=2$, $l(x)=a_1$. $\abs\cdot_1$: $\abs x=3$, $l(x)=a_1+a_2$.
+$\abs\cdot_2$: $\abs x=\sqrt5$, $l(x)=(2a_1+a_2)/\sqrt5$. In each case the $l$ is unique. For $x=(2,0)$ and
+$\abs\cdot_1$: $l(x)=a_1+ta_2$ with any $-1\le t\le1$.
+
+\ans{w:bidual} $\max(2s+t)=3$ at $s=t=1$, and $\abs x_1=3$. $\max(2s+t)=2$ at $s=1$, $t=0$, and $\abs x_\infty=2$.
+
+\ans{w:weighted} Vertices $(\pm1,0)$, $(0,\pm\tfrac12)$; $l=\pm3$ and $\mp2$ there; $\abs l'=3$, which is the
+smallest $c$. $\abs{l(u)}=25\le3\cdot N(u)=33$.
+
+\ans{w:annih} $l(1,2)=s+2t=0$ forces $(s,t)$ proportional to $(2,-1)$. $\abs{l_s}'=2\abs s$, $3\abs s$,
+$\sqrt5\abs s$ for $\abs\cdot_1$, $\abs\cdot_\infty$, $\abs\cdot_2$ on $X$. (32) holds iff $\abs s\le\tfrac12$,
+$\tfrac13$, $\tfrac1{\sqrt5}$.
+
+\ans{w:thm9} $l_s(y)=5s$. Maxima: $\tfrac52$, $\tfrac53$, $\tfrac5{\sqrt5}=\sqrt5$, equal to $d(y,Z)$ in each norm.
+
+\ans{w:line3} $\abs\cdot_\infty$: $t=\tfrac52$, $d=\tfrac32$; $l(x)=\tfrac12(a_3-a_1)$ has
+$\abs l'=\tfrac12+\tfrac12=1$, vanishes on $Z$, and $l(y)=\tfrac32$. $\abs\cdot_1$: $t=2$, $d=1+0+2=3$;
+$l(x)=a_3-a_1$ has $\abs l'=1$ and $l(y)=3$.
+
+\ans{w:plane3} $l_s(y)=7s$ and $\abs{l_s}'=3\abs s$, $\abs s$, $\sqrt3\abs s$. So $d(y,Z)=\tfrac73$, $7$,
+$\tfrac7{\sqrt3}$. For $\abs\cdot_\infty$: $z=(-\tfrac43,-\tfrac13,\tfrac53)$, $y-z=\tfrac73(1,1,1)$. For
+$\abs\cdot_1$: for example $z=(1,2,-3)$, $y-z=(0,0,7)$.
+
+\ans{w:members} All except $(0,-4)$: $(3,1)-(0,-4)=(3,5)$ is not a multiple of $(1,2)$. Norms
+$(\abs\cdot_1,\abs\cdot_\infty,\abs\cdot_2)$: $(3,1)$: $(4,3,\sqrt{10})$; $(2,-1)$: $(3,2,\sqrt5)$; $(4,3)$:
+$(7,4,5)$; $(\tfrac52,0)$: $(\tfrac52,\tfrac52,\tfrac52)$; $(\tfrac53,-\tfrac53)$:
+$(\tfrac{10}3,\tfrac53,\tfrac{5\sqrt2}3)$.
+
+\ans{w:qnorm} $\tfrac52$, attained at $(\tfrac52,0)$; $\tfrac53$, attained at $(\tfrac53,-\tfrac53)$; $\sqrt5$,
+attained at $(2,-1)$.
+
+\ans{w:qline} The value is $5$ at each member. $\abs{\cls{(0,1)}}=\tfrac12$, $\abs{\cls{(3,2)}}=2$,
+$\abs{\cls{(-6,-2)}}=5$, $\abs{\cls{(2,4)}}=0$ (the zero class). $2\le\tfrac52+\tfrac12$ and $5=2\cdot\tfrac52$. The
+values of $\abs{2a_1-a_2}/2$ are $\tfrac12$, $\tfrac42$, $\tfrac{10}2$, $0$: the same.
+
+\ans{w:reim} $l(y)=1+3i$, so $l_1(y)=1$, $l_2(y)=3$. $iy=(i,-1)$, $l(iy)=-3+i$, so $l_1(iy)=-3=-l_2(y)$ and
+$l_2(iy)=1$.
+
+\ans{w:fortytwo} $l_1(x)=1+4=5$, $ix=(-2+i,\,-4+3i)$, $l_1(ix)=-2+3=1$, $l(x)=5-i$. In general
+$l(x)=x_1-ix_2$, and $(1+2i)-i(3+4i)=5-i$.
+
+\ans{w:cnorm} $\abs x_1=10$, $\abs x_\infty=5$, $\abs x_2=5\sqrt2$. $(1+i)x=(-1+7i,\,5-5i)$, with
+$\abs\cdot_1$ norm $5\sqrt2+5\sqrt2=10\sqrt2=\abs{1+i}\cdot10$.
+
+\ans{w:cdual} $l(1,i)=1-i\cdot i=2$ and $\abs{(1,i)}_\infty=1$; $\abs{l(x)}\le\abs{x_1}+\abs{x_2}\le2\abs x_\infty$.
+So $\abs l'=2$. Over real vectors $(a,c)$: $\abs{a-ic}=\sqrt{a^2+c^2}\le\sqrt2$, attained at $(1,1)$. For
+$x=(1+2i,3+4i)$: $l(x)=5-i$, $r=\sqrt{26}$, $a=(5-i)/\sqrt{26}$, and $l(a^{-1}x)=a^{-1}l(x)=\sqrt{26}$.
+
+\ans{w:para} $\abs\cdot_2$: $20+40=60=2\cdot25+2\cdot5$. $\abs\cdot_1$: $36+64=100$ against $2\cdot49+2\cdot9=116$.
+$\abs\cdot_\infty$: $16+36=52$ against $2\cdot16+2\cdot4=40$.
+
+\ans{w:polar} $4(u,v)=20-40$, so $(u,v)=-5=3-8$. With $\abs\cdot_1$: $(x,y)=1$, $(z,y)=0$, $(x+z,y)=2$. With
+$\abs\cdot_\infty$: $(x,y)=1$, $(z,y)=0$, $(x+z,y)=\tfrac34$. (49) fails in both.
+
+\ans{w:skew} $\abs u^2=9+1=10$, $\abs v^2=1+9=10$, $\abs{u+v}^2=16+4=20$, $\abs{u-v}^2=4+16=20$; (44) reads
+$40=40$; $(u,v)=\tfrac14(20-20)=0$. $(e_1,e_1)=2$, $(e_1,e_2)=1$, $(e_2,e_2)=1$, and
+$2\cdot3\cdot1+3\cdot2+(-4)\cdot1+(-4)\cdot2=0$.
+
+\end{document}

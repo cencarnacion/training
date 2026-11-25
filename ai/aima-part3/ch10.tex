@@ -1,0 +1,1110 @@
+% ======================================================================
+\section{Knowledge Representation (Chapter 10)}
+\label{sec:ch10}
+% ======================================================================
+
+\providecommand{\chxP}[1]{\mathit{#1}}   % ch10: predicate/function/constant names
+
+This section asks \emph{what content} to put into a knowledge base. The
+representation language is first-order logic (FOL); the subject matter is
+general concepts---categories, parts, measures, substances, events, time and
+beliefs---that recur in many domains, together with special-purpose systems
+for reasoning with categories and with default information.
+
+% ----------------------------------------------------------------------
+\subsection{Ontological engineering}
+\label{sec:ch10-ontology}
+
+\begin{definition}[Ontological engineering, upper ontology]
+\label{def:ch10-ontological-engineering}
+\emph{Ontological engineering} is the construction of representations of
+abstract, domain-independent concepts such as \emph{Events}, \emph{Time},
+\emph{Physical Objects} and \emph{Beliefs}. An \emph{upper ontology} is a
+general framework of such concepts, ordered by specialization, into which
+domain-specific knowledge is later inserted (analogous to a general class such
+as \textit{Window} in an object-oriented framework, later specialized to
+\textit{SpreadsheetWindow}). It is drawn with the most general concepts on
+top.
+\end{definition}
+
+\begin{example}[The AIMA upper ontology]
+\label{ex:ch10-upper-ontology}
+Each item below is a specialization of the item containing it.
+Specializations need not be disjoint (a human is both an animal and an agent).
+\begin{itemize}[itemsep=0pt]
+  \item \textit{Anything}
+  \begin{itemize}[itemsep=0pt]
+    \item \textit{AbstractObjects}
+    \begin{itemize}[itemsep=0pt]
+      \item \textit{Sets} $\to$ \textit{Categories}
+      \item \textit{Numbers}
+      \item \textit{RepresentationalObjects} $\to$ \textit{Sentences};
+            \textit{Measurements} $\to$ \{\textit{Times}, \textit{Weights}\}
+    \end{itemize}
+    \item \textit{GeneralizedEvents}
+    \begin{itemize}[itemsep=0pt]
+      \item \textit{Intervals} $\to$ \textit{Moments}
+      \item \textit{Places}
+      \item \textit{PhysicalObjects} $\to$
+            \textit{Things} $\to$ \{\textit{Animals}, \textit{Agents}\}
+            $\to$ \textit{Humans};\;
+            \textit{Stuff} $\to$ \{\textit{Solid}, \textit{Liquid}, \textit{Gas}\}
+      \item \textit{Processes}
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+Physical objects sit under generalized events because an object is a chunk of
+space--time (\cref{sec:ch10-fluents-objects}).
+\end{example}
+
+Special-purpose ontologies (e.g.\ the circuit ontology of Chapter 8, which
+ignores time and signal propagation, or the wumpus world, where nothing happens
+except when the agent acts) can each be generalized. A \emph{general-purpose}
+ontology must satisfy two requirements: (1) it should apply to essentially any
+special-purpose domain once domain-specific axioms are added, so no
+representational issue may be finessed; and (2) it must unify different
+areas of knowledge, since realistic reasoning combines several at once (e.g.\
+time with spatial layout, at scales from nanoseconds to minutes).
+
+\begin{remark}
+FOL handles generalizations with exceptions (``tomatoes are red'') poorly;
+exceptions are deferred to \cref{sec:ch10-defaults}. General ontological
+engineering has had limited success (``every ontology is a treaty'', Gruber).
+Existing ontologies were built by trained ontologists (\textsc{Cyc}), by
+importing databases (\textsc{DBpedia}), by parsing text
+(\textsc{TextRunner}), or by crowdsourcing (\textsc{Open Mind}).
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Categories and objects}
+\label{sec:ch10-categories}
+
+Interaction with the world happens at the level of objects, but much reasoning
+happens at the level of \emph{categories}. Categories also support prediction:
+perceived properties determine category membership, and membership then
+predicts further properties.
+
+\begin{definition}[Reification; member and subclass]
+\label{def:ch10-reification}
+A category may be represented by a unary predicate $\chxP{Basketball}(b)$ or
+\emph{reified} as an object $\chxP{Basketballs}$. \emph{Reification} is the
+act of turning a proposition or predicate into an object. For reified
+categories, $x\in c$ abbreviates $\chxP{Member}(x,c)$ and $c_1\subset c_2$
+abbreviates $\chxP{Subset}(c_1,c_2)$ (``$c_1$ is a \emph{subcategory} or
+\emph{subclass} of $c_2$'').
+\end{definition}
+
+\begin{definition}[Inheritance, taxonomy]
+\label{def:ch10-inheritance}
+A property $P$ is \emph{inherited} by members of a category $c$ if
+\[
+  \forall x\; x\in c\Rightarrow P(x)
+\]
+together with $x\in c'$ and $c'\subset c$ yields $P(x)$. Subclass relations
+organize categories into a \emph{taxonomic hierarchy} (\emph{taxonomy}).
+\end{definition}
+
+\begin{example}[Basketballs]
+\label{ex:ch10-basketballs}
+Membership, subclass, a property of all members, recognition by
+properties, and a property of the category as a whole:
+\begin{gather*}
+  BB_9\in \chxP{Basketballs},\qquad
+  \chxP{Basketballs}\subset \chxP{Balls},\qquad
+  x\in \chxP{Basketballs}\Rightarrow \chxP{Spherical}(x),\\
+  \chxP{Orange}(x)\wedge\chxP{Round}(x)\wedge\chxP{Diameter}(x)=9.5''
+     \wedge x\in\chxP{Balls}\Rightarrow x\in\chxP{Basketballs},\\
+  \chxP{Dogs}\in\chxP{DomesticatedSpecies}.
+\end{gather*}
+The last fact makes $\chxP{DomesticatedSpecies}$ a category of categories.
+Similarly, if all $\chxP{Food}$ is edible, $\chxP{Fruit}\subset\chxP{Food}$ and
+$\chxP{Apples}\subset\chxP{Fruit}$, every apple inherits edibility.
+\end{example}
+
+\begin{definition}[Disjoint, exhaustive decomposition, partition]
+\label{def:ch10-partition}
+For a set $s$ of categories and a category $c$:
+\begin{align*}
+  \chxP{Disjoint}(s) &\iff
+    \bigl(\forall c_1,c_2\;\; c_1\in s\wedge c_2\in s\wedge c_1\ne c_2\\
+    &\hphantom{{}\iff\bigl(\forall c_1,c_2\;\;}
+    \Rightarrow \chxP{Intersection}(c_1,c_2)=\{\}\bigr)\\
+  \chxP{ExhaustiveDecomposition}(s,c) &\iff
+    \bigl(\forall i\;\; i\in c\iff \exists c_2\;\; c_2\in s\wedge i\in c_2\bigr)\\
+  \chxP{Partition}(s,c) &\iff
+    \chxP{Disjoint}(s)\wedge\chxP{ExhaustiveDecomposition}(s,c).
+\end{align*}
+\end{definition}
+
+\begin{example}
+\label{ex:ch10-partition}
+\begin{gather*}
+  \chxP{Disjoint}(\{\chxP{Animals},\chxP{Vegetables}\}),\\
+  \chxP{ExhaustiveDecomposition}(\{\chxP{Americans},\chxP{Canadians},
+    \chxP{Mexicans}\},\chxP{NorthAmericans}),\\
+  \chxP{Partition}(\{\chxP{Animals},\chxP{Plants},\chxP{Fungi},
+    \chxP{Protista},\chxP{Monera}\},\chxP{LivingThings}).
+\end{gather*}
+The second is \emph{not} a partition, because of dual citizenship.
+\end{example}
+
+\begin{definition}[Definition by necessary and sufficient conditions;
+natural kinds]
+\label{def:ch10-natural-kind}
+A category may be \emph{defined} by a biconditional, e.g.
+\[
+  x\in\chxP{Bachelors}\iff \chxP{Unmarried}(x)\wedge x\in\chxP{Adults}
+  \wedge x\in\chxP{Males}.
+\]
+A \emph{natural kind} category (e.g.\ $\chxP{Tomatoes}$) has no such
+clear-cut definition. One introduces $\chxP{Typical}(c)\subseteq c$, the
+subclass of typical instances, and states most knowledge about it:
+$x\in\chxP{Typical}(\chxP{Tomatoes})\Rightarrow
+\chxP{Red}(x)\wedge\chxP{Round}(x)$.
+\end{definition}
+
+\subsubsection{Physical composition}
+
+\begin{definition}[$\chxP{PartOf}$; composite object]
+\label{def:ch10-partof}
+$\chxP{PartOf}(x,y)$ states that $x$ is part of $y$. It is axiomatized as
+transitive and reflexive:
+\begin{gather*}
+  \chxP{PartOf}(x,y)\wedge\chxP{PartOf}(y,z)\Rightarrow\chxP{PartOf}(x,z),\\
+  \chxP{PartOf}(x,x).
+\end{gather*}
+A \emph{composite object} is one with parts; categories of composite objects
+are often characterized by structural relations among the parts.
+\end{definition}
+
+\begin{example}[Part hierarchy]
+\label{ex:ch10-bucharest}
+From
+\begin{gather*}
+  \chxP{PartOf}(\chxP{Bucharest},\chxP{Romania}),\quad
+  \chxP{PartOf}(\chxP{Romania},\chxP{EasternEurope}),\\
+  \chxP{PartOf}(\chxP{EasternEurope},\chxP{Europe}),\quad
+  \chxP{PartOf}(\chxP{Europe},\chxP{Earth}),
+\end{gather*}
+three applications of transitivity give
+$\chxP{PartOf}(\chxP{Bucharest},\chxP{Earth})$.
+\end{example}
+
+\begin{example}[Biped: ``exactly two'']
+\label{ex:ch10-biped}
+\begin{multline*}
+  \chxP{Biped}(a)\Rightarrow \exists l_1,l_2,b\;\;
+    \chxP{Leg}(l_1)\wedge\chxP{Leg}(l_2)\wedge\chxP{Body}(b)\\
+    \wedge\chxP{PartOf}(l_1,a)\wedge\chxP{PartOf}(l_2,a)\wedge\chxP{PartOf}(b,a)
+    \wedge\chxP{Attached}(l_1,b)\wedge\chxP{Attached}(l_2,b)\\
+    \wedge l_1\ne l_2
+    \wedge\bigl[\forall l_3\;\chxP{Leg}(l_3)\wedge\chxP{PartOf}(l_3,a)
+      \Rightarrow(l_3=l_1\vee l_3=l_2)\bigr].
+\end{multline*}
+Description logics (\cref{sec:ch10-dl}) express such cardinality constraints
+more conveniently.
+\end{example}
+
+\begin{definition}[$\chxP{BunchOf}$; logical minimization]
+\label{def:ch10-bunchof}
+For a set $s$ of objects, $\chxP{BunchOf}(s)$ is the composite object whose
+\emph{parts} (not elements) are the members of $s$. It is defined by
+\begin{gather*}
+  \forall x\;\; x\in s\Rightarrow\chxP{PartOf}(x,\chxP{BunchOf}(s)),\\
+  \forall y\;\; \bigl[\forall x\;\; x\in s\Rightarrow\chxP{PartOf}(x,y)\bigr]
+     \Rightarrow\chxP{PartOf}(\chxP{BunchOf}(s),y).
+\end{gather*}
+That is, $\chxP{BunchOf}(s)$ is the \emph{smallest} object having all elements
+of $s$ as parts. Defining an object as the smallest one satisfying some
+conditions is called \emph{logical minimization}. Unlike a set (an abstract
+object with no weight), a bunch has physical properties, e.g.\ the weight of
+$\chxP{BunchOf}(\{\chxP{Apple}_1,\chxP{Apple}_2,\chxP{Apple}_3\})$.
+$\chxP{BunchOf}(\chxP{Apples})$ is the composite of all apples, distinct
+from the category $\chxP{Apples}$.
+\end{definition}
+
+\begin{proposition}
+\label{prop:ch10-bunch-singleton}
+If $\chxP{PartOf}$ is in addition antisymmetric (an assumption the book does
+not state)
+($\chxP{PartOf}(x,y)\wedge\chxP{PartOf}(y,x)\Rightarrow x=y$), then
+$\chxP{BunchOf}(\{x\})=x$.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+Let $B=\chxP{BunchOf}(\{x\})$. The first axiom gives $\chxP{PartOf}(x,B)$.
+Taking $y=x$ in the second axiom, its hypothesis holds by reflexivity, so
+$\chxP{PartOf}(B,x)$. Antisymmetry gives $B=x$.
+\end{proof}
+
+\begin{definition}[$\chxP{PartPartition}$; formalization supplied, the book leaves it to an exercise]
+\label{def:ch10-partpartition}
+By analogy with $\chxP{Partition}$, $\chxP{PartPartition}(s,x)$ holds iff the
+elements of $s$ are pairwise non-overlapping parts of $x$ that together make
+up $x$:
+\begin{multline*}
+  \chxP{PartPartition}(s,x)\iff x=\chxP{BunchOf}(s)\;\wedge\;
+  \bigl(\forall p_1,p_2\;\; p_1\in s\wedge p_2\in s\wedge p_1\neq p_2\\
+    \Rightarrow\neg\exists z\;\chxP{PartOf}(z,p_1)\wedge\chxP{PartOf}(z,p_2)\bigr).
+\end{multline*}
+A composite object derives properties from a part partition; e.g.\ its mass is
+the sum of the masses of the parts. Categories have no mass, even if their
+members do.
+\end{definition}
+
+\subsubsection{Measurements}
+
+\begin{definition}[Measure, units function]
+\label{def:ch10-measure}
+A \emph{measure} is an abstract object that is the value of a quantitative
+property (height, mass, cost, \dots). Measures are named by \emph{units
+functions} mapping numbers to measures, e.g.\ $\chxP{Inches}(1.5)$.
+Conversion axioms equate multiples of units:
+\[
+  \chxP{Centimeters}(2.54\times d)=\chxP{Inches}(d).
+\]
+\end{definition}
+
+\begin{example}[Lengths and other measures]
+\label{ex:ch10-measures}
+For the line segment $L_1$,
+\[
+  \chxP{Length}(L_1)=\chxP{Inches}(1.5)=\chxP{Centimeters}(3.81),
+\]
+where the second equality is the conversion axiom with $d=1.5$
+($2.54\times1.5=3.81$). Further examples:
+\begin{gather*}
+  \chxP{Diameter}(\chxP{Basketball}_{12})=\chxP{Inches}(9.5),\qquad
+  \chxP{ListPrice}(\chxP{Basketball}_{12})=\$(19),\\
+  \chxP{Weight}(\chxP{BunchOf}(\{\chxP{Apple}_1,\chxP{Apple}_2,
+     \chxP{Apple}_3\}))=\chxP{Pounds}(2),\\
+  d\in\chxP{Days}\Rightarrow\chxP{Duration}(d)=\chxP{Hours}(24).
+\end{gather*}
+$\$(1)$ is a price, not a dollar bill: there is only one object $\$(1)$.
+$\chxP{Inches}(0)=\chxP{Centimeters}(0)$, but these differ from
+$\chxP{Seconds}(0)$.
+\end{example}
+
+\begin{remark}
+Measures without an agreed numeric scale (difficulty, beauty) can still be
+\emph{ordered}, e.g.\ $\chxP{Difficulty}(e_1)>\chxP{Difficulty}(e_2)\Rightarrow
+\chxP{ExpectedScore}(e_1)<\chxP{ExpectedScore}(e_2)$; such monotonic relations
+underlie \emph{qualitative physics}.
+\end{remark}
+
+\subsubsection{Objects: things and stuff}
+
+\begin{definition}[Individuation; stuff and things]
+\label{def:ch10-stuff}
+\emph{Individuation} is division into distinct objects. \emph{Stuff} is the
+portion of reality that resists individuation: any part of some butter is
+butter, whereas half an aardvark is not an aardvark. Linguistically, stuff
+corresponds to \emph{mass nouns} (butter, water, energy) and things to
+\emph{count nouns} (aardvarks, holes, theorems). A category $c$ of stuff is
+closed under parts:
+(ignoring very small parts), and carries properties of the stuff:
+\[
+  b\in\chxP{Butter}\wedge\chxP{PartOf}(p,b)\Rightarrow p\in\chxP{Butter},
+  \qquad
+  b\in\chxP{Butter}\Rightarrow\chxP{MeltingPoint}(b,\chxP{Centigrade}(30)).
+\]
+\end{definition}
+
+\begin{definition}[Intrinsic and extrinsic properties; substance]
+\label{def:ch10-intrinsic}
+A property $P$ is \emph{intrinsic} if it belongs to the substance of an
+object and is retained under subdivision,
+\[
+  P(b)\wedge\chxP{PartOf}(p,b)\Rightarrow P(p)
+\]
+(density, boiling point, flavor, color, ownership); otherwise it is
+\emph{extrinsic} (weight, length, shape). A category whose definition uses
+only intrinsic properties is a \emph{substance} (mass noun); one whose
+definition includes any extrinsic property is a count noun. $\chxP{Stuff}$ and
+$\chxP{Thing}$ are the most general substance and object categories.
+\end{definition}
+
+\begin{proposition}
+\label{prop:ch10-substance-closed}
+If $x\in c\iff P_1(x)\wedge\dots\wedge P_k(x)$ with every $P_i$ intrinsic,
+then $c$ is closed under parts: $b\in c\wedge\chxP{PartOf}(p,b)\Rightarrow p\in c$.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+If $b\in c$ then each $P_i(b)$; intrinsicness gives each $P_i(p)$; hence $p\in c$.
+\end{proof}
+
+\begin{example}
+$\chxP{UnsaltedButter}$ is a substance; $\chxP{PoundOfButter}$ is not, since
+weighing one pound is extrinsic: halving a pound of butter does not give two
+pounds of butter.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Events}
+\label{sec:ch10-events}
+
+Situation-style successor-state axioms (Chapter 7) assume discrete,
+instantaneous, one-at-a-time actions. They cannot describe what happens
+\emph{during} a continuous action (filling a bathtub) or concurrent actions.
+The \emph{event calculus} addresses this.
+
+\begin{definition}[Event calculus]
+\label{def:ch10-event-calculus}
+The objects of the event calculus are \emph{events}, \emph{fluents} and
+\emph{time points}. A \emph{fluent} is an object denoting a time-varying fact,
+e.g.\ $\chxP{At}(\chxP{Shankar},\chxP{Berkeley})$. Events are reified as
+members of event categories. The predicates are:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+$T(f,t_1,t_2)$ & fluent $f$ is true for all times between $t_1$ and $t_2$\\
+$\chxP{Happens}(e,t_1,t_2)$ & event $e$ starts at $t_1$ and ends at $t_2$\\
+$\chxP{Initiates}(e,f,t)$ & event $e$ causes $f$ to become true at $t$\\
+$\chxP{Terminates}(e,f,t)$ & event $e$ causes $f$ to cease to be true at $t$\\
+$\chxP{Initiated}(f,t_1,t_2)$ & $f$ becomes true at some point between $t_1$ and $t_2$\\
+$\chxP{Terminated}(f,t_1,t_2)$ & $f$ ceases to be true at some point between $t_1$ and $t_2$\\
+$t_1<t_2$ & time point $t_1$ occurs before $t_2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A distinguished event $\chxP{Start}$ describes the initial state by saying
+which fluents are initiated or terminated at the start time.
+\end{definition}
+
+\begin{definition}[Event-calculus axioms]
+\label{def:ch10-ec-axioms}
+Fluents persist after being initiated (terminated) until some intervening
+event terminates (initiates) them:
+\begin{align*}
+  &\chxP{Happens}(e,t_1,t_3)\wedge\chxP{Initiates}(e,f,t_2)\wedge
+  \neg\chxP{Terminated}(f,t_2,t_4)\wedge t_1\le t_2\le t_3\le t_4
+  \Rightarrow T(f,t_2,t_4),\\
+  &\chxP{Happens}(e,t_1,t_3)\wedge\chxP{Terminates}(e,f,t_2)\wedge
+  \neg\chxP{Initiated}(f,t_2,t_4)\wedge t_1\le t_2\le t_3\le t_4
+  \Rightarrow \neg T(f,t_2,t_4),
+\end{align*}
+where
+\begin{align*}
+  \chxP{Terminated}(f,t_1,t_5)&\iff\exists e,t_2,t_3,t_4\;\;
+    \chxP{Happens}(e,t_2,t_4)\wedge\chxP{Terminates}(e,f,t_3)\\
+    &\hphantom{{}\iff{}}\wedge t_1\le t_2\le t_3\le t_4\le t_5,\\
+  \chxP{Initiated}(f,t_1,t_5)&\iff\exists e,t_2,t_3,t_4\;\;
+    \chxP{Happens}(e,t_2,t_4)\wedge\chxP{Initiates}(e,f,t_3)\\
+    &\hphantom{{}\iff{}}\wedge t_1\le t_2\le t_3\le t_4\le t_5.
+\end{align*}
+\end{definition}
+
+\begin{remark}
+In the 3rd edition the analogous predicates were called
+$\chxP{Clipped}(f,i)$ (some event terminates $f$ within interval $i$) and
+$\chxP{Restored}(f,i)$ (some event initiates $f$ within $i$); the 4th edition
+uses $\chxP{Terminated}$ and $\chxP{Initiated}$ over pairs of time points
+(after Shanahan, 1999).
+\end{remark}
+
+\begin{example}[Shankar's flight]
+\label{ex:ch10-shankar}
+The event $E_1$ of Shankar flying from San Francisco to Washington, D.C.:
+\[
+  E_1\in\chxP{Flyings}\wedge\chxP{Flyer}(E_1,\chxP{Shankar})\wedge
+  \chxP{Origin}(E_1,\chxP{SF})\wedge\chxP{Destination}(E_1,\chxP{DC}).
+\]
+Because $E_1$ is an object, arbitrary further facts can be added, e.g.\
+$\chxP{Bumpy}(E_1)$; with events as $n$-ary predicates this would require
+moving to $(n{+}1)$-ary predicates, which does not scale. The effect axiom for
+flying is
+\begin{multline*}
+  E\in\chxP{Flyings}(a,\mathit{here},\mathit{there})\wedge\chxP{Happens}(E,t_1,t_2)\\
+  \Rightarrow\chxP{Terminates}(E,\chxP{At}(a,\mathit{here}),t_1)\wedge
+  \chxP{Initiates}(E,\chxP{At}(a,\mathit{there}),t_2).
+\end{multline*}
+If $\chxP{Happens}(E_1,t_1,t_2)$ and nothing terminates
+$\chxP{At}(\chxP{Shankar},\chxP{DC})$ in $[t_2,t_4]$, the first axiom of
+\cref{def:ch10-ec-axioms} (with $t_3=t_2$) yields
+$T(\chxP{At}(\chxP{Shankar},\chxP{DC}),t_2,t_4)$.
+\end{example}
+
+\begin{remark}
+The book writes the antecedent of the flying axiom as
+$E=\chxP{Flyings}(a,\mathit{here},\mathit{there})$; since $\chxP{Flyings}$
+denotes a category of events, membership ($\in$) is used here. The event
+calculus extends to simultaneous, exogenous, continuous and nondeterministic
+events.
+\end{remark}
+
+\begin{remark}[Processes]
+The 4th edition lists \textit{Processes} in the upper ontology but does not
+develop them; in the 3rd edition a \emph{process} (\emph{liquid event}) is an
+event category closed under subintervals, the temporal analogue of stuff.
+\end{remark}
+
+\subsubsection{Time}
+
+\begin{definition}[Intervals, moments, absolute time]
+\label{def:ch10-time}
+Intervals are partitioned into moments and extended intervals; moments have
+zero duration:
+\begin{gather*}
+  \chxP{Partition}(\{\chxP{Moments},\chxP{ExtendedIntervals}\},\chxP{Intervals}),\\
+  i\in\chxP{Moments}\iff\chxP{Duration}(i)=\chxP{Seconds}(0).
+\end{gather*}
+$\chxP{Begin}(i)$ and $\chxP{End}(i)$ are the earliest and latest moments of
+interval $i$; $\chxP{Time}(m)$ is the point on a fixed time scale (seconds
+since midnight GMT, 1~January 1900) of moment $m$; and
+\[
+  \chxP{Interval}(i)\Rightarrow\chxP{Duration}(i)=
+    \chxP{Time}(\chxP{End}(i))-\chxP{Time}(\chxP{Begin}(i)).
+\]
+$\chxP{Date}(h,\mathit{min},s,d,\mathit{mo},y)$ names time points
+readably.
+\end{definition}
+
+\begin{example}
+\label{ex:ch10-ad2001}
+\begin{align*}
+  \chxP{Time}(\chxP{Begin}(\chxP{AD1900}))&=\chxP{Seconds}(0),\\
+  \chxP{Time}(\chxP{Begin}(\chxP{AD2001}))&=\chxP{Seconds}(3187324800)
+    =\chxP{Date}(0,0,0,1,\chxP{Jan},2001),\\
+  \chxP{Time}(\chxP{End}(\chxP{AD2001}))&=\chxP{Seconds}(3218860800),
+\end{align*}
+so $\chxP{Duration}(\chxP{AD2001})=\chxP{Seconds}(31536000)$
+($=365\times86400$). Also
+$\chxP{Date}(0,20,21,24,1,1995)=\chxP{Seconds}(3000000000)$.
+\end{example}
+
+\begin{definition}[Interval relations (Allen, 1983)]
+\label{def:ch10-allen}
+\begin{align*}
+  \chxP{Meet}(i,j)&\iff\chxP{End}(i)=\chxP{Begin}(j)\\
+  \chxP{Before}(i,j)&\iff\chxP{End}(i)<\chxP{Begin}(j)\\
+  \chxP{After}(j,i)&\iff\chxP{Before}(i,j)\\
+  \chxP{During}(i,j)&\iff\chxP{Begin}(j)<\chxP{Begin}(i)<\chxP{End}(i)<\chxP{End}(j)\\
+  \chxP{Overlap}(i,j)&\iff\chxP{Begin}(i)<\chxP{Begin}(j)<\chxP{End}(i)<\chxP{End}(j)\\
+  \chxP{Starts}(i,j)&\iff\chxP{Begin}(i)=\chxP{Begin}(j)\\
+  \chxP{Finishes}(i,j)&\iff\chxP{End}(i)=\chxP{End}(j)\\
+  \chxP{Equals}(i,j)&\iff\chxP{Begin}(i)=\chxP{Begin}(j)\wedge\chxP{End}(i)=\chxP{End}(j)
+\end{align*}
+$\chxP{Overlap}$ is deliberately asymmetric: $\chxP{Overlap}(i,j)$ requires
+$i$ to begin before $j$.
+\end{definition}
+
+\begin{remark}
+The book's $\chxP{Starts}$ and $\chxP{Finishes}$ constrain only one endpoint
+and therefore include $\chxP{Equals}$ as a special case; Allen's original
+relations are mutually exclusive (and $\chxP{Starts}(i,j)$ additionally
+requires $\chxP{End}(i)<\chxP{End}(j)$). The book also writes
+$\chxP{Meets}$ in one example; we use $\chxP{Meet}$ throughout.
+\end{remark}
+
+\begin{example}
+\label{ex:ch10-reigns}
+\begin{gather*}
+  \chxP{Meet}(\chxP{ReignOf}(\chxP{GeorgeVI}),\chxP{ReignOf}(\chxP{ElizabethII})),
+  \qquad
+  \chxP{Overlap}(\chxP{Fifties},\chxP{ReignOf}(\chxP{Elvis})),\\
+  \chxP{Begin}(\chxP{Fifties})=\chxP{Begin}(\chxP{AD1950}),\qquad
+  \chxP{End}(\chxP{Fifties})=\chxP{End}(\chxP{AD1959}).
+\end{gather*}
+\end{example}
+
+\subsubsection{Fluents and objects}
+\label{sec:ch10-fluents-objects}
+
+Physical objects can be viewed as \emph{generalized events}: chunks of
+space--time. $\chxP{USA}$ is an event begun in 1776 and still in progress, with
+state fluents such as $\chxP{Population}(\chxP{USA})$.
+
+\begin{example}[$\chxP{President}(\chxP{USA})$]
+\label{ex:ch10-president}
+A term denotes exactly one object in a model, so
+$\chxP{President}(\chxP{USA})$ cannot denote different people at different
+times. Instead it denotes a single object consisting of different people at
+different times (George Washington 1789--1797, John Adams 1797--1801, \dots).
+To say Washington was president throughout 1790:
+\[
+  T\bigl(\chxP{Equals}(\chxP{President}(\chxP{USA}),\chxP{GeorgeWashington}),
+    \chxP{Begin}(\chxP{AD1790}),\chxP{End}(\chxP{AD1790})\bigr).
+\]
+Here $\chxP{Equals}$ is a \emph{function symbol} producing a fluent, not the
+logical predicate $=$: predicates cannot be arguments of $T$, and logical
+identity cannot change over time. The identity holds between the subevents of
+the two objects restricted to 1790.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Mental objects and modal logic}
+\label{sec:ch10-modal}
+
+Knowledge about knowledge (one's own and other agents') helps control
+inference: an agent asked for $\sqrt{1764}$ should know that thinking harder
+will help, but not for ``is the president sitting down?''.
+
+\begin{definition}[Propositional attitudes; referential transparency and
+opacity]
+\label{def:ch10-attitudes}
+\emph{Propositional attitudes} are relations between an agent and a mental
+object (a proposition): $\chxP{Believes}$, $\chxP{Knows}$, $\chxP{Wants}$,
+$\chxP{Informs}$. A context is \emph{referentially transparent} if
+substituting a co-referring term preserves truth (what matters is the object
+named); it is \emph{referentially opaque} if the term used matters.
+Propositional attitudes require opacity, since agents need not know which
+terms co-refer.
+\end{definition}
+
+\begin{example}[Superman and Clark]
+\label{ex:ch10-superman}
+Treating $\chxP{Knows}$ as an ordinary FOL predicate on reified propositions,
+equality reasoning yields
+\[
+  (\chxP{Superman}=\chxP{Clark})\wedge
+  \chxP{Knows}(\chxP{Lois},\chxP{CanFly}(\chxP{Superman}))
+  \entails\chxP{Knows}(\chxP{Lois},\chxP{CanFly}(\chxP{Clark})),
+\]
+which is wrong: Lois does not know that Clark is Superman. Transparency is
+desirable elsewhere (from $2+2=4$ and $4<5$ an agent should know $2+2<5$).
+Further reification (separate objects for ``Clark as Lois knows him'' etc.)
+works but becomes verbose.
+\end{example}
+
+\begin{definition}[Modal logic; possible-worlds semantics]
+\label{def:ch10-modal}
+\emph{Modal logic} extends FOL with \emph{modal operators} that take
+sentences as arguments; $K_A P$ reads ``agent $A$ knows $P$''. A model is a
+set $W$ of \emph{possible worlds}, each with its own FOL interpretation,
+together with an \emph{accessibility relation} $R_A\subseteq W\times W$ for
+each modal operator: $w_1$ is accessible from $w_0$ ($R_A(w_0,w_1)$) if
+everything in $w_1$ is consistent with what $A$ knows in $w_0$. Truth:
+\[
+  w\entails K_A P\iff \text{for all } w' \text{ with } R_A(w,w'):\; w'\entails P,
+\]
+with the other connectives and quantifiers evaluated as in FOL. Nested
+attitudes are allowed, e.g.
+\[
+  K_{\chxP{Lois}}\bigl[K_{\chxP{Clark}}\chxP{Identity}(\chxP{Superman},\chxP{Clark})
+  \vee K_{\chxP{Clark}}\neg\chxP{Identity}(\chxP{Superman},\chxP{Clark})\bigr].
+\]
+\end{definition}
+
+\begin{proposition}[Opacity in modal logic]
+\label{prop:ch10-opacity}
+$\chxP{Superman}=\chxP{Clark}\wedge K_{\chxP{Lois}}\chxP{CanFly}(\chxP{Superman})
+\not\entails K_{\chxP{Lois}}\chxP{CanFly}(\chxP{Clark})$.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+Take worlds $w_0,w_1$ with $R_{\chxP{Lois}}=\{(w_0,w_0),(w_0,w_1)\}$. In both
+worlds $\chxP{Superman}$ denotes an individual $s$ that can fly. In $w_0$,
+$\chxP{Clark}$ denotes $s$; in $w_1$ it denotes a different, non-flying
+individual. Then $w_0\entails\chxP{Superman}=\chxP{Clark}$ and
+$w_0\entails K_{\chxP{Lois}}\chxP{CanFly}(\chxP{Superman})$, but $w_1\not\entails
+\chxP{CanFly}(\chxP{Clark})$, so $w_0\not\entails
+K_{\chxP{Lois}}\chxP{CanFly}(\chxP{Clark})$.
+\end{proof}
+
+\begin{example}[Quantifying in]
+\label{ex:ch10-bond}
+``Bond knows that someone is a spy'' has two readings:
+$\exists x\;K_{\chxP{Bond}}\chxP{Spy}(x)$ (one $x$ is a spy in every
+accessible world) and $K_{\chxP{Bond}}\exists x\;\chxP{Spy}(x)$ (each accessible
+world has some spy, possibly a different one).
+\end{example}
+
+\begin{definition}[Knowledge axioms]
+\label{def:ch10-knowledge-axioms}
+\begin{align}
+  &(K_a P\wedge K_a(P\Rightarrow Q))\Rightarrow K_a Q
+    &&\text{(agents draw conclusions)}\label{eq:ch10-K}\\
+  &K_a P\Rightarrow P
+    &&\text{(knowledge is true; ``justified true belief'')}\label{eq:ch10-T}\\
+  &K_a P\Rightarrow K_a(K_a P)
+    &&\text{(positive introspection)}\label{eq:ch10-4}
+\end{align}
+Analogous axioms may be given for belief ($B_a$) and other modalities.
+\end{definition}
+
+\begin{proposition}
+\label{prop:ch10-modal-validities}
+In possible-worlds semantics:
+\begin{enumerate}[label=(\roman*)]
+  \item \eqref{eq:ch10-K} is valid in every model, and $K_A(P\vee\neg P)$ is valid;
+  \item $K_A P\vee K_A\neg P$ is not valid;
+  \item \eqref{eq:ch10-T} is valid whenever $R_a$ is reflexive;
+  \item \eqref{eq:ch10-4} is valid whenever $R_a$ is transitive.
+\end{enumerate}
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+(i) If $P$ and $P\Rightarrow Q$ hold in all $R_a$-successors of $w$, so does
+$Q$. $P\vee\neg P$ holds in every world, hence in all successors.
+(ii) Let $w$ have two successors, one satisfying $P$ and one $\neg P$.
+(iii) If $R_a(w,w)$ and $P$ holds in all successors, it holds at $w$.
+(iv) Suppose $w\entails K_aP$, $R_a(w,w')$ and $R_a(w',w'')$. Transitivity
+gives $R_a(w,w'')$, so $w''\entails P$; hence $w'\entails K_aP$ and
+$w\entails K_aK_aP$.
+\end{proof}
+
+\begin{remark}
+Parts (iii)--(iv) (the correspondence between axioms and frame properties) are
+standard modal-logic facts and are not stated in the book; the converses
+(validity on a frame implies the property) also hold.
+\end{remark}
+
+\begin{definition}[Logical omniscience]
+\label{def:ch10-omniscience}
+A semantics exhibits \emph{logical omniscience} if, whenever an agent knows a
+set of sentences, it knows all their logical consequences. Possible-worlds
+semantics has this property (by \cref{prop:ch10-modal-validities}(i) iterated).
+It is dubious for knowledge and worse for belief, which connotes physical
+representation in the agent. Attempts at limited rationality (beliefs
+derivable in $\le k$ steps or $\le s$ seconds) have been unsatisfactory.
+\end{definition}
+
+\begin{remark}
+Other modal logics add \emph{possibility} and \emph{necessity}, or the
+operators of \emph{linear temporal logic}: $\mathbf{X}P$ (next), $\mathbf{F}P$
+(eventually), $\mathbf{G}P$ (always), $P\,\mathbf{U}\,Q$ (until).
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Reasoning systems for categories}
+\label{sec:ch10-reasoning-categories}
+
+\subsubsection{Semantic networks}
+
+\begin{definition}[Semantic network]
+\label{def:ch10-semnet}
+A \emph{semantic network} is a labeled graph whose nodes denote objects or
+categories and whose links denote binary relations. Link types and their
+logical meaning:
+\begin{itemize}[itemsep=0pt]
+  \item $x\xrightarrow{\textit{MemberOf}}c$: \ $x\in c$;\quad
+        $c_1\xrightarrow{\textit{SubsetOf}}c_2$: \ $c_1\subset c_2$;\quad
+        $x\xrightarrow{R}y$ between objects: $R(x,y)$;
+  \item single-boxed $c\xrightarrow{\boxed{R}}v$: every member has value $v$:
+        $\forall x\;x\in c\Rightarrow R(x,v)$;
+  \item double-boxed $c\xrightarrow{\boxed{\boxed{R}}}d$: every member's
+        $R$-values lie in $d$: $\forall x\;x\in c\Rightarrow
+        [\forall y\;R(x,y)\Rightarrow y\in d]$.
+\end{itemize}
+\end{definition}
+
+\begin{example}[Mary and John]
+\label{ex:ch10-mary-john}
+The network has categories $\chxP{Mammals}$, $\chxP{Persons}$,
+$\chxP{FemalePersons}$, $\chxP{MalePersons}$ and objects $\chxP{Mary}$,
+$\chxP{John}$, $1$, $2$, with
+$\chxP{Persons}\subset\chxP{Mammals}$,
+$\chxP{FemalePersons}\subset\chxP{Persons}$,
+$\chxP{MalePersons}\subset\chxP{Persons}$,
+$\chxP{Mary}\in\chxP{FemalePersons}$, $\chxP{John}\in\chxP{MalePersons}$,
+$\chxP{SisterOf}(\chxP{Mary},\chxP{John})$, $\chxP{Legs}(\chxP{John},1)$ and
+the boxed links
+\begin{gather*}
+  \forall x\;x\in\chxP{Persons}\Rightarrow
+    [\forall y\;\chxP{HasMother}(x,y)\Rightarrow y\in\chxP{FemalePersons}],\\
+  \forall x\;x\in\chxP{Persons}\Rightarrow\chxP{Legs}(x,2).
+\end{gather*}
+A plain $\chxP{HasMother}$ link from $\chxP{Persons}$ to
+$\chxP{FemalePersons}$ would wrongly assert that a category has a mother.
+\end{example}
+
+\begin{definition}[Inheritance algorithm; default values; overriding]
+\label{def:ch10-semnet-inheritance}
+To find the value of relation $R$ for object $x$, follow the $\textit{MemberOf}$
+link from $x$ and then $\textit{SubsetOf}$ links upward, returning the value at
+the first node (starting with $x$ itself) carrying an $R$ assertion. Values
+attached to categories thereby acquire \emph{default} status: a more
+specific value \emph{overrides} them. \emph{Multiple inheritance} occurs when
+an object or category has several parents; the search may then find
+conflicting values.
+\end{definition}
+
+\begin{example}
+For $\chxP{Legs}(\chxP{Mary},\cdot)$ the algorithm climbs
+$\chxP{Mary}\to\chxP{FemalePersons}\to\chxP{Persons}$ and returns $2$. For
+$\chxP{John}$ it stops immediately at $\chxP{Legs}(\chxP{John},1)$: the
+default is overridden. A strictly logical reading would be inconsistent;
+consistency is regained with an explicit exception,
+$\forall x\;x\in\chxP{Persons}\wedge x\ne\chxP{John}\Rightarrow\chxP{Legs}(x,2)$,
+which is adequate for a fixed network but neither concise nor robust to new
+one-legged persons.
+\end{example}
+
+\begin{remark}
+Links are binary, so $n$-ary assertions are represented by reifying an event
+(e.g.\ $\chxP{Fly}_{17}\in\chxP{FlyEvents}$ with links $\chxP{Agent}$,
+$\chxP{Origin}$, $\chxP{Destination}$, $\chxP{During}$). Every ground,
+function-free atomic sentence is representable; negation, disjunction, nested
+function symbols and existential quantification are not. Gaps are filled by
+\emph{procedural attachment} (special-purpose procedures for certain
+relations).
+\end{remark}
+
+\subsubsection{Description logics}
+\label{sec:ch10-dl}
+
+\begin{definition}[Description logic; inference tasks]
+\label{def:ch10-dl}
+A \emph{description logic} is a notation for defining and combining category
+descriptions, descended from semantic networks but with formal semantics. Its
+principal inference tasks are
+\begin{itemize}[itemsep=0pt]
+  \item \emph{subsumption}: is category $C$ a subset of $D$, judged from their
+        definitions?
+  \item \emph{classification}: does an object belong to a category?
+  \item \emph{consistency}: are a category's membership criteria satisfiable?
+\end{itemize}
+\end{definition}
+
+\begin{definition}[\textsc{Classic} syntax (subset)]
+\label{def:ch10-classic}
+\begin{align*}
+  \mathit{Concept}\;\to\;& \chxP{Thing}\mid\mathit{ConceptName}
+     \mid\chxP{And}(\mathit{Concept},\dots)
+     \mid\chxP{All}(\mathit{RoleName},\mathit{Concept})\\
+  \mid\;&\chxP{AtLeast}(\mathit{Integer},\mathit{RoleName})
+     \mid\chxP{AtMost}(\mathit{Integer},\mathit{RoleName})\\
+  \mid\;&\chxP{Fills}(\mathit{RoleName},\mathit{IndividualName},\dots)
+     \mid\chxP{SameAs}(\mathit{Path},\mathit{Path})\\
+  \mid\;&\chxP{OneOf}(\mathit{IndividualName},\dots)\\
+  \mathit{Path}\;\to\;&[\mathit{RoleName},\dots]\\
+  \mathit{ConceptName}\;\to\;&\chxP{Adult}\mid\chxP{Female}\mid\chxP{Male}\mid\dots\\
+  \mathit{RoleName}\;\to\;&\chxP{Spouse}\mid\chxP{Daughter}\mid\chxP{Son}\mid\dots
+\end{align*}
+The language deliberately cannot simply assert that one concept is a subset of
+another: subsumption must follow from the descriptions.
+\end{definition}
+
+\begin{example}[Bachelor in \textsc{Classic}]
+\label{ex:ch10-bachelor}
+$\chxP{Bachelor}=\chxP{And}(\chxP{Unmarried},\chxP{Adult},\chxP{Male})$,
+equivalent to the FOL sentence
+$\chxP{Bachelor}(x)\iff\chxP{Unmarried}(x)\wedge\chxP{Adult}(x)\wedge\chxP{Male}(x)$.
+The DL has an algebra of operations on predicates, which FOL lacks. Men with at
+least three sons, all unemployed and married to doctors, and at most two
+daughters, all physics or math professors:
+\begin{multline*}
+  \chxP{And}\bigl(\chxP{Man},\chxP{AtLeast}(3,\chxP{Son}),
+     \chxP{AtMost}(2,\chxP{Daughter}),\\
+     \chxP{All}(\chxP{Son},\chxP{And}(\chxP{Unemployed},\chxP{Married},
+        \chxP{All}(\chxP{Spouse},\chxP{Doctor}))),\\
+     \chxP{All}(\chxP{Daughter},\chxP{And}(\chxP{Professor},
+        \chxP{Fills}(\chxP{Department},\chxP{Physics},\chxP{Math})))\bigr).
+\end{multline*}
+\end{example}
+
+\begin{proposition}[Tractability trade-off]
+\label{prop:ch10-dl-tractability}
+\begin{enumerate}[label=(\roman*)]
+  \item Every \textup{\textsc{Classic}} description translates into an equivalent FOL
+        sentence.
+  \item The design goal of description logics is subsumption testing in time
+        polynomial in the size of the descriptions. \textup{\textsc{Classic}} is
+        efficient in practice, but its worst-case run time is exponential.
+  \item Consequently, in a polynomial-time DL, hard problems either cannot be
+        stated or require exponentially large descriptions.
+  \item Unrestricted negation and disjunction are the main sources of
+        intractability (Levesque and Brachman, 1987): they force potentially
+        exponential case analysis. \textup{\textsc{Classic}} admits disjunction only over
+        explicitly enumerated individuals ($\chxP{Fills}$, $\chxP{OneOf}$), not
+        over descriptions.
+\end{enumerate}
+\end{proposition}
+
+% ----------------------------------------------------------------------
+\subsection{Reasoning with default information}
+\label{sec:ch10-defaults}
+
+\subsubsection{Circumscription and default logic}
+
+\begin{definition}[Monotonicity; nonmonotonic logic]
+\label{def:ch10-nonmonotonic}
+A logic is \emph{monotonic} if $\KB\entails\alpha$ implies
+$\KB\wedge\beta\entails\alpha$ for all $\beta$. A reasoning process is
+\emph{nonmonotonic} if adding beliefs can remove conclusions.
+\emph{Nonmonotonic logics} modify truth and entailment to capture this. Two
+examples already seen: overriding of inherited properties, and the
+closed-world assumption ($\KB\entails\neg\alpha$ for unmentioned $\alpha$,
+yet $\KB\wedge\alpha\entails\alpha$).
+\end{definition}
+
+\begin{definition}[Circumscription; model preference]
+\label{def:ch10-circumscription}
+\emph{Circumscription} designates certain predicates to be ``as false as
+possible''. A default is written with an abnormality predicate, e.g.
+\[
+  \chxP{Bird}(x)\wedge\neg\chxP{Abnormal}_1(x)\Rightarrow\chxP{Flies}(x),
+\]
+and $\chxP{Abnormal}_1$ is circumscribed. Circumscription is a \emph{model
+preference logic}: $\KB$ entails $\alpha$ (with default status) iff $\alpha$
+holds in all \emph{preferred} models of $\KB$, where one model is preferred to
+another if it has fewer abnormal objects (for the closed-world assumption:
+fewer true atoms, i.e.\ minimal models). \emph{Prioritized circumscription}
+additionally prefers models that minimize designated abnormality predicates
+first.
+\end{definition}
+
+\begin{proposition}[Circumscription is nonmonotonic]
+\label{prop:ch10-circ-nonmono}
+Let $\KB_0$ consist of the bird default above, with $\chxP{Abnormal}_1$
+circumscribed. Then $\KB_0\wedge\chxP{Bird}(\chxP{Tweety})$ entails
+$\chxP{Flies}(\chxP{Tweety})$, but
+$\KB_0\wedge\chxP{Bird}(\chxP{Tweety})\wedge\chxP{Abnormal}_1(\chxP{Tweety})$
+does not.
+\end{proposition}
+\begin{proof}[Proof (supplied)]
+In the first KB, preferred models have empty $\chxP{Abnormal}_1$, so the
+default rule fires and $\chxP{Flies}(\chxP{Tweety})$ holds in all of them. In
+the second, every model has $\chxP{Abnormal}_1(\chxP{Tweety})$, the rule is
+vacuous for Tweety, and a preferred model with $\neg\chxP{Flies}(\chxP{Tweety})$
+exists. Adding a premise has removed a conclusion.
+\end{proof}
+
+\begin{example}[Nixon diamond, circumscription]
+\label{ex:ch10-nixon-circ}
+\begin{gather*}
+  \chxP{Republican}(\chxP{Nixon})\wedge\chxP{Quaker}(\chxP{Nixon}),\\
+  \chxP{Republican}(x)\wedge\neg\chxP{Abnormal}_2(x)\Rightarrow\neg\chxP{Pacifist}(x),\\
+  \chxP{Quaker}(x)\wedge\neg\chxP{Abnormal}_3(x)\Rightarrow\chxP{Pacifist}(x).
+\end{gather*}
+Circumscribing $\chxP{Abnormal}_2$ and $\chxP{Abnormal}_3$ gives two
+preferred models:
+\[
+  M_1\entails\chxP{Abnormal}_2(\chxP{Nixon})\wedge\chxP{Pacifist}(\chxP{Nixon}),
+  \qquad
+  M_2\entails\chxP{Abnormal}_3(\chxP{Nixon})\wedge\neg\chxP{Pacifist}(\chxP{Nixon}).
+\]
+Some abnormality is unavoidable (the two rules cannot both fire for Nixon),
+and the abnormality sets $\{\chxP{Abnormal}_2(\chxP{Nixon})\}$ and
+$\{\chxP{Abnormal}_3(\chxP{Nixon})\}$ are incomparable, so the reasoner
+is agnostic about $\chxP{Pacifist}(\chxP{Nixon})$. To give religion
+precedence, prioritized circumscription minimizes $\chxP{Abnormal}_3$ first,
+leaving only the pacifist model.
+\end{example}
+
+\begin{definition}[Default logic; default rule; extension]
+\label{def:ch10-default-logic}
+A \emph{default rule} has the form
+\[
+  \frac{P : J_1,\dots,J_n}{C}\qquad(\text{written } P : J_1,\dots,J_n / C),
+\]
+with \emph{prerequisite} $P$, \emph{justifications} $J_i$ and
+\emph{conclusion} $C$: if $P$ holds and each $J_i$ is consistent with what is
+believed, conclude $C$; if any $J_i$ is provably false, the rule is blocked.
+Every variable in $J_i$ or $C$ must occur in $P$. Example:
+$\chxP{Bird}(x):\chxP{Flies}(x)/\chxP{Flies}(x)$. An \emph{extension} of a
+default theory is a maximal set $S$ of consequences consisting of the known
+facts plus conclusions of default rules, such that no further conclusions can
+be drawn from $S$ and the justifications of every default conclusion in $S$
+are consistent with $S$.
+\end{definition}
+
+\begin{example}[Nixon diamond, default logic]
+\label{ex:ch10-nixon-default}
+One fact and two defaults:
+\begin{gather*}
+  \chxP{Republican}(\chxP{Nixon})\wedge\chxP{Quaker}(\chxP{Nixon}),\\
+  \chxP{Republican}(x):\neg\chxP{Pacifist}(x)/\neg\chxP{Pacifist}(x),\qquad
+  \chxP{Quaker}(x):\chxP{Pacifist}(x)/\chxP{Pacifist}(x).
+\end{gather*}
+Applying either default first makes the other's justification inconsistent,
+so there are exactly two extensions, one containing
+$\chxP{Pacifist}(\chxP{Nixon})$ and one containing
+$\neg\chxP{Pacifist}(\chxP{Nixon})$. Prioritized schemes can resolve such
+ambiguities.
+\end{example}
+
+\begin{remark}
+Open issues include nonmodularity of default sets and using defaults in
+decisions; a default can be read as a threshold-probability statement, which
+motivates embedding defaults in probability or utility theory.
+\end{remark}
+
+\subsubsection{Truth maintenance systems}
+
+\begin{definition}[Belief revision; retraction]
+\label{def:ch10-belief-revision}
+\emph{Belief revision} is retracting inferred facts that turn out to be wrong.
+To $\Tell(\KB,\neg P)$ when $P\in\KB$, one must first
+$\fn{Retract}(\KB,P)$. Removing everything inferred from $P$ is wrong:
+if $P\Rightarrow Q$ yielded $Q$ but $R$ and $R\Rightarrow Q$ are also in
+$\KB$, $Q$ must remain. A \emph{truth maintenance system} (TMS) manages these
+dependencies. (Belief revision concerns new information about a fixed world;
+\emph{belief update} concerns a changing world.)
+\end{definition}
+
+\begin{definition}[JTMS]
+\label{def:ch10-jtms}
+In a \emph{justification-based} TMS each sentence carries a set of
+\emph{justifications}, each being the set of sentences from which it was
+inferred (e.g.\ $\Tell(P)$ with $P\Rightarrow Q$ in $\KB$ adds $Q$ with
+justification $\{P,P\Rightarrow Q\}$). $\fn{Retract}(P)$ removes exactly
+those sentences for which $P$ belongs to \emph{every} justification. Removed
+sentences are marked \emph{out} rather than deleted, and marked \emph{in}
+again if a justification is restored, so inference chains are reused.
+\end{definition}
+
+\begin{example}
+\label{ex:ch10-jtms}
+If $Q$ has the single justification $\{P,P\Rightarrow Q\}$, retracting $P$
+removes $Q$; with the additional justification $\{P,P\vee R\Rightarrow Q\}$ it
+is still removed; with a further justification $\{R,P\vee R\Rightarrow Q\}$ it
+is kept.
+\end{example}
+
+\begin{proposition}
+\label{prop:ch10-jtms-cost}
+The time for a JTMS to retract $P$ depends on the number of sentences derived
+from $P$, not on the number of sentences added after $P$.
+\end{proposition}
+
+\begin{definition}[ATMS]
+\label{def:ch10-atms}
+An \emph{assumption-based} TMS represents all states ever considered
+simultaneously. Each sentence carries a \emph{label}: a set of assumption sets,
+such that the sentence holds exactly when all assumptions in at least one of
+its sets hold. Switching between hypothetical contexts is then a matter of
+reading labels, with no retraction.
+\end{definition}
+
+\begin{definition}[Explanation; assumption]
+\label{def:ch10-explanation}
+An \emph{explanation} of $P$ is a set of sentences $E$ with $E\entails P$. $E$
+may contain \emph{assumptions}: sentences not known to be true that would
+suffice to prove $P$. $E$ is \emph{minimal} if no proper subset of $E$ is an
+explanation. An ATMS generates explanations (e.g.\ for ``car won't start'':
+\{\emph{battery dead}\} or \{\emph{no gas}\}) by making assumptions in any
+order, even contradictory ones, and reading off the label of the target
+sentence.
+\end{definition}
+
+\begin{proposition}
+\label{prop:ch10-tms-hard}
+Truth maintenance is at least as hard as propositional inference, hence
+NP-hard.
+\end{proposition}
+
+% ----------------------------------------------------------------------
+\subsection{Chapter summary}
+\begin{itemize}
+  \item Large-scale knowledge representation needs a general-purpose upper
+        ontology; building one remains an incompletely realized challenge.
+  \item Reified categories support membership, subclass, disjointness,
+        exhaustive decomposition, partition and inheritance; natural kinds
+        lack definitions but their typical properties can be stated. Parts,
+        bunches, measures and stuff (intrinsic properties) extend the ontology.
+  \item The event calculus represents actions, events, fluents and time,
+        together with Allen's interval relations.
+  \item Modal logic with possible worlds gives the referential opacity needed
+        for propositional attitudes, at the price of logical omniscience.
+  \item Semantic networks and description logics organize category
+        hierarchies; DLs keep subsumption tractable by restricting negation
+        and disjunction.
+  \item The closed-world assumption, circumscription and default logic capture
+        nonmonotonic default reasoning; truth maintenance systems (JTMS, ATMS)
+        handle retraction, hypothetical reasoning and explanation.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Using \cref{def:ch10-partition}, prove that
+$\chxP{Partition}(s,c)$ implies that every member of $c$ belongs to exactly one
+category in $s$. Show by a two-element example that
+$\chxP{ExhaustiveDecomposition}(s,c)$ alone does not.
+\end{exercise}
+
+\begin{exercise}[H]
+Using the conversion axiom $\chxP{Centimeters}(2.54\times d)=\chxP{Inches}(d)$,
+derive $\chxP{Length}(L_1)=\chxP{Centimeters}(3.81)$ from
+$\chxP{Length}(L_1)=\chxP{Inches}(1.5)$. Then write analogous axioms for
+pounds/kilograms and for days/seconds, and use them to check
+$\chxP{Duration}(\chxP{AD2001})=\chxP{Seconds}(31536000)$.
+\end{exercise}
+
+\begin{exercise}
+Give axioms defining $\chxP{PartPartition}(s,x)$ in the spirit of
+\cref{def:ch10-partition}, and prove that if $\chxP{PartPartition}(s,x)$ holds
+and mass is additive over non-overlapping parts, then
+$\chxP{Mass}(x)=\sum_{p\in s}\chxP{Mass}(p)$ for finite $s$. Why does no
+analogous statement hold for $\chxP{Partition}$ of categories?
+\end{exercise}
+
+\begin{exercise}
+Write a FOL sentence stating that a $\chxP{Tricycle}$ has exactly three
+wheels, all attached to one frame. How does the size of such a sentence grow
+for ``exactly $n$''? Express the same constraint with $\chxP{AtLeast}$ and
+$\chxP{AtMost}$ in \textsc{Classic}.
+\end{exercise}
+
+\begin{exercise}[H]
+Shankar is at $\chxP{SF}$ from time 0 (initiated by $\chxP{Start}$), takes
+flight $E_1$ to $\chxP{DC}$ with $\chxP{Happens}(E_1,10,15)$, and nothing else
+happens. Using the event-calculus axioms and the flying effect axiom, derive
+$T(\chxP{At}(\chxP{Shankar},\chxP{DC}),15,100)$ and
+$\neg T(\chxP{At}(\chxP{Shankar},\chxP{SF}),10,100)$. Which premises about
+$\chxP{Initiated}$/$\chxP{Terminated}$ require a closed-world assumption on
+$\chxP{Happens}$?
+\end{exercise}
+
+\begin{exercise}[H]
+For each pair of intervals determine which relations of
+\cref{def:ch10-allen} hold: (a) $[1,3],[3,6]$; (b) $[2,4],[1,7]$;
+(c) $[1,5],[3,8]$; (d) $[2,5],[2,9]$; (e) $[2,5],[2,5]$.
+Note any pair satisfying several of the book's relations at once.
+\end{exercise}
+
+\begin{exercise}[H]
+Construct a possible-worlds model with three worlds in which
+$K_{\chxP{Lois}}\chxP{CanFly}(\chxP{Superman})$ holds at the actual world but
+$K_{\chxP{Lois}}\chxP{CanFly}(\chxP{Clark})$ does not, while
+$K_{\chxP{Lois}}[K_{\chxP{Clark}}\chxP{Identity}(\chxP{Superman},\chxP{Clark})
+\vee K_{\chxP{Clark}}\neg\chxP{Identity}(\chxP{Superman},\chxP{Clark})]$ holds.
+\end{exercise}
+
+\begin{exercise}
+Prove that if $R_a$ is reflexive then $K_aP\Rightarrow P$ is valid, and that
+if $K_aP\Rightarrow K_aK_aP$ is valid on a frame (for all valuations) then
+$R_a$ is transitive. Explain why possible-worlds semantics forces logical
+omniscience.
+\end{exercise}
+
+\begin{exercise}[H]
+For the network of \cref{ex:ch10-mary-john}, trace the inheritance algorithm
+for $\chxP{Legs}(\chxP{Mary},\cdot)$ and $\chxP{Legs}(\chxP{John},\cdot)$. Now
+add $\chxP{John}\in\chxP{Pirates}$ with a boxed $\chxP{Legs}$ link of value
+$1$ on $\chxP{Pirates}$ and remove $\chxP{Legs}(\chxP{John},1)$. This is
+multiple inheritance: which value does an upward breadth-first search return,
+and would a depth-first search that tries $\chxP{MalePersons}$ first agree?
+\end{exercise}
+
+\begin{exercise}[H]
+List all extensions of the default theory with fact
+$\chxP{Bird}(\chxP{Tweety})\wedge\chxP{Penguin}(\chxP{Tweety})$ and defaults
+$\chxP{Bird}(x):\chxP{Flies}(x)/\chxP{Flies}(x)$ and
+$\chxP{Penguin}(x):\neg\chxP{Flies}(x)/\neg\chxP{Flies}(x)$. Encode the same
+knowledge with circumscription and show how prioritized circumscription
+yields the intuitive answer.
+\end{exercise}
+
+\begin{exercise}[H]
+A JTMS holds $P$, $R$, $P\Rightarrow Q$, $P\vee R\Rightarrow Q$,
+$Q\Rightarrow S$. List all justifications for $Q$ and $S$, then state which
+sentences are marked \emph{out} after $\fn{Retract}(P)$ and after a subsequent
+$\fn{Retract}(R)$. Give the ATMS labels of $Q$ and $S$ with assumptions $P,R$.
+\end{exercise}
+
+\paragraph{Historical notes.} Aristotle's \emph{Categories} attempted an
+upper ontology, and Linnaeus introduced binomial biological classification;
+Porphyry drew what may be the first semantic network, Peirce's existential
+graphs (1909) were the first modern-logic network formalism, and Quillian
+(1961) introduced semantic networks into AI, with Minsky's frames (1975) and
+Woods's ``What's in a Link?'' (1975) following. The event calculus is due to
+Kowalski and Sergot (1986); Allen (1983, 1984) introduced interval relations.
+The possible-worlds approach to knowledge derives from Hintikka (1962) and
+Kripke (1963). Description logics grew from the observation of Levesque and
+Brachman (1987) that disjunction and negation drive intractability;
+\textsc{Classic} is due to Borgida et al.\ (1989). Circumscription (McCarthy),
+default logic (Reiter) and modal nonmonotonic logic (McDermott and Doyle) all
+appeared in one 1980 special issue of the \emph{AI Journal}; truth maintenance
+began with Doyle's TMS (1979) and McAllester's RUP (1980).

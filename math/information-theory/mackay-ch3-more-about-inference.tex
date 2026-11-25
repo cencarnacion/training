@@ -1,0 +1,1020 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\Hy}{\mathcal{H}}
+\newcommand{\given}{\,|\,}
+\newcommand{\xs}{\{x\}}
+\newcommand{\Sbar}{\bar S}
+\newcommand{\pO}{p_{\mathrm O}}
+\newcommand{\pAB}{p_{\mathrm{AB}}}
+\newcommand{\nO}{n_{\mathrm O}}
+\newcommand{\nAB}{n_{\mathrm{AB}}}
+\newcommand{\sym}[1]{\mathtt{#1}}
+\newcommand{\dd}{\mathrm{d}}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's argument, step by step.}\ }{\par\smallskip}
+
+\title{MacKay, \emph{Information Theory, Inference, and Learning Algorithms}\\
+(Draft 2.3.5, February 2002), Chapter 3\\[2pt]
+\large More about Inference\\[2pt]
+\normalsize Every definition, example and result, with exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, example, exercise and claim of Chapter~3 is stated with the book's label (equation
+(3.12), Table~3.1, Exercise~3.4, \dots). Claims the book makes in running text get a descriptive tag.
+Section $k$ here is the book's \S3.$k$, and gap exercises are numbered by section, so Exercise~2.3
+belongs to \S3.2. The numbering is that of the February 2002 draft and may differ from the 2003
+published edition. In this draft Chapter~3 is ``More about Inference'', and the three worked examples
+are the draft's exercises 2.32, 2.9 and 2.34.
+
+The chapter argues by worked example, so there are few theorems. After each example you get the
+book's argument as an outline. Every step the book skips, asserts, or leaves to the reader is marked
+like this \gapref{gap:post} and points to a numbered \emph{gap exercise}. Doing every gap exercise in
+a section gives a complete derivation of that section's results from the standing assumptions below.
+
+The book prints solutions to Exercises 3.2 to 3.5 and none to Exercise~3.1. Where a gap exercise has
+a definite numerical answer, the answer is stated so you can check your work. Every number stated in
+this document, including each of the book's own values that is repeated here, was recomputed by
+machine.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete computations
+that need only the definitions and formulas of that section. Read the definitions first, do the
+warm-ups, and then start on the gap exercises. A calculator is enough. Answers are in the last
+section; all of them were computed by machine.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item \textbf{Product and sum rules (\S2.1).} $P(x,y\given\Hy)=P(x\given y,\Hy)P(y\given\Hy)$ and
+$P(x\given\Hy)=\sum_yP(x,y\given\Hy)$. For a continuous parameter the sum is an integral and $P$ is a
+density.
+\item \textbf{Bayes's theorem (\S2.1).} For a parameter $\theta$, data $D$ and assumptions $\Hy$,
+\[
+P(\theta\given D,\Hy)=\frac{P(D\given\theta,\Hy)\,P(\theta\given\Hy)}{P(D\given\Hy)},
+\qquad\text{posterior}=\frac{\text{likelihood}\times\text{prior}}{\text{evidence}} .
+\]
+$P(D\given\theta,\Hy)$ is a probability distribution over $D$ for fixed $\theta$. As a function of
+$\theta$ for fixed $D$ it is called the \emph{likelihood} of $\theta$, and it need not integrate to $1$.
+\item \textbf{Likelihood principle (\S2.3).} Given a model $P(d\given\theta)$ and observed data $d_1$,
+all inferences depend only on the function $\theta\mapsto P(d_1\given\theta)$.
+\item \textbf{Odds.} For two hypotheses,
+$\dfrac{P(A\given D)}{P(B\given D)}=\dfrac{P(D\given A)}{P(D\given B)}\cdot\dfrac{P(A)}{P(B)}$: posterior ratio
+$=$ likelihood ratio $\times$ prior ratio. If $A$ and $B$ are the only possibilities and the posterior
+ratio is $\rho$, then $P(A\given D)=\rho/(1+\rho)$.
+\item \textbf{Gamma and beta functions.} $\Gamma(n+1)=n!$ for integers $n\ge0$, and
+$\int_0^1p^{a-1}(1-p)^{b-1}\,\dd p=\Gamma(a)\Gamma(b)/\Gamma(a+b)$ for $a,b>0$. Ex.~\ref{gap:beta} proves
+the integer case.
+\item \textbf{Binomial distribution (About Chapter 1).} The number $r$ of heads in $N$ independent
+tosses with head probability $f$ has $P(r\given f,N)=\binom Nrf^r(1-f)^{N-r}$, mean $Nf$ and variance
+$Nf(1-f)$.
+\end{itemize}
+
+\subsection*{Text notes}
+The PDF page is the book page $+1$; the chapter is book pages 55 to 69, with ``About Chapter 3'' on
+page 54. The extracted text is reliable in prose. In formulas, exponents and subscripts are flattened
+(``$pFa a(1-pa)Fb$'' is $p_a^{F_a}(1-p_a)^{F_b}$), $\ll$ and $\gg$ appear as ``\textquestiondown'' and
+``\`A'', and a prime appears as ``0'' ($S^0$ is $S'$). The integrand of (3.2) and the three-column
+displays (3.30) and (3.32) come out interleaved; they were reconstructed and then checked against the page images. Figures 3.1 to
+3.5 are plots and are described in words here; the two small tables that the book calls Figures 3.6
+and 3.7 are reproduced.
+
+``About Chapter 3'' says only this: the chapter can be skipped by a reader who wants to get on to data
+compression (the draft's Chapter~5), should be read by Chapter~7, and presupposes Exercises 2.26 to
+2.32.
+
+%======================================================================
+\section{A first example of probability theory (\S3.1)}
+%======================================================================
+
+\subsection*{Warm-ups}
+These use the density (3.1) and normalizer (3.2), stated just below. The grid of hypotheses is
+$\lambda\in\{2,5,10\}$ (in cm), the three values used in Figures 3.1 and 3.2.
+
+\begin{warm}[The normalizer]\label{w:Z}
+Compute $Z(\lambda)=e^{-1/\lambda}-e^{-20/\lambda}$ for $\lambda=2,5,10$ to three decimals. What event has
+probability $Z(\lambda)$ for an exponential decay length that is not restricted to the window?
+\end{warm}
+
+\begin{warm}[One datum, three hypotheses]\label{w:lik3}
+Compute $P(x=3\given\lambda)$ for $\lambda=2,5,10$. Which $\lambda$ does the datum $x=3$ favour, and by what
+likelihood ratio over each of the other two?
+\end{warm}
+
+\begin{warm}[A posterior on a grid]\label{w:post3}
+With prior probability $1/3$ on each of $\lambda=2,5,10$, compute the posterior probabilities given the
+single datum $x=3$.
+\end{warm}
+
+\begin{warm}[A datum beyond the middle of the window]\label{w:post12}
+Repeat Warm-ups \ref{w:lik3} and \ref{w:post3} for the single datum $x=12$. Which way does the
+likelihood order the three hypotheses now?
+\end{warm}
+
+\begin{warm}[Two data points, and updating in two steps]\label{w:seq}
+Compute the posterior on the grid given the two data $\{3,12\}$ and the uniform prior. Then check
+that you get the same numbers by taking the posterior of Warm-up~\ref{w:post3} as the prior and
+updating on $x=12$ alone.
+\end{warm}
+
+\begin{warm}[The six-point dataset of Figure 3.4]\label{w:six}
+For $\xs=\{1.5,2,3,4,5,12\}$ compute the likelihood $P(\xs\given\lambda)$ at $\lambda=2,5,10$ and the
+posterior on the grid with uniform prior. Use (3.4): you need only $N=6$ and $\sum x_n=27.5$.
+\end{warm}
+
+\begin{warm}[A prediction that keeps the uncertainty]\label{w:pred}
+For each of $\lambda=2,5,10$ compute the probability that an observed decay falls in $1<x<2$. Then,
+using the posterior of Warm-up~\ref{w:post3} and the sum rule in the form (3.7), compute the
+probability that the \emph{next} observed decay falls in $1<x<2$, given the datum $x=3$.
+\end{warm}
+
+\begin{defn}{Example (the decay problem, \S3.1; it is Exercise 2.32)}
+Unstable particles are emitted from a source and decay at a distance $x>0$ that has an exponential
+distribution with characteristic length $\lambda$. A decay is observed only if it occurs in the window
+$1<x<20$ (cm). $N$ decays are observed, at $x_1,\dots,x_N$. What is $\lambda$?
+\end{defn}
+
+\begin{result}{Claim (ad hoc estimators, \S3.1)}
+The mean of an unrestricted exponential distribution is $\lambda$. With $\bar x=\sum_nx_n/N$, the
+estimator $\hat\lambda=\bar x-1$ is appropriate when $\lambda\ll20$ and fails when the truncation at $20$
+matters. No obvious estimator works in all conditions.
+\end{result}
+
+\begin{gap}[The estimator is asserted, and so is its failure]\label{gap:estimator}
+Let $m(\lambda)$ be the mean of the density (3.1).
+\begin{enumerate}[(a)]
+\item Show that $m(\lambda)=\lambda+\bigl(e^{-1/\lambda}-20\,e^{-20/\lambda}\bigr)/Z(\lambda)$.
+\item Show $m(\lambda)-(1+\lambda)\to0$ as $\lambda\to0$, which is the sense in which $\bar x-1$ is
+appropriate for small $\lambda$. Explain the shift by $1$ using the memoryless property of the
+exponential distribution.
+\item Show $m(\lambda)\to10.5$ as $\lambda\to\infty$. Deduce that when $\lambda$ is large, $\bar x-1$ stays near
+$9.5$ whatever $\lambda$ is, so it cannot be a good estimator.
+\item Samples can have $\bar x>10.5$. What does this say about any estimator defined by solving
+$m(\hat\lambda)=\bar x$?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equations (3.1) and (3.2)}
+The probability density of one observed decay location is
+\[
+P(x\given\lambda)=\begin{cases}\dfrac1\lambda\,e^{-x/\lambda}\Big/Z(\lambda)&1<x<20\\[4pt]0&\text{otherwise,}\end{cases}
+\qquad
+Z(\lambda)=\int_1^{20}\frac1\lambda\,e^{-x/\lambda}\,\dd x=e^{-1/\lambda}-e^{-20/\lambda}.
+\]
+\end{result}
+
+\begin{gap}[``This seemed obvious enough'']\label{gap:Z}
+\begin{enumerate}[(a)]
+\item Let $y$ be exponential with density $\frac1\lambda e^{-y/\lambda}$ on $y>0$. Show that the conditional
+density of $y$ given $1<y<20$ is (3.1), and that $Z(\lambda)$ is the probability of that event. Which
+modelling assumption makes ``observed'' the same as ``conditioned on landing in the window''?
+\item Evaluate the integral in (3.2).
+\item Show $Z(\lambda)\to0$ both as $\lambda\to0$ and as $\lambda\to\infty$, and find the $\lambda$ that maximizes
+$Z$. (Answer: $\lambda=19/\ln20\approx6.34$, where $Z\approx0.811$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equations (3.3) and (3.4) (the posterior)}
+\[
+P(\lambda\given\{x_1,\dots,x_N\})=\frac{P(\xs\given\lambda)\,P(\lambda)}{P(\xs)}
+\;\propto\;\frac1{\bigl(\lambda Z(\lambda)\bigr)^N}\exp\Bigl(-\sum_{n=1}^Nx_n\Big/\lambda\Bigr)P(\lambda).
+\]
+The book calls this the unique and complete solution of the problem: no estimator has to be invented.
+\end{result}
+
+\begin{outline}
+Write Bayes's theorem for $\lambda$. The likelihood of the dataset is the product of the $N$ single-point
+densities (3.1) \gapref{gap:post}. The denominator $P(\xs)$ does not depend on $\lambda$, so it is
+absorbed in the proportionality sign.
+\end{outline}
+
+\begin{gap}[From (3.3) to (3.4)]\label{gap:post}
+\begin{enumerate}[(a)]
+\item State the independence assumption under which
+$P(\xs\given\lambda)=\prod_nP(x_n\given\lambda)$, and derive the right-hand side of (3.4).
+\item Write $P(\xs)$ as an integral over $\lambda$ and confirm it is constant in $\lambda$.
+\item The data enter (3.4) only through $N$ and $\sum_nx_n$. Deduce that two datasets with the same $N$
+and the same mean give the same posterior, whatever the prior.
+\item (3.4) is a posterior \emph{density} in $\lambda$. If you reparameterize by $\beta=1/\lambda$, how do
+the likelihood and the prior density each transform? Which of the two is unchanged as a function?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (two views of one function; Figures 3.1 to 3.4)}
+For fixed $\lambda$, $P(x\given\lambda)$ is a decreasing exponential in $x$ with area $1$ (Figure 3.1 shows
+$\lambda=2,5,10$). For fixed $x$, as a function of $\lambda$ it is the likelihood, and a peak emerges
+(Figure 3.2 shows $x=3,5,12$ on a logarithmic $\lambda$ axis). For $x=5$ the likelihood is less strongly
+peaked than for $x=3$. For $x=12$ it has no peak at all: such a datum rules out small $\lambda$ and says
+nothing about the relative probabilities of large values. The prior matters more as $\bar x$
+approaches the middle of the window, $10.5$. For the dataset $\{1.5,2,3,4,5,12\}$ the likelihood is the
+product of six such functions and has a single peak (Figure 3.4).
+\end{result}
+
+\begin{gap}[Where the peak is, and when there is none]\label{gap:peak}
+Put $\beta=1/\lambda$ and $\ell(\beta)=\frac1N\ln P(\xs\given\lambda)$.
+\begin{enumerate}[(a)]
+\item Show $\ell(\beta)=-\beta\bar x-\ln\int_1^{20}e^{-\beta t}\,\dd t$ and $\ell'(\beta)=m(1/\beta)-\bar x$,
+with $m$ as in Ex.~\ref{gap:estimator}.
+\item Show $\frac{\dd}{\dd\beta}m(1/\beta)=-\operatorname{var}(x)<0$, where the variance is taken under
+(3.1). So $m$ is strictly increasing in $\lambda$, from $1$ to $10.5$.
+\item Conclude: if $\bar x<10.5$ the likelihood has exactly one maximum, at the $\lambda$ solving
+$m(\lambda)=\bar x$. If $\bar x\ge10.5$ it is strictly increasing in $\lambda$ and has no maximum. This is
+the book's remark about $10.5$.
+\item Show that for every dataset $P(\xs\given\lambda)\to19^{-N}$ as $\lambda\to\infty$. What distribution on
+the window is this the likelihood of? Deduce that with a prior that is flat in $\lambda$ on $(0,\infty)$
+the posterior cannot be normalized, for any data. This is the sense in which the prior matters at the
+large-$\lambda$ end.
+\item Numerical checks. The maximizing $\lambda$ is $2.00$ for a single datum $x=3$ and $4.21$ for $x=5$.
+For the six-point dataset, $\bar x=4.583$, the maximum is at $\lambda=3.70$ and the likelihood there is
+$1.21\times10^{-6}$, the height of the peak in Figure 3.4. Compare with $\bar x-1=3.58$.
+\item For the single datum $x=12$, verify numerically that $P(12\given\lambda)$ increases through
+$0.039,\ 0.047,\ 0.052$ at $\lambda=10,20,100$ towards $1/19=0.0526$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equations (3.5) to (3.7) (assumptions in inference)}
+Inference is conditional on assumptions $\Hy$, such as the prior. The book lists four points.
+\begin{enumerate}[(1)]
+\item Once assumptions are made, the inference is objective: everyone with the same $\Hy$ and $D$
+agrees on
+\[P(\lambda\given D,\Hy)=\frac{P(D\given\lambda,\Hy)\,P(\lambda\given\Hy)}{P(D\given\Hy)}.\tag{3.5}\]
+\item Explicit assumptions can be criticized, and the sensitivity of the inference to them can be
+quantified.
+\item Alternative assumptions can be compared by another use of Bayes's theorem, with $I$ the
+assumptions that are not in question:
+\[P(\Hy\given D,I)=\frac{P(D\given\Hy,I)\,P(\Hy\given I)}{P(D\given I)}.\tag{3.6}\]
+\item Predictions about a quantity $t$ can take the uncertainty about $\Hy$ into account:
+\[P(t\given D,I)=\sum_{\Hy}P(t\given D,\Hy,I)\,P(\Hy\given D,I).\tag{3.7}\]
+\end{enumerate}
+\end{result}
+
+\begin{gap}[The three displays are stated, not derived]\label{gap:assume}
+\begin{enumerate}[(a)]
+\item Derive (3.6) and (3.7) from the product and sum rules. In (3.7), what must be true of the set
+of alternatives $\Hy$ for the sum to be legitimate?
+\item The denominator of (3.5) is the numerator's first factor in (3.6). Write
+$P(D\given\Hy)$ as an integral over $\lambda$ for the decay problem. (This identity is ``message number
+1'' of \S3.2.)
+\item Quantify point (2) on the grid $\lambda\in\{2,5,10\}$ with the datum $x=12$: compare the posterior
+under the uniform prior with the posterior under the prior $(0.6,0.3,0.1)$. (Answers:
+$(0.032,0.355,0.613)$ and $(0.103,0.570,0.328)$.)
+\item The book contrasts (3.7) with choosing one $\Hy^*$ and predicting with it alone. Using
+Warm-up~\ref{w:pred}, give the two predictions for the event $1<x<2$ and say which hypotheses the
+single-model prediction ignores.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The bent coin (\S3.2)}
+%======================================================================
+
+\subsection*{Warm-ups}
+A bent coin gives $\sym a$ with probability $p_a$ and $\sym b$ with probability $1-p_a$. $\Hy_1$ puts a
+uniform prior on $p_a$; $\Hy_0$ says $p_a=1/6$. The formulas are (3.8), (3.12) and (3.16) below.
+
+\begin{warm}[A likelihood]\label{w:aaba}
+For the sequence $s=\sym{aaba}$ compute $P(s\given p_a)$ at $p_a=1/2$, $3/4$ and $1/6$. Which value of
+$p_a\in[0,1]$ maximizes it?
+\end{warm}
+
+\begin{warm}[An evidence, two ways]\label{w:ev31}
+For $s=\sym{aaba}$ compute $P(s\given F,\Hy_1)$ from the factorial formula (3.12), and again by
+integrating the polynomial $p^3(1-p)$ over $[0,1]$.
+\end{warm}
+
+\begin{warm}[A posterior density]\label{w:postcoin}
+Write the posterior density of $p_a$ given $s=\sym{aaba}$ under $\Hy_1$. Find its mode, its mean, and
+the posterior probability that $p_a>1/2$.
+\end{warm}
+
+\begin{warm}[A model comparison]\label{w:mc31}
+For $s=\sym{aaba}$ compute $P(s\given F,\Hy_0)$, the posterior ratio (3.18) with equal priors, and
+$P(\Hy_1\given s,F)$.
+\end{warm}
+
+\begin{warm}[Every outcome of three tosses]\label{w:f3}
+For $F=3$ compute the ratio (3.18) for the counts $(F_a,F_b)=(0,3),(1,2),(2,1),(3,0)$. Which outcomes
+favour $\Hy_0$?
+\end{warm}
+
+\begin{warm}[Two lines of Table 3.1]\label{w:table}
+Reproduce the entries of Table~3.1 for $(F_a,F_b)=(5,1)$ and $(0,6)$.
+\end{warm}
+
+\begin{warm}[A prior that is not half and half]\label{w:prior9}
+Suppose $P(\Hy_0)=0.9$ and the data are $(F_a,F_b)=(5,1)$. Compute $P(\Hy_1\given s,F)$, and compare it
+with the value for equal priors.
+\end{warm}
+
+\begin{warm}[The evidence is a probability distribution over data]\label{w:len2}
+Compute $P(s\given F=2,\Hy_1)$ for each of the four sequences $\sym{aa},\sym{ab},\sym{ba},\sym{bb}$
+and check that the four numbers add up to $1$. Do the same under $\Hy_0$.
+\end{warm}
+
+\begin{defn}{Example (the bent coin, \S3.2; cf.\ Example 2.8 and Exercise 2.9)}
+A bent coin is tossed $F$ times, giving a sequence $s$ of $\sym a$'s (heads) and $\sym b$'s (tails) with
+counts $F_a$ and $F_b$. Infer the bias $p_a$ and predict the next toss. This is the problem of Bayes's
+1763 essay. The uniform prior is a subjective assumption, not a fundamental one; the theme is that
+inference is impossible without assumptions.
+\end{defn}
+
+\begin{result}{Equations (3.8) to (3.12) (inference of $p_a$ under $\Hy_1$)}
+Likelihood and prior:
+\[P(s\given p_a,F,\Hy_1)=p_a^{F_a}(1-p_a)^{F_b},\qquad P(p_a\given\Hy_1)=1\quad(p_a\in[0,1]),\qquad
+p_b\equiv1-p_a.\tag{3.8, 3.9}\]
+Posterior:
+\[P(p_a\given s,F,\Hy_1)=\frac{P(s\given p_a,F,\Hy_1)\,P(p_a\given\Hy_1)}{P(s\given F,\Hy_1)}
+=\frac{p_a^{F_a}(1-p_a)^{F_b}}{P(s\given F,\Hy_1)}.\tag{3.10, 3.11}\]
+Normalizing constant:
+\[P(s\given F,\Hy_1)=\int_0^1p_a^{F_a}(1-p_a)^{F_b}\,\dd p_a
+=\frac{\Gamma(F_a+1)\Gamma(F_b+1)}{\Gamma(F_a+F_b+2)}=\frac{F_a!\,F_b!}{(F_a+F_b+1)!}.\tag{3.12}\]
+\end{result}
+
+\begin{gap}[The likelihood is of a sequence, not of a count]\label{gap:lik}
+\begin{enumerate}[(a)]
+\item State the independence assumption behind (3.8) and derive it. The likelihood depends on $s$
+only through $(F_a,F_b)$; why?
+\item The probability of the \emph{count} is $P(F_a\given p_a,F)=\binom F{F_a}p_a^{F_a}(1-p_a)^{F_b}$. Show
+that the posterior (3.11) is the same whether the datum is taken to be the sequence or the count, and
+that the same holds for the ratio (3.18). Which principle from the standing assumptions is this an
+instance of?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The beta integral is quoted]\label{gap:beta}
+Let $B(m,n)=\int_0^1p^m(1-p)^n\,\dd p$ for integers $m,n\ge0$.
+\begin{enumerate}[(a)]
+\item Show $B(m,0)=1/(m+1)$, and by integration by parts $B(m,n)=\frac n{m+1}B(m+1,n-1)$ for $n\ge1$.
+Deduce $B(m,n)=m!\,n!/(m+n+1)!$.
+\item Deduce that under $\Hy_1$ the count is uniformly distributed:
+$P(F_a\given F,\Hy_1)=1/(F+1)$ for each $F_a=0,\dots,F$.
+\item Give a second proof of (b) with no integration: draw $F+1$ independent uniform numbers on
+$[0,1]$, call the first one $p_a$, and count how many of the others fall below it.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The prediction the example asks for]\label{gap:predict}
+The example asks for the probability that the next toss is a head, but \S3.2 stops at (3.11) and
+leaves the prediction to Exercise~2.9.
+\begin{enumerate}[(a)]
+\item Show that the posterior (3.11) has its maximum at $p_a=F_a/F$ when $0<F_a<F$. Where is the
+maximum when $F_a=0$?
+\item Use the sum rule to show
+$P(\sym a\given s,F,\Hy_1)=\int_0^1p_a\,P(p_a\given s,F,\Hy_1)\,\dd p_a$, the posterior mean, and evaluate
+it with (3.12): the answer is Laplace's rule $(F_a+1)/(F+2)$.
+\item Check with $s=\sym{aaba}$: mode $3/4$, prediction $2/3$. Why should the prediction differ from
+the most probable value of $p_a$?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (the model $\Hy_0$; the evidence)}
+$\Hy_0$ says that the source is a perfect die with one face marked $\sym a$ and five marked $\sym b$,
+so $p_a=p_0\equiv1/6$ with no free parameter. The suffix of $\Hy_0$ and $\Hy_1$ is the number of free
+parameters. The quantity $P(s\given F,\Hy_i)$, viewed as a measure of how much the data favour
+$\Hy_i$, is called the \emph{evidence} for model $\Hy_i$.
+\end{defn}
+
+\begin{result}{Equations (3.13) to (3.18) (model comparison)}
+\[P(\Hy_1\given s,F)=\frac{P(s\given F,\Hy_1)P(\Hy_1)}{P(s\given F)},\qquad
+P(\Hy_0\given s,F)=\frac{P(s\given F,\Hy_0)P(\Hy_0)}{P(s\given F)},\tag{3.13, 3.14}\]
+\[P(s\given F)=P(s\given F,\Hy_1)P(\Hy_1)+P(s\given F,\Hy_0)P(\Hy_0),\tag{3.15}\]
+\[P(s\given F,\Hy_0)=p_0^{F_a}(1-p_0)^{F_b},\tag{3.16}\]
+\[\frac{P(\Hy_1\given s,F)}{P(\Hy_0\given s,F)}=\frac{P(s\given F,\Hy_1)P(\Hy_1)}{P(s\given F,\Hy_0)P(\Hy_0)}
+=\frac{F_a!\,F_b!\big/(F_a+F_b+1)!}{p_0^{F_a}(1-p_0)^{F_b}}.\tag{3.17, 3.18}\]
+\textbf{Message number 1.} The evidence for a model is usually the normalizing constant of an
+earlier Bayesian inference.
+\end{result}
+
+\begin{outline}
+Apply Bayes's theorem with the model as the unknown. The normalizer is given by the sum rule over
+the two models. The evidence for $\Hy_1$ is the constant (3.12), which already appeared as the
+denominator of (3.10). The evidence for $\Hy_0$ needs no integral. Dividing (3.13) by (3.14) cancels
+$P(s\given F)$; the last expression in (3.18) takes $P(\Hy_1)=P(\Hy_0)=1/2$ \gapref{gap:mc}.
+\end{outline}
+
+\begin{gap}[Small points in (3.13) to (3.18)]\label{gap:mc}
+\begin{enumerate}[(a)]
+\item The last expression in (3.18) omits the prior ratio. Write (3.18) for general priors, and show
+that for equal priors $P(\Hy_1\given s,F)=\rho/(1+\rho)$ with $\rho$ the ratio (3.18).
+\item Show that $P(s\given F,\Hy_1)=\int_0^1P(s\given p_a,F,\Hy_1)P(p_a\given\Hy_1)\,\dd p_a$ by the sum and
+product rules. This is message number 1 for this example.
+\item Show that $\Hy_0$ is the special case of $\Hy_1$'s likelihood with the prior on $p_a$ replaced by
+a point mass at $1/6$. So the comparison is between two priors on $p_a$.
+\item The evidence $P(s\given F,\Hy_i)$ is a probability distribution over sequences $s$ of length $F$.
+Verify that it sums to $1$ for each model. Deduce that no model can have higher evidence than another
+on every dataset.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Table 3.1 (the ratio (3.18) with $p_0=1/6$ and equal priors)}
+\begin{center}
+\begin{tabular}{rcl@{\qquad\qquad}rcl}
+$F$ & $(F_a,F_b)$ & $P(\Hy_1\given s,F)/P(\Hy_0\given s,F)$ & $F$ & $(F_a,F_b)$ & ratio \\ \hline
+$6$ & $(5,1)$ & $222.2$ & $6$ & $(0,6)$ & $0.427=1/2.3$ \\
+$6$ & $(3,3)$ & $2.67$ & $20$ & $(10,10)$ & $96.5$ \\
+$6$ & $(2,4)$ & $0.71=1/1.4$ & $20$ & $(3,17)$ & $0.2=1/5$ \\
+$6$ & $(1,5)$ & $0.356=1/2.8$ & $20$ & $(0,20)$ & $1.83$ \\
+\end{tabular}
+\end{center}
+\end{result}
+
+\begin{result}{Claim (reading Table 3.1, \S3.2)}
+Some outcomes favour one model and some the other; no outcome is completely incompatible with either.
+With six tosses neither model is typically overwhelmingly more probable. With more data, the evidence
+against $\Hy_0$ from any dataset whose ratio $F_a:F_b$ differs from $1:5$ mounts up. The simpler model,
+having no adjustable parameter, can lose by the biggest margin, hundreds to one. The more complex
+model can never lose by a large margin, because no dataset is actually unlikely under $\Hy_1$.
+\end{result}
+
+\begin{gap}[The table, and the claims read off it]\label{gap:margins}
+\begin{enumerate}[(a)]
+\item Recompute the eight entries of Table~3.1. (All eight are correct as printed.)
+\item The largest ratio for given $F$ occurs at $F_a=F$ and equals $6^F/(F+1)$: prove this, and
+evaluate it for $F=6$ and $F=20$. (Answers: $6665$ and $1.74\times10^{14}$.)
+\item Use Ex.~\ref{gap:beta}(b) to make ``no dataset is actually unlikely under $\Hy_1$'' precise: the
+ratio (3.18) equals $\dfrac1{(F+1)\,P(F_a\given p_0,F)}$, where the denominator contains the binomial
+probability of the count under $\Hy_0$.
+\item Deduce that for given $F$ the smallest ratio occurs at the most probable count under $\Hy_0$.
+Check: for $F=6$ it is $0.356$ at $(1,5)$, for $F=20$ it is $0.200$ at $(3,17)$, for $F=60$ it is
+$0.120$ at $(10,50)$, and for $F=600$ it is $0.038$ at $(100,500)$.
+\item With Stirling's approximation show that the smallest ratio is about
+$\sqrt{2\pi p_0(1-p_0)/F}$. So $\Hy_1$ \emph{can} lose by an arbitrarily large factor, but only at the
+rate $\sqrt F$, while $\Hy_0$ can lose at an exponential rate. State the claim of the text in this
+corrected form.
+\item Why does $(0,20)$ favour $\Hy_1$ although $(0,6)$ favours $\Hy_0$? Find the smallest $F$ for which
+$(0,F)$ favours $\Hy_1$. (Answer: $F=16$.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{An example of legal evidence (\S3.3)}
+%======================================================================
+
+\subsection*{Warm-ups}
+The formulas are (3.19) to (3.25) below. $S$ is ``the suspect and one unknown person were present'',
+$\Sbar$ is ``two unknown people were present'', and unknown people have blood types drawn independently
+with the population frequencies.
+
+\begin{warm}[The likelihood ratio as the frequency changes]\label{w:oliver}
+The stains are one of type O and one of type AB; the suspect is of type O. Compute
+$P(D\given S)/P(D\given\Sbar)=1/(2\pO)$ for $\pO=0.6$, $0.5$, $0.4$ and $0.25$. For which $\pO$ do the data
+favour the suspect's presence?
+\end{warm}
+
+\begin{warm}[A suspect of the rare type]\label{w:alberto}
+Same stains, suspect of type AB. Compute the likelihood ratio for $\pAB=0.01$ and for $\pAB=0.04$.
+\end{warm}
+
+\begin{warm}[From likelihood ratio to posterior]\label{w:legalpost}
+(a) Before the blood evidence the odds that Oliver (type O, $\pO=0.6$) was present are $1:1$. What is
+the posterior probability that he was present? (b) Before the blood evidence the odds that Alberto
+(type AB, $\pAB=0.01$) was present are $1:100$. What is the posterior probability?
+\end{warm}
+
+\begin{warm}[The two-type population]\label{w:9901}
+Now $\pO=0.99$ and $\pAB=0.01$, with the same two stains. Compute the likelihood ratio for a type O
+suspect and for a type AB suspect. Then compute the population average
+$\pO\times(\text{ratio for O})+\pAB\times(\text{ratio for AB})$.
+\end{warm}
+
+\begin{warm}[Ten stains, a hundred suspects]\label{w:ten}
+A population of $100$ has $90$ people of type O and $10$ of type AB. Ten of them, a uniformly random
+set, left one stain each; nine stains are AB and one is O. For a particular type O person, write the
+prior odds and the posterior odds of having been present, and divide to get the likelihood ratio.
+Compare with the value $(\nO/N)/\pO$ of (3.25).
+\end{warm}
+
+\begin{warm}[The general formulas on numbers]\label{w:n5}
+Take $N=5$ stains with $\nO=4$, $\nAB=1$, and $\pO=0.6$, $\pAB=0.01$. Evaluate (3.23) and (3.24) and
+check that their ratio is $(\nO/N)/\pO$.
+\end{warm}
+
+\begin{warm}[Two stains of the suspect's type]\label{w:twoO}
+Both stains are of type O, and the suspect is of type O with $\pO=0.6$. Compute $P(D\given S)$ and
+$P(D\given\Sbar)$ directly and compare the ratio with (3.25).
+\end{warm}
+
+\begin{defn}{Example (blood at the scene, \S3.3; it is Exercise 2.34)}
+Two people left traces of their own blood at the scene of a crime. A suspect, Oliver, has type O
+blood. The two traces are of type O (frequency $\pO=60\%$ in the local population) and type AB
+(frequency $\pAB=1\%$). Do these data favour the proposition that Oliver was one of the two people?
+\end{defn}
+
+\begin{result}{Equations (3.19) to (3.21)}
+Let $\Hy$ denote the assumptions that two people were present and left blood, and that the blood type
+of an unknown person is distributed as the population frequencies. Then
+\[P(D\given S,\Hy)=\pAB,\qquad P(D\given\Sbar,\Hy)=2\,\pO\,\pAB,\qquad
+\frac{P(D\given S,\Hy)}{P(D\given\Sbar,\Hy)}=\frac1{2\pO}=\frac1{2\times0.6}=0.83.\]
+The data are weak evidence \emph{against} the proposition that Oliver was present.
+\end{result}
+
+\begin{outline}
+The task is the likelihood ratio only; the prior ratio between $S$ and $\Sbar$ rests on all the other
+information in the case. Given $S$, one trace is known to be of type O, so the data have the
+probability that the one unknown person is of type AB. Given $\Sbar$, the data have the probability
+that two unknown people have types O and AB \gapref{gap:two}. Divide.
+\end{outline}
+
+\begin{gap}[The factor $2$ and the hidden assumptions]\label{gap:two}
+\begin{enumerate}[(a)]
+\item Where does the $2$ in (3.20) come from? Derive (3.20) by listing ordered pairs of unknown
+people, and say what independence assumption is used.
+\item (3.19) treats ``Oliver's trace is of type O'' as certain given $S$. Which statement in the
+problem justifies this?
+\item The data here are the unordered pair of types $\{\mathrm O,\mathrm{AB}\}$. Redo the calculation
+with the data taken as an ordered pair (first stain O, second stain AB), assuming that under $S$ the
+suspect's stain is equally likely to be the first or the second. Show that the ratio is unchanged.
+\item Show that the data favour $S$ exactly when $\pO<1/2$, and explain in a sentence why a common
+type makes the match uninformative or worse.
+\item State the jury's rule that the book advocates as a formula for posterior odds, for $k$
+independent pieces of evidence.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equation (3.22) and the two thought experiments}
+\begin{enumerate}[(1)]
+\item For a suspect Alberto of type AB, with $S'$ the proposition that he and one unknown were present,
+\[\frac{P(D\given S',\Hy)}{P(D\given\Sbar,\Hy)}=\frac1{2\pAB}=50.\tag{3.22}\]
+\item Suppose $99\%$ of people are of type O and the rest of type AB. If the type O stain also
+favoured Oliver's presence, the data would make every member of the population more suspect, which is
+absurd: data that are evidence for some theories must be evidence against others.
+\item Suppose ten stains were left by ten of a population of one hundred, of whom ninety are of type
+O and ten of type AB. A given type O person has prior probability $1/10$ of having been present. If
+nine stains are AB and one is O, that person's probability falls to $1/90$.
+\end{enumerate}
+\end{result}
+
+\begin{gap}[Evidence for some must be evidence against others]\label{gap:conserve}
+\begin{enumerate}[(a)]
+\item Derive (3.22).
+\item In the population of point (2) compute both likelihood ratios: $1/(2\times0.99)=0.505$ for a
+type O suspect and $50$ for a type AB suspect.
+\item Prove the general statement behind ``absurd''. For any two hypotheses $A$, $B$ and any
+data variable $D$, $\sum_DP(D\given B)\,\dfrac{P(D\given A)}{P(D\given B)}=1$ when $P(D\given B)>0$ wherever
+$P(D\given A)>0$: the likelihood ratio in favour of $A$, averaged over data generated under $B$, is $1$.
+So it cannot exceed $1$ for every dataset.
+\item Prove the population version. For the two-stain data $\{\mathrm O,\mathrm{AB}\}$, let $L_t$ be the
+likelihood ratio for a suspect of type $t$. Show $\sum_tp_tL_t=1$, where types other than O and AB
+have $L_t=0$. Check it with the original frequencies $0.6$ and $0.01$.
+\item In point (3), derive $1/10$ and $1/90$, and compute the exact likelihood ratio $9/89$. Why is it
+not exactly the value $1/9$ given by (3.25)?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equations (3.23) to (3.25) (the general case)}
+$N$ stains are found, $\nO$ of type O and $\nAB$ of type AB, and unknown people come from a large
+population with fractions $\pO$, $\pAB$. $S$: the type O suspect and $N-1$ unknown others left the
+stains. $\Sbar$: $N$ unknowns did. Then
+\[P(\nO,\nAB\given\Sbar)=\frac{N!}{\nO!\,\nAB!}\,\pO^{\nO}\pAB^{\nAB},\qquad
+P(\nO,\nAB\given S)=\frac{(N-1)!}{(\nO-1)!\,\nAB!}\,\pO^{\nO-1}\pAB^{\nAB},\tag{3.23, 3.24}\]
+\[\frac{P(\nO,\nAB\given S)}{P(\nO,\nAB\given\Sbar)}=\frac{\nO/N}{\pO}.\tag{3.25}\]
+The ratio compares the frequency of the suspect's type among the stains with its frequency in the
+population. It does not depend on the counts or frequencies of the other types. If
+$\nO/N=\pO$ the data give no evidence either way, although they are compatible with $S$.
+\end{result}
+
+\begin{gap}[The general case]\label{gap:general}
+\begin{enumerate}[(a)]
+\item Derive (3.23) and (3.24) as binomial or multinomial probabilities, and divide to get (3.25).
+\item The book notes that there may be other blood types too. Redo (a) with $K$ types with counts
+$n_1,\dots,n_K$, and show that the ratio for a suspect of type $t$ is $(n_t/N)/p_t$. This is the
+``no dependence on the other types'' claim.
+\item (3.24) needs $\nO\ge1$. What is $P(\nO=0,\nAB\given S)$, and is (3.25) still right?
+\item Recover (3.21) and (3.22) from (3.25).
+\item Show that the expected number of type O stains under $\Sbar$ is $N\pO$, so (3.25) is
+(observed count)/(expected count under $\Sbar$). Then verify Ex.~\ref{gap:conserve}(c) in this case:
+the average of (3.25) over data drawn under $\Sbar$ is $1$.
+\item Show that the average of (3.25) over data drawn under $S$ is $1+(1-\pO)/(N\pO)$, which exceeds
+$1$. So the data favour $S$ on average when $S$ is true, although particular datasets do not.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Exercises and their solutions (\S3.4)}
+%======================================================================
+
+The book's \S3.4 consists of five exercises. It prints solutions to the last four. Each exercise is
+stated here as a result, followed by the book's solution as an outline and the gaps in it.
+
+\subsection*{Warm-ups}
+
+\begin{warm}[Two children]\label{w:two}
+A family has two children; each is a girl with probability $1/2$, independently. (a) You open one of
+the two bedroom doors at random and learn that its occupant is a girl. What is the probability that
+both children are girls? (b) You are told instead only that at least one child is a girl. What is the
+probability now?
+\end{warm}
+
+\begin{warm}[The joint table for the three doors]\label{w:joint}
+The contestant has chosen door 1. The prize is behind door $i$ with probability $1/3$, the host opens
+door 2 or 3 without revealing the prize, and chooses at random when both are possible. Write the
+$3\times2$ table of joint probabilities $P(H_i,D)$ for $i=1,2,3$ and $D\in\{2,3\}$, and read off $P(D=3)$
+and $P(H_i\given D=3)$.
+\end{warm}
+
+\begin{warm}[A host with a habit]\label{w:habit}
+As before, but when the prize is behind door 1 the host opens door 3 with probability $q$. Compute
+$P(H_1\given D=3)$ for $q=1$, $1/2$, $1/4$ and $0$. For $q=1$, also compute $P(H_1\given D=2)$.
+\end{warm}
+
+\begin{warm}[Four doors]\label{w:four}
+There are four doors and one prize. You choose door 1. The host opens one of the other three doors,
+chosen at random among those that do not hide the prize, and it is door 4. Compute the posterior
+probabilities of doors 1, 2, 3. Then suppose the host opens two doors, 3 and 4, by the same rule:
+what are the probabilities of doors 1 and 2?
+\end{warm}
+
+\begin{warm}[A host who does not know]\label{w:confused}
+Three doors again; you choose door 1. The host opens door 2 or door 3 with probability $1/2$ each,
+without knowing where the prize is. He opens door 3 and there is no prize behind it. Compute
+$P(D\given H_i)$ for this datum and the posterior probabilities.
+\end{warm}
+
+\begin{warm}[The lawyer's numbers]\label{w:wife}
+Take $P(h{=}1\given m{=}1)=0.28$ and $P(b{=}1\given h{=}0,m{=}1)=0.02$ as in the solution to Exercise~3.2.
+Compute $P(h{=}1\given b{=}1,m{=}1)$ when $P(b{=}1\given h{=}1,m{=}1)$ is $0.9$, $0.5$, $0.1$ and $0.02$.
+\end{warm}
+
+\begin{warm}[A small coin test]\label{w:smallcoin}
+A coin is spun $10$ times and gives $8$ heads. (a) Compute the probability, if the coin is fair, of a
+result at least as far from $5$ heads as this one, in either direction. (b) Compute the likelihood
+ratio $P(D\given\Hy_1)/P(D\given\Hy_0)$, where $\Hy_0$ is ``fair'' and $\Hy_1$ has a uniform prior on the
+bias. (c) Repeat (a) and (b) for $15$ heads in $20$ spins.
+\end{warm}
+
+\begin{result}{Exercise 3.1 (three children; no solution in the book)}
+A family has three children. You know nothing about their sexes. You stumble through one of the three
+bedroom doors, which belong one each to the children, and the contents convince you that the child
+who lives there is a girl. Later you see a letter from the headmaster addressed to all parents who
+have male children at the school. So at least one child is a girl and at least one is a boy. What
+are the probabilities of (a) two girls and one boy, (b) two boys and one girl?
+\end{result}
+
+\begin{gap}[= Book Ex.~3.1]\label{gap:children}
+Assume each child is a girl with probability $1/2$ independently, the bedroom is one of the three
+chosen at random, and the letter is sent exactly when the family has at least one boy.
+\begin{enumerate}[(a)]
+\item Let $g$ be the number of girls. Write the prior $P(g)$, and the likelihoods
+$P(\text{bedroom is a girl's}\given g)$ and $P(\text{letter}\given g)$.
+\item Compute the posterior. (Answer: two girls and one boy has probability $2/3$; two boys and one
+girl has probability $1/3$.)
+\item The summary ``at least one girl and at least one boy'' leaves $g\in\{1,2\}$ with equal prior
+probabilities $3/8$, which suggests $1/2$ each. Explain exactly which datum this summary throws away,
+and why the title of the exercise says that the emphasis is not on priors.
+\item Redo (b) if instead of stumbling into a room you had been told by a neighbour ``at least one of
+them is a girl''. (Answer: $1/2$ each.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 3.2 and equation (3.26) (the wife-beater)}
+Mrs S is found stabbed. Mr S had beaten his wife on at least nine previous occasions. His lawyer says:
+statistically only one in a thousand wife-beaters goes on to murder his wife, so the beating is not
+strong evidence; given it alone, the chance that he is the murderer is $1/1000$. The lawyer is wrong.
+With $m=1$ for ``the woman has been murdered'', $h=1$ for ``the husband did it'' and $b=1$ for ``he
+beat her in the preceding year'', and with the illustrative values $P(h{=}1\given m{=}1)=0.28$,
+$P(b{=}1\given h{=}0,m{=}1)=0.02$ and $P(b{=}1\given h{=}1,m{=}1)=0.9$,
+\[P(h{=}1\given b{=}1,m{=}1)=\frac{0.9\times0.28}{0.9\times0.28+0.02\times0.72}\simeq95\%.\tag{3.26}\]
+\end{result}
+
+\begin{outline}
+The lawyer's statistic is the probability that a randomly selected wife-beater also murders his wife.
+The relevant quantity conditions on the fact that the wife \emph{has} been murdered, and so needs the
+probability that she was murdered by someone else. The numbers come from the footnote on p.~64: in
+the U.S.A.\ about $2$ million women a year are abused by their partners, and in 1994, $4739$ women were
+victims of homicide, $1326$ of them ($28\%$) killed by husbands and boyfriends. Two million out of
+$100$ million gives $0.02$; the value $0.9$ is the author's guess. Apply Bayes's theorem
+\gapref{gap:wife}. To expose the fallacy, apply the lawyer's logic to ``murdered between 4.02pm and
+4.03pm'': one in a million wife-beaters does that, and nobody would conclude anything from it.
+\end{outline}
+
+\begin{gap}[= Book Ex.~3.2]\label{gap:wife}
+\begin{enumerate}[(a)]
+\item Write the lawyer's $1/1000$ in the notation $m,h,b$. Which conditional probability is it, and
+which one does the court need?
+\item Derive (3.26) from Bayes's theorem with $m=1$ as background information throughout. Evaluate
+it. (Answer: $0.946$.)
+\item Check $1326/4739=0.28$. What is being assumed when $P(b{=}1\given h{=}0,m{=}1)$ is set equal to the
+base rate $0.02$ of abuse?
+\item Sensitivity to the guessed value $0.9$: tabulate the posterior for
+$P(b{=}1\given h{=}1,m{=}1)=0.9,0.5,0.1$. (Answers: $0.946$, $0.907$, $0.660$.) For what value does the
+beating carry no evidence, and what is the posterior then?
+\item Write the likelihood ratio contributed by the datum $b=1$. (Answer: $0.9/0.02=45$.) Explain why
+a tiny value of $P(h{=}1,m{=}1\given b{=}1)$ is fully consistent with this.
+\item Carry out the ``4.02pm'' argument: why does conditioning both sides on a more specific
+description of the murder leave the posterior (3.26) unchanged while making the lawyer's statistic
+as small as you like?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 3.3 and equations (3.27) to (3.31) (three doors, normal rules)}
+A prize is behind one of three doors. The contestant chooses door 1. The host, who must not reveal
+the prize, opens one of doors 2 and 3; he opens door 3. Let $H_i$ be ``the prize is behind door $i$''
+and $D\in\{2,3\}$ the door opened. With $P(H_i)=1/3$ and
+\[\begin{array}{lll}
+P(D{=}2\given H_1)=\frac12 & P(D{=}2\given H_2)=0 & P(D{=}2\given H_3)=1\\[2pt]
+P(D{=}3\given H_1)=\frac12 & P(D{=}3\given H_2)=1 & P(D{=}3\given H_3)=0
+\end{array}\tag{3.28}\]
+Bayes's theorem gives $P(D{=}3)=1/2$ and
+\[P(H_1\given D{=}3)=\tfrac13,\qquad P(H_2\given D{=}3)=\tfrac23,\qquad P(H_3\given D{=}3)=0.\tag{3.31}\]
+The contestant should switch to door 2.
+\end{result}
+
+\begin{outline}
+Prior (3.27): the three hypotheses are equiprobable. Likelihood (3.28): if the prize is behind door 1
+the host has a free choice and is assumed to choose at random; otherwise his choice is forced. Apply
+Bayes's theorem (3.29) to each hypothesis (3.30); the denominator is the normalizing constant
+\gapref{gap:doors}. Two aids to intuition: play the game thirty times, or imagine a million doors of
+which the host opens $999{,}998$.
+\end{outline}
+
+\begin{gap}[= Book Ex.~3.3]\label{gap:doors}
+\begin{enumerate}[(a)]
+\item Compute $P(D{=}3)$ from the sum rule and confirm (3.31).
+\item The assumption ``chooses at random'' in (3.28) is the only arbitrary one. Replace
+$P(D{=}3\given H_1)$ by $q$ and show $P(H_1\given D{=}3)=q/(1+q)\le1/2$. Deduce that switching is never
+worse than sticking, whatever the host's habit, and that the overall probability of winning by always
+switching is $2/3$ for every $q$.
+\item The million doors: with $n$ doors, of which the host opens $n-2$ without revealing the prize
+(choosing at random which door to leave closed when he is free), show that
+$P(H_1\given D)=1/n$ and the other closed door has probability $(n-1)/n$.
+\item Would the posterior change if the host had opened door 3 before the contestant chose, and the
+contestant then chose door 1? Say which likelihoods in (3.28) change.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 3.4 and equation (3.32) (three doors, earthquake)}
+The contestant has chosen door 1. Before the host acts, an earthquake opens door 3, and no prize is
+behind it. The prize was placed at random, the host does not know where it is, and the door opened
+because its latch broke. Then
+\[P(H_1\given D)=\tfrac12,\qquad P(H_2\given D)=\tfrac12,\qquad P(H_3\given D)=0,\tag{3.32}\]
+so it makes no difference whether the contestant sticks or switches. The same holds for a confused
+host who forgets the rules and opens an unchosen door at random.
+\end{result}
+
+\begin{outline}
+The scene looks the same as in Exercise~3.3, but the data and their probability are different. The
+possible outcomes are which subset of doors opened, $d\in\{0,1\}^3$, together with whether the prize
+became visible. Their probabilities are hard to state, but by the likelihood principle only the
+relative values of $P(D\given H_i)$ for the outcome that occurred matter. That outcome is
+$d=(0,0,1)$ with no prize visible. $P(D\given H_3)=0$. Earthquakes are not sensitive to the contestant's
+choice or to the prize, so $P(D\given H_1)=P(D\given H_2)$ by symmetry. Bayes's theorem then gives
+(3.32) \gapref{gap:quake}. If the host knows where the prize is and may be acting deceptively, his
+words are part of the data and the answer may change again.
+\end{outline}
+
+\begin{gap}[= Book Ex.~3.4]\label{gap:quake}
+\begin{enumerate}[(a)]
+\item Let $e$ be the unknown probability that the earthquake opens door 3 and no other door. Write
+$P(D\given H_i)$ for $i=1,2,3$ in terms of $e$ and confirm (3.32). Where does $e$ cancel?
+\item Do the confused-host version explicitly (Warm-up~\ref{w:confused}): the host opens door 2 or 3
+at random. Show $P(D\given H_1)=P(D\given H_2)=1/2$ for the datum ``door 3 opened, no prize''.
+\item The book asks whether the best decision depends on the contestant's beliefs about whether the
+host is confused. Let $c$ be the probability that the host is confused and $1-c$ the probability that
+he follows the normal rules. Show $P(H_2\given D)=(2-c)/(3-c)$. (Checks: $2/3$, $3/5$, $1/2$ for
+$c=0,\frac12,1$.) Conclude that the posterior depends on $c$ but the decision ``switch'' is never
+worse.
+\item In one sentence, say what differs between Exercises 3.3 and 3.4: the prior, the likelihood, or
+the observed scene?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Exercise 3.5 and equations (3.33) to (3.35) (the Belgian euro)}
+\emph{The Guardian}, 4 January 2002: a Belgian one-euro coin spun on edge $250$ times came up heads
+$140$ times and tails $110$; a statistics lecturer called this very suspicious, since for an unbiased
+coin the chance of a result as extreme would be less than $7\%$. Compare $\Hy_0$, the coin is fair,
+with $\Hy_1$, the coin is biased with uniform prior $P(p\given\Hy_1)=1$. Then
+\[\frac{P(D\given\Hy_1)}{P(D\given\Hy_0)}=\frac{140!\,110!\,/\,251!}{1/2^{250}}=0.48.\tag{3.33}\]
+The data give weak evidence, about two to one, in favour of $\Hy_0$. With the prior replaced by a
+symmetric beta distribution,
+\[P(p\given\Hy_1,\alpha)=\frac1{Z(\alpha)}\,p^{\alpha-1}(1-p)^{\alpha-1},\qquad
+Z(\alpha)=\frac{\Gamma(\alpha)^2}{\Gamma(2\alpha)},\tag{3.34}\]
+\[\frac{P(D\given\Hy_1,\alpha)}{P(D\given\Hy_0)}
+=\frac{\Gamma(140+\alpha)\,\Gamma(110+\alpha)\,\Gamma(2\alpha)\,2^{250}}{\Gamma(250+2\alpha)\,\Gamma(\alpha)^2},\tag{3.35}\]
+and even the most favourable $\alpha$ ($\alpha\simeq50$) gives only about two to one in favour of $\Hy_1$.
+The prior best matched to the data puts all its mass on $p=f\equiv140/250$; calling this model
+$\Hy_*$, $P(D\given\Hy_*)/P(D\given\Hy_0)=2^{250}f^{140}(1-f)^{110}=6.1$. With $D'=141$ heads the P-value
+falls to $0.0497$, below $0.05$, yet the likelihood ratio with the uniform prior is $0.61$, still in
+favour of $\Hy_0$, and the best $\alpha$ gives only about $2.3$ to $1$ for $\Hy_1$.
+\end{result}
+
+\begin{center}
+\begin{tabular}{r|ccccccccc}
+$\alpha$ & $0.37$ & $1.0$ & $2.7$ & $7.4$ & $20$ & $55$ & $148$ & $403$ & $1096$ \\ \hline
+$P(D\given\Hy_1,\alpha)/P(D\given\Hy_0)$ (Figure 3.6) & $.25$ & $.48$ & $.82$ & $1.3$ & $1.8$ & $1.9$ & $1.7$ & $1.3$ & $1.1$ \\
+$P(D'\given\Hy_1,\alpha)/P(D'\given\Hy_0)$ (Figure 3.7) & $.32$ & $.61$ & $1.0$ & $1.6$ & $2.2$ & $2.3$ & $1.9$ & $1.4$ & $1.2$ \\
+\end{tabular}
+\end{center}
+
+\begin{outline}
+This is the model comparison of \S3.2 with $p_0=1/2$; the hint points to (3.18). Figure 3.5 plots the
+two predictive distributions for the number of heads: under $\Hy_0$ a binomial bump centred at $125$,
+under $\Hy_1$ a flat line, and at $140$ the two heights are comparable. To be generous to $\Hy_1$,
+tune its prior through $\alpha$ and evaluate the evidence with the beta integral. The ultimate upper
+bound comes from the point-mass prior at the observed frequency \gapref{gap:euro}. The book's
+conclusion: a P-value of $0.05$ is often read as odds of about twenty to one against the null
+hypothesis, but here the evidence either slightly favours the null or disfavours it by at most
+three to one, depending on the prior. P-values and significance levels should be treated with extreme
+caution.
+\end{outline}
+
+\begin{gap}[= Book Ex.~3.5]\label{gap:euro}
+\begin{enumerate}[(a)]
+\item Derive (3.33) from (3.18) and evaluate it. (Answer: $0.477$, that is $2.1$ to $1$ for $\Hy_0$.)
+Use logarithms of factorials, or Stirling's approximation.
+\item Use Ex.~\ref{gap:margins}(c) to explain Figure 3.5: under $\Hy_1$ each count from $0$ to $250$ has
+probability $1/251$, and (3.33) is $\frac1{251}$ divided by the binomial probability of $140$ heads
+under $\Hy_0$.
+\item The ``less than $7\%$''. Compute the probability under $\Hy_0$ of a count at least $15$ away
+from $125$ in either direction. (Answer: $0.0664$; one tail alone is $0.0332$.) A normal approximation
+with standard deviation $\sqrt{250}/2=7.9$ is good enough to see this. For $141$ heads the two-sided
+value is $0.0497$.
+\item Derive (3.35): show that the evidence for $\Hy_1$ with the prior (3.34) is
+$\Gamma(140+\alpha)\Gamma(110+\alpha)\big/\bigl(\Gamma(250+2\alpha)\,Z(\alpha)\bigr)$, and check that $\alpha=1$ gives
+(3.33).
+\item Recompute the two rows of the table. (All entries are correct as printed. To three figures
+the first row is $.248,.477,.818,1.29,1.76,1.94,1.68,1.34,1.14$.) The maximum over $\alpha$ is $1.94$
+at $\alpha\approx48$ for $140$ heads and $2.33$ at $\alpha\approx40$ for $141$ heads.
+\item What does a large $\alpha$ say about the bias, and why does the ratio return to $1$ as
+$\alpha\to\infty$?
+\item Prove that $\Hy_*$ gives an upper bound: for \emph{any} prior on $p$,
+$P(D\given\Hy_1)\le\max_pp^{140}(1-p)^{110}$, with the maximum at $p=f$. Evaluate the bound. (Answer:
+$6.08$ for $140$ heads, $7.80$ for $141$.) Why is $\Hy_*$ not a model anyone could have proposed
+before seeing the data?
+\item The P-value answers a question about $P(\text{data at least this extreme}\given\Hy_0)$. Say in
+one sentence why it cannot by itself measure evidence for or against $\Hy_0$, using
+Ex.~\ref{gap:conserve}(c) or (3.17).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 3 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these. They need no gap exercise here.
+\begin{itemize}
+\item ``Coherent inference can always be mapped onto probabilities'' (Cox, 1946), and the pointer to
+Jaynes (1983) for further reading.
+\item That Bayes's theorem is the uncontroversial language for inferring a message sent over a noisy
+channel (Chapter~1, p.~11).
+\item The remarks about orthodox statistics: that it offers many estimators and many criteria for
+choosing among them, and that it tests a default model and then predicts with that model alone.
+\item The bent coin's earlier and later appearances: Example~2.8, Exercise~2.9, and adaptive data
+compression in Chapter~7. The attribution of the problem to Bayes's essay of 1763.
+\item ``We will discuss model comparison more in a later chapter'' (the draft's Chapter~29, Model
+Comparison and Occam's Razor).
+\item The likelihood principle (\S2.3), used in the solution of Exercise~3.4.
+\item The remark that British judges overturned a verdict on appeal because jurors had been taught to
+use Bayes's theorem; the footnote's crime statistics and their two web sources; the newspaper report
+in Exercise~3.5; and the remark that American pennies are strongly biased when spun on edge.
+\end{itemize}
+
+\begin{remark}[Places where the text needs care]
+I found no numerical errors: every value in Table~3.1, in (3.21), (3.22), (3.26), (3.33), in the two
+tables of Figures 3.6 and 3.7, and the values $6.1$ and $0.0497$ agree with machine computation.
+Three statements are looser than they look.
+(1) ``The more complex model can never lose out by a large margin'' is true for the table but not in
+the limit: the worst case for $\Hy_1$ grows like $\sqrt F$ (Ex.~\ref{gap:margins}(e)).
+(2) The quoted ``less than $7\%$'' is a two-sided tail probability, $0.066$; the book does not say so
+(Ex.~\ref{gap:euro}(c)).
+(3) In the ten-stain story the exact likelihood ratio is $9/89$, not the $1/9$ of (3.25), because the
+population is finite (Ex.~\ref{gap:conserve}(e)). The book's posterior $1/90$ is exact.
+\end{remark}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:estimator}--\ref{gap:assume} & 2.32 (the decay problem) & \S3.1 \\
+\ref{gap:predict} & 2.9 (prediction for the bent coin) & \S3.2 \\
+\ref{gap:two}--\ref{gap:general} & 2.34 (blood at the scene) & \S3.3 \\
+\ref{gap:children} & 3.1 & no solution in the book \\
+\ref{gap:wife} & 3.2 & solution, (3.26) \\
+\ref{gap:doors} & 3.3 & solution, (3.27)--(3.31) \\
+\ref{gap:quake} & 3.4 & solution, (3.32) \\
+\ref{gap:euro} & 3.5 & solution, (3.33)--(3.35), Figures 3.5--3.7 \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text asserts, omits, or reads off a figure or table.
+Ex.~\ref{gap:beta}(c), \ref{gap:margins}(e), \ref{gap:conserve}(c),(d) and \ref{gap:general}(e),(f) go
+beyond the book. Exercises 2.9, 2.32 and 2.34 belong to Chapter~2; I worked from the way Chapter~3
+restates them, not from their wording there. All five exercises of Chapter~3 are used, so no book
+exercise of this chapter is left out. Warm-ups \ref{w:joint} to \ref{w:confused} are variations on
+Exercises 3.3 and 3.4, Warm-up~\ref{w:two} on Exercise~3.1, Warm-up~\ref{w:wife} on Exercise~3.2 and
+Warm-up~\ref{w:smallcoin} on Exercise~3.5.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:Z} $Z(2)=0.606$, $Z(5)=0.800$, $Z(10)=0.770$. It is the probability that an unrestricted
+exponential decay length falls in the window $1<x<20$.
+
+\ans{w:lik3} $P(3\given\lambda)=0.184,\ 0.137,\ 0.096$ for $\lambda=2,5,10$. The datum favours $\lambda=2$, by
+$1.34$ to $1$ over $\lambda=5$ and $1.91$ to $1$ over $\lambda=10$.
+
+\ans{w:post3} $(0.441,\ 0.329,\ 0.231)$.
+
+\ans{w:post12} $P(12\given\lambda)=0.0020,\ 0.0227,\ 0.0391$; posterior $(0.032,\ 0.355,\ 0.613)$. The
+order is reversed: larger $\lambda$ is favoured.
+
+\ans{w:seq} $(0.052,\ 0.429,\ 0.520)$, by either route.
+
+\ans{w:six} Likelihoods $3.35\times10^{-7}$, $9.95\times10^{-7}$, $3.08\times10^{-7}$; posterior
+$(0.205,\ 0.607,\ 0.188)$.
+
+\ans{w:pred} $P(1<x<2\given\lambda)=0.393,\ 0.185,\ 0.112$. The prediction is
+$0.441\times0.393+0.329\times0.185+0.231\times0.112=0.260$.
+
+\ans{w:aaba} $1/16=0.0625$, $27/256=0.105$, $5/1296=0.0039$. The maximum is at $p_a=3/4$.
+
+\ans{w:ev31} $3!\,1!/5!=1/20$, and $\int_0^1(p^3-p^4)\,\dd p=\frac14-\frac15=\frac1{20}$.
+
+\ans{w:postcoin} $P(p_a\given s)=20\,p_a^3(1-p_a)$. Mode $3/4$, mean $2/3$, and
+$P(p_a>\frac12\given s)=13/16$.
+
+\ans{w:mc31} $P(s\given F,\Hy_0)=5/1296$; ratio $(1/20)/(5/1296)=324/25=12.96$;
+$P(\Hy_1\given s,F)=0.928$.
+
+\ans{w:f3} $(0,3)$: $54/125=0.432$. $(1,2)$: $18/25=0.72$. $(2,1)$: $18/5=3.6$. $(3,0)$: $54$. The
+first two favour $\Hy_0$.
+
+\ans{w:table} $(5,1)$: $\dfrac{5!\,1!/7!}{(1/6)^5(5/6)}=222.2$. $(0,6)$:
+$\dfrac{1/7}{(5/6)^6}=0.427$.
+
+\ans{w:prior9} The posterior ratio is $222.2\times\frac19=24.7$, so $P(\Hy_1\given s,F)=0.961$. With
+equal priors it is $0.9955$.
+
+\ans{w:len2} Under $\Hy_1$: $\frac13,\frac16,\frac16,\frac13$. Under $\Hy_0$:
+$\frac1{36},\frac5{36},\frac5{36},\frac{25}{36}$. Each set adds up to $1$.
+
+\ans{w:oliver} $0.83$, $1$, $1.25$, $2$. The data favour his presence exactly when $\pO<1/2$.
+
+\ans{w:alberto} $50$ and $12.5$.
+
+\ans{w:legalpost} (a) Posterior odds $0.833:1$, probability $0.455$. (b) Posterior odds
+$50\times\frac1{100}=\frac12$, probability $1/3$.
+
+\ans{w:9901} $0.505$ for type O, $50$ for type AB. The average is $0.99\times0.505+0.01\times50=1$.
+
+\ans{w:ten} Prior odds $1:9$, posterior odds $1:89$, likelihood ratio $9/89=0.101$. Formula (3.25)
+gives $(1/10)/(9/10)=1/9=0.111$; the difference comes from the finite population.
+
+\ans{w:n5} (3.23) gives $5\times0.6^4\times0.01=0.00648$. (3.24) gives $4\times0.6^3\times0.01=0.00864$.
+The ratio is $4/3=(4/5)/0.6$.
+
+\ans{w:twoO} $P(D\given S)=\pO=0.6$, $P(D\given\Sbar)=\pO^2=0.36$, ratio $5/3$, equal to $(2/2)/0.6$.
+
+\ans{w:two} (a) $1/2$. (b) $1/3$.
+
+\ans{w:joint} Rows $H_1,H_2,H_3$, columns $D=2,3$: $(\frac16,\frac16)$, $(0,\frac13)$, $(\frac13,0)$.
+$P(D=3)=\frac12$ and the posterior is $(\frac13,\frac23,0)$.
+
+\ans{w:habit} $P(H_1\given D=3)=q/(1+q)$: $\frac12$, $\frac13$, $\frac15$, $0$. For $q=1$,
+$P(H_1\given D=2)=0$, since the host opens door 2 only when forced to.
+
+\ans{w:four} One door opened: $(\frac14,\frac38,\frac38)$. Two doors opened: $\frac14$ for door 1 and
+$\frac34$ for door 2.
+
+\ans{w:confused} $P(D\given H_1)=P(D\given H_2)=\frac12$ and $P(D\given H_3)=0$; posterior
+$(\frac12,\frac12,0)$.
+
+\ans{w:wife} $0.946$, $0.907$, $0.660$, $0.280$. In the last case the beating is equally probable
+under both hypotheses and the posterior equals the prior.
+
+\ans{w:smallcoin} (a) $P(r\ge8\text{ or }r\le2)=112/1024=0.109$. (b) $\dfrac{8!\,2!/11!}{2^{-10}}
+=\dfrac{1024}{495}=2.07$ in favour of $\Hy_1$. (c) Tail probability $0.0414$, likelihood ratio
+$65536/20349=3.22$. A result that is ``significant at the $5\%$ level'' carries evidence of about three
+to one.
+
+\end{document}

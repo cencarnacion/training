@@ -1,0 +1,1389 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\br}[1]{\{#1\}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\grad}{grad}
+\DeclareMathOperator{\spn}{span}
+\renewcommand{\Re}{\operatorname{Re}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 17\\[2pt]
+\large How to Solve Systems of Linear Equations\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, theorem and numbered formula of Chapter~17 is stated with Lax's own label
+(Theorem~2, equation~(15)$''$, \dots). Earlier chapters are cited as ``Ch.~8, Theorem~12''. Lax's
+Chapter~17 has an unnumbered introduction followed by four numbered sections; the sections below
+follow that division, and the numbered sections carry Lax's numbers and titles. After each result the
+book's argument is outlined when it has steps worth separating. Every step the book skips
+(``clearly'', ``similarly'', ``it follows that'', an approximation sign $\simeq$, or a fact quoted without
+proof) is marked \gapref{gap:cond} and points to a numbered \emph{gap exercise}. Gap exercises are
+numbered consecutively through the chapter. Doing all of them gives complete proofs from earlier
+material.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)''. Lax's \emph{Solutions of
+Selected Exercises} has no entries for Chapter~17, so no exercise here carries the mark ``(solution in
+book appendix)''. The two sections before the answers list claims made but proved elsewhere and cross-reference the
+book's exercises.
+
+\textbf{Standing assumptions.} From calculus we assume that a differentiable function of one real
+variable has zero derivative at an interior minimum, the addition formula for the cosine, and the
+functions $\cosh$, $\exp$, $\log$. From earlier chapters we use: the norm of a matrix and its properties
+(Ch.~7, Theorems~13 and~14, and the lower bound (46)--(48)); orthogonal projection and best approximation
+(Ch.~7, Theorems~6--8); the spectral mapping theorem and the Cayley--Hamilton theorem (Ch.~6, Theorems~4
+and~5); the spectral theorem for real self-adjoint matrices, the Rayleigh quotient, and the norm of a
+normal map (Ch.~8, Theorem~4$'$, (37), (37)$'$, Theorem~12). Positive matrices are the subject of Ch.~10;
+the only facts about them used here are proved in Ex.~\ref{gap:posnorm}.
+
+\textbf{Notation.} $A$ is an invertible real $n\times n$ matrix (in Section~4 Lax calls its order $K$),
+$x$ is the solution of $Ax=b$. In the introduction $\abs{\cdot}$ is any norm on vectors, and $\abs A$ the
+corresponding matrix norm $\max_{x\ne0}\abs{Ax}/\abs x$. From (11) on, $\nrm\cdot$ is the Euclidean norm,
+$(\,,)$ the Euclidean scalar product, and $A$ is real, self-adjoint and positive with smallest and largest
+eigenvalues $\alpha$ and $\beta$. Lax writes the argument of a polynomial as $a$, so ``$aQ$'' is the polynomial
+$a\mapsto aQ(a)$; curly brackets $\br{Q,R}$ denote the scalar product (40) of polynomials. $T_N$ is the $N$th
+Chebyshev polynomial. We write $\sigma=(M+m)/(M-m)$ and $t_n=T_n(\sigma)$; these two abbreviations are ours, not
+Lax's.
+
+\textbf{Misprints.} The chapter has a few misprints, one of which (formula (61)) affects a displayed
+formula and one (``$d_1=0$'') a statement. Each is corrected where it occurs and listed again in the
+final section.
+
+\textbf{Warm-ups.} Each numbered section opens with warm-ups, numbered W$k$.$n$: concrete examples on which
+you compute the objects of the section and check its statements by hand, nearly all on one $2\times2$ system
+with small integer entries. They need only the definitions and statements of the section (and of the introduction), so read
+those first, do the warm-ups, and then start on the proofs. The introduction has no warm-ups of its own; the
+condition number is the subject of the first warm-up of Section~1. Answers are in the last section; the numerical answers
+were checked by machine.
+
+%======================================================================
+\section*{Introduction: condition number, error and residual}
+\addcontentsline{toc}{section}{Introduction}
+%======================================================================
+
+\begin{result}{The problem (1)}
+The systems considered are those with exactly one solution: $Ax=b$ (1), with $A$ an invertible square
+matrix, $b$ a given vector, and $x$ the vector of unknowns.
+\end{result}
+
+\begin{defn}{Definition (arithmetically stable)}
+An algorithm takes $A$ and $b$ as input and produces an approximation to $x$. Algorithms in which
+round-off errors are not magnified in the course of the calculation are called \emph{arithmetically stable}.
+\end{defn}
+
+\begin{result}{Sensitivity to changes in $b$: (2)--(5)}
+Let $b$ be changed to $b+\delta b$ and let $\delta x$ be the corresponding change in $x$:
+$A(x+\delta x)=b+\delta b$ (2). Since $Ax=b$, $A\,\delta x=\delta b$ (3). The ratio of the
+\emph{relative change} in $x$ to the relative change in $b$ is
+\[
+\frac{\abs{\delta x}}{\abs x}\Big/\frac{\abs{\delta b}}{\abs b}\quad(4),\qquad\text{rewritten as}\qquad
+\frac{\abs b}{\abs x}\,\frac{\abs{\delta x}}{\abs{\delta b}}=\frac{\abs{Ax}}{\abs x}\,\frac{\abs{A^{-1}\delta b}}{\abs{\delta b}}.\quad(4)'
+\]
+The maximum of the first factor on the right is $\abs A$, that of the second is $\abs{A^{-1}}$. Hence the
+ratio (4) cannot be larger than
+\[
+\kappa(A)=\abs A\,\abs{A^{-1}}.\tag{5}
+\]
+\end{result}
+
+\begin{defn}{Definition (condition number)}
+$\kappa(A)$ in (5) is the \emph{condition number} of the matrix $A$. (It depends on the norm chosen.) One
+sets $\kappa(A)=\infty$ when $A$ is not invertible.
+\end{defn}
+
+\begin{result}{Consequence for floating point arithmetic}
+In $k$-digit floating point arithmetic the relative error in $b$ can be as large as $10^{-k}$, so the
+relative error in $x$ can be as large as $10^{-k}\kappa(A)$.
+\end{result}
+
+\begin{gap}[The condition number; (c) = Book Ex.~1]\label{gap:cond}
+\begin{enumerate}[(a)]
+\item Derive (3) from (2), and (4)$'$ from (4), (1) and (3).
+\item Show that the ratio (4) is at most $\kappa(A)$ for every $x\ne0$, $\delta b\ne0$, and that the bound is
+attained: there are $b$ and $\delta b$ for which (4) equals $\kappa(A)$. \emph{Hint:} $x$ and $\delta b$ can be
+chosen independently; take $x$ with $\abs{Ax}=\abs A\abs x$ and $\delta b$ with
+$\abs{A^{-1}\delta b}=\abs{A^{-1}}\abs{\delta b}$ (in finite dimensions the maxima are attained; for the Euclidean
+norm this is Ch.~7, claim (32)$'$), and then put $b=Ax$.
+\item (Book Ex.~1.) Show $\kappa(A)\ge1$. \emph{Hint:} $\abs x=\abs{A^{-1}Ax}\le\abs{A^{-1}}\abs A\abs x$ (for the
+Euclidean norm, Ch.~7, (33) and (36)).
+\item Show $\kappa(cA)=\kappa(A)$ for every scalar $c\ne0$, $\kappa(A^{-1})=\kappa(A)$ and
+$\kappa(AB)\le\kappa(A)\kappa(B)$. Show that in the Euclidean norm an orthogonal matrix has $\kappa=1$.
+\item Work out an example. For $A=\begin{psmallmatrix}1&0\\0&\eps\end{psmallmatrix}$, $0<\eps<1$, in the Euclidean
+norm: $\kappa(A)=1/\eps$; for $b=(1,0)$ and $\delta b=(0,\eta)$ the ratio (4) is exactly $1/\eps$, while for
+$b=(0,1)$ and $\delta b=(\eta,0)$ it is $\eps$. So $\kappa$ measures the worst case, not every case.
+\item The same analysis for a change in $A$. If $(A+\delta A)(x+\delta x)=b$, show
+$\delta x=-A^{-1}\,\delta A\,(x+\delta x)$ and hence
+$\dfrac{\abs{\delta x}}{\abs{x+\delta x}}\le\kappa(A)\dfrac{\abs{\delta A}}{\abs A}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lower bound for the condition number: (6), (6)$'$, (7)}
+Let $\beta$ be the largest and $\alpha$ the smallest absolute value of the eigenvalues of $A$. ``Clearly''
+\[
+\beta\le\abs A\quad(6),\qquad \frac1\alpha\le\abs{A^{-1}}\quad(6)',\qquad\text{so}\qquad \frac{\abs\beta}{\abs\alpha}\le\kappa(A).\quad(7)
+\]
+\end{result}
+
+\begin{gap}[``Clearly'' (6); the bound (7) is not an equality]\label{gap:eigbound}
+\begin{enumerate}[(a)]
+\item Prove (6): if $Af=af$, $f\ne0$, then $\abs a\abs f=\abs{Af}\le\abs A\abs f$. If $A$ is real and $a$ is not,
+$f$ is a complex vector; for the Euclidean norm, Ch.~7, (46)--(48) and the exercise following it show that a real
+matrix has the same norm on $\C^n$ as on $\R^n$, so (6) stands.
+\item Show that the eigenvalues of $A^{-1}$ are the reciprocals of those of $A$ (with the same eigenvectors),
+so its largest absolute value of an eigenvalue is $1/\alpha$. Deduce (6)$'$ and (7).
+\item Show that (7) can be strict: $A=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ has $\alpha=\beta=1$, while
+in the Euclidean norm $A^*A=\begin{psmallmatrix}1&1\\1&2\end{psmallmatrix}$ has eigenvalues $(3\pm\sqrt5)/2$ and
+$\kappa(A)=(3+\sqrt5)/2\approx2.618$. \emph{Hint:} Ch.~8, Theorem~13 for $\nrm A$ and for $\nrm{A^{-1}}$; note
+$(3+\sqrt5)(3-\sqrt5)=4$.
+\item Show that in the Euclidean norm $\kappa(A)^2=\mu_{\max}/\mu_{\min}$, the ratio of the largest to the smallest
+eigenvalue of $A^*A$, for every invertible $A$. \emph{Hint:} $(A^{-1})^*A^{-1}=(AA^*)^{-1}$, and $AA^*$ has the
+same eigenvalues as $A^*A$ (it equals $A(A^*A)A^{-1}$).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (direct method, iterative method)}
+An algorithm that, when all arithmetic operations are carried out exactly, furnishes the exact solution of (1) in
+a finite number of steps is a \emph{direct method}; Gaussian elimination (Ch.~4) is one. An algorithm that
+generates a sequence of approximations $x_n$ which, in exact arithmetic, tends to the exact solution is an
+\emph{iterative method}.
+\end{defn}
+
+\begin{defn}{Definition (error, residual)}
+For a sequence of approximations $\{x_n\}$, the \emph{error} at the $n$th stage is $e_n=x_n-x$ (8), and the
+$n$th \emph{residual} is $r_n=Ax_n-b$ (9). They are related by $r_n=Ae_n$ (10). The errors cannot be
+calculated, since $x$ is unknown; the residuals can.
+\end{defn}
+
+\begin{result}{Standing assumption from here on; (11), (11)$'$, (12)}
+$A$ is real, self-adjoint and positive, and $\nrm\cdot$ is the Euclidean norm. Let $\alpha$ and $\beta$ be the
+smallest and largest eigenvalues of $A$. Positivity of $A$ implies $\alpha>0$ (Ch.~10, Theorem~1). By Ch.~8,
+Theorem~12,
+\[
+\nrm A=\beta\quad(11),\qquad \nrm{A^{-1}}=\alpha^{-1}\quad(11)',\qquad\text{so}\qquad\kappa(A)=\frac\beta\alpha.\quad(12)
+\]
+\end{result}
+
+\begin{gap}[Error, residual, and the positive case]\label{gap:posnorm}
+\begin{enumerate}[(a)]
+\item Prove (10).
+\item (What the computable residual says about the error.) For any norm, show
+\[
+\frac1{\kappa(A)}\frac{\abs{r_n}}{\abs b}\le\frac{\abs{e_n}}{\abs x}\le\kappa(A)\frac{\abs{r_n}}{\abs b}.
+\]
+\emph{Hint:} this is (4) with $\delta b=r_n$, $\delta x=e_n$; for the lower bound exchange the roles of $A$ and
+$A^{-1}$.
+\item Recall that a real self-adjoint $A$ is \emph{positive} if $(v,Av)>0$ for all $v\ne0$ (Ch.~8, definition before
+(46)). Show that then every eigenvalue is positive: $a=(f,Af)/(f,f)$. Conversely, a real self-adjoint matrix with
+positive eigenvalues is positive, by Ch.~8, (36). In particular $A$ is invertible.
+\item Show $A^{-1}$ is self-adjoint and positive, with eigenvalues $1/a_j$; so its largest eigenvalue is $1/\alpha$.
+\item Deduce (11) and (11)$'$ from Ch.~8, Theorem~12 (a self-adjoint map is normal), and then (12). So for positive
+self-adjoint $A$ the bound (7) is an equality.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The method of steepest descent}
+%======================================================================
+
+\subsection*{Warm-ups}
+The warm-ups of all four sections use one system:
+\[
+A=\begin{pmatrix}2&1\\1&2\end{pmatrix},\qquad b=(3,0),\qquad\text{with solution}\quad x=(2,-1).
+\]
+$A$ is real, self-adjoint and positive. Unless a warm-up says otherwise, the starting vector is $x_0=(0,0)$.
+
+\begin{warm}[Condition number: worst case and best case]\label{w:cond}
+\begin{enumerate}[(a)]
+\item Find the eigenvalues $\alpha<\beta$ of $A$ and an eigenvector for each. What is $\kappa(A)$ in the Euclidean
+norm, by (12)?
+\item Replace the right side by $b=(3,3)$ and perturb it by $\delta b=\frac1{10}(1,-1)$. Compute $x$, $\delta x$ and
+the ratio (4).
+\item Do the same for $b=(1,-1)$ and $\delta b=\frac1{10}(1,1)$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[The functional $E$]\label{w:functional}
+For $b=(3,0)$ write $E(y)$ of (13) as a polynomial in $y_1,y_2$. Compute $E$ at the five points
+$(0,0)$, $(1,0)$, $(2,0)$, $(3,0)$, $(1,-1)$ and at $x=(2,-1)$. Compute $F=E+\frac12(x,b)$ at the same points
+from (14) and again from (14)$'$. Compute the gradient of $E$ by differentiating the polynomial, and compare it
+with $Ay-b$.
+\end{warm}
+
+\begin{warm}[Two steps of steepest descent]\label{w:sdrun}
+Starting from $x_0=(0,0)$, compute $r_0$, $s_0$, $x_1$, $r_1$, $s_1$, $x_2$, $r_2$ by (9), (16) and (15)$'$. Check
+that $(r_1,r_0)=0$ and $(r_2,r_1)=0$, and that $E(x_0)>E(x_1)>E(x_2)$.
+\end{warm}
+
+\begin{warm}[The estimates of Theorem 2 on this run]\label{w:sdbounds}
+For the run of Warm-up~\ref{w:sdrun} and $n=0,1,2$ compute the error $e_n$, $\nrm{e_n}^2$, and $F(x_n)$ by one of
+the expressions in (18). Then check: (17) for $s_0$ and $s_1$; the inequality
+$F(x_{n+1})\le(1-\frac1\kappa)F(x_n)$; the bound (20); the bound (21). By what factor does $F$ actually drop in
+each step?
+\end{warm}
+
+\begin{warm}[A lucky starting vector]\label{w:sdlucky}
+Start from $x_0=(3,0)$ instead. Compute $e_0$, $r_0$, $s_0$ and $x_1$. What is special about $e_0$?
+\end{warm}
+
+\begin{result}{Theorem 1}
+The solution $x$ of (1) minimizes the functional
+\[
+E(y)=\tfrac12(y,Ay)-(y,b);\tag{13}
+\]
+here $(\,,)$ denotes the Euclidean scalar product of vectors.
+\end{result}
+
+\begin{outline}
+Add a constant: $F(y)=E(y)+\tfrac12(x,b)$ (14). Using $Ax=b$ and the self-adjointness of $A$,
+\[
+F(y)=\tfrac12\bigl(y-x,A(y-x)\bigr).\tag{14$'$}
+\]
+``Clearly'' $F(x)=0$, and since $(v,Av)>0$ for $v\ne0$, $F(y)>0$ for $y\ne x$. So $F$, and therefore $E$, takes
+on its minimum at $y=x$ \gapref{gap:thm1}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1]\label{gap:thm1}
+\begin{enumerate}[(a)]
+\item Derive (14)$'$: expand $\tfrac12(y-x,A(y-x))$ and use $(y,Ax)=(x,Ay)=(y,b)$ and $(x,Ax)=(x,b)$. Mark where
+self-adjointness is used.
+\item Show that $x$ is the \emph{only} minimizer of $E$, and that $\min E=-\tfrac12(x,b)=-\tfrac12(b,A^{-1}b)$.
+\item Compute the gradient. Show $E(y+tg)=E(y)+t\,(g,Ay-b)+\tfrac12t^2(g,Ag)$ for all vectors $g$ and real $t$,
+and conclude $\grad E(y)=Ay-b$. Where is self-adjointness used? (For a general real matrix the gradient of
+$\tfrac12(y,Ay)$ is $\tfrac12(A+A^*)y$; compare Ch.~8, (1), (2).)
+\item Give a second proof of Theorem~1 from (c): at a minimizer the derivative of $t\mapsto E(y+tg)$ at $t=0$
+vanishes for every $g$, so $Ay=b$; and at $y=x$ the formula in (c) gives $E(x+tg)\ge E(x)$.
+\item Show that positivity cannot be dropped: if $A$ is self-adjoint and $(v,Av)<0$ for some $v$, then $E$ is not
+bounded below, although $Ax=b$ may still have a unique solution.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The method of steepest descent: (15)--(16)}
+Given an approximate minimizer $y$, move from $y$ along the direction of the negative gradient of $E$,
+$\grad E(y)=Ay-b$. So
+\[
+x_{n+1}=x_n-s(Ax_n-b)\quad(15),\qquad\text{that is}\qquad x_{n+1}=x_n-sr_n,\quad(15)'
+\]
+where $s$ is the step length. Choose $s$ so that $E(x_{n+1})$ is as small as possible. By (13) and (9),
+\[
+E(x_{n+1})=\tfrac12\bigl(x_n-sr_n,A(x_n-sr_n)\bigr)-(x_n-sr_n,b)=E(x_n)-s(r_n,r_n)+\tfrac12s^2(r_n,Ar_n),\tag{15$''$}
+\]
+whose minimum is reached for
+\[
+s_n=\frac{(r_n,r_n)}{(r_n,Ar_n)}.\tag{16}
+\]
+\end{result}
+
+\begin{remark}
+On p.~250 formula (15)$'$ is printed with left side ``$x_{x+1}$''; it is $x_{n+1}$.
+\end{remark}
+
+\begin{gap}[The step length]\label{gap:step}
+\begin{enumerate}[(a)]
+\item Derive (15)$''$. (It is Ex.~\ref{gap:thm1}(c) with $y=x_n$, $g=r_n$, $t=-s$.)
+\item Derive (16) by minimizing the quadratic polynomial (15)$''$ in $s$. Why is $(r_n,Ar_n)\ne0$? What happens
+when $r_n=0$?
+\item Show $r_{n+1}=r_n-s_nAr_n$ and deduce $(r_{n+1},r_n)=0$: consecutive residuals (search directions) are
+orthogonal.
+\item Show that with $s=s_n$, $E(x_{n+1})=E(x_n)-\dfrac{(r_n,r_n)^2}{2(r_n,Ar_n)}$, so $E$ strictly decreases as long as
+$r_n\ne0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+The sequence of approximations defined by (15), with $s$ given by (16), converges to the solution $x$ of (1).
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item By Ch.~8 the Rayleigh quotient $(r,Ar)/(r,r)$ lies between $\alpha$ and $\beta$. So by (16)
+\[
+\frac1\beta\le s_n\le\frac1\alpha.\tag{17}
+\]
+``Similarly'', for all vectors $r\neq0$,
+\[
+\frac1\beta\le\frac{(r,A^{-1}r)}{(r,r)}\le\frac1\alpha.\tag{17$'$}
+\]
+\item It suffices to show $F(x_n)\to0$. By (14)$'$, (8) and (10),
+\[
+F(x_n)=\tfrac12(e_n,Ae_n)=\tfrac12(e_n,r_n)=\tfrac12(r_n,A^{-1}r_n).\tag{18}
+\]
+\item Since $E$ and $F$ differ by a constant, (15)$''$ gives
+$F(x_{n+1})=F(x_n)-s(r_n,r_n)+\tfrac12s^2(r_n,Ar_n)$, and with the value (16) of $s$,
+\[
+F(x_{n+1})=F(x_n)-\frac{s_n}2(r_n,r_n).\tag{18$'$}
+\]
+\item Using (18), restate (18)$'$ as
+\[
+F(x_{n+1})=F(x_n)\Bigl[1-s_n\frac{(r_n,r_n)}{(r_n,A^{-1}r_n)}\Bigr].\tag{19}
+\]
+\item By (17) and (17)$'$, $F(x_{n+1})\le\bigl(1-\frac\alpha\beta\bigr)F(x_n)$. Recursively, using (12),
+\[
+F(x_n)\le\Bigl(1-\frac1\kappa\Bigr)^nF(x_0).\tag{20}
+\]
+\item Since the Rayleigh quotient is bounded below by $\alpha$, (18) gives $\frac\alpha2\nrm{e_n}^2\le F(x_n)$. With (20),
+\[
+\nrm{e_n}^2\le\frac2\alpha\Bigl(1-\frac1\kappa\Bigr)^nF(x_0).\tag{21}
+\]
+So $e_n\to0$ \gapref{gap:thm2}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 2]\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item Deduce (17) from Ch.~8, (37) and (37)$'$.
+\item (``Similarly.'') Prove (17)$'$ by applying Ch.~8, (37), (37)$'$ to $A^{-1}$, using
+Ex.~\ref{gap:posnorm}(d). Alternatively put $r=A^{1/2}v$ (Ch.~8, functional calculus (33)$'$) and reduce (17)$'$ to
+the bounds for the Rayleigh quotient of $A$.
+\item Verify the three expressions in (18).
+\item Derive (18)$'$ and (19). The formulas assume $r_n\ne0$; what if $r_n=0$?
+\item Deduce $F(x_{n+1})\le(1-\alpha/\beta)F(x_n)$ from (19), (17), (17)$'$. Note that (17)$'$ is used upside down:
+$(r,r)/(r,A^{-1}r)\ge\alpha$.
+\item Prove $\frac\alpha2\nrm{e_n}^2\le F(x_n)\le\frac\beta2\nrm{e_n}^2$ and (21). Deduce the estimate in terms of the
+initial error alone:
+\[
+\nrm{e_n}^2\le\kappa\Bigl(1-\frac1\kappa\Bigr)^n\nrm{e_0}^2 .
+\]
+\item Why does $1-1/\kappa<1$, and why is the case $\kappa=1$ trivial? (If $\alpha=\beta$ then $A=\alpha I$ and $x_1=x$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[How slow steepest descent really is]\label{gap:sdslow}
+\begin{enumerate}[(a)]
+\item Show that if $e_0$ is an eigenvector of $A$, then $x_1=x$.
+\item Let $A=\begin{psmallmatrix}\alpha&0\\0&\beta\end{psmallmatrix}$ with $0<\alpha<\beta$, and let $x_0$ be such that
+$r_0=(1,1)$. Show $s_0=2/(\alpha+\beta)$, $r_1=\frac{\beta-\alpha}{\beta+\alpha}(1,-1)$, and in general
+$r_n=\bigl(\frac{\beta-\alpha}{\beta+\alpha}\bigr)^n(1,(-1)^n)$. Conclude
+\[
+\frac{F(x_{n+1})}{F(x_n)}=\Bigl(\frac{\kappa-1}{\kappa+1}\Bigr)^2\qquad\text{for every }n .
+\]
+\item Check that $\bigl(\frac{\kappa-1}{\kappa+1}\bigr)^2\le1-\frac1\kappa$, consistent with (20). For large $\kappa$ the left side
+is $1-4/\kappa+O(\kappa^{-2})$, so the true worst-case rate is of the same nature as (20): the number of steps
+needed to reduce $F$ by a fixed factor is proportional to $\kappa$.
+\item (Optional; Kantorovich's inequality.) Show that for all $r\ne0$,
+$\dfrac{(r,Ar)(r,A^{-1}r)}{(r,r)^2}\le\dfrac{(\alpha+\beta)^2}{4\alpha\beta}$, and hence that
+$F(x_{n+1})\le\bigl(\frac{\kappa-1}{\kappa+1}\bigr)^2F(x_n)$ always. \emph{Hint:} in an orthonormal eigenbasis, with
+$r=\sum z_jf_j$ and $\sum z_j^2=1$, use $a+\alpha\beta/a\le\alpha+\beta$ for $\alpha\le a\le\beta$ to get
+$(r,Ar)+\alpha\beta(r,A^{-1}r)\le\alpha+\beta$, then the inequality $4pq\le(p+q)^2$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{An iterative method using Chebyshev polynomials}
+%======================================================================
+
+\subsection*{Warm-ups}
+The system is that of Section~1: $A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $b=(3,0)$, $x=(2,-1)$,
+$x_0=(0,0)$, so $e_0=(-2,1)$ and $\nrm{e_0}=\sqrt5$; the eigenvalues are $\alpha=1$, $\beta=3$ and $\kappa=3$. The
+section asks for bounds $m<\alpha$, $\beta<M$. Everything in it uses only that the eigenvalues lie in $[m,M]$, so
+the sharp values $m=1$, $M=3$ are admissible, and they give the smallest numbers; they are used in all warm-ups
+except the last. Then $\frac{M+m}{M-m}=2=\frac{\kappa+1}{\kappa-1}$ and $\frac{M+m-2a}{M-m}=2-a$.
+
+\begin{warm}[Chebyshev polynomials at a few points]\label{w:chebvals}
+By (28) and the formulas for $\cos2\theta$ and $\cos3\theta$, $T_2(u)=2u^2-1$ and $T_3(u)=4u^3-3u$.
+\begin{enumerate}[(a)]
+\item Evaluate $T_2(\frac12)$ and $T_3(\frac12)$ from the polynomials and again from (28) with $\theta=\pi/3$.
+\item Find the roots of $T_2$.
+\item Evaluate the polynomials outside $[-1,1]$: $T_1(2)$, $T_2(2)$, $T_3(2)$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[One step: $N=1$]\label{w:chebone}
+Write $P_1$ of (29) as a polynomial in $a$. Find its largest absolute value on $[1,3]$, its root, and the step
+length $s_0$. Compute $x_1$ by (22), then $e_1$ and $\nrm{e_1}/\nrm{e_0}$, and compare with (30).
+\end{warm}
+
+\begin{warm}[The polynomial $P_2$ and its step lengths]\label{w:chebtwo}
+Write $P_2$ of (29) as a polynomial in $a$ and check (27). Compute $P_2(1)$, $P_2(2)$, $P_2(3)$ and the largest
+absolute value of $P_2$ on $[1,3]$. Find the two roots from the formula for $s_k^{-1}$ with $N=2$, then $s_0$ and
+$s_1$ with rational denominators, and the numbers $s_0+s_1$ and $s_0s_1$.
+\end{warm}
+
+\begin{warm}[Two steps: $N=2$]\label{w:chebrun}
+\begin{enumerate}[(a)]
+\item Carry out two steps of (22) from $x_0=(0,0)$, using $s_0$ first and then $s_1$. \emph{Hint:} keep $s_0$,
+$s_1$ as letters; $x_2$ involves only $s_0+s_1$ and $s_0s_1$.
+\item Compute $A^2$ and $P_2(A)$, and check (24): $e_2=P_2(A)e_0$. Compare $\nrm{e_2}$ with (30), and with
+$\nrm{e_2}$ for steepest descent (Warm-up~\ref{w:sdbounds}).
+\item Now use $s_1$ first and then $s_0$. Which of $x_1$, $x_2$ change?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[A stable and an unstable step]\label{w:chebstable}
+For $s_0$ and $s_1$ of Warm-up~\ref{w:chebtwo} compute the two eigenvalues $1-s_ka$, $a=1,3$, of $I-s_kA$, exactly
+and to three decimals. Which of the two matrices has norm greater than $1$? Compare $s_0$ and $s_1$ with $2/\beta$
+and with $2/(M+m)$. Check that for each eigenvalue $a$ the product $(1-s_0a)(1-s_1a)$ is $P_2(a)$.
+\end{warm}
+
+\begin{warm}[Bounds that are not sharp]\label{w:chebloose}
+Now take $m=\frac12$, $M=\frac72$, so that $m<\alpha$ and $\beta<M$. Compute $\frac{M+m}{M-m}$,
+$T_2\bigl(\frac{M+m}{M-m}\bigr)$, and $P_2$ of (29) as a polynomial in $a$. What is the largest absolute value of
+$P_2$ on $[m,M]$, and what are $P_2(1)$ and $P_2(3)$? Deduce $P_2(A)$, $e_2$ and $x_2$ without finding the step
+lengths, and compare $\nrm{e_2}/\nrm{e_0}$ with the bound $1/T_2\bigl(\frac{M+m}{M-m}\bigr)$.
+\end{warm}
+
+\begin{result}{Setting; (22)--(27)}
+Estimate (21) suggests that when $\kappa$ is large, $x_n$ converges slowly; this is in fact the case
+(Ex.~\ref{gap:sdslow}). For the method of this section one needs a priori bounds $m<\alpha$, $\beta<M$ with
+$m>0$, so that all eigenvalues of $A$ lie in $[m,M]$. By (12), $\kappa<M/m$; if the bounds are sharp,
+$\kappa\simeq M/m$.
+
+Generate $\{x_n\}$ by the same recursion (15),
+\[
+x_{n+1}=(I-s_nA)x_n+s_nb,\tag{22}
+\]
+but choose the step lengths $s_n$ to be optimal after $N$ steps, not after each step. Since
+$x=(I-s_nA)x+s_nb$,
+\[
+e_{n+1}=(I-s_nA)e_n,\tag{23}
+\]
+and recursively
+\[
+e_N=P_N(A)e_0\quad(24),\qquad P_N(a)=\prod_1^N(1-s_na).\quad(24)'
+\]
+Hence $\nrm{e_N}\le\nrm{P_N(A)}\nrm{e_0}$ (25). $P_N(A)$ is self-adjoint, its norm is $\max\abs p$ over its
+eigenvalues $p$ (Ch.~8, Theorem~12), and these are of the form $p=P_N(a)$, $a$ an eigenvalue of $A$ (Ch.~6,
+Theorem~4). Therefore
+\[
+\nrm{P_N(A)}\le\max_{m\le a\le M}\abs{P_N(a)}.\tag{26}
+\]
+Polynomials of the form (24)$'$ satisfy the normalizing condition $P_N(0)=1$ (27).
+\end{result}
+
+\begin{remark}
+In (22) the step from $x_n$ to $x_{n+1}$ uses $s_n$, so $N$ steps starting at $x_0$ use $s_0,\dots,s_{N-1}$; in
+(24)$'$ the product runs over $n=1,\dots,N$, and later the roots are indexed by $k=0,\dots,N-1$. This is only a
+matter of indexing. In the sentence before (23) the book prints ``$x=(1-s_nA)x+s_nb$'' with $1$ for $I$.
+\end{remark}
+
+\begin{gap}[Filling in (22)--(27)]\label{gap:cheb-setup}
+\begin{enumerate}[(a)]
+\item Check that (22) is (15) with $s=s_n$, that $x=(I-s_nA)x+s_nb$, and derive (23).
+\item Prove (24) by induction. Why does the order of the factors $(I-s_nA)$ not matter?
+\item Show $P(A)$ is self-adjoint for every real polynomial $P$. Then prove (26) directly, without the spectral
+mapping theorem: in an orthonormal basis of eigenvectors $f_j$ of $A$ (Ch.~8, Theorem~4$'$),
+$P(A)\sum z_jf_j=\sum P(a_j)z_jf_j$, so $\nrm{P(A)}=\max_j\abs{P(a_j)}$.
+\item Show that a real polynomial $P$ is of the form (24)$'$ with real nonzero $s_n$ iff it has degree $N$,
+$P(0)=1$, and $N$ real roots (counted with multiplicity); the $s_n$ are then the reciprocals of the roots.
+\item Show that for a \emph{fixed} step length $s_n=s$ the best choice in (26) is $s=2/(M+m)$, with
+$\max_{[m,M]}\abs{1-sa}=\frac{M-m}{M+m}$. Compare with the rate found below.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (Chebyshev polynomial), (28)}
+The $N$th Chebyshev polynomial $T_N$ is defined for $-1\le u\le1$ by
+\[
+T_N(u)=\cos N\theta,\qquad u=\cos\theta.\tag{28}
+\]
+\end{defn}
+
+\begin{result}{The rescaled Chebyshev polynomial; (29)--(30)}
+Among all polynomials of degree $N$ that satisfy (27), the one with the smallest maximum on $[m,M]$ is the
+\emph{rescaled Chebyshev polynomial}
+\[
+P_N(a)=T_N\Bigl(\frac{M+m-2a}{M-m}\Bigr)\Big/T_N\Bigl(\frac{M+m}{M-m}\Bigr).\tag{29}
+\]
+The rescaling takes $[-1,1]$ into $[m,M]$ and enforces (27). By (28), $\abs{T_N(u)}\le1$ for $\abs u\le1$. From this
+and (29), using $M/m\simeq\kappa$,
+\[
+\max_{m\le a\le M}\abs{P_N(a)}\simeq1\Big/T_N\Bigl(\frac{\kappa+1}{\kappa-1}\Bigr),\tag{29$'$}
+\]
+and with (26), (25),
+\[
+\nrm{e_N}\le\nrm{e_0}\Big/T_N\Bigl(\frac{\kappa+1}{\kappa-1}\Bigr).\tag{30}
+\]
+Since the Chebyshev polynomials tend to infinity outside $[-1,1]$, $e_N\to0$ as $N\to\infty$.
+\end{result}
+
+\begin{remark}
+The sentence after (29) on p.~253 writes ``$\abs{T_n(u)}\le1$'' with a lower-case index; $T_N$ is meant. The
+minimizing property of (29) is stated without proof \gapref{gap:chebopt}. In (29)$'$ and (30) the sign $\simeq$
+hides the replacement of $M/m$ by $\kappa$; what is proved is (30) with $\kappa$ replaced by $M/m$
+\gapref{gap:est30}.
+\end{remark}
+
+\begin{gap}[Chebyshev polynomials]\label{gap:chebpoly}
+\begin{enumerate}[(a)]
+\item From $\cos(n+1)\theta+\cos(n-1)\theta=2\cos\theta\cos n\theta$ deduce $T_0=1$, $T_1=u$ and
+$T_{n+1}(u)=2uT_n(u)-T_{n-1}(u)$. Conclude that $T_N$ is the restriction to $[-1,1]$ of a polynomial of degree $N$
+with leading coefficient $2^{N-1}$ for $N\ge1$; that polynomial is what $T_N(u)$ means for $\abs u>1$. Compute
+$T_2=2u^2-1$, $T_3=4u^3-3u$, $T_4=8u^4-8u^2+1$.
+\item Show $T_N(-u)=(-1)^NT_N(u)$.
+\item Show $\abs{T_N(u)}\le1$ on $[-1,1]$, that $T_N(\cos\frac{k\pi}N)=(-1)^k$ for $k=0,\dots,N$, and that the roots of
+$T_N$ are the $N$ numbers $\cos\frac{(k+1/2)\pi}N$, $k=0,\dots,N-1$, all in $(-1,1)$.
+\item Show that for every complex $z\ne0$, $T_N\bigl(\tfrac12(z+z^{-1})\bigr)=\tfrac12(z^N+z^{-N})$. \emph{Hint:} for
+$z=e^{i\theta}$ this is (28); both sides multiplied by $z^N$ are polynomials in $z$ that agree on the unit circle.
+\item Deduce that for $u\ge1$, writing $u=\cosh\phi$ with $\phi\ge0$,
+\[
+T_N(u)=\cosh N\phi=\tfrac12\Bigl[\bigl(u+\sqrt{u^2-1}\bigr)^N+\bigl(u-\sqrt{u^2-1}\bigr)^N\Bigr].
+\]
+Conclude that $T_N$ is increasing on $[1,\infty)$, $T_N(1)=1$, and
+$T_N(u)\ge\tfrac12\bigl(u+\sqrt{u^2-1}\bigr)^N\to\infty$ as $N\to\infty$ for each fixed $u>1$. This is the claim
+``outside $[-1,1]$ the Chebyshev polynomials tend to infinity''.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The minimizing property of (29), stated without proof]\label{gap:chebopt}
+Put $\sigma=\frac{M+m}{M-m}>1$ and $u(a)=\frac{M+m-2a}{M-m}$, so that $u(m)=1$, $u(M)=-1$, $u(0)=\sigma$.
+\begin{enumerate}[(a)]
+\item Show that (29) is a polynomial of degree $N$ in $a$ with $P_N(0)=1$. Why is the denominator not zero?
+\item Show $\max_{m\le a\le M}\abs{P_N(a)}=1/T_N(\sigma)$, and that at the $N+1$ points $a_k\in[m,M]$ with
+$u(a_k)=\cos\frac{k\pi}N$, $k=0,\dots,N$, $P_N(a_k)=(-1)^k/T_N(\sigma)$.
+\item Suppose $P$ is a polynomial of degree $\le N$ with $P(0)=1$ and $\max_{[m,M]}\abs P<1/T_N(\sigma)$. Show that
+$D=P_N-P$ has the sign of $(-1)^k$ at $a_k$, hence at least $N$ zeros in $(m,M)$. Since also $D(0)=0$ and $0<m$,
+$D$ has $N+1$ zeros and degree $\le N$, so $D\equiv0$, a contradiction.
+\item Where was $m>0$ used? What goes wrong with the whole method if only $m=0$ is known?
+\item Compare with Ex.~\ref{gap:cheb-setup}(e): for $N=1$, (29) is $P_1(a)=1-\frac{2a}{M+m}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The estimates (29)$'$ and (30)]\label{gap:est30}
+\begin{enumerate}[(a)]
+\item Show $\sigma=\frac{\kappa'+1}{\kappa'-1}$ with $\kappa'=M/m$. Combine (25), (26) and
+Ex.~\ref{gap:chebopt}(b) to get the rigorous estimate
+\[
+\nrm{e_N}\le\nrm{e_0}\Big/T_N\Bigl(\frac{M+m}{M-m}\Bigr).
+\]
+\item The function $k\mapsto\frac{k+1}{k-1}$ is decreasing for $k>1$. Since $\kappa<M/m$, show
+$T_N\bigl(\frac{\kappa+1}{\kappa-1}\bigr)>T_N(\sigma)$. So (30) as printed, with the true $\kappa$, claims slightly more
+than (a) proves; the two agree in the limit of sharp bounds $m\to\alpha$, $M\to\beta$, which is the meaning of
+$\simeq$ in (29)$'$.
+\item Show that $e_N\to0$ as $N\to\infty$. Note that this is a statement about a family of different iterations,
+one for each $N$: $x_N$ here is the last iterate of the $N$-step scheme, not the $N$th iterate of one fixed scheme.
+(Section~3 removes this defect.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Rate of convergence; (31), (32)}
+To estimate $T_N(1+\eps)$ for small $\eps$ take $\theta$ in (28) imaginary: $\theta=i\phi$,
+$u=\cos i\phi=\frac{e^\phi+e^{-\phi}}2=1+\eps$. This is a quadratic equation for $e^\phi$ with solution
+$e^\phi=1+\eps+\sqrt{2\eps+\eps^2}=1+\sqrt{2\eps}+O(\eps)$. So
+$T_N(1+\eps)=\cos iN\phi=\frac{e^{N\phi}+e^{-N\phi}}2\simeq\frac12(1+\sqrt{2\eps})^N$. Setting
+$\frac{\kappa+1}{\kappa-1}=1+\eps$, $\eps\simeq2/\kappa$,
+\[
+T_N\Bigl(\frac{\kappa+1}{\kappa-1}\Bigr)\simeq\frac12\Bigl(1+\frac2{\sqrt\kappa}\Bigr)^N,\tag{31}
+\]
+and (30) gives
+\[
+\nrm{e_N}\le2\Bigl(1+\frac2{\sqrt\kappa}\Bigr)^{-N}\nrm{e_0}\simeq2\Bigl(1-\frac2{\sqrt\kappa}\Bigr)^N\nrm{e_0}.\tag{32}
+\]
+When $\kappa$ is large, $\sqrt\kappa$ is much smaller than $\kappa$, so the bound (32) is much smaller than the bound
+(21) with $n=N$: to achieve the same accuracy the method of this section needs far fewer steps than steepest
+descent.
+\end{result}
+
+\begin{gap}[Making (31) and (32) exact]\label{gap:rate}
+\begin{enumerate}[(a)]
+\item Solve the quadratic equation: $e^\phi=1+\eps+\sqrt{2\eps+\eps^2}$ (the root $\ge1$). The use of an
+``imaginary $\theta$'' is justified by Ex.~\ref{gap:chebpoly}(d), (e).
+\item With $1+\eps=\frac{\kappa+1}{\kappa-1}$ show $\eps=\frac2{\kappa-1}$, $2\eps+\eps^2=\frac{4\kappa}{(\kappa-1)^2}$, and
+\[
+e^\phi=\frac{\sqrt\kappa+1}{\sqrt\kappa-1}=:\rho,\qquad T_N\Bigl(\frac{\kappa+1}{\kappa-1}\Bigr)=\tfrac12\bigl(\rho^N+\rho^{-N}\bigr).
+\]
+\item Deduce the exact form of (30) and a rigorous upper bound:
+\[
+\nrm{e_N}\le\frac{2}{\rho^N+\rho^{-N}}\nrm{e_0}\le2\Bigl(\frac{\sqrt\kappa-1}{\sqrt\kappa+1}\Bigr)^N\nrm{e_0}
+\le2\Bigl(1+\frac2{\sqrt\kappa}\Bigr)^{-N}\nrm{e_0}.
+\]
+\emph{Hint for the last step:} $\rho=1+\frac2{\sqrt\kappa-1}>1+\frac2{\sqrt\kappa}$. So the first inequality in (32) is a
+true inequality (given (30)), although (31) is only an approximation.
+\item Show $(1-y)<(1+y)^{-1}$ for $0<y<1$. So the last expression in (32), $2(1-2/\sqrt\kappa)^N\nrm{e_0}$, is
+\emph{smaller} than the bound that precedes it and is not itself a proven upper bound; the sign $\simeq$ there
+means only that the two bases agree to first order in $1/\sqrt\kappa$.
+\item Compare with steepest descent: by (21) and Ex.~\ref{gap:thm2}(f), reducing $\nrm{e_n}$ by a factor $\eta$ takes
+about $\kappa\bigl(2\log(1/\eta)+\log\kappa\bigr)$ steps; by (c) the Chebyshev method takes about $\frac12\sqrt\kappa\log(2/\eta)$ steps.
+(Use $-\log(1-1/\kappa)\approx1/\kappa$ and $\log\rho\approx2/\sqrt\kappa$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~2]\label{gap:bookex2}
+Suppose $\kappa=100$, $\nrm{e_0}=1$ and $(1/\alpha)F(x_0)=1$. How large must $N$ be to make $\nrm{e_N}<10^{-3}$,
+(a) using the method of Section~1, (b) using the method of Section~2?
+\begin{enumerate}[(a)]
+\item By (21), $\nrm{e_N}^2\le2\,(0.99)^N$. This is $<10^{-6}$ when $N>\log(2\cdot10^6)/\log(1/0.99)\approx1443.6$.
+\emph{Answer:} $N=1444$ steps guarantee it.
+\item By the first bound in (32), $\nrm{e_N}\le2\,(1.2)^{-N}$, which is $<10^{-3}$ when
+$N>\log2000/\log1.2\approx41.7$. \emph{Answer:} $N=42$. Check the variants: the last expression in (32), $2(0.8)^N$,
+gives $N\ge35$; the exact value $1/T_N(101/99)=2/(\rho^N+\rho^{-N})$ with $\rho=11/9$ (Ex.~\ref{gap:rate}(b)) drops
+below $10^{-3}$ first at $N=38$.
+\end{enumerate}
+Either way: about forty steps against more than fourteen hundred.
+\end{gap}
+
+\begin{result}{Implementation; the step lengths and their order}
+To implement the method one picks $N$. By (24)$'$ the $s_n$ are then the reciprocals of the roots of the modified
+Chebyshev polynomial (29):
+\[
+s_k^{-1}=\frac12\Bigl(M+m-(M-m)\cos\frac{(k+1/2)\pi}N\Bigr),\qquad k=0,\dots,N-1.
+\]
+In exact arithmetic the order in which the $s_k$ are used does not matter. In floating point arithmetic it
+matters a great deal. Half the roots of $P_N$ lie in the left half of $[m,M]$; for these $s>2/(M+m)$, and
+(according to the book) the matrix $I-sA$ then has eigenvalues greater than $1$ in absolute value, so that repeated
+application of such matrices would fatally magnify round-off errors and render the algorithm arithmetically
+unstable. For the other half of the roots all eigenvalues of $I-sA$ are less than $1$ in absolute value. The
+instability is mitigated by alternating an unstable $s_k$ with a stable one.
+\end{result}
+
+\begin{remark}
+The statement about the left half is not exact: $I-sA$ has an eigenvalue of absolute value greater than $1$ iff
+$s\beta>2$, that is, $s>2/\beta$, which is a stronger requirement than $s>2/(M+m)$. The statement about the right
+half is correct as it stands. See Ex.~\ref{gap:roots}(c), (d).
+\end{remark}
+
+\begin{gap}[The roots and the question of stability]\label{gap:roots}
+\begin{enumerate}[(a)]
+\item Derive the formula for $s_k^{-1}$ from Ex.~\ref{gap:chebpoly}(c) and the substitution $u=\frac{M+m-2a}{M-m}$.
+Check that the roots lie in $(m,M)$ and are symmetric about the midpoint $\frac{M+m}2$.
+\item Why does the order of the $s_k$ not affect $x_N$ in exact arithmetic? Does it affect the intermediate
+iterates $x_1,\dots,x_{N-1}$?
+\item Show that the eigenvalues of $I-sA$ are $1-sa_j$, that $\nrm{I-sA}=\max(\abs{1-s\alpha},\abs{1-s\beta})$ for
+$s>0$, and that this exceeds $1$ iff $s>2/\beta$.
+\item Show that if $0<s<2/(M+m)$ then $\abs{1-sa}<1$ for all $a\in(0,M]$, so $\nrm{I-sA}<1$ (the right half of the
+roots). Show that for $2/(M+m)<s<2/\beta$ one still has $\nrm{I-sA}<1$; so only the roots smaller than $\beta/2$
+give amplifying factors.
+\item Get a feeling for the size of the amplification: for $m=1$, $M=100$, $N=10$, the smallest root is
+$\frac12(101-99\cos\frac\pi{20})\approx1.609$, and for an eigenvalue $a$ near $100$ the factor $1-sa$ is about $-61$.
+The product of all $N$ factors is nevertheless at most $1/T_{10}(101/99)$ in absolute value; the danger lies in
+the intermediate results.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{A three-term iteration using Chebyshev polynomials}
+%======================================================================
+
+\subsection*{Warm-ups}
+The system and the bounds are those of Section~2: $A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $b=(3,0)$,
+$x=(2,-1)$, $x_0=(0,0)$, $m=1$, $M=3$. In the notation of this sheet $\sigma=\frac{M+m}{M-m}=2$ and
+$t_n=T_n(2)$, so $t_0,t_1,t_2,t_3=1,2,7,26$ (Warm-up~\ref{w:chebvals}). The book does not write down the
+coefficients of (33); they are
+\begin{gather*}
+u_0=-\frac2{M+m},\qquad v_0=1,\qquad w_0=0;\\
+u_n=-\frac4{M-m}\,\frac{t_n}{t_{n+1}},\qquad v_n=2\sigma\frac{t_n}{t_{n+1}},\qquad w_n=-\frac{t_{n-1}}{t_{n+1}}\qquad(n\ge1)
+\end{gather*}
+(Ex.~\ref{gap:uvw}).
+
+\begin{warm}[The coefficients]\label{w:uvw}
+Compute $(u_n,v_n,w_n)$ for $n=0,1,2$ and check (33)$'$. Compare the ratios $t_n/t_{n+1}$, $n=0,1,2$, with
+$2-\sqrt3\approx0.268$.
+\end{warm}
+
+\begin{warm}[The recursion (33)]\label{w:threerec}
+With $P_0=1$, $P_1(a)=1-\frac a2$ and $P_2(a)=\frac17(7-8a+2a^2)$ from Section~2, verify (33) for $n=1$. Then use
+(33) with $n=2$ to compute $P_3$, and evaluate $P_3(1)$ and $P_3(3)$.
+\end{warm}
+
+\begin{warm}[Three steps]\label{w:threerun}
+Compute $x_1$ from its definition and $x_2$, $x_3$ from (34). Compute the errors $e_1,e_2,e_3$ and check
+$\nrm{e_n}=\nrm{e_0}/t_n$ for $n=0,1,2,3$. Why is the estimate $\nrm{e_n}\le\nrm{e_0}/T_n\bigl(\frac{M+m}{M-m}\bigr)$
+an equality here?
+\end{warm}
+
+\begin{warm}[Comparison with Section 2]\label{w:threecompare}
+Compare $x_1$ and $x_2$ with the iterates found in Warm-ups~\ref{w:chebone} and~\ref{w:chebrun}. Which iterates of
+the two-step scheme of Warm-up~\ref{w:chebrun} occur in the three-term sequence, and which do not?
+\end{warm}
+
+\begin{result}{Recursion for the Chebyshev polynomials; (33), (33)$'$}
+Adding the addition formulas $\cos(n\pm1)\theta=\cos\theta\cos n\theta\mp\sin\theta\sin n\theta$ gives
+$\cos(n+1)\theta+\cos(n-1)\theta=2\cos\theta\cos n\theta$, that is, by (28),
+\[
+T_{n+1}(u)+T_{n-1}(u)=2uT_n(u).
+\]
+The polynomials $P_n$ of (29) are rescaled Chebyshev polynomials, so they satisfy an analogous relation
+\[
+P_{n+1}(a)=(u_na+v_n)P_n(a)+w_nP_{n-1}(a).\tag{33}
+\]
+The exact values of $u_n$, $v_n$, $w_n$ are not written down in the book. Since $P_n(0)=1$ for all $n$, (33) gives
+\[
+v_n+w_n=1.\tag{33$'$}
+\]
+\end{result}
+
+\begin{gap}[The coefficients in (33)]\label{gap:uvw}
+With $\sigma=\frac{M+m}{M-m}$ and $t_n=T_n(\sigma)$, so that $P_n(a)=T_n\bigl(\sigma-\frac{2a}{M-m}\bigr)/t_n$:
+\begin{enumerate}[(a)]
+\item Show that (33) holds for $n\ge1$ with
+\[
+u_n=-\frac{4}{M-m}\,\frac{t_n}{t_{n+1}},\qquad v_n=2\sigma\frac{t_n}{t_{n+1}},\qquad w_n=-\frac{t_{n-1}}{t_{n+1}} .
+\]
+\item Verify (33)$'$ in two ways: by setting $a=0$ in (33), and from the formulas in (a) together with
+$t_{n+1}+t_{n-1}=2\sigma t_n$.
+\item Show $P_0=1$ and $P_1(a)=1-\frac{2a}{M+m}$. So (33) holds for $n=0$ in the form $P_1(a)=u_0a+1$ with
+$u_0=-\frac2{M+m}$ (and $v_0=1$, $w_0=0$).
+\item Show $0<t_n/t_{n+1}<1$ and $-1<w_n<0$, and that as $n\to\infty$, $t_n/t_{n+1}\to\bigl(\sigma+\sqrt{\sigma^2-1}\bigr)^{-1}$.
+So the coefficients are bounded and settle down to limits. \emph{Hint:} Ex.~\ref{gap:chebpoly}(e).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The three-term iteration; (34), (34)$'$, (35)}
+Pick $x_0$, set $x_1=(u_0A+1)x_0-u_0b$, and for $n\ge1$
+\[
+x_{n+1}=(u_nA+v_n)x_n+w_nx_{n-1}-u_nb.\tag{34}
+\]
+This is a three-term recursion: $x_{n+1}$ is determined in terms of $x_n$ and $x_{n-1}$; (15) and (22) are
+two-term recursions. Subtracting $x$ from both sides of (34), using (33)$'$ and $Ax=b$,
+\[
+e_{n+1}=(u_nA+v_n)e_n+w_ne_{n-1}.\tag{34$'$}
+\]
+Solving recursively, $e_n=Q_n(A)e_0$ with $Q_n$ a polynomial of degree $n$, $Q_0\equiv1$. The $Q_n$ satisfy the same
+recursion as the $P_n$, and $Q_0=P_0\equiv1$, so $Q_n=P_n$ for all $n$:
+\[
+e_n=P_n(A)e_0\tag{35}
+\]
+\emph{for all $n$}, and not just for a single preassigned $N$ as in (24).
+\end{result}
+
+\begin{remark}
+On p.~255 the book says (34) is used ``for $n>1$''. Since $x_1$ is defined separately and $x_2$ must come from
+(34) with $n=1$, this should read $n\ge1$. In the definition of $x_1$ and in (34) scalars stand for multiples of
+the identity: $u_0A+1$ means $u_0A+I$. The identification $Q_n=P_n$ needs two starting values, $Q_0=P_0$
+\emph{and} $Q_1=P_1$; the book mentions only the first \gapref{gap:three}.
+\end{remark}
+
+\begin{gap}[Filling in (34)$'$ and (35)]\label{gap:three}
+\begin{enumerate}[(a)]
+\item Show $x=(u_nA+v_n)x+w_nx-u_nb$, using (33)$'$ and $Ax=b$, and derive (34)$'$ for $n\ge1$.
+\item Show $e_1=(u_0A+I)e_0=P_1(A)e_0$ with $u_0$ as in Ex.~\ref{gap:uvw}(c).
+\item Prove (35) by induction on $n$, using (33) with $a$ replaced by $A$. Which two cases start the induction?
+\item Conclude from Ex.~\ref{gap:est30}(a) that for \emph{every} $n$, $\nrm{e_n}\le\nrm{e_0}/T_n\bigl(\frac{M+m}{M-m}\bigr)$.
+\item List what the three-term iteration needs compared with the method of Section~2: no choice of $N$ in
+advance, no ordering of step lengths, one extra stored vector ($x_{n-1}$). It still needs the bounds $m$, $M$.
+\item Check on the smallest example. For the $1\times1$ ``matrix'' $A=a$ with $m<a<M$, (35) reads
+$e_n=P_n(a)e_0$. For $m=1$, $M=3$, $a=2$: $\sigma=2$, $P_1(2)=0$, so $x_1=x$ exactly. Verify this from the definition
+of $x_1$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Optimal three-term recursion relation}
+%======================================================================
+
+\subsection*{Warm-ups}
+The system is again $A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $b=(3,0)$, $x=(2,-1)$, of order $K=2$, with
+$x_0=(0,0)$ and $r_0=(-3,0)$. Orthonormal eigenvectors are $f_1=\frac1{\sqrt2}(1,-1)$ for $a_1=1$ and
+$f_2=\frac1{\sqrt2}(1,1)$ for $a_2=3$.
+
+\begin{warm}[The scalar product of polynomials]\label{w:polysp}
+Compute the coefficients $w_1,w_2$ of $r_0$ in (42) and check the hypotheses of Theorem~3. Write (44) for this
+example. Compute $\br{1,1}$, $\br{a,1}$ and $\br{a,a}$ from (44), and again from (40) using the vectors $r_0$,
+$Ar_0$, $A^2r_0$.
+\end{warm}
+
+\begin{warm}[The polynomials $Q_1$ and $Q_2$]\label{w:q1q2}
+\begin{enumerate}[(a)]
+\item $Q_1$ has the form $1+ca$ by (37). Find $c$ from $\br{Q_1,1}=0$. Compute $Q_1(1)$, $Q_1(3)$, the vector
+$Q_1(A)r_0$ and its norm, and compare with $\nrm{r_0}$.
+\item Let $Q(a)=\frac13(a-1)(a-3)$, which is $p_A(a)/p_A(0)$. Check (37), $\br{Q,1}=0$ and $\br{Q,a}=0$. What is
+$Q(A)r_0$?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[The algorithm: two steps]\label{w:cgrun}
+From $x_0=(0,0)$ compute, in this order: $Ar_0$, $c_0$, $b_0$, $(s_0,p_0,q_0)$, $x_1$, $r_1$, $Ar_1$, $c_1$, $d_1$,
+$b_1$, $(s_1,p_1,q_1)$, $x_2$, $r_2$, using (60), (49), (52), (36) and $d_0=0$. Check (53) in both steps and
+Theorem~4.
+\end{warm}
+
+\begin{warm}[Checking the statements on the run]\label{w:cgcheck}
+For the run of Warm-up~\ref{w:cgrun}:
+\begin{enumerate}[(a)]
+\item check (57) for $n=1$, with $Q_1$ from Warm-up~\ref{w:q1q2};
+\item check that (51) with $n=1$ produces the polynomial $Q$ of Warm-up~\ref{w:q1q2}(b);
+\item check $(r_1,Ar_0)=0$, which is $\br{Q_1,Q_0}=0$ by (40) and (57);
+\item compare the first step with the first step of steepest descent (Warm-ups~\ref{w:sdrun}, \ref{w:sdbounds}):
+which $x_1$ has the smaller residual norm $\nrm{r_1}$, and which has the smaller $F(x_1)$?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Early termination]\label{w:cgearly}
+Start from $x_0=(3,0)$. Compute $r_0$, its coefficients $w_1,w_2$, then $c_0$, $s_0$, $x_1$ and $r_1$. Which
+hypothesis of Theorem~3 fails? What happens to the formulas (60) for the next step?
+\end{warm}
+
+\begin{warm}[A $3\times3$ matrix with two eigenvalues]\label{w:cgthree}
+Let
+\[
+B=\begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix},\qquad b=(4,0,0),\qquad x_0=(0,0,0).
+\]
+$B$ is positive with eigenvalues $1,1,4$. Run the algorithm of Warm-up~\ref{w:cgrun} on $Bx=b$ until the residual
+vanishes. How many steps does it take, compared with the order $K=3$? Check that (51) with $n=1$ gives
+$Q_2(a)=(1-a)(1-\frac a4)$, a polynomial of degree $2$ with $Q_2(B)=0$.
+\end{warm}
+
+\begin{result}{The plan; (36)--(38)}
+Use a three-term recursion of the form
+\[
+x_{n+1}=(s_nA+p_nI)x_n+q_nx_{n-1}-s_nb.\tag{36}
+\]
+Unlike in (34), the coefficients $s_n,p_n,q_n$ are not fixed in advance but are evaluated in terms of $r_{n-1}$
+and $r_n$, and no a priori estimates $m$, $M$ are needed. The first approximation $x_0$ is arbitrary, with
+residual $r_0=Ax_0-b$. \emph{Minimum problem:} among all polynomials $Q$ of degree $n$ that satisfy the normalizing
+condition
+\[
+Q(0)=1,\tag{37}
+\]
+determine the one that makes
+\[
+\nrm{Q(A)r_0}\tag{38}
+\]
+as small as possible. Among all polynomials of degree $\le n$ satisfying (37) there is one that minimizes (38);
+denote such a polynomial by $Q_n$.
+\end{result}
+
+\begin{result}{Variational condition (39) and the scalar product (40)}
+Let $R$ be any polynomial of degree less than $n$. Then $Q_n(a)+\eps aR(a)$ has degree $\le n$ and satisfies (37),
+so $\nrm{(Q_n(A)+\eps AR(A))r_0}^2$ takes on its minimum at $\eps=0$, and its derivative there is zero:
+\[
+\bigl(Q_n(A)r_0,AR(A)r_0\bigr)=0.\tag{39}
+\]
+Define a \emph{scalar product} for polynomials $Q$ and $R$ by
+\[
+\br{Q,R}=\bigl(Q(A)r_0,AR(A)r_0\bigr).\tag{40}
+\]
+\end{result}
+
+\begin{gap}[Existence of the minimizer; the condition (39)]\label{gap:minexist}
+\begin{enumerate}[(a)]
+\item The book announces ``we shall show that \dots\ there is one that minimizes (38)''. Show it: every polynomial of
+degree $\le n$ with $Q(0)=1$ is $Q(a)=1+aR(a)$ with $\deg R<n$, so $Q(A)r_0=r_0+AR(A)r_0$, and minimizing (38) means
+finding the point of the subspace $Y_n=\{AR(A)r_0:\deg R<n\}=\spn(Ar_0,\dots,A^nr_0)$ closest to $-r_0$. Apply Ch.~7,
+Theorem~8.
+\item Derive (39): compute $\frac{d}{d\eps}\nrm{v+\eps w}^2$ at $\eps=0$ for $v=Q_n(A)r_0$, $w=AR(A)r_0$.
+\item Conversely, show that a polynomial $Q$ of degree $\le n$ with $Q(0)=1$ satisfying (39) for all $R$ of degree
+$<n$ is a minimizer. \emph{Hint:} any competitor is $Q+aR$; $\nrm{v+w}^2=\nrm v^2+\nrm w^2$ when $(v,w)=0$.
+\item Show that the minimizing \emph{vector} $Q_n(A)r_0$ is unique (Ch.~7, Theorem~8), and that the minimum value
+$\nrm{Q_n(A)r_0}$ is nonincreasing in $n$. (Uniqueness of the polynomial is Ex.~\ref{gap:orth}(c).)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The scalar product in eigenvector coordinates; (41)--(44)}
+Let $Af_j=a_jf_j$ (41). Since $A$ is real and self-adjoint the $f_j$ can be taken real and orthonormal; since $A$
+is positive, $a_j>0$. Expand $r_0=\sum w_jf_j$ (42). By the spectral mapping theorem the $f_j$ are eigenvectors of
+$Q(A)$ and $R(A)$ with eigenvalues $Q(a_j)$, $R(a_j)$, so
+\[
+Q(A)r_0=\sum w_jQ(a_j)f_j,\qquad R(A)r_0=\sum w_jR(a_j)f_j,\tag{43}
+\]
+and, the $f_j$ being orthonormal,
+\[
+\br{Q,R}=\sum w_j^2a_jQ(a_j)R(a_j).\tag{44}
+\]
+\end{result}
+
+\begin{result}{Theorem 3}
+Suppose that in the expansion (42) of $r_0$ none of the coefficients $w_j$ is $0$; suppose further that the
+eigenvalues $a_j$ of $A$ are distinct. Then (44) furnishes a Euclidean structure on the space of all polynomials of
+degree less than the order $K$ of the matrix $A$.
+\end{result}
+
+\begin{outline}
+A scalar product needs three properties (Ch.~7). Bilinearity and symmetry are ``obvious from either (40) or (44)''.
+For positivity, since each $a_j>0$,
+\[
+\br{Q,Q}=\sum w_j^2a_jQ^2(a_j)\tag{45}
+\]
+is nonnegative. Since the $w_j$ are nonzero, (45) is zero iff $Q(a_j)=0$ for all $j=1,\dots,K$. Since the degree of
+$Q$ is less than $K$, it can vanish at $K$ points only if $Q\equiv0$ \gapref{gap:thm3}.
+\end{outline}
+
+\begin{gap}[Filling in (41)--(45) and Theorem 3]\label{gap:thm3}
+\begin{enumerate}[(a)]
+\item Derive (43) directly: $A^kf_j=a_j^kf_j$, hence $Q(A)f_j=Q(a_j)f_j$. Then derive (44).
+\item ``Obvious'': check bilinearity from (40), and symmetry from (40) (using that $A$, $Q(A)$, $R(A)$ commute and
+are self-adjoint) and again from (44).
+\item Show $\br{aQ,R}=\br{Q,aR}$ for all polynomials $Q$, $R$, from (40) and from (44). (This is what ``since $A$
+is self-adjoint'' refers to before (47)$'$.)
+\item Why can a nonzero polynomial of degree less than $K$ not vanish at $K$ distinct points?
+\item Show that (44) defines a symmetric bilinear form with $\br{Q,Q}\ge0$ on the space of \emph{all} polynomials,
+but that it is not positive there: $\br{Q,Q}=0$ for $Q=p_A$, the characteristic polynomial of $A$.
+\item (The hypotheses.) Show that the hypotheses of Theorem~3 hold iff the vectors
+$r_0,Ar_0,\dots,A^{K-1}r_0$ are linearly independent. \emph{Hint:} $\sum_kc_kA^kr_0=\sum_jw_jC(a_j)f_j$ with
+$C(a)=\sum c_ka^k$; this vanishes iff $w_jC(a_j)=0$ for all $j$.
+\item (When the hypotheses fail.) Let $a_{(1)},\dots,a_{(K')}$ be the distinct eigenvalues whose eigenspaces contain
+a nonzero component of $r_0$. Show that (44) is a Euclidean structure on the polynomials of degree less than $K'$,
+and that $Q(a)=\prod_i(1-a/a_{(i)})$, of degree $K'$, satisfies (37) and $Q(A)r_0=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Orthogonality of the $Q_n$}
+In the language of the scalar product (40), condition (39) says: for $n<K$, $Q_n$ is orthogonal to all polynomials
+of degree less than $n$. It follows in particular that $Q_n$ is of degree $n$. By (37), $Q_0\equiv1$. Using the
+Gram--Schmidt process, the orthogonality and (37) determine a unique sequence of polynomials $Q_n$.
+\end{result}
+
+\begin{gap}[``It follows in particular''; uniqueness]\label{gap:orth}
+Assume the hypotheses of Theorem~3.
+\begin{enumerate}[(a)]
+\item Show that for $n<K$, $Q_n$ has degree exactly $n$. \emph{Hint:} if $\deg Q_n<n$, then $Q_n$ is orthogonal to
+itself; by Theorem~3, $Q_n\equiv0$, contradicting (37).
+\item Deduce that $Q_0,\dots,Q_n$ form a basis of the polynomials of degree $\le n$ (for $n<K$), and that they are
+pairwise orthogonal: $\br{Q_n,Q_j}=0$ for $j\ne n$.
+\item (Uniqueness.) Let $n\le K$, and let $Q$, $\tilde Q$ both have degree $\le n$, satisfy (37), and be orthogonal
+to all polynomials of degree less than $n$. Write $Q-\tilde Q=aR$ with $\deg R<n$ and show
+$0=\br{Q-\tilde Q,R}=\sum w_j^2a_j^2R(a_j)^2$, hence $R\equiv0$. So $Q_n$ is unique, and by
+Ex.~\ref{gap:minexist}(c) it is characterized by degree $\le n$, (37) and orthogonality.
+\item Relate to Gram--Schmidt (Ch.~7, Theorem~4): applied to $1,a,a^2,\dots$ in the scalar product (40) it produces
+orthonormal polynomials $\pi_0,\pi_1,\dots,\pi_{K-1}$ with $\deg\pi_n=n$. Show $Q_n=\pi_n/\pi_n(0)$; in particular
+$\pi_n(0)\ne0$. \emph{Hint:} $Q_n$ is orthogonal to $\pi_0,\dots,\pi_{n-1}$, so it is a multiple of $\pi_n$.
+\item Compute $Q_1$: writing $Q_1=1+ca$, the condition $\br{Q_1,1}=0$ gives
+$c=-\dfrac{\br{1,1}}{\br{a,1}}=-\dfrac{(r_0,Ar_0)}{(Ar_0,Ar_0)}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The three-term recursion for the $Q_n$; (46)--(53)}
+Express $aQ_n(a)$ as a linear combination of the $Q_j$, $j=0,\dots,n+1$:
+\[
+aQ_n=\sum_0^{n+1}c_{n,j}Q_j.\tag{46}
+\]
+Since the $Q_j$ are orthogonal,
+\[
+c_{n,j}=\frac{\br{aQ_n,Q_j}}{\br{Q_j,Q_j}}.\tag{47}
+\]
+Since $A$ is self-adjoint the numerator can be rewritten as $\br{Q_n,aQ_j}$ (47)$'$. For $j<n-1$, $aQ_j$ has degree
+less than $n$, so it is orthogonal to $Q_n$ and $c_{n,j}=0$. Hence (46) has only three nonzero terms:
+\[
+aQ_n=b_nQ_{n+1}+c_nQ_n+d_nQ_{n-1}.\tag{48}
+\]
+Since $Q_n$ is of degree $n$, $b_n\ne0$. For $n=0$, $d_0=0$. Since $Q_k(0)=1$ for all $k$, setting $a=0$ in (48)
+gives
+\[
+b_n+c_n+d_n=0.\tag{49}
+\]
+From (47) with $j=n,n-1$,
+\[
+c_n=\frac{\br{aQ_n,Q_n}}{\br{Q_n,Q_n}},\qquad d_n=\frac{\br{aQ_n,Q_{n-1}}}{\br{Q_{n-1},Q_{n-1}}}.\tag{50}
+\]
+Since $b_n\ne0$, (48) can be solved for $Q_{n+1}$:
+\[
+Q_{n+1}=(s_na+p_n)Q_n+q_nQ_{n-1},\tag{51}
+\]
+where
+\[
+s_n=\frac1{b_n},\qquad p_n=-\frac{c_n}{b_n},\qquad q_n=-\frac{d_n}{b_n}.\tag{52}
+\]
+From (49) and (52),
+\[
+p_n+q_n=1.\tag{53}
+\]
+\end{result}
+
+\begin{remark}
+On p.~258 the book says ``For $n=1$, $d_1=0$''. This is wrong; it should read ``for $n=0$, $d_0=0$'' (there is no
+$Q_{-1}$). In fact $d_n\ne0$ for every $n\ge1$ (Ex.~\ref{gap:recur}(c)); in the first test case of
+Ex.~\ref{gap:program}, $q_1=-\frac14$.
+\end{remark}
+
+\begin{gap}[Filling in (46)--(53)]\label{gap:recur}
+Assume the hypotheses of Theorem~3.
+\begin{enumerate}[(a)]
+\item Let $n+1<K$. Why is $aQ_n$ a combination of $Q_0,\dots,Q_{n+1}$ (Ex.~\ref{gap:orth}(b))? Derive (47) by
+taking the scalar product of (46) with $Q_j$.
+\item Justify (47)$'$ by Ex.~\ref{gap:thm3}(c), and the vanishing of $c_{n,j}$ for $j<n-1$. So $b_n=c_{n,n+1}$,
+$c_n=c_{n,n}$, $d_n=c_{n,n-1}$.
+\item Show $b_n\ne0$ by comparing the coefficients of $a^{n+1}$ in (48). Show $c_n>0$. Show
+\[
+d_n=b_{n-1}\frac{\br{Q_n,Q_n}}{\br{Q_{n-1},Q_{n-1}}}\ne0\qquad(n\ge1),
+\]
+by using (48) for $n-1$ in $\br{Q_n,aQ_{n-1}}$.
+\item Derive (49), (51), (52), (53). For $n=0$: $Q_1=s_0a+1$, with $p_0=1$, $q_0=0$, $b_0=-c_0$,
+$s_0=-1/c_0=-\br{1,1}/\br{a,1}$, in agreement with Ex.~\ref{gap:orth}(e).
+\item (The last step, $n=K-1$.) Here $Q_K$ is not in the space of Theorem~3, and (47) with $j=K$ would have
+denominator $\br{Q_K,Q_K}=0$. Argue instead as follows. With $c_{K-1}$, $d_{K-1}$ defined by (50), put
+$S=aQ_{K-1}-c_{K-1}Q_{K-1}-d_{K-1}Q_{K-2}$. Show that $S$ has degree $K$ and $\br{S,R}=0$ for all $R$ of degree less than
+$K$. Taking for $R$ polynomials that vanish at all the $a_j$ but one, deduce $S(a_j)=0$ for all $j$. Hence $S$ is
+a nonzero multiple of the characteristic polynomial $p_A$, $S(0)\ne0$, and (48), (49) hold for $n=K-1$ with
+$b_{K-1}=S(0)$ and $Q_K=S/S(0)=p_A/p_A(0)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The algorithm; (54)--(60)}
+Formulas (50) determine $c_n$, $d_n$ in theory but are useless in practice, since they require the polynomials
+$Q_k$ and the matrices $Q_k(A)$. They can be evaluated more easily. Choose $x_0$; the rest of the $x_n$ are
+determined by (36), with $s_n,p_n,q_n$ from (52), (50), (49). Subtracting $x$ from (36), using (53) and $b=Ax$,
+\[
+e_{n+1}=(s_nA+p_nI)e_n+q_ne_{n-1}.\tag{54}
+\]
+\emph{Claim:}
+\[
+e_n=Q_n(A)e_0.\tag{55}
+\]
+Indeed, replacing $a$ by $A$ in (51),
+\[
+Q_{n+1}(A)=(s_nA+p_n)Q_n(A)+q_nQ_{n-1}(A);\tag{56}
+\]
+letting both sides act on $e_0$ gives the same recurrence as (54) with $e_k$ replaced by $Q_k(A)e_0$, and
+$Q_0(A)=I$. Applying $A$ to (55), since $r_n=Ae_n$,
+\[
+r_n=Q_n(A)r_0,\tag{57}
+\]
+and applying $A$ to (54),
+\[
+r_{n+1}=(s_nA+p_nI)r_n+q_nr_{n-1}.\tag{58}
+\]
+Setting $Q=R=Q_n$; then $Q=aQ_n$, $R=Q_n$; then $Q=aQ_n$, $R=Q_{n-1}$ into (40) and using (57):
+\begin{align*}
+\br{Q_n,Q_n}&=(r_n,Ar_n), \tag{59}\\
+\br{aQ_n,Q_n}&=(Ar_n,Ar_n), \tag{59$'$}\\
+\br{aQ_n,Q_{n-1}}&=(Ar_n,Ar_{n-1}). \tag{59$''$}
+\end{align*}
+Setting these into (50):
+\[
+c_n=\frac{(Ar_n,Ar_n)}{(r_n,Ar_n)},\qquad d_n=\frac{(Ar_n,Ar_{n-1})}{(r_{n-1},Ar_{n-1})}.\tag{60}
+\]
+From (49), $b_n=-(c_n+d_n)$, and (52) then gives $s_n,p_n,q_n$ in terms of $r_{n-1}$ and $r_n$, which can be
+calculated from $x_{n-1}$, $x_n$ or from the recursion (58). This completes the recursive definition of the
+sequence $x_n$.
+\end{result}
+
+\begin{gap}[Filling in (54)--(60)]\label{gap:alg}
+\begin{enumerate}[(a)]
+\item Derive (54): show $x=(s_nA+p_nI)x+q_nx-s_nb$.
+\item Prove (55) by induction. As in Ex.~\ref{gap:three}(c) two starting cases are needed: $e_0=Q_0(A)e_0$, and
+$e_1=(s_0A+I)e_0=Q_1(A)e_0$, which uses $q_0=0$, $p_0=1$ (Ex.~\ref{gap:recur}(d)).
+\item Derive (57) and (58). Why does $A$ commute with $Q_n(A)$?
+\item Verify (59), (59)$'$, (59)$''$, and deduce (60).
+\item Show that the denominators in (60) are nonzero as long as $r_n\ne0$, and that under the hypotheses of
+Theorem~3, $r_n\ne0$ for all $n<K$. \emph{Hint:} $r_n=\sum w_jQ_n(a_j)f_j$, and $Q_n\not\equiv0$ has at most $n$ roots.
+\item Write out the first step: $c_0=\dfrac{(Ar_0,Ar_0)}{(r_0,Ar_0)}$, $d_0=0$, $s_0=-\dfrac1{c_0}$, $p_0=1$, $q_0=0$, and
+\[
+x_1=x_0-\frac{(r_0,Ar_0)}{(Ar_0,Ar_0)}\,r_0 .
+\]
+Verify directly that this is the step along $r_0$ that minimizes $\nrm{r_1}=\nrm{r_0-sAr_0}$. Compare with the
+steepest descent step (16), which minimizes $E(x_1)$ instead.
+\item (What the method minimizes, in terms of $x$.) From (55) and $Q_n(a)=1+aR(a)$ show
+$x_n=x_0+R(A)r_0\in x_0+\spn(r_0,Ar_0,\dots,A^{n-1}r_0)$, and that by (57) and the definition of $Q_n$, $x_n$ is the
+point of this affine subspace at which the residual norm $\nrm{Ax_n-b}$ is smallest. In particular
+$\nrm{r_0}\ge\nrm{r_1}\ge\nrm{r_2}\ge\cdots$.
+\item Translate the orthogonality of the $Q_n$: $(r_n,Ar_m)=0$ for $n\ne m$ (both less than $K$).
+\item (Variant.) Repeat the construction with the scalar product $\br{Q,R}_0=(Q(A)r_0,R(A)r_0)=\sum w_j^2Q(a_j)R(a_j)$
+in place of (40). Show that the resulting $Q_n$ minimize $(Q(A)e_0,AQ(A)e_0)=2F(x_n)$ among polynomials of
+degree $\le n$ with $Q(0)=1$, that (46)--(58) go through unchanged, and that (60) becomes
+$c_n=(r_n,Ar_n)/(r_n,r_n)$, $d_n=(Ar_n,r_{n-1})/(r_{n-1},r_{n-1})$. (This variant minimizes the functional $E$ of
+Theorem~1 over the same affine subspaces, as the usual conjugate gradient method does.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4}
+Let $K$ be the order of the matrix $A$, and let $x_K$ be the $K$th term of the sequence (36), the coefficients
+being defined by (52) and (60). Then $x_K$ satisfies equation (1): $Ax_K=b$.
+\end{result}
+
+\begin{outline}
+$Q_K$ is the polynomial of degree $K$ that satisfies (37) and minimizes (38). Claim: $Q_K=p_A/p_A(0)$, where $p_A$
+is the characteristic polynomial of $A$; note $p_A(0)\ne0$, since $0$ is not an eigenvalue of $A$. By the
+Cayley--Hamilton theorem (Ch.~6, Theorem~5), $p_A(A)=0$, so ``clearly'' $Q_K(A)=0$ minimizes $\nrm{Q(A)r_0}$. By
+(57), $r_K=Q_K(A)r_0=0$, so $x_K$ solves (1) exactly \gapref{gap:thm4}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 4]\label{gap:thm4}
+\begin{enumerate}[(a)]
+\item Show $p_A(0)\ne0$ and that $Q=p_A/p_A(0)$ has degree $K$, satisfies (37), and gives the value $0$ in (38).
+\item (``Clearly''.) The proof needs that the $Q_K$ produced by the recursion (51) is this polynomial. Under the
+hypotheses of Theorem~3 show that the only polynomial $Q$ of degree $\le K$ with $Q(0)=1$ and $Q(A)r_0=0$ is
+$p_A/p_A(0)$ (by (43), $Q(a_j)=0$ for all $j$), and recall from Ex.~\ref{gap:recur}(e) that (51) with $n=K-1$
+produces it. Why is (57) valid for $n=K$?
+\item Theorem~4 as stated does not repeat the hypotheses of Theorem~3. Suppose they fail, and let $K'<K$ be as in
+Ex.~\ref{gap:thm3}(g). Show that the construction applies with $K'$ in place of $K$ and yields $r_{K'}=0$: the
+exact solution is reached after $K'$ steps, and the formulas (60) for the next step have zero denominators. So in
+general the conclusion should read: $r_n=0$ for some $n\le K$.
+\item Example: if $r_0$ is an eigenvector of $A$, show $x_1=x$. If $A$ has only two distinct eigenvalues, show
+that $r_n=0$ for some $n\le2$, whatever $x_0$ is.
+\item Compare with Ex.~\ref{gap:alg}(g): $x_K$ minimizes $\nrm{Ay-b}$ over
+$y\in x_0+\spn(r_0,\dots,A^{K-1}r_0)$, which under the hypotheses of Theorem~3 is all of $\R^K$
+(Ex.~\ref{gap:thm3}(f)). This gives a proof of Theorem~4 that does not use the Cayley--Hamilton theorem.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Fast convergence for clustered eigenvalues; (61)--(66)}
+The virtue of the sequence $x_n$ is not that it gives the exact answer in $K$ steps but that, for a large class of
+matrices of practical interest, it gives an excellent approximation in far fewer steps. Suppose for instance that
+$A$ is the discretization of an operator of the form identity plus a compact operator; then most eigenvalues of
+$A$ are clustered around $1$. Say all but the first $k$ eigenvalues $a_j$ of $A$ lie in the interval
+$(1-\delta,1+\delta)$.
+
+Since $Q_n$ minimizes (38) subject to $Q(0)=1$, and $Q_n(A)r_0=r_n$ by (57), $\nrm{r_n}\le\nrm{Q(A)r_0}$ for every
+polynomial $Q$ of degree $n$ with $Q(0)=1$. In terms of the coefficients $w_j$ of $r_0$,
+\[
+\nrm{r_n}^2\le\sum w_j^2Q^2(a_j).\tag{61}
+\]
+Set $n=k+l$ and choose
+\[
+Q(a)=\prod_1^k\Bigl(1-\frac a{a_j}\Bigr)T_l\Bigl(\frac{a-1}\delta\Bigr)\Big/T_l(-1/\delta);\tag{62}
+\]
+$T_l$ is the $l$th Chebyshev polynomial. ``Clearly'' $Q(0)=1$. For $a$ large $T_l(a)$ is dominated by its leading
+term $2^{l-1}a^l$, so
+\[
+\Bigl|T_l\Bigl(\frac{-1}\delta\Bigr)\Bigr|\simeq\frac12\Bigl(\frac2\delta\Bigr)^l.\tag{63}
+\]
+$Q$ vanishes at $a_1,\dots,a_k$. The other $a_j$ lie in $(1-\delta,1+\delta)$, and the Chebyshev polynomials do not
+exceed $1$ in absolute value in $(-1,1)$, so for $j>k$
+\[
+\abs{Q(a_j)}\le\mathrm{const}\Bigl(\frac\delta2\Bigr)^l\quad(64),\qquad \mathrm{const}\simeq2\prod\Bigl(1-\frac1{a_j}\Bigr).\quad(65)
+\]
+Setting this into (61),
+\[
+\nrm{r_{k+l}}^2\le\mathrm{const}^2\Bigl(\frac\delta2\Bigr)^{2l}\sum_{k<j}w_j^2\le\mathrm{const}^2\Bigl(\frac\delta2\Bigr)^{2l}\nrm{r_0}^2.\tag{66}
+\]
+Example: if $\abs{a_j-1}<0.2$ for $j>10$ and the constant (65) is less than $10$, then $l=20$ makes $\nrm{r_{30}}$ less
+than $10^{-19}\nrm{r_0}$.
+\end{result}
+
+\begin{remark}
+On p.~260 the book prints (61) as $\nrm{r_n}^2\le\sum w_j^2a_jQ^2(a_j)$ and says it comes from ``formula (45)''.
+The factor $a_j$ does not belong: by (43) and the orthonormality of the $f_j$,
+$\nrm{Q(A)r_0}^2=\sum w_j^2Q^2(a_j)$, whereas (45) is $\br{Q,Q}=(Q(A)r_0,AQ(A)r_0)$. The book's own (66), which
+contains no $a_j$, is derived from the corrected form. In (65) the product is over $j=1,\dots,k$ and each factor
+should carry an absolute value. Formulas (63)--(65) are approximations, not inequalities; Ex.~\ref{gap:cluster}
+gives a rigorous version.
+\end{remark}
+
+\begin{gap}[Filling in (61)--(66)]\label{gap:cluster}
+\begin{enumerate}[(a)]
+\item Show $\nrm{r_n}\le\nrm{Q(A)r_0}$ for every polynomial $Q$ of degree $\le n$ with $Q(0)=1$, and derive the
+corrected (61) from (43).
+\item Check that $Q$ in (62) has degree $k+l$ and $Q(0)=1$, and that $T_l(-1/\delta)\ne0$ for $0<\delta<1$.
+\item Replace (63) by an exact statement. By Ex.~\ref{gap:chebpoly}(b), (e),
+\[
+\abs{T_l(-1/\delta)}=T_l(1/\delta)\ge\frac12\Bigl(\frac{1+\sqrt{1-\delta^2}}\delta\Bigr)^l,
+\]
+and the right side is $\le\frac12(2/\delta)^l$, with ratio tending to $1$ as $\delta\to0$ for fixed $l$.
+\item Deduce the rigorous form of (64): for $j>k$,
+\[
+\abs{Q(a_j)}\le C\Bigl(\frac{\delta}{1+\sqrt{1-\delta^2}}\Bigr)^l,\qquad
+C=2\max_{\abs{a-1}\le\delta}\ \prod_{i=1}^k\Bigl|1-\frac a{a_i}\Bigr| .
+\]
+For small $\delta$, $C\approx2\prod_1^k\abs{1-1/a_i}$, which is (65).
+\item Derive (66) (with the constants of (d)): the terms $j\le k$ in (61) vanish, and
+$\sum_{j>k}w_j^2\le\sum_jw_j^2=\nrm{r_0}^2$.
+\item The example. With $\delta=0.2$, $l=20$: $(\delta/2)^{l}=10^{-20}$, which with $\mathrm{const}<10$ gives the book's
+$10^{-19}$. With the rigorous base, $\delta/(1+\sqrt{1-\delta^2})\approx0.10102$ and $(0.10102)^{20}\approx1.23\cdot10^{-20}$,
+so what is proved is $\nrm{r_{30}}<1.23\cdot10^{-19}\nrm{r_0}$ when $C<10$. The book's figure is correct to within this
+factor.
+\item Why does this estimate need no knowledge of $k$, $\delta$ or the $a_j$ on the part of the algorithm? (The
+comparison polynomial $Q$ appears only in the proof.) Contrast with Sections~2 and~3.
+\item (The well-conditioned case.) Take $k=0$ and an interval $[m,M]$ containing all eigenvalues instead of
+$(1-\delta,1+\delta)$, and use the polynomial (29) as $Q$ in (61). Show
+$\nrm{r_n}\le\nrm{r_0}/T_n\bigl(\frac{M+m}{M-m}\bigr)$ for every $n$ and every such $m$, $M$, in particular for $m=\alpha$,
+$M=\beta$. So the method of Section~4 reduces the residual at least as fast as the Chebyshev bound of Sections~2
+and~3 with the sharp constants, without knowing them.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~3 and Ex.~4: programs]\label{gap:program}
+\begin{enumerate}[(a)]
+\item (Book Ex.~3.) Write a computer program to evaluate the quantities $s_n$, $p_n$ and $q_n$. A suitable
+organization, given $A$, $b$, $x_0$: compute $r_0=Ax_0-b$; for $n=0,1,2,\dots$ compute $Ar_n$, then
+\begin{gather*}
+c_n=\frac{(Ar_n,Ar_n)}{(r_n,Ar_n)},\qquad d_n=\frac{(Ar_n,Ar_{n-1})}{(r_{n-1},Ar_{n-1})}\ \ (d_0=0),\qquad b_n=-(c_n+d_n),\\
+s_n=\frac1{b_n},\qquad p_n=-\frac{c_n}{b_n},\qquad q_n=-\frac{d_n}{b_n},
+\end{gather*}
+then $x_{n+1}$ from (36) and $r_{n+1}$ from (58) (or from (9)). Stop when $\nrm{r_{n+1}}$ is below a tolerance; this
+also avoids the zero denominators of Ex.~\ref{gap:thm4}(c). Each step costs one multiplication of a vector by $A$
+if $Ar_{n-1}$ is saved and $Ax_n$ is never formed.
+\item Test case 1. $A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$, $b=(1,0)$, $x_0=0$. Expected:
+$r_0=(-1,0)$; $s_0=-\frac25$, $p_0=1$, $q_0=0$, $x_1=(\frac25,0)$, $\nrm{r_1}=1/\sqrt5$; $s_1=-\frac56$, $p_1=\frac54$,
+$q_1=-\frac14$, $x_2=(\frac23,-\frac13)$, $r_2=0$, in agreement with Theorem~4.
+\item Test case 2. $A=\begin{psmallmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{psmallmatrix}$, $b=(1,0,0)$, $x_0=0$. Expected:
+$(s_0,p_0,q_0)=(-\frac25,1,0)$, $x_1=(\frac25,0,0)$; $(s_1,p_1,q_1)=(-\frac{15}{28},\frac{65}{56},-\frac9{56})$,
+$x_2=(\frac47,\frac3{14},0)$; $(s_2,p_2,q_2)=(-\frac76,\frac{14}9,-\frac59)$, $x_3=(\frac34,\frac12,\frac14)$, the exact
+solution. The residual norms are $1,\ 1/\sqrt5,\ 1/\sqrt{14},\ 0$. Check $p_n+q_n=1$ in each step.
+\item (Book Ex.~4.) Use the program to solve a system of equations of your choice. Suggestions: (i) the
+$K\times K$ matrix of test case 2 (second difference matrix) with $K=100$; record $\nrm{r_n}$ and compare with
+steepest descent and with the bound of Ex.~\ref{gap:cluster}(h); (ii) $A=I+C$ with $C$ positive of low rank, to
+observe the behaviour predicted by (66): $\nrm{r_n}$ is at round-off level after $\operatorname{rank}C+1$ steps;
+(iii) a matrix with $r_0$ lacking some eigenvector components, to observe early termination
+(Ex.~\ref{gap:thm4}(c)).
+\item In floating point arithmetic Theorem~4 does not hold literally: check in experiment (i) that $r_K$ is not
+exactly zero, and that the computed residuals from (58) and from (9) drift apart.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 17 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item Historical remarks of the introduction (Gauss, Jacobi, von Neumann's analysis of round-off in Gaussian
+elimination, Givens and Householder): not mathematical claims; the reductions of Givens and Householder are in
+Ch.~18.
+\item Gaussian elimination is a direct method (Ch.~4).
+\item ``In $k$-digit floating point arithmetic the relative error in $b$ can be as large as $10^{-k}$'': a fact about
+computer arithmetic, not proved in the book.
+\item ``The rate of convergence of iterative methods is slow when $\kappa(A)$ is large'': made precise only for
+steepest descent, by the upper bound (21); the matching lower bound is Ex.~\ref{gap:sdslow}.
+\item Positive matrices and ``positivity implies $\alpha>0$'' (Ch.~10, Theorem~1); proved here in
+Ex.~\ref{gap:posnorm}(c).
+\item $\nrm A=\max\abs{a_j}$ for self-adjoint $A$ (Ch.~8, Theorem~12); bounds for the Rayleigh quotient (Ch.~8, (37),
+(37)$'$).
+\item The spectral mapping theorem and the Cayley--Hamilton theorem (Ch.~6, Theorems~4 and~5).
+\item The minimizing property of the rescaled Chebyshev polynomial (29): stated without proof in the book;
+proved in Ex.~\ref{gap:chebopt}.
+\item The practical claims of Section~2 about instability and the remedy of alternating stable and unstable step
+lengths: asserted, not analyzed, in the book.
+\item ``A discretization of an operator of the form identity plus a compact operator has most of its eigenvalues
+clustered around $1$'': a statement from functional analysis, outside the book.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:cond}(c) & 1 & no & condition number (5) \\
+\ref{gap:bookex2} & 2 & no & comparison of (21) and (32) \\
+\ref{gap:program}(a)--(c) & 3 & no & algorithm (36), (52), (60) \\
+\ref{gap:program}(d), (e) & 4 & no & Theorem~4, estimate (66) \\
+\end{tabular}
+\end{center}
+
+\noindent The book's appendix of solutions has no section for Chapter~17. All other gap exercises are steps the
+text treats as clear, obvious or ``similar'', approximations written with $\simeq$, or results it states without
+proof (the minimizing property of (29), the existence and uniqueness of $Q_n$).
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~246--261).
+\begin{itemize}
+\item p.~250: the left side of (15)$'$ is printed ``$x_{x+1}$''; it is $x_{n+1}$.
+\item p.~252: ``$x=(1-s_nA)x+s_nb$'' has $1$ for $I$ (harmless).
+\item p.~253: ``$\abs{T_n(u)}\le1$'' after (29) should have $T_N$ (harmless).
+\item p.~255: the claim that $s>2/(M+m)$ makes $I-sA$ have eigenvalues greater than $1$ in absolute value is
+inexact; the condition is $s>2/\beta$ (an imprecision rather than a misprint).
+\item p.~255: (34) is to be used ``for $n>1$''; it should be $n\ge1$.
+\item p.~256: after (34)$'$, only the starting value $Q_0=P_0$ is mentioned; $Q_1=P_1$ is also needed (an omission).
+\item p.~258: ``For $n=1$, $d_1=0$'' should be ``for $n=0$, $d_0=0$''.
+\item p.~260: (61) has an extra factor $a_j$; it should read $\nrm{r_n}^2\le\sum w_j^2Q^2(a_j)$, and it follows from
+(43), not from (45).
+\item p.~261: in (65) the factors should be $\abs{1-1/a_j}$, the product over $j=1,\dots,k$.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:cond} (a) $\alpha=1$ with eigenvector $(1,-1)$, $\beta=3$ with eigenvector $(1,1)$; $\kappa(A)=3$.
+(b) $x=(1,1)$, $\delta x=\frac1{10}(1,-1)$; the ratio (4) is $\frac1{10}\big/\frac1{30}=3=\kappa$, the worst case.
+(c) $x=(1,-1)$, $\delta x=\frac1{30}(1,1)$; the ratio is $\frac1{30}\big/\frac1{10}=\frac13=1/\kappa$.
+
+\ans{w:functional} $E(y)=y_1^2+y_1y_2+y_2^2-3y_1$ and $\frac12(x,b)=3$. At $(0,0)$, $(1,0)$, $(2,0)$, $(3,0)$,
+$(1,-1)$, $x$: $E=0,-2,-2,0,-2,-3$ and $F=3,1,1,3,1,0$. $\grad E(y)=(2y_1+y_2-3,\ y_1+2y_2)=Ay-b$.
+
+\ans{w:sdrun} $r_0=(-3,0)$, $s_0=\frac9{18}=\frac12$, $x_1=(\frac32,0)$; $r_1=(0,\frac32)$, $s_1=\frac12$,
+$x_2=(\frac32,-\frac34)$; $r_2=(-\frac34,0)$. $E(x_0),E(x_1),E(x_2)=0,-\frac94,-\frac{45}{16}$.
+
+\ans{w:sdbounds} $e_0=(-2,1)$, $e_1=(-\frac12,1)$, $e_2=(-\frac12,\frac14)$; $\nrm{e_n}^2=5,\frac54,\frac5{16}$;
+$F(x_n)=3,\frac34,\frac3{16}$. (17): $\frac13\le\frac12\le1$. $F$ drops by the factor $\frac14\le\frac23=1-\frac1\kappa$ in
+each step. The bounds (20) are $3,2,\frac43$ and the bounds (21) are $6,4,\frac83$. The factor
+$\frac14=\bigl(\frac{\kappa-1}{\kappa+1}\bigr)^2$ is the worst case of Ex.~\ref{gap:sdslow}.
+
+\ans{w:sdlucky} $e_0=(1,1)$, an eigenvector of $A$ for $\beta=3$; $r_0=(3,3)$, $s_0=\frac{18}{54}=\frac13$,
+$x_1=(2,-1)=x$.
+
+\ans{w:chebvals} (a) $T_2(\frac12)=-\frac12=\cos\frac{2\pi}3$, $T_3(\frac12)=-1=\cos\pi$. (b) $\pm\frac{\sqrt2}2$, that is
+$\cos\frac\pi4$ and $\cos\frac{3\pi}4$. (c) $2$, $7$, $26$.
+
+\ans{w:chebone} $P_1(a)=1-\frac a2$, with $P_1(1)=\frac12$, $P_1(3)=-\frac12$; the largest absolute value on $[1,3]$
+is $\frac12=1/T_1(2)$. The root is $2$, so $s_0=\frac12$. $x_1=(\frac32,0)$, $e_1=(-\frac12,1)$,
+$\nrm{e_1}/\nrm{e_0}=\frac12$: equality in (30).
+
+\ans{w:chebtwo} $P_2(a)=\frac17(7-8a+2a^2)$, $P_2(0)=1$. $P_2(1)=\frac17$, $P_2(2)=-\frac17$, $P_2(3)=\frac17$; the
+largest absolute value on $[1,3]$ is $\frac17=1/T_2(2)$. Roots $s_0^{-1}=2-\frac{\sqrt2}2$, $s_1^{-1}=2+\frac{\sqrt2}2$;
+$s_0=\frac{4+\sqrt2}7\approx0.773$, $s_1=\frac{4-\sqrt2}7\approx0.369$; $s_0+s_1=\frac87$, $s_0s_1=\frac27$.
+
+\ans{w:chebrun} (a) $x_1=(3s_0,0)=\bigl(\frac{3(4+\sqrt2)}7,0\bigr)$ and
+$x_2=\bigl(3(s_0+s_1)-6s_0s_1,\,-3s_0s_1\bigr)=(\frac{12}7,-\frac67)$.
+(b) $A^2=\begin{psmallmatrix}5&4\\4&5\end{psmallmatrix}$ and $P_2(A)=\frac17(7I-8A+2A^2)=\frac17I$, so
+$e_2=\frac17e_0=(-\frac27,\frac17)$, in agreement with (a). $\nrm{e_2}=\frac{\sqrt5}7=\nrm{e_0}/T_2(2)$: equality in
+(30). Steepest descent gave $\nrm{e_2}=\frac{\sqrt5}4$.
+(c) $x_1$ changes to $\bigl(\frac{3(4-\sqrt2)}7,0\bigr)$; $x_2$ does not change.
+
+\ans{w:chebstable} $I-s_0A$: $\frac{3-\sqrt2}7\approx0.227$ and $-\frac{5+3\sqrt2}7\approx-1.320$, so its norm is about
+$1.320>1$. $I-s_1A$: $\frac{3+\sqrt2}7\approx0.631$ and $\frac{3\sqrt2-5}7\approx-0.108$, so its norm is about $0.631$.
+$s_1<\frac12<\frac23<s_0$, where $\frac12=2/(M+m)$ and $\frac23=2/\beta$. Both products are $\frac17$.
+
+\ans{w:chebloose} $\frac{M+m}{M-m}=\frac43$, $T_2(\frac43)=\frac{23}9$, $P_2(a)=\frac1{23}(23-32a+8a^2)$. On
+$[\frac12,\frac72]$ the largest absolute value is $\frac9{23}$, taken at $a=\frac12,2,\frac72$. $P_2(1)=P_2(3)=-\frac1{23}$,
+so $P_2(A)=-\frac1{23}I$, $e_2=-\frac1{23}e_0=(\frac2{23},-\frac1{23})$, $x_2=(\frac{48}{23},-\frac{24}{23})$, and
+$\nrm{e_2}/\nrm{e_0}=\frac1{23}$, below the bound $\frac9{23}$.
+
+\ans{w:uvw} $(u_0,v_0,w_0)=(-\frac12,1,0)$, $(u_1,v_1,w_1)=(-\frac47,\frac87,-\frac17)$,
+$(u_2,v_2,w_2)=(-\frac7{13},\frac{14}{13},-\frac1{13})$; $v_n+w_n=1$ each time. $t_n/t_{n+1}=\frac12,\frac27,\frac7{26}
+\approx0.5,\ 0.286,\ 0.269$.
+
+\ans{w:threerec} $(-\frac47a+\frac87)(1-\frac a2)-\frac17=\frac17(7-8a+2a^2)$.
+$P_3(a)=(-\frac7{13}a+\frac{14}{13})P_2(a)-\frac1{13}P_1(a)=1-\frac{45}{26}a+\frac{12}{13}a^2-\frac2{13}a^3$;
+$P_3(1)=\frac1{26}$, $P_3(3)=-\frac1{26}$.
+
+\ans{w:threerun} $x_1=(\frac32,0)$, $x_2=(\frac{12}7,-\frac67)$, $x_3=(\frac{51}{26},-\frac{12}{13})$;
+$e_1=(-\frac12,1)$, $e_2=(-\frac27,\frac17)$, $e_3=(-\frac1{26},\frac1{13})$;
+$\nrm{e_n}=\sqrt5,\frac{\sqrt5}2,\frac{\sqrt5}7,\frac{\sqrt5}{26}$. Equality holds because the eigenvalues $1$ and $3$ are the
+endpoints of $[m,M]$, where $\abs{P_n}=1/t_n$; so $P_n(A)$ multiplies each eigenvector by $\pm1/t_n$.
+
+\ans{w:threecompare} $x_1=(\frac32,0)$ is the result of the scheme with $N=1$, and $x_2=(\frac{12}7,-\frac67)$ is the
+last iterate of the scheme with $N=2$. The intermediate iterate of the scheme with $N=2$,
+$\bigl(\frac{3(4\pm\sqrt2)}7,0\bigr)$, does not occur. By (35) and (24), $x_n$ is the last iterate of the scheme with
+$N=n$.
+
+\ans{w:polysp} $w_1=w_2=-\frac3{\sqrt2}$, both nonzero, and $a_1\ne a_2$. $\br{Q,R}=\frac92\bigl(Q(1)R(1)+3Q(3)R(3)\bigr)$.
+$\br{1,1}=18$, $\br{a,1}=45$, $\br{a,a}=126$. From (40): $Ar_0=(-6,-3)$, $A^2r_0=(-15,-12)$,
+$(r_0,Ar_0)=18$, $(Ar_0,Ar_0)=45$, $(Ar_0,A^2r_0)=126$.
+
+\ans{w:q1q2} (a) $c=-\frac{18}{45}=-\frac25$, $Q_1(a)=1-\frac25a$, $Q_1(1)=\frac35$, $Q_1(3)=-\frac15$,
+$Q_1(A)r_0=(-\frac35,\frac65)$ with norm $\frac3{\sqrt5}<3=\nrm{r_0}$.
+(b) $Q(0)=1$; $Q(1)=Q(3)=0$, so $\br{Q,R}=0$ for every $R$ by (44), and $Q(A)r_0=0$.
+
+\ans{w:cgrun} $Ar_0=(-6,-3)$, $c_0=\frac{45}{18}=\frac52$, $b_0=-\frac52$, $(s_0,p_0,q_0)=(-\frac25,1,0)$,
+$x_1=(\frac65,0)$, $r_1=(-\frac35,\frac65)$. $Ar_1=(0,\frac95)$, $c_1=\frac{81/25}{54/25}=\frac32$,
+$d_1=\frac{-27/5}{18}=-\frac3{10}$, $b_1=-\frac65$, $(s_1,p_1,q_1)=(-\frac56,\frac54,-\frac14)$, $x_2=(2,-1)=x$, $r_2=0$.
+
+\ans{w:cgcheck} (a) $r_0-\frac25Ar_0=(-\frac35,\frac65)=r_1$. (b) $(-\frac56a+\frac54)(1-\frac25a)-\frac14=1-\frac43a+\frac13a^2
+=\frac13(a-1)(a-3)$. (c) $(-\frac35)(-6)+\frac65(-3)=0$. (d) Here $\nrm{r_1}=\frac3{\sqrt5}\approx1.342$ and
+$F(x_1)=\frac{21}{25}$; steepest descent has $\nrm{r_1}=\frac32$ and $F(x_1)=\frac34$. Each method is better on the quantity
+it minimizes.
+
+\ans{w:cgearly} $r_0=(3,3)=3\sqrt2\,f_2$, so $w_1=0$, $w_2=3\sqrt2$: the hypothesis that no $w_j$ vanishes fails.
+$c_0=\frac{162}{54}=3$, $s_0=-\frac13$, $x_1=x_0-\frac13r_0=(2,-1)=x$, $r_1=0$. For $n=1$ both quotients in (60) are
+$\frac00$.
+
+\ans{w:cgthree} $r_0=(-4,0,0)$, $Br_0=(-8,-4,-4)$, $c_0=\frac{96}{32}=3$, $(s_0,p_0,q_0)=(-\frac13,1,0)$,
+$x_1=(\frac43,0,0)$, $r_1=(-\frac43,\frac43,\frac43)$. $Br_1=(0,\frac83,\frac83)$, $c_1=2$, $d_1=-\frac23$, $b_1=-\frac43$,
+$(s_1,p_1,q_1)=(-\frac34,\frac32,-\frac12)$, $x_2=(3,-1,-1)$, $r_2=0$. Two steps, not three: $B$ has only two
+distinct eigenvalues. $Q_1=1-\frac a3$ and $(-\frac34a+\frac32)(1-\frac a3)-\frac12=1-\frac54a+\frac14a^2=(1-a)(1-\frac a4)$.
+
+\end{document}

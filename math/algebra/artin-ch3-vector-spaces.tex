@@ -1,0 +1,818 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\B}{\mathbf{B}}
+\newcommand{\E}{\mathbf{E}}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Span}{Span}
+\DeclareMathOperator{\cof}{cof}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Artin, \emph{Algebra} (2nd ed.), Chapter 3\\[2pt]
+\large Vector Spaces\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, proposition, theorem and corollary of Chapter~3 is stated with the book's
+numbering. Section $k$ here is Artin's \S3.$k$. Each result is followed by an outline of the book's
+argument when the argument has steps worth separating. Every step the book skips (``it is easy
+to check'', ``the proof carries over'', ``we omit'', ``very elementary'', ``though we haven't verified
+this'', or a result stated with $\square$ and no proof) is marked \gapref{gap:nullspace} and points
+to a numbered \emph{gap exercise}. Gap exercises are numbered by section, so Exercise~4.3 belongs to
+\S3.4. Doing every gap exercise in a section gives a complete proof of that section's results, using
+only earlier material (Chapters~1--2 and earlier gap exercises).
+
+\textbf{Warning about the book's exercise numbering.} Artin's end-of-chapter exercises for
+Chapter~3 are grouped as Section~1 Fields, 2 Vector Spaces, 3 Bases and Dimension, 4 Computing with
+Bases, 5 Direct Sums, 6 Infinite-Dimensional Spaces. This is offset from the text sections (\S3.1
+has no exercise group), so ``Book Ex.~4.1'' belongs to \S3.5 of the text. Gap exercises here
+follow the \emph{text} sections.
+
+Chapter~1 results cited: Cor.~1.2.14 (a homogeneous system with more unknowns than equations
+has a nontrivial solution), Thm.~1.2.21 (for square $A$: invertible $\iff AX=B$ uniquely
+solvable for all $B$ $\iff AX=0$ only trivially), Thm.~1.4.9 ($\det AB=\det A\det B$) and
+Thm.~1.6.9 ($\cof(A)A=A\cof(A)=(\det A)I$).
+
+%======================================================================
+\section{Subspaces of $\R^n$ (\S3.1)}
+%======================================================================
+
+\begin{defn}{Definition (operations on $\R^n$; subspace)}
+$\R^n$ carries vector addition and scalar multiplication, both computed entrywise (3.1.1). A subset
+$W\subseteq\R^n$ is a \emph{subspace} if (a) $w,w'\in W\Rightarrow w+w'\in W$; (b) $w\in W$, $c\in\R\Rightarrow cw\in W$;
+(c) $0\in W$ (3.1.2). Equivalently (3.1.3): $W\ne\emptyset$ and every linear combination
+$c_1w_1+\dots+c_nw_n$ of elements of $W$ lies in $W$. $\{0\}$ and $\R^n$ are subspaces; any other
+subspace is \emph{proper}.
+\end{defn}
+
+\begin{gap}[Equivalence of (3.1.2) and (3.1.3)]\label{gap:313}
+Prove that (3.1.2) and (3.1.3) are equivalent. For (3.1.3)$\Rightarrow$(c), use $0=0\cdot w$ for
+some $w\in W$. For (3.1.2)$\Rightarrow$(3.1.3), induct on the number $n$ of terms.
+\end{gap}
+
+\begin{result}{Example (nullspace)}
+For an $m\times n$ real matrix $A$, $\{X\in\R^n:AX=0\}$ is a subspace, the \emph{nullspace} of $A$.
+\end{result}
+
+\begin{gap}\label{gap:nullspace}
+The book checks the three conditions in one line each. Name the matrix identities used:
+$A(X+Y)=AX+AY$ and $A(cX)=c(AX)$ (distributivity and scalar compatibility of matrix multiplication).
+Show also that the solution set of $AX=B$ with $B\ne0$ is \emph{never} a subspace.
+\end{gap}
+
+\begin{defn}{Definition (subspace spanned by one vector)}
+For $w\ne0$, $\{cw:c\in\R\}$ is the subspace \emph{spanned} by $w$, a line through the origin.
+\end{defn}
+
+\begin{result}{Proposition 3.1.4}
+Let $W$ be a proper subspace of $\R^2$ and $w\ne0$ in $W$. Then $W=\{cw:c\in\R\}$. Distinct proper
+subspaces meet only in $0$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item A line $\R w$ is spanned by any of its nonzero vectors. So two lines sharing a nonzero vector
+are equal \gapref{gap:line}.
+\item If $W\ne\{0\}$, $W\supseteq W_1=\R w_1$. If $W\ne W_1$, pick $w_2\in W\setminus W_1$. Then $W_1\cap W_2=\{0\}$, so neither of
+$w_1,w_2$ is a multiple of the other. The matrix $A=[A_1|A_2]$ of their coordinate vectors has
+$\det A\ne0$, so $AX=B$ is solvable for every $B$, and $W=\R^2$ \gapref{gap:314det}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}\label{gap:line}
+Show that if $w'=cw$ with $c\ne0$ then $\R w=\R w'$ (write $aw=(ac^{-1})w'$). Deduce: two lines that share a
+nonzero vector are equal, so distinct lines meet only in $0$.
+\end{gap}
+
+\begin{gap}[The determinant step]\label{gap:314det}
+\begin{enumerate}[(a)]
+\item Show that two vectors $(a,c)^t,(b,d)^t\in\R^2$ are proportional (one a multiple of the other)
+iff $ad-bc=0$. Treat the case where one of them is zero separately.
+\item Why are $w_1,w_2$ not proportional? ($w_2\notin W_1$, and $w_1\notin\R w_2$ by Ex.~\ref{gap:line}.)
+\item From $\det A\ne0$, conclude $AX=B$ has a solution for every $B$ (Thm.~1.6.9 or Thm.~1.2.21), and
+read off $v=w_1x_1+w_2x_2$. Why does that put $v$ in $W$?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Fields (\S3.2)}
+%======================================================================
+
+\begin{defn}{Definition (subfield of $\C$) (3.2.1)}
+$F\subseteq\C$ is a \emph{subfield} if it is closed under $+$, negation, $\times$, and inverses of nonzero
+elements, and contains $1$. Equivalently, $F$ is a subgroup of $\C^+$ and $F\setminus\{0\}$ is a subgroup
+of $\C^\times$. Examples: $\R$, $\Q$, $\Q[\sqrt2]=\{a+b\sqrt2:a,b\in\Q\}$.
+\end{defn}
+
+\begin{gap}[Claims stated without proof]\label{gap:subfield}
+\begin{enumerate}[(a)]
+\item Show the axioms imply $0=1-1\in F$, and prove the stated equivalence with the two subgroup
+conditions. (Why is $F\setminus\{0\}$ nonempty?)
+\item (Cf.\ Book Ex.~1.1.) Show $\Q[\sqrt2]$ is a subfield of $\C$. For inverses use
+$(a+b\sqrt2)(a-b\sqrt2)=a^2-2b^2$, and show $a^2-2b^2\ne0$ unless $a=b=0$, using the irrationality of $\sqrt2$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition 3.2.2 (field)}
+A \emph{field} is a set $F$ with laws $+$ and $\times$ such that (i) $F$ is an abelian group $F^+$ under
+$+$, with identity $0$; (ii) $\times$ is commutative and makes $F\setminus\{0\}$ an abelian group $F^\times$, with
+identity $1$; (iii) $a(b+c)=ab+ac$ for all $a,b,c$.
+\end{defn}
+
+\begin{result}{Lemma 3.2.3}
+(a) $0\ne1$. (b) $a0=0=0a$ for all $a$. (c) Multiplication on all of $F$ is associative, and $1$ is an
+identity.
+\end{result}
+
+\begin{gap}[Filling in Lemma 3.2.3 and the basic rules]\label{gap:323}
+\begin{enumerate}[(a)]
+\item In (a), ``Axiom (ii) implies $1\ne0$'': explain. ($1$ is an element of the group
+$F\setminus\{0\}$, and a group is nonempty.) Note that axiom (ii) also silently says $F\setminus\{0\}$ is
+\emph{closed} under $\times$: $a,b\ne0\Rightarrow ab\ne0$.
+\item In (b), the book only proves $a0=0$. Derive $0a=0$ from commutativity of $\times$. Commutativity
+on all of $F$ is part of axiom (ii).
+\item Derive the right distributive law $(b+c)a=ba+ca$ and the rules $(-a)b=-(ab)$, $(-1)a=-a$,
+$(-a)(-b)=ab$.
+\item Show: $ab=0\Rightarrow a=0$ or $b=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (prime field)}
+For a prime $p$, $\F_p=\Z/p\Z=\{\bar0,\bar1,\dots,\overline{p-1}\}$ (3.2.4) with the laws of \S2.9.
+\end{defn}
+
+\begin{result}{Theorem 3.2.5}
+For a prime $p$, every nonzero class mod $p$ has a multiplicative inverse. So $\F_p$ is a field of
+order $p$. Equivalently (3.2.6): if $p\nmid a$, there is $b$ with $ab\equiv1\pmod p$.
+\end{result}
+
+\begin{result}{Proposition 3.2.7 (Cancellation Law in $\F_p$)}
+(a) $ab=0\Rightarrow a=0$ or $b=0$. (b) If $a\ne0$ and $ab=ac$, then $b=c$.
+\end{result}
+
+\begin{outline}
+Theorem~3.2.5: the powers $1,a,a^2,\dots$ cannot all be distinct in the finite set $\F_p$. So
+$a^m=a^n$ with $m<n$; cancel $a^m$ (Prop.~3.2.7(b)) to get $1=a^{n-m}$, hence $a^{-1}=a^{n-m-1}$.
+\end{outline}
+
+\begin{gap}[Completing Theorem 3.2.5: why $\F_p$ is a field]\label{gap:Fpfield}
+\begin{enumerate}[(a)]
+\item Prop.~3.2.7(a) is Cor.~2.3.7 translated. Do the translation carefully, and derive (b) from (a)
+using the distributive law in $\Z/p\Z$ (Ex.~9.4 of the Chapter~2 guide).
+\item The book cancels $a^m$ from $a^m=a^n$. Why is $a^m\ne0$? (Induct with Prop.~3.2.7(a).)
+\item Check every axiom of Definition~3.2.2 for $\F_p$. Which come from \S2.9 (the ring laws for
+$\Z/n\Z$)? Where is $p>1$ needed ($\bar0\ne\bar1$)? Show $\F_p\setminus\{0\}$ is closed under
+multiplication (Prop.~3.2.7(a)), so that it is a group with the inverses just found.
+\item Show that $\Z/n\Z$ is \emph{not} a field when $n>1$ is composite, and that $\bar2$ has no inverse mod $6$.
+\item (= Book Ex.~1.2) Find $5^{-1}$ in $\F_7,\F_{11},\F_{13},\F_{17}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The worked examples after (3.2.6)]\label{gap:powers13}
+\begin{enumerate}[(a)]
+\item In $\F_{13}$, check that $3$ has order $3$ and $3^{-1}=3^2=9$, and that the powers of $6$ run through
+all $12$ nonzero classes.
+\item If $a\in\F_p^\times$ has order $r$, show $a^{-1}=a^{r-1}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (linear algebra over any field)}
+``One can operate with matrices whose entries are in a field, and the discussion of Chapter~1 can be
+repeated with no essential change.''
+\end{result}
+
+\begin{gap}[What ``no essential change'' requires]\label{gap:ch1field}
+Go through the proofs of Cor.~1.2.14, Thm.~1.2.21, Thm.~1.4.9 and Thm.~1.6.9. List each property of
+$\R$ that is used, and check that every one is a field axiom or a consequence of one
+(Ex.~\ref{gap:323}). In particular: row reduction divides only by nonzero pivots; the determinant
+uses only $+$ and $\times$. Is any order property ($<$) of $\R$ used?
+\end{gap}
+
+\begin{result}{Corollary 3.2.8}
+Let $AX=B$ be a system of $n$ equations in $n$ unknowns over $\F_p$, and $\delta=\det A$. If $\delta\ne0$, the
+system has a unique solution in $\F_p$.
+\end{result}
+
+\begin{gap}[Stated with no proof; the worked example]\label{gap:328}
+\begin{enumerate}[(a)]
+\item Prove Cor.~3.2.8: over $\F_p$, $\delta^{-1}\cof(A)$ is a two-sided inverse of $A$ by Thm.~1.6.9 (valid over
+any field by Ex.~\ref{gap:ch1field}), so $X=A^{-1}B$ is the unique solution.
+\item The book also argues via integer matrices. Explain why $\cof(A)A=\delta I$ for an integer matrix
+implies the same identity for the reduced matrix mod $p$. (The map $\Z\to\F_p$ respects $+$ and $\times$,
+Lemma~2.9.6, and each entry of $\cof(A)A$ is a polynomial in the entries of $A$.)
+\item For $A=\begin{psmallmatrix}8&3\\2&6\end{psmallmatrix}$ and $B=\begin{psmallmatrix}3\\-1\end{psmallmatrix}$: check
+$\det A=42$, and in $\F_{13}$ check $\det A=3$, $3^{-1}=9$, $A^{-1}=9\begin{psmallmatrix}6&-3\\-2&8\end{psmallmatrix}=\begin{psmallmatrix}2&-1\\8&7\end{psmallmatrix}$,
+and $X=\begin{psmallmatrix}7\\4\end{psmallmatrix}$. Verify $AX=B$ in $\F_{13}$ directly.
+\item Show the system has no solution in $\F_2$ or $\F_3$, but has solutions in $\F_7$ (count them), even though
+$\det A=0$ there.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition ($\GL_n(\F_p)$, $\SL_n(\F_p)$)}
+The invertible $n\times n$ matrices over $\F_p$, and those of determinant $1$.
+\end{defn}
+
+\begin{result}{Claim (3.2.9)}
+$\GL_2(\F_2)$ has six elements,
+\[
+I,\ \begin{psmallmatrix}0&1\\1&1\end{psmallmatrix},\ \begin{psmallmatrix}1&1\\1&0\end{psmallmatrix},\
+\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix},\ \begin{psmallmatrix}1&0\\1&1\end{psmallmatrix},\ \begin{psmallmatrix}1&1\\0&1\end{psmallmatrix},
+\]
+listed to match $1,x,x^2,y,xy,x^2y$ in $S_3$. So $\GL_2(\F_2)\approx S_3$.
+\end{result}
+
+\begin{gap}\label{gap:GL2F2}
+\begin{enumerate}[(a)]
+\item Show these are exactly the invertible $2\times2$ matrices over $\F_2$ (of the $16$ matrices, exactly the
+ones with $\det=1$).
+\item With $x=\begin{psmallmatrix}0&1\\1&1\end{psmallmatrix}$ and $y=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$, verify
+$x^3=I$, $y^2=I$, $yx=x^2y$, and that $x^2,xy,x^2y$ are the listed matrices.
+\item Conclude $\GL_2(\F_2)\approx S_3$. Define the map on the six elements, and argue that it is a
+homomorphism because both groups are computed by the same rules (2.2.6). Alternatively, note that
+$\GL_2(\F_2)$ permutes the three nonzero vectors of $\F_2^2$.
+\item Check that $\GL_n(\F_p)$ and $\SL_n(\F_p)$ are groups (Ex.~\ref{gap:ch1field} and Thm.~1.4.9).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (characteristic)}
+The \emph{characteristic} of $F$ is the order of $1$ in $F^+$ if finite, and $0$ otherwise.
+\end{defn}
+
+\begin{result}{Lemma 3.2.10}
+The characteristic of a field is $0$ or a prime.
+\end{result}
+
+\begin{gap}\label{gap:char}
+Write $\underline k=1+\dots+1$ ($k$ terms).
+\begin{enumerate}[(a)]
+\item Prove $\underline k\,\underline l=\underline{kl}$ and $\underline k+\underline l=\underline{k+l}$ for positive integers (distributive law and induction).
+\item In the proof, why are $\underline r,\underline s$ nonzero when $1<r,s<m$? (Prop.~2.4.2(c): $\underline 0,\dots,\underline{m-1}$ are
+distinct.) Why does $\underline r\,\underline s=\underline m=0$ contradict axiom (ii)? (See Ex.~\ref{gap:323}(a).)
+\item Why can the characteristic not be $1$?
+\item Show subfields of $\C$ have characteristic $0$ and $\F_p$ has characteristic $p$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.2.11 (structure of $\F_p^\times$)}
+$\F_p^\times$ is cyclic of order $p-1$. (Proof deferred to Theorem~15.7.3.) A generator is a
+\emph{primitive root} mod $p$. If $a$ is a primitive root,
+$\F_p^\times=\{1,2,\dots,p-1\}=\{1,a,\dots,a^{p-2}\}$ (3.2.13).
+\end{result}
+
+\begin{gap}[The numerical claims]\label{gap:primroot}
+\begin{enumerate}[(a)]
+\item Check that the primitive roots mod $7$ are exactly $3,5$, that the powers of $3$ are $1,3,2,6,4,5$ (3.2.12),
+and that there are exactly four primitive roots mod $11$ (namely $2,6,7,8$).
+\item \emph{Assuming} Theorem~3.2.11, show the number of primitive roots mod $p$ is the number of
+$k\in\{1,\dots,p-1\}$ with $\gcd(k,p-1)=1$ (Prop.~2.4.3). Check against $p=7,11$.
+\item (= Book Ex.~1.8(a)) Without Theorem~3.2.11, prove Fermat: $a^p\equiv a$ (mod $p$), by Lagrange on $\F_p^\times$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Vector spaces (\S3.3)}
+%======================================================================
+
+\begin{defn}{Definition 3.3.1 (vector space)}
+A \emph{vector space over $F$} is a set $V$ with addition $V\times V\to V$ and scalar multiplication
+$F\times V\to V$ such that $V^+$ is an abelian group with identity $0$; $1v=v$; $(ab)v=a(bv)$; and
+$(a+b)v=av+bv$, $a(v+w)=av+aw$. Example: $F^n$ with entrywise operations.
+\end{defn}
+
+\begin{gap}[Basic consequences, used everywhere; = Book Ex.~2.1(a)]\label{gap:vsrules}
+Prove $0_Fv=0_V$, $c0_V=0_V$, $(-1)v=-v$, and $cv=0\Rightarrow c=0$ or $v=0$. \emph{Hint:} for the first,
+$0v=(0+0)v=0v+0v$, then cancel in $V^+$. For the last, multiply by $c^{-1}$.
+\end{gap}
+
+\begin{result}{Examples 3.3.2}
+The following are real vector spaces: (a) $\C$, with real scalars; (b) real polynomials; (c) continuous
+functions $\R\to\R$; (d) solutions of $\frac{d^2y}{dt^2}=-y$.
+\end{result}
+
+\begin{gap}\label{gap:332}
+Verify the axioms for (a)--(c). For (d), show the solution set is a subspace of $C^2(\R)$: the equation is
+linear. Also show $F^n$ satisfies Definition~3.3.1.
+\end{gap}
+
+\begin{defn}{Definition (subspace, proper; isomorphism)}
+A \emph{subspace} $W\subseteq V$ is a nonempty subset closed under $+$ and scalar multiplication. It is
+\emph{proper} if $W\ne V$ and $W\ne\{0\}$. An \emph{isomorphism} $\varphi:V\to V'$ of vector spaces over $F$ is a
+bijection with $\varphi(v+w)=\varphi(v)+\varphi(w)$ and $\varphi(cv)=c\varphi(v)$ (3.3.5).
+\end{defn}
+
+\begin{gap}[Subspaces are vector spaces; = Book Ex.~2.1(b)]\label{gap:subsp}
+\begin{enumerate}[(a)]
+\item Show a subspace contains $0$ and is closed under negation (Ex.~\ref{gap:vsrules}). Show it is a vector
+space with the induced laws, and compare with (3.1.2).
+\item Show the solutions of (3.3.2)(d) form a proper subspace of the continuous functions. (Exhibit a
+continuous function that is not a solution, and a nonzero solution.)
+\item Show the inverse of an isomorphism is an isomorphism, and that composites of isomorphisms are
+isomorphisms (cf.\ Lemma~2.6.2).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 3.3.3}
+Every proper subspace $W$ of $F^2$ is $\{cw\}$ for a single nonzero $w$; distinct proper subspaces meet only
+in $0$.
+\end{result}
+
+\begin{gap}[``The proof of Proposition 3.1.4 carries over'']\label{gap:333}
+Redo Ex.~\ref{gap:line} and Ex.~\ref{gap:314det} over an arbitrary field $F$. Check that every step uses only
+field axioms. Part (a) of Ex.~\ref{gap:314det} needs division by a nonzero entry, and part (c) needs
+Thm.~1.2.21 over $F$ (Ex.~\ref{gap:ch1field}). Nothing used that $F=\R$.
+\end{gap}
+
+\begin{result}{Example 3.3.4}
+$\F_p^2$ has exactly $p+1$ proper subspaces.
+\end{result}
+
+\begin{gap}\label{gap:334}
+Justify the count. Each proper subspace contains exactly $p-1$ nonzero vectors (why are the multiples
+$cw$, $c\ne0$, distinct?), and by Prop.~3.3.3 these sets partition the $p^2-1$ nonzero vectors. Then
+$(p^2-1)/(p-1)=p+1$. List the $3$ proper subspaces of $\F_2^2$.
+\end{gap}
+
+\begin{result}{Examples 3.3.6}
+(a) $F^{n\times n}\approx F^{n^2}$. (b) $\R^2\to\C$, $(a,b)\mapsto a+bi$, is an isomorphism of real vector spaces.
+\end{result}
+
+\begin{gap}\label{gap:336}
+Write down both isomorphisms explicitly (for (a), list the entries in a fixed order). Check (3.3.5) and
+bijectivity.
+\end{gap}
+
+%======================================================================
+\section{Bases and dimension (\S3.4)}
+%======================================================================
+
+\begin{defn}{Definition (linear combination, hypervector, span)}
+For an ordered set $S=(v_1,\dots,v_n)$, a \emph{linear combination} is $v_1x_1+\dots+v_nx_n$ (3.4.1), written $SX$ with
+$X=(x_1,\dots,x_n)^t$ (3.4.2). Scalars may be written on either side. $\Span S$ is the set of all linear combinations.
+\end{defn}
+
+\begin{gap}[``forms a subspace'']\label{gap:span}
+Show $\Span S$ is a subspace. Check that $SX+SY=S(X+Y)$ and $c(SX)=S(cX)$ (a hypervector multiplies column
+vectors linearly). Verify (3.4.4): $w_1=(1,0,1)^t$ and $w_2=(1,2,0)^t$ solve $2x_1-x_2-2x_3=0$, and
+$w_1y_1+w_2y_2=(y_1+y_2,\,2y_2,\,y_1)^t$.
+\end{gap}
+
+\begin{result}{Lemma 3.4.5}
+If $S\subseteq W$ for a subspace $W$, then $\Span S\subseteq W$.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:345}
+Prove Lemma~3.4.5 (3.1.3 holds for $W$ by Ex.~\ref{gap:313}). Conclude that $\Span S$ is the smallest subspace containing
+the vectors of $S$.
+\end{gap}
+
+\begin{defn}{Definition (column space)}
+The subspace of $F^m$ spanned by the columns of an $m\times n$ matrix $A$.
+\end{defn}
+
+\begin{result}{Proposition 3.4.6}
+$AX=B$ has a solution $X\in F^n$ iff $B$ is in the column space of $A$.
+\end{result}
+
+\begin{remark}
+The book says ``a solution for $X$ in $F^m$''; it should be $F^n$, since $A$ is $m\times n$. The book's proof also only
+spells out ``$\Rightarrow$''.
+\end{remark}
+
+\begin{gap}\label{gap:346}
+Prove $AX=A_1x_1+\dots+A_nx_n$ from the definition of matrix multiplication, and write out both directions of
+Prop.~3.4.6.
+\end{gap}
+
+\begin{defn}{Definition 3.4.8 (linear relation, independence)}
+A \emph{linear relation} is an equation $v_1x_1+\dots+v_nx_n=0$ (3.4.7). $S$ is \emph{independent} if the only relation
+$SX=0$ is $X=0$; otherwise it is \emph{dependent}. An independent set has no repetitions and contains no zero vector.
+\end{defn}
+
+\begin{result}{Lemma 3.4.9}
+(a) $(v_1)$ is independent iff $v_1\ne0$. (b) $(v_1,v_2)$ is independent iff neither is a multiple of the other.
+(c) Any reordering of an independent set is independent.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:349}
+Prove Lemma~3.4.9. For (a) use Ex.~\ref{gap:vsrules}. The book's (b) says ``if''; prove ``if and only if''. For
+the ``only if'' direction, note that $v_1=cv_2$ gives the relation $v_1-cv_2=0$. Also check the two remarks
+in the definition (no repetitions, no zero vector).
+\end{gap}
+
+\begin{result}{Example 3.4.10}
+Let $A=\begin{psmallmatrix}1&1&2&1\\0&2&1&1\\1&0&2&3\end{psmallmatrix}$ (3.4.12), with columns the coordinate vectors of
+$v_1,\dots,v_4\in\R^3$. Then $(v_1,\dots,v_4)$ is dependent, and $(v_1,v_2,v_3)$ is independent (indeed a
+basis of $\R^3$).
+\end{result}
+
+\begin{gap}\label{gap:3410}
+\begin{enumerate}[(a)]
+\item Why is $(v_1,\dots,v_4)$ dependent? (Cor.~1.2.14.) Find an explicit nontrivial relation.
+\item Compute the determinant of the first three columns and confirm it is $1$. Deduce independence and the basis
+property from Thm.~1.2.21 (``the equation $A'X=B$ has a unique solution for all $B$'').
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition 3.4.13 (basis)}
+An independent set that spans $V$. The \emph{standard basis} of $F^n$ is $\E=(e_1,\dots,e_n)$.
+\end{defn}
+
+\begin{gap}[``though we haven't verified this'']\label{gap:3413}
+\begin{enumerate}[(a)]
+\item Show $(w_1,w_2)$ of (3.4.4) is a basis of $W=\{2x_1-x_2-2x_3=0\}$. It is independent by Lemma~3.4.9(b).
+To see that it spans, solve for $x_2$: a solution is $(x_1,2x_1-2x_3,x_3)^t$. Write this as $w_1y_1+w_2y_2$.
+\item Show $\E$ is a basis of $F^n$ and $v=\E X$ for the coordinate vector $X$ of $v$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 3.4.14}
+$\B$ is a basis of $V$ iff every $w\in V$ can be written as $w=\B X$ in exactly one way.
+\end{result}
+
+\begin{result}{Proposition 3.4.15}
+Let $S'=(S,w)$. (a) $\Span S=\Span S'$ iff $w\in\Span S$. (b) If $S$ is independent, then $S'$ is independent iff
+$w\notin\Span S$.
+\end{result}
+
+\begin{gap}[``very elementary, so we omit most of the proof'']\label{gap:3415}
+\begin{enumerate}[(a)]
+\item Prove (a) in both directions (Lemma~3.4.5 for one, $w\in\Span S'$ for the other).
+\item Prove the direction of (b) the book omits: if $w=SX$ then $SX-w=0$ is a nontrivial relation on $S'$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (finite-dimensional)}
+$V$ is \emph{finite-dimensional} if some finite set spans $V$; otherwise it is \emph{infinite-dimensional}.
+Conventions (3.4.17): the empty set is independent and spans $\{0\}$, so $\emptyset$ is a basis of $\{0\}$.
+\end{defn}
+
+\begin{result}{Proposition 3.4.16}
+Let $V$ be finite-dimensional and $S$ a finite spanning set. (a) If $L$ is independent, adding elements of $S$ to
+$L$ gives a basis. (b) Deleting elements of $S$ gives a basis.
+\end{result}
+
+\begin{gap}[Termination and the zero space]\label{gap:3416}
+\begin{enumerate}[(a)]
+\item In (a), if $S\subseteq\Span L$, why does $L$ span $V$? (Lemma~3.4.5 applied to the subspace $\Span L$.) Show each
+step adds an element of $S$ not previously in $L$. Why does that bound the number of steps by $|S|$?
+\item In (b), justify ``we can solve for $v_n$'' (the relevant coefficient is nonzero; divide), after reordering
+(Lemma~3.4.9(c)). Show the process stops after at most $|S|$ deletions.
+\item Explain how the conventions (3.4.17) handle $V=\{0\}$ in (b), and check that (a) works for $L=\emptyset$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3.4.18}
+If $S$ spans $V$ and $L$ is independent, both finite, then $|S|\ge|L|$.
+\end{result}
+
+\begin{outline}
+Let $S=(v_1,\dots,v_m)$ and $L=(w_1,\dots,w_n)$ with $m<n$. Write $w_j=SA_j$, so $L=SA$ with $A$ an $m\times n$ matrix (3.4.20).
+Then $LX=(SA)X=S(AX)$ \gapref{gap:assoc}. Pick $X\ne0$ with $AX=0$ (Cor.~1.2.14); then $LX=0$.
+\end{outline}
+
+\begin{gap}[``The proof is the same as for \dots\ matrices (which we omitted)'']\label{gap:assoc}
+Prove $(SA)X=S(AX)$ for a hypervector $S=(v_1,\dots,v_m)$, an $m\times n$ matrix $A$ and $X\in F^n$, by expanding both
+sides as $\sum_i\sum_j v_ia_{ij}x_j$. Which vector space axioms do you use? Also show $(SA)B=S(AB)$ for matrices
+$A,B$, which is used in \S3.5.
+\end{gap}
+
+\begin{result}{Proposition 3.4.21}
+Let $V$ be finite-dimensional. (a) Any two bases have the same number of elements. (b) If $\B$ is a basis and
+the finite set $S$ spans $V$, then $|S|\ge|\B|$, with equality iff $S$ is a basis. (c) If $L$ is independent then
+$|L|\le|\B|$, with equality iff $L$ is a basis.
+\end{result}
+
+\begin{gap}[``Parts (b) and (c) follow from (a) and 3.4.16'']\label{gap:3421}
+\begin{enumerate}[(a)]
+\item Note that the proof of (a) only treats \emph{finite} bases. It relies on the forward reference
+Cor.~3.7.7 for the fact that every basis is finite. Check that Cor.~3.7.7 does not use 3.4.21, so the argument is
+not circular.
+\item Prove (b): $|S|\ge|\B|$ by Thm.~3.4.18. If $|S|=|\B|$, shrink $S$ to a basis (Prop.~3.4.16(b)); by (a) nothing was
+removed.
+\item Prove (c) similarly with Prop.~3.4.16(a) (take the spanning set to be $\B$).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition 3.4.22 (dimension)}
+$\dim V$ is the number of elements of a basis. $\dim F^n=n$.
+\end{defn}
+
+\begin{result}{Proposition 3.4.23}
+A subspace $W$ of a finite-dimensional $V$ is finite-dimensional, $\dim W\le\dim V$, and equality holds iff $W=V$.
+\end{result}
+
+\begin{gap}\label{gap:3423}
+\begin{enumerate}[(a)]
+\item Justify ``it is obvious that an independent subset of $W$ is independent in $V$''.
+\item Why must the extension process stop? (Each step increases $|L|$, and $|L|\le\dim V$ by Thm.~3.4.18.)
+\item Show $\dim W=\dim V\Rightarrow W=V$ via Prop.~3.4.21(c). Give an example of a proper subspace of an
+\emph{infinite}-dimensional space that is ``as large'' as the space (e.g.\ $\{(0,a_1,a_2,\dots)\}\subset\R^\infty$).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Computing with bases (\S3.5)}
+%======================================================================
+
+\begin{defn}{Definition (coordinates, coordinate vector)}
+If $\B=(v_1,\dots,v_n)$ is a basis and $v=\B X$ (3.5.1), the $x_i$ are the \emph{coordinates} and $X$ is the
+\emph{coordinate vector} of $v$ with respect to $\B$ (3.5.2). The map $F^n\to V$, $X\mapsto\B X$ (3.5.3), is also denoted $\B$.
+\end{defn}
+
+\begin{result}{Proposition 3.5.4}
+For $S=(v_1,\dots,v_n)$ and $\psi(X)=SX$: (a) $\psi$ is injective iff $S$ is independent; (b) $\psi$ is surjective iff $S$
+spans $V$; (c) $\psi$ is bijective iff $S$ is a basis.
+\end{result}
+
+\begin{gap}[``This follows from the definitions'']\label{gap:354}
+Prove Prop.~3.5.4. For (a), show $\psi$ is compatible with the laws (Ex.~\ref{gap:span}), so $\psi(X)=\psi(Y)\iff\psi(X-Y)=0$,
+and injectivity is equivalent to $\ker\psi=0$. Deduce that a basis gives an isomorphism (3.5.3).
+\end{gap}
+
+\begin{result}{Corollary 3.5.5}
+Every $n$-dimensional vector space over $F$ is isomorphic to $F^n$. Moreover $F^n\not\approx F^m$ for $m\ne n$.
+\end{result}
+
+\begin{gap}[Stated with no proof; the classification]\label{gap:355}
+\begin{enumerate}[(a)]
+\item Deduce the first statement from Prop.~3.5.4(c).
+\item Show that an isomorphism $\varphi:V\to V'$ carries a basis to a basis. Deduce that isomorphic finite-dimensional
+spaces have equal dimension, so $F^n\not\approx F^m$ for $m\ne n$.
+\item Conclude: finite-dimensional spaces over $F$ are classified up to isomorphism by their dimension.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Example (bases of the solution space $W$ of $2x_1-x_2-2x_3=0$)}
+$\B=(w_1,w_2)$ with $w_1=(1,0,1)^t$, $w_2=(1,2,0)^t$, and $\B'=(w_1',w_2')$ with $w_1'=(0,2,-1)^t$, $w_2'=(1,4,-1)^t$.
+A solution has the forms (3.5.6) $(y_1+y_2,\,2y_2,\,y_1)^t=(y_2',\,2y_1'+4y_2',\,-y_1'-y_2')^t$.
+\end{result}
+
+\begin{gap}\label{gap:356}
+Check that $w_1',w_2'$ solve the equation and form a basis of $W$ (Lemma~3.4.9(b) and $\dim W=2$, Prop.~3.4.21(c)).
+Verify the second expression in (3.5.6).
+\end{gap}
+
+\begin{defn}{Definition (basechange matrix)}
+For bases $\B,\B'$, write $v_j'=v_1p_{1j}+\dots+v_np_{nj}$ (3.5.7), i.e.\ $\B'=\B P$ (3.5.8). The $j$th column of $P$ is the
+coordinate vector of $v_j'$ in the old basis $\B$. (This $P$ is the inverse of the first edition's basechange
+matrix.)
+\end{defn}
+
+\begin{result}{Proposition 3.5.9}
+(a) $P$ is invertible and uniquely determined by $\B,\B'$. (b) Given a basis $\B$, the bases of $V$ are exactly the
+sets $\B P$ with $P$ invertible $n\times n$.
+\end{result}
+
+\begin{outline}
+(a) Uniqueness from Prop.~3.4.14 (column by column). With $\B=\B'Q$: $\B=\B PQ$, and since $\B=\B I$ is the
+unique expression, $PQ=I$ \gapref{gap:359}. (b) $\B=\B'P^{-1}$, so $\B'$ spans, and having $n$ elements it is a basis
+(Prop.~3.4.21(b)).
+\end{outline}
+
+\begin{gap}\label{gap:359}
+\begin{enumerate}[(a)]
+\item Justify $\B=\B'Q=(\B P)Q=\B(PQ)$ (Ex.~\ref{gap:assoc}), and why uniqueness of coordinates gives $PQ=I$ column by
+column.
+\item The book stops at $PQ=I$. Show $QP=I$ as well: either swap roles, or cite Prop.~1.2.20 (for square matrices a
+one-sided inverse is two-sided).
+\item In (b), why are the vectors of $\B$ in $\Span\B'$? And why do we also need ``every basis is of the form $\B P$''
+(that is part (a))?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{(3.5.10)--(3.5.11): change of coordinates}
+If $v=\B X=\B'X'$, then $X'=P^{-1}X$, i.e.\ $PX'=X$. The two relations $\B'=\B P$ and $PX'=X$ each characterize $P$.
+\end{result}
+
+\begin{gap}[``Each of these properties characterizes $P$'']\label{gap:3511}
+\begin{enumerate}[(a)]
+\item Derive $X=PX'$ from $\B X=\B'X'=\B(PX')$ and uniqueness of coordinates.
+\item Show conversely: if $M$ satisfies $MX'=X$ for \emph{every} $v$, then $M=P$ (take $v=v_j'$, so $X'=e_j$).
+\item Check the book's example: $P=\begin{psmallmatrix}-1&-1\\1&2\end{psmallmatrix}$ satisfies $\B'=\B P$ for the two bases of $W$ above,
+and $PY'=Y$ matches (3.5.6).
+\item Check (3.5.12): $(e^{it},e^{-it})=(\cos t,\sin t)\begin{psmallmatrix}1&1\\i&-i\end{psmallmatrix}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{(3.5.13)}
+If $V=F^n$ and the old basis is $\E$, the basechange matrix to a basis $\B=(v_1,\dots,v_n)$ is the matrix
+$[\B]=(B_1|\cdots|B_n)$ whose columns are the coordinate vectors of the $v_j$. So $\B=\E[\B]$.
+\end{result}
+
+\begin{gap}\label{gap:3513}
+Prove (3.5.13). Deduce (= Book Ex.~3.8) that $(v_1,\dots,v_n)$ is a basis of $F^n$ iff $[\B]$ is invertible
+(Prop.~3.5.9(b) with $\B=\E$, or Thm.~1.2.21).
+\end{gap}
+
+%======================================================================
+\section{Direct sums (\S3.6)}
+%======================================================================
+
+\begin{defn}{Definition (sum of subspaces; independent subspaces)}
+$W_1+\dots+W_k=\{w_1+\dots+w_k:w_i\in W_i\}$ (3.6.2). The $W_i$ are \emph{independent} if $w_1+\dots+w_k=0$ with
+$w_i\in W_i$ forces all $w_i=0$ (3.6.3).
+\end{defn}
+
+\begin{gap}[Claims in the text]\label{gap:sum}
+\begin{enumerate}[(a)]
+\item Show $W_1+\dots+W_k$ is the smallest subspace containing every $W_i$.
+\item The Note after (3.6.3) claims: if $W_i=\Span(v_i)$, then the $W_i$ are independent iff $(v_1,\dots,v_k)$ is
+independent (the book's ``$(v_1,\dots,v_n)$'' should read $(v_1,\dots,v_k)$). Show this is \emph{false} if some
+$v_i=0$: take $v_1=0$, $k=1$. Prove it under the hypothesis that all $v_i\ne0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition 3.6.4}
+Let $W_1,\dots,W_k$ be subspaces of a finite-dimensional $V$, and let $\B_i$ be a basis of $W_i$.
+(a) The $W_i$ are independent and $\sum W_i=V$ iff the concatenation $\B=(\B_1,\dots,\B_k)$ is a basis of $V$.
+(b) $\dim(W_1+\dots+W_k)\le\dim W_1+\dots+\dim W_k$, with equality iff the $W_i$ are independent.
+(c) If $W_i\subseteq W_i'$ for each $i$ and $W_1',\dots,W_k'$ are independent, then $W_1,\dots,W_k$ are independent.
+\end{result}
+
+\begin{remark}
+The OCR of (c) is garbled. The statement above is the meaningful one: independence passes to
+smaller subspaces.
+\end{remark}
+
+\begin{gap}[``We omit the proof'']\label{gap:364}
+\begin{enumerate}[(a)]
+\item Show $\Span\B=W_1+\dots+W_k$.
+\item Show: $\B$ is independent iff the $W_i$ are independent. (Group a relation $\B X=0$ as $u_1+\dots+u_k=0$ with
+$u_i=\B_iX_i\in W_i$. Use independence of each $\B_i$ for one direction; for the other, apply the relation to
+$w_i=\B_iX_i$.) Deduce (a).
+\item Prove (b): by (a) applied to $V'=\sum W_i$, $\B$ spans $V'$, so $\dim V'\le|\B|=\sum\dim W_i$ (Prop.~3.4.21(b)), with
+equality iff $\B$ is a basis of $V'$.
+\item Prove (c) directly from (3.6.3).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (direct sum) (3.6.5)}
+$V=W_1\oplus\dots\oplus W_k$ if $\sum W_i=V$ and the $W_i$ are independent. Then every $v$ is $w_1+\dots+w_k$ in exactly one way.
+\end{defn}
+
+\begin{gap}\label{gap:365}
+Prove the uniqueness claim, and its converse: if every $v$ has a unique expression, then $V$ is the direct sum.
+\end{gap}
+
+\begin{result}{Proposition 3.6.6}
+Let $W_1,W_2$ be subspaces of a finite-dimensional $V$.
+(a) $\dim W_1+\dim W_2=\dim(W_1\cap W_2)+\dim(W_1+W_2)$.
+(b) $W_1,W_2$ are independent iff $W_1\cap W_2=\{0\}$.
+(c) $V=W_1\oplus W_2$ iff $W_1\cap W_2=\{0\}$ and $W_1+W_2=V$.
+(d) If $W_1+W_2=V$, there is a subspace $W_2'\subseteq W_2$ with $V=W_1\oplus W_2'$.
+\end{result}
+
+\begin{outline}
+(a) Take a basis $U$ of $W_1\cap W_2$; extend it to bases $(U,\mathbf V)$ of $W_1$ and $(U,\mathbf W)$ of $W_2$
+\gapref{gap:366ext}. Show $(U,\mathbf V,\mathbf W)$ spans $W_1+W_2$ and is independent. In a relation
+$UX+\mathbf VY+\mathbf WZ=0$, the vector $-\mathbf WZ$ lies in $W_1\cap W_2$, so it equals $UX'$; independence of
+$(U,\mathbf W)$ gives $Z=0$, and then independence of $(U,\mathbf V)$ gives $X=Y=0$.
+\end{outline}
+
+\begin{gap}[Extending bases]\label{gap:366ext}
+Justify the existence of $U$ and of the extensions. $W_1\cap W_2$ and $W_i$ are finite-dimensional
+(Prop.~3.4.23), and an independent set extends to a basis (Prop.~3.4.16(a), using a finite spanning set of $W_i$).
+In the independence step, why does $UX'+\mathbf WZ=0$ follow from $-\mathbf WZ=UX'$?
+\end{gap}
+
+\begin{gap}[Parts (b)--(d), which the book does not prove]\label{gap:366bcd}
+\begin{enumerate}[(a)]
+\item Prove (b) from (3.6.3): a nonzero $w\in W_1\cap W_2$ gives the relation $w+(-w)=0$, and conversely.
+\item Deduce (c) from (b) and the definition (3.6.5).
+\item Prove (d). Take a basis $U$ of $W_1\cap W_2$ and extend it to a basis $(U,\mathbf W)$ of $W_2$; let
+$W_2'=\Span\mathbf W$. Show $W_1\cap W_2'=\{0\}$ and $W_1+W_2'=V$, using the independence argument of (a).
+\item (= Book Ex.~5.1) Show $\R^{n\times n}$ is the direct sum of the symmetric and skew-symmetric matrices.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Infinite-dimensional spaces (\S3.7)}
+%======================================================================
+
+\begin{defn}{Definition ($\R^\infty$ and subspaces)}
+$\R^\infty$ is the space of real sequences $(a_1,a_2,\dots)$ (3.7.1). Examples 3.7.2: (a) convergent sequences $C$;
+(b) absolutely summable sequences $\ell^1$; (c) sequences with finitely many nonzero terms $Z$.
+\end{defn}
+
+\begin{gap}\label{gap:372}
+Show $\R^\infty$ is a vector space and that $C,\ell^1,Z$ are subspaces. For $\ell^1$ use $|a_n+b_n|\le|a_n|+|b_n|$. Show
+$Z\subsetneq\ell^1\subsetneq C\subsetneq\R^\infty$, giving an element of each difference.
+\end{gap}
+
+\begin{defn}{Definition (span and independence of infinite sets) (3.7.3)--(3.7.5)}
+$\Span S$ is the set of \emph{finite} linear combinations of elements of $S$. $S$ is \emph{independent} if no finite
+nontrivial relation $c_1v_1+\dots+c_rv_r=0$ ($v_i\in S$ distinct) holds. A \emph{basis} is an independent spanning set.
+\end{defn}
+
+\begin{gap}[Claims about $\E=(e_1,e_2,\dots)$ and $w=(1,1,1,\dots)$]\label{gap:Einfty}
+\begin{enumerate}[(a)]
+\item Show $\Span\E=Z$, and so $w\notin\Span\E$ and $\E$ does not span $\R^\infty$.
+\item Show $\E$ is a basis of $Z$, and that $(w;e_1,e_2,\dots)$ is independent. \emph{Hint:} in a finite relation
+$cw+\sum_{i\le r}c_ie_i=0$, look at coordinate $r+1$.
+\item Show the monomials $1,x,x^2,\dots$ form a basis of the polynomials. Independence: a polynomial that is the zero
+\emph{function} on $\R$ has all coefficients zero. Why? (A nonzero polynomial has finitely many roots.)
+\item (= Book Ex.~6.1) Describe $\Span(w,e_1,e_2,\dots)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[``Proposition 3.4.15 continues to be true'']\label{gap:3415inf}
+Reprove Prop.~3.4.15 for an arbitrary (possibly infinite) $S$, with the finite definitions above. Where does the
+finiteness of each relation enter?
+\end{gap}
+
+\begin{result}{Lemma 3.7.6}
+If $V$ is finite-dimensional and $S$ spans $V$, then some finite subset of $S$ spans $V$.
+\end{result}
+
+\begin{result}{Corollary 3.7.7}
+Let $V$ be finite-dimensional. Every basis is finite. Every spanning set contains a basis. Every independent set is
+finite and extends to a basis.
+\end{result}
+
+\begin{gap}[Stated with no proof]\label{gap:377}
+\begin{enumerate}[(a)]
+\item In Lemma~3.7.6, why is the union of the finitely many finite subsets used to express $u_1,\dots,u_m$ finite, and why
+does $S'$ span $V$ (Lemma~3.4.5)?
+\item Every spanning set $S$ contains a basis: apply Lemma~3.7.6, then Prop.~3.4.16(b).
+\item Every basis is finite. If $\B$ is a basis, a finite $S'\subseteq\B$ spans $V$. If some $b\in\B\setminus S'$ existed,
+then $b\in\Span S'$ would give a finite relation in $\B$ (Prop.~3.4.15(b), Ex.~\ref{gap:3415inf}).
+\item Every independent $L$ is finite: each finite subset of $L$ has at most $\dim V$ elements (Thm.~3.4.18). It
+extends to a basis by Prop.~3.4.16(a).
+\item Confirm that none of (a)--(d) uses Prop.~3.4.21, which closes the forward reference in Ex.~\ref{gap:3421}(a).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 3 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these. Where a gap exercise depends on one, it says so.
+\begin{itemize}
+\item $\F_p^\times$ is cyclic (Theorem~3.2.11), deferred to Theorem~15.7.3.
+\item $(\cos t,\sin t)$ is a basis of the solutions of $y''=-y$. This needs the existence and uniqueness theorem
+for linear ODEs, which the book does not prove here.
+\item Every vector space has a basis, by Zorn's Lemma (Appendix, Prop.~A.3.3).
+\item A basis of $\R^\infty$ is uncountable and cannot be made explicit.
+\item The Chapter~1 matrix results over an arbitrary field (``no essential change''); see Ex.~\ref{gap:ch1field}.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+Book exercise numbers use the book's own exercise grouping (Section~1 Fields, \dots, Section~6
+Infinite-Dimensional Spaces), which is offset from the text sections.
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:subfield}(b) & 1.1 (similar) & subfields of $\C$ \\
+\ref{gap:Fpfield}(e) & 1.2 & Theorem~3.2.5 \\
+\ref{gap:primroot}(c) & 1.8(a) & \S3.2 \\
+\ref{gap:vsrules} & 2.1(a) & Definition~3.3.1 \\
+\ref{gap:subsp}(a) & 2.1(b) & subspaces \\
+\ref{gap:3513} & 3.8 & (3.5.13) \\
+\ref{gap:366bcd}(d) & 5.1 & Prop.~3.6.6 \\
+\ref{gap:Einfty}(d) & 6.1 & \S3.7 \\
+\end{tabular}
+\end{center}
+
+Related book exercises that extend the text: 4.4 (the order of $\GL_2(\F_p)$, which extends Ex.~\ref{gap:GL2F2}),
+4.5 (counting subspaces, which extends Ex.~\ref{gap:334}), and 5.3 (an alternative criterion for direct sums,
+cf.\ Ex.~\ref{gap:364}). Every other gap exercise is a step the text treats as obvious, omits, or states without proof.
+
+\end{document}

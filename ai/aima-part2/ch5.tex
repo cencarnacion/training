@@ -1,0 +1,617 @@
+% ======================================================================
+\section{Constraint Satisfaction Problems (Chapter 5)}
+\label{sec:ch5}
+% ======================================================================
+
+CSPs replace atomic states by a \emph{factored representation}: a state is
+an assignment of values to variables, and a goal is an assignment satisfying
+every constraint. This lets algorithms use general-purpose heuristics and
+prune large parts of the search space at once.
+
+% ----------------------------------------------------------------------
+\subsection{Defining constraint satisfaction problems}
+
+\begin{definition}[CSP]\label{def:csp}
+A \emph{constraint satisfaction problem} is a triple
+$\langle\mathcal X,\mathcal D,\mathcal C\rangle$ where
+$\mathcal X=\{X_1,\dots,X_n\}$ is a set of \emph{variables},
+$\mathcal D=\{D_1,\dots,D_n\}$ a set of \emph{domains} ($D_i$ is the set of
+allowable values of $X_i$), and $\mathcal C$ a set of \emph{constraints}.
+\end{definition}
+
+\begin{definition}[Constraint]
+A constraint is a pair $C_j=\langle \mathit{scope},\mathit{rel}\rangle$ with
+$\mathit{scope}=(X_{j_1},\dots,X_{j_m})$ and
+$\mathit{rel}\subseteq D_{j_1}\times\dots\times D_{j_m}$, given either
+explicitly (a set of tuples) or implicitly (a membership test). It is
+\emph{unary}, \emph{binary} or \emph{higher-order} according to $m$; a
+\emph{global} constraint involves an arbitrary number of variables, e.g.\
+$\mathit{Alldiff}(X_1,\dots,X_m)$.
+\end{definition}
+
+\begin{example}
+With $D_1=D_2=\{1,2,3\}$, the constraint ``$X_1>X_2$'' is
+\[
+\langle(X_1,X_2),\{(3,1),(3,2),(2,1)\}\rangle\quad\text{or, implicitly,}\quad
+\langle(X_1,X_2),X_1>X_2\rangle.
+\]
+\end{example}
+
+\begin{definition}[Assignment, solution]
+An \emph{assignment} is a set $\{X_i=v_i,\dots\}$ with $v_i\in D_i$. It is
+\emph{consistent} (legal) if it violates no constraint, \emph{complete} if
+every variable is assigned and \emph{partial} otherwise. A \emph{solution} is
+a consistent complete assignment; a \emph{partial solution} is a consistent
+partial assignment.
+\end{definition}
+
+\begin{proposition}
+Deciding whether a finite-domain CSP has a solution is NP-complete in
+general; important subclasses are tractable (\cref{sec:ch5-structure}).
+\end{proposition}
+
+\begin{definition}[Constraint graph]
+The \emph{constraint graph} of a binary CSP has a node per variable and an
+edge between any two variables sharing a constraint. A \emph{constraint
+hypergraph} adds a hypernode for each $n$-ary constraint, joined to the
+variables of its scope.
+\end{definition}
+
+\begin{example}[Map colouring of Australia]\label{ex:australia}
+$\mathcal X=\{WA,NT,Q,NSW,V,SA,T\}$, $D_i=\{\mathit{red},\mathit{green},\mathit{blue}\}$,
+and nine constraints
+\begin{multline*}
+\mathcal C=\{SA\ne WA,\ SA\ne NT,\ SA\ne Q,\ SA\ne NSW,\ SA\ne V,\\
+WA\ne NT,\ NT\ne Q,\ Q\ne NSW,\ NSW\ne V\}.
+\end{multline*}
+One solution: $WA=\mathit{red}$, $NT=\mathit{green}$, $Q=\mathit{red}$,
+$NSW=\mathit{green}$, $V=\mathit{red}$, $SA=\mathit{blue}$, $T=\mathit{red}$.
+$T$ is an isolated node of the constraint graph. Once $SA=\mathit{blue}$,
+its five neighbours have $2^5=32$ rather than $3^5=243$ candidate assignments,
+an 87\% reduction.
+\end{example}
+
+\begin{example}[Job-shop scheduling]
+Fifteen tasks of a car assembly ($Axle_F,Axle_B$, $Wheel_k$, $Nuts_k$,
+$Cap_k$ for $k\in\{RF,LF,RB,LB\}$, and $Inspect$) are variables whose values
+are start times in $\{0,\dots,30\}$. \emph{Precedence constraints} have the
+form $T_1+d_1\le T_2$, e.g.\ $Axle_F+10\le Wheel_{RF}$, $Wheel_k+1\le Nuts_k$,
+$Nuts_k+2\le Cap_k$, and $X+d_X\le Inspect$ for all $X\ne Inspect$. Sharing one
+axle tool gives the \emph{disjunctive constraint}
+$(Axle_F+10\le Axle_B)\lor(Axle_B+10\le Axle_F)$.
+\end{example}
+
+\begin{example}[Cryptarithmetic]
+$TWO+TWO=FOUR$: $\mathit{Alldiff}(F,T,U,W,R,O)$ together with carry
+variables $C_1,C_2,C_3$ and
+\[
+O+O=R+10C_1,\quad C_1+W+W=U+10C_2,\quad C_2+T+T=O+10C_3,\quad C_3=F.
+\]
+\end{example}
+
+\paragraph{Variations.} Domains may be discrete and finite (map colouring;
+8-queens with $Q_i\in\{1,\dots,8\}$), discrete and infinite (integers;
+linear constraints have special algorithms, while nonlinear integer constraints
+are undecidable in general), or continuous (e.g.\ Hubble telescope scheduling;
+linear programming is polynomial-time).
+
+\begin{proposition}
+Every finite-domain constraint can be reduced to binary constraints by
+introducing auxiliary variables; hence every finite CSP can be transformed
+into a binary CSP. One such transformation is the \emph{dual graph}: one
+variable per original constraint (its domain being the satisfying tuples) and a
+binary constraint between two such variables requiring their shared original
+variables to agree.
+\end{proposition}
+
+\begin{example}
+For $D=\{1,\dots,5\}$, $C_1:X+Y=Z$ and $C_2:X+1=Y$, the dual CSP has
+variables $C_1,C_2$ and the constraint
+$\langle(C_1,C_2),\{((1,2,3),(1,2)),((2,3,5),(2,3))\}\rangle$.
+\end{example}
+
+\begin{definition}[Preferences]
+\emph{Absolute} constraints rule out solutions; \emph{preference}
+constraints (often encoded as costs on individual assignments) rank them. A
+CSP with preferences is a \emph{constrained optimization problem} (COP).
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Constraint propagation}
+
+From here on, unless stated otherwise, all constraints are binary.
+
+\begin{definition}[Node consistency]
+$X_i$ is \emph{node-consistent} if every value in $D_i$ satisfies all unary
+constraints on $X_i$.
+\end{definition}
+
+\begin{definition}[Arc consistency]
+$X_i$ is \emph{arc-consistent with respect to} $X_j$ if
+$\forall x\in D_i\ \exists y\in D_j$ such that $(x,y)$ satisfies the constraint
+on $(X_i,X_j)$. A CSP is arc-consistent if every variable is arc-consistent
+with respect to every other.
+\end{definition}
+
+\begin{example}
+For $Y=X^2$ with $D_X=D_Y=\{0,\dots,9\}$, arc consistency reduces
+$D_X$ to $\{0,1,2,3\}$ and $D_Y$ to $\{0,1,4,9\}$. For Australia with three
+colours arc consistency removes nothing.
+\end{example}
+
+\begin{algorithm}[htbp]
+\caption{\fn{AC-3} and \fn{Revise} (Fig.~5.3)}
+\label{alg:ac3}
+\begin{algorithmic}[1]
+\Function{AC-3}{$csp$} \Comment{false iff an inconsistency is found}
+  \State $queue\gets$ all arcs of $csp$
+  \While{$queue$ is not empty}
+    \State $(X_i,X_j)\gets\Call{Pop}{queue}$
+    \If{\Call{Revise}{$csp,X_i,X_j$}}
+      \If{$|D_i|=0$} \Return \textit{false} \EndIf
+      \For{\textbf{each} $X_k$ \textbf{in} $X_i.\textsc{Neighbors}\setminus\{X_j\}$} add $(X_k,X_i)$ to $queue$ \EndFor
+    \EndIf
+  \EndWhile
+  \State \Return \textit{true}
+\EndFunction
+\Statex
+\Function{Revise}{$csp,X_i,X_j$} \Comment{true iff $D_i$ was revised}
+  \State $revised\gets\textit{false}$
+  \For{\textbf{each} $x$ \textbf{in} $D_i$}
+    \If{no $y\in D_j$ lets $(x,y)$ satisfy the constraint between $X_i$ and $X_j$}
+      \State delete $x$ from $D_i$; $revised\gets\textit{true}$
+    \EndIf
+  \EndFor
+  \State \Return $revised$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Correctness of AC-3]
+On termination either every arc is consistent or some domain is empty (and
+the CSP has no solution). The resulting CSP has the same solutions as the
+original, with domains no larger.
+\end{proposition}
+
+\begin{theorem}[Complexity of AC-3]
+With $n$ variables, domains of size at most $d$ and $c$ binary constraints,
+AC-3 runs in $\Oh(cd^3)$ time.
+\end{theorem}
+\begin{proof}
+An arc $(X_k,X_i)$ is re-queued only when $D_i$ loses a value, which happens
+at most $d$ times, so each of the $2c$ arcs is processed $\Oh(d)$ times, and
+each \fn{Revise} costs $\Oh(d^2)$.
+\end{proof}
+
+\begin{remark}
+AC-4 achieves $\Oh(cd^2)$ worst case but is often slower on average.
+\end{remark}
+
+\begin{definition}[Path consistency]
+$\{X_i,X_j\}$ is \emph{path-consistent with respect to} $X_m$ if for every
+assignment $\{X_i=a,X_j=b\}$ consistent with the constraints on $\{X_i,X_j\}$
+there is $c\in D_m$ such that $\{X_i=a,X_m=c\}$ and $\{X_m=c,X_j=b\}$ are both
+consistent.
+\end{definition}
+
+\begin{example}
+Colouring Australia with two colours: arc consistency removes nothing, but
+making $\{WA,SA\}$ path-consistent with respect to $NT$ eliminates both
+consistent assignments of $\{WA,SA\}$, proving there is no solution.
+\end{example}
+
+\begin{definition}[$k$-consistency]
+A CSP is \emph{$k$-consistent} if for any set of $k-1$ variables and any
+consistent assignment to them, every $k$-th variable can be given a consistent
+value. It is \emph{strongly $k$-consistent} if it is $j$-consistent for all
+$j\le k$. 1-, 2- and (for binary graphs) 3-consistency are node, arc and path
+consistency.
+\end{definition}
+
+\begin{proposition}
+A strongly $n$-consistent CSP on $n$ variables can be solved without
+backtracking in $\Oh(n^2d)$ time.
+\end{proposition}
+\begin{proof}
+Choose any consistent value for $X_1$; by $i$-consistency, for each
+$i=2,\dots,n$ a value for $X_i$ consistent with $X_1,\dots,X_{i-1}$ exists, and
+finding it means trying at most $d$ values, each checked against up to $n$
+earlier assignments.
+\end{proof}
+
+\begin{remark}
+Establishing $n$-consistency takes time and space exponential in $n$ in the
+worst case. In practice 2-consistency is common and 3-consistency less so.
+\end{remark}
+
+\paragraph{Global constraints.}
+\begin{proposition}[Alldiff pigeonhole test]
+If $\mathit{Alldiff}$ involves $m$ variables and $\big|\bigcup_iD_i\big|<m$,
+it cannot be satisfied. Repeatedly removing singleton-domain variables (deleting
+their value from the others) and applying this test detects such
+inconsistencies.
+\end{proposition}
+
+\begin{example}
+After $WA=\mathit{red}$, $NSW=\mathit{red}$, the variables $SA,NT,Q$ have
+domain $\{\mathit{green},\mathit{blue}\}$ and are pairwise different: three
+variables, two values, so the partial assignment is inconsistent.
+\end{example}
+
+\begin{definition}[Resource constraint]
+$\mathit{Atmost}(k,P_1,\dots,P_m)\equiv\sum_iP_i\le k$. It is unsatisfiable if
+$\sum_i\min D_i>k$, and a value $v\in D_i$ may be deleted if
+$v+\sum_{j\neq i}\min D_j>k$.
+\end{definition}
+
+\begin{definition}[Bounds consistency]
+With interval domains $[\ell,u]$, a CSP is \emph{bounds-consistent} if for
+every variable $X$, and for both its lower and upper bound, every variable $Y$
+has some value satisfying the constraint between $X$ and $Y$. \emph{Bounds
+propagation} enforces this.
+\end{definition}
+
+\begin{example}
+Flights with capacities 165 and 385 and $F_1+F_2=420$: bounds propagation
+gives $F_1\in[35,165]$ and $F_2\in[255,385]$.
+\end{example}
+
+\begin{example}[Sudoku]
+81 variables $A1,\dots,I9$, domains $\{1,\dots,9\}$ (singletons for given
+cells) and 27 $\mathit{Alldiff}$ constraints (rows, columns, boxes). AC-3
+solves easy puzzles; PC-2 handles harder ones at greater cost (255,960 path
+constraints). The human ``naked triples'' strategy is a consistency method for
+$\mathit{Alldiff}$.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Backtracking search}
+
+\begin{definition}[Commutativity]
+A problem is \emph{commutative} if the order in which any given set of
+actions is applied does not matter. CSPs are commutative.
+\end{definition}
+
+\begin{proposition}
+Naively, a depth-limited search over partial assignments has
+$n!\,d^n$ leaves. By commutativity it suffices to branch on a single variable
+per tree level, giving $d^n$ leaves.
+\end{proposition}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Backtracking-Search} (Fig.~5.5)}
+\label{alg:backtracking}
+\begin{algorithmic}[1]
+\Function{Backtracking-Search}{$csp$}
+  \State \Return \Call{Backtrack}{$csp,\{\}$}
+\EndFunction
+\Statex
+\Function{Backtrack}{$csp, assignment$}
+  \If{$assignment$ is complete} \Return $assignment$ \EndIf
+  \State $var\gets\Call{Select-Unassigned-Variable}{csp,assignment}$
+  \For{\textbf{each} $value$ \textbf{in} \Call{Order-Domain-Values}{$csp,var,assignment$}}
+    \If{$value$ is consistent with $assignment$}
+      \State add $\{var=value\}$ to $assignment$
+      \State $inferences\gets\Call{Inference}{csp,var,assignment}$
+      \If{$inferences\neq\textit{failure}$}
+        \State add $inferences$ to $csp$
+        \State $result\gets\Call{Backtrack}{csp,assignment}$
+        \If{$result\neq\textit{failure}$} \Return $result$ \EndIf
+        \State remove $inferences$ from $csp$
+      \EndIf
+      \State remove $\{var=value\}$ from $assignment$
+    \EndIf
+  \EndFor
+  \State \Return \textit{failure}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{definition}[Ordering heuristics]
+\begin{itemize}
+  \item \emph{Minimum remaining values} (MRV, ``most constrained variable'',
+        ``fail-first''): select the unassigned variable with the fewest legal
+        values.
+  \item \emph{Degree heuristic}: select the variable involved in the most
+        constraints on other unassigned variables (useful as a tie-breaker; in
+        Australia $SA$ has degree 5).
+  \item \emph{Least-constraining value} (LCV): try first the value that rules
+        out the fewest choices for neighbouring variables.
+\end{itemize}
+\end{definition}
+
+\begin{remark}
+Variables are chosen fail-first (every variable must be assigned
+eventually, so failing early prunes most), values fail-last (only one solution
+is needed). If all solutions are wanted, value ordering is irrelevant.
+\end{remark}
+
+\begin{definition}[Forward checking; MAC]
+\emph{Forward checking}: after assigning $X=x$, delete from the domain of
+every unassigned neighbour $Y$ each value inconsistent with $X=x$.
+\emph{Maintaining arc consistency} (MAC): after assigning $X_i$, call AC-3
+with initial queue $\{(X_j,X_i): X_j \text{ an unassigned neighbour of } X_i\}$.
+\end{definition}
+
+\begin{proposition}
+MAC is strictly more powerful than forward checking: forward checking
+performs exactly MAC's initial revisions but does not propagate further.
+\end{proposition}
+
+\begin{example}
+After $WA=\mathit{red}$ and $Q=\mathit{green}$, forward checking leaves
+$D_{NT}=D_{SA}=\{\mathit{blue}\}$ without noticing that $NT$ and $SA$ are
+adjacent; MAC detects the inconsistency. Adding $V=\mathit{blue}$ empties
+$D_{SA}$, so forward checking then backtracks.
+\end{example}
+
+\begin{definition}[Conflict set; backjumping]
+With \emph{chronological backtracking} a failure returns to the most recent
+decision. The \emph{conflict set} $\mathit{conf}(X)$ is the set of earlier
+assignments in conflict with some value of $X$. \emph{Backjumping} returns to
+the most recent assignment in $\mathit{conf}(X)$ when every value of $X$
+fails.
+\end{definition}
+
+\begin{example}
+With order $Q,NSW,V,T,SA,WA,NT$ and $\{Q=\mathit{red},NSW=\mathit{green},
+V=\mathit{blue},T=\mathit{red}\}$, every value of $SA$ fails;
+$\mathit{conf}(SA)=\{Q,NSW,V\}$, so backjumping returns to $V$, skipping $T$.
+\end{example}
+
+\begin{proposition}
+Every branch pruned by simple backjumping is also pruned by forward
+checking; simple backjumping is therefore redundant in a forward-checking or MAC
+search.
+\end{proposition}
+
+\begin{definition}[Conflict-directed backjumping]
+Let $\mathit{conf}(X)$ be the set of preceding variables that caused $X$,
+\emph{together with any subsequent variables}, to have no consistent
+solution. If every value of $X_j$ fails, jump to the most recent
+$X_i\in\mathit{conf}(X_j)$ and set
+\[
+\mathit{conf}(X_i)\gets\mathit{conf}(X_i)\cup\mathit{conf}(X_j)\setminus\{X_i\}.
+\]
+\end{definition}
+
+\begin{example}
+Given the inconsistent $\{WA=\mathit{red},NSW=\mathit{red}\}$ then
+$T=\mathit{red}$, the variables $NT,Q,V,SA$ cannot be completed. $SA$ fails with
+conflict set $\{WA,NT,Q\}$; jumping to $Q$ gives $\{NT,NSW\}\cup\{WA,NT\}=
+\{WA,NT,NSW\}$; jumping to $NT$ gives $\{WA,NSW\}$; so search jumps to $NSW$,
+skipping $T$.
+\end{example}
+
+\begin{definition}[Constraint learning]
+A \emph{no-good} is a minimal set of variables from a conflict set, with their
+values, that causes failure. \emph{Constraint learning} records no-goods as new
+constraints or in a cache, for reuse by forward checking or backjumping.
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Local search for CSPs}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Min-Conflicts} (Fig.~5.9)}
+\label{alg:minconflicts}
+\begin{algorithmic}[1]
+\Function{Min-Conflicts}{$csp, max\_steps$}
+  \State $current\gets$ an initial complete assignment for $csp$
+  \For{$i=1$ \textbf{to} $max\_steps$}
+    \If{$current$ is a solution for $csp$} \Return $current$ \EndIf
+    \State $var\gets$ a randomly chosen conflicted variable from $csp.\textsc{Variables}$
+    \State $value\gets$ the $v$ minimizing $\Call{Conflicts}{csp,var,v,current}$ (ties broken randomly)
+    \State set $var=value$ in $current$
+  \EndFor
+  \State \Return \textit{failure}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{remark}
+On $n$-queens the run time of min-conflicts (excluding the initial
+assignment) is roughly independent of $n$: the million-queens problem is solved
+in about 50 steps on average, because solutions are dense. Min-conflicts cut
+weekly Hubble telescope scheduling from three weeks to about ten minutes.
+\end{remark}
+
+\begin{definition}[Escaping plateaus]
+\emph{Tabu search} forbids returning to recently visited states.
+\emph{Constraint weighting} gives each constraint a weight $w_j$ (initially 1),
+chooses moves minimizing $\sum_{C_j\text{ violated}}w_j$, and increments the
+weights of constraints violated by the current assignment.
+\end{definition}
+
+Local search also suits \emph{online} repair: when a schedule is disrupted,
+it finds a nearby solution with few changes.
+
+% ----------------------------------------------------------------------
+\subsection{The structure of problems}
+\label{sec:ch5-structure}
+
+\begin{proposition}[Independent subproblems]
+If the constraint graph has connected components $\mathrm{CSP}_1,\dots,
+\mathrm{CSP}_k$ with solutions $S_i$, then $\bigcup_iS_i$ solves the whole CSP.
+With components of $c$ variables each, solving costs $\Oh(d^c\,n/c)$ (linear
+in $n$) instead of $\Oh(d^n)$.
+\end{proposition}
+
+\begin{definition}[Directional arc consistency]
+A CSP is \emph{directionally arc-consistent} under the order $X_1,\dots,X_n$ if
+every $X_i$ is arc-consistent with each $X_j$, $j>i$.
+\end{definition}
+
+\begin{theorem}[Tree-structured CSPs]\label{thm:treecsp}
+Any CSP whose constraint graph is a tree can be solved in $\Oh(nd^2)$ time.
+\end{theorem}
+\begin{proof}
+Choose a root and topologically sort the variables so that each follows its
+parent. For $j=n,\dots,2$ make $\mathrm{Parent}(X_j)$ arc-consistent with $X_j$:
+$n-1$ arcs at $\Oh(d^2)$ each. The CSP is now directionally arc-consistent, so
+assigning $X_1,\dots,X_n$ in order, any value left for a parent leaves some
+consistent value for each child; no backtracking is needed.
+\end{proof}
+
+\begin{algorithm}[htbp]
+\caption{\fn{Tree-CSP-Solver} (Fig.~5.11)}
+\label{alg:treecsp}
+\begin{algorithmic}[1]
+\Function{Tree-CSP-Solver}{$csp$}
+  \State $n\gets|\mathcal X|$;\quad $assignment\gets\{\}$;\quad $root\gets$ any variable in $\mathcal X$
+  \State $\mathcal X\gets\Call{TopologicalSort}{\mathcal X,root}$
+  \For{$j=n$ \textbf{down to} $2$}
+    \State \Call{Make-Arc-Consistent}{$\textsc{Parent}(X_j),X_j$}
+    \If{it cannot be made consistent} \Return \textit{failure} \EndIf
+  \EndFor
+  \For{$i=1$ \textbf{to} $n$}
+    \State $assignment[X_i]\gets$ any consistent value from $D_i$
+    \If{there is no consistent value} \Return \textit{failure} \EndIf
+  \EndFor
+  \State \Return $assignment$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\begin{definition}[Cycle cutset]
+$S\subseteq\mathcal X$ is a \emph{cycle cutset} if removing $S$ leaves the
+constraint graph a forest. \emph{Cutset conditioning}: for each assignment to
+$S$ that satisfies all constraints on $S$, prune inconsistent values from the
+remaining domains and solve the remaining tree-structured CSP.
+\end{definition}
+
+\begin{proposition}
+With a cutset of size $c$, cutset conditioning runs in
+$\Oh\big(d^c\cdot(n-c)d^2\big)$ time and linear memory. Finding a minimum
+cutset is NP-hard, but good approximations exist. ($SA$ is a cutset of size 1
+for Australia.)
+\end{proposition}
+
+\begin{definition}[Tree decomposition, tree width]
+A \emph{tree decomposition} of a constraint graph is a tree whose nodes are
+sets of variables $B_1,\dots,B_m$ (bags) such that
+\begin{enumerate}[label=(\roman*)]
+  \item every variable appears in some bag;
+  \item for every constraint, some bag contains all of its variables;
+  \item (\emph{running intersection}) if a variable appears in two bags, it
+        appears in every bag on the tree path between them.
+\end{enumerate}
+Its \emph{width} is $\max_k|B_k|-1$; the \emph{tree width} $w$ of the graph is
+the minimum width over all its tree decompositions.
+\end{definition}
+
+\begin{example}
+For Australia, the bags $\{WA,NT,SA\}$, $\{NT,Q,SA\}$, $\{Q,NSW,SA\}$,
+$\{SA,NSW,V\}$ (a chain) and $\{T\}$ form a tree decomposition of width 2. Each
+bag becomes a mega-variable whose domain is the set of consistent tuples, and
+adjacent bags must agree on shared variables.
+\end{example}
+
+\begin{theorem}
+Given a tree decomposition of width $w$, the CSP can be solved in
+$\Oh(nd^{w+1})$ time; hence CSPs whose constraint graphs have bounded tree width
+are solvable in polynomial time. Finding a minimum-width decomposition is
+NP-hard.
+\end{theorem}
+
+\begin{proposition}
+A cycle cutset of size $c$ implies tree width $w<c+1$ (possibly far smaller).
+Tree decomposition is therefore never slower than cutset conditioning
+asymptotically, but it needs memory exponential in $w$, whereas cutset
+conditioning needs linear memory.
+\end{proposition}
+
+\begin{definition}[Value symmetry]
+In map colouring with $d$ colours, every solution yields $d!$ solutions by
+permuting colour names. A \emph{symmetry-breaking constraint}, e.g.\
+$NT<SA<WA$ in alphabetical order of colour names, can shrink the search space by
+up to a factor of $d!$. Eliminating all symmetry is NP-hard in general.
+\end{definition}
+
+% ----------------------------------------------------------------------
+\subsection{Chapter summary}
+\begin{itemize}
+  \item CSPs represent states as variable/value pairs and goals as
+        constraints.
+  \item Node, arc, path and $k$-consistency prune values by inference.
+  \item Backtracking search, a depth-first search, is the standard
+        method; inference can be interleaved with it.
+  \item MRV and degree heuristics choose variables; LCV orders values;
+        conflict-directed backjumping and constraint learning avoid repeated
+        failures.
+  \item Min-conflicts local search is highly effective.
+  \item Tree-structured CSPs are linear-time; cutset conditioning and tree
+        decomposition exploit near-tree structure.
+\end{itemize}
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+\begin{exercise}[H]
+Formulate the 4-queens problem as a CSP, draw its constraint graph, and solve
+it by backtracking with (a) static order $Q_1,\dots,Q_4$ and increasing values,
+and (b) MRV with forward checking. Count the nodes generated in each case.
+\end{exercise}
+
+\begin{exercise}[H]
+Run AC-3 on Australia after the partial assignment $WA=\mathit{red}$,
+$V=\mathit{blue}$. Record the queue and domains after each \fn{Revise} that
+changes a domain. Does AC-3 detect an inconsistency?
+\end{exercise}
+
+\begin{exercise}
+Prove that AC-3 leaves the set of solutions unchanged, and that its output
+does not depend on the order in which arcs are processed.
+\end{exercise}
+
+\begin{exercise}[H]
+Solve $TWO+TWO=FOUR$ by hand using MRV on the carry variables first. Show the
+domain reductions after each assignment.
+\end{exercise}
+
+\begin{exercise}
+Give a three-variable binary CSP that is arc-consistent but has no solution,
+and show that path consistency detects this.
+\end{exercise}
+
+\begin{exercise}
+Show how to replace a ternary constraint $\langle(X,Y,Z),R\rangle$ by binary
+constraints with one auxiliary variable whose domain is $R$.
+\end{exercise}
+
+\begin{exercise}[H]
+Trace conflict-directed backjumping on Australia with the order
+$WA,NSW,T,NT,Q,V,SA$ and the initial assignments $WA=\mathit{red}$,
+$NSW=\mathit{red}$, $T=\mathit{red}$, recomputing every conflict set.
+\end{exercise}
+
+\begin{exercise}[H]
+Run \fn{Min-Conflicts} on 8-queens from the configuration of Fig.~5.8 (or a
+random one), breaking ties to the lowest row. How many steps does it take?
+\end{exercise}
+
+\begin{exercise}
+Prove that the tree decomposition of Australia given above is valid and has
+minimum width, i.e.\ that the tree width of the Australia constraint graph is 2.
+\end{exercise}
+
+\begin{exercise}
+Prove that if a constraint graph has a cycle cutset of size $c$ then it has a
+tree decomposition of width at most $c+1$. (Hint: add $S$ to every bag of a
+width-1 decomposition of the remaining forest.)
+\end{exercise}
+
+\begin{exercise}
+Show that for $\mathit{Atmost}(10,P_1,\dots,P_4)$ with each
+$D_i=\{2,3,4,5,6\}$, bounds propagation deletes 5 and 6 from every domain, and
+that no further value can be deleted.
+\end{exercise}
+
+\paragraph{Historical notes.} Montanari (1974) identified CSPs as a class
+and introduced constraint graphs and path consistency; Waltz's line-labelling
+(1975) popularized propagation; Mackworth (1977) gave AC-3 and PC-2.
+Conflict-directed backjumping is due to Prosser (1993); min-conflicts to Gu
+(1989) and Minton et al.\ (1992), and Sosic and Gu (1994) solved 3,000,000
+queens in under a minute. Tree width originates with Robertson and Seymour
+(1986). The four-colour theorem (Appel and Haken, 1977) was formally verified
+in Coq by Gonthier (2008).

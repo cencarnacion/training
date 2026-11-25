@@ -1,0 +1,932 @@
+% ======================================================================
+\section{The Variational Autoencoder (Chapter 3)}
+\label{sec:ch3}
+% ======================================================================
+
+% chapter-local macros (prefix ChThree to avoid collisions)
+\providecommand{\ChThreex}{\mathbf{x}}
+\providecommand{\ChThreez}{\mathbf{z}}
+\providecommand{\ChThreexh}{\hat{\mathbf{x}}}
+\providecommand{\ChThreeq}{\qphi(\ChThreez\mid\ChThreex)}
+\providecommand{\ChThreelik}{\ptheta(\ChThreex\mid\ChThreez)}
+\providecommand{\ChThreepost}{\ptheta(\ChThreez\mid\ChThreex)}
+\providecommand{\ChThreeEq}{\E_{\qphi(\ChThreez\mid\ChThreex)}}
+\providecommand{\ChThreesig}{\boldsymbol{\sigma}}
+
+The \emph{variational autoencoder} (VAE) brings together the two strands of
+the preceding chapters: the autoencoder as a reconstruction-based
+representation learner, and probabilistic PCA (PPCA) as a latent-variable
+generative model. A deterministic autoencoder maps each input to a single
+latent code; PPCA treats the latent variable probabilistically but is linear
+and Gaussian. The VAE keeps the probabilistic structure of PPCA---a prior, a
+likelihood, a posterior and a marginal likelihood---but lets the encoder and
+decoder be nonlinear neural networks, replacing exact Gaussian inference by a
+\emph{learned approximate posterior} $\ChThreeq$ and exact maximum likelihood
+by maximisation of the evidence lower bound (ELBO) of Chapter~2.
+
+The chapter proceeds in three steps. First the deterministic autoencoder is
+made probabilistic: the encoder outputs a distribution $\ChThreeq$ and the
+decoder a conditional distribution $\ChThreelik$. Second, the learning
+objective is derived from the intractable marginal likelihood $\ptheta(\ChThreex)$
+via the ELBO, which decomposes into a reconstruction term and a
+regularisation term. Third, the \emph{reparameterisation trick} makes the
+stochastic inference step differentiable, so that encoder and decoder are
+trained jointly by gradient methods. The book's ``VAE at a glance'' diagram
+reads: observed data $\ChThreex$ $\to$ variational encoder $\ChThreeq$ $\to$
+latent sample $\ChThreez$ $\to$ probabilistic decoder $\ChThreelik$, with the
+ELBO $\ChThreeEq[\log\ChThreelik]-\KL{\ChThreeq}{p(\ChThreez)}$ as objective and
+$p(\ChThreez)=\Normal(\mathbf{0},\bI)$ as latent prior.
+
+% ----------------------------------------------------------------------
+\subsection{From autoencoder to variational autoencoder}
+
+\begin{definition}[Deterministic autoencoder]\label{def:ch3-ae}
+A (standard) \emph{autoencoder} is a pair of deterministic maps
+\[
+  \ChThreex \xrightarrow{\ \text{encoder}\ } \ChThreez
+            \xrightarrow{\ \text{decoder}\ } \ChThreexh,
+  \qquad
+  f_{\mathrm{enc}}:\ChThreex\mapsto\ChThreez\in\R^d,\quad
+  f_{\mathrm{dec}}:\ChThreez\mapsto\ChThreexh\in\R^D .
+\]
+Given an input $\ChThreex$ the encoder returns exactly one latent code
+$\ChThreez$, and the decoder maps that code to exactly one reconstruction
+$\ChThreexh$.
+\end{definition}
+
+The latent code of \cref{def:ch3-ae} is a fixed point rather than a
+probabilistic object, so the model expresses no uncertainty about the
+representation and gives no principled latent-variable generative process.
+The VAE replaces the deterministic code by a \emph{distribution} over latent
+variables---the same shift that took PCA to PPCA in Chapter~2: the latent
+representation is no longer a single code but a distribution from which codes
+may be sampled.
+
+\subsubsection{Making the encoder probabilistic}
+
+\begin{definition}[Variational (approximate) posterior]\label{def:ch3-varpost}
+In a VAE the encoder defines, for each observation $\ChThreex$, a tractable
+conditional distribution over latent variables
+\[
+  \ChThreeq ,
+\]
+with parameters $\phi$, called the \emph{variational posterior} or
+\emph{approximate posterior}. It describes which latent variables are
+plausible given $\ChThreex$ and serves as a learned approximation to the true
+posterior (\cref{def:ch3-truepost}). Structurally, the encoder no longer
+outputs a vector but the \emph{parameters of a distribution}.
+\end{definition}
+
+\begin{definition}[True posterior]\label{def:ch3-truepost}
+In a latent-variable model with prior $p(\ChThreez)$ and likelihood
+$\ChThreelik$, the \emph{true posterior} is
+\[
+  \ChThreepost=\frac{\ChThreelik\,p(\ChThreez)}{\ptheta(\ChThreex)},
+  \qquad
+  \ptheta(\ChThreex)=\int\ChThreelik\,p(\ChThreez)\dd\ChThreez ,
+\]
+the distribution over latent variables after observing $\ChThreex$. In PPCA
+it is Gaussian and available in closed form (Chapter~2); in a VAE the encoder
+and decoder are neural networks with several nonlinear layers, the
+linear-Gaussian structure is lost, and $\ChThreepost$ is generally
+intractable (\cref{prop:ch3-intractable}).
+\end{definition}
+
+\begin{definition}[Gaussian encoder]\label{def:ch3-gaussenc}
+The most common choice is a neural network mapping $\ChThreex$ to the mean
+and variance of a diagonal Gaussian in latent space,
+\begin{equation}\label{eq:ch3-diagq}
+  \ChThreeq=\Normal\!\bigl(\ChThreez\mid\mub_\phi(\ChThreex),\,
+            \diag(\ChThreesig_\phi^2(\ChThreex))\bigr),
+\end{equation}
+or, in a simplified \emph{isotropic} presentation,
+\begin{equation}\label{eq:ch3-isoq}
+  \ChThreeq=\Normal\!\bigl(\ChThreez\mid\mub_\phi(\ChThreex),\,
+            \sigma_\phi^2(\ChThreex)\bI\bigr).
+\end{equation}
+Here $\mub_\phi(\ChThreex)\in\R^d$ and $\ChThreesig_\phi^2(\ChThreex)\in\R^d_{>0}$
+(elementwise square of $\ChThreesig_\phi(\ChThreex)$) are the encoder network's
+outputs. Conceptually the encoder has the form
+\[
+  \ChThreex\longrightarrow\bigl(\mub_\phi(\ChThreex),\ChThreesig_\phi(\ChThreex)\bigr)
+  \longrightarrow\ChThreeq ,
+\]
+and a latent code is obtained by sampling $\ChThreez\sim\ChThreeq$.
+\end{definition}
+
+\begin{example}[Point versus distribution, Fig.~3.1]\label{ex:ch3-fig31}
+Fix an input $\ChThreex$ and take $d=2$. A deterministic autoencoder returns
+the single point $\ChThreez=f_{\mathrm{enc}}(\ChThreex)$, say
+$(0.75,\,0)$. A VAE encoder with the diagonal-Gaussian choice
+\eqref{eq:ch3-diagq} instead returns, for instance,
+$\mub_\phi(\ChThreex)=(0.75,\,0)$ and $\ChThreesig_\phi(\ChThreex)=(0.4,\,0.25)$,
+i.e.\ a whole distribution $\Normal\bigl((0.75,0),\diag(0.16,0.0625)\bigr)$ of
+plausible latent values, whose samples scatter in an axis-aligned ellipse
+around the mean (the book's Figure~3.1 shows samples, the mean and elliptical
+contours; the shared centre is chosen only to make the contrast direct).
+Different draws $\ChThreez\sim\ChThreeq$ give different codes for the same
+input.
+\end{example}
+
+\begin{definition}[Tractable approximate posterior]\label{def:ch3-tractable}
+The true posterior $\ChThreepost$ is replaced by a simpler family
+$\ChThreeq$ that can be represented and learned in practice. A Gaussian
+family is convenient because
+\begin{enumerate}[label=(\roman*)]
+  \item it is \emph{simple to represent}: a network need only output a mean
+        and a variance, a compact and differentiable description of the
+        latent distribution;
+  \item it is \emph{easy to work with}: it can be sampled from easily, and
+        the quantities appearing in the learning objective (expectations and
+        KL terms) become much easier to evaluate.
+\end{enumerate}
+\emph{Tractability} here means only that the approximate posterior is simple
+enough to handle during learning. It does not make the VAE analytically
+solvable: unlike PPCA, the decoder is still nonlinear, the exact data
+likelihood remains intractable, and a surrogate objective with gradient-based
+optimisation is still needed.
+\end{definition}
+
+\subsubsection{Making the decoder probabilistic}
+
+\begin{definition}[Decoder likelihood]\label{def:ch3-decoder}
+In a deterministic autoencoder the decoder is a function
+$f_{\mathrm{dec}}:\ChThreez\mapsto\ChThreexh$ producing a single
+reconstruction. In a VAE the decoder instead defines a conditional
+distribution in data space,
+\[
+  \ChThreelik ,
+\]
+with parameters $\theta$, describing how an observation is generated from a
+latent variable; this is the \emph{generative} part of the model. Given
+$\ChThreez$, a neural network outputs the parameters of this distribution.
+For continuous data a common choice is the Gaussian
+\begin{equation}\label{eq:ch3-gaussdec}
+  \ChThreelik=\Normal\!\bigl(\ChThreex\mid\mub_\theta(\ChThreez),\,\sigma^2\bI\bigr),
+\end{equation}
+while for binary data one often uses a Bernoulli likelihood. Whatever the
+choice, the decoder does not output a deterministic reconstruction but a
+distribution over possible observations given the latent variable.
+\end{definition}
+
+\begin{example}[Gaussian and Bernoulli decoder log-likelihoods]\label{ex:ch3-declik}
+For the Gaussian decoder \eqref{eq:ch3-gaussdec} with
+$\ChThreex\in\R^D$,
+\[
+  \log\ChThreelik
+  = -\frac{1}{2\sigma^2}\norm{\ChThreex-\mub_\theta(\ChThreez)}^2
+    -\frac{D}{2}\log(2\pi\sigma^2),
+\]
+so, up to constants, maximising the decoder log-likelihood is minimising a
+squared reconstruction error weighted by $1/(2\sigma^2)$. For binary data
+$\ChThreex\in\{0,1\}^D$ with a Bernoulli decoder of success probabilities
+$\boldsymbol{\pi}_\theta(\ChThreez)\in(0,1)^D$,
+\[
+  \log\ChThreelik
+  =\sum_{j=1}^{D}\Bigl[x_j\log\pi_{\theta,j}(\ChThreez)
+     +(1-x_j)\log\bigl(1-\pi_{\theta,j}(\ChThreez)\bigr)\Bigr],
+\]
+the negative binary cross-entropy. (Both are the standard forms of the
+densities the book names; the book does not display them.)
+\end{example}
+
+\begin{definition}[Representative reconstruction]\label{def:ch3-reprecon}
+In practice one often reports the mean or the mode of $\ChThreelik$ (for
+\eqref{eq:ch3-gaussdec}, $\ChThreexh=\mub_\theta(\ChThreez)$) as the model's
+representative reconstruction; conceptually, however, the decoder defines a
+full conditional probability law rather than a point prediction. Thus the
+encoder maps data to a distribution in latent space and the decoder maps
+latent variables to a distribution in data space.
+\end{definition}
+
+\subsubsection{Prior and learning difficulty}
+
+\begin{definition}[Latent prior]\label{def:ch3-prior}
+The probabilistic latent-variable model is completed by a \emph{prior}
+$p(\ChThreez)$ over latent variables. As in PPCA, the standard VAE uses the
+standard Gaussian prior
+\[
+  p(\ChThreez)=\Normal(\mathbf{0},\bI).
+\]
+\end{definition}
+
+\begin{proposition}[Two roles of the prior]\label{prop:ch3-priorroles}
+The prior plays two roles.
+\begin{enumerate}[label=(\roman*)]
+  \item It is the \emph{starting point for generation}: after training one
+        samples $\ChThreez\sim p(\ChThreez)$ and then
+        $\ChThreex\sim\ChThreelik$ (\cref{alg:ch3-generate}).
+  \item It is the \emph{reference distribution} against which the inferred
+        latent distribution $\ChThreeq$ is regularised
+        (\cref{prop:ch3-form3}). This goes beyond PPCA, where a prior was
+        present but the model did not explicitly encourage the inferred
+        latent representations to align with it; in the VAE that alignment
+        is part of the learning objective itself.
+\end{enumerate}
+In this way the prior gives the latent space a global structure, while the
+decoder turns points of that space into data.
+\end{proposition}
+
+\begin{algorithm}[htbp]
+\caption{Ancestral sampling from a trained VAE (Sec.~3.1.3)}
+\label{alg:ch3-generate}
+\begin{algorithmic}[1]
+\Require trained decoder $\ChThreelik$; prior $p(\ChThreez)=\Normal(\mathbf{0},\bI)$
+\Ensure a generated observation $\ChThreex$
+\State $\ChThreez\sim\Normal(\mathbf{0},\bI)$ \Comment{draw a latent code from the prior}
+\State $\ChThreex\sim\ChThreelik$ \Comment{e.g.\ $\Normal(\mub_\theta(\ChThreez),\sigma^2\bI)$,
+       or return the representative reconstruction $\mub_\theta(\ChThreez)$}
+\State \Return $\ChThreex$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{definition}[Variational autoencoder]\label{def:ch3-vae}
+A \emph{variational autoencoder} consists of three probabilistic components,
+\[
+  p(\ChThreez),\qquad \ChThreeq,\qquad \ChThreelik ,
+\]
+a prior over latent variables, an approximate posterior for inference, and a
+decoder likelihood for generation. The generative model is
+$\ptheta(\ChThreex,\ChThreez)=\ChThreelik\,p(\ChThreez)$; the encoder
+$\ChThreeq$ is not part of the generative model but of the inference
+procedure.
+\end{definition}
+
+The VAE resembles both earlier models but is richer than either: like the
+autoencoder it has an encoder--decoder architecture, and like PPCA it is a
+probabilistic latent-variable model. Unlike PPCA, encoder and decoder are
+nonlinear networks, which increases modelling power while destroying analytic
+tractability.
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+ & Autoencoder & PPCA & VAE \\
+\midrule
+Latent code & point $\ChThreez=f_{\mathrm{enc}}(\ChThreex)$ & posterior $p(\ChThreez\mid\ChThreex)$ (Gaussian) & $\ChThreeq$ (learned) \\
+Decoder & point $\ChThreexh=f_{\mathrm{dec}}(\ChThreez)$ & $\Normal(\mathbf{W}\ChThreez+\mub,\sigma^2\bI)$ & $\ChThreelik$ (network) \\
+Prior & none & $\Normal(\mathbf{0},\bI)$ & $\Normal(\mathbf{0},\bI)$ \\
+$p(\ChThreex)$, $p(\ChThreez\mid\ChThreex)$ & --- & closed form & intractable \\
+Objective & reconstruction error & exact likelihood / EM & ELBO \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proposition}[Loss of closed-form inference]\label{prop:ch3-intractable}
+If the decoder $\ChThreelik$ is parameterised by a nonlinear neural network,
+then neither the marginal likelihood $\ptheta(\ChThreex)$ nor the posterior
+$\ChThreepost$ is, in general, available in closed form.
+\end{proposition}
+\begin{proof}
+In PPCA, $\ChThreex=\mathbf{W}\ChThreez+\mub+\epsb$ with Gaussian
+$\ChThreez$ and $\epsb$, so $(\ChThreex,\ChThreez)$ is jointly Gaussian and
+both $p(\ChThreex)$ and $p(\ChThreez\mid\ChThreex)$ follow from Gaussian
+marginalisation and conditioning (Chapter~2). With a nonlinear
+$\mub_\theta(\ChThreez)$ the joint $\ChThreelik\,p(\ChThreez)$ is no longer
+Gaussian in $\ChThreez$, the integral
+$\int\ChThreelik\,p(\ChThreez)\dd\ChThreez$ has no closed form, and
+$\ChThreepost$ requires that same integral as its normaliser
+(\cref{def:ch3-truepost}).
+\end{proof}
+
+The central question of the chapter is therefore: \emph{if the true marginal
+likelihood and posterior are intractable, what objective should be optimised
+instead?} The answer is the ELBO of Chapter~2, specialised to the VAE.
+
+% ----------------------------------------------------------------------
+\subsection{From intractable likelihood to the ELBO}
+
+\begin{definition}[Marginal likelihood and maximum-likelihood objective]
+\label{def:ch3-marglik}
+For a single observation $\ChThreex$ the \emph{marginal likelihood} is
+\begin{equation}\label{eq:ch3-marglik}
+  \ptheta(\ChThreex)=\int\ptheta(\ChThreex,\ChThreez)\dd\ChThreez
+  =\int\ChThreelik\,p(\ChThreez)\dd\ChThreez ,
+\end{equation}
+and over a dataset $\{\ChThreex^{(i)}\}_{i=1}^{N}$ the maximum-likelihood
+objective is
+\begin{equation}\label{eq:ch3-mlobj}
+  \max_\theta\ \sum_{i=1}^{N}\log\ptheta(\ChThreex^{(i)}).
+\end{equation}
+\end{definition}
+
+Equation \eqref{eq:ch3-mlobj} has the same formal appearance as the PPCA
+objective, but in PPCA the integral over $\ChThreez$ was computed exactly,
+whereas with a nonlinear decoder
+$\log\ptheta(\ChThreex)=\log\int\ChThreelik\,p(\ChThreez)\dd\ChThreez$ is
+generally intractable, and so is the posterior
+$\ChThreepost=\ChThreelik p(\ChThreez)/\ptheta(\ChThreex)$, whose numerator can
+be written down but whose normaliser is that same integral
+(\cref{prop:ch3-intractable}). Rather than optimising the log-likelihood
+directly, one optimises a tractable lower bound.
+
+\subsubsection{Introducing the variational posterior}
+
+\begin{definition}[VAE objective: the ELBO]\label{def:ch3-elbo}
+In Chapter~2 the ELBO was obtained by introducing an auxiliary distribution
+$Q(\ChThreez)$ over the latent variable. In the VAE this auxiliary
+distribution becomes the learned, parameterised encoder,
+\[
+  Q(\ChThreez)\ \longrightarrow\ \ChThreeq ,
+\]
+and the VAE objective for a single data point is the \emph{evidence lower
+bound}
+\begin{equation}\label{eq:ch3-elbo}
+  \ELBO(\ChThreex;\theta,\phi)
+  =\ChThreeEq\!\left[\log\frac{\ptheta(\ChThreex,\ChThreez)}{\ChThreeq}\right].
+\end{equation}
+It depends on both parameter sets: $\theta$, the parameters of the decoder
+$\ChThreelik$, and $\phi$, the parameters of the encoder $\ChThreeq$.
+Training the VAE means maximising \eqref{eq:ch3-elbo} jointly in
+$(\theta,\phi)$.
+\end{definition}
+
+\begin{theorem}[ELBO is a lower bound on the evidence]\label{thm:ch3-lowerbound}
+For every $\theta$, $\phi$ and $\ChThreex$,
+\[
+  \log\ptheta(\ChThreex)\ \ge\ \ELBO(\ChThreex;\theta,\phi).
+\]
+\end{theorem}
+\begin{proof}
+This is the ELBO construction of Chapter~2 with $Q=\ChThreeq$. Multiplying and
+dividing by $\ChThreeq$ inside \eqref{eq:ch3-marglik} and applying Jensen's
+inequality to the concave logarithm,
+\begin{align*}
+  \log\ptheta(\ChThreex)
+  &=\log\int\ChThreeq\,\frac{\ptheta(\ChThreex,\ChThreez)}{\ChThreeq}\dd\ChThreez
+   =\log\ChThreeEq\!\left[\frac{\ptheta(\ChThreex,\ChThreez)}{\ChThreeq}\right]\\
+  &\ge\ChThreeEq\!\left[\log\frac{\ptheta(\ChThreex,\ChThreez)}{\ChThreeq}\right]
+   =\ELBO(\ChThreex;\theta,\phi).
+  \quad\text{(Jensen)}
+\end{align*}
+An alternative proof, which also identifies the gap, is
+\cref{cor:ch3-gap}.
+\end{proof}
+
+\subsubsection{Three equivalent forms of the ELBO}
+
+\begin{proposition}[First form: joint-density form]\label{prop:ch3-form1}
+\begin{equation}\label{eq:ch3-form1}
+  \ELBO(\ChThreex;\theta,\phi)
+  =\ChThreeEq\bigl[\log\ptheta(\ChThreex,\ChThreez)\bigr]
+   -\ChThreeEq\bigl[\log\ChThreeq\bigr].
+\end{equation}
+\end{proposition}
+\begin{proof}
+Expand the logarithm of the quotient in \eqref{eq:ch3-elbo} and use linearity
+of expectation.
+\end{proof}
+
+This form displays the same latent-variable structure as the general ELBO of
+Chapter~2: the first term asks the sampled latent variable to be compatible
+with the joint model $\ptheta(\ChThreex,\ChThreez)$, while the second (the
+entropy of the variational distribution) comes from $\ChThreeq$ itself. The
+model wants to explain $\ChThreex$ through $\ChThreez$, but because the exact
+posterior is unavailable it optimises a bound depending on $\ChThreeq$.
+
+\begin{definition}[Kullback--Leibler divergence]\label{def:ch3-kl}
+For two probability distributions $q$ and $p$ (with $q$ absolutely continuous
+with respect to $p$), the \emph{KL divergence from $q$ to $p$} is
+\[
+  \KL{q}{p}=\E_q\!\left[\log\frac{q}{p}\right]
+  =\int q(\ChThreez)\log\frac{q(\ChThreez)}{p(\ChThreez)}\dd\ChThreez .
+\]
+It measures how different $q$ is from $p$ when expectations are taken under
+$q$. It is not a distance in the geometric sense (it is asymmetric).
+\end{definition}
+
+\begin{lemma}[Non-negativity of KL]\label{lem:ch3-klnonneg}
+$\KL{q}{p}\ge0$, with $\KL{q}{p}=0$ if and only if $q=p$ almost everywhere.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book states this without proof.) Since $-\log$ is
+strictly convex, Jensen's inequality gives
+\[
+  \KL{q}{p}=\E_q\!\left[-\log\frac{p}{q}\right]
+  \ \ge\ -\log\E_q\!\left[\frac{p}{q}\right]
+  =-\log\int_{\{q>0\}}p(\ChThreez)\dd\ChThreez\ \ge\ -\log 1=0 .
+\]
+Equality in the first inequality holds iff $p/q$ is $q$-a.e.\ constant, and
+in the second iff $p$ puts all its mass on $\{q>0\}$; together these force
+$p/q=1$ $q$-a.e., i.e.\ $q=p$ almost everywhere.
+\end{proof}
+
+\begin{proposition}[Second form: exact likelihood minus posterior mismatch]
+\label{prop:ch3-form2}
+\begin{equation}\label{eq:ch3-form2}
+  \ELBO(\ChThreex;\theta,\phi)=\log\ptheta(\ChThreex)-\KL{\ChThreeq}{\ChThreepost}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+By Bayes' rule, $\ptheta(\ChThreex,\ChThreez)=\ChThreepost\,\ptheta(\ChThreex)$.
+Substituting into \eqref{eq:ch3-elbo},
+\begin{align*}
+  \ELBO(\ChThreex;\theta,\phi)
+  &=\ChThreeEq\!\left[\log\frac{\ChThreepost\,\ptheta(\ChThreex)}{\ChThreeq}\right]
+   \quad\text{(Bayes' rule)}\\
+  &=\ChThreeEq\bigl[\log\ptheta(\ChThreex)\bigr]
+    -\ChThreeEq\!\left[\log\frac{\ChThreeq}{\ChThreepost}\right]
+   \quad\text{(split the logarithm)}\\
+  &=\log\ptheta(\ChThreex)-\KL{\ChThreeq}{\ChThreepost}
+   \quad\text{($\log\ptheta(\ChThreex)$ is constant in $\ChThreez$; \cref{def:ch3-kl})}.
+\end{align*}
+\end{proof}
+
+\begin{corollary}[The gap is the posterior mismatch]\label{cor:ch3-gap}
+$\ELBO(\ChThreex;\theta,\phi)\le\log\ptheta(\ChThreex)$, with equality if and
+only if $\ChThreeq=\ChThreepost$ almost everywhere. Hence, for fixed $\theta$,
+maximising the ELBO over $\phi$ is equivalent to minimising
+$\KL{\ChThreeq}{\ChThreepost}$.
+\end{corollary}
+\begin{proof}
+Immediate from \eqref{eq:ch3-form2} and \cref{lem:ch3-klnonneg}; for fixed
+$\theta$ the term $\log\ptheta(\ChThreex)$ is a constant in $\phi$.
+\end{proof}
+
+The second form shows what ELBO maximisation tries to achieve: to raise a
+lower bound on the model evidence while simultaneously reducing the mismatch
+between the approximate and the true posterior.
+
+\begin{proposition}[Third form: reconstruction plus regularisation]
+\label{prop:ch3-form3}
+\begin{equation}\label{eq:ch3-form3}
+  \ELBO(\ChThreex;\theta,\phi)
+  =\ChThreeEq\bigl[\log\ChThreelik\bigr]-\KL{\ChThreeq}{p(\ChThreez)}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Factor the joint as $\ptheta(\ChThreex,\ChThreez)=\ChThreelik\,p(\ChThreez)$ and
+substitute into \eqref{eq:ch3-elbo}:
+\begin{align*}
+  \ELBO(\ChThreex;\theta,\phi)
+  &=\ChThreeEq\!\left[\log\frac{\ChThreelik\,p(\ChThreez)}{\ChThreeq}\right]
+   \quad\text{(factor the joint)}\\
+  &=\ChThreeEq\bigl[\log\ChThreelik\bigr]
+    +\ChThreeEq\bigl[\log p(\ChThreez)-\log\ChThreeq\bigr]
+   \quad\text{(split the logarithm)}\\
+  &=\ChThreeEq\bigl[\log\ChThreelik\bigr]-\KL{\ChThreeq}{p(\ChThreez)}
+   \quad\text{(\cref{def:ch3-kl})}.
+\end{align*}
+\end{proof}
+
+\begin{definition}[Reconstruction and regularisation terms]\label{def:ch3-terms}
+In \eqref{eq:ch3-form3}, the most familiar VAE objective,
+\begin{enumerate}[label=(\roman*)]
+  \item the \emph{reconstruction term} $\ChThreeEq[\log\ChThreelik]$
+        encourages the decoder to assign high probability to the observed
+        data given sampled latent codes, and so acts as a reconstruction
+        objective;
+  \item the \emph{regularisation term} $\KL{\ChThreeq}{p(\ChThreez)}$
+        encourages the approximate posterior to stay close to the prior. It
+        prevents the encoder from placing each data point arbitrarily in
+        latent space and keeps the inferred latent distributions compatible
+        with the assumed prior, giving the latent space a coherent global
+        structure.
+\end{enumerate}
+\end{definition}
+
+This regularisation is what makes generative sampling meaningful: after
+training, draws $\ChThreez\sim p(\ChThreez)$, $\ChThreex\sim\ChThreelik$
+(\cref{alg:ch3-generate}) can be expected to resemble the data distribution.
+It also removes the limitation noted at the end of Chapter~2: PPCA introduced
+a prior but did not explicitly regularise the inferred latent space to align
+with it, whereas in the VAE that alignment is built into the objective.
+
+\begin{theorem}[Three equivalent views of the ELBO, Fig.~3.2]\label{thm:ch3-threeforms}
+The joint-density form \eqref{eq:ch3-form1}, the inference view
+\eqref{eq:ch3-form2} and the training view \eqref{eq:ch3-form3} are
+algebraically equivalent expressions of the same objective
+\eqref{eq:ch3-elbo}:
+\begin{center}\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+view & expression & reading \\
+\midrule
+joint-density & $\ELBO=\ChThreeEq\!\bigl[\log\frac{\ptheta(\ChThreex,\ChThreez)}{\ChThreeq}\bigr]$ & generic objective\\[0.5em]
+inference (Bayes) & $\ELBO=\log\ptheta(\ChThreex)-\KL{\ChThreeq}{\ChThreepost}$ & gap to $\log\ptheta(\ChThreex)$\\[0.3em]
+training (factor joint) & $\ELBO=\ChThreeEq[\log\ChThreelik]-\KL{\ChThreeq}{p(\ChThreez)}$ & reconstruction vs.\ regulariser\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+\begin{proof}
+\Cref{prop:ch3-form1,prop:ch3-form2,prop:ch3-form3} each start from
+\eqref{eq:ch3-elbo}; the first rewrites the quotient, the second applies
+Bayes' rule to the numerator, the third factors the numerator as likelihood
+times prior.
+\end{proof}
+
+\begin{proposition}[Closed-form KL term for the Gaussian encoder]
+\label{prop:ch3-gausskl}
+For the diagonal-Gaussian encoder \eqref{eq:ch3-diagq} with
+$\mub=\mub_\phi(\ChThreex)=(\mu_1,\dots,\mu_d)$ and
+$\ChThreesig^2=\ChThreesig^2_\phi(\ChThreex)=(\sigma_1^2,\dots,\sigma_d^2)$,
+and the prior $p(\ChThreez)=\Normal(\mathbf{0},\bI)$,
+\begin{equation}\label{eq:ch3-gausskl}
+  \KL{\ChThreeq}{p(\ChThreez)}
+  =\frac12\sum_{j=1}^{d}\bigl(\mu_j^2+\sigma_j^2-1-\log\sigma_j^2\bigr).
+\end{equation}
+In particular the regularisation term of \eqref{eq:ch3-form3} is an explicit
+differentiable function of the encoder outputs and requires no sampling.
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states only that Gaussian choices make the
+objective's quantities easy to evaluate, without displaying the formula.)
+Both densities factorise over coordinates, so the KL is a sum of
+one-dimensional terms. For $q=\Normal(\mu,\sigma^2)$ and $p=\Normal(0,1)$,
+\begin{align*}
+  \KL{q}{p}
+  &=\E_q\!\left[-\tfrac12\log\sigma^2-\tfrac{(z-\mu)^2}{2\sigma^2}
+                +\tfrac{z^2}{2}\right]
+   \quad\text{(log-density ratio; $\log\sqrt{2\pi}$ cancels)}\\
+  &=-\tfrac12\log\sigma^2-\tfrac12+\tfrac12\E_q[z^2]
+   \quad\text{($\E_q[(z-\mu)^2]=\sigma^2$)}\\
+  &=\tfrac12\bigl(\mu^2+\sigma^2-1-\log\sigma^2\bigr)
+   \quad\text{($\E_q[z^2]=\mu^2+\sigma^2$)}.
+\end{align*}
+Summing over $j$ gives \eqref{eq:ch3-gausskl}.
+\end{proof}
+
+\begin{example}[A one-dimensional regularisation term]\label{ex:ch3-kl1d}
+Let $d=1$ and suppose the encoder outputs $\mu_\phi(\ChThreex)=1$ and
+$\sigma_\phi(\ChThreex)=\tfrac12$. By \eqref{eq:ch3-gausskl},
+\[
+  \KL{\Normal(1,\tfrac14)}{\Normal(0,1)}
+  =\tfrac12\bigl(1+\tfrac14-1-\log\tfrac14\bigr)
+  =\tfrac12\bigl(0.25+1.3863\bigr)\approx0.818 .
+\]
+The term vanishes only at $\mu=0$, $\sigma=1$, i.e.\ when the encoder's
+distribution coincides with the prior; the ELBO therefore pulls every
+$\ChThreeq$ toward $\Normal(0,1)$ while the reconstruction term pulls it
+toward codes that explain $\ChThreex$ well.
+\end{example}
+
+\begin{example}[PPCA as a linear-Gaussian VAE]\label{ex:ch3-ppca}
+Take the decoder of \eqref{eq:ch3-gaussdec} to be linear,
+$\mub_\theta(\ChThreez)=\mathbf{W}\ChThreez+\mub$, with prior
+$\Normal(\mathbf{0},\bI)$. This is exactly PPCA (Chapter~2), where the true
+posterior $p(\ChThreez\mid\ChThreex)$ is Gaussian with full covariance
+$\sigma^2(\mathbf{W}^\T\mathbf{W}+\sigma^2\bI)^{-1}$. If the variational
+family contains this Gaussian, \cref{cor:ch3-gap} shows that the optimal
+encoder achieves $\KL{\ChThreeq}{\ChThreepost}=0$ and the ELBO equals the exact
+log-likelihood; with the diagonal family \eqref{eq:ch3-diagq} the gap is
+positive whenever $\mathbf{W}^\T\mathbf{W}$ is not diagonal. The VAE thus
+reduces to the tractable model of Chapter~2 when its networks are linear, and
+the ELBO is only an approximation once they are not.
+\end{example}
+
+\begin{proposition}[What ELBO maximisation achieves]\label{prop:ch3-achieves}
+Maximising $\ELBO(\ChThreex;\theta,\phi)$ jointly in $(\theta,\phi)$ can be
+read in two complementary ways.
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Inference viewpoint} (from \eqref{eq:ch3-form2}): learn an
+        approximate posterior that is close to the true posterior while still
+        explaining the data well (large $\log\ptheta(\ChThreex)$).
+  \item \emph{Representation-learning viewpoint} (from \eqref{eq:ch3-form3}):
+        learn latent codes that reconstruct the data accurately, but in a way
+        that keeps the latent space organised and compatible with a simple
+        prior.
+\end{enumerate}
+The VAE is therefore more than an autoencoder with noise: its objective is not
+simply to reconstruct but to perform approximate probabilistic inference inside
+a latent-variable generative model.
+\end{proposition}
+\begin{proof}
+(i) and (ii) are the readings of \cref{prop:ch3-form2,prop:ch3-form3}
+respectively; by \cref{thm:ch3-threeforms} they describe the same quantity.
+\end{proof}
+
+The objective introduces a new computational challenge: the reconstruction
+term is an expectation over a latent variable sampled from $\ChThreeq$, and to
+optimise it with respect to the encoder parameters $\phi$ one must pass
+gradients through the sampling process.
+
+% ----------------------------------------------------------------------
+\subsection{Learning the VAE: reparameterisation and optimisation}
+
+\begin{proposition}[The gradient problem]\label{prop:ch3-gradproblem}
+Consider the reconstruction term $R(\theta,\phi)=\ChThreeEq[\log\ChThreelik]$
+of \eqref{eq:ch3-form3}.
+\begin{enumerate}[label=(\roman*)]
+  \item The decoder gradient is easy once $\ChThreez$ is given:
+        $\grad_\theta R=\ChThreeEq[\grad_\theta\log\ChThreelik]$, which is
+        estimated without bias by sampling $\ChThreez\sim\ChThreeq$ and
+        differentiating $\log\ChThreelik$ in $\theta$.
+  \item The encoder gradient $\grad_\phi R$ is not obtained this way: the
+        sampling distribution itself depends on $\phi$, so if
+        $\ChThreez\sim\ChThreeq$ is treated as a black-box stochastic
+        operation, the dependence of the sample on $\phi$ is hidden inside
+        the sampling step and ordinary backpropagation to the encoder is
+        blocked.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) The distribution of integration does not involve $\theta$, so the
+derivative may be moved inside the expectation (under the usual dominated
+convergence conditions). (ii) In $\int\ChThreeq\log\ChThreelik\dd\ChThreez$
+the parameter $\phi$ enters only through the density $\ChThreeq$; a sample
+drawn from it carries no computational path back to $\phi$, so
+``sample, then differentiate the integrand'' yields zero gradient with
+respect to $\phi$ rather than $\grad_\phi R$.
+\end{proof}
+
+To train the VAE by gradient-based optimisation, the stochastic sampling step
+must therefore be rewritten as a differentiable computation.
+
+\begin{definition}[Reparameterisation trick]\label{def:ch3-reparam}
+For the diagonal-Gaussian encoder \eqref{eq:ch3-diagq}, generate a latent
+sample by drawing parameter-free noise and transforming it:
+\begin{equation}\label{eq:ch3-reparam}
+  \epsb\sim\Normal(\mathbf{0},\bI),\qquad
+  \ChThreez=\mub_\phi(\ChThreex)+\ChThreesig_\phi(\ChThreex)\odot\epsb ,
+\end{equation}
+where $\odot$ is the elementwise product. The source of randomness $\epsb$ is
+separated from the dependence on the encoder parameters: for a fixed noise
+draw, $\ChThreez=\ChThreez(\ChThreex,\phi,\epsb)$ is a deterministic,
+differentiable function of the encoder outputs.
+\end{definition}
+
+\begin{lemma}[Reparameterisation preserves the distribution]\label{lem:ch3-reparam-dist}
+If $\ChThreez$ is generated by \eqref{eq:ch3-reparam}, then
+$\ChThreez\sim\Normal\bigl(\mub_\phi(\ChThreex),\diag(\ChThreesig_\phi^2(\ChThreex))\bigr)
+=\ChThreeq$.
+\end{lemma}
+\begin{proof}
+(Proof supplied; the book asserts that the transform ``preserves the same
+Gaussian distribution''.) Write $\mathbf{S}=\diag(\ChThreesig_\phi(\ChThreex))$,
+so $\ChThreez=\mub_\phi(\ChThreex)+\mathbf{S}\epsb$ is an affine image of the
+Gaussian $\epsb$ and hence Gaussian, with
+$\E[\ChThreez]=\mub_\phi(\ChThreex)$ and
+$\Cov[\ChThreez]=\mathbf{S}\,\bI\,\mathbf{S}^\T=\diag(\ChThreesig_\phi^2(\ChThreex))$.
+\end{proof}
+
+\begin{proposition}[Pathwise gradient]\label{prop:ch3-pathwise}
+For any integrable $f$ and the encoder \eqref{eq:ch3-diagq},
+\begin{equation}\label{eq:ch3-pathwise}
+  \ChThreeEq\bigl[f(\ChThreez)\bigr]
+  =\E_{\epsb\sim\Normal(\mathbf{0},\bI)}\bigl[f(\ChThreez(\ChThreex,\phi,\epsb))\bigr],
+  \qquad
+  \grad_\phi\ChThreeEq\bigl[f(\ChThreez)\bigr]
+  =\E_{\epsb}\bigl[\grad_\phi f(\ChThreez(\ChThreex,\phi,\epsb))\bigr],
+\end{equation}
+the latter whenever differentiation under the integral is permitted. In
+particular, with $f=\log\ChThreelik$, the encoder gradient of the
+reconstruction term is estimated without bias by drawing $\epsb$, forming
+$\ChThreez$ by \eqref{eq:ch3-reparam}, and backpropagating through
+$\mub_\phi$ and $\ChThreesig_\phi$:
+\[
+  \grad_\phi f(\ChThreez)
+  =\bigl(\grad_\phi\mub_\phi(\ChThreex)\bigr)^\T\grad_{\ChThreez}f
+   +\bigl(\grad_\phi\ChThreesig_\phi(\ChThreex)\bigr)^\T
+    \bigl(\epsb\odot\grad_{\ChThreez}f\bigr).
+\]
+\end{proposition}
+\begin{proof}
+The first identity is \cref{lem:ch3-reparam-dist}: the two sides are
+expectations of $f$ under the same distribution. In the right-hand expectation
+the distribution of $\epsb$ is free of $\phi$, so (as in
+\cref{prop:ch3-gradproblem}(i)) the gradient passes inside. The displayed
+formula is the chain rule applied to \eqref{eq:ch3-reparam}, whose Jacobians
+with respect to $\mub_\phi$ and $\ChThreesig_\phi$ are $\bI$ and
+$\diag(\epsb)$.
+\end{proof}
+
+The trick does not remove stochasticity; it relocates it to the auxiliary
+noise $\epsb$, which is independent of $\phi$. The book's Figure~3.3
+contrasts the two computations: (a) \emph{direct sampling}
+$\ChThreex\to(\mub_\phi,\ChThreesig_\phi)\to\text{stochastic draw }
+\ChThreez\sim\ChThreeq\to\ChThreelik$, where the black-box draw hides the
+pathwise route to $\phi$; (b) \emph{reparameterised sampling}
+$\ChThreex\to(\mub_\phi,\ChThreesig_\phi)\to\text{deterministic transform }
+\ChThreez=\mub_\phi+\ChThreesig_\phi\odot\epsb\to\ChThreelik$ with
+$\epsb\sim\Normal(\mathbf{0},\bI)$ entering from the side, exposing a pathwise
+gradient to $\phi$.
+
+\begin{example}[Reparameterisation in one dimension]\label{ex:ch3-reparam1d}
+Let $d=1$, $\mu_\phi(\ChThreex)=1$, $\sigma_\phi(\ChThreex)=\tfrac12$, and
+suppose the noise draw is $\epsilon=-0.8$. Then
+$z=1+\tfrac12(-0.8)=0.6$. Holding $\epsilon$ fixed,
+$\partial z/\partial\mu=1$ and $\partial z/\partial\sigma=\epsilon=-0.8$, so
+for any decoder term $f(z)$,
+$\partial f/\partial\mu=f'(0.6)$ and $\partial f/\partial\sigma=-0.8\,f'(0.6)$:
+the gradient flows from the decoder to the encoder outputs through an
+ordinary chain rule. Over many draws, $z$ is distributed as
+$\Normal(1,\tfrac14)$ (\cref{lem:ch3-reparam-dist}).
+\end{example}
+
+\begin{definition}[Monte Carlo ELBO estimate]\label{def:ch3-mcelbo}
+Given $\ChThreex$, draw $\epsb^{(\ell)}\sim\Normal(\mathbf{0},\bI)$,
+$\ell=1,\dots,L$, set
+$\ChThreez^{(\ell)}=\mub_\phi(\ChThreex)+\ChThreesig_\phi(\ChThreex)\odot\epsb^{(\ell)}$,
+and form
+\begin{equation}\label{eq:ch3-mcelbo}
+  \widehat{\ELBO}(\ChThreex;\theta,\phi)
+  =\frac1L\sum_{\ell=1}^{L}\log\ptheta(\ChThreex\mid\ChThreez^{(\ell)})
+   -\KL{\ChThreeq}{p(\ChThreez)},
+\end{equation}
+with the KL term evaluated in closed form by \eqref{eq:ch3-gausskl}.
+By \cref{prop:ch3-pathwise}, $\widehat{\ELBO}$ and its gradients in
+$(\theta,\phi)$ are unbiased estimates of $\ELBO$ and its gradients; in
+practice $L=1$ per data point is common within a minibatch.
+\end{definition}
+
+\begin{algorithm}[htbp]
+\caption{One VAE training step by reparameterised stochastic gradient ascent (Sec.~3.3)}
+\label{alg:ch3-train}
+\begin{algorithmic}[1]
+\Require minibatch $\{\ChThreex^{(i)}\}_{i=1}^{B}$; encoder $(\mub_\phi,\ChThreesig_\phi)$;
+         decoder $\ChThreelik$; prior $\Normal(\mathbf{0},\bI)$; step size $\eta$
+\Ensure updated parameters $(\theta,\phi)$
+\For{$i=1$ \textbf{to} $B$}
+  \State $(\mub_i,\ChThreesig_i)\gets(\mub_\phi(\ChThreex^{(i)}),\ChThreesig_\phi(\ChThreex^{(i)}))$
+         \Comment{encoder forward pass}
+  \State $\epsb_i\sim\Normal(\mathbf{0},\bI)$ \Comment{parameter-free noise}
+  \State $\ChThreez_i\gets\mub_i+\ChThreesig_i\odot\epsb_i$ \Comment{reparameterisation \eqref{eq:ch3-reparam}}
+  \State $\widehat{\ELBO}_i\gets\log\ptheta(\ChThreex^{(i)}\mid\ChThreez_i)
+         -\tfrac12\sum_{j}\bigl(\mu_{ij}^2+\sigma_{ij}^2-1-\log\sigma_{ij}^2\bigr)$
+         \Comment{\eqref{eq:ch3-mcelbo} with $L=1$}
+\EndFor
+\State $\widehat{\ELBO}\gets\frac1B\sum_{i=1}^{B}\widehat{\ELBO}_i$
+\State compute $\grad_\theta\widehat{\ELBO}$ and $\grad_\phi\widehat{\ELBO}$ by
+       backpropagation through decoder and encoder (the noise $\epsb_i$ held fixed)
+\State $\theta\gets\theta+\eta\,\grad_\theta\widehat{\ELBO}$;\quad
+       $\phi\gets\phi+\eta\,\grad_\phi\widehat{\ELBO}$
+       \Comment{or any modern SGD variant}
+\State \Return $(\theta,\phi)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Joint end-to-end optimisation]\label{prop:ch3-joint}
+With the reparameterisation trick, the VAE is trained end-to-end by
+maximising the ELBO jointly in both parameter sets,
+\[
+  (\theta,\phi)\ \longmapsto\ \max\ \ELBO(\ChThreex;\theta,\phi),
+\]
+and the whole procedure---encoder forward pass, noise draw, deterministic
+transform, decoder evaluation, KL term---is a single differentiable
+computation graph, so the gradients of \cref{alg:ch3-train} are obtained by
+ordinary backpropagation. Encoder and decoder are not trained as separate
+objects; they are coupled through the ELBO and learned together.
+\end{proposition}
+\begin{proof}
+Each operation in \cref{alg:ch3-train} is differentiable in $(\theta,\phi)$
+for fixed $\epsb_i$ (\cref{def:ch3-reparam,prop:ch3-gausskl}), and by
+\cref{prop:ch3-pathwise} the resulting gradient is an unbiased estimate of
+$\grad_{(\theta,\phi)}\ELBO$. Both parameter sets appear in the same
+objective: $\phi$ through $\ChThreez_i$ and the KL term, $\theta$ through
+$\log\ptheta(\ChThreex^{(i)}\mid\ChThreez_i)$, so neither can be optimised in
+isolation from the other.
+\end{proof}
+
+\begin{definition}[Variational inference; the VAE as an instance]
+\label{def:ch3-vi}
+\emph{Variational inference} replaces computation of an intractable posterior
+$\ChThreepost$ by optimisation: one chooses a tractable family
+$\{\ChThreeq\}_\phi$ and maximises the ELBO, equivalently minimises
+$\KL{\ChThreeq}{\ChThreepost}$ (\cref{cor:ch3-gap}). Training a VAE is an
+instance of variational inference in which the approximation is
+\emph{amortised}---a single encoder network produces $\ChThreeq$ for every
+$\ChThreex$---and the ELBO is optimised jointly in the decoder parameters
+$\theta$ and the encoder parameters $\phi$.
+\end{definition}
+
+\begin{definition}[$\beta$-VAE]\label{def:ch3-betavae}
+The $\beta$-VAE adjusts the balance between reconstruction and regularisation
+by weighting the KL term:
+\begin{equation}\label{eq:ch3-betavae}
+  \ELBO_\beta(\ChThreex;\theta,\phi)
+  =\ChThreeEq\bigl[\log\ChThreelik\bigr]-\beta\,\KL{\ChThreeq}{p(\ChThreez)},
+  \qquad\beta>0 .
+\end{equation}
+With $\beta>1$ the latent space is more strongly regularised, often yielding
+more structured or disentangled representations, usually at the cost of
+reconstruction quality.
+\end{definition}
+
+\begin{proposition}[Properties of the $\beta$-VAE objective]\label{prop:ch3-beta}
+\begin{enumerate}[label=(\roman*)]
+  \item $\ELBO_1=\ELBO$, the standard objective \eqref{eq:ch3-form3}.
+  \item For $\beta\ge1$, $\ELBO_\beta\le\ELBO\le\log\ptheta(\ChThreex)$, so
+        $\ELBO_\beta$ is still a lower bound on the evidence, looser by
+        $(\beta-1)\KL{\ChThreeq}{p(\ChThreez)}$.
+  \item For $\beta<1$ the bound property may fail: $\ELBO_\beta\ge\ELBO$ and
+        the excess $(1-\beta)\,\KL{\ChThreeq}{p(\ChThreez)}$ can exceed the gap
+        $\KL{\ChThreeq}{\ChThreepost}$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(Proof supplied; the book states only the qualitative effect of $\beta>1$.)
+$\ELBO_\beta=\ELBO-(\beta-1)\KL{\ChThreeq}{p(\ChThreez)}$ by
+\eqref{eq:ch3-form3}; apply \cref{lem:ch3-klnonneg} and
+\cref{thm:ch3-lowerbound}.
+\end{proof}
+
+The $\beta$-VAE makes explicit a central tension of variational
+latent-variable models: \emph{the latent space must be regular enough to
+support generation, but informative enough to support useful representation
+and reconstruction}. Seen this way, the VAE carries the latent-variable logic
+of PPCA into the nonlinear neural-network setting by replacing exact
+inference with a learned approximation and turning the ELBO into a practical
+training objective; the same ELBO-based and latent-variable reasoning will
+reappear for diffusion models in Chapter~4.
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+The VAE is a probabilistic extension of the autoencoder and a nonlinear
+continuation of PPCA: the encoder outputs a distribution $\ChThreeq$, the
+decoder a conditional law $\ChThreelik$, and a standard Gaussian prior
+$p(\ChThreez)$ completes the latent-variable model. Because the networks are
+nonlinear, neither $\ptheta(\ChThreex)$ nor $\ChThreepost$ is available in
+closed form, so training maximises the ELBO, which admits three equivalent
+forms (\cref{thm:ch3-threeforms}); the most familiar decomposes into a
+reconstruction term and a KL regularisation toward the prior, showing that
+the VAE learns a latent representation compatible with a simple prior and
+hence supporting generation, rather than merely reconstructing inputs.
+Finally, the reparameterisation trick rewrites stochastic latent sampling as
+a differentiable transformation of parameter-free noise, so encoder and
+decoder are trained jointly by gradient methods. The VAE was introduced by
+Kingma and Welling, with closely related stochastic-gradient variational
+methods by Rezende, Mohamed and Wierstra; the $\beta$-VAE is due to Higgins et
+al.; Bishop and Murphy give probabilistic background, and Kingma and Welling's
+later survey a comprehensive introduction.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[H]
+Starting from the definition \eqref{eq:ch3-elbo}, carry out the two
+substitutions $\ptheta(\ChThreex,\ChThreez)=\ChThreepost\ptheta(\ChThreex)$
+and $\ptheta(\ChThreex,\ChThreez)=\ChThreelik p(\ChThreez)$ and verify every
+line of the proofs of \cref{prop:ch3-form2,prop:ch3-form3}. Then subtract the
+two results to show directly that
+$\KL{\ChThreeq}{\ChThreepost}-\KL{\ChThreeq}{p(\ChThreez)}
+=\log\ptheta(\ChThreex)-\ChThreeEq[\log\ChThreelik]$.
+\end{exercise}
+
+\begin{exercise}[H]
+Verify the one-dimensional computation in the proof of
+\cref{prop:ch3-gausskl} by writing out both log-densities explicitly, and
+evaluate $\KL{\Normal(\mu,\sigma^2)}{\Normal(0,1)}$ for
+$(\mu,\sigma)=(0,1)$, $(2,1)$, $(0,2)$ and $(0,\tfrac12)$. Which of the
+last two is penalised more, and why is the penalty not symmetric in
+$\sigma\leftrightarrow1/\sigma$?
+\end{exercise}
+
+\begin{exercise}[H]
+Let $d=2$, $\mub_\phi(\ChThreex)=(1,-1)$, $\ChThreesig_\phi(\ChThreex)=(\tfrac12,2)$,
+and the Gaussian decoder \eqref{eq:ch3-gaussdec} with $D=2$,
+$\mub_\theta(\ChThreez)=\ChThreez$, $\sigma^2=1$, and observation
+$\ChThreex=(1,0)$. For the noise draw $\epsb=(1,-\tfrac12)$ compute the
+reparameterised sample $\ChThreez$, the single-sample estimate
+\eqref{eq:ch3-mcelbo} of the ELBO (with $L=1$), and the gradient of the
+reconstruction term with respect to $\mub_\phi(\ChThreex)$ and
+$\ChThreesig_\phi(\ChThreex)$ via \cref{prop:ch3-pathwise}.
+\end{exercise}
+
+\begin{exercise}
+Prove \cref{lem:ch3-klnonneg} using instead the elementary inequality
+$\log t\le t-1$ (with equality iff $t=1$) applied to $t=p/q$. Deduce
+\cref{thm:ch3-lowerbound} from \eqref{eq:ch3-form2} without invoking
+Jensen's inequality on the marginal likelihood.
+\end{exercise}
+
+\begin{exercise}
+Show that the encoder maximising the ELBO for fixed $\theta$ over
+\emph{all} distributions (not only Gaussians) is $\ChThreeq=\ChThreepost$, and
+that the maximal value is $\log\ptheta(\ChThreex)$. Explain why, in the
+diagonal-Gaussian family, the optimum of \cref{ex:ch3-ppca} is reached only
+when the PPCA posterior covariance
+$\sigma^2(\mathbf{W}^\T\mathbf{W}+\sigma^2\bI)^{-1}$ is diagonal.
+\end{exercise}
+
+\begin{exercise}[H]
+For the isotropic encoder \eqref{eq:ch3-isoq}, specialise
+\eqref{eq:ch3-gausskl} to obtain
+$\KL{\ChThreeq}{p(\ChThreez)}=\tfrac12\bigl(\norm{\mub_\phi(\ChThreex)}^2
++d\,\sigma_\phi^2(\ChThreex)-d-d\log\sigma_\phi^2(\ChThreex)\bigr)$, and
+write the corresponding reparameterisation
+$\ChThreez=\mub_\phi(\ChThreex)+\sigma_\phi(\ChThreex)\epsb$.
+\end{exercise}
+
+\begin{exercise}
+Suppose a practitioner ignores \cref{prop:ch3-gradproblem}(ii), draws
+$\ChThreez\sim\ChThreeq$ with a library sampler, and backpropagates
+$\log\ChThreelik$ only into $\theta$. Show that the encoder then receives a
+gradient only from the KL term, and determine the resulting fixed point
+of $\phi$ (for fixed $\theta$) using \eqref{eq:ch3-gausskl}. Why would the
+trained model's samples from \cref{alg:ch3-generate} still be meaningful but
+its reconstructions poor?
+\end{exercise}
+
+\begin{exercise}[H]
+With the numbers of \cref{ex:ch3-kl1d} and a reconstruction term equal to
+$-\tfrac12(x-z)^2$ (Gaussian decoder, $D=1$, $\sigma^2=1$,
+$\mu_\theta(z)=z$) at $x=1$, compute
+$\ELBO_\beta=\E_{z\sim\Normal(1,1/4)}[-\tfrac12(x-z)^2]-\beta\,\KL{\cdot}{\cdot}$
+exactly for $\beta\in\{\tfrac12,1,2\}$ (use $\E[(x-z)^2]=(x-\mu)^2+\sigma^2$),
+and then, for general $\beta$, find the $(\mu,\sigma)$ maximising
+$\ELBO_\beta$ at $x=1$. Verify that $\mu\to0$ and $\sigma\to1$ as
+$\beta\to\infty$, in line with \cref{prop:ch3-beta}.
+\end{exercise}

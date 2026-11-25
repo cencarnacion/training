@@ -1,0 +1,1426 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\tr}{tr}
+\renewcommand{\Re}{\operatorname{Re}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 7\\[2pt]
+\large Euclidean Structure\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma, theorem and corollary of Chapter~7 is stated with Lax's own label
+(Theorem~1, Corollary~5$'$, equation~(23)$'$, \dots). Earlier chapters are cited as
+``Ch.~3, Theorem~2''. Sections follow Lax's subsection headings. After each result the book's
+argument is outlined when it has steps worth separating. Every step the book skips (``it is easy to
+see'', ``clearly'', ``obvious'', ``similarly'', a result stated as a book exercise, or a proof deferred to an
+appendix) is marked \gapref{gap:schwarz-eq} and points to a numbered \emph{gap exercise}. Gap exercises
+are numbered consecutively through the chapter. Doing all of them gives complete proofs from
+earlier material.
+
+Where a gap is one of Lax's end-of-chapter exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Standing assumption.} From real analysis we assume: every Cauchy sequence of real numbers converges
+(completeness), every bounded sequence of reals has a convergent subsequence (Bolzano--Weierstrass),
+and every nonempty bounded set of reals has a supremum. Lax uses exactly these, and nothing more, in
+\S\ref{sec:complete}.
+
+Notation: $(x,y)$ is the scalar product and $\nrm x=(x,x)^{1/2}$. Unless stated otherwise $X,U,V$ are
+finite-dimensional real Euclidean spaces. $A^*$ is the adjoint.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (explicit
+vectors in $\R^3$, $2\times2$ and $3\times3$ matrices, polynomials of low degree) on which you compute the
+objects the section defines and check its statements by hand. They need only the definitions and
+statements of the section, so read those first, do the warm-ups, and then start on the proofs. Answers
+are in the last section; the numerical answers were checked by machine.
+
+%======================================================================
+\section{Scalar product. Distance}
+%======================================================================
+
+\subsection*{Warm-ups}
+Unless a warm-up says otherwise, $\R^n$ carries the standard scalar product (2). A few objects come back
+in most sections:
+\begin{itemize}
+\item the vectors $a=(1,2,2)$, $b=(2,1,-2)$, $c=(2,-2,1)$, $v=(3,0,4)$, $w=(2,1,7)$ in $\R^3$;
+\item on $\R^2$, the function $(x,y)_G=2x_1y_1+x_1y_2+x_2y_1+2x_2y_2$, with $\nrm x_G=(x,x)_G^{1/2}$;
+\item the space $\mathcal P_2$ of real polynomials of degree at most $2$ in $t$, with
+$(f,g)=\int_{-1}^1f(t)g(t)\,dt$.
+\end{itemize}
+
+\begin{warm}[Scalar product, norm, distance]\label{w:basic}
+Compute $(a,v)$, $\nrm a$, $\nrm v$ and the distance $\nrm{a-v}$. Check (4) on these numbers. What is
+$\cos\theta$ in (5)? Compute $\nrm{a+v}^2$ and check $(a,v)=\tfrac14\bigl(\nrm{a+v}^2-\nrm{a-v}^2\bigr)$.
+\end{warm}
+
+\begin{warm}[Three special vectors]\label{w:abc}
+Compute $(a,b)$, $(a,c)$, $(b,c)$ and $\nrm a$, $\nrm b$, $\nrm c$. Then compute $(w,a)$, $(w,b)$, $(w,c)$.
+\end{warm}
+
+\begin{warm}[Another scalar product on $\R^2$]\label{w:G}
+Check that $(x,y)_G$ is bilinear and symmetric, and write $(x,x)_G$ as a sum of three squares to see that
+it is positive. Compute $\nrm{e_1}_G$, $(e_1,e_2)_G$ and $\nrm{e_1-e_2}_G$. What is the angle between $e_1$
+and $e_2$ according to (5)? Why is neither $x_1y_1-x_2y_2$ nor $x_1y_2+x_2y_1$ a Euclidean structure on
+$\R^2$?
+\end{warm}
+
+\begin{warm}[A scalar product of functions]\label{w:P2}
+In $\mathcal P_2$ compute $(1,1)$, $(1,t)$, $(t,t)$, $(1,t^2)$, $(t,t^2)$, $(t^2,t^2)$. What is the
+distance between $t^2$ and $1$?
+\end{warm}
+
+\begin{result}{Motivation (1)--(5), (4)$'$}
+In $\R^n$ with Cartesian coordinates, $\nrm x^2=\sum x_i^2$ (1) and $(x,y)=\sum x_iy_i$ (2), so
+$\nrm x^2=(x,x)$ (2)$'$. The scalar product is symmetric (3) and bilinear (3)$'$, which gives
+$\nrm{x-y}^2=\nrm x^2-2(x,y)+\nrm y^2$ (4). Choosing axes adapted to $x,y$ gives
+$(x,y)=\nrm x\nrm y\cos\theta$ (5), and (4) becomes the law of cosines (4)$'$.
+\end{result}
+
+\begin{remark}
+This passage is motivation, and the axiomatic theory below does not use it. Its key step, ``these
+quantities have the same value in any Cartesian coordinate system'', is geometric. The abstract
+counterpart is Ex.~\ref{gap:parseval}(c).
+\end{remark}
+
+\begin{defn}{Definition (Euclidean structure)}
+A \emph{Euclidean structure} on a real linear space $X$ is a real function $(x,y)$ (the \emph{scalar},
+\emph{inner} or \emph{dot product}) that is (i) bilinear, (ii) symmetric, $(x,y)=(y,x)$ (6), and
+(iii) positive, $(x,x)>0$ for $x\neq0$ (7). The \emph{norm} is $\nrm x=(x,x)^{1/2}$ (8), and the
+\emph{distance} between $x$ and $y$ is $\nrm{x-y}$.
+\end{defn}
+
+\begin{gap}[First consequences of the axioms]\label{gap:axioms}
+\begin{enumerate}[(a)]
+\item Show $(x,0)=0$ for all $x$, so $(0,0)=0$ and $\nrm x=0\iff x=0$.
+\item Show $\nrm{kx}=|k|\nrm x$ for real $k$.
+\item Derive identity (4), $\nrm{x-y}^2=\nrm x^2-2(x,y)+\nrm y^2$, and the identity (12)$'$ below from
+(i)--(ii) only.
+\item Show that every finite-dimensional real linear space carries a Euclidean structure. (Pick a basis
+and use (2) on coordinates; check (i)--(iii).)
+\item Show $(x,y)=\tfrac14\bigl(\nrm{x+y}^2-\nrm{x-y}^2\bigr)$ (polarization), so the norm determines
+the scalar product.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Schwarz inequality}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Schwarz and the quadratic $q$]\label{w:schwarz}
+Check (9) for $x=a$, $y=v$. Write out $q(t)=\nrm{a+tv}^2$ as in (10)$'$. Find $t_0$ and $q(t_0)$.
+\end{warm}
+
+\begin{warm}[The case of equality]\label{w:schwarzeq}
+Take $x=a$ and $y=-2a$. Compute both sides of (9). Write out $q(t)$ and find where it vanishes.
+\end{warm}
+
+\begin{warm}[Theorem 2 in the plane]\label{w:thm2}
+Let $x=(3,4)$ in $\R^2$. Compute $(x,y)$ for the unit vectors $y=(1,0)$, $(0,1)$, $(\tfrac45,\tfrac35)$,
+$(\tfrac35,\tfrac45)$. Which one attains the maximum in (11)?
+\end{warm}
+
+\begin{warm}[Triangle inequality and Pythagoras]\label{w:triangle}
+Compute $\nrm{a+v}$ and compare with $\nrm a+\nrm v$. Compute $a+b$ and check (13)$'$ for $a$, $b$. Compute
+$\nrm{a+b+c}^2$.
+\end{warm}
+
+\begin{warm}[Schwarz for integrals]\label{w:schwarzint}
+In $\mathcal P_2$ check (9) for $x=1$, $y=t^2$, and for $x=t$, $y=t^2$.
+\end{warm}
+
+\begin{result}{Theorem 1 (Schwarz inequality)}
+$|(x,y)|\le\nrm x\nrm y$ for all $x,y$ (9).
+\end{result}
+
+\begin{outline}
+Let $q(t)=\nrm{x+ty}^2\ge0$ (10). Expand: $q(t)=\nrm x^2+2t(x,y)+t^2\nrm y^2$ (10)$'$. For $y\neq0$
+put $t=-(x,y)/\nrm y^2$ to get $\nrm x^2-(x,y)^2/\nrm y^2\ge0$. The case $y=0$ is trivial
+\gapref{gap:schwarz-eq}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1, and the equality case]\label{gap:schwarz-eq}
+\begin{enumerate}[(a)]
+\item Verify (10)$'$ from the axioms, and the value $q(t_0)$ at $t_0=-(x,y)/\nrm y^2$.
+\item Show equality holds in (9) iff $x,y$ are linearly dependent. \emph{Hint:} equality with $y\ne0$ means
+$q(t_0)=0$, so $x+t_0y=0$ by (7).
+\item Alternative proof: show the quadratic $q$ has nonpositive discriminant.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+$\nrm x=\max_{\nrm y=1}(x,y)$ (11).
+\end{result}
+
+\begin{gap}[= Book Ex.~1 (solution in book appendix)]\label{gap:thm2}
+Prove Theorem~2. Schwarz gives $(x,y)\le\nrm x$ when $\nrm y=1$. For $x\ne0$ take $y=x/\nrm x$ to attain it.
+What happens when $x=0$? Note that the maximum is attained, so ``max'' (not just ``sup'') is correct.
+\end{gap}
+
+\begin{result}{Theorem 3 (Triangle inequality)}
+$\nrm{x+y}\le\nrm x+\nrm y$ (12).
+\end{result}
+
+\begin{defn}{Definition (orthogonal)}
+$x\perp y$ if $(x,y)=0$ (13). Then $\nrm{x+y}^2=\nrm x^2+\nrm y^2$ (Pythagorean theorem, (13)$'$).
+\end{defn}
+
+\begin{gap}\label{gap:triangle}
+\begin{enumerate}[(a)]
+\item Complete the proof of Theorem~3: from (12)$'$ and Schwarz, $\nrm{x+y}^2\le(\nrm x+\nrm y)^2$.
+Why may you take square roots?
+\item Deduce that distance is a metric: $d(x,y)=d(y,x)\ge0$, $d(x,y)=0\iff x=y$, and
+$d(x,z)\le d(x,y)+d(y,z)$.
+\item Prove the reverse triangle inequality $\bigl|\nrm x-\nrm y\bigr|\le\nrm{x-y}$ (used in
+Ex.~\ref{gap:max}).
+\item Deduce (13)$'$ from (12)$'$. By induction, if $x_1,\dots,x_k$ are pairwise orthogonal then
+$\nrm{\sum x_i}^2=\sum\nrm{x_i}^2$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Orthonormal basis}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[An orthonormal basis of $\R^3$]\label{w:onb}
+Put $u_1=\tfrac13a$, $u_2=\tfrac13b$, $u_3=\tfrac13c$. Check (14). Are $a,b,c$ themselves an orthonormal
+basis?
+\end{warm}
+
+\begin{warm}[Orthonormal depends on the scalar product]\label{w:onbG}
+Is $e_1,e_2$ an orthonormal basis of $\R^2$ for $(\cdot,\cdot)_G$? Check that
+$g_1=\tfrac1{\sqrt6}(1,1)$, $g_2=\tfrac1{\sqrt2}(1,-1)$ is one. In $\mathcal P_2$, which pairs among
+$1,t,t^2$ are orthogonal?
+\end{warm}
+
+\begin{defn}{Definition (orthonormal basis)}
+A basis $x^{(1)},\dots,x^{(n)}$ of $X$ is \emph{orthonormal} if $(x^{(j)},x^{(k)})=0$ for $j\ne k$ and $=1$
+for $j=k$ (14).
+\end{defn}
+
+\begin{remark}
+The book (p.~80) says ``a Eulerian structure''; it means Euclidean. (Confirmed from the page image.)
+\end{remark}
+
+\begin{gap}\label{gap:orthindep}
+Show that pairwise orthogonal \emph{nonzero} vectors are linearly independent: take the scalar
+product of $\sum c_jx^{(j)}=0$ with $x^{(k)}$. Conclude that $n$ orthonormal vectors in an
+$n$-dimensional space form a basis (Ch.~1, Corollary~6$'$ or the dimension count of Ch.~1).
+\end{gap}
+
+%======================================================================
+\section{Gram--Schmidt}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Gram--Schmidt in $\R^3$]\label{w:gs}
+Apply the procedure to $y^{(1)}=(1,2,2)$, $y^{(2)}=(3,3,0)$, $y^{(3)}=(1,1,1)$. Record each coefficient
+$c_l$, each vector $z_k$ before normalization (as in Ex.~\ref{gap:gs}(a)) and its norm.
+\end{warm}
+
+\begin{warm}[Gram--Schmidt for $(\cdot,\cdot)_G$]\label{w:gsG}
+Apply the procedure to $y^{(1)}=e_1$, $y^{(2)}=e_2$ in $\R^2$ with the scalar product $(\cdot,\cdot)_G$.
+\end{warm}
+
+\begin{warm}[Gram--Schmidt for polynomials]\label{w:legendre}
+Apply the procedure to $1,t,t^2$ in $\mathcal P_2$.
+\end{warm}
+
+\begin{warm}[Expansion in an orthonormal basis]\label{w:expand}
+With $u_1,u_2,u_3$ from \ref{w:onb}, compute the coefficients $a_j$ of $w$ from (16) and check (15) and
+(17)$'$. Compute the coefficients $b_j$ of $y=(1,1,1)$ and check (17) for $(w,y)$.
+\end{warm}
+
+\begin{warm}[The vector of Theorem 5]\label{w:riesz}
+\begin{enumerate}[(a)]
+\item For $l(x)=x_1+2x_2+3x_3$ on $\R^3$, compute $b_k=l(u_k)$ and $y=\sum b_ku_k$ as in (19).
+\item On $\R^2$ with $(\cdot,\cdot)_G$, find $y$ with $x_1=(x,y)_G$ for all $x$.
+\item On $\mathcal P_2$ let $l(f)=f(0)$. Use (19) with the basis of \ref{w:legendre} to find the
+polynomial $y$ with $f(0)=(f,y)$, and check it on $f=1$, $t$, $t^2$.
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Theorem 4 (Gram--Schmidt)}
+Given any basis $y^{(1)},\dots,y^{(n)}$ there is a basis $x^{(1)},\dots,x^{(n)}$ such that (i) it is
+orthonormal, and (ii) each $x^{(k)}$ is a linear combination of $y^{(1)},\dots,y^{(k)}$.
+\end{result}
+
+\begin{outline}
+Recursively set $x^{(k)}=c\bigl(y^{(k)}-\sum_{l<k}c_lx^{(l)}\bigr)$ with $c_l=(y^{(k)},x^{(l)})$, which
+makes $x^{(k)}$ orthogonal to the earlier ones (``it is easy to see''). Then choose $c$ so that
+$\nrm{x^{(k)}}=1$ \gapref{gap:gs}.
+\end{outline}
+
+\begin{gap}[``It is easy to see''; why the normalization is possible]\label{gap:gs}
+\begin{enumerate}[(a)]
+\item Verify that $z_k:=y^{(k)}-\sum_{l<k}(y^{(k)},x^{(l)})x^{(l)}$ is orthogonal to each $x^{(m)}$, $m<k$.
+\item The book never checks $z_k\ne0$, which is needed to choose $c=1/\nrm{z_k}$. Prove it by induction
+together with (ii): $\operatorname{span}(x^{(1)},\dots,x^{(k-1)})=\operatorname{span}(y^{(1)},\dots,y^{(k-1)})$, and
+$y^{(k)}$ is not in that span.
+\item Conclude (i) and (ii), and that the $x^{(k)}$ form a basis (Ex.~\ref{gap:orthindep}).
+\item The proof works verbatim for any linearly independent sequence $y^{(1)},y^{(2)},\dots$ (finite or
+infinite), in any space with a scalar product. This is how Theorem~17 uses it.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Expansion in an orthonormal basis, (15)--(17)$'$}
+If $x=\sum a_jx^{(j)}$ (15), then $a_j=(x,x^{(j)})$ (16). If also $y=\sum b_kx^{(k)}$, then $(x,y)=\sum a_jb_j$
+(17) and $\nrm x^2=\sum a_j^2$ (17)$'$. Hence $x\mapsto(a_1,\dots,a_n)$ carries $X$ onto $\R^n$ and the scalar
+product of $X$ to the standard one (2).
+\end{result}
+
+\begin{gap}[Coordinates in an orthonormal basis]\label{gap:parseval}
+\begin{enumerate}[(a)]
+\item Derive (16) and (17) using bilinearity and (14).
+\item Show $x\mapsto(a_1,\dots,a_n)$ is a linear isomorphism $X\to\R^n$ preserving scalar products.
+\item Conclude: every $n$-dimensional Euclidean space is isometrically isomorphic to $\R^n$ with (2).
+The ``same value in every Cartesian system'' remark of the introduction becomes: if $(a_1,\dots,a_n)$ and $(a'_1,\dots,a'_n)$
+are coordinates of $x$ in two orthonormal bases, then $\sum a_jb_j=\sum a'_jb'_j$.
+\item Show $|a_j-b_j|\le\nrm{x-y}$ for each $j$ (from (17)$'$ applied to $x-y$). This is used in Theorem~16.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 5 (Riesz representation, finite-dimensional)}
+Every linear function $l$ on $X$ can be written as $l(x)=(x,y)$ for some $y\in X$ (18).
+\end{result}
+
+\begin{outline}
+Choose an orthonormal basis, put $b_k=l(x^{(k)})$ and $y=\sum b_kx^{(k)}$ (19). Then $(x^{(k)},y)=b_k$, and two
+linear functions agreeing on a basis agree everywhere \gapref{gap:riesz}.
+\end{outline}
+
+\begin{result}{Corollary 5$'$}
+The map $l\mapsto y$ is an isomorphism of $X$ with its dual $X'$.
+\end{result}
+
+\begin{gap}[Corollary 5$'$ is stated without proof]\label{gap:riesz}
+\begin{enumerate}[(a)]
+\item Show the $y$ in (18) is \emph{unique}: if $(x,y)=(x,y')$ for all $x$, take $x=y-y'$.
+\item Show $l\mapsto y$ is linear, using (a).
+\item Show it is injective and onto. Either show directly that $y\mapsto(\cdot,y)$ is an inverse, or
+use $\dim X'=\dim X$ (Ch.~2, Theorem~2) and Ch.~3, Corollary~B.
+\item Show the isomorphism does not depend on the orthonormal basis chosen (by (a)).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Orthogonal complement}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[The orthogonal complement of a line]\label{w:perp}
+Let $Y$ be the span of $a$ in $\R^3$. Describe $Y^\perp$ by an equation, give a basis of it, and check
+$\dim Y+\dim Y^\perp=3$.
+\end{warm}
+
+\begin{warm}[Decomposing a vector]\label{w:decomp}
+Write $w=y+y^\perp$ as in (20)$'$ for the $Y$ of \ref{w:perp}. Check $(y,y^\perp)=0$ and
+$\nrm w^2=\nrm y^2+\nrm{y^\perp}^2$.
+\end{warm}
+
+\begin{warm}[The orthogonal complement of a plane]\label{w:perpplane}
+Let $Y$ be the span of $(1,0,1)$ and $(0,1,1)$. Find $Y^\perp$, then $(Y^\perp)^\perp$. Decompose
+$x=(1,2,6)$ as in (20)$'$.
+\end{warm}
+
+\begin{warm}[Constants and mean-zero polynomials]\label{w:perpP2}
+In $\mathcal P_2$ let $Y$ be the constants. Describe $Y^\perp$ and give a basis. Decompose $t^2$ as in
+(20)$'$.
+\end{warm}
+
+\begin{defn}{Definition (orthogonal complement)}
+For a subspace $Y\subseteq X$, $Y^\perp=\{z:(y,z)=0$ for all $y\in Y\}$.
+\end{defn}
+
+\begin{gap}[``Consistent with the previous notation'']\label{gap:perpconsistent}
+Show that under the identification of Corollary~5$'$, the annihilator $Y^\perp\subseteq X'$ of Ch.~2
+corresponds exactly to the orthogonal complement $Y^\perp\subseteq X$. Deduce that $Y^\perp$ is a subspace with
+$\dim Y^\perp=\dim X-\dim Y$ (Ch.~2, Theorem~4), and that $Y^{\perp\perp}=Y$ (Ch.~2, Theorem~5).
+Also show directly that $Y^\perp$ is a subspace and that $Y\cap Y^\perp=\{0\}$.
+\end{gap}
+
+\begin{result}{Theorem 6}
+$X=Y\oplus Y^\perp$ (20): every $x$ decomposes uniquely as $x=y+y^\perp$, with $y\in Y$ and $y^\perp\in Y^\perp$ (20)$'$.
+\end{result}
+
+\begin{outline}
+Uniqueness: $y-z=z^\perp-y^\perp\in Y\cap Y^\perp$ is orthogonal to itself, so it is $0$. Existence: take an
+orthonormal basis of $Y$, extend it to a basis of $X$, orthonormalize the rest, and split the
+expansion (15) as in (21) \gapref{gap:thm6}.
+\end{outline}
+
+\begin{remark}
+The book (p.~83) says ``the procedure described in Theorem~3''. It means Theorem~4 (Gram--Schmidt).
+(Confirmed from the page image.)
+\end{remark}
+
+\begin{gap}[Existence in Theorem 6]\label{gap:thm6}
+\begin{enumerate}[(a)]
+\item Let $x^{(1)},\dots,x^{(k)}$ be an orthonormal basis of $Y$, extended to a basis
+$x^{(1)},\dots,x^{(k)},y^{(k+1)},\dots,y^{(n)}$ of $X$. Explain why Gram--Schmidt applied to this basis leaves
+the first $k$ vectors unchanged. (Ch.~1: any independent set extends to a basis.)
+\item ``The rest must lie in $Y^\perp$'': show $x^{(j)}\perp Y$ for $j>k$, since it is orthogonal to a basis of $Y$.
+\item Conclude (21). Also give the shortcut: $y=\sum_{j\le k}(x,x^{(j)})x^{(j)}$ needs only an orthonormal basis of $Y$.
+Check directly that $x-y\in Y^\perp$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Orthogonal projection}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[The matrix of a projection]\label{w:proj}
+Let $Y$ be the span of $a$. Show $P_Yx=\tfrac19(x,a)\,a$ and write the matrix $P$ of $P_Y$. Check
+$P^2=P$ and compute $Pw$.
+\end{warm}
+
+\begin{warm}[The complementary projection]\label{w:projperp}
+Write the matrix of $P_{Y^\perp}=I-P_Y$ for the same $Y$. Apply it to $w$, to $a$ and to $b$. What are its
+nullspace and range?
+\end{warm}
+
+\begin{warm}[Theorem 8 on a line]\label{w:best}
+Write $f(t)=\nrm{w-ta}^2$ as a quadratic in $t$ and minimize it. Compare the minimizer with
+\ref{w:proj}. What is the distance from $w$ to $Y$? Compare with $\nrm{w-a}$ and $\nrm{w-3a}$.
+\end{warm}
+
+\begin{warm}[Theorem 8 for polynomials]\label{w:bestpoly}
+Use $(f,g)=\int_{-1}^1fg\,dt$. Which constant is closest to $t^2$, and at what distance? Which
+polynomial $\alpha+\beta t$ is closest to $t^3$, and at what distance?
+\end{warm}
+
+\begin{defn}{Definition (orthogonal projection)}
+In (20)$'$, $y=P_Yx$ (22) is the \emph{orthogonal projection} of $x$ into $Y$.
+\end{defn}
+
+\begin{result}{Theorem 7}
+(i) $P_Y$ is linear. (ii) $P_Y^2=P_Y$.
+\end{result}
+
+\begin{gap}[``Similarly'']\label{gap:thm7}
+Prove $P_Y(kx)=kP_Yx$ the way the book proves additivity, using uniqueness in Theorem~6.
+Also show $\ker P_Y=Y^\perp$, $\operatorname{range}P_Y=Y$, and $I-P_Y=P_{Y^\perp}$.
+\end{gap}
+
+\begin{result}{Theorem 8 (best approximation)}
+Among all $z\in Y$, the one closest to $x$ is $P_Yx$.
+\end{result}
+
+\begin{gap}\label{gap:thm8}
+In the proof, $\nrm{x-z}^2=\nrm{y-z}^2+\nrm{y^\perp}^2$. Justify the use of (13)$'$ (why is $y-z\perp y^\perp$?).
+Show that the minimizer is \emph{unique}, and that the minimum distance is $\nrm{x-P_Yx}$.
+\end{gap}
+
+%======================================================================
+\section{Adjoint}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[The adjoint of a matrix]\label{w:adj}
+Let $A=\begin{psmallmatrix}1&2\\0&1\\1&-1\end{psmallmatrix}:\R^2\to\R^3$, $x=(1,2)$, $u=(1,1,1)$. Compute
+$Ax$, $A^Tu$ and both sides of (23)$'$.
+\end{warm}
+
+\begin{warm}[Theorem 9 on $2\times2$ matrices]\label{w:thm9}
+Let $A=\begin{psmallmatrix}1&2\\0&1\end{psmallmatrix}$ and $C=\begin{psmallmatrix}1&0\\3&1\end{psmallmatrix}$.
+Compute $(CA)^T$, $A^TC^T$ and $C^TA^T$. Compute $(A^{-1})^T$ and $(A^T)^{-1}$.
+\end{warm}
+
+\begin{warm}[The adjoint of differentiation]\label{w:Dadj}
+Let $\mathcal P_1$ be the polynomials of degree at most $1$, with $(f,g)=\int_{-1}^1fg\,dt$, and
+$D(\alpha+\beta t)=\beta$. For $f=\alpha+\beta t$ and $g=\gamma+\delta t$ compute $(Df,g)$. Find the
+polynomial $D^*g$ from (23)$'$. Write the matrices of $D$ and $D^*$ in the basis $1,t$, and again in the
+orthonormal basis $\tfrac1{\sqrt2}$, $\sqrt{\tfrac32}\,t$. In which basis are they transposes of each
+other?
+\end{warm}
+
+\begin{warm}[The adjoint of a linear function]\label{w:rowadj}
+Let $A:\R^3\to\R$ be $Ax=(x,a)=x_1+2x_2+2x_3$. Find $A^*:\R\to\R^3$ from (23)$'$. Compute $AA^*$ and the
+matrix of $A^*A$.
+\end{warm}
+
+\begin{defn}{Definition (adjoint)}
+For linear $A:X\to U$ and $u\in U$, $x\mapsto(Ax,u)$ is linear, so by Theorem~5 it equals $(x,y)$ for some $y\in X$
+(23). Writing $y=A^*u$: $(x,A^*u)=(Ax,u)$ for all $x\in X$, $u\in U$ (23)$'$.
+\end{defn}
+
+\begin{gap}[``$y$ depends linearly on $u$'']\label{gap:adjdef}
+\begin{enumerate}[(a)]
+\item Show $A^*u$ is uniquely determined (Ex.~\ref{gap:riesz}(a)), and that $A^*:U\to X$ is linear: compare
+$(x,A^*(u_1+ku_2))$ with $(x,A^*u_1+kA^*u_2)$.
+\item Show that if $B:U\to X$ satisfies $(x,Bu)=(Ax,u)$ for all $x,u$, then $B=A^*$. This uniqueness drives
+every proof in Theorem~9.
+\item (``They are transposes of each other.'') For $X=\R^n$, $U=\R^m$ with (2), show the matrix of $A^*$ is $A^T$:
+compute $(e_j,A^*e_i)=(Ae_j,e_i)=a_{ij}$. More generally, show this holds for matrices of $A,A^*$ in
+orthonormal bases of $X$ and $U$.
+\item Show $A^*$ corresponds to the transpose $A'$ of Ch.~3 under Corollary~5$'$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 9}
+(i) $(A+B)^*=A^*+B^*$. (ii) $(CA)^*=A^*C^*$. (iii) If $A:X\to U$ is invertible, $(A^{-1})^*=(A^*)^{-1}$.
+(iv) $(A^*)^*=A$.
+\end{result}
+
+\begin{gap}[Filling in Theorem 9]\label{gap:thm9}
+\begin{enumerate}[(a)]
+\item Prove (i), and also $(kA)^*=kA^*$, using Ex.~\ref{gap:adjdef}(b).
+\item In (ii), conclude $(CA)^*=A^*C^*$ from $(CAx,v)=(x,A^*C^*v)$ via Ex.~\ref{gap:adjdef}(b).
+\item In (iii), applying (ii) to $A^{-1}A=I_X$ gives only $A^*(A^{-1})^*=I_X$, a one-sided inverse. Get the other
+side from $AA^{-1}=I_U$, or use $\dim X=\dim U$ and Ch.~3 (a one-sided inverse of a square map is two-sided).
+Also check $I^*=I$.
+\item In (iv), rewrite (23)$'$ by symmetry as $(u,Ax)=(A^*u,x)$ and read it as the defining relation of $(A^*)^*$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Overdetermined systems}
+%======================================================================
+
+\subsection*{Warm-ups}
+Here $A=\begin{psmallmatrix}1&0\\1&1\\1&2\end{psmallmatrix}$ and $p=(1,0,2)$. The system $Ax=p$ asks for a
+line $x_1+x_2t$ through the three points $(t,p)=(0,1)$, $(1,0)$, $(2,2)$; there is none.
+
+\begin{warm}[The normal equations]\label{w:normal}
+Compute $A^TA$ and $A^Tp$ and solve (25) for $z$. Compute $Az$, the residual $Az-p$ and
+$\nrm{Az-p}^2$.
+\end{warm}
+
+\begin{warm}[Step 2 of the proof]\label{w:residual}
+Check that $Az-p$ is orthogonal to both columns of $A$. For $x=(0,1)$ compute $\nrm{Ax-p}^2$ and
+$\nrm{A(x-z)}^2$, and check $\nrm{Ax-p}^2=\nrm{Az-p}^2+\nrm{A(x-z)}^2$.
+\end{warm}
+
+\begin{warm}[One unknown]\label{w:mean}
+Solve (25) for the $3\times1$ matrix with column $(1,1,1)$ and the same $p$. Then solve it for the
+$3\times1$ matrix with column $a$ and right side $w$, and compare $Az$ with \ref{w:proj}.
+\end{warm}
+
+\begin{warm}[The projection onto the range]\label{w:rangeproj}
+For the $3\times2$ matrix $A$ above compute $(A^TA)^{-1}$ and $P=A(A^TA)^{-1}A^T$. Check $P^T=P$,
+$PA=A$ and $Pp=Az$. Compute $I-P$ and compare with $n=(1,-2,1)$.
+\end{warm}
+
+\begin{result}{Theorem 10 (least squares)}
+Let $A$ be an $m\times n$ matrix, $m>n$, with only the trivial nullvector. The $x$ minimizing
+$\nrm{Ax-p}^2$ is the unique solution $z$ of the normal equations $A^*Az=A^*p$ (25).
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item (25) is an $n\times n$ system. $A^*Ay=0\Rightarrow0=(A^*Ay,y)=\nrm{Ay}^2\Rightarrow y=0$, so (25) has a unique
+solution (Ch.~3, Corollary~B$'$) \gapref{gap:thm10}.
+\item If $Az-p\perp\operatorname{range}A$, then for every $x=z+y$, $\nrm{Ax-p}^2=\nrm{Az-p}^2+\nrm{Ay}^2$, so $z$ minimizes.
+\item $Az-p\perp\operatorname{range}A\iff(A^*(Az-p),y)=0$ for all $y\iff$ (25).
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 10]\label{gap:thm10}
+\begin{enumerate}[(a)]
+\item The book says ``since the range of $A^*$ is $\R^n$''. All that step 3 actually uses is that a vector $w\in\R^n$ with
+$(w,y)=0$ for all $y\in\R^n$ is $0$. Prove that. (Separately, $A^*$ \emph{is} onto $\R^n$: $\operatorname{rank}A^*=\operatorname{rank}A=n$,
+Ch.~3, Theorem~6 and Ch.~3, Theorem~2.)
+\item Show the minimizer is \emph{unique}: $\nrm{Ay}^2>0$ for $y\neq0$.
+\item Explain the remark before the theorem. If $Ay=0$ with $y\ne0$, minimizers are not unique.
+\item Show $Az=P_{R}p$, where $R=\operatorname{range}A$, connecting Theorem~10 with Theorem~8.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 11}
+An orthogonal projection is self-adjoint: $P_Y^*=P_Y$.
+\end{result}
+
+\begin{gap}[= Book Ex.~2 (solution in book appendix)]\label{gap:thm11}
+Prove Theorem~11. With $x=y+y^\perp$ and $z=u+u^\perp$, show $(P_Yx,z)=(y,u)=(x,P_Yz)$. Conversely, show any $P$
+with $P^2=P=P^*$ is the orthogonal projection onto its range.
+\end{gap}
+
+%======================================================================
+\section{Isometry}
+%======================================================================
+
+\subsection*{Warm-ups}
+Two matrices are used in this section and the next:
+\[
+R=\frac15\begin{pmatrix}3&-4\\4&3\end{pmatrix},\qquad
+M=\frac13\begin{pmatrix}1&2&2\\2&1&-2\\2&-2&1\end{pmatrix}.
+\]
+The rows of $M$ are $u_1,u_2,u_3$ from \ref{w:onb}.
+
+\begin{warm}[A rotation]\label{w:rot}
+For $x=(5,0)$, $y=(0,5)$ compute $Rx$, $Ry$, $\nrm{Rx-Ry}$ and $\nrm{x-y}$. Compute $R^TR$ and $\det R$.
+\end{warm}
+
+\begin{warm}[An isometry that is not linear]\label{w:affine}
+Let $N(x)=Rx+(1,2)$. Compute $N(0)$, $N(5,0)$, $N(0,5)$, $N(5,5)$. Is $N$ linear? Check (26) for
+$x=(5,0)$, $y=(0,5)$. Write $N$ as a translation after an isometry fixing $0$.
+\end{warm}
+
+\begin{warm}[Theorem 12 on $M$]\label{w:M}
+Compute $M^TM$, $M^2$ and $\det M$. Compute $Mw$ and compare $\nrm{Mw}$ with $\nrm w$. What is $M^{-1}$?
+\end{warm}
+
+\begin{warm}[Determinant $1$ is not enough]\label{w:shear}
+Let $A=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$. Compute $\det A$, $A^TA$ and $\nrm{Ae_2}$. Is $A$ an
+isometry?
+\end{warm}
+
+\begin{defn}{Definition (isometry)}
+A map $M:X\to X$ (not assumed linear) with $\nrm{M(x)-M(y)}=\nrm{x-y}$ for all $x,y$ (26). Translations $x\mapsto x+a$
+are isometries, and composites of isometries are isometries.
+\end{defn}
+
+\begin{gap}[The claims before Theorem 12]\label{gap:transl}
+Show that composites of isometries are isometries, and that every isometry $M$ is $M=T_a\circ M_0$ with $T_a$ the
+translation by $a=M(0)$ and $M_0(0)=0$.
+\end{gap}
+
+\begin{result}{Theorem 12}
+Let $M$ be an isometry of $X$ with $M(0)=0$ (27). Then (i) $M$ is linear; (ii) $M^*M=I$ (28), and conversely (28)
+implies $M$ is an isometry; (iii) $M$ is invertible and $M^{-1}$ is an isometry; (iv) $\det M=\pm1$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item $\nrm{M(x)}=\nrm x$ (29). Expanding (26) with (4) gives $(x',y')=(x,y)$ (30), writing $x'=M(x)$.
+\item Expanding $\nrm{z'-x'-y'}^2$ and $\nrm{z-x-y}^2$ with (29), (30) shows they are equal. With $z=x+y$:
+$M(x+y)=M(x)+M(y)$ \gapref{gap:isolin}.
+\item (ii) from $(x,M^*My-y)=0$ for all $x$. (iii) from $\ker M=\{0\}$. (iv) from $\det M^*=\det M$ and the
+product rule \gapref{gap:isoiv}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Linearity of an isometry fixing $0$]\label{gap:isolin}
+\begin{enumerate}[(a)]
+\item Write out the expansion
+$\nrm{z-x-y}^2=\nrm z^2+\nrm x^2+\nrm y^2-2(z,x)-2(z,y)+2(x,y)$ and its primed analogue. Conclude
+$\nrm{z'-x'-y'}=\nrm{z-x-y}$.
+\item The book proves only additivity. Prove homogeneity: $\nrm{M(kx)-kM(x)}^2$ expands to $0$ by (29) and
+(30). Conclude $M$ is linear.
+\item Show that a \emph{linear} $M$ with $\nrm{Mx}=\nrm x$ for all $x$ is an isometry, and that it preserves scalar
+products (polarization, Ex.~\ref{gap:axioms}(e)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Parts (ii)--(iv)]\label{gap:isoiv}
+\begin{enumerate}[(a)]
+\item In (ii), ``$M^*My-y$ is orthogonal to itself'': take $x=M^*My-y$. Prove the converse, which the book
+says follows ``by reversing the steps'': (28) implies $(Mx,My)=(x,y)$, hence (26) for linear $M$.
+\item In (iii), $\ker M=\{0\}$ by (29), so $M$ is invertible by Ch.~3, Corollary~B$'$ (needs $\dim X<\infty$).
+Show $M^{-1}$ is an isometry (``obvious''), and that $M^{-1}=M^*$.
+\item In (iv), cite Ch.~5 (33), $\det A^T=\det A$, and Ch.~5 (18), $\det(BA)=\det A\det B$. Explain why
+$\det M^*=\det M$ for an abstract $M:X\to X$: use the matrix in an orthonormal basis and Ex.~\ref{gap:adjdef}(c).
+\item Finite dimensionality matters in (iii): on the space of square-summable sequences the right shift is a linear
+isometry fixing $0$ that is not onto. (The book's Theorem~12 says only ``a Euclidean space''.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The orthogonal group}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Which matrices are orthogonal]\label{w:which}
+Use Corollary~12$'$ to decide: $R$; $\tfrac15\begin{psmallmatrix}3&4\\4&-3\end{psmallmatrix}$;
+$\begin{psmallmatrix}1&1\\-1&1\end{psmallmatrix}$;
+$\tfrac1{\sqrt2}\begin{psmallmatrix}1&1\\-1&1\end{psmallmatrix}$;
+$\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$. Give the determinant of each orthogonal one.
+\end{warm}
+
+\begin{warm}[Products and inverses]\label{w:group}
+Let $F=\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$. Compute $R^{-1}$, $R^2$, $RF$ and $FR$, and the
+determinant of each. Check that $R^2$ is orthogonal. Compute $(RF)^2$.
+\end{warm}
+
+\begin{warm}[Book Ex.~3 and 4 on an example]\label{w:reflect}
+Let $n=\tfrac1{\sqrt3}(1,-1,-1)$ and $Sx=x-2(x,n)n$. Compute $Se_1$, $Se_2$, $Se_3$ and recognize the
+matrix of $S$. Compute $Sn$, $S(1,1,0)$ and $S(1,0,1)$. Which plane does $S$ fix?
+\end{warm}
+
+\begin{warm}[Completing a column]\label{w:complete}
+Find an orthogonal $3\times3$ matrix whose first column is $\tfrac17(2,3,6)$. \emph{Hint:} try the
+entries $\pm2,\pm3,\pm6$ in other orders. What is its determinant?
+\end{warm}
+
+\begin{defn}{Definition (orthogonal matrix)}
+A matrix that maps $\R^n$ onto itself isometrically. The orthogonal matrices of order $n$ form a group, and those with
+determinant $+1$ form the \emph{special orthogonal group}.
+\end{defn}
+
+\begin{gap}[Group claims, ``clearly'']\label{gap:ogroup}
+Show the orthogonal $n\times n$ matrices form a group, and that $\{M:\det M=1\}$ is a subgroup (in fact the kernel of
+the homomorphism $\det$ into $\{\pm1\}$). Show $M$ orthogonal $\iff M^TM=I\iff M^{-1}=M^T$.
+\end{gap}
+
+\begin{result}{Corollary 12$'$}
+$M$ is orthogonal iff its columns are pairwise orthogonal unit vectors.
+\end{result}
+
+\begin{gap}[Corollary 12$'$ and its row version]\label{gap:cor12}
+\begin{enumerate}[(a)]
+\item Prove Corollary~12$'$: $(M^TM)_{ij}$ is the scalar product of columns $i$ and $j$ (Ch.~4, matrix product).
+\item (= Book Ex.~5, solution in book appendix) Show $M$ is orthogonal iff its rows are pairwise orthogonal unit
+vectors. \emph{Hint:} $MM^T=I\Rightarrow M^TM=I$ because a one-sided inverse of a square matrix is two-sided (Ch.~3).
+\item (Book Ex.~3, 4) Show that reflection across the plane with unit normal $n$, $Rx=x-2(x,n)n$, is an isometry with
+$R^2=I$, $R^*=R$ and $\det R=-1$ (for $n=e_3$ its matrix is $\operatorname{diag}(1,1,-1)$).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Norm of a linear map}
+%======================================================================
+
+\subsection*{Warm-ups}
+The matrix $B=\begin{psmallmatrix}3&0\\4&5\end{psmallmatrix}$ is used here and in later sections. A unit
+vector of $\R^2$ is written $x=(\cos\theta,\sin\theta)$.
+
+\begin{warm}[A diagonal matrix]\label{w:normdiag}
+For $D=\begin{psmallmatrix}3&0\\0&-2\end{psmallmatrix}$ write $\nrm{Dx}^2$ for a unit vector $x$ and find
+$\nrm D$ from (32). Where is the supremum attained?
+\end{warm}
+
+\begin{warm}[Rank one]\label{w:normrank1}
+Find the norm of $A:\R^3\to\R$, $Ax=(x,a)$, using Theorem~2. Find the norm of
+$G=\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$. \emph{Hint:} $Gx=(x_1+2x_2)\,(1,2)$.
+\end{warm}
+
+\begin{warm}[The norm of $B$]\label{w:normB}
+Show $\nrm{Bx}^2=25+20\sin2\theta$ for $x=(\cos\theta,\sin\theta)$. Find $\nrm B$ and a unit vector $x$
+where it is attained. What is the smallest value of $\nrm{Bx}$ on unit vectors? Find a unit $v$ with
+$(Bx,v)=\nrm B$ as in (34). Check Ex.~\ref{gap:aij} on $B$.
+\end{warm}
+
+\begin{warm}[Theorem 14 on examples]\label{w:thm14}
+\begin{enumerate}[(a)]
+\item Show $\nrm{B^Tx}^2=25-16\cos2\theta+12\sin2\theta$ and find $\nrm{B^T}$.
+\item Let $N=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$. Find $\nrm N$, $\nrm{N^T}$, $\nrm{N+N^T}$,
+$\nrm{N^2}$ and $\nrm{N^TN}$. Which of the inequalities (35), (36) are strict here?
+\item Compute $B^TB$ and its norm, and compare with $\nrm B^2$.
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Theorem 15 on an example]\label{w:thm15}
+Let $A=I$ and $C=\begin{psmallmatrix}1&1/2\\0&1\end{psmallmatrix}$. Find $\nrm{A-C}$ and check (38).
+Compute $C^{-1}$, the bound for $\nrm{C^{-1}}$ from Ex.~\ref{gap:thm15}(c), and $\nrm{C^{-1}e_2}$. Then show
+that (38) cannot be weakened to $\le$: take $C=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$.
+\end{warm}
+
+\begin{defn}{Definition (norm of a map)}
+$\nrm A=\sup_{\nrm x=1}\nrm{Ax}$ (32), the norm of $A:X\to U$.
+\end{defn}
+
+\begin{gap}[Why the supremum is finite]\label{gap:bounded}
+The book argues that ``$\nrm{Ax}^2$ is a quadratic function of the components of $x$, therefore'' bounded on the unit
+sphere. Make this rigorous. With an orthonormal basis $x_1,\dots,x_n$ of $X$ and $x=\sum a_jx_j$, show
+\[
+\nrm{Ax}\le\sum|a_j|\nrm{Ax_j}\le\Bigl(\sum\nrm{Ax_j}^2\Bigr)^{1/2}\nrm x,
+\]
+using the triangle inequality and Schwarz in $\R^n$. Conclude $\nrm A\le(\sum_j\nrm{Ax_j}^2)^{1/2}<\infty$.
+\end{gap}
+
+\begin{result}{Theorem 13}
+(i) $\nrm{Az}\le\nrm A\nrm z$ for all $z$ (33). (ii) $\nrm A=\sup_{\nrm x=\nrm v=1}(Ax,v)$ (34).
+\end{result}
+
+\begin{gap}\label{gap:thm13}
+In (i) the book writes $z=kx$, $\nrm x=1$; take $k=\nrm z$. In (ii), the book substitutes Theorem~2 into (32):
+justify $\sup_x\max_v(Ax,v)=\sup_{x,v}(Ax,v)$. Also show $\nrm A$ is the least $C$ with $\nrm{Az}\le C\nrm z$ for all $z$.
+\end{gap}
+
+\begin{gap}[= Book Ex.~6 (solution in book appendix)]\label{gap:aij}
+Show $|a_{ij}|\le\nrm A$, where $a_{ij}=(Ae_j,e_i)$, using Schwarz and (33).
+\end{gap}
+
+\begin{result}{Theorem 14}
+(i) $\nrm{kA}=|k|\nrm A$. (ii) $\nrm{A+B}\le\nrm A+\nrm B$ (35). (iii) $\nrm{CA}\le\nrm C\nrm A$ (36).
+(iv) $\nrm{A^*}=\nrm A$ (37).
+\end{result}
+
+\begin{gap}[Details in Theorem 14]\label{gap:thm14}
+\begin{enumerate}[(a)]
+\item In (ii), prove ``the supremum of a sum is $\le$ the sum of the suprema'' for functions on a set.
+\item In (iv), use (34) for both $A$ and $A^*$ and the identity $(Ax,v)=(A^*v,x)$. Note that the roles of $X$ and $U$
+swap.
+\item Show $\nrm A=0\iff A=0$. Together with (i), (ii) this makes $\nrm\cdot$ a norm on the space of linear maps $X\to U$.
+\item Show $\nrm{A^*A}=\nrm A^2$. ($\le$ by (36), (37). $\ge$: $\nrm{Ax}^2=(A^*Ax,x)\le\nrm{A^*A}$ for unit $x$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 15}
+If $A:X\to X$ is invertible and $\nrm{A-B}<1/\nrm{A^{-1}}$ (38), then $B$ is invertible.
+\end{result}
+
+\begin{outline}
+Set $C=A-B$ and $S=A^{-1}C$, so $B=A(I-S)$. It suffices that $I-S$ have trivial nullspace. If $x=Sx$ with $x\ne0$, then
+$1\le\nrm S$ (39). But $\nrm S\le\nrm{A^{-1}}\nrm C<1$ \gapref{gap:thm15}.
+\end{outline}
+
+\begin{remark}
+The book (p.~92) writes the last step as ``$\nrm C<1/\nrm A^{-1}$''. It should be $\nrm C<1/\nrm{A^{-1}}$, as in (38).
+(Confirmed from the page image.)
+\end{remark}
+
+\begin{gap}[Filling in Theorem 15]\label{gap:thm15}
+\begin{enumerate}[(a)]
+\item Justify ``it suffices to show $I-S$ invertible'' (Ch.~3, Theorem~4(ii)), and ``it suffices that its nullspace be
+trivial'' (Ch.~3, Corollary~B$'$, finite dimension).
+\item Derive (39) from $\nrm x=\nrm{Sx}\le\nrm S\nrm x$.
+\item (Quantitative version.) Show $\nrm{(I-S)^{-1}}\le1/(1-\nrm S)$. \emph{Hint:} $\nrm x\le\nrm{(I-S)x}+\nrm S\nrm x$.
+Deduce $\nrm{B^{-1}}\le\nrm{A^{-1}}/(1-\nrm{A^{-1}}\nrm{A-B})$.
+\item Deduce that the invertible maps form an open set in the norm (32).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Completeness and local compactness}\label{sec:complete}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[A convergent sequence]\label{w:conv}
+Let $x_k=(\tfrac1k,\,1+2^{-k})$ in $\R^2$. Find the limit $x$ and $\nrm{x_k-x}^2$ as in (40). Compute
+$\nrm{x_k-x}$ for $k=1$ and $k=2$.
+\end{warm}
+
+\begin{warm}[A bounded sequence]\label{w:bdd}
+Let $x_k=(\cos\tfrac{k\pi}2,\sin\tfrac{k\pi}2)$, $k=1,2,\dots$. List $x_1,\dots,x_4$. Is the sequence
+bounded? Convergent? Give a convergent subsequence. Compute $\nrm{x_k-x_{k+1}}$ and
+$\nrm{x_k-x_{k+2}}$.
+\end{warm}
+
+\begin{warm}[The norm is attained]\label{w:attained}
+Let $x_k=(\cos\theta_k,\sin\theta_k)$ with $\theta_k=\tfrac\pi4+\tfrac1k$. Use \ref{w:normB} to write
+$\nrm{Bx_k}^2$. What are $\lim x_k$ and $\lim\nrm{Bx_k}$?
+\end{warm}
+
+\begin{warm}[Convergence of maps]\label{w:mapconv}
+Let $A_n=\begin{psmallmatrix}1&1/n\\0&1+1/n\end{psmallmatrix}$. Compute $\nrm{A_n-I}$. Compute $A_nx$ for
+$x=(1,2)$ and its limit.
+\end{warm}
+
+\begin{defn}{Definition (convergence, Cauchy, bounded)}
+$x_k\to x$ if $\nrm{x_k-x}\to0$. $\{x_k\}$ is \emph{Cauchy} if $\nrm{x_k-x_j}\to0$ as $j,k\to\infty$, and \emph{bounded} if
+$\nrm{x_k}\le R$ for all $k$.
+\end{defn}
+
+\begin{result}{Theorem 16}
+In a finite-dimensional Euclidean space: (i) every Cauchy sequence converges; (ii) every bounded sequence has a
+convergent subsequence.
+\end{result}
+
+\begin{outline}
+Use coordinates $a_{k,j}$ of $x_k$ \emph{in an orthonormal basis}. The book says ``component'' without specifying the
+basis, but the estimate $|a_j-b_j|\le\nrm{x-y}$ needs orthonormality (Ex.~\ref{gap:parseval}(d)). (i) Each coordinate
+sequence is Cauchy, so it converges to some $a_j$, and $\nrm{x_k-x}^2=\sum_j|a_{k,j}-a_j|^2\to0$ (40). (ii) Extract
+subsequences coordinate by coordinate, $n$ times \gapref{gap:thm16}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 16]\label{gap:thm16}
+\begin{enumerate}[(a)]
+\item In (i), show (40) $\to0$ using finitely many coordinates. Where is $n<\infty$ used?
+\item In (ii), formalize the iterated extraction. Let $k^{(1)}_m$ be a subsequence on which coordinate 1 converges, and
+$k^{(2)}_m$ a subsequence of it on which coordinate 2 converges, and so on. Explain why coordinate 1 still converges along
+$k^{(2)}_m$.
+\item Show limits are unique, and that $x_k\to x$ implies $\nrm{x_k}\to\nrm x$ (Ex.~\ref{gap:triangle}(c)).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (32)$'$: the norm is attained}
+$\nrm A=\max_{\nrm x=1}\nrm{Ax}$.
+\end{result}
+
+\begin{gap}[The book's argument, completed]\label{gap:max}
+Take unit $x_k$ with $\nrm{Ax_k}\to\nrm A$ (why do they exist? definition of sup), and a subsequence $x_k\to x$
+(Theorem~16(ii)). Show $\nrm x=1$ (Ex.~\ref{gap:thm16}(c)) and $\bigl|\nrm{Ax_k}-\nrm{Ax}\bigr|\le\nrm A\nrm{x_k-x}\to0$
+(Ex.~\ref{gap:triangle}(c) and (33)). Conclude $\nrm{Ax}=\nrm A$.
+\end{gap}
+
+\begin{result}{Theorem 17}
+If a Euclidean space $X$ is locally compact (every bounded sequence has a convergent subsequence), then $X$ is
+finite-dimensional.
+\end{result}
+
+\begin{gap}\label{gap:thm17}
+\begin{enumerate}[(a)]
+\item ``Not being finite dimensional means \dots'': show that if $X$ is not finite-dimensional, one can choose
+$y_1,y_2,\dots$ with every finite initial segment independent. (If $y_1,\dots,y_k$ spanned $X$, $X$ would be
+finite-dimensional.)
+\item Apply Gram--Schmidt (Ex.~\ref{gap:gs}(d)) to get orthonormal $x_1,x_2,\dots$. Check $\nrm{x_k-x_j}^2=2$ for $k\ne j$.
+\item Why does a sequence with all pairwise distances $\sqrt2$ have no Cauchy, hence no convergent, subsequence?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (convergence of maps)}
+$A_n\to A$ if $\nrm{A_n-A}\to0$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~7 (solution in book appendix)]\label{gap:ex7}
+Show $A_n\to A$ iff $A_nx\to Ax$ for every $x$. ($\Rightarrow$ by (33). $\Leftarrow$: apply Ex.~\ref{gap:bounded}
+to $A_n-A$ with an orthonormal basis.) Lax notes that $\Leftarrow$ fails in infinite dimensions. Find a counterexample:
+on square-summable sequences, $P_n$ = projection onto the coordinates beyond $n$, which converges to $0$ pointwise but has
+$\nrm{P_n}=1$.
+\end{gap}
+
+%======================================================================
+\section{Complex Euclidean structure}
+%======================================================================
+
+\subsection*{Warm-ups}
+In $\C^2$ with (41) let $x=(1+i,\,2)$ and $y=(1,\,i)$.
+
+\begin{warm}[The scalar product (41)]\label{w:cprod}
+Compute $(x,y)$, $(y,x)$, $\nrm x^2$, $\nrm y^2$. Check the Schwarz inequality. Compute $(ix,y)$ and
+$(x,iy)$ and compare with (43).
+\end{warm}
+
+\begin{warm}[(44) and polarization]\label{w:cpolar}
+Compute $\nrm{x+y}^2$ directly and from (44). Compute $\nrm{x+i^ky}^2$ for $k=0,1,2,3$ and check the
+identity of Ex.~\ref{gap:complexaxioms}(d).
+\end{warm}
+
+\begin{warm}[The adjoint is the conjugate transpose]\label{w:cadj}
+Let $A=\begin{psmallmatrix}1&i\\0&2\end{psmallmatrix}$, $z=(1,i)$, $u=(1,1)$. Write $A^*$. Compute $Az$,
+$A^*u$, $(Az,u)$ and $(z,A^*u)$.
+\end{warm}
+
+\begin{warm}[A unitary matrix]\label{w:unitary}
+Let $W=\tfrac1{\sqrt2}\begin{psmallmatrix}1&i\\i&1\end{psmallmatrix}$. Compute $W^*W$ and $\det W$.
+Compute $Wz$ for $z=(1,i)$ and compare $\nrm{Wz}$ with $\nrm z$. What is $\det$ of the unitary matrix
+$\begin{psmallmatrix}i&0\\0&1\end{psmallmatrix}$?
+\end{warm}
+
+\begin{warm}[Book Ex.~9 on an example]\label{w:cgs}
+Apply Gram--Schmidt in $\C^2$ to $y^{(1)}=(1,i)$, $y^{(2)}=(1,0)$, with $c_1=(y^{(2)},x^{(1)})$. Check that
+the result is orthonormal.
+\end{warm}
+
+\begin{result}{The concrete case (41)}
+In $\C^n$, $(x,y)=\sum x_i\bar y_i$ (41). Then $(Ax,u)=(x,A^*u)$ with $(A^*u)_j=\sum_i\bar a_{ij}u_i$: the adjoint is the
+conjugate transpose.
+\end{result}
+
+\begin{gap}\label{gap:conjtrans}
+Verify the computation $(Ax,u)=\sum_j x_j\overline{\sum_i\bar a_{ij}u_i}$. (The OCR of this passage is garbled; the
+formula is $(A^*u)_j=\sum_i\bar a_{ij}u_i$.)
+\end{gap}
+
+\begin{defn}{Definition (complex Euclidean structure)}
+A complex function $(x,y)$ on a complex linear space with (i) linearity in $x$, (ii) $(x,y)=\overline{(y,x)}$ (42), and
+(iii) $(x,x)>0$ for $x\ne0$.
+\end{defn}
+
+\begin{gap}[Consequences stated in the text]\label{gap:complexaxioms}
+\begin{enumerate}[(a)]
+\item Show (42) implies $(x,x)\in\R$ (the OCR drops the bar in (42)).
+\item Show $(x,y)$ is skew-linear in $y$: additive, and $(x,ky)=\bar k(x,y)$ (43). (The OCR drops the bar in (43).)
+\item Derive (44): $\nrm{x+y}^2=\nrm x^2+2\Re(x,y)+\nrm y^2$.
+\item Show the complex polarization identity $(x,y)=\tfrac14\sum_{k=0}^3i^k\nrm{x+i^ky}^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~8 (solution in book appendix): complex Schwarz]\label{gap:cschwarz}
+Prove $|(x,y)|\le\nrm x\nrm y$. First get $|\Re(x,y)|\le\nrm x\nrm y$ from (44) as in Theorem~1. Then replace $x$ by $kx$
+with $|k|=1$ chosen so that $(kx,y)=|(x,y)|$.
+\end{gap}
+
+\begin{gap}[= Book Ex.~9 and 10: complex analogues]\label{gap:canalog}
+Go through Gram--Schmidt, (15)--(17), Theorem~5 and Theorems~6, 7, 8, 9 in the complex case. Record each change.
+\begin{enumerate}[(a)]
+\item $a_j=(x,x^{(j)})$ still holds, but $(x,y)=\sum a_j\bar b_j$.
+\item In Theorem~5, $y=\sum\overline{b_k}\,x^{(k)}$ (not $\sum b_kx^{(k)}$), and $l\mapsto y$ is \emph{conjugate}-linear.
+\item In Theorem~9, $(kA)^*=\bar kA^*$, and (i)--(iv) otherwise unchanged.
+\item Theorems~6--8 go through verbatim. Check where the proof of Theorem~8 uses (13)$'$ (still valid: if $(x,y)=0$ then
+$\Re(x,y)=0$).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (unitary)}
+A linear isometry of a complex Euclidean space into itself.
+\end{defn}
+
+\begin{gap}[= Book Ex.~11--14 (Ex.~14 solution in book appendix)]\label{gap:unitary}
+\begin{enumerate}[(a)]
+\item (Ex.~11) Show $M$ is unitary iff $M^*M=I$ (45). Use the complex polarization identity
+(Ex.~\ref{gap:complexaxioms}(d)) to get $(Mx,My)=(x,y)$ from $\nrm{Mx}=\nrm x$.
+\item (Ex.~12, 13) Show $M^{-1}$ and $M^*$ are unitary, and that unitary maps form a group (finite dimension).
+\item (Ex.~14) Show $|\det M|=1$, using $\det M^*=\overline{\det M}$ (check this from the complete expansion of Ch.~5).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Spectral radius}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[(48) for $B$]\label{w:srB}
+Find the eigenvalues of $B$ and $r(B)$. Compare with $\nrm B$ from \ref{w:normB}.
+\end{warm}
+
+\begin{warm}[A nilpotent matrix]\label{w:srN}
+For $N=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$ find $r(N)$, $\nrm N$ and $\nrm{N^j}^{1/j}$ for
+$j\ge2$.
+\end{warm}
+
+\begin{warm}[Theorem 18 by hand]\label{w:gelfand}
+Let $J=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}=I+N$ with $N$ as in \ref{w:srN}. Find $r(J)$ and
+$J^j$. Use Ex.~\ref{gap:aij} and (35) to show $j\le\nrm{J^j}\le j+1$. Evaluate the resulting bounds for
+$\nrm{J^j}^{1/j}$ at $j=10$ and $j=100$. What is the limit?
+\end{warm}
+
+\begin{warm}[When $\nrm A=r(A)$]\label{w:srequal}
+Find the eigenvalues of $R=\tfrac15\begin{psmallmatrix}3&-4\\4&3\end{psmallmatrix}$, their absolute
+values, $r(R)$ and $\nrm R$. For $Z=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ find the eigenvalues,
+show $\nrm{Zx}^2=5+4\sin2\theta$ for $x=(\cos\theta,\sin\theta)$, and compare $\nrm Z$ with $r(Z)$.
+\end{warm}
+
+\begin{result}{Lower bound (46)--(48)$_j$}
+If $Ah=ah$ with $\nrm h=1$, then $\nrm{Ah}=|a|$, so $\nrm A\ge\max|a_j|$ (46). With the \emph{spectral radius}
+$r(A)=\max|a_j|$ over the eigenvalues (47), this reads $\nrm A\ge r(A)$ (48). Since $A^jh=a^jh$:
+$\nrm{A^j}^{1/j}\ge r(A)$ (48)$_j$.
+\end{result}
+
+\begin{gap}[Details behind (46)--(48)$_j$]\label{gap:specrad-lower}
+\begin{enumerate}[(a)]
+\item ``The eigenvalues of the powers of $A$ are the powers of the eigenvalues'': cite Ch.~6, Theorem~4 (spectral
+mapping) with $q(s)=s^j$. Only part (a) is needed for (48)$_j$.
+\item For a \emph{real} matrix, eigenvalues may be complex, and (46) uses the complex norm. Show that a real $A$ has the
+same norm on $\C^n$ as on $\R^n$: for $z=x+iy$, $\nrm{Az}^2=\nrm{Ax}^2+\nrm{Ay}^2\le\nrm A_{\R}^2\nrm z^2$. (Example:
+the rotation $\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$ has eigenvalues $\pm i$ and norm $1$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 18 (Gelfand's formula)}
+$\lim_{j\to\infty}\nrm{A^j}^{1/j}=r(A)$.
+\end{result}
+
+Lax defers the proof to Appendix~10, which uses the Schur factorization. Here is a self-contained route from the
+material of Chapters~6 and~7.
+
+\begin{gap}[Schur factorization]\label{gap:schur}
+Show every complex $n\times n$ matrix is $A=QTQ^*$ with $Q$ unitary and $T$ upper triangular. Induct on $n$. Take a unit
+eigenvector $q_1$ (Ch.~6: every complex matrix has an eigenvalue), extend to an orthonormal basis (Gram--Schmidt), and
+note that in this basis $A$ has first column $(a_1,0,\dots,0)^T$. Apply induction to the lower-right block. The diagonal
+of $T$ lists the eigenvalues of $A$ (Ch.~6, characteristic polynomial of a triangular matrix).
+\end{gap}
+
+\begin{gap}[Proof of Theorem 18]\label{gap:gelfand}
+\begin{enumerate}[(a)]
+\item By (48)$_j$, $\liminf\nrm{A^j}^{1/j}\ge r(A)$. It remains to show $\limsup\nrm{A^j}^{1/j}\le r(A)$.
+\item Let $A=QTQ^*$ and $S_\delta=\operatorname{diag}(1,\delta,\dots,\delta^{n-1})$ with $\delta>0$. Show
+$(S_\delta^{-1}TS_\delta)_{ij}=t_{ij}\delta^{j-i}$. So $T_\delta:=S_\delta^{-1}TS_\delta=D+N_\delta$, where $D$ is
+diagonal with $\nrm D=r(A)$ and the entries of $N_\delta$ are $O(\delta)$.
+\item Show $\nrm D=\max|d_{ii}|$ for diagonal $D$. Using (51)$'$ for $N_\delta$ and (35), get
+$\nrm{T_\delta}\le r(A)+\eps$ for $\delta$ small.
+\item Show $\nrm Q=\nrm{Q^*}=1$, and write $A^j=QS_\delta T_\delta^jS_\delta^{-1}Q^*$. By (36),
+$\nrm{A^j}\le\nrm{S_\delta}\nrm{S_\delta^{-1}}(r(A)+\eps)^j$. Take $j$th roots and let $j\to\infty$, then $\eps\to0$.
+\item Sanity check: for $T=\begin{psmallmatrix}1&5/2&7/2\\0&1/2&3/2\\0&0&-1/2\end{psmallmatrix}$ (so $r=1$), numerically
+$\nrm{T^{j}}^{1/j}\approx1.245,\ 1.022,\ 1.002$ for $j=10,100,1000$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Hilbert--Schmidt norm}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[(51) for $B$]\label{w:hsB}
+Compute the Hilbert--Schmidt norm of $B$ and compare with $\nrm B$ and $r(B)$. Compute $B^TB$ and $BB^T$
+and check (52).
+\end{warm}
+
+\begin{warm}[Equality and the factor $\sqrt n$]\label{w:hseq}
+Compute the norm and the Hilbert--Schmidt norm of $G=\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$ and
+of the $2\times2$ identity. Compare with Ex.~\ref{gap:hs}(e).
+\end{warm}
+
+\begin{warm}[(52) for a complex matrix]\label{w:hsC}
+For $A=\begin{psmallmatrix}1&i\\0&2\end{psmallmatrix}$ compute $\sum|a_{ij}|^2$, $A^*A$, $AA^*$ and their
+traces.
+\end{warm}
+
+\begin{warm}[Invariance under rotation]\label{w:hsrot}
+Compute $RB$ with $R=\tfrac15\begin{psmallmatrix}3&-4\\4&3\end{psmallmatrix}$ and its Hilbert--Schmidt
+norm.
+\end{warm}
+
+\begin{result}{Upper bound (49)--(51)}
+For a real $m\times n$ matrix, Schwarz applied to each row gives $\nrm{Ax}\le(\sum_{i,j}a_{ij}^2)^{1/2}\nrm x$ (50), so
+$\nrm A\le(\sum_{i,j}a_{ij}^2)^{1/2}$ (51). The right side is the \emph{Hilbert--Schmidt norm}.
+\end{result}
+
+\begin{gap}[= Book Ex.~16--19 (Ex.~17, 19 solutions in book appendix)]\label{gap:hs}
+\begin{enumerate}[(a)]
+\item Write out (49) from $y_i^2=(\sum_ja_{ij}x_j)^2\le(\sum_ja_{ij}^2)(\sum_jx_j^2)$, summed over $i$.
+\item (Ex.~16) Prove (51)$'$, $\nrm A\le(\sum|a_{ij}|^2)^{1/2}$, for complex entries (complex Schwarz in $\C^n$).
+\item (Ex.~17, 18) Show $\sum_{i,j}|a_{ij}|^2=\tr AA^*=\tr A^*A$ (52).
+\item (Ex.~19) For $A=\begin{psmallmatrix}1&2\\0&3\end{psmallmatrix}$, show $3\le\nrm A\le\sqrt{14}\approx3.742$ using
+(46) and (51). (The true value is $\approx3.650$; see Ch.~8.)
+\item Show the Hilbert--Schmidt norm is unchanged by $A\mapsto UAV$ with $U,V$ unitary (use (c)). Show
+$\nrm A\le\|A\|_{HS}\le\sqrt n\nrm A$ for $n\times n$ $A$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Cross product}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[A cross product]\label{w:cross}
+Compute $a\times b$ from the formula of Ex.~\ref{gap:cross}(e). Express it by $c$. Check that it is
+orthogonal to $a$ and $b$ and that $\nrm{a\times b}=\nrm a\nrm b\sin\theta$.
+\end{warm}
+
+\begin{warm}[The defining relation (55)]\label{w:crossdet}
+For $z=(1,1,1)$ compute $\det(a,b,z)$, the determinant of the matrix with columns $a,b,z$, and compare
+with $(a\times b,z)$.
+\end{warm}
+
+\begin{warm}[Lagrange's identity]\label{w:lagrange}
+Compute $a\times v$ and $\nrm{a\times v}^2$. Compare with $\nrm a^2\nrm v^2-(a,v)^2$. What is $\sin\theta$
+for the angle between $a$ and $v$?
+\end{warm}
+
+\begin{warm}[Rotations and reflections]\label{w:crossrot}
+Let $Q=\begin{psmallmatrix}0&-1&0\\1&0&0\\0&0&1\end{psmallmatrix}$, a rotation with $\det Q=1$. Compute
+$Qa$, $Qb$, $(Qa)\times(Qb)$ and $Q(a\times b)$. Now take the matrix $M$ of \ref{w:M}, which has
+$\det M=-1$: compute $Ma$, $Mb$, $(Ma)\times(Mb)$ and $M(a\times b)$. What changes?
+\end{warm}
+
+\begin{result}{Definition via (53)--(55)}
+For $x,y\in\R^3$, $z\mapsto\det(x,y,z)$ is linear (53). By Theorem~5 it equals $(w,z)$ (54) for a unique $w=w(x,y)$, so
+$\det(x,y,z)=(w(x,y),z)$ (55). Then $x\times y:=w(x,y)$.
+\end{result}
+
+\begin{gap}[= Book Ex.~20 (solution in book appendix)]\label{gap:cross}
+\begin{enumerate}[(a)]
+\item (i) $w$ is bilinear (multilinearity of $\det$, Ch.~5, and uniqueness in Theorem~5).
+\item (ii) $y\times x=-x\times y$. (iii) $x\times y\perp x,y$: use $\det(x,y,x)=\det(x,y,y)=0$.
+\item (iv) For a rotation $R$ ($R^*R=I$, $\det R=1$): $\det(Rx,Ry,Rz)=\det(x,y,z)$, so
+$(w(Rx,Ry),Rz)=(w(x,y),z)$. Hence $R^*w(Rx,Ry)=w(x,y)$, and multiplying by $R$ gives $(Rx)\times(Ry)=R(x\times y)$.
+\item (v) Show $\nrm{x\times y}=\nrm x\nrm y\sin\theta$. Rotate to $x_0=a e_1$, $y_0=b(\cos\theta,\sin\theta,0)$ and compute
+$\det$. The book prints ``$\pm\nrm x\nrm y\sin\theta$'' (confirmed from the image). Since $0\le\theta\le\pi$, the sign is
+always $+$. (Ex.~\ref{gap:cross}(f) gives a rotation-free proof.)
+\item (vi), (vii) Using Ch.~5, Ex.~16 (rule of Sarrus), expand $\det\begin{psmallmatrix}a&d&z_1\\b&e&z_2\\c&f&z_3\end{psmallmatrix}$
+along the last column. The coefficients of $z_1,z_2,z_3$ are $bf-ce,\ cd-af,\ ae-bd$. In particular $e_1\times e_2=e_3$.
+\item (Lagrange's identity, not in the book.) Using (vii), verify $\nrm{x\times y}^2=\nrm x^2\nrm y^2-(x,y)^2$, which
+gives (v) directly.
+\item The rotation step in (v) needs: any two vectors at angle $\theta$ can be moved by a rotation to $x_0,y_0$. Prove
+it with Gram--Schmidt (Theorem~4) and Corollary~12$'$, adjusting the third basis vector's sign so that $\det=+1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~21: parallelogram law]\label{gap:parallelogram}
+Show $\nrm{u+v}^2+\nrm{u-v}^2=2\nrm u^2+2\nrm v^2$ (56), using (4) and (12)$'$.
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 7 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The coordinate-geometry derivation of (5), $(x,y)=\nrm x\nrm y\cos\theta$, in Cartesian $\R^n$. This is motivation;
+the axiomatic theory replaces it.
+\item Completeness and local compactness of $\R$, and existence of suprema (real analysis; assumed).
+\item Theorem~15 in infinite dimensions (Ch.~15).
+\item Theorem~17 for general normed spaces (Ch.~14), and the application in Appendix~12.
+\item Rotations of $\R^3$ as the orthogonal matrices with $\det=+1$ (Ch.~11).
+\item Theorem~18 (Gelfand's formula): proved in Appendix~10. Gap Ex.~\ref{gap:schur}--\ref{gap:gelfand} give a
+self-contained proof.
+\item The exact value $\nrm A\approx3.65$ in Ex.~19 (Ch.~8, Ex.~2).
+\item Book Ex.~15 (multiplication by $|m|=1$ is unitary on $C[-1,1]$): an infinite-dimensional example, not used in the proofs.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:thm2} & 1 & yes & Theorem~2; Theorem~13(ii) \\
+\ref{gap:thm11} & 2 & yes & Theorem~11 \\
+\ref{gap:cor12}(c) & 3, 4 & Ex.~3 yes & reflections, $\det=-1$ \\
+\ref{gap:cor12}(b) & 5 & yes & Corollary~12$'$ (rows) \\
+\ref{gap:aij} & 6 & yes & entries vs.\ norm \\
+\ref{gap:ex7} & 7 & yes & convergence of maps \\
+\ref{gap:cschwarz} & 8 & yes & complex Schwarz \\
+\ref{gap:canalog} & 9, 10 & no & complex Theorems 6--9 \\
+\ref{gap:unitary} & 11--14 & Ex.~14 yes & unitary maps \\
+--- & 15 & no & (infinite-dim.\ example) \\
+\ref{gap:hs} & 16--19 & Ex.~17, 19 yes & (51)$'$, (52) \\
+\ref{gap:cross} & 20 & yes & cross product \\
+\ref{gap:parallelogram} & 21 & no & parallelogram law \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear, obvious or ``similar'', or proofs it defers
+(Ex.~\ref{gap:schur}--\ref{gap:gelfand}).
+
+\noindent\textbf{OCR notes.} The text layer of this PDF renders $\nrm x$ as ``11x11'', drops complex-conjugation bars in
+(41)--(43) and in the adjoint formula, and loses the ``(ii)'' and ``(iv)'' labels in Theorems~13--14. All displayed
+statements above were checked against the page images.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:basic} $(a,v)=11$, $\nrm a=3$, $\nrm v=5$, $\nrm{a-v}=\nrm{(-2,2,-2)}=2\sqrt3$. (4):
+$12=9-22+25$. $\cos\theta=\tfrac{11}{15}$. $\nrm{a+v}^2=\nrm{(4,2,6)}^2=56$ and $\tfrac14(56-12)=11$.
+
+\ans{w:abc} $(a,b)=(a,c)=(b,c)=0$; $\nrm a=\nrm b=\nrm c=3$. $(w,a)=18$, $(w,b)=-9$, $(w,c)=9$.
+
+\ans{w:G} $(x,x)_G=x_1^2+x_2^2+(x_1+x_2)^2$. $\nrm{e_1}_G=\sqrt2$, $(e_1,e_2)_G=1$,
+$\nrm{e_1-e_2}_G=\sqrt2$. $\cos\theta=\tfrac12$, so $\theta=60^\circ$. For $x_1y_1-x_2y_2$, $(e_2,e_2)=-1$;
+for $x_1y_2+x_2y_1$, $(e_1,e_1)=0$. Both violate (7).
+
+\ans{w:P2} $2$, $0$, $\tfrac23$, $\tfrac23$, $0$, $\tfrac25$. $\nrm{t^2-1}^2=\tfrac25-\tfrac43+2=\tfrac{16}{15}$,
+so the distance is $4/\sqrt{15}$.
+
+\ans{w:schwarz} $11\le15$. $q(t)=9+22t+25t^2$, $t_0=-\tfrac{11}{25}$, $q(t_0)=9-\tfrac{121}{25}=\tfrac{104}{25}$.
+
+\ans{w:schwarzeq} $|(a,-2a)|=18=3\cdot6$. $q(t)=9(1-2t)^2$, which vanishes at $t=\tfrac12$:
+$a+\tfrac12(-2a)=0$.
+
+\ans{w:thm2} $3$, $4$, $\tfrac{24}5$, $5$. The maximum $5=\nrm x$ is attained at $y=x/\nrm x=(\tfrac35,\tfrac45)$.
+
+\ans{w:triangle} $\nrm{a+v}=\sqrt{56}=2\sqrt{14}\approx7.48\le8$. $a+b=(3,3,0)$ and $18=9+9$.
+$a+b+c=(5,1,1)$, $\nrm{a+b+c}^2=27=9+9+9$.
+
+\ans{w:schwarzint} $(1,t^2)=\tfrac23\le\sqrt2\cdot\sqrt{2/5}=2/\sqrt5\approx0.894$. $(t,t^2)=0$.
+
+\ans{w:onb} $(u_j,u_k)=\tfrac19$ times the scalar products of \ref{w:abc}: $0$ for $j\ne k$, $1$ for $j=k$.
+$a,b,c$ are orthogonal but have norm $3$, so they are not orthonormal.
+
+\ans{w:onbG} No: $(e_1,e_1)_G=2$ and $(e_1,e_2)_G=1$. For $(1,1)$ and $(1,-1)$: $(\cdot,\cdot)_G$ gives
+$2-1+1-2=0$, and the squared norms are $6$ and $2$. In $\mathcal P_2$: $1\perp t$ and $t\perp t^2$, but
+$(1,t^2)=\tfrac23$.
+
+\ans{w:gs} $x^{(1)}=\tfrac13(1,2,2)$. $c_1=(y^{(2)},x^{(1)})=3$, $z_2=(3,3,0)-(1,2,2)=(2,1,-2)$,
+$\nrm{z_2}=3$, $x^{(2)}=\tfrac13(2,1,-2)$. $c_1=(y^{(3)},x^{(1)})=\tfrac53$, $c_2=(y^{(3)},x^{(2)})=\tfrac13$,
+$z_3=\tfrac19(2,-2,1)$, $\nrm{z_3}=\tfrac13$, $x^{(3)}=\tfrac13(2,-2,1)$. The result is $u_1,u_2,u_3$.
+
+\ans{w:gsG} $x^{(1)}=\tfrac1{\sqrt2}e_1$. $c_1=(e_2,x^{(1)})_G=\tfrac1{\sqrt2}$, $z_2=e_2-\tfrac12e_1=(-\tfrac12,1)$,
+$\nrm{z_2}_G^2=\tfrac32$, $x^{(2)}=\tfrac1{\sqrt6}(-1,2)$.
+
+\ans{w:legendre} $x^{(1)}=\tfrac1{\sqrt2}$, $x^{(2)}=\sqrt{\tfrac32}\,t$, $z_3=t^2-\tfrac13$ with
+$\nrm{z_3}^2=\tfrac8{45}$, $x^{(3)}=\sqrt{\tfrac58}\,(3t^2-1)$.
+
+\ans{w:expand} $a_j=(6,-3,3)$, so $w=6u_1-3u_2+3u_3=2a-b+c$, and $\nrm w^2=54=36+9+9$.
+$b_j=(\tfrac53,\tfrac13,\tfrac13)$, and $(w,y)=10=6\cdot\tfrac53-3\cdot\tfrac13+3\cdot\tfrac13$.
+
+\ans{w:riesz} (a) $b_k=(\tfrac{11}3,-\tfrac23,\tfrac13)$, $y=\tfrac19\bigl(11a-2b+c\bigr)=(1,2,3)$.
+(b) $y=(\tfrac23,-\tfrac13)$. (c) $b_k=x^{(k)}(0)=\tfrac1{\sqrt2},\ 0,\ -\sqrt{\tfrac58}$, so
+$y=\tfrac12-\tfrac58(3t^2-1)=\tfrac18(9-15t^2)$. Check: $(1,y)=\tfrac94-\tfrac54=1$, $(t,y)=0$,
+$(t^2,y)=\tfrac34-\tfrac34=0$.
+
+\ans{w:perp} $Y^\perp=\{x:x_1+2x_2+2x_3=0\}$, with basis $b,c$; $1+2=3$.
+
+\ans{w:decomp} $y=\tfrac19(w,a)a=2a=(2,4,4)$, $y^\perp=(0,-3,3)=-b+c$. $(y,y^\perp)=-12+12=0$ and $54=36+18$.
+
+\ans{w:perpplane} $Y^\perp$ is the span of $(1,1,-1)$, and $(Y^\perp)^\perp=\{x:x_1+x_2-x_3=0\}=Y$.
+$x=(2,3,5)+(-1,-1,1)$, with $(2,3,5)=2(1,0,1)+3(0,1,1)$.
+
+\ans{w:perpP2} $Y^\perp=\{f:\int_{-1}^1f\,dt=0\}$, with basis $t$, $t^2-\tfrac13$.
+$t^2=\tfrac13+(t^2-\tfrac13)$.
+
+\ans{w:proj} $x-\tfrac19(x,a)a$ is orthogonal to $a$, so this is the decomposition (20)$'$.
+\[
+P=\frac19\begin{pmatrix}1&2&2\\2&4&4\\2&4&4\end{pmatrix},\qquad Pw=(2,4,4).
+\]
+
+\ans{w:projperp}
+\[
+I-P=\frac19\begin{pmatrix}8&-2&-2\\-2&5&-4\\-2&-4&5\end{pmatrix};\qquad
+(I-P)w=(0,-3,3),\quad(I-P)a=0,\quad(I-P)b=b.
+\]
+Nullspace $Y$, range $Y^\perp$.
+
+\ans{w:best} $f(t)=54-36t+9t^2$, smallest at $t=2$, where $f=18$. So the closest point is $2a=P_Yw$ and
+the distance is $3\sqrt2$. $\nrm{w-a}=\nrm{w-3a}=\sqrt{27}=3\sqrt3$.
+
+\ans{w:bestpoly} The constant $\tfrac13$, at distance $\sqrt{8/45}=\tfrac2{15}\sqrt{10}$. The polynomial
+$\tfrac35t$, at distance $\sqrt{8/175}=\tfrac2{35}\sqrt{14}$.
+
+\ans{w:adj} $Ax=(5,2,-1)$, $A^Tu=(2,2)$, and $(Ax,u)=6=(x,A^Tu)$.
+
+\ans{w:thm9} $CA=\begin{psmallmatrix}1&2\\3&7\end{psmallmatrix}$,
+$(CA)^T=A^TC^T=\begin{psmallmatrix}1&3\\2&7\end{psmallmatrix}$, while
+$C^TA^T=\begin{psmallmatrix}7&3\\2&1\end{psmallmatrix}$.
+$(A^{-1})^T=(A^T)^{-1}=\begin{psmallmatrix}1&0\\-2&1\end{psmallmatrix}$.
+
+\ans{w:Dadj} $(Df,g)=2\beta\gamma$, and $(f,3\gamma t)=2\beta\gamma$, so $D^*(\gamma+\delta t)=3\gamma t$. In the
+basis $1,t$: $D=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$, $D^*=\begin{psmallmatrix}0&0\\3&0\end{psmallmatrix}$.
+In the orthonormal basis: $D=\begin{psmallmatrix}0&\sqrt3\\0&0\end{psmallmatrix}$,
+$D^*=\begin{psmallmatrix}0&0\\\sqrt3&0\end{psmallmatrix}$. Transposes only in the orthonormal basis.
+
+\ans{w:rowadj} $A^*s=sa$ for $s$ in $\R$, since $(Ax)s=(x,sa)$. $AA^*=(a,a)=9$, and $A^*A$ has the matrix
+$\begin{psmallmatrix}1&2&2\\2&4&4\\2&4&4\end{psmallmatrix}=9P$.
+
+\ans{w:normal} $A^TA=\begin{psmallmatrix}3&3\\3&5\end{psmallmatrix}$, $A^Tp=(3,4)$, $z=(\tfrac12,\tfrac12)$.
+$Az=(\tfrac12,1,\tfrac32)$, $Az-p=(-\tfrac12,1,-\tfrac12)$, $\nrm{Az-p}^2=\tfrac32$.
+
+\ans{w:residual} $-\tfrac12+1-\tfrac12=0$ and $0+1-1=0$. For $x=(0,1)$: $Ax=(0,1,2)$, $\nrm{Ax-p}^2=2$;
+$A(x-z)=(-\tfrac12,0,\tfrac12)$, $\nrm{A(x-z)}^2=\tfrac12$; $2=\tfrac32+\tfrac12$.
+
+\ans{w:mean} $3z=3$, so $z=1$, the mean of the components of $p$. For the column $a$: $9z=18$, $z=2$,
+$Az=2a=P_Yw$.
+
+\ans{w:rangeproj}
+\[
+(A^TA)^{-1}=\frac16\begin{pmatrix}5&-3\\-3&3\end{pmatrix},\qquad
+P=\frac16\begin{pmatrix}5&2&-1\\2&2&2\\-1&2&5\end{pmatrix},\qquad
+I-P=\frac16\begin{pmatrix}1&-2&1\\-2&4&-2\\1&-2&1\end{pmatrix}.
+\]
+$Pp=(\tfrac12,1,\tfrac32)$. $I-P$ is the projection onto the span of $n$, the orthogonal complement of the
+range of $A$.
+
+\ans{w:rot} $Rx=(3,4)$, $Ry=(-4,3)$, $\nrm{Rx-Ry}=\nrm{(7,1)}=5\sqrt2=\nrm{x-y}$. $R^TR=I$, $\det R=1$.
+
+\ans{w:affine} $N(0)=(1,2)$, $N(5,0)=(4,6)$, $N(0,5)=(-3,5)$, $N(5,5)=(0,9)$. Not linear: $N(0)\ne0$, and
+$N(5,0)+N(0,5)=(1,11)$. $\nrm{(4,6)-(-3,5)}=5\sqrt2$. $N$ is $x\mapsto Rx$ followed by the translation by
+$(1,2)$.
+
+\ans{w:M} $M^TM=M^2=I$, $\det M=-1$, $Mw=(6,-3,3)$, $\nrm{Mw}=\nrm w=3\sqrt6$. $M^{-1}=M^T=M$.
+
+\ans{w:shear} $\det A=1$, $A^TA=\begin{psmallmatrix}1&1\\1&2\end{psmallmatrix}\ne I$, $\nrm{Ae_2}=\sqrt2$. Not
+an isometry.
+
+\ans{w:which} Orthogonal: the first ($\det=1$), the second ($\det=-1$) and the fourth ($\det=1$). The third
+has orthogonal columns of norm $\sqrt2$. The fifth has columns with scalar product $1$.
+
+\ans{w:group} $R^{-1}=R^T=\tfrac15\begin{psmallmatrix}3&4\\-4&3\end{psmallmatrix}$,
+$R^2=\tfrac1{25}\begin{psmallmatrix}-7&-24\\24&-7\end{psmallmatrix}$, both with $\det=1$.
+$RF=\tfrac15\begin{psmallmatrix}3&4\\4&-3\end{psmallmatrix}$,
+$FR=\tfrac15\begin{psmallmatrix}3&-4\\-4&-3\end{psmallmatrix}$, both with $\det=-1$. The columns of $R^2$ have
+squared norm $\tfrac{49+576}{625}=1$ and scalar product $0$. $(RF)^2=I$.
+
+\ans{w:reflect} $Se_1=\tfrac13(1,2,2)$, $Se_2=\tfrac13(2,1,-2)$, $Se_3=\tfrac13(2,-2,1)$: the matrix of $S$ is
+$M$. $Sn=-n$, $S(1,1,0)=(1,1,0)$, $S(1,0,1)=(1,0,1)$. $S$ fixes the plane $x_1-x_2-x_3=0$.
+
+\ans{w:complete} One answer:
+$\tfrac17\begin{psmallmatrix}2&3&6\\3&-6&2\\6&2&-3\end{psmallmatrix}$, with determinant $1$. Changing the sign
+of a column gives determinant $-1$.
+
+\ans{w:normdiag} $\nrm{Dx}^2=9\cos^2\theta+4\sin^2\theta=4+5\cos^2\theta$, so $\nrm D=3$, attained at
+$x=\pm e_1$.
+
+\ans{w:normrank1} $\nrm A=\max_{\nrm x=1}(x,a)=\nrm a=3$. $\nrm{Gx}=|x_1+2x_2|\sqrt5\le\sqrt5\cdot\sqrt5$, so
+$\nrm G=5$, attained at $x=\tfrac1{\sqrt5}(1,2)$.
+
+\ans{w:normB} $\nrm{Bx}^2=9\cos^2\theta+(4\cos\theta+5\sin\theta)^2=25+40\sin\theta\cos\theta$.
+$\nrm B=\sqrt{45}=3\sqrt5\approx6.71$ at $x=\tfrac1{\sqrt2}(1,1)$, where $Bx=\tfrac1{\sqrt2}(3,9)$. The
+smallest value is $\sqrt5$, at $x=\tfrac1{\sqrt2}(1,-1)$. $v=Bx/\nrm{Bx}=\tfrac1{\sqrt{10}}(1,3)$. All entries
+are at most $5<3\sqrt5$.
+
+\ans{w:thm14} (a) $\nrm{B^Tx}^2=(3\cos\theta+4\sin\theta)^2+25\sin^2\theta$; the maximum is
+$25+(16^2+12^2)^{1/2}=45$, so $\nrm{B^T}=3\sqrt5=\nrm B$. (b) $\nrm N=\nrm{N^T}=1$; $\nrm{N+N^T}=1<2$;
+$\nrm{N^2}=0<1$; $\nrm{N^TN}=1=\nrm{N^T}\nrm N$. (c) $B^TB=\begin{psmallmatrix}25&20\\20&25\end{psmallmatrix}$,
+$\nrm{B^TBx}^2=1025+1000\sin2\theta$, so $\nrm{B^TB}=45=\nrm B^2$.
+
+\ans{w:thm15} $\nrm{A-C}=\tfrac12<1=1/\nrm{A^{-1}}$. $C^{-1}=\begin{psmallmatrix}1&-1/2\\0&1\end{psmallmatrix}$;
+the bound is $\nrm{C^{-1}}\le1/(1-\tfrac12)=2$, and $\nrm{C^{-1}e_2}=\tfrac12\sqrt5\approx1.12$. (The exact
+value is $\nrm{C^{-1}}=\tfrac14(1+\sqrt{17})\approx1.28$.) For $C=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$:
+$\nrm{I-C}=1$ and $C$ is not invertible.
+
+\ans{w:conv} $x=(0,1)$, $\nrm{x_k-x}^2=k^{-2}+4^{-k}\to0$. $\nrm{x_1-x}=\tfrac12\sqrt5$,
+$\nrm{x_2-x}=\tfrac14\sqrt5$.
+
+\ans{w:bdd} $(0,1)$, $(-1,0)$, $(0,-1)$, $(1,0)$, then periodic. Bounded ($\nrm{x_k}=1$), not convergent.
+The subsequence $x_{4m}=(1,0)$ converges. $\nrm{x_k-x_{k+1}}=\sqrt2$, $\nrm{x_k-x_{k+2}}=2$.
+
+\ans{w:attained} $\nrm{Bx_k}^2=25+20\sin(\tfrac\pi2+\tfrac2k)=25+20\cos\tfrac2k$. $x_k\to\tfrac1{\sqrt2}(1,1)$ and
+$\nrm{Bx_k}\to\sqrt{45}=\nrm B$.
+
+\ans{w:mapconv} $A_n-I=\tfrac1n\begin{psmallmatrix}0&1\\0&1\end{psmallmatrix}$ maps $x$ to $\tfrac1nx_2(1,1)$, so
+$\nrm{A_n-I}=\sqrt2/n$. $A_nx=(1+\tfrac2n,\,2+\tfrac2n)\to(1,2)$.
+
+\ans{w:cprod} $(x,y)=(1+i)-2i=1-i$, $(y,x)=(1-i)+2i=1+i$, $\nrm x^2=6$, $\nrm y^2=2$.
+$|(x,y)|=\sqrt2\le\sqrt{12}$. $(ix,y)=i(1-i)=1+i$, $(x,iy)=-i(1-i)=-1-i$.
+
+\ans{w:cpolar} $x+y=(2+i,2+i)$, $\nrm{x+y}^2=10=6+2\Re(1-i)+2$. For $k=0,1,2,3$:
+$\nrm{x+i^ky}^2=10,\ 6,\ 6,\ 10$, and $\tfrac14(10+6i-6-10i)=1-i$.
+
+\ans{w:cadj} $A^*=\begin{psmallmatrix}1&0\\-i&2\end{psmallmatrix}$. $Az=(0,2i)$, $A^*u=(1,2-i)$,
+$(Az,u)=2i=(z,A^*u)$.
+
+\ans{w:unitary} $W^*W=I$, $\det W=1$. $Wz=(0,\sqrt2\,i)$, $\nrm{Wz}=\sqrt2=\nrm z$. The diagonal matrix has
+$\det=i$, of absolute value $1$.
+
+\ans{w:cgs} $x^{(1)}=\tfrac1{\sqrt2}(1,i)$, $c_1=\tfrac1{\sqrt2}$, $z_2=(1,0)-\tfrac12(1,i)=\tfrac12(1,-i)$,
+$x^{(2)}=\tfrac1{\sqrt2}(1,-i)$. $(x^{(2)},x^{(1)})=\tfrac12\bigl(1+(-i)(-i)\bigr)=0$.
+
+\ans{w:srB} $B$ is triangular with eigenvalues $3$ and $5$, so $r(B)=5\le3\sqrt5=\nrm B$.
+
+\ans{w:srN} $r(N)=0$, $\nrm N=1$, and $N^j=0$ for $j\ge2$, so $\nrm{N^j}^{1/j}=0$.
+
+\ans{w:gelfand} $r(J)=1$, $J^j=\begin{psmallmatrix}1&j\\0&1\end{psmallmatrix}=I+jN$. The entry $j$ gives the
+lower bound, and $\nrm{I+jN}\le\nrm I+j\nrm N=1+j$ the upper. For $j=10$:
+$1.258\le\nrm{J^{10}}^{1/10}\le1.271$. For $j=100$: $1.0471\le\nrm{J^{100}}^{1/100}\le1.0473$. The limit is
+$1=r(J)$, since $j^{1/j}\to1$ and $(j+1)^{1/j}\to1$.
+
+\ans{w:srequal} $R$: eigenvalues $\tfrac15(3\pm4i)$, of absolute value $1$; $r(R)=1=\nrm R$, since $R$ is an
+isometry. $Z$: eigenvalues $1$ and $3$; $\nrm{Zx}^2=(2\cos\theta+\sin\theta)^2+(\cos\theta+2\sin\theta)^2$, with
+maximum $9$, so $\nrm Z=3=r(Z)$.
+
+\ans{w:hsB} $(9+16+25)^{1/2}=5\sqrt2\approx7.07\ge3\sqrt5\approx6.71\ge5$.
+$B^TB=\begin{psmallmatrix}25&20\\20&25\end{psmallmatrix}$, $BB^T=\begin{psmallmatrix}9&12\\12&41\end{psmallmatrix}$,
+both with trace $50$.
+
+\ans{w:hseq} $G$: both norms are $5$. $I$: norm $1$, Hilbert--Schmidt norm $\sqrt2$. These are the two
+extreme cases of $\nrm A\le\|A\|_{HS}\le\sqrt n\,\nrm A$ for $n=2$.
+
+\ans{w:hsC} $\sum|a_{ij}|^2=6$. $A^*A=\begin{psmallmatrix}1&i\\-i&5\end{psmallmatrix}$,
+$AA^*=\begin{psmallmatrix}2&2i\\-2i&4\end{psmallmatrix}$, both with trace $6$.
+
+\ans{w:hsrot} $RB=\tfrac15\begin{psmallmatrix}-7&-20\\24&15\end{psmallmatrix}$, and
+$\tfrac1{25}(49+400+576+225)=50$: the same norm $5\sqrt2$.
+
+\ans{w:cross} $a\times b=(-6,6,-3)=-3c$. $(a\times b,a)=(a\times b,b)=0$. $\nrm{a\times b}=9=3\cdot3\cdot\sin90^\circ$.
+
+\ans{w:crossdet} $\det(a,b,z)=-3=(a\times b,z)$.
+
+\ans{w:lagrange} $a\times v=(8,2,-6)$, $\nrm{a\times v}^2=104=9\cdot25-11^2$. $\sin\theta=\tfrac2{15}\sqrt{26}$.
+
+\ans{w:crossrot} $Qa=(-2,1,2)$, $Qb=(-1,2,-2)$, $(Qa)\times(Qb)=(-6,-6,-3)=Q(a\times b)$. $Ma=(3,0,0)$,
+$Mb=(0,3,0)$, $(Ma)\times(Mb)=(0,0,9)$, while $M(a\times b)=-3Mc=(0,0,-9)$. For an orthogonal matrix of
+determinant $-1$ the sign changes: $(Mx)\times(My)=-M(x\times y)$.
+
+\end{document}

@@ -1,0 +1,1185 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\pd}[2]{\dfrac{\partial #1}{\partial #2}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\curl}{curl}
+\DeclareMathOperator{\grad}{grad}
+\DeclareMathOperator{\dv}{div}
+\renewcommand{\Re}{\operatorname{Re}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 11\\[2pt]
+\large Kinematics and Dynamics\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, theorem and numbered equation of Chapter~11 is stated with Lax's own label
+(Theorem~1 (Euler), equation~(4)$'$, (11)$_1$, (21)$_0$, \dots). Earlier chapters are cited as
+``Ch.~7, Theorem~12''. Lax's Chapter~11 has three numbered sections, and they are the sections below.
+After each result the book's argument is outlined when it has steps worth separating. Every step the
+book skips (``clearly'', ``inspection shows'', ``a brief calculation gives'', ``in analogy with'', or a
+result stated as a book exercise) is marked \gapref{gap:eulereig} and points to a numbered \emph{gap
+exercise}. Gap exercises are numbered consecutively through the chapter. Doing all of them gives
+complete proofs from earlier material and the calculus facts listed below.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Standing assumptions.} The chapter is an application chapter and takes the following for
+granted. From calculus: the intermediate value theorem, Taylor's formula to second order for a function
+of one variable, the equality of mixed partial derivatives, the fact that $\lvert\det J\rvert$ is the
+local factor of volume change of a map with Jacobian $J$, and the fact that a curl-free vector field on
+a simply connected domain is a gradient. From Ch.~9: the rules for differentiating matrix-valued
+functions (sums, products, adjoints, trace), the exponential $e^{tA}$ with
+$\frac{d}{dt}e^{tA}=Ae^{tA}$, and Theorem~4 (the derivative of $\log\det$). From Ch.~10: Theorem~1 on
+positive mappings, inequality (5)$'$, the multiplicative property (9), Theorem~16 and Theorem~22$^*$
+(polar decomposition). All functions of $t$ are assumed as differentiable as the formulas require.
+Lax assumes in addition, without proof, that the axis $f(t)$ in Section~1 and the factors $M,S$ in
+Section~2 depend differentiably on $t$.
+
+Notation: $(x,y)$ is the standard scalar product on $\R^n$ and $\nrm x=(x,x)^{1/2}$; $M^*$ is the
+adjoint (the transpose, for a real matrix). A subscript $t$ denotes differentiation with respect to
+$t$ in Sections~1 and~2, and a dot denotes it in Section~3. \emph{Antisymmetric} means $A^*=-A$ for a
+real matrix. The letter $f$ is used by Lax for three things: the axis vector in Section~1, the forces
+$f_i$, $f_{ij}$ in Section~3, and the intermediate frequencies $f_j$ in the proof of Theorem~4. The
+letters $M$, $N$ denote rotations in Sections~1--2 and mass matrices in Section~3.
+
+\textbf{Misprints.} Several cross-references in this chapter carry numbers that do not match the
+second edition. Each is corrected where it occurs and listed again in the final section.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (an
+explicit rotation, an explicit antisymmetric matrix, a linear flow, a system of two masses) on which
+you compute the objects the section defines and check its statements by hand. They need only the
+definitions and statements of the section, so read those first, do the warm-ups, and then start on
+the proofs. Answers are in the last section; the numerical answers were checked by machine.
+
+%======================================================================
+\section{The motion of rigid bodies}
+%======================================================================
+
+\subsection*{Warm-ups}
+Two matrices are used throughout this section:
+\[
+M_0=\frac13\begin{pmatrix}2&-1&2\\2&2&-1\\-1&2&2\end{pmatrix},\qquad
+A=\begin{pmatrix}0&-2&2\\2&0&-1\\-2&1&0\end{pmatrix}.
+\]
+$A$ is the matrix (15) with $a=-2$, $b=2$, $c=-1$. Vectors of $\R^3$ are written as rows, $(1,1,1)$,
+and used as columns.
+
+\begin{warm}[Euler's theorem on a matrix]\label{w:euler}
+Check that $M_0^*M_0=I$ and $\det M_0=1$. Solve $M_0f=f$ to find the axis, and find $\cos\theta$ from
+(4)$'$. Then compute $M_0^2$ and $M_0^3$, and find the axis and the angle of each. What is the smallest
+power of $M_0$ equal to $I$?
+\end{warm}
+
+\begin{warm}[The normal form (3)]\label{w:normal}
+The vectors $f=(1,1,1)/\sqrt3$, $g=(1,-1,0)/\sqrt2$, $h=(1,1,-2)/\sqrt6$ form an orthonormal basis.
+Compute $M_0g$ and $M_0h$ and write each as a combination of $g$ and $h$. Write the matrix of $M_0$ in
+the basis $f,g,h$ and read off $c$ and $s$ in (3).
+\end{warm}
+
+\begin{warm}[The generator of a rotation about a fixed axis]\label{w:gen}
+Let
+\[
+M(t)=\begin{pmatrix}\cos t&-\sin t&0\\\sin t&\cos t&0\\0&0&1\end{pmatrix}.
+\]
+Compute $M_t$ and the matrix $M_tM^*$ of (9). Read off $a,b,c$ in (15) and the vector $f$ of (16). The
+point that is at $y=(1,0,0)$ at time $0$ is at $x(t)=M(t)y$ at time $t$; compute its velocity at $t=0$
+and compare with the product of the generator with $y$, and with the cross product $f\times y$. Check
+(18). What is the generator if $t$ is replaced by $t^2$ in $M(t)$?
+\end{warm}
+
+\begin{warm}[Book Ex.~4 and Ex.~5 on an example]\label{w:nullvec}
+For the matrix $A$ above, write down $f$ from (16) and check $Af=0$. Compute $Ax$ and $f\times x$ for
+$x=(1,0,0)$ and for $x=(1,1,0)$. Compute $\det(sI-A)$ and the eigenvalues of $A$. Compute $A^2$ and
+its trace, and compare with $-2(a^2+b^2+c^2)$.
+\end{warm}
+
+\begin{warm}[Book Ex.~6 on an example]\label{w:rodrigues}
+Take for granted the formula of Ex.~\ref{gap:ex6}(c),
+$e^{tA}=I+\dfrac{\sin tr}{r}A+\dfrac{1-\cos tr}{r^2}A^2$ with $r=\nrm f$. For the matrix $A$ above,
+compute $e^{tA}$ at $t=\pi/6$ and at $t=\pi/3$. For each of the two matrices check that it fixes $f$
+and find the angle of rotation from (4)$'$. What is the smallest $t>0$ with $e^{tA}=I$?
+\end{warm}
+
+\begin{warm}[Book Ex.~8 and Ex.~9 on an example]\label{w:comm}
+Let $B=\begin{psmallmatrix}0&-1&0\\1&0&0\\0&0&0\end{psmallmatrix}$, the generator found in
+Warm-up~\ref{w:gen}, and $A$ as above; write $f_A$, $f_B$ for their vectors (16). Compute $\tr AB$
+and $(f_A,f_B)$. Compute $AB-BA$, check that it is antisymmetric, read off its vector (16), and compare
+with $f_A\times f_B$. Do $A$ and $B$ commute?
+\end{warm}
+
+\begin{defn}{Definition (rigid body motion)}
+An \emph{isometry} is a mapping of a Euclidean space into itself that preserves distances (Ch.~7). When
+it relates the positions of a mechanical system in three-dimensional real space at two different
+times, it is called a \emph{rigid body motion}.
+\end{defn}
+
+\begin{result}{Recall (1)}
+An isometry $M$ that preserves the origin is linear and satisfies $M^*M=I$ (1). Its determinant is
+$\pm1$; for all rigid body motions it is $1$.
+\end{result}
+
+\begin{remark}
+The book (p.~172) cites ``Theorem~10 of Chapter~7'' and ``equation~(33) of that chapter''. In the
+second edition the isometry theorem is Ch.~7, Theorem~12, and $\det M=\pm1$ is Ch.~7, (31).
+\end{remark}
+
+\begin{result}{Theorem 1 (Euler)}
+An isometry $M$ of three-dimensional real Euclidean space with determinant plus $1$ that is nontrivial,
+that is, not equal to $I$, is a rotation; it has a uniquely defined axis of rotation and angle of
+rotation $\theta$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Points $f$ on the axis remain fixed: $Mf=f$ (2). So they are eigenvectors of $M$ with
+eigenvalue $1$.
+\item Claim: a nontrivial isometry with $\det M=1$ has exactly one eigenvalue equal to $1$. The
+characteristic polynomial $p(s)=\det(sI-M)$ has real coefficients and leading term $s^3$, so
+$p(s)\to+\infty$ as $s\to+\infty$, while $p(0)=\det(-M)=-\det M=-1$. So $p$ has a root on the positive
+axis. It is an eigenvalue of $M$, and since $M$ is an isometry it can only be $1$ \gapref{gap:eulereig}.
+\item $1$ is a simple eigenvalue. If a second eigenvalue were $1$, then, the product of the three
+eigenvalues being $\det M=1$, the third would be $1$ too. $M$ is normal, so it has a full set of
+eigenvectors, all with eigenvalue $1$. That makes $M=I$, the excluded case \gapref{gap:eulereig}.
+\item Represent $M$ in an orthonormal basis consisting of $f$ satisfying (2) and two other vectors. The
+first column is $(1,0,0)$. Since the columns of an isometry are orthogonal unit vectors and
+$\det M=1$,
+\[
+M=\begin{pmatrix}1&0&0\\0&c&-s\\0&s&c\end{pmatrix},\qquad c^2+s^2=1.\tag{3}
+\]
+Thus $c=\cos\theta$, $s=\sin\theta$ for some angle $\theta$, and ``clearly'' (3) is rotation around the
+first axis by the angle $\theta$ \gapref{gap:eulerform}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~173) prints ``orthogonal unit vectors and $M=1$''; it means $\det M=1$.
+\end{remark}
+
+\begin{gap}[The eigenvalue $1$]\label{gap:eulereig}
+\begin{enumerate}[(a)]
+\item Show that $p(s)=\det(sI-M)$ is a polynomial with real coefficients and leading term $s^3$, and
+that $p(0)=-\det M$. State the theorem of calculus that gives a root $s_0>0$.
+\item ``That eigenvalue can only be plus $1$'': if $Mh=s_0h$ with $h\ne0$ real, then
+$\nrm h=\nrm{Mh}=|s_0|\nrm h$. Why is there a \emph{real} eigenvector for the real root $s_0$?
+\item Why is the product of the three eigenvalues (the roots of $p$, counted with multiplicity) equal to
+$\det M$? (Compare the constant terms of $p(s)=\prod(s-a_i)$ and $\det(sI-M)$.)
+\item In step 3, ``a second eigenvalue equal to $1$'' means that $1$ is a root of $p$ of multiplicity at
+least $2$. $M$ is unitary as a map of $\C^3$, hence normal, hence has an orthonormal basis of
+eigenvectors (Ch.~8, Theorem~9). Conclude that if all three roots are $1$ then $M=I$. Where exactly
+would the argument break down for a non-normal matrix such as
+$\begin{psmallmatrix}1&1&0\\0&1&0\\0&0&1\end{psmallmatrix}$?
+\item Conclude that the solutions of (2) form a one-dimensional subspace. (For a matrix with a basis of
+eigenvectors, the dimension of an eigenspace is the multiplicity of the root.)
+\item (A proof of step 2 without the characteristic polynomial.) For an orthogonal $n\times n$ matrix
+with $\det M=1$ show
+\[
+\det(M-I)=\det(M-MM^*)=\det M\,\det(I-M^*)=\det(I-M)=(-1)^n\det(M-I),
+\]
+so $\det(M-I)=0$ when $n$ is odd.
+\item Show the theorem fails in even dimension: a rotation of $\R^2$ by $\theta\ne0$ has determinant
+$1$ and no nonzero fixed vector.
+\item Let $M$ be an isometry of $\R^3$ with $\det M=-1$. Show that $-1$ is an eigenvalue. (Apply the
+theorem to $-M$.) Example: a reflection.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The normal form (3); axis and angle]\label{gap:eulerform}
+\begin{enumerate}[(a)]
+\item Let $f,g,h$ be an orthonormal basis with $Mf=f$. Show the matrix of $M$ in this basis is
+orthogonal and has determinant $1$. (It is $Q^*MQ$, where $Q$ is the orthogonal matrix with columns
+$f,g,h$; use Ch.~5, Theorem~9.)
+\item The first column is $(1,0,0)^T$. Show the first row is $(1,0,0)$: the second and third columns
+are orthogonal to the first.
+\item Show the remaining $2\times2$ block $\begin{psmallmatrix}c&p\\s&q\end{psmallmatrix}$ has
+orthonormal columns and determinant $1$, and deduce $p=-s$, $q=c$, $c^2+s^2=1$.
+\item (``Clearly''.) Check that (3) fixes the first basis vector and maps
+$g\mapsto cg+sh$, $h\mapsto -sg+ch$, which is rotation of the plane orthogonal to $f$ through the
+angle $\theta$.
+\item (Uniqueness.) The axis is the eigenspace of the eigenvalue $1$, which is one-dimensional by
+Ex.~\ref{gap:eulereig}(e). Show that $\cos\theta$ is determined by $M$ (see (4)$'$ below), and that
+interchanging $g$ and $h$, or replacing $f$ by $-f$ and keeping the basis right-handed, replaces
+$\theta$ by $-\theta$. So $\theta$ is unique up to sign and multiples of $2\pi$, and becomes unique once
+the axis is oriented and $\theta$ is taken in $(-\pi,\pi]$.
+\item Show that the other two eigenvalues of $M$ are $e^{\pm i\theta}$. Show that a rotation is
+symmetric iff $\theta=\pi$ (or $M=I$).
+\item Example: for the cyclic permutation matrix with $Me_1=e_2$, $Me_2=e_3$, $Me_3=e_1$, show
+$\det M=1$, the axis is spanned by $(1,1,1)$, and $\theta=2\pi/3$ (from (4)$'$: $\tr M=0$).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The rotation angle (4), (4)$'$}
+Similar matrices have the same trace, so $M$ has the same trace in every basis. From (3),
+\[
+\tr M=1+2\cos\theta\quad(4),\qquad\text{hence}\qquad \cos\theta=\frac{\tr M-1}{2}.\quad(4)'
+\]
+\end{result}
+
+\begin{remark}
+The book (p.~173) recalls ``the definition of trace from Chapter~6 and Theorem~2 in that chapter''. In
+the second edition the trace is defined in Chapter~5, and the invariance of the trace under similarity
+is Ch.~5, Theorem~9.
+\end{remark}
+
+\begin{result}{Time-dependent rotations (5)--(7)}
+Let $M(t)$ be the rotation that brings the configuration at time $0$ into the configuration at time
+$t$. Then $M(0)=I$ (5). If the reference time is changed from $0$ to $t_1$, the function describing the
+motion from $t_1$ to $t$ is $M_1(t)=M(t)M(t_1)^{-1}$ (6). By (1), $M^*$ is a left inverse of $M$; then it
+is also a right inverse: $MM^*=I$ (7).
+\end{result}
+
+\begin{result}{The infinitesimal generator (8)--(11)$_1$}
+Assume $M(t)$ is differentiable. Differentiating (7) gives $M_tM^*+MM_t^*=0$ (8). Put $M_tM^*=A$ (9).
+Since differentiation and taking the adjoint commute, $A^*=MM_t^*$, so (8) reads $A+A^*=0$ (10): $A(t)$
+is antisymmetric. Multiplying (9) by $M$ on the right and using (1) gives
+\[
+M_t=AM.\tag{11}
+\]
+Differentiating (6) and using (11) gives the same equation, $(M_1)_t=AM_1$ (11)$_1$. So $A(t)$ is
+independent of the reference time; it is called the \emph{infinitesimal generator} of the motion.
+\end{result}
+
+\begin{gap}[Filling in (5)--(11)$_1$]\label{gap:generator}
+\begin{enumerate}[(a)]
+\item Justify (6): if a point is at $y$ at time $0$, it is at $M(t_1)y$ at time $t_1$ and at $M(t)y$
+at time $t$. Check that $M_1(t_1)=I$ and that $M_1(t)$ is a rotation.
+\item Derive (7) from (1). (Ch.~3, Corollary~B, or Ch.~7, Theorem~12(iii).)
+\item Derive (8) by the product rule for matrix-valued functions, and show that
+$(M^*)_t=(M_t)^*$ entry by entry.
+\item Verify $A^*=MM_t^*$ and (10), then (11).
+\item Derive (11)$_1$: $M(t_1)^{-1}$ does not depend on $t$. Show also directly that
+$(M_1)_tM_1^*=M_tM^*$.
+\item Show that the velocity of the point $x(t)=M(t)y$ is $x_t=A(t)x(t)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~1 (solution in book appendix)]\label{gap:ex1}
+Suppose $M(t)$ satisfies a differential equation of the form (11), where $A(t)$ is antisymmetric for
+each $t$, and the initial condition (5). Show that $M(t)$ is a rotation for every $t$.
+\begin{enumerate}[(a)]
+\item Show $(M^*M)_t=M_t^*M+M^*M_t=-M^*AM+M^*AM=0$, so $M^*M=I$ for all $t$.
+\item Then $\det M(t)=\pm1$ for every $t$. Show it is $+1$: $\det M(t)$ is a continuous function of $t$
+with value $1$ at $t=0$.
+\item Together with (8)--(11) this gives: the differentiable families of rotations with $M(0)=I$ are
+exactly the solutions of (11), (5) with antisymmetric $A(t)$. State this as an ``iff''.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~2 and Ex.~3]\label{gap:ex23}
+\begin{enumerate}[(a)]
+\item (Ex.~2) Suppose $A$ is independent of $t$. Show that $M(t)=e^{tA}$ (12) satisfies (11) and (5)
+(Ch.~9: $\frac{d}{dt}e^{tA}=Ae^{tA}$).
+\item Show it is the only solution: if $N_t=AN$ and $N(0)=I$, then $\bigl(e^{-tA}N\bigr)_t=0$.
+\item Check directly that $e^{tA}$ is orthogonal when $A^*=-A$: $(e^{tA})^*=e^{tA^*}=e^{-tA}$, and
+$e^{-tA}e^{tA}=I$ because $tA$ and $-tA$ commute.
+\item (Ex.~3, the positive half.) Put $B(t)=\int_0^tA(s)\,ds$. Suppose $A(t)$ and $A(s)$ commute for all
+$s,t$. Show $B(t)$ commutes with $B_t=A(t)$, deduce $(B^k)_t=kB_tB^{k-1}$, and conclude by termwise
+differentiation of the exponential series that $M(t)=e^{B(t)}$ satisfies (11).
+\item (Ex.~3, the negative half.) Take $A(t)=A_0+tA_1$, so $B(t)=tA_0+\tfrac12t^2A_1$. Expand $e^{B(t)}$
+to third order in $t$ and show
+\[
+\frac{d}{dt}e^{B(t)}-A(t)e^{B(t)}=\tfrac14\,t^2\,[A_0,A_1]+O(t^3),\qquad [A_0,A_1]=A_0A_1-A_1A_0 .
+\]
+So $e^{B(t)}$ does not solve (11) when $A_0A_1\ne A_1A_0$. Give explicit antisymmetric $3\times3$
+matrices $A_0$, $A_1$ that do not commute (Ex.~\ref{gap:lie}(c) shows any two with $f_{A_0}$, $f_{A_1}$
+not parallel will do).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The instantaneous axis (13), (14)}
+Assume $M(t)\ne I$ for $t\ne0$. Then for each $t\ne0$, $M(t)$ has a unique axis of rotation $f(t)$:
+$M(t)f(t)=f(t)$. Assume $f(t)$ depends differentiably on $t$; then $M_tf+Mf_t=f_t$. Assume $f(t)$ and
+$f_t(t)$ have limits as $t\to0$. Letting $t\to0$,
+\[
+M_tf(0)+M(0)f_t=f_t,\tag{13}
+\]
+and using (11) and (5),
+\[
+A(0)f(0)=0.\tag{14}
+\]
+\end{result}
+
+\begin{result}{Claim (15), (16)}
+If $A(0)\ne0$, equation (14) has essentially one solution: all solutions are multiples of each other.
+A nontrivial solution exists because, for an antisymmetric matrix of odd order $n$,
+$\det A=\det A^*=\det(-A)=(-1)^n\det A=-\det A$, so $\det A=0$ and $A$ is not invertible. For $3\times3$
+matrices this is seen directly: writing
+\[
+A=\begin{pmatrix}0&a&b\\-a&0&c\\-b&-c&0\end{pmatrix}\quad(15),\qquad
+f=\begin{pmatrix}-c\\b\\-a\end{pmatrix}\quad(16),
+\]
+inspection shows that $f$ lies in the nullspace of $A$.
+\end{result}
+
+\begin{defn}{Definition (instantaneous axis of rotation)}
+The one-dimensional subspace spanned by $f(0)$ satisfying (14), being the limit of the axes of rotation
+$f(t)$, is the \emph{instantaneous axis of rotation} of the motion at $t=0$.
+\end{defn}
+
+\begin{gap}[(c) = Book Ex.~4; (d) = Book Ex.~5 (solution in book appendix)]\label{gap:null}
+\begin{enumerate}[(a)]
+\item Derive (13) and (14). The axis is a line, and $f(t)$ is a choice of a vector on it. Why must the
+choice be normalized, say $\nrm{f(t)}=1$, for (14) to carry information? (If $f(0)=0$, (14) says
+nothing.)
+\item Justify each equality in $\det A=\det A^*=\det(-A)=(-1)^n\det A$, and verify $Af=0$ for (15), (16).
+\item (Ex.~4) Show that if $A$ in (15) is not $0$, all vectors annihilated by $A$ are multiples of (16).
+\emph{Hint:} verify that $Ax=f\times x$ for every $x\in\R^3$ (cross product, Ch.~7), and that
+$f\times x=0$ with $f\ne0$ forces $x$ to be a multiple of $f$. Alternatively, find a nonzero
+$2\times2$ minor of $A$, so that $A$ has rank $2$, and use Ch.~3, Theorem~2.
+\item (Ex.~5) Show that the two other eigenvalues of $A$ are $\pm i\sqrt{a^2+b^2+c^2}$. Either compute
+$\det(sI-A)=s^3+(a^2+b^2+c^2)s$, or argue as in the book's solution: the nonzero eigenvalues of a real
+antisymmetric matrix are purely imaginary (Ch.~8, Theorem~7) and come in conjugate pairs $\pm ik$, so
+the eigenvalues of $A^2$ are $0,-k^2,-k^2$ and $\tr A^2=-2k^2$, while the diagonal entries of $A^2$ are
+$-(a^2+b^2)$, $-(a^2+c^2)$, $-(b^2+c^2)$.
+\item Put $r=\sqrt{a^2+b^2+c^2}=\nrm f$. Show $A^3=-r^2A$.
+\item By (c) and Ex.~\ref{gap:generator}(f), the velocity of a point $x$ of the body is
+$x_t=f\times x$. Interpret: the velocity is perpendicular to the axis and to $x$, and its size is
+$\nrm f$ times the distance of $x$ from the axis.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~6 (solution in book appendix)]\label{gap:ex6}
+Show that the motion $M(t)=e^{tA}$ of (12) is rotation around the axis through the vector $f$ given by
+(16), and that the angle of rotation is $t\sqrt{a^2+b^2+c^2}$.
+\begin{enumerate}[(a)]
+\item From $Af=0$ and the exponential series, $e^{tA}f=f$. By Ex.~\ref{gap:ex1}, $e^{tA}$ is a
+rotation, so $f$ spans its axis whenever $e^{tA}\ne I$.
+\item The eigenvalues of $e^{tA}$ are $e^{ta}$, $a$ an eigenvalue of $A$ (Ch.~9, Book Ex.~7): $1$ and
+$e^{\pm itr}$, $r=\nrm f$. So $\tr e^{tA}=1+2\cos tr$, and (4)$'$ gives $\cos\theta=\cos tr$.
+\item (Rodrigues' formula; a check that avoids eigenvalues.) Use $A^3=-r^2A$ to sum the series:
+\[
+e^{tA}=I+\frac{\sin tr}{r}\,A+\frac{1-\cos tr}{r^2}\,A^2 .
+\]
+Recover $\tr e^{tA}=1+2\cos tr$ from $\tr A=0$, $\tr A^2=-2r^2$.
+\item For which $t$ is $e^{tA}=I$? Check with $a=1$, $b=c=0$: $e^{tA}$ is the matrix (3) in the order
+$e_3,e_1,e_2$ of the basis, up to the sign of $\theta$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{The instantaneous angular velocity (17), (18)}
+Let $\theta(t)$ denote the angle through which $M(t)$ rotates. Formula (4)$'$ shows that $\theta(t)$
+is a differentiable function of $t$; since $\tr M(0)=3$, $\cos\theta(0)=1$, so $\theta(0)=0$.
+Differentiating (4)$'$ twice, $-\theta_{tt}\sin\theta-\theta_t^2\cos\theta=\tfrac12\tr M_{tt}$, and at
+$t=0$
+\[
+\theta_t^2(0)=-\tfrac12\tr M_{tt}(0).\tag{17}
+\]
+Differentiating (11), $M_{tt}=A_tM+AM_t=A_tM+A^2M$, so $M_{tt}(0)=A_t(0)+A^2(0)$. Since $A_t$ is
+antisymmetric its trace is zero, and $\tr M_{tt}(0)=\tr A^2(0)$. By (15), a brief calculation gives
+$\tr A^2(0)=-2(a^2+b^2+c^2)$. Hence $\theta_t^2(0)=a^2+b^2+c^2$, and comparing with (16),
+\[
+\lvert\theta_t\rvert=\nrm f.\tag{18}
+\]
+\end{result}
+
+\begin{defn}{Definition (angular velocity)}
+$\theta_t$ is the \emph{instantaneous angular velocity} of the motion; the vector $f$ given by (16) is
+the \emph{instantaneous angular velocity vector}.
+\end{defn}
+
+\begin{gap}[Filling in (17), (18)]\label{gap:angvel}
+\begin{enumerate}[(a)]
+\item Verify the second derivative of (4)$'$, the formula for $M_{tt}$, that $A_t$ is antisymmetric, and
+$\tr A^2=-2(a^2+b^2+c^2)$.
+\item The claim that (4)$'$ makes $\theta$ differentiable needs care at $t=0$, because $\arccos$ is not
+differentiable at $1$. For $M(t)=e^{tA}$ show that the choice $\theta(t)\in[0,\pi]$ gives
+$\theta(t)=\lvert t\rvert r$ for small $t$, which is not differentiable at $0$, while
+$\theta(t)=tr$ is. So $\theta$ must be allowed to change sign, with the axis kept oriented.
+\item (A derivation of (18) that does not differentiate $\theta$.) Assume $M$ is twice differentiable.
+From (4), $3-\tr M(t)=2(1-\cos\theta)=4\sin^2(\theta/2)$. From (11) and (5), $\tr M_t(0)=\tr A(0)=0$.
+By Taylor's formula
+$\tr M(t)=3+\tfrac12t^2\tr M_{tt}(0)+o(t^2)$. Conclude that $\theta(t)\to0$ and
+\[
+\lim_{t\to0}\frac{\theta(t)^2}{t^2}=-\tfrac12\tr M_{tt}(0)=a^2+b^2+c^2=\nrm{f}^2 ,
+\]
+whatever sign convention is used for $\theta$. This is (18).
+\item Check (18) against Ex.~\ref{gap:ex6} and against Ex.~\ref{gap:null}(f).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Book Ex.~7, Ex.~8 (solution in book appendix), Ex.~9 (solution in book appendix)]\label{gap:lie}
+Let $A$ denote the $3\times3$ matrix (15), and denote the associated null vector (16) by $f_A$.
+``Obviously'' $f_A$ depends linearly on $A$.
+\begin{enumerate}[(a)]
+\item (Ex.~7) Show that the commutator $[A,B]=AB-BA$ of two antisymmetric matrices (of any order) is
+antisymmetric: $(AB-BA)^*=B^*A^*-A^*B^*$.
+\item (Ex.~8) Let $A$ and $B$ be two $3\times3$ antisymmetric matrices, $B$ with entries $d,e,g$ in
+place of $a,b,c$. Show $\tr AB=-2(f_A,f_B)$, where $(\,,)$ is the standard scalar product in $\R^3$.
+\emph{Check:} the diagonal entries of $AB$ are $-(ad+be)$, $-(ad+cg)$, $-(be+cg)$, and
+$(f_A,f_B)=cg+be+ad$. The case $B=A$ is the formula $\tr A^2=-2\nrm{f_A}^2$ used for (18).
+\item (Ex.~9) Show that the cross product can be expressed as $f_{[A,B]}=f_A\times f_B$.
+\emph{Check:}
+\[
+AB-BA=\begin{pmatrix}0&ec-bg&ag-dc\\bg-ec&0&db-ae\\dc-ag&ae-db&0\end{pmatrix},\qquad
+f_{[A,B]}=\begin{pmatrix}ae-db\\ag-dc\\bg-ec\end{pmatrix}.
+\]
+\item Give a computation-free proof of (c) from $Ax=f_A\times x$ (Ex.~\ref{gap:null}(c)) and the
+identity $u\times(v\times x)-v\times(u\times x)=(u\times v)\times x$.
+\item Conclude that $A\mapsto f_A$ is an isomorphism of the space of antisymmetric $3\times3$ matrices
+onto $\R^3$ that carries the commutator to the cross product and $-\tfrac12\tr AB$ to the scalar
+product. In particular $A$ and $B$ commute iff $f_A$ and $f_B$ are parallel.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+In the book (p.~177) Exercise~8 has a part labelled ``(a)'' and no further parts.
+\end{remark}
+
+%======================================================================
+\section{The kinematics of fluid flow}
+%======================================================================
+
+\subsection*{Warm-ups}
+The first three warm-ups use the flow
+\[
+x(y,t)=\bigl(y_1+2ty_2,\ y_2,\ (1+t)y_3\bigr),\qquad t>-1 .
+\]
+
+\begin{warm}[Velocity and Jacobian]\label{w:flow}
+Check (19)$_0$. Compute the velocity $v$, the Jacobian matrix $J(y,t)$ and $\det J$. Check (21)$_0$.
+\end{warm}
+
+\begin{warm}[The two parts of $J_t(0)$; vorticity]\label{w:vort}
+Compute $J_t(0)$ and split it as in (23)$_0$ into $S_t(0)$ and $A(0)$. Read off $a,b,c$ in (15) and the
+vector $f$ of (16). Compute $\curl v$ and check (26).
+\end{warm}
+
+\begin{warm}[Rate of expansion]\label{w:expand}
+Compute $\frac{d}{dt}\det J$ and $\dv v$, and check (27)$'$ at $t=0$. Compute $J^{-1}$, $J^{-1}J_t$ and its
+trace for all $t>-1$, and check (27).
+\end{warm}
+
+\begin{warm}[A polar decomposition by hand]\label{w:polar}
+Let
+\[
+J=\begin{pmatrix}-1&-2&0\\2&1&0\\0&0&1\end{pmatrix}.
+\]
+Compute $\det J$ and $J^*J$. Find the eigenvalues and eigenvectors of $J^*J$, the positive
+self-adjoint $S$ with $S^2=J^*J$, and $M=JS^{-1}$. Check that $M$ is a rotation, and find its axis and
+angle. Along which direction does $S$ stretch, and by what factor?
+\end{warm}
+
+\begin{warm}[An irrotational flow and a rigid rotation]\label{w:twoflows}
+\begin{enumerate}[(a)]
+\item For $x(y,t)=(y_1+ty_2,\ y_2+ty_1,\ y_3)$ compute $v$, $J$, $\det J$, $J_t(0)$, $S_t(0)$, $A(0)$,
+$\curl v$ and $\dv v$. Find a velocity potential $\phi$.
+\item For $x(y,t)=(y_1\cos t-y_2\sin t,\ y_1\sin t+y_2\cos t,\ y_3)$ find the factors $M$, $S$ of (22),
+the velocity at $t=0$, $J_t(0)$, $S_t(0)$, $A(0)$, the vector $f$, $\curl v$ and $\dv v$ at $t=0$.
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Description of a flow (19)--(21)$_0$}
+The motion of a fluid is described by $x=x(y,t)$ (19): the position at time $t$ of the point of the
+fluid that at time zero was located at $y$, so $x(y,0)=y$ (19)$_0$. The partial derivative with
+respect to $t$, $y$ fixed, is the \emph{velocity} $v$ of the flow:
+$\pd{}{t}x(y,t)=x_t(y,t)=v(y,t)$ (20). The mapping $y\to x$, $t$ fixed, is described locally by the
+Jacobian matrix
+\[
+J(y,t)=\pd xy,\qquad\text{that is, } J_{ij}=\pd{x_i}{y_j}.\tag{21}
+\]
+From (19)$_0$, $J(y,0)=I$ (21)$_0$. The determinant of $J(y,t)$ is the factor by which the volume of the
+fluid initially at $y$ is \emph{expanded} at time $t$. Assume the fluid is never compressed to zero.
+Since $\det J(y,0)=1$ is positive, $\det J(y,t)$ is positive for all $t$.
+\end{result}
+
+\begin{result}{Polar decomposition of $J$ (22)--(23)$_0$}
+By Ch.~10, Theorem~22$^*$, $J=MS$ (22), with $M=M(y,t)$ a rotation and $S=S(y,t)$ self-adjoint and
+positive. Since $J$ is real, so are $M$ and $S$. Since $\det J$ and $\det S$ are positive, so is
+$\det M$. Since $J\to I$ as $t\to0$, also $S\to I$ and $M\to I$ as $t\to0$. $S$ acts as
+\emph{compression} or \emph{dilation} along the three axes that are its eigenvectors; $M$ is a
+rotation. Differentiating (22),
+\[
+J_t=MS_t+M_tS.\tag{22$'$}
+\]
+Multiplying (22) by $M^*$ on the left gives $M^*J=S$. Multiplying this by $M_t$ on the left and using
+$M_t=AM$ (11) and $MM^*=I$ gives $M_tS=AMM^*J=AJ$. So
+\[
+J_t=MS_t+AJ\quad(23),\qquad\text{and at }t=0:\quad J_t(0)=S_t(0)+A(0).\quad(23)_0
+\]
+$A(0)$ is anti-self-adjoint by (10). $S_t$, the derivative of self-adjoint matrices, is self-adjoint.
+Thus (23)$_0$ is the decomposition of $J_t(0)$ into its self-adjoint and anti-self-adjoint parts.
+\end{result}
+
+\begin{gap}[Filling in (21)$_0$--(23)$_0$]\label{gap:polar}
+\begin{enumerate}[(a)]
+\item Derive (21)$_0$. Show $\det J(y,t)>0$ for all $t$: it is continuous in $t$, never zero, and equal
+to $1$ at $t=0$.
+\item Ch.~10, Theorem~22$^*$ is stated for complex spaces, with $S$ nonnegative and $M$ unitary. For a
+real invertible $J$ carry out the construction directly: $J^*J$ is positive, $S=(J^*J)^{1/2}$ is its
+positive square root (Ch.~10, Theorem~1(vi)), and $M=JS^{-1}$. Show $M^*M=I$, that $M$ and $S$ are
+real, and that $\det M=1$ when $\det J>0$.
+\item Show the factorization is unique: $J=MS$ with $M$ orthogonal and $S$ positive forces
+$S^2=J^*J$.
+\item ($S\to I$ and $M\to I$.) For a positive $S$ show $\nrm{S-I}\le\nrm{S^2-I}$. \emph{Hint:} $S-I$
+and $S^2-I$ are self-adjoint with eigenvalues $s_j-1$ and $(s_j-1)(s_j+1)$, $s_j>0$; use Ch.~8,
+Theorem~12. Since $S^2=J^*J\to I$ as $t\to0$, conclude $S\to I$ and $M=JS^{-1}\to I$.
+\item Derive (22)$'$, $M_tS=AJ$, (23) and (23)$_0$. Here $A=M_tM^*$ is the generator (9) of the
+family of rotations $t\mapsto M(y,t)$, $y$ fixed. Which facts about $M$ and $S$ at $t=0$ are used for
+(23)$_0$?
+\item Why is $S_t$ self-adjoint? Why is the decomposition of a matrix into a self-adjoint and an
+anti-self-adjoint part unique (Ch.~8, (1))? Conclude that $S_t(0)$ and $A(0)$ are determined by
+$J_t(0)$ alone:
+$S_t(0)=\tfrac12\bigl(J_t(0)+J_t(0)^*\bigr)$, $A(0)=\tfrac12\bigl(J_t(0)-J_t(0)^*\bigr)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Vorticity (24)--(26)}
+Differentiating (21) with respect to $t$ and using (20), $J_t=\pd vy$ (24), that is
+$(J_t)_{ij}=\pd{v_i}{y_j}$ (24)$'$. So the self-adjoint and anti-self-adjoint parts of $J_t(0)$ are
+\[
+(S_t)_{ij}(0)=\frac12\Bigl(\pd{v_i}{y_j}+\pd{v_j}{y_i}\Bigr)\quad(25),\qquad
+A_{ij}(0)=\frac12\Bigl(\pd{v_i}{y_j}-\pd{v_j}{y_i}\Bigr).\quad(25)'
+\]
+In the notation (15),
+$a=\frac12\bigl(\pd{v_1}{y_2}-\pd{v_2}{y_1}\bigr)$,
+$b=\frac12\bigl(\pd{v_1}{y_3}-\pd{v_3}{y_1}\bigr)$,
+$c=\frac12\bigl(\pd{v_2}{y_3}-\pd{v_3}{y_2}\bigr)$, and by (16) the instantaneous angular velocity
+vector is
+\[
+f=\frac12\begin{pmatrix}\pd{v_3}{y_2}-\pd{v_2}{y_3}\\[6pt]\pd{v_1}{y_3}-\pd{v_3}{y_1}\\[6pt]
+\pd{v_2}{y_1}-\pd{v_1}{y_2}\end{pmatrix}=\frac12\curl v.\tag{26}
+\]
+In words: a fluid flowing with velocity $v$ has instantaneous angular velocity $\frac12\curl v$, called
+its \emph{vorticity}. A flow with $\curl v=0$ is \emph{irrotational}. In a simply connected domain an
+irrotational flow has $v=\grad\phi$; $\phi$ is the \emph{velocity potential}.
+\end{result}
+
+\begin{gap}[Filling in (24)--(26)]\label{gap:vort}
+\begin{enumerate}[(a)]
+\item Derive (24): which theorem of calculus allows interchanging $\partial/\partial t$ and
+$\partial/\partial y_j$?
+\item Verify (25), (25)$'$ from Ex.~\ref{gap:polar}(f), then the formulas for $a,b,c$ and (26). All
+derivatives are taken at $t=0$, where $x=y$.
+\item (Shear flow.) For $x=(y_1+ty_2,\,y_2,\,y_3)$ compute $v$, $J$, $J_t(0)$, $S_t(0)$, $A(0)$, and
+check $f=(0,0,-\tfrac12)=\tfrac12\curl v$. A flow along straight lines can have vorticity.
+\item (Rigid rotation.) For $v(y)=\omega\times y$ with a fixed vector $\omega$ show $\curl v=2\omega$,
+so $f=\omega$ and $S_t(0)=0$. This agrees with Ex.~\ref{gap:null}(f) and explains the factor
+$\tfrac12$.
+\item Show that $v=\grad\phi$ has $\curl v=0$, and that then $J_t(0)$ is symmetric, the Hessian of
+$\phi$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Rate of expansion (27), (27)$'$}
+The rate at which the fluid is expanded is $\frac{d}{dt}\det J$. By Ch.~9, Theorem~4, equation (10),
+\[
+\frac{d}{dt}\log\det J=\tr(J^{-1}J_t).\tag{27}
+\]
+At $t=0$, $J(0)=I$ by (21)$_0$, so $\frac{d}{dt}\det J(0)=\tr J_t(0)$. By (24)$'$,
+$(J_t)_{ii}=\pd{v_i}{y_i}$; therefore
+\[
+\frac{d}{dt}\det J=\sum_i\pd{v_i}{y_i}=\dv v.\tag{27$'$}
+\]
+In words: a fluid flowing with velocity $v$ is being expanded at the rate $\dv v$. That is why the
+velocity field of an \emph{incompressible fluid} is divergence free.
+\end{result}
+
+\begin{gap}[Filling in (27), (27)$'$]\label{gap:div}
+\begin{enumerate}[(a)]
+\item Pass from (27) to $\frac{d}{dt}\det J(0)=\tr J_t(0)$:
+$\frac{d}{dt}\log\det J=(\det J)^{-1}\frac{d}{dt}\det J$ and $\det J(0)=1$. So (27)$'$ holds at $t=0$.
+\item Note that $\tr J_t(0)=\tr S_t(0)$ by (23)$_0$: the rotation part does not change volume.
+\item (All times.) Write the velocity as a function of position, $v(y,t)=u(x(y,t),t)$. Show
+$J_t=\pd ux\,J$, hence $\frac{d}{dt}\log\det J=\tr\bigl(J^{-1}\pd uxJ\bigr)=\dv_xu$. So the fluid is
+incompressible ($\det J\equiv1$) iff $\dv_xu=0$ at all times.
+\item Check with $x=e^ty$: $\det J=e^{3t}$ and $\dv v=3$ at $t=0$. Check with the shear flow of
+Ex.~\ref{gap:vort}(c): $\det J=1$, $\dv v=0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The frequency of small vibrations}
+%======================================================================
+
+\subsection*{Warm-ups}
+From the second warm-up on, the system consists of two masses $m_1=m_2=1$ on a line, tied to the
+origin by springs with $k_1=3$, $k_2=6$ and to each other by a spring with $k_{12}=2$.
+
+\begin{warm}[One mass]\label{w:onemass}
+Let $m=1$, $k=4$, $x(0)=3$, $\dot x(0)=8$. Write the solution of (28) as
+$\alpha\cos\omega t+\beta\sin\omega t$ and in the form (30). Give the amplitude, the period and the
+frequency (31). Compute $E$ in (29) from the initial data, and compare it with the potential energy
+$\tfrac k2a^2$ at maximal displacement.
+\end{warm}
+
+\begin{warm}[Forces and the matrix $K$]\label{w:K}
+Write the forces $f_1$, $f_2$ as functions of $x=(x_1,x_2)$, from (33) and the springs to the origin.
+Write the matrix $K$ of (32)$'$. Evaluate the forces at $x=(1,0)$ and at $x=(1,2)$. Compute $(x,Kx)$
+for $x=(1,2)$ and compare with $k_1x_1^2+k_2x_2^2+k_{12}(x_1-x_2)^2$.
+\end{warm}
+
+\begin{warm}[Theorem 5 on the example]\label{w:thm5}
+Find the eigenvalues and eigenvectors of $K$. For each eigenvector, normalize it as in the proof of
+Theorem~5 (largest component equal to $1$, with index $i$) and check that
+$k_i+\sum_{j\ne i}k_{ij}(1-u_j)$ equals the eigenvalue.
+\end{warm}
+
+\begin{warm}[Normal modes and an initial value problem]\label{w:modes}
+Here $M=I$, so (35) reads $c^2h=Kh$. Find $c_1$, $c_2$, the natural frequencies, and vectors $h_1$,
+$h_2$. Write the solution of (32)$'$ with $x(0)=(5,0)$, $\dot x(0)=(0,0)$ in the form (36)$'$. Compute
+the energy (34) at $t=0$ and again at $t=\pi$. Is this solution periodic?
+\end{warm}
+
+\begin{warm}[Theorem 4 on the example]\label{w:thm4}
+Take the system above as the second system in (37): $N=I$, $L=K$, with $d_1$, $d_2$ from
+Warm-up~\ref{w:modes}. Compute $c_1$, $c_2$ for each of the following first systems, and check (38) and
+(39). (a) The second mass is doubled: the mass matrix is the diagonal matrix with entries $1,2$, and
+the springs are unchanged; solve $\det(K-c^2M)=0$ with this $M$. (b) The masses are unchanged, and the
+spring between the masses is removed, so that $K$ is replaced by the diagonal matrix with entries
+$3,6$. In each case, is the inequality in (38) strict in the sense of the Note?
+\end{warm}
+
+\begin{result}{One mass on a spring (28)--(31)}
+Let $x=x(t)$ be the displacement from the equilibrium $x=0$ of a mass $m$ under the action of a spring
+whose restoring force is $-kx$, $k$ a positive constant. Newton's law says
+\[
+m\ddot x+kx=0.\tag{28}
+\]
+Multiplying by $\dot x$: $m\dot x\ddot x+kx\dot x=\frac{d}{dt}\bigl[\tfrac12m\dot x^2+\tfrac k2x^2\bigr]=0$,
+so
+\[
+\tfrac12m\dot x^2+\tfrac k2x^2=E\tag{29}
+\]
+is constant. The first term is the \emph{kinetic energy}, the second the \emph{potential energy}; (29)
+expresses \emph{conservation of total energy}. All solutions of (28) are of the form
+\[
+x(t)=a\sin\Bigl(\sqrt{\tfrac km}\,t+\theta\Bigr),\tag{30}
+\]
+$a$ the \emph{amplitude}, $\theta$ the \emph{phase}. All solutions are periodic with period
+$p=2\pi\sqrt{m/k}$, and
+\[
+\text{frequency}=\frac1{2\pi}\sqrt{\frac km}.\tag{31}
+\]
+\end{result}
+
+\begin{result}{Dimensional analysis}
+From $\dim k\cdot\text{length}=\dim\text{force}=\text{mass}\cdot\text{length}/\text{time}^2$ we get
+$\dim k=\text{mass}/\text{time}^2$. The only quantity built from $m$ and $k$ with the dimension of time
+is $\text{const}\sqrt{m/k}$, so $p=\text{const}\sqrt{m/k}$. Formula (31) shows that \emph{frequency is
+an increasing function of $k$ and a decreasing function of $m$}.
+\end{result}
+
+\begin{gap}[The one-dimensional case]\label{gap:oned}
+\begin{enumerate}[(a)]
+\item Verify that (30) solves (28) for all $a$, $\theta$, and that
+$a\sin(\omega t+\theta)=\alpha\cos\omega t+\beta\sin\omega t$ with $\alpha=a\sin\theta$,
+$\beta=a\cos\theta$, $\omega=\sqrt{k/m}$.
+\item Given $x(0)=x_0$ and $\dot x(0)=v_0$, find $\alpha$, $\beta$ and then $a\ge0$, $\theta$.
+\item (``All solutions are of the form (30)''.) Let $x$ be any solution and $z$ the solution of the
+form (30) with the same initial data. Apply (29) to $x-z$: its energy is $0$ at $t=0$, hence always.
+Conclude $x=z$. This is Theorem~2 for $n=1$.
+\item Show that the energy of (30) is $E=\tfrac12ka^2$.
+\item (Dimensional analysis made honest.) Put $s=t\sqrt{k/m}$ and $x(t)=w(s)$. Show (28) becomes
+$w''+w=0$, an equation without parameters. Deduce that if $w$ has period $P$ then $x$ has period
+$P\sqrt{m/k}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{A system of $n$ masses (32)--(33)$'$, (32)$'$}
+Consider $n$ masses on a line, each linked elastically to each other and to the origin; $x_i$ is the
+position of the $i$th particle. Newton's second law is
+\[
+m_i\ddot x_i-f_i=0,\tag{32}
+\]
+$f_i$ the total force on the $i$th particle, $m_i$ its mass. The origin is a point of equilibrium: all
+$f_i$ are zero when all $x_i$ are zero. Let $f_{ij}$ be the force exerted by the $j$th particle on the
+$i$th. By Newton's third law the force exerted by the $i$th on the $j$th is $-f_{ij}$. Take
+\[
+f_{ij}=k_{ij}(x_j-x_i),\quad i\ne j,\tag{33}
+\]
+with $k_{ij}=k_{ji}$ so that $f_{ij}=-f_{ji}$, and take the force from the origin on particle $i$ to
+be $-k_ix_i$. Altogether
+\[
+f_i=\sum_jk_{ij}x_j,\qquad k_{ii}=-k_i-\sum_{j\ne i}k_{ij}.\tag{33$'$}
+\]
+In matrix form (32) is
+\[
+M\ddot x+Kx=0,\tag{32$'$}
+\]
+where $x=(x_1,\dots,x_n)'$, $M$ is the \emph{diagonal} matrix with entries $m_i$, and the elements of $K$
+are $-k_{ij}$ from (33)$'$. $K$ is real and \emph{symmetric}.
+\end{result}
+
+\begin{result}{Conservation of energy (34)}
+Taking the scalar product of (32)$'$ with $\dot x$: $(\dot x,M\ddot x)+(\dot x,Kx)=0$. By the symmetry of
+$K$ and $M$ this is $\frac{d}{dt}\bigl[\tfrac12(\dot x,M\dot x)+\tfrac12(x,Kx)\bigr]=0$, so
+\[
+\tfrac12(\dot x,M\dot x)+\tfrac12(x,Kx)=E\tag{34}
+\]
+is constant: \emph{kinetic energy} plus \emph{potential energy} is conserved.
+\end{result}
+
+\begin{result}{Boundedness of the amplitude}
+Assume all the forces are attractive, that is, $k_{ij}$ and $k_i$ are positive. Then $K$ is positive
+(Theorem~5 below). By Ch.~10, (5)$'$, $a\nrm x^2\le(x,Kx)$ for all $x$, with $a$ positive. Since the
+diagonal matrix $M$ is positive, (34) gives $a\nrm x^2\le E$. So the \emph{amplitude $\nrm x$ is
+uniformly bounded} for all time, and it is small if the total energy $E$ is small.
+\end{result}
+
+\begin{gap}[Filling in (33)$'$, (34) and the bound]\label{gap:system}
+\begin{enumerate}[(a)]
+\item Derive (33)$'$ from (33) and the force $-k_ix_i$; in the second formula of (33)$'$ the sum is over
+$j\ne i$. Write out the entries of $K$: $K_{ij}=-k_{ij}$ for $i\ne j$, $K_{ii}=k_i+\sum_{j\ne i}k_{ij}$.
+This is (40). Check that $K$ is symmetric.
+\item Show $\frac{d}{dt}(x,Kx)=2(\dot x,Kx)$ for symmetric $K$, and likewise for $M$. Where would the
+derivation of (34) fail for a nonsymmetric $K$?
+\item Show
+\[
+(x,Kx)=\sum_ik_ix_i^2+\sum_{i<j}k_{ij}(x_i-x_j)^2 .
+\]
+So $\tfrac12(x,Kx)$ is the sum of the energies $\tfrac k2(\text{stretch})^2$ of the individual springs,
+as in (29).
+\item (The constant in the bound.) With $a$ the smallest eigenvalue of $K$, (34) gives
+$\tfrac12a\nrm x^2\le\tfrac12(x,Kx)\le E$, that is $a\nrm x^2\le2E$; the book's ``$a\nrm x^2\le E$''
+holds with $a$ equal to half the smallest eigenvalue. Show likewise
+$\nrm{\dot x}^2\le2E/\min_im_i$.
+\item Work out $K$ for two masses: $K=\begin{psmallmatrix}k_1+k_{12}&-k_{12}\\-k_{12}&k_2+k_{12}
+\end{psmallmatrix}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+Solutions of the differential equation (32)$'$ are uniquely determined by their initial data $x(0)$ and
+$\dot x(0)$. That is, two solutions that have the same initial data are equal for all time.
+\end{result}
+
+\begin{outline}
+(32)$'$ is linear, so the difference of two solutions is a solution, with zero initial data. If
+$x(0)=0$, $\dot x(0)=0$, the energy $E$ is zero at $t=0$, hence for all $t$. By (34) the energy is the
+sum of two nonnegative terms, so each is zero for all $t$, and $x(t)=0$ \gapref{gap:thm2}.
+\end{outline}
+
+\begin{result}{Corollary of Theorem 2 (dimension count)}
+The solutions of (32)$'$ form a linear space of dimension $\le2n$, where $n$ is the number of masses:
+the linear map sending a solution $x(t)$ to its initial data $(x(0),\dot x(0))$ in a $2n$-dimensional
+space has nullspace $\{0\}$ by Theorem~2.
+\end{result}
+
+\begin{remark}
+The book (p.~183) cites ``Theorem~1 of Chapter~3'' for the dimension count. The statement needed,
+$\dim N_T+\dim R_T=\dim X$, is Ch.~3, Theorem~2.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 2 and the dimension count]\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item Where is the positivity of $K$ used in the last step? ($(x,Kx)=0$ forces $x=0$.)
+\item Show the proof still works if $K$ is only nonnegative: the kinetic term vanishes, so $\dot x=0$,
+so $x$ is constant, equal to $x(0)=0$.
+\item Check that the map $x(\cdot)\mapsto(x(0),\dot x(0))$ is linear. Ch.~3, Theorem~2 is stated for
+finite-dimensional spaces. Avoid assuming that: show that any $2n+1$ solutions are linearly dependent,
+by applying Ch.~3, Corollary~A$'$ to their initial data and then Theorem~2.
+\item The same statements hold for complex-valued solutions. Deduce this by applying Theorem~2 to real
+and imaginary parts, which are real solutions because $M$ and $K$ are real.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Normal modes (35)--(36)$'$}
+Since $M$ and $K$ are constant, differentiating (32)$'$ gives $M\dddot x+K\dot x=0$: if $x(t)$ is a
+solution, so is $\dot x(t)$. The solutions form a finite-dimensional space which $x\to\dot x$ maps into
+itself, so by the spectral theorem its eigenfunctions and generalized eigenfunctions span the space.
+Eigenfunctions satisfy $\dot x=ax$, with solutions $x(t)=e^{at}h$, $a$ complex, $h$ a vector with $n$
+components. Each solution of (32)$'$ is uniformly bounded for all $t$, so $a$ is pure imaginary,
+$a=ic$, $c$ real. Setting $x=e^{ict}h$ into (32)$'$ and dividing by $e^{ict}$,
+\[
+c^2Mh=Kh.\tag{35}
+\]
+This is the eigenvalue problem of Ch.~8, (48). Introducing $M^{1/2}h=k$ and multiplying (35) on the
+left by $M^{-1/2}$,
+\[
+c^2k=M^{-1/2}KM^{-1/2}k.\tag{35$'$}
+\]
+$M^{-1/2}KM^{-1/2}$ is self-adjoint, so it has $n$ linearly independent eigenvectors $k_1,\dots,k_n$,
+with eigenvalues $c_1^2,\dots,c_n^2$. Since $K$ is positive, so is $M^{-1/2}KM^{-1/2}$. Therefore the
+$c_j$ are real; we take them positive. The corresponding solutions of (32)$'$ are $e^{ic_jt}h_j$, whose
+real and imaginary parts are solutions too:
+\[
+(\cos c_jt)h_j,\qquad(\sin c_jt)h_j,\tag{36}
+\]
+as are all linear combinations
+\[
+\sum a_j(\cos c_jt)h_j+\sum b_j(\sin c_jt)h_j=x(t),\tag{36$'$}
+\]
+with $a_j$, $b_j$ arbitrary real numbers.
+\end{result}
+
+\begin{remark}
+The book (p.~183) prints the solutions of $\dot x=ax$ as ``$x(t)=e^{-at}h$''; it should be $e^{at}h$
+(the conclusion that $a$ is pure imaginary is unaffected). ``Generalized'' is misspelled there.
+\end{remark}
+
+\begin{gap}[Filling in (35)--(36)$'$]\label{gap:modes}
+\begin{enumerate}[(a)]
+\item A solution of (32)$'$ is twice differentiable. Show it is infinitely differentiable, using
+$\ddot x=-M^{-1}Kx$, so that $\dot x$ is again a solution.
+\item Show that the solutions of $\dot x=ax$ are $e^{at}h$ with $h=x(0)$. Show that if
+$e^{at}h$, $h\ne0$, is a (complex) solution of (32)$'$ then $\Re a=0$: its real and imaginary parts are
+real solutions, bounded for all $t$, positive and negative, by the bound following (34).
+\item Derive (35) and (35)$'$. Here $M^{1/2}$ is the diagonal matrix with entries $\sqrt{m_i}$.
+\item Show $M^{-1/2}KM^{-1/2}$ is self-adjoint and positive (Ch.~10, Theorem~1(iii) with
+$Q=M^{-1/2}$), so its eigenvalues are positive (Ch.~10, Theorem~1(iv)) and the $c_j$ can be taken real
+and positive. Why may the $k_j$ be taken real and orthonormal (Ch.~8, Theorem~4$'$)?
+\item Put $h_j=M^{-1/2}k_j$. Show the $h_j$ are real, form a basis of $\R^n$, and satisfy
+\[
+Kh_j=c_j^2Mh_j,\qquad(h_i,Mh_j)=\delta_{ij},\qquad(h_i,Kh_j)=c_j^2\delta_{ij}.
+\]
+This is Ch.~8, Theorem~11 with $H=K$.
+\item Verify directly that the functions (36) solve (32)$'$.
+\item The appeal to ``the spectral theorem'' and generalized eigenfunctions is motivation only: the
+proof of Theorem~3 below does not use it. For the record, show that $x\to\dot x$ has no generalized
+eigenfunctions on the solution space that are not genuine: a function of the form $e^{ict}(h+tg)$ with
+$g\ne0$ is unbounded.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3}
+Every solution of the differential equation (32)$'$ is of form (36)$'$.
+\end{result}
+
+\begin{outline}
+Solutions of the form (36)$'$ form a $2n$-dimensional space \gapref{gap:ex10}. The set of all solutions
+is a linear space of dimension $\le2n$. So all solutions are of the form (36)$'$.
+\end{outline}
+
+\begin{remark}
+The book (p.~184) states Theorem~3 as ``of form (36)''. The proof, and the truth, require (36)$'$: a
+general solution is a linear combination of the functions (36).
+\end{remark}
+
+\begin{defn}{Definition (normal modes, natural frequencies)}
+The special solutions (36) are called \emph{normal modes}; each is periodic, with period $2\pi/c_j$ and
+frequency $c_j/2\pi$. These are the \emph{natural frequencies} of the mechanical system governed by
+(32)$'$.
+\end{defn}
+
+\begin{gap}[= Book Ex.~10; consequences of Theorem 3]\label{gap:ex10}
+\begin{enumerate}[(a)]
+\item (Ex.~10) Verify that the solutions of the form (36)$'$ form a $2n$-dimensional linear space.
+\emph{Hint:} the initial data of (36)$'$ are $x(0)=\sum a_jh_j$ and $\dot x(0)=\sum b_jc_jh_j$. The
+$h_j$ are linearly independent and $c_j\ne0$, so the data vanish only if all $a_j$, $b_j$ vanish.
+\item Finish the proof of Theorem~3: a subspace of dimension $2n$ of a space of dimension $\le2n$ is
+the whole space.
+\item (Existence and an explicit formula.) Show that for any data $x_0$, $v_0$ in $\R^n$ there is
+exactly one solution with $x(0)=x_0$, $\dot x(0)=v_0$, namely (36)$'$ with
+$a_j=(x_0,Mh_j)$ and $b_j=(v_0,Mh_j)/c_j$, using Ex.~\ref{gap:modes}(e).
+\item Show that the energy (34) of the solution (36)$'$ is $E=\tfrac12\sum_jc_j^2(a_j^2+b_j^2)$: the
+normal modes do not exchange energy.
+\item (Worked example.) Two unit masses, $k_1=k_2=k$, $k_{12}=\kappa$. Show $c_1^2=k$ with
+$h_1=(1,1)/\sqrt2$ (the masses move together, the middle spring is not stretched) and
+$c_2^2=k+2\kappa$ with $h_2=(1,-1)/\sqrt2$.
+\item Is every solution periodic? Show that in (e) the solution $\cos(c_1t)h_1+\cos(c_2t)h_2$ is
+periodic iff $c_2/c_1$ is rational.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4}
+Consider two differential equations of form (32)$'$:
+\[
+M\ddot x+Kx=0,\qquad N\ddot y+Ly=0,\tag{37}
+\]
+$M,K,N,L$ positive, real $n\times n$ matrices. Suppose that
+\[
+M\ge N\quad\text{and}\quad K\le L.\tag{38}
+\]
+Denote $2\pi$ times the natural frequencies of the first system, in increasing order, by
+$c_1\le\dots\le c_n$, and those of the second system by $d_1\le\dots\le d_n$. Then
+\[
+c_j\le d_j,\qquad j=1,\dots,n.\tag{39}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Introduce the intermediate equation $M\ddot z+Lz=0$, with natural frequencies $f_j/2\pi$. In
+analogy with (35), $f^2Mh=Lh$, and in analogy with (35)$'$ the numbers $f^2$ are the eigenvalues of
+$M^{-1/2}LM^{-1/2}$, while the $c^2$ are the eigenvalues of $M^{-1/2}KM^{-1/2}$.
+\item Since $K\le L$, Ch.~10, Theorem~1 gives $M^{-1/2}KM^{-1/2}\le M^{-1/2}LM^{-1/2}$. Then Ch.~10,
+Theorem~16 gives $c_j^2\le f_j^2$, $j=1,\dots,n$ (39)$'$.
+\item The reciprocals $1/f^2$ are the eigenvalues of $L^{-1/2}ML^{-1/2}$, and the reciprocals $1/d^2$
+are the eigenvalues of $L^{-1/2}NL^{-1/2}$. Since $N\le M$,
+$L^{-1/2}NL^{-1/2}\le L^{-1/2}ML^{-1/2}$, so by Ch.~10, Theorem~16, $1/d_j^2\le1/f_j^2$ (39)$''$.
+\item Combine (39)$'$ and (39)$''$ to get (39) \gapref{gap:thm4}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~185) says ``in analogy with equation (35)$''$''. There is no equation (35)$''$ in the
+chapter; what is meant is the analogue of (35)$'$ obtained by the substitution $L^{1/2}h=k$
+(Ex.~\ref{gap:thm4}(c)). The inequality attributed to ``Theorem~1 of Chapter~10'' is the multiplicative
+property Ch.~10, (9), in its nonstrict form, and Ch.~10, Theorem~16 is stated there for strict
+inequalities; see Ex.~\ref{gap:thm4}(a), (b). In this theorem $M$, $N$ need not be diagonal.
+\end{remark}
+
+\begin{result}{Note (strict inequalities)}
+If either of the inequalities in (38) is strict, then all the inequalities in (39) are strict.
+Intuitively: if we stiffen the forces binding the particles to each other and reduce the masses of all
+the particles, then \emph{all} natural frequencies of the system increase.
+\end{result}
+
+\begin{gap}[Filling in Theorem 4]\label{gap:thm4}
+\begin{enumerate}[(a)]
+\item (Nonstrict multiplicative property.) If $K\le L$, meaning $L-K$ is nonnegative, and $Q$ is any
+real matrix, show $Q^*KQ\le Q^*LQ$: $(x,Q^*(L-K)Qx)=(Qx,(L-K)Qx)\ge0$. Apply it with $Q=M^{-1/2}$ and
+with $Q=L^{-1/2}$. Why do positive square roots exist and why are they self-adjoint (Ch.~10,
+Theorem~1(vi))?
+\item (Nonstrict Theorem~16.) If $P\le Q$ are self-adjoint with eigenvalues $p_1\le\dots\le p_n$ and
+$q_1\le\dots\le q_n$, show $p_j\le q_j$. \emph{Hint:} $(x,Px)\le(x,Qx)$ for all $x$; use the minmax
+principle, Ch.~8, Theorem~10. If $Q-P$ is positive, show $p_j<q_j$: with $a>0$ the smallest eigenvalue
+of $Q-P$, $P+aI\le Q$, so $p_j+a\le q_j$.
+\item (``In analogy''.) The reduction (35)$\to$(35)$'$ used only that $M$ is positive, not that it is
+diagonal. Show that $f^2Mh=Lh$ with $h\ne0$ is equivalent to $f^2k=M^{-1/2}LM^{-1/2}k$, $k=M^{1/2}h$,
+and also to $f^{-2}k'=L^{-1/2}ML^{-1/2}k'$, $k'=L^{1/2}h$. Likewise for $d^2Nh=Lh$.
+\item (Ordering of reciprocals.) The eigenvalues of $L^{-1/2}ML^{-1/2}$ in increasing order are
+$1/f_n^2\le\dots\le1/f_1^2$. So (b) gives $1/d_{n+1-j}^2\le1/f_{n+1-j}^2$ for each $j$, which is (39)$''$
+with the index renamed. Conclude $f_j\le d_j$ and then (39).
+\item (A proof without the intermediate system.) By Ch.~8, Book Ex.~7,
+\[
+c_j^2=\min_{\dim S=j}\ \max_{x\in S,\ x\ne0}\frac{(x,Kx)}{(x,Mx)},\qquad
+d_j^2=\min_{\dim S=j}\ \max_{x\in S,\ x\ne0}\frac{(x,Lx)}{(x,Nx)} .
+\]
+Show that (38) gives $\dfrac{(x,Kx)}{(x,Mx)}\le\dfrac{(x,Lx)}{(x,Nx)}$ for every $x\ne0$, and deduce
+(39).
+\item (The Note.) ``Strict'' means $M>N$ or $K<L$ in the sense of Ch.~10, (7): the difference is
+positive. If $K<L$ show $c_j<f_j\le d_j$, and if $N<M$ show $c_j\le f_j<d_j$, using (b).
+\item Show that the Note fails if ``strict'' is read as merely $K\le L$, $K\ne L$: in the example of
+Ex.~\ref{gap:ex10}(e), increasing $\kappa$ raises $c_2$ and leaves $c_1$ unchanged. Which vector is in
+the nullspace of $L-K$?
+\item Check Theorem~4 for $n=1$ against (31).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 5}
+Suppose that the numbers $k_i$ and $k_{ij}$, $i\ne j$, are positive. Then the symmetric matrix $K$,
+\[
+K_{ij}=-k_{ij},\quad i\ne j;\qquad K_{ii}=k_i+\sum_{j\ne i}k_{ij},\tag{40}
+\]
+is positive.
+\end{result}
+
+\begin{outline}
+It suffices to show that every eigenvalue $a$ of $K$ is positive: $Ku=au$ (41). Normalize the
+eigenvector $u$ so that the largest component, say $u_i$, equals $1$, and all others are $\le1$. The
+$i$th component of (41) is $K_{ii}+\sum_{j\ne i}K_{ij}u_j=a$. By (40) this is
+$k_i+\sum_{j\ne i}k_{ij}(1-u_j)=a$. The left-hand side is positive; therefore so is $a$
+\gapref{gap:thm5}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 5]\label{gap:thm5}
+\begin{enumerate}[(a)]
+\item Why does it suffice that all eigenvalues are positive? (Ch.~10, Theorem~1(iv); $K$ is symmetric.)
+\item Make the normalization precise: $K$ is real symmetric, so $a$ is real and $u$ may be taken real.
+Choose $i$ with $|u_i|$ largest and divide $u$ by $u_i$. Then $u_i=1$ and $|u_j|\le1$ for all $j$.
+\item Carry out the substitution of (40) and show the left side is $\ge k_i>0$.
+\item (Second proof.) Deduce Theorem~5 from Ex.~\ref{gap:system}(c):
+$(x,Kx)=\sum k_ix_i^2+\sum_{i<j}k_{ij}(x_i-x_j)^2\ge\min_ik_i\,\nrm x^2$. This gives the explicit
+constant $a\ge\min_ik_i$ in Ch.~10, (5)$'$.
+\item Show that if the $k_i$ and $k_{ij}$ are only nonnegative, $K$ is nonnegative. Show that if all
+$k_i=0$ then $K(1,\dots,1)^T=0$, so $K$ is not positive. Physically: with no springs to the origin the
+system can translate freely, and the corresponding ``frequency'' is $0$.
+\item (Link to Appendix~7.) Show that every eigenvalue $a$ of $K$ satisfies
+$|a-K_{ii}|\le\sum_{j\ne i}|K_{ij}|$ for some $i$ (the same argument as in (b), (c)), and that for the
+matrix (40) each such interval lies in $[k_i,\infty)$.
+\end{enumerate}
+\end{gap}
+
+\noindent For a more general result Lax refers to Appendix~7.
+
+%======================================================================
+\section*{Claims stated in Chapter 11 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item An isometry fixing the origin is linear with $M^*M=I$ and $\det M=\pm1$ (Ch.~7, Theorem~12 and
+(31)). That rigid body motions have determinant $+1$ is a physical statement (continuity from the
+identity), not proved.
+\item Similar matrices have the same trace (Ch.~5, Theorem~9). A normal map has a full set of
+eigenvectors (Ch.~8, Theorems~8 and~9).
+\item Differentiation rules for matrix functions, $e^{tA}$, and
+$\frac{d}{dt}\log\det Y=\tr(Y^{-1}Y_t)$ (Ch.~9, Theorem~4, (10)).
+\item The differentiability in $t$ of the axis $f(t)$, of the angle $\theta(t)$ and of the polar
+factors $M(y,t)$, $S(y,t)$ is assumed, not proved. Ex.~\ref{gap:angvel}(c) obtains (18) without the
+differentiability of $\theta$.
+\item Polar decomposition (Ch.~10, Theorems~22 and~22$^*$); positive mappings, square roots, (5)$'$,
+the multiplicative property (9) (Ch.~10, Theorem~1 and after); monotonicity of eigenvalues (Ch.~10,
+Theorem~16); the generalized eigenvalue problem $Hf=bMf$ (Ch.~8, (48), Theorem~11).
+\item $\lvert\det J\rvert$ as the factor of volume change; a curl-free field on a simply connected
+domain is a gradient (advanced calculus).
+\item Newton's laws, the form (33) of the elastic forces, and the linearization for small amplitudes
+(physics; taken as the model).
+\item A more general positivity result than Theorem~5 (Appendix~7, Gershgorin's theorem).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:ex1} & 1 & yes & converse of (8)--(11) \\
+\ref{gap:ex23}(a) & 2 & no & (12), constant generator \\
+\ref{gap:ex23}(d),(e) & 3 & no & time-dependent generator \\
+\ref{gap:null}(c) & 4 & no & uniqueness of the instantaneous axis \\
+\ref{gap:null}(d) & 5 & yes & eigenvalues of $A$ \\
+\ref{gap:ex6} & 6 & yes & $e^{tA}$ as a rotation; check of (18) \\
+\ref{gap:lie}(a) & 7 & no & commutators \\
+\ref{gap:lie}(b) & 8 & yes & $\tr AB=-2(f_A,f_B)$; $\tr A^2$ in (18) \\
+\ref{gap:lie}(c) & 9 & yes & commutator and cross product \\
+\ref{gap:ex10}(a) & 10 & no & Theorem~3 \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear or analogous, or assertions it
+makes without proof (the uniqueness in Theorem~1, the limits $S,M\to I$, the dimension count, the
+nonstrict forms of the Ch.~10 inequalities, the Note after Theorem~4).
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~172--186).
+\begin{itemize}
+\item p.~172: ``Theorem~10 of Chapter~7'' should be Theorem~12; ``equation (33) of that chapter'' should
+be (31).
+\item p.~173: ``orthogonal unit vectors and $M=1$'' should be $\det M=1$; ``the definition of trace from
+Chapter~6 and Theorem~2 in that chapter'' should be Chapter~5 and Theorem~9.
+\item p.~177: Exercise~8 has a part ``(a)'' and no other part.
+\item p.~182: ``$a\nrm x^2\le E$'' follows from (34) only as $a\nrm x^2\le2E$, if $a$ is the constant of
+the preceding inequality.
+\item p.~183: ``Theorem~1 of Chapter~3'' should be Theorem~2; ``$x(t)=e^{-at}h$'' should be $e^{at}h$;
+``generealized''.
+\item p.~184: Theorem~3, ``of form (36)'' should be (36)$'$.
+\item p.~185: ``equation (35)$''$'' does not exist; the analogue of (35)$'$ with $L^{1/2}h=k$ is meant.
+``Theorem~1 of Chapter~10'' refers to the multiplicative property Ch.~10, (9).
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:euler} The columns of $M_0$ are orthonormal and $\det M_0=1$. The axis is spanned by $(1,1,1)$.
+$\tr M_0=2$, so $\cos\theta=\tfrac12$, $\theta=\pi/3$ (up to sign).
+\[
+M_0^2=\begin{pmatrix}0&0&1\\1&0&0\\0&1&0\end{pmatrix},\qquad
+M_0^3=\frac13\begin{pmatrix}-1&2&2\\2&-1&2\\2&2&-1\end{pmatrix}.
+\]
+Both have the axis $(1,1,1)$. $\tr M_0^2=0$, so $\theta=2\pi/3$; $\tr M_0^3=-1$, so $\theta=\pi$.
+$M_0^6=I$, and no smaller power is $I$.
+
+\ans{w:normal} $M_0g=(1,0,-1)/\sqrt2=\tfrac12g+\tfrac{\sqrt3}2h$ and
+$M_0h=(-1,2,-1)/\sqrt6=-\tfrac{\sqrt3}2g+\tfrac12h$. The matrix is (3) with $c=\tfrac12$,
+$s=\tfrac{\sqrt3}2$.
+
+\ans{w:gen} $M_tM^*=\begin{psmallmatrix}0&-1&0\\1&0&0\\0&0&0\end{psmallmatrix}$ for all $t$; $a=-1$,
+$b=c=0$, $f=(0,0,1)$. The velocity at $t=0$ is $(0,1,0)$, which is the generator applied to $y$ and
+also $f\times y$. The angle is $\theta(t)=t$, so $\lvert\theta_t\rvert=1=\nrm f$. With $t^2$ the
+generator is $2t\begin{psmallmatrix}0&-1&0\\1&0&0\\0&0&0\end{psmallmatrix}$; it vanishes at $t=0$.
+
+\ans{w:nullvec} $f=(1,2,2)$, $\nrm f=3$. $A(1,0,0)=(0,2,-2)=f\times(1,0,0)$ and
+$A(1,1,0)=(-2,2,-1)=f\times(1,1,0)$. $\det(sI-A)=s^3+9s$; the eigenvalues are $0$, $\pm3i$.
+\[
+A^2=\begin{pmatrix}-8&2&2\\2&-5&4\\2&4&-5\end{pmatrix},\qquad\tr A^2=-18=-2\cdot9 .
+\]
+
+\ans{w:rodrigues} $r=3$. At $t=\pi/6$: $e^{tA}=I+\tfrac13A+\tfrac19A^2$; at $t=\pi/3$:
+$e^{tA}=I+\tfrac29A^2$:
+\[
+e^{(\pi/6)A}=\frac19\begin{pmatrix}1&-4&8\\8&4&1\\-4&7&4\end{pmatrix},\qquad
+e^{(\pi/3)A}=\frac19\begin{pmatrix}-7&4&4\\4&-1&8\\4&8&-1\end{pmatrix}.
+\]
+Both fix $f=(1,2,2)$. The traces are $1$ and $-1$, so $\cos\theta=0$ and $-1$: $\theta=\pi/2$ and
+$\theta=\pi$, that is $\theta=tr$. The smallest $t>0$ with $e^{tA}=I$ is $2\pi/3$.
+
+\ans{w:comm} $f_A=(1,2,2)$, $f_B=(0,0,1)$. $\tr AB=-4=-2(f_A,f_B)$.
+\[
+AB-BA=\begin{pmatrix}0&0&-1\\0&0&-2\\1&2&0\end{pmatrix},
+\]
+with vector $(2,-1,0)=f_A\times f_B$. $A$ and $B$ do not commute; $f_A$ and $f_B$ are not parallel.
+
+\ans{w:flow} $x(y,0)=y$. $v=(2y_2,\,0,\,y_3)$.
+$J=\begin{psmallmatrix}1&2t&0\\0&1&0\\0&0&1+t\end{psmallmatrix}$, $\det J=1+t$, $J(y,0)=I$.
+
+\ans{w:vort}
+\[
+J_t(0)=\begin{pmatrix}0&2&0\\0&0&0\\0&0&1\end{pmatrix},\qquad
+S_t(0)=\begin{pmatrix}0&1&0\\1&0&0\\0&0&1\end{pmatrix},\qquad
+A(0)=\begin{pmatrix}0&1&0\\-1&0&0\\0&0&0\end{pmatrix}.
+\]
+$a=1$, $b=c=0$, $f=(0,0,-1)$. $\curl v=(0,0,-2)$, so $f=\tfrac12\curl v$.
+
+\ans{w:expand} $\frac{d}{dt}\det J=1=\dv v$.
+$J^{-1}=\begin{psmallmatrix}1&-2t&0\\0&1&0\\0&0&1/(1+t)\end{psmallmatrix}$,
+$J^{-1}J_t=\begin{psmallmatrix}0&2&0\\0&0&0\\0&0&1/(1+t)\end{psmallmatrix}$, with trace
+$1/(1+t)=\frac{d}{dt}\log(1+t)$.
+
+\ans{w:polar} $\det J=3$. $J^*J=\begin{psmallmatrix}5&4&0\\4&5&0\\0&0&1\end{psmallmatrix}$, with
+eigenvalue $9$ for $(1,1,0)$ and eigenvalue $1$ for $(1,-1,0)$ and $(0,0,1)$.
+\[
+S=\begin{pmatrix}2&1&0\\1&2&0\\0&0&1\end{pmatrix},\qquad
+M=\begin{pmatrix}0&-1&0\\1&0&0\\0&0&1\end{pmatrix}.
+\]
+$M^*M=I$, $\det M=1$; the axis is $(0,0,1)$ and $\tr M=1$, so $\theta=\pi/2$. $S$ stretches by the
+factor $3$ along $(1,1,0)$ and fixes the vectors orthogonal to it.
+
+\ans{w:twoflows} (a) $v=(y_2,y_1,0)$, $J=\begin{psmallmatrix}1&t&0\\t&1&0\\0&0&1\end{psmallmatrix}$,
+$\det J=1-t^2$. $J_t(0)=S_t(0)=\begin{psmallmatrix}0&1&0\\1&0&0\\0&0&0\end{psmallmatrix}$, $A(0)=0$,
+$\curl v=0$, $\dv v=0$, $\phi=y_1y_2$. (b) $J$ is the matrix $M(t)$ of Warm-up~\ref{w:gen}, so $M=J$,
+$S=I$. $v(y,0)=(-y_2,y_1,0)$, $J_t(0)=A(0)=\begin{psmallmatrix}0&-1&0\\1&0&0\\0&0&0\end{psmallmatrix}$,
+$S_t(0)=0$, $f=(0,0,1)$, $\curl v=(0,0,2)$, $\dv v=0$.
+
+\ans{w:onemass} $\omega=2$, $x(t)=3\cos2t+4\sin2t=5\sin(2t+\theta)$ with $\sin\theta=\tfrac35$,
+$\cos\theta=\tfrac45$. Amplitude $5$, period $\pi$, frequency $1/\pi$.
+$E=\tfrac12\cdot64+\tfrac42\cdot9=50=\tfrac42\cdot25$.
+
+\ans{w:K} $f_1=-3x_1+2(x_2-x_1)=-5x_1+2x_2$, $f_2=-6x_2+2(x_1-x_2)=2x_1-8x_2$,
+$K=\begin{psmallmatrix}5&-2\\-2&8\end{psmallmatrix}$. At $(1,0)$: $(f_1,f_2)=(-5,2)$. At $(1,2)$:
+$(f_1,f_2)=(-1,-14)$. $(x,Kx)=29=3+24+2$.
+
+\ans{w:thm5} Eigenvalue $4$ with $(2,1)$; eigenvalue $9$ with $(1,-2)$. For $4$: $u=(1,\tfrac12)$,
+$i=1$, $3+2\cdot\tfrac12=4$. For $9$: $u=(-\tfrac12,1)$, $i=2$, $6+2\cdot\tfrac32=9$.
+
+\ans{w:modes} $c_1=2$, $h_1=(2,1)/\sqrt5$; $c_2=3$, $h_2=(1,-2)/\sqrt5$; frequencies $1/\pi$ and
+$3/(2\pi)$. $x(t)=\cos2t\,(4,2)+\cos3t\,(1,-2)$, that is $a_1=2\sqrt5$, $a_2=\sqrt5$, $b_1=b_2=0$.
+At $t=0$: $E=\tfrac12(x,Kx)=\tfrac{125}2$. At $t=\pi$: $x=(3,4)$, $\dot x=0$,
+$E=\tfrac12(45-48+128)=\tfrac{125}2$. The solution is periodic with period $2\pi$.
+
+\ans{w:thm4} $d_1=2$, $d_2=3$. (a) $\det(K-c^2M)=2c^4-18c^2+36=2(c^2-3)(c^2-6)$, so $c_1=\sqrt3$,
+$c_2=\sqrt6$. $M-N$ is diagonal with entries $0,1$, so $M\ge N$; and $K=L$. (b) Again $c_1=\sqrt3$,
+$c_2=\sqrt6$. $M=N$ and $L-K=\begin{psmallmatrix}2&-2\\-2&2\end{psmallmatrix}$, with eigenvalues $0$
+and $4$, so $K\le L$. In both cases $\sqrt3<2$ and $\sqrt6<3$. In neither case is the inequality in
+(38) strict: the difference has the eigenvalue $0$. Both inequalities (39) are strict all the same.
+
+\end{document}

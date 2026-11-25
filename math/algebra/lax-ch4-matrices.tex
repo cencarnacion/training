@@ -1,0 +1,696 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\K}{K}
+\newcommand{\NT}[1][T]{N_{#1}}
+\newcommand{\RT}[1][T]{R_{#1}}
+\newcommand{\ann}{^{\perp}}
+\newcommand{\Lin}{\mathcal{L}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 4\\[2pt]
+\large Matrices\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, theorem and rule of Chapter~4 is stated with the book's label (Lax numbers results within each
+chapter; equations (1), (2), \dots). Sections follow Lax's unnumbered headings. After a result you get the book's
+argument as an outline when it has steps worth separating. Every step the book skips (``it follows'',
+``clearly'', a result assigned as an exercise, a worked example asserted without checking) is marked
+\gapref{gap:thm1} and points to a numbered \emph{gap exercise}, numbered consecutively through the chapter. Doing all
+of them gives complete proofs using only Chapters~1--3.
+
+Gaps that are book exercises are marked ``(= Book Ex.~$n$)'', with ``(solution in book appendix)'' when the
+appendix has one. The two sections before the answers list claims proved elsewhere and cross-reference gap exercises with book
+exercises.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete examples (explicit
+matrices, vectors, systems of equations) on which you compute the objects the section defines and check
+its statements by hand. They need only the definitions and statements of that section and earlier
+material, so read those first, do the warm-ups, and then start on the proofs. Answers are in the last
+section; the numerical answers were checked by machine.
+
+Notation: Lax writes $\R^n$ but nothing in the chapter uses more than the field axioms, so $\R$ may be replaced by
+any field $\K$. $e_j$ is the $j$th unit vector. Earlier results are cited as ``Ch.~3, Theorem~6''.
+
+%======================================================================
+\section{Matrices as linear maps}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[From a map to its matrix]\label{w:matrixofmap}
+Let $T:\R^3\to\R^2$ be $T(x_1,x_2,x_3)=(x_1+2x_2,\ 3x_2-x_3)$. Compute $Te_1,Te_2,Te_3$ and write the matrix
+of $T$ from (4) and (7). For $x=\begin{psmallmatrix}1\\1\\1\end{psmallmatrix}$ compute $Tx$ twice: from the
+rows by (9), and as $x_1c_1+x_2c_2+x_3c_3$ by (3).
+\end{warm}
+
+\begin{warm}[A rotation]\label{w:rotation}
+Write the matrix of the rotation of $\R^2$ by $90^\circ$ (counterclockwise) from the images of $e_1$ and $e_2$.
+Apply it to $\begin{psmallmatrix}3\\4\end{psmallmatrix}$.
+\end{warm}
+
+\begin{warm}[Row times column]\label{w:rowcol}
+For the row $l=(2\ \,{-1}\ \,3)$ and the column $x=\begin{psmallmatrix}1\\4\\2\end{psmallmatrix}$ compute $lx$
+by (8). What are $le_1,le_2,le_3$?
+\end{warm}
+
+\begin{result}{Theorem 1}
+Every linear map $u=Tx$ from $\R^n$ to $\R^m$ can be written in the form
+$u_i=\sum_{j=1}^nt_{ij}x_j$, $i=1,\dots,m$ (1), with $t_{ij}=(Te_j)_i$ (4).
+\end{result}
+
+\begin{outline}
+Write $x=\sum_jx_je_j$ (2). By linearity $Tx=\sum_jx_jTe_j$ (3) \gapref{gap:thm1}. Take $i$th components and use (4).
+\end{outline}
+
+\begin{gap}[Theorem 1 and its converse]\label{gap:thm1}
+\begin{enumerate}[(a)]
+\item Justify (3) for a sum of $n$ terms (Ch.~3, gap on finite linear combinations: induction on $n$).
+\item Show that maps of the form (1) are linear (Ch.~3, Example~7).
+\item Conclude that $T\mapsto(t_{ij})$ is a one-to-one correspondence between linear maps $\R^n\to\R^m$ and
+$m\times n$ arrays. Injectivity: (4) recovers $t_{ij}$ from $T$. Surjectivity: (b) and (4) applied to the map (1).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (matrix)}
+The array $(t_{ij})$ (5), with $m$ rows and $n$ columns, is an \emph{$m\times n$ matrix}; it is \emph{square} if $m=n$.
+The $t_{ij}=(T)_{ij}=T_{ij}$ (5)$'$ are its \emph{entries}. $T=(c_1,\dots,c_n)$ as a row of columns, or as a column
+of rows $r_1,\dots,r_m$ (6). Then $Te_j=c_j$ (7). Vectors in $\R^n$ and $\R^m$ are written as columns.
+\end{defn}
+
+\begin{defn}{Definition (row times column; matrix times vector)}
+A linear $l:\R^n\to\R$ is a row vector $l=(l_1,\dots,l_n)$ with $lx=\sum_jl_jx_j$ (8). Then $Tx$ is the column of
+the products $r_ix$ (9).
+\end{defn}
+
+\begin{gap}\label{gap:rowcol}
+Derive (8) from Theorem~1 with $m=1$, and (9) from (1) and (8).
+\end{gap}
+
+\section{The algebra of matrices}
+
+\subsection*{Warm-ups}
+Three matrices are used in this section and the next two:
+\[
+A=\begin{pmatrix}1&2\\0&1\end{pmatrix},\qquad B=\begin{pmatrix}2&0\\1&3\end{pmatrix},\qquad
+C=\begin{pmatrix}1&2&0\\0&3&-1\end{pmatrix}.
+\]
+$C$ is the matrix of \ref{w:matrixofmap}.
+
+\begin{warm}[Sums and products]\label{w:sumprod}
+Compute $A+B$, $2A$, $AB$ and $BA$.
+\end{warm}
+
+\begin{warm}[Shapes]\label{w:shapes}
+Which of $AC$, $CA$, $CC$ are defined? Compute the one that is. For the row $l=(1\ \,{-1})$ and the column
+$v=\begin{psmallmatrix}1\\1\\1\end{psmallmatrix}$ compute $lC$, $Cv$, and then $(lC)v$ and $l(Cv)$, as in
+Example~6.
+\end{warm}
+
+\begin{warm}[Book Ex.~1 on an example]\label{w:diagonal}
+Let $D=\begin{psmallmatrix}2&0\\0&3\end{psmallmatrix}$ and
+$D'=\begin{psmallmatrix}1&0&0\\0&2&0\\0&0&3\end{psmallmatrix}$. Compute $DC$ and $CD'$.
+\end{warm}
+
+\begin{warm}[Inverses]\label{w:inverses}
+Find $A^{-1}$ and $B^{-1}$ by solving $Ax=u$ and $Bx=u$. Compute $(AB)^{-1}$ as $B^{-1}A^{-1}$ and check it
+against $AB$. Compute $A^{-1}B^{-1}$ as well; which matrix does it invert? Show that
+$\begin{psmallmatrix}1&2\\2&4\end{psmallmatrix}$ is singular by finding a nonzero $x$ that it sends to $0$.
+\end{warm}
+
+\begin{warm}[Associativity]\label{w:assoc}
+Compute $BC$, then $A(BC)$. Compute $(AB)C$ from the $AB$ of \ref{w:sumprod}.
+\end{warm}
+
+\begin{result}{Sum of matrices}
+If $S,T$ are $m\times n$, then $(T+S)_{ij}=T_{ij}+S_{ij}$; similarly $(kT)_{ij}=kT_{ij}$.
+\end{result}
+
+\begin{gap}[``It follows from formula (4)'']\label{gap:sum}
+Prove both formulas from (4) and the definition of $T+S$, $kT$ (Ch.~3). Conclude that $\Lin(\R^n,\R^m)$ is
+isomorphic to the space of $m\times n$ matrices, so it has dimension $mn$.
+\end{gap}
+
+\begin{result}{Rule of matrix multiplication}
+If $T$ is $m\times n$ and $S$ is $l\times m$, then $ST$ is the $l\times n$ matrix with $(ST)_{kj}=s_kc_j$ (10),
+where $s_k$ is the $k$th row of $S$ and $c_j$ the $j$th column of $T$; in entries, $(ST)_{kj}=\sum_iS_{ki}T_{ij}$ (10)$'$.
+\end{result}
+
+\begin{gap}\label{gap:mult}
+Write out the derivation. By (7) applied to $ST$, column $j$ of $ST$ is $STe_j=Sc_j$, and by (9) its $k$th entry
+is $s_kc_j$. Then expand with (8) to get (10)$'$. Why are the dimensions compatible?
+\end{gap}
+
+\begin{result}{Examples 1--7}
+$\begin{psmallmatrix}1&2\\3&4\end{psmallmatrix}\begin{psmallmatrix}5&6\\7&8\end{psmallmatrix}
+=\begin{psmallmatrix}19&22\\43&50\end{psmallmatrix}$;
+$\begin{psmallmatrix}1\\2\end{psmallmatrix}(3\ 4)=\begin{psmallmatrix}3&4\\6&8\end{psmallmatrix}$;
+$(3\ 4)\begin{psmallmatrix}1\\2\end{psmallmatrix}=(11)$;
+$(1\ 2)\begin{psmallmatrix}3&4\\5&6\end{psmallmatrix}=(13\ 16)$;
+$\begin{psmallmatrix}3&4\\5&6\end{psmallmatrix}\begin{psmallmatrix}1\\2\end{psmallmatrix}=\begin{psmallmatrix}11\\17\end{psmallmatrix}$;
+Example~6: $(1\ 2)\bigl[\begin{psmallmatrix}3&4\\5&6\end{psmallmatrix}\begin{psmallmatrix}1\\2\end{psmallmatrix}\bigr]
+=\bigl[(1\ 2)\begin{psmallmatrix}3&4\\5&6\end{psmallmatrix}\bigr]\begin{psmallmatrix}1\\2\end{psmallmatrix}=(45)$;
+$\begin{psmallmatrix}5&6\\7&8\end{psmallmatrix}\begin{psmallmatrix}1&2\\3&4\end{psmallmatrix}
+=\begin{psmallmatrix}23&34\\31&46\end{psmallmatrix}$.
+(The OCR garbles all of these; they are taken from the page image, p.~35.)
+\end{result}
+
+\begin{gap}\label{gap:examples}
+Verify Examples 1--7 with (10)$'$. Explain how Examples~1 and 7 show non-commutativity and Example~6 illustrates
+associativity.
+\end{gap}
+
+\begin{gap}[= Book Ex.~1 (solution in book appendix)]\label{gap:diag}
+\emph{Book looseness (confirmed, p.~35):} $D$ is called ``an $m\times n$ diagonal matrix''. For $DA$ to be defined with
+$A$ of size $m\times n$, $D$ must be $m\times m$; for $AD$, it must be $n\times n$. With that correction, show row $i$
+of $DA$ is $d_i$ times row $i$ of $A$, and column $j$ of $AD$ is $d_j$ times column $j$ of $A$.
+\end{gap}
+
+\begin{defn}{Definition (invertible, singular)}
+An $n\times n$ matrix is \emph{invertible} if the map it represents is invertible; otherwise \emph{singular}.
+\end{defn}
+
+\begin{result}{Remark (associativity)}
+Matrix multiplication is associative, because composition of linear maps is.
+\end{result}
+
+\begin{gap}[Making the remark a proof]\label{gap:assoc}
+Show that the correspondence of Ex.~\ref{gap:thm1}(c) sends composition to the product (10)$'$ (this is what
+Ex.~\ref{gap:mult} shows). Deduce $(RS)T=R(ST)$ for matrices from Ch.~3, associativity of composition. Then give a
+direct proof by exchanging finite sums: $\sum_i\bigl(\sum_kR_{pk}S_{ki}\bigr)T_{ij}=\sum_kR_{pk}\bigl(\sum_iS_{ki}T_{ij}\bigr)$.
+Also show $A$ is invertible iff there is a matrix $B$ with $AB=BA=I$.
+\end{gap}
+
+\section{Transposition}
+
+\subsection*{Warm-ups}
+$A$, $B$, $C$ are the matrices of the previous section.
+
+\begin{warm}[A matrix acting on rows]\label{w:rowaction}
+For $l=(1\ \,{-1})$ compute $lC$ and $C^{\mathsf T}l^{\mathsf T}$, and compare. Check (13) on
+$x=\begin{psmallmatrix}1\\1\\1\end{psmallmatrix}$.
+\end{warm}
+
+\begin{warm}[Transpose of a product]\label{w:transprod}
+Write $A^{\mathsf T}$ and $B^{\mathsf T}$. Compute $(AB)^{\mathsf T}$, $B^{\mathsf T}A^{\mathsf T}$ and
+$A^{\mathsf T}B^{\mathsf T}$. Which two agree, and what is the third?
+\end{warm}
+
+\begin{warm}[$CC^{\mathsf T}$ and $C^{\mathsf T}C$]\label{w:gram}
+Write $C^{\mathsf T}$. Give the sizes of $CC^{\mathsf T}$ and $C^{\mathsf T}C$ and compute both. What do the two
+results have in common?
+\end{warm}
+
+\begin{result}{Duality in matrix language}
+$(\R^n)'$ is identified with row vectors, with $(l,x)=lx$ (11). For row $l$, matrix $T$, column $x$,
+$(lT)x=l(Tx)$ (12), i.e.\ $(lT,x)=(l,Tx)$ (13). Comparing with $(T'l,x)=(l,Tx)$ (13)$'$, $T$ acting on rows from the right
+is $T'$. As a matrix acting on columns, $T'$ is $T^{\mathsf T}$ with $(T^{\mathsf T})_{ij}=T_{ji}$ (13)$''$.
+\end{result}
+
+\begin{gap}[The matrix of the transpose]\label{gap:transp}
+\begin{enumerate}[(a)]
+\item Show every linear function on $\R^n$ is a row vector acting by (8), and that this identification
+$(\R^n)'\cong\R^n$ is an isomorphism (Ch.~2, Theorem~1).
+\item Deduce (12) from associativity (Ex.~\ref{gap:assoc}), and conclude $T'l=lT$ for every row $l$ (an element of
+$X'$ is determined by its values on all $x$).
+\item Convert to columns: show $(lT)^{\mathsf T}=T^{\mathsf T}l^{\mathsf T}$ entrywise. This is (13)$''$ and agrees with
+Ch.~3, (11): $m_j=\sum_il_it_{ij}$.
+\item Show $(ST)^{\mathsf T}=T^{\mathsf T}S^{\mathsf T}$ directly from (10)$'$, and compare with Ch.~3, Book Ex.~7.
+\end{enumerate}
+\end{gap}
+
+\section{Range and rank}
+
+\subsection*{Warm-ups}
+The matrix
+\[
+T=\begin{pmatrix}1&1&0\\0&1&1\\1&2&1\end{pmatrix}
+\]
+is used here and in the section on Gaussian elimination.
+
+\begin{warm}[The range as the span of the columns]\label{w:colspan}
+Compute $Tx$ for $x=\begin{psmallmatrix}1\\2\\3\end{psmallmatrix}$ as $x_1c_1+x_2c_2+x_3c_3$. Find a linear
+relation among the columns of $T$ and give the column rank.
+\end{warm}
+
+\begin{warm}[The row rank]\label{w:rowrank}
+Find a linear relation among the rows of $T$ and give the row rank. Compare with \ref{w:colspan}.
+\end{warm}
+
+\begin{warm}[Two rectangular matrices]\label{w:rectrank}
+(a) For $C=\begin{psmallmatrix}1&2&0\\0&3&-1\end{psmallmatrix}$ give the row rank, and express $c_2$ through
+$c_1$ and $c_3$.
+(b) For $E=\begin{psmallmatrix}1&2&3&4\\2&4&6&8\\1&0&1&0\end{psmallmatrix}$ find a relation among the rows, and
+express $c_3$ and $c_4$ through $c_1$ and $c_2$. Give both ranks.
+\end{warm}
+
+\begin{warm}[Rank one]\label{w:rankone}
+The matrix $\begin{psmallmatrix}1\\2\end{psmallmatrix}(3\ \,4)=\begin{psmallmatrix}3&4\\6&8\end{psmallmatrix}$
+of Example~2 has which column rank and row rank? Describe its columns and its rows.
+\end{warm}
+
+\begin{result}{Theorem 2}
+The range of $T$ consists of all linear combinations of the columns of $T$: $Tx=x_1c_1+\dots+x_nc_n$.
+\end{result}
+
+\begin{defn}{Definition (column rank, row rank)}
+The \emph{column rank} is the dimension of the span of the columns, i.e.\ $\dim\RT$. The \emph{row rank} is the dimension
+of the span of the rows, i.e.\ $\dim\RT[T^{\mathsf T}]$ by (13)$''$.
+\end{defn}
+
+\begin{result}{Corollary (column rank $=$ row rank)}
+By Ch.~3, Theorem~6, $\dim\RT=\dim\RT[T']$, so the column rank and row rank are equal.
+\end{result}
+
+\begin{gap}[Assembling the argument]\label{gap:rank}
+\begin{enumerate}[(a)]
+\item Explain why the span of the rows of $T$ (as columns) is the range of $T^{\mathsf T}$, by Theorem~2 applied to
+$T^{\mathsf T}$.
+\item Explain why $\dim\RT[T']=\dim\RT[T^{\mathsf T}]$. $T'$ and $T^{\mathsf T}$ are the same map once
+$(\R^m)'$ and $(\R^n)'$ are identified with $\R^m$, $\R^n$ (Ex.~\ref{gap:transp}), and isomorphisms preserve dimension
+(Ch.~3 guide, isomorphic spaces).
+\item (Book Ex.~2, optional) Compare with the elimination proof: row operations do not change the row space or
+the dependencies among columns.
+\end{enumerate}
+\end{gap}
+
+\section{Matrix of a linear map in given bases; similarity}
+
+\subsection*{Warm-ups}
+$X$ is the space of polynomials $p(s)=a_0+a_1s+a_2s^2$ of degree $<3$, and $D=d/ds:X\to X$.
+
+\begin{warm}[The matrix of $d/ds$]\label{w:matD}
+Take the basis $y_1=1$, $y_2=s$, $y_3=s^2$, so that $Bp=(a_0,a_1,a_2)^{\mathsf T}$. Find the matrix
+$M=BDB^{-1}$ column by column from $Dy_j$. Check it on $p=1+2s+3s^2$.
+\end{warm}
+
+\begin{warm}[The same map in another basis]\label{w:matD2}
+Take the basis $z_1=1$, $z_2=1+s$, $z_3=1+s+s^2$, with isomorphism $C:z_j\mapsto e_j$. Find the matrix
+$N=CDC^{-1}$ from $Dz_j$. Find $S=CB^{-1}$, whose columns are the $z$-coordinates of $1,s,s^2$, and
+$S^{-1}$. Check $N=SMS^{-1}$.
+\end{warm}
+
+\begin{warm}[A basis that makes the matrix diagonal]\label{w:diagbasis}
+Let $T:\R^2\to\R^2$ have the matrix $\begin{psmallmatrix}2&1\\0&3\end{psmallmatrix}$, and take the basis
+$y_1=\begin{psmallmatrix}1\\0\end{psmallmatrix}$, $y_2=\begin{psmallmatrix}1\\1\end{psmallmatrix}$. Compute
+$Ty_1$, $Ty_2$ and write the matrix $M$ of $T$ in this basis. Write the matrices of $B^{-1}$ and $B$ and
+check (15)$'$.
+\end{warm}
+
+\begin{warm}[Two different spaces]\label{w:matrect}
+Let $T:X\to\R^2$ be $Tp=(p(0),p(1))^{\mathsf T}$. With the basis $1,s,s^2$ of $X$ and $C=I$ on $\R^2$, write
+the $2\times3$ matrix $M$ of (15). Check it on $p=1+2s+3s^2$.
+\end{warm}
+
+\begin{result}{Matrix representation}
+Choose a basis $y_1,\dots,y_n$ of $X$ and let $B:X\to\R^n$ send $y_j\mapsto e_j$ (14); similarly $C:U\to\R^m$ (14)$'$.
+$T:X\to U$ is represented by the matrix $M=CTB^{-1}$ (15). For $T:X\to X$ one takes $C=B$: $M=BTB^{-1}$ (15)$'$.
+Changing $B$ to another isomorphism $C$ changes $M$ to $N=CTC^{-1}=SMS^{-1}$ with $S=CB^{-1}$ invertible (16).
+\end{result}
+
+\begin{gap}[``There are as many isomorphisms as there are bases'']\label{gap:basis}
+\begin{enumerate}[(a)]
+\item Show that for each basis there is exactly one linear $B$ with $By_j=e_j$, and that it is an isomorphism.
+Conversely, show every isomorphism $B:X\to\R^n$ arises this way from the basis $y_j=B^{-1}e_j$.
+\item Show column $j$ of $M=CTB^{-1}$ is the coordinate vector $C(Ty_j)$ of $Ty_j$ in the basis of $U$.
+\item Verify (16) with associativity, and that $S=CB^{-1}$ is invertible (Ch.~3, Theorem~4).
+\item Conversely, if $N=SMS^{-1}$ with $S$ invertible and $M=BTB^{-1}$, show $N$ represents $T$ in the basis
+corresponding to $C=SB$. So similar matrices are exactly the matrices of one map in different bases.
+\end{enumerate}
+\end{gap}
+
+\section{Block matrices and special matrices}
+
+\subsection*{Warm-ups}
+\begin{warm}[Book Ex.~3 on an example]\label{w:blockmult}
+Split
+\[
+A=\begin{pmatrix}1&2&1\\0&1&0\\1&0&2\end{pmatrix},\qquad B=\begin{pmatrix}2&0&1\\1&1&0\\0&1&1\end{pmatrix}
+\]
+with $k=2$. Compute the eight block products $A_{ij}B_{jl}$ and assemble $AB$. Check one row of the result
+by multiplying directly.
+\end{warm}
+
+\begin{warm}[Block diagonal]\label{w:blockdiag}
+Let $A=\begin{psmallmatrix}1&2&0\\0&1&0\\0&0&3\end{psmallmatrix}$, split with $k=2$. Compute $A^2$ and $A^3$
+block by block.
+\end{warm}
+
+\begin{warm}[Upper triangular products]\label{w:triangular}
+Compute $UV$ and $VU$ for $U=\begin{psmallmatrix}1&2&3\\0&4&5\\0&0&6\end{psmallmatrix}$,
+$V=\begin{psmallmatrix}2&1&0\\0&1&1\\0&0&3\end{psmallmatrix}$. What do the two products have in common?
+\end{warm}
+
+\begin{warm}[Book Ex.~4 on an example]\label{w:zeroprod}
+Let $A=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$, $B=\begin{psmallmatrix}1&0\\0&0\end{psmallmatrix}$.
+Compute $AB$ and $BA$. Find $\RT[A]$, $\NT[A]$, $\RT[B]$, $\NT[B]$ and compare with the appendix hint quoted
+in Ex.~\ref{gap:special}.
+\end{warm}
+
+\begin{warm}[A tridiagonal matrix]\label{w:tridiag}
+Square $\begin{psmallmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{psmallmatrix}$. Is the square tridiagonal?
+\end{warm}
+
+\begin{defn}{Definition (block form)}
+An $n\times n$ matrix in $2\times2$ block form: $A=\begin{psmallmatrix}A_{11}&A_{12}\\A_{21}&A_{22}\end{psmallmatrix}$, with
+$A_{11}$ of size $k\times k$, $A_{12}$ of size $k\times(n-k)$, and so on.
+\end{defn}
+
+\begin{gap}[= Book Ex.~3: block multiplication]\label{gap:block}
+Show that if $A$ and $B$ are both split with the same $k$, then
+\[
+AB=\begin{pmatrix}A_{11}B_{11}+A_{12}B_{21}&A_{11}B_{12}+A_{12}B_{22}\\A_{21}B_{11}+A_{22}B_{21}&A_{21}B_{12}+A_{22}B_{22}\end{pmatrix}.
+\]
+\emph{Hint:} split the sum in (10)$'$ as $\sum_{i\le k}+\sum_{i>k}$. (The OCR mangles the lower blocks.) What
+compatibility condition on the splittings is needed when $A,B$ are not square?
+\end{gap}
+
+\begin{defn}{Definitions}
+The \emph{unit matrix} $I$ has $I_{ij}=0$ for $i\ne j$ and $I_{ii}=1$. A square matrix is \emph{upper triangular} if
+$t_{ij}=0$ for $i>j$ (lower triangular similarly), and \emph{tridiagonal} if $t_{ij}=0$ when $|i-j|>1$.
+\end{defn}
+
+\begin{gap}[Facts about the special matrices, used later]\label{gap:special}
+Show $I$ represents the identity map. Show products of upper triangular matrices are upper triangular, with diagonal
+entries multiplied, using (10)$'$. (Book Ex.~4 asks for $2\times2$ matrices with $AB=0\ne BA$; appendix hint: choose $B$
+so that $R_B=N_A$ but $R_A\ne N_B$.)
+\end{gap}
+
+%======================================================================
+\section{Gaussian elimination}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Three equations, three unknowns]\label{w:gauss3}
+Solve by elimination and back substitution:
+\[
+x_1+x_2+x_3=6,\qquad 2x_1+3x_2+x_3=11,\qquad x_1+2x_2+3x_3=14.
+\]
+\end{warm}
+
+\begin{warm}[A singular $3\times3$ system]\label{w:singular3}
+For $T=\begin{psmallmatrix}1&1&0\\0&1&1\\1&2&1\end{psmallmatrix}$ carry out elimination on $Tx=u$ and find the
+condition on $u$ analogous to (23). Find a row $l$ with $lT=0$. Give all solutions for
+$u=(1,2,3)^{\mathsf T}$, and say why there is none for $u=(1,2,4)^{\mathsf T}$.
+\end{warm}
+
+\begin{warm}[The system (22)$'$ for two right sides]\label{w:book22}
+Let $M$ be the matrix of (22). Check that $u=(7,7,8,15)^{\mathsf T}$ satisfies (23) and find all solutions of
+$Mx=u$. Does $Mx=e_1$ have a solution?
+\end{warm}
+
+\begin{warm}[The breakdown case of Corollary A$'$]\label{w:underdet}
+Follow the outline on the system
+\[
+x_1+2x_2+x_3-x_4=0,\qquad 2x_1+4x_2+3x_3+x_4=0.
+\]
+Write (25)$_1$ and substitute it into the second equation. Which unknown is missing from the result? Produce
+the nontrivial solution the outline prescribes for this case. Then give all solutions.
+\end{warm}
+
+\begin{result}{Worked example (17)--(20)}
+The system
+$x_1+2x_2+3x_3-x_4=-2$, $2x_1+5x_2+4x_3-3x_4=1$, $2x_1+3x_2+4x_3+x_4=1$, $x_1+4x_2+2x_3-2x_4=3$ (17)
+reduces to (18)$_{1,2,3}$, then (19)$_{1,2}$, then $\frac52x_4=\frac52$. Back substitution gives
+$x_4=1$, $x_3=-2$, $x_2=2$, $x_1=1$ (20).
+\end{result}
+
+\begin{gap}[= Book Ex.~5; a misprint]\label{gap:ex17}
+Redo each elimination step: (18)$_1$ $=$ (17)$_2-2$(17)$_1$, (18)$_2$ $=$ (17)$_3-2$(17)$_1$, (18)$_3$ $=$ (17)$_4-$(17)$_1$,
+(19)$_1$ $=$ (18)$_2+$(18)$_1$, (19)$_2$ $=$ (18)$_3-2$(18)$_1$, and $\frac34$(19)$_1+$(19)$_2$. Check the solution in all of (17).
+\emph{Misprint (confirmed, p.~40):} Book Ex.~5 says ``satisfy all four equations (20)''; it should be (17).
+(The coefficient matrix has determinant $-10$, so the solution is unique.)
+\end{gap}
+
+\begin{gap}[Why elimination is legitimate]\label{gap:elimlegit}
+Show that replacing equation $j$ by (equation $j$) $-\,c\cdot$(equation $i$), $i\ne j$, gives a system with exactly the same
+solutions. (The step is reversible.) Conclude that the solution set found by elimination and back substitution
+is the full solution set.
+\end{gap}
+
+\begin{result}{A singular system (22)}
+For $M=\begin{psmallmatrix}1&1&2&3\\1&2&3&1\\2&1&2&3\\3&4&6&2\end{psmallmatrix}$ and $Mx=u$ (22)$'$, elimination leads to
+$0=u_4-u_3-2u_2+u_1$ (23), ``the necessary and sufficient condition'' for solvability.
+The row $l=(1,-2,-1,1)$ satisfies $lM=0$ (Book Ex.~7), which rederives (23) as necessary.
+\end{result}
+
+\begin{gap}[= Book Ex.~6, 7, 8: necessity and sufficiency of (23)]\label{gap:ex678}
+\begin{enumerate}[(a)]
+\item Redo the elimination: subtract $1,2,3$ times the first equation from the others, then eliminate $x_2$ using
+$x_2+x_3-2x_4=u_2-u_1$, getting $-x_3-5x_4=u_3+u_2-3u_1$ and $-x_3-5x_4=u_4-u_2-2u_1$.
+\item Necessity: by Ex.~\ref{gap:elimlegit}, any solution satisfies the difference of the last two equations, which is (23).
+\item Sufficiency, by elimination (Book Ex.~6): if (23) holds, choose $x_4$ freely and back-substitute. For example,
+$u=(1,1,1,2)$ gives $x=(0,\,7x_4-1,\,1-5x_4,\,x_4)$. Show that in general the solutions form a line
+$x_0+t(0,7,-5,1)$, and verify $(0,7,-5,1)$ spans $\NT[M]$.
+\item Verify $lM=0$ (Book Ex.~7), and show by elimination on $M^{\mathsf T}$ that the left nullvectors are exactly the
+multiples of $l$ (Book Ex.~8; $\operatorname{rank}M=3$).
+\item Sufficiency, by duality (Book Ex.~8). \emph{Book looseness (confirmed, p.~42):} the book says to use ``Theorem~5 of
+Chapter~3''. The statement needed is Theorem~5$'$, $\RT[M]=\NT[M']\ann$. Show: since $\NT[M']$ is spanned by $l$,
+$u\in\RT[M]$ iff $lu=0$, which is (23).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Corollary A$'$ of Chapter 3 by elimination}
+A homogeneous system $\sum_{j=1}^nt_{ij}x_j=0$, $i=1,\dots,m$ (24), with $m<n$ has a nontrivial solution.
+\end{result}
+
+\begin{outline}
+Use an equation to express $x_1=l_1(x_2,\dots,x_n)$ (25)$_1$, substitute into the others, express $x_2=l_2(x_3,\dots,x_n)$
+(25)$_2$, and so on up to $x_m=l_m(x_{m+1},\dots,x_n)$ (25)$_m$. Choose $x_{m+1},\dots,x_n$ freely and back-substitute. If at
+step $i$ no remaining equation contains $x_i$, set $x_{i+1}=\dots=x_n=0$, give $x_i$ any nonzero value, and back-substitute
+\gapref{gap:corA'}.
+\end{outline}
+
+\begin{gap}[Turning the sketch into an induction proof]\label{gap:corA'}
+\begin{enumerate}[(a)]
+\item Prove by induction on $m$: \emph{every homogeneous system of $m$ equations in $n>m$ unknowns has a nonzero
+solution.} For $m=0$ any nonzero vector works. Step: if no equation involves $x_1$, take $x=e_1$. Otherwise solve one
+equation for $x_1$ as in (25)$_1$, substitute into the other $m-1$ equations to get a homogeneous system in the
+$n-1>m-1$ unknowns $x_2,\dots,x_n$, apply the induction hypothesis, and recover $x_1$.
+\item Show the solution in (a) is nonzero, and that it satisfies the \emph{discarded} equation. (Each substituted
+equation is equivalent to the original, by Ex.~\ref{gap:elimlegit}.)
+\item Relate the book's breakdown case to (a). If no remaining equation contains $x_i$, the remaining equations involve
+only $x_{i+1},\dots,x_n$, so setting these to $0$ satisfies them; then $x_i\ne0$ makes the solution nontrivial.
+\item Where does the argument use that the equations are homogeneous? Give an inhomogeneous system with $m<n$ and no
+solution.
+\end{enumerate}
+\end{gap}
+
+\section{Determined systems and pivoting}
+
+\subsection*{Warm-ups}
+\begin{warm}[A zero pivot]\label{w:zeropivot}
+In the system
+\[
+x_2+x_3=5,\qquad x_1+x_2+x_3=6,\qquad 2x_1+x_2-x_3=1
+\]
+the first equation cannot be used to express $x_1$. Use the second equation instead and solve the system.
+\end{warm}
+
+\begin{warm}[A small pivot]\label{w:smallpivot}
+Solve
+\[
+0.0001\,x_1+x_2=1,\qquad x_1+x_2=2
+\]
+exactly. Then solve it twice in arithmetic that rounds every computed number to three significant digits:
+(a) express $x_1$ from the first equation and substitute into the second; (b) express $x_1$ from the second
+equation and substitute into the first. Compare.
+\end{warm}
+
+\begin{result}{Discussion}
+For $n$ equations in $n$ unknowns (26), basic elimination uses equation $1$ to write $x_1=v_1+l_1(x_2,\dots,x_n)$ (27)$_1$,
+and so on, then back-substitutes. It breaks down if $t_{11}=0$, and is numerically unstable if $t_{11}$ is small.
+Remedies: \emph{complete pivoting} (choose both the unknown and the equation) and \emph{partial pivoting} (keep the order
+of the unknowns, choose the equation).
+\end{result}
+
+\begin{gap}[Partial pivoting never breaks down for an invertible system]\label{gap:pivot}
+Not claimed explicitly by Lax, but implicit in calling pivoting a remedy. Suppose $T$ is invertible. Show that at each
+stage some remaining equation has a nonzero coefficient of the next unknown $x_i$. If all were zero, argue as in the
+breakdown case of Ex.~\ref{gap:corA'}(c), applied to the homogeneous system $Tx=0$: set $x_{i+1}=\dots=x_n=0$, $x_i=1$,
+and back-substitute. This gives $x\ne0$ with $Tx=0$, contradicting invertibility. Conclude that with row interchanges,
+elimination determines the unique solution.
+\end{gap}
+
+\begin{remark}
+\emph{Book looseness (confirmed, p.~40):} (21) is written $\sum_it_{ij}x_i=u_j$, $j=1,\dots,n$, with the indices of $t$ transposed
+relative to (1) and (26). Nothing depends on it.
+\end{remark}
+
+%======================================================================
+\section*{Claims stated in Chapter 4 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item Similar matrices have the same intrinsic properties (Chapter~6).
+\item The theory of matrix inversion (Chapter~5, via determinants) and its numerics (Chapter~17).
+\item Numerical stability of partial pivoting (Trefethen--Bau, \emph{Numerical Linear Algebra}).
+\item Every $n$-dimensional space is isomorphic to $\R^n$ (Ch.~1, Ex.~12), used for (14).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:diag} & Ex.~1 (appendix) & diagonal matrices \\
+\ref{gap:rank}(c) & Ex.~2 (appendix) & row rank $=$ column rank \\
+\ref{gap:block} & Ex.~3 & block multiplication \\
+\ref{gap:special} & Ex.~4 (appendix) & zero divisors \\
+\ref{gap:ex17} & Ex.~5 & worked example (17)--(20) \\
+\ref{gap:ex678} & Ex.~6, 7, 8 & condition (23) \\
+\end{tabular}
+\end{center}
+Every other gap exercise is a step the text calls clear or ``follows'', or does not address.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:matrixofmap} $Te_1=\begin{psmallmatrix}1\\0\end{psmallmatrix}$,
+$Te_2=\begin{psmallmatrix}2\\3\end{psmallmatrix}$, $Te_3=\begin{psmallmatrix}0\\-1\end{psmallmatrix}$, so the
+matrix is $\begin{psmallmatrix}1&2&0\\0&3&-1\end{psmallmatrix}$. $Tx=\begin{psmallmatrix}3\\2\end{psmallmatrix}$
+both ways.
+
+\ans{w:rotation} $e_1\mapsto\begin{psmallmatrix}0\\1\end{psmallmatrix}$,
+$e_2\mapsto\begin{psmallmatrix}-1\\0\end{psmallmatrix}$, so the matrix is
+$\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$, and it sends $\begin{psmallmatrix}3\\4\end{psmallmatrix}$ to
+$\begin{psmallmatrix}-4\\3\end{psmallmatrix}$.
+
+\ans{w:rowcol} $lx=2-4+6=4$. $le_j=l_j$: $2$, $-1$, $3$.
+
+\ans{w:sumprod} $A+B=\begin{psmallmatrix}3&2\\1&4\end{psmallmatrix}$,
+$2A=\begin{psmallmatrix}2&4\\0&2\end{psmallmatrix}$,
+$AB=\begin{psmallmatrix}4&6\\1&3\end{psmallmatrix}$, $BA=\begin{psmallmatrix}2&4\\1&5\end{psmallmatrix}$.
+
+\ans{w:shapes} Only $AC$ is defined: $AC=\begin{psmallmatrix}1&8&-2\\0&3&-1\end{psmallmatrix}$.
+$lC=(1\ \,{-1}\ \,1)$, $Cv=\begin{psmallmatrix}3\\2\end{psmallmatrix}$, and $(lC)v=l(Cv)=(1)$.
+
+\ans{w:diagonal} $DC=\begin{psmallmatrix}2&4&0\\0&9&-3\end{psmallmatrix}$ (rows scaled),
+$CD'=\begin{psmallmatrix}1&4&0\\0&6&-3\end{psmallmatrix}$ (columns scaled).
+
+\ans{w:inverses} $A^{-1}=\begin{psmallmatrix}1&-2\\0&1\end{psmallmatrix}$,
+$B^{-1}=\frac16\begin{psmallmatrix}3&0\\-1&2\end{psmallmatrix}$,
+$(AB)^{-1}=B^{-1}A^{-1}=\frac16\begin{psmallmatrix}3&-6\\-1&4\end{psmallmatrix}$.
+$A^{-1}B^{-1}=\frac16\begin{psmallmatrix}5&-4\\-1&2\end{psmallmatrix}$ inverts $BA$. The singular matrix sends
+$\begin{psmallmatrix}2\\-1\end{psmallmatrix}$ to $0$.
+
+\ans{w:assoc} $BC=\begin{psmallmatrix}2&4&0\\1&11&-3\end{psmallmatrix}$ and
+$A(BC)=(AB)C=\begin{psmallmatrix}4&26&-6\\1&11&-3\end{psmallmatrix}$.
+
+\ans{w:rowaction} $lC=(1\ \,{-1}\ \,1)$ and $C^{\mathsf T}l^{\mathsf T}=\begin{psmallmatrix}1\\-1\\1\end{psmallmatrix}$,
+the same entries written as a column. $(lC,x)=1$ and $(l,Cx)=(1\ \,{-1})\begin{psmallmatrix}3\\2\end{psmallmatrix}=1$.
+
+\ans{w:transprod} $A^{\mathsf T}=\begin{psmallmatrix}1&0\\2&1\end{psmallmatrix}$,
+$B^{\mathsf T}=\begin{psmallmatrix}2&1\\0&3\end{psmallmatrix}$.
+$(AB)^{\mathsf T}=B^{\mathsf T}A^{\mathsf T}=\begin{psmallmatrix}4&1\\6&3\end{psmallmatrix}$, while
+$A^{\mathsf T}B^{\mathsf T}=\begin{psmallmatrix}2&1\\4&5\end{psmallmatrix}=(BA)^{\mathsf T}$.
+
+\ans{w:gram} $C^{\mathsf T}=\begin{psmallmatrix}1&0\\2&3\\0&-1\end{psmallmatrix}$.
+$CC^{\mathsf T}=\begin{psmallmatrix}5&6\\6&10\end{psmallmatrix}$ is $2\times2$ and
+$C^{\mathsf T}C=\begin{psmallmatrix}1&2&0\\2&13&-3\\0&-3&1\end{psmallmatrix}$ is $3\times3$. Each equals its
+own transpose.
+
+\ans{w:colspan} $Tx=\begin{psmallmatrix}3\\5\\8\end{psmallmatrix}$. $c_2=c_1+c_3$, and $c_1,c_3$ are
+independent, so the column rank is $2$.
+
+\ans{w:rowrank} $r_3=r_1+r_2$, and $r_1,r_2$ are independent, so the row rank is $2$, equal to the column
+rank.
+
+\ans{w:rectrank} (a) Row rank $2$; $c_2=2c_1-3c_3$. (b) $r_2=2r_1$; $c_3=c_1+c_2$, $c_4=2c_2$. Both ranks
+are $2$.
+
+\ans{w:rankone} Both ranks are $1$. The columns are $3$ and $4$ times $\begin{psmallmatrix}1\\2\end{psmallmatrix}$;
+the rows are $1$ and $2$ times $(3\ \,4)$.
+
+\ans{w:matD} $Dy_1=0$, $Dy_2=y_1$, $Dy_3=2y_2$, so
+$M=\begin{psmallmatrix}0&1&0\\0&0&2\\0&0&0\end{psmallmatrix}$. $M(1,2,3)^{\mathsf T}=(2,6,0)^{\mathsf T}$, and
+$Dp=2+6s$.
+
+\ans{w:matD2} $Dz_1=0$, $Dz_2=z_1$, $Dz_3=1+2s=2z_2-z_1$, so
+$N=\begin{psmallmatrix}0&1&-1\\0&0&2\\0&0&0\end{psmallmatrix}$. From $1=z_1$, $s=z_2-z_1$, $s^2=z_3-z_2$:
+$S=\begin{psmallmatrix}1&-1&0\\0&1&-1\\0&0&1\end{psmallmatrix}$,
+$S^{-1}=\begin{psmallmatrix}1&1&1\\0&1&1\\0&0&1\end{psmallmatrix}$.
+
+\ans{w:diagbasis} $Ty_1=2y_1$, $Ty_2=3y_2$, so $M=\begin{psmallmatrix}2&0\\0&3\end{psmallmatrix}$.
+$B^{-1}=\begin{psmallmatrix}1&1\\0&1\end{psmallmatrix}$ (columns $y_1,y_2$),
+$B=\begin{psmallmatrix}1&-1\\0&1\end{psmallmatrix}$, and
+$B\begin{psmallmatrix}2&1\\0&3\end{psmallmatrix}B^{-1}=M$.
+
+\ans{w:matrect} $M=\begin{psmallmatrix}1&0&0\\1&1&1\end{psmallmatrix}$. $M(1,2,3)^{\mathsf T}=(1,6)^{\mathsf T}$,
+and $p(0)=1$, $p(1)=6$.
+
+\ans{w:blockmult} $A_{11}B_{11}=\begin{psmallmatrix}4&2\\1&1\end{psmallmatrix}$,
+$A_{12}B_{21}=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$,
+$A_{11}B_{12}=A_{12}B_{22}=\begin{psmallmatrix}1\\0\end{psmallmatrix}$, $A_{21}B_{11}=(2\ \,0)$,
+$A_{22}B_{21}=(0\ \,2)$, $A_{21}B_{12}=(1)$, $A_{22}B_{22}=(2)$.
+$AB=\begin{psmallmatrix}4&3&2\\1&1&0\\2&2&3\end{psmallmatrix}$.
+
+\ans{w:blockdiag} $A^2=\begin{psmallmatrix}1&4&0\\0&1&0\\0&0&9\end{psmallmatrix}$,
+$A^3=\begin{psmallmatrix}1&6&0\\0&1&0\\0&0&27\end{psmallmatrix}$: each diagonal block is raised to the power
+separately.
+
+\ans{w:triangular} $UV=\begin{psmallmatrix}2&3&11\\0&4&19\\0&0&18\end{psmallmatrix}$,
+$VU=\begin{psmallmatrix}2&8&11\\0&4&11\\0&0&18\end{psmallmatrix}$. Both are upper triangular with diagonal
+$2,4,18$, the products of the diagonal entries.
+
+\ans{w:zeroprod} $AB=0$, $BA=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}\ne0$. $\RT[A]=\NT[A]=\RT[B]$ is
+spanned by $e_1$, and $\NT[B]$ by $e_2$. So $\RT[B]=\NT[A]$ and $\RT[A]\ne\NT[B]$, as in the hint.
+
+\ans{w:tridiag} $\begin{psmallmatrix}5&-4&1\\-4&6&-4\\1&-4&5\end{psmallmatrix}$. No: the corner entries are $1$.
+
+\ans{w:gauss3} Subtracting $2$ times and $1$ times the first equation: $x_2-x_3=-1$, $x_2+2x_3=8$. Then
+$3x_3=9$. So $x_3=3$, $x_2=2$, $x_1=1$.
+
+\ans{w:singular3} Third minus first: $x_2+x_3=u_3-u_1$. Subtracting the second: $0=u_3-u_1-u_2$.
+$l=(1\ \,1\ \,{-1})$. For $u=(1,2,3)^{\mathsf T}$: $x=(x_3-1,\ 2-x_3,\ x_3)^{\mathsf T}$, $x_3$ free. For
+$(1,2,4)^{\mathsf T}$ the condition reads $0=1$.
+
+\ans{w:book22} $15-8-2\cdot7+7=0$. $x=(1,\ 7x_4-6,\ 6-5x_4,\ x_4)^{\mathsf T}$, that is
+$(1,1,1,1)^{\mathsf T}+t\,(0,7,-5,1)^{\mathsf T}$. For $u=e_1$, (23) reads $0=1$: no solution.
+
+\ans{w:underdet} (25)$_1$: $x_1=-2x_2-x_3+x_4$. The second equation becomes $x_3+3x_4=0$, without $x_2$.
+Setting $x_3=x_4=0$, $x_2=1$ gives $x=(-2,1,0,0)$. All solutions: $x_2\,(-2,1,0,0)+x_4\,(4,0,-3,1)$.
+
+\ans{w:zeropivot} $x_1=6-x_2-x_3$ turns the third equation into $-x_2-3x_3=-11$. Adding the first:
+$-2x_3=-6$. So $x_3=3$, $x_2=2$, $x_1=1$.
+
+\ans{w:smallpivot} Exactly, $x_1=\frac{10000}{9999}\approx1.0001$, $x_2=\frac{9998}{9999}\approx0.9999$.
+(a) $x_1=10000-10000x_2$ gives $-9999x_2=-9998$, which rounds to $-10000x_2=-10000$; so $x_2=1.00$ and
+$x_1=0$, which is wrong. (b) $x_1=2-x_2$ gives $0.9999x_2=0.9998$, which rounds to $1.00x_2=1.00$; so
+$x_2=1.00$, $x_1=1.00$, correct to three digits.
+
+\end{document}

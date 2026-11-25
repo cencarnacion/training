@@ -1,0 +1,1423 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\T}{\mathrm{T}}
+\newcommand{\ddt}{\frac{d}{dt}}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sgn}{sgn}
+\renewcommand{\Re}{\operatorname{Re}}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 18\\[2pt]
+\large How to Calculate the Eigenvalues of Self-Adjoint Matrices\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each theorem, lemma and numbered equation of Chapter~18 is stated with Lax's own label
+(Theorem~2, Lemma~5, equation~(13)$_k$, \dots). Earlier chapters are cited as ``Ch.~8, Theorem~4$'$''.
+Lax divides the chapter into three numbered parts without titles; the three sections below are those
+parts, and the section titles are ours. After each result the book's argument is outlined when it has
+steps worth separating. Every step the book skips (``clearly'', ``similarly'', ``it follows that'', a
+claim left as a book exercise, or a convergence statement made without proof) is marked
+\gapref{gap:qr} and points to a numbered \emph{gap exercise}. Gap exercises are numbered consecutively
+through the chapter. Doing all of them gives complete proofs from earlier material and the standing
+assumptions below.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)''. The chapter has three book
+exercises, and Lax's \emph{Solutions of Selected Exercises} (which stops at Chapter~16) has a solution
+for none of them. The two sections before the answers list claims made but proved elsewhere and cross-reference the
+book's exercises.
+
+\textbf{Standing assumptions.} From Ch.~7 we use Gram--Schmidt (Theorem~4) and the characterization of
+orthogonal matrices by orthonormal columns (Corollary~12$'$) or rows (Ch.~7, Book Ex.~5). From Ch.~8 we
+use the spectral theorem for real symmetric matrices (Theorem~4$'$, (24)$'$) and the second-order
+accuracy (45)$'$ of the Rayleigh quotient. From Ch.~9 we use the product rule for differentiating
+matrix-valued functions. From the theory of ordinary differential equations we assume: (a) a system
+$\dot y=F(y)$ with $F$ continuously differentiable (here: polynomial) has a unique local solution
+through each initial point, and a solution that stays bounded on its interval of existence can be
+continued to all $t$; (b) a linear system $\dot V=B(t)V$ with continuous $B(t)$ has a unique solution
+for all $t$ for which $B$ is defined.
+
+Notation: all matrices are real. $M^\T$ is the transpose, $(x,y)=x^\T y$ the scalar product on
+$\R^n$, $\nrm x=(x,x)^{1/2}$, and $e_1,\dots,e_n$ the unit vectors. $Q$ is always orthogonal, $R$ upper
+triangular. Note that $A^k$ is the $k$th power of $A$, while $A_k$ is the $k$th matrix produced by the
+QR algorithm. In Section~3, $u_{ik}$ denotes the $i$th component of the $k$th normalized eigenvector
+$u_k$, so that $U=(u_{ik})$ has the eigenvectors as columns.
+
+\textbf{Misprints.} The chapter has a fair number of misprints, several of them in formulas. Each is
+corrected in the statement or outline where it occurs and is listed again in the final section.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete matrices on
+which you carry out the section's constructions and check its statements by hand. They need only the
+definitions and statements of the section (and earlier material), so read those first, do the warm-ups,
+and then start on the proofs. Answers are in the last section; the numerical answers were checked by machine.
+
+%======================================================================
+\section{The QR factorization and the QR algorithm}
+%======================================================================
+
+\subsection*{Warm-ups}
+Two symmetric matrices are used in the warm-ups of all three sections:
+\[
+A=\begin{pmatrix}3&4\\4&9\end{pmatrix},\qquad
+M=\begin{pmatrix}1&1&0\\1&0&1\\0&1&1\end{pmatrix}.
+\]
+
+\begin{warm}[QR by Gram--Schmidt]\label{w:qr}
+Apply Gram--Schmidt to the columns $a_1=(3,4)$, $a_2=(4,9)$ of $A$ and write down $Q$ and $R$ of
+Theorem~1. Check $Q^\T Q=I$, $QR=A$ and $r_{11}r_{22}=\det A$.
+\end{warm}
+
+\begin{warm}[Solving a system by (4)]\label{w:solve}
+Let $u=(7,13)$. Compute $Q^\T u$ and solve $Rx=Q^\T u$ by back substitution. Check that $Ax=u$.
+\end{warm}
+
+\begin{warm}[One step of the QR algorithm]\label{w:step}
+Compute $A_1=RQ$. Check that $A_1$ is symmetric, that $A_1=Q^\T AQ$, and that $A_1$ has the same trace
+and determinant as $A$. Find the eigenvalues $d_1>d_2$ of $A$. How far are the diagonal entries of $A_1$
+from them, and what happened to the off-diagonal entry?
+\end{warm}
+
+\begin{warm}[Spectral representation]\label{w:spec}
+Find the normalized eigenvectors $u_1,u_2$ of $A$ and write down $U$ and $D$. Check (15). Find the
+coefficients $b_1,b_2$ of (15)$'$ for the first column of $A^k$ and deduce
+\[
+A^ke_1=\tfrac15\bigl(11^k+4,\ 2\cdot11^k-2\bigr).
+\]
+Check this for $k=1,2$ by computing $A^2$.
+\end{warm}
+
+\begin{warm}[The second iterate without factoring]\label{w:second}
+By $(13)_k$, the first column of $A^k$ is $R^{(k)}_{11}$ times the first column $q_1^{(k)}$ of $Q^{(k)}$,
+so $q_1^{(k)}$ is the first column of $A^k$ divided by its norm. Compute $q_1^{(2)}$ and then
+$(A_2)_{11}$ as the Rayleigh quotient $\bigl(q_1^{(2)},Aq_1^{(2)}\bigr)$. Use the trace and the determinant
+to find the other entries of $A_2$ (the off-diagonal entry is positive). Compare the ratio of the second
+to the first component in $q_1^{(1)}$, $q_1^{(2)}$ and $u_1$.
+\end{warm}
+
+\begin{warm}[A $3\times3$ factorization]\label{w:qr3}
+Apply Gram--Schmidt to the columns of $M$ and write down $Q$ and $R$. Check that
+$r_{11}r_{22}r_{33}=|\det M|$.
+\end{warm}
+
+\begin{result}{Theorem 1}
+Every real invertible square matrix $A$ can be factored as
+\[
+A=QR,\tag{1}
+\]
+where $Q$ is an orthogonal matrix and $R$ is an upper triangular matrix whose diagonal entries are positive.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Apply Gram--Schmidt to the columns $a_1,\dots,a_n$ of $A$. The $j$th orthonormal vector is a
+combination of the first $j$ columns: $q_1=c_{11}a_1$, $q_2=c_{12}a_1+c_{22}a_2$, etc.
+\item Invert these relations:
+\[
+a_1=r_{11}q_1,\quad a_2=r_{12}q_1+r_{22}q_2,\quad\dots,\quad a_n=r_{1n}q_1+\dots+r_{nn}q_n.\tag{2}
+\]
+\item Since $A$ is invertible its columns are linearly independent, and ``it follows that'' all
+$r_{11},\dots,r_{nn}$ are nonzero. Multiplying some $q_j$ by $-1$ makes them all positive.
+\item Let $Q$ have columns $q_1,\dots,q_n$ and let $R_{ij}=r_{ij}$ for $i\le j$, $R_{ij}=0$ for $i>j$ (3).
+Then (2) says $A=QR$. $Q$ is orthogonal because its columns are orthonormal, and $R$ is upper triangular
+by (3) \gapref{gap:qr}.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1; uniqueness]\label{gap:qr}
+\begin{enumerate}[(a)]
+\item Recall Gram--Schmidt (Ch.~7, Theorem~4): $q_j=w_j/\nrm{w_j}$ with
+$w_j=a_j-\sum_{i<j}(a_j,q_i)q_i$. Show $w_j\ne0$ because $a_1,\dots,a_n$ are linearly independent, and
+read off (2) with
+\[
+r_{ij}=(a_j,q_i)\ \ (i<j),\qquad r_{jj}=\nrm{w_j}=(a_j,q_j)>0 .
+\]
+So Gram--Schmidt already gives positive $r_{jj}$ and no sign change is needed.
+\item (``It follows that all $r_{jj}$ are nonzero.'') Give the argument Lax intends: if $r_{jj}=0$ in
+(2), then $a_j$ lies in the span of $q_1,\dots,q_{j-1}$, which is the span of $a_1,\dots,a_{j-1}$.
+\item Check that the $j$th column of the product $QR$ is $\sum_{i\le j}r_{ij}q_i$, so that (2) is
+$A=QR$. Cite Ch.~7, Corollary~12$'$ for the orthogonality of $Q$.
+\item (Uniqueness; used below.) Suppose $QR=Q'R'$ with $Q,Q'$ orthogonal and $R,R'$ upper triangular
+with positive diagonals. Show $W=Q'^{\T}Q=R'R^{-1}$ is both orthogonal and upper triangular with positive
+diagonal, and deduce $W=I$. \emph{Hint:} $W^{-1}=W^\T$ is upper triangular and lower triangular, so $W$
+is diagonal; its diagonal entries are positive with square $1$. (Why are inverses and products of upper
+triangular matrices upper triangular?)
+\item Show $|\det A|=r_{11}r_{22}\cdots r_{nn}$, and from $r_{jj}=\nrm{w_j}\le\nrm{a_j}$ deduce
+$|\det A|\le\nrm{a_1}\cdots\nrm{a_n}$.
+\item Worked example. For $A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ show
+\[
+Q=\frac1{\sqrt5}\begin{pmatrix}2&-1\\1&2\end{pmatrix},\qquad
+R=\frac1{\sqrt5}\begin{pmatrix}5&4\\0&3\end{pmatrix},\qquad
+RQ=\begin{pmatrix}2.8&0.6\\0.6&1.2\end{pmatrix}.
+\]
+\item What becomes of Theorem~1 if $A$ is not invertible? Show $A=QR$ still holds with $Q$ orthogonal
+and $R$ upper triangular with nonnegative diagonal, but that $Q$ is no longer unique. (Skip a column
+with $w_j=0$ in Gram--Schmidt, and at the end complete the $q$'s to an orthonormal basis.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Solving linear systems (4)}
+To solve $Ax=u$, replace $A$ by $QR$ and multiply by $Q^\T$ on the left. Since $Q^\T Q=I$,
+\[
+Rx=Q^\T u.\tag{4}
+\]
+Since $R$ is upper triangular with nonzero diagonal entries, (4) is solved recursively, starting with the
+$n$th equation for $x_n$, then the $(n-1)$st for $x_{n-1}$, down to $x_1$.
+\end{result}
+
+\begin{gap}[Back substitution]\label{gap:backsub}
+\begin{enumerate}[(a)]
+\item Write $c=Q^\T u$. Show the solution of (4) is $x_n=c_n/r_{nn}$ and
+$x_i=\bigl(c_i-\sum_{j>i}r_{ij}x_j\bigr)/r_{ii}$ for $i=n-1,\dots,1$.
+\item Show that $\nrm{Rx}=\nrm{Ax}$ for all $x$, so $\nrm R=\nrm A$ and $\nrm{R^{-1}}=\nrm{A^{-1}}$:
+passing from $Ax=u$ to (4) does not change the condition number of Ch.~17.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (the QR algorithm; Francis 1961)}
+Let $A$ be a real symmetric matrix. We may assume that $A$ is invertible, ``for we may add a constant
+multiple of the identity to $A$''. Factor $A=QR$ and define $A_1$ by \emph{switching} the factors:
+\[
+A_1=RQ.\tag{5}
+\]
+Continuing, define a sequence $A_0=A,A_1,A_2,\dots$ by
+\[
+A_{k-1}=Q_kR_k\quad(7)_k,\qquad A_k=R_kQ_k.\quad(8)_k
+\]
+\end{defn}
+
+\begin{result}{Claims (i), (ii), (6), (9)$_k$}
+(i) $A_1$ is real and symmetric. (ii) $A_1$ has the same eigenvalues as $A$. Both follow from
+\[
+A_1=Q^\T AQ,\tag{6}
+\]
+which is obtained by setting $R=Q^\T A$ into (5). In the same way
+\[
+A_k=Q_k^\T A_{k-1}Q_k,\tag*{(9)$_k$}
+\]
+so all the $A_k$ are symmetric and have the same eigenvalues.
+\end{result}
+
+\begin{result}{Formulas (10)$_k$--(13)$_k$}
+Combining $(9)_k,(9)_{k-1},\dots,(9)_1$,
+\[
+A_k=Q^{(k)\T}AQ^{(k)},\tag*{(10)$_k$}
+\]
+where
+\[
+Q^{(k)}=Q_1Q_2\cdots Q_k\quad(11),\qquad R^{(k)}=R_kR_{k-1}\cdots R_1.\quad(12)
+\]
+Claim:
+\[
+A^k=Q^{(k)}R^{(k)}.\tag*{(13)$_k$}
+\]
+Since $R^{(k)}$ is a product of upper triangular matrices it is upper triangular, so \emph{$(13)_k$ is the
+QR factorization of the $k$th power $A^k$}.
+\end{result}
+
+\begin{outline}
+For $k=1$, $(13)_1$ is (1). Suppose $A^{k-1}=Q^{(k-1)}R^{(k-1)}$. Multiply by $A$ on the left:
+$A^k=AQ^{(k-1)}R^{(k-1)}$ (14). Multiply $(10)_{k-1}$ by $Q^{(k-1)}$ on the left; since $Q^{(k-1)}$ is
+orthogonal, $Q^{(k-1)}A_{k-1}=AQ^{(k-1)}$. With (14), $A^k=Q^{(k-1)}A_{k-1}R^{(k-1)}$. Now use $(7)_k$ to
+express $A_{k-1}$ \gapref{gap:switch}.
+\end{outline}
+
+\begin{remark}
+On p.~264 the book writes ``the relations $(9)_k,(9)_{k-1},\dots,(9)$''; the last is $(9)_1$. The label
+of $(10)_k$ is printed without its closing parenthesis.
+\end{remark}
+
+\begin{gap}[The QR step and the factorization of $A^k$]\label{gap:switch}
+\begin{enumerate}[(a)]
+\item Derive (6) and prove (i) and (ii): $(Q^\T AQ)^\T=Q^\T A^\T Q$, and $Q^\T=Q^{-1}$, so $A_1$ is
+similar to $A$ (Ch.~6: similar matrices have the same characteristic polynomial).
+\item Show $A_1$ is invertible when $A$ is, so that Theorem~1 applies again and the sequence $A_k$ is
+defined for all $k$. Derive $(9)_k$.
+\item Prove $(10)_k$ by induction on $k$, and show that $Q^{(k)}$ is orthogonal.
+\item Complete the induction for $(13)_k$: $Q^{(k-1)}Q_kR_kR^{(k-1)}=Q^{(k)}R^{(k)}$.
+\item Show $R^{(k)}$ is upper triangular with positive diagonal, namely
+$R^{(k)}_{ii}=\prod_{m=1}^k(R_m)_{ii}$. By Ex.~\ref{gap:qr}(d), $Q^{(k)}$ and $R^{(k)}$ are \emph{the} QR
+factors of $A^k$. Deduce that the first column of $Q^{(k)}$ is
+\[
+q_1^{(k)}=\frac{A^ke_1}{\nrm{A^ke_1}} .
+\]
+\item (``We may add a constant multiple of the identity.'') Show $A+cI$ has the same eigenvectors as $A$
+and eigenvalues $d_i+c$. So for $c>-\min d_i$ the matrix $A+cI$ is symmetric with positive eigenvalues,
+in particular invertible, and its eigenvalues give those of $A$.
+\item Show that one step of the QR algorithm applied to $A+cI$ does \emph{not} in general give
+$A_1+cI$: for $A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ and $c=1$, one step applied to $A+I$
+gives the off-diagonal entry $0.8$, while $A_1+I$ has $0.6$ (Ex.~\ref{gap:qr}(f)). The shift changes
+the iteration, not just its result.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Spectral representation (15), (15)$_k$, (15)$'$}
+Let $u_1,\dots,u_n$ be the normalized eigenvectors of $A$, with eigenvalues $d_1,\dots,d_n$. Let
+$U=(u_1,\dots,u_n)$ be the matrix whose columns are the eigenvectors, and $D$ the diagonal matrix with
+entries $d_1,\dots,d_n$. Then
+\[
+A=UDU^\T\quad(15),\qquad A^k=UD^kU^\T.\quad(15)_k
+\]
+Hence the columns of $A^k$ are linear combinations of the eigenvectors of the form
+\[
+b_1d_1^ku_1+\dots+b_nd_n^ku_n,\tag*{(15)$'$}
+\]
+where $b_1,\dots,b_n$ do not depend on $k$.
+\end{result}
+
+\begin{remark}
+On p.~265 the book writes $m$ for the order of the matrix ($u_1,\dots,u_m$, $d_1>\dots>d_m$) and returns
+to $n$ on p.~266 (``up to $q_n^{(k)}\simeq u_n$''). We write $n$ throughout. The book also writes $q_i^k$
+for $q_i^{(k)}$ on p.~266.
+\end{remark}
+
+\begin{result}{Convergence of the QR algorithm (stated without proof)}
+Assume the eigenvalues of $A$ are \emph{distinct and positive}, $d_1>d_2>\dots>d_n>0$. By (15)$'$,
+provided $b_1\ne0$, for $k$ large the first column of $A^k$ is very close to a constant multiple of
+$u_1$. Therefore $q_1^{(k)}$, the first column of $Q^{(k)}$, is very close to $u_1$. ``Similarly''
+$q_2^{(k)}$ would be very close to $u_2$, and so on up to $q_n^{(k)}\simeq u_n$. By $(10)_k$ the $i$th
+diagonal element of $A_k$ is
+\[
+(A_k)_{ii}=q_i^{(k)\T}Aq_i^{(k)}=\bigl(q_i^{(k)},Aq_i^{(k)}\bigr),
+\]
+the Rayleigh quotient of $A$ at $q_i^{(k)}$. By Ch.~8, (45)$'$, if $q_i^{(k)}$ differs by $\eps$ from the
+$i$th eigenvector, the Rayleigh quotient differs by $O(\eps^2)$ from $d_i$. So if the QR algorithm is
+carried far enough, the diagonal entries of $A_k$ are very good approximations to the eigenvalues of $A$,
+arranged in decreasing order. Book Exercise~1: the off-diagonal entries of $A_k$ tend to zero as
+$k\to\infty$.
+\end{result}
+
+\begin{remark}
+Three things are left open here. ``Close to $u_1$'' can only mean close to $\pm u_1$, since $-u_1$ is
+also a normalized eigenvector. The condition $b_1\ne0$ handles only the first column, and the book does
+not say what replaces it for the other columns. And ``similarly'' is not a proof for $q_2^{(k)}$, which
+depends on the first \emph{two} columns of $A^k$. Ex.~\ref{gap:first} treats the first column as Lax
+does. Ex.~\ref{gap:conv} proves the whole statement, including Book Ex.~1, under an explicit condition
+on $U$ that reduces to $b_1\ne0$ for the first column.
+\end{remark}
+
+\begin{gap}[The first column: the power method]\label{gap:first}
+Assume $d_1>d_2>\dots>d_n>0$.
+\begin{enumerate}[(a)]
+\item Derive (15) from Ch.~8, (24)$'$, and $(15)_k$ from $U^\T U=I$.
+\item Show the $j$th column of $A^k$ is $A^ke_j=\sum_i(u_i,e_j)\,d_i^k\,u_i$. So in (15)$'$ for the first
+column, $b_i=u_{1i}$ is the first component of $u_i$.
+\item Suppose $b_1\ne0$. Show
+\[
+\frac{A^ke_1}{b_1d_1^k}=u_1+\sum_{i\ge2}\frac{b_i}{b_1}\Bigl(\frac{d_i}{d_1}\Bigr)^ku_i ,
+\qquad\text{hence}\qquad
+\Bigl\lVert q_1^{(k)}-\sgn(b_1)\,u_1\Bigr\rVert\le C\Bigl(\frac{d_2}{d_1}\Bigr)^k
+\]
+for a constant $C$. \emph{Hint:} Ex.~\ref{gap:switch}(e), and
+$\bigl\lVert\frac{x}{\nrm x}-u\bigr\rVert\le2\nrm{x-u}$ for a unit vector $u$ and $x\ne0$.
+\item Deduce from Ch.~8, (45)$'$ that $|(A_k)_{11}-d_1|\le C'(d_2/d_1)^{2k}$. (The proof of (45)$'$
+gives the explicit bound $|R_A(g)-d_1|\le2\nrm A\eps^2/(1-\eps)^2$ when $\nrm{g-u_1}\le\eps<1$.)
+\item Show that the rest of the first column of $A_k$ tends to zero:
+$\sum_{i\ge2}(A_k)_{i1}^2=\nrm{Aq_1^{(k)}}^2-(A_k)_{11}^2\to d_1^2-d_1^2=0$. \emph{Hint:} the first column
+of $A_k$ is $Q^{(k)\T}Aq_1^{(k)}$, and $Q^{(k)}$ is an isometry.
+\item What happens if $b_1=0$? Show $q_1^{(k)}$ then converges to $\pm u_m$, where $m$ is the first index
+with $b_m\ne0$, and $(A_k)_{11}\to d_m$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Convergence of the QR algorithm; (e) = Book Ex.~1]\label{gap:conv}
+Assume $d_1>d_2>\dots>d_n>0$ and, in addition,
+\[
+U^\T=\tilde L\tilde U\quad\text{with $\tilde L$ lower triangular with unit diagonal and $\tilde U$ upper
+triangular.}\tag{$*$}
+\]
+\begin{enumerate}[(a)]
+\item Show $(*)$ holds iff all leading principal minors of $U^\T$ are nonzero, and that the first of
+these minors is $b_1=u_{11}$. \emph{Hint:} for ``if'', induct on $n$ in block form
+$\begin{psmallmatrix}M&c\\r&m\end{psmallmatrix}
+=\begin{psmallmatrix}L_1&0\\rU_1^{-1}&1\end{psmallmatrix}
+\begin{psmallmatrix}U_1&L_1^{-1}c\\0&m-rM^{-1}c\end{psmallmatrix}$ with $M=L_1U_1$. For ``only if'', the
+leading $j\times j$ block of $\tilde L\tilde U$ is the product of the leading blocks, and $\tilde U$ is
+invertible.
+\item Show $D^k\tilde LD^{-k}=I+E_k$, where $E_k$ is strictly lower triangular with entries
+$\tilde l_{ij}(d_i/d_j)^k$, $i>j$. Conclude $\nrm{E_k}\le C\rho^k$ with
+$\rho=\max_i d_{i+1}/d_i<1$.
+\item (Continuity of the QR factorization.) Let $M_k\to I$, and let $M_k=\tilde Q_k\tilde R_k$ be the QR
+factorizations. Show $\tilde Q_k\to I$ and $\tilde R_k\to I$. \emph{Hint:} the Gram--Schmidt formulas of
+Ex.~\ref{gap:qr}(a) are continuous functions of the columns as long as the columns are independent, and
+the QR factorization of $I$ is $I\cdot I$.
+\item Combine: with $I+E_k=\tilde Q_k\tilde R_k$,
+\[
+A^k=UD^k\tilde L\tilde U=U(I+E_k)D^k\tilde U=\bigl(U\tilde Q_k\bigr)\bigl(\tilde R_kD^k\tilde U\bigr).
+\]
+The second factor is upper triangular, and the sign of its $i$th diagonal entry is
+$s_i=\sgn\tilde U_{ii}$. Put $S=\diag(s_1,\dots,s_n)$. Using uniqueness (Ex.~\ref{gap:qr}(d)) and
+$(13)_k$, show
+\[
+Q^{(k)}=U\tilde Q_kS\ \longrightarrow\ US\qquad(k\to\infty).
+\]
+That is, $q_i^{(k)}\to s_iu_i$ for every $i$. This is Lax's ``similarly''.
+\item (= Book Ex.~1.) Deduce from $(10)_k$ that $A_k\to SU^\T AUS=SDS=D$. So the off-diagonal entries of
+$A_k$ tend to zero and $(A_k)_{ii}\to d_i$, the eigenvalues in decreasing order.
+\item The hypotheses matter. (1) For $A=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$ show $Q=A$, $R=I$
+and $A_1=A$: the algorithm is stationary and the off-diagonal entries do not tend to zero. Which
+hypothesis fails? (2) For $A=\begin{psmallmatrix}1&0\\0&2\end{psmallmatrix}$ show $A_k=A$ for all $k$:
+the limit is diagonal but in increasing order. Here $b_1=0$.
+\item Closed form for $A=\begin{psmallmatrix}2&1\\1&2\end{psmallmatrix}$ ($d_1=3$, $d_2=1$). Using
+$A^ke_1=\tfrac12(3^k+1,\,3^k-1)$ and Ex.~\ref{gap:switch}(e), show
+\[
+A_k=\begin{pmatrix}2+c_k&s_k\\ s_k&2-c_k\end{pmatrix},\qquad
+c_k=\frac{9^k-1}{9^k+1},\qquad s_k=\frac{2\cdot3^k}{9^k+1}.
+\]
+(For $s_k$ use $\det A_k=3$; its sign is positive because $(A_k)_{21}=(R_k)_{22}(Q_k)_{21}$.) Check
+$k=1$ against Ex.~\ref{gap:qr}(f). Observe the off-diagonal entry decays like $(d_2/d_1)^k$ and the
+diagonal error like $(d_2/d_1)^{2k}$, as (45)$'$ of Ch.~8 predicts.
+\item Program the algorithm. Test: $A=\begin{psmallmatrix}4&1&0\\1&3&1\\0&1&2\end{psmallmatrix}$ has
+characteristic polynomial $-(\lambda-3)(\lambda^2-6\lambda+6)$, so $A_k$ must tend to
+$\diag(3+\sqrt3,\ 3,\ 3-\sqrt3)\approx\diag(4.7321,\,3,\,1.2679)$.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+Without condition $(*)$ the limit of $A_k$ can have the eigenvalues in a different order, as in
+Ex.~\ref{gap:conv}(f)(2). The general case (no assumption on $U$) is not treated in the book or here; see
+the references in the book's bibliography (Parlett; Golub and Van Loan; Trefethen and Bau).
+\end{remark}
+
+%======================================================================
+\section{Householder reflections and tridiagonal form}
+%======================================================================
+
+\subsection*{Warm-ups}
+$A$ and $M$ are the matrices of Section~1, and $Q$, $R$ their factors from \ref{w:qr} and \ref{w:qr3}.
+One more symmetric matrix is used:
+\[
+C=\begin{pmatrix}1&-3&4\\-3&3&4\\4&4&9\end{pmatrix}.
+\]
+
+\begin{warm}[A reflection in the plane; Book Ex.~2 on an example]\label{w:refl}
+Let $v=(1,2)$. Write the matrix $H$ of (16). Compute $Hv$, $H(2,-1)$ and $H(5,0)$. Check that
+$\nrm{H(5,0)}=5$ and that $H^2=I$.
+\end{warm}
+
+\begin{warm}[The two choices in (17)]\label{w:choices}
+For the first column $a_1=(3,4)$ of $A$, compute $v_+$, $v_-$ and their squared norms. Which one does
+the book's rule choose? For each of the two, write the reflection $H_1$ and compute $H_1A$. In each case
+find the diagonal matrix $S$ with entries $\pm1$ for which $H_1S$ and $SH_1A$ are the factors $Q$, $R$
+of \ref{w:qr}.
+\end{warm}
+
+\begin{warm}[A reflection in $\R^3$]\label{w:refl3}
+For $a_1=(1,2,2)$ compute $v_+$ and $v_-$, take the larger, write its reflection $H$ as a matrix and
+check that $Ha_1=(-3,0,0)$.
+\end{warm}
+
+\begin{warm}[Tridiagonalizing $C$]\label{w:tridiag}
+For $C$ we have $a^{(1)}=(-3,4)$. Choose $v$ by the rule of (17) applied to $a^{(1)}$, write $H^{(1)}$
+and $H_1$ of (19), and compute $H_1CH_1^\T$. Check that it is symmetric and tridiagonal with the same
+trace as $C$.
+\end{warm}
+
+\begin{warm}[Theorem 2 on an example]\label{w:thm2}
+$M$ is symmetric and tridiagonal. With $Q$ and $R$ from \ref{w:qr3}, compute $M_1=RQ$. Check that $M_1$
+is symmetric and tridiagonal and that $\tr M_1=\tr M$. Which entry of $Q$ is zero, as the proof of
+Theorem~2 predicts?
+\end{warm}
+
+\begin{defn}{Definition (Householder reflection)}
+A \emph{Householder reflection} is the reflection across a hyperplane $v^\T x=0$. It maps every point of
+the hyperplane into itself and every other point into its mirror image across the hyperplane. Its
+analytic expression is
+\[
+Hx=x-2\,\frac{v^\T x}{\nrm v^2}\,v.\tag{16}
+\]
+Replacing $v$ by a multiple of $v$ leaves $H$ unchanged.
+\end{defn}
+
+\begin{gap}[Properties of reflections; (b) = Book Ex.~2]\label{gap:refl}
+\begin{enumerate}[(a)]
+\item Show the matrix of (16) is $H=I-\dfrac{2}{\nrm v^2}\,vv^\T$, and that $H^\T=H$ and $H^2=I$.
+\item (= Book Ex.~2.) Show that the mapping (16) is norm-preserving. \emph{Hint:} by (a),
+$H^\T H=H^2=I$. Or expand $\nrm{Hx}^2$ directly.
+\item Show $Hv=-v$ and $Hx=x$ when $v^\T x=0$. So $H$ has the eigenvalue $-1$ once and $1$ with
+multiplicity $n-1$, and $\det H=-1$. Check that $H$ is unchanged when $v$ is replaced by $cv$, $c\ne0$.
+\item (The basic construction.) Let $x\ne y$ with $\nrm x=\nrm y$, and put $v=x-y$. Show $Hx=y$.
+\emph{Hint:} $\nrm v^2=2\nrm x^2-2(x,y)=2v^\T x$.
+\item Conversely, if $Hx=y$ for a reflection (16) and $x\ne y$, show $v$ is a multiple of $x-y$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{QR factorization by reflections (17)}
+$Q$ is constructed as a product of $n$ reflections. $H_1$ is chosen so that the first column of $H_1A$ is
+a multiple of $e_1=(1,0,\dots,0)$. So $H_1a_1$ must be a multiple of $e_1$, and since $H_1$ is
+norm-preserving the multiple has absolute value $\nrm{a_1}$: either $H_1a_1=\nrm{a_1}e_1$ or
+$H_1a_1=-\nrm{a_1}e_1$. Setting $x=a_1$ into (16) gives $a_1-v=\nrm{a_1}e_1$ or $a_1-v=-\nrm{a_1}e_1$, that
+is
+\[
+v_+=a_1-\nrm{a_1}e_1\quad\text{or}\quad v_-=a_1+\nrm{a_1}e_1.\tag{17}
+\]
+To avoid loss of accuracy from subtracting nearly equal numbers, choose the \emph{larger} of $v_+$,
+$v_-$. Then $H_1A$, which the book calls $A_1$, has the form
+\[
+A_1=\begin{pmatrix}\times&\times\cdots\times\\ 0&A^{(1)}\end{pmatrix},
+\qquad A^{(1)}\ \text{an }(n-1)\times(n-1)\text{ matrix}.
+\]
+Choose $H_2=\begin{psmallmatrix}1&0\\0&H^{(2)}\end{psmallmatrix}$, where $H^{(2)}$ is chosen as before so
+that the first column of $H^{(2)}A^{(1)}$ is of the form $(\times,0,\dots,0)^\T$. Then the first column
+of $H_2A_1$ is that of $A_1$, and its second column is of the form $(\times,\times,0,\dots,0)^\T$.
+Continuing for $n$ steps, $A_n=H_n\cdots H_1A$ is upper triangular. Set $R=A_n$ and
+$Q=H_1^\T\cdots H_n^\T$ to obtain the QR factorization (1).
+\end{result}
+
+\begin{remark}
+(1) On p.~266 the book announces ``$Q=H_nH_{n-1}\cdots H_1$'', and on p.~267 concludes with
+$Q=H_1^\T\cdots H_n^\T$. The second is right: from $R=H_n\cdots H_1A$ we get
+$A=H_1^\T\cdots H_n^\T R$. Since each $H_j$ is symmetric, $Q=H_1H_2\cdots H_n$, and the product on p.~266
+is $Q^\T$.
+(2) In this section $A_1,A_2,\dots$ are the intermediate matrices $H_1A$, $H_2H_1A,\dots$ (and later
+$H_1AH_1^\T,\dots$), not the QR iterates of Section~1.
+(3) ``Setting $x=a_1$ into (16)'' gives $a_1-v=\pm\nrm{a_1}e_1$ only after $v$ has been scaled so that
+$2v^\T a_1=\nrm v^2$. Ex.~\ref{gap:refl}(d) shows that the vectors (17) do have this property.
+\end{remark}
+
+\begin{gap}[Filling in the Householder factorization]\label{gap:hqr}
+\begin{enumerate}[(a)]
+\item Apply Ex.~\ref{gap:refl}(d) with $x=a_1$, $y=\pm\nrm{a_1}e_1$ to show that the reflections with
+$v=v_\pm$ of (17) satisfy $Ha_1=\pm\nrm{a_1}e_1$, as long as $v_\pm\ne0$.
+\item (``The larger of the two.'') With $a_{11}$ the first component of $a_1$, show
+$\nrm{v_\pm}^2=2\nrm{a_1}\bigl(\nrm{a_1}\mp a_{11}\bigr)$. So the rule is: take $v_-$ if $a_{11}\ge0$ and
+$v_+$ if $a_{11}<0$, i.e.\ $v=a_1+\sgn(a_{11})\nrm{a_1}e_1$. Show the chosen $v$ has
+$\nrm v\ge\sqrt2\,\nrm{a_1}$, so it is nonzero when $a_1\ne0$, whereas the other one vanishes when $a_1$
+is a positive or negative multiple of $e_1$.
+\item Example: $a_1=(3,4,0)$. Show $v_+=(-2,4,0)$, $v_-=(8,4,0)$, $\nrm{v_+}^2=20$, $\nrm{v_-}^2=80$, and
+that $v_-$ gives $Ha_1=(-5,0,0)$.
+\item Show $H_2=\begin{psmallmatrix}1&0\\0&H^{(2)}\end{psmallmatrix}$ is itself a reflection (16), with
+$v=(0,v^{(2)})$. Show that multiplying a matrix on the left by $H_2$ leaves its first row unchanged, and
+leaves unchanged every column whose entries below the first are zero. This justifies the book's
+description of $H_2A_1$.
+\item Carry out the induction: after step $j$, the first $j$ columns of $H_j\cdots H_1A$ are zero below
+the diagonal. Note that the $n$th step acts on a $1\times1$ block, so $n-1$ reflections already give an
+upper triangular matrix.
+\item The diagonal entries of $R$ produced this way are $\mp\nrm{\cdot}$ and may be negative. With
+$S=\diag(\pm1)$ chosen so that $SR$ has positive diagonal, show $A=(QS)(SR)$ is the factorization of
+Theorem~1. By Ex.~\ref{gap:qr}(d) it agrees with the Gram--Schmidt one.
+\item Where was invertibility of $A$ used? Show the construction works for every square $A$ if we take
+$H_j=I$ whenever the relevant column is already zero (compare Ex.~\ref{gap:qr}(g)).
+\item Example: for $A=\begin{psmallmatrix}3&1\\4&2\end{psmallmatrix}$ the rule of (b) gives $v=(8,4)$,
+$H_1=\begin{psmallmatrix}-0.6&-0.8\\-0.8&0.6\end{psmallmatrix}$ and
+$H_1A=\begin{psmallmatrix}-5&-2.2\\0&0.4\end{psmallmatrix}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Reduction to tridiagonal form (18)--(20)}
+Any symmetric matrix $A$ can be brought into tridiagonal form $L$ by an orthogonal similarity
+transformation:
+\[
+OAO^\T=L,\tag{18}
+\]
+where $O$ is a product of reflections,
+\[
+O=H_{n-1}\cdots H_1.\tag*{(18)$'$}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Take $H_1$ of the form
+\[
+H_1=\begin{pmatrix}1&0\\0&H^{(1)}\end{pmatrix}.\tag{19}
+\]
+Write the first column of $A$ as $a_1=\begin{psmallmatrix}\times\\a^{(1)}\end{psmallmatrix}$ with
+$a^{(1)}\in\R^{n-1}$. Then $H_1A$ has the same first row as $A$, and the last $n-1$ entries of its first
+column are $H^{(1)}a^{(1)}$.
+\item Choose $H^{(1)}$ as a reflection in $\R^{n-1}$ that maps $a^{(1)}$ into a vector whose last $n-2$
+components are zero. Then the first column of $H_1A$ has zeros in the last $n-2$ places.
+\item Multiplying on the right by a matrix of the form (19) leaves the first column unaltered. So the
+first column of $A_1=H_1AH_1^\T$ has zeros in the last $n-2$ rows.
+\item Next take
+\[
+H_2=\begin{pmatrix}1&0&0\\0&1&0\\0&0&H^{(2)}\end{pmatrix},\tag{20}
+\]
+with $H^{(2)}$ an $(n-2)\times(n-2)$ reflection. The first column of $H_2A_1$ is that of $A_1$. Choose
+$H^{(2)}$ so that the second column of $H_2A_1$ has zeros in the last $n-3$ rows. Multiplication on the
+right by $H_2$ leaves the first two columns unchanged, so $A_2=H_2A_1H_2^\T$ has $n-2$ and $n-3$ zeros in
+the first and second columns.
+\item Continuing, we get $H_3,\dots,H_{n-1}$. For $O=H_{n-1}\cdots H_1$, all $ij$ entries of $OAO^\T$ with
+$i>j+1$ are zero. Since $OAO^\T$ is symmetric, so are all entries with $j>i+1$. So $OAO^\T$ is
+tridiagonal \gapref{gap:tridiag}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On pp.~267--268 the orthogonal matrix $O$ is printed as the digit $0$ (``$0A0^\T=L$'',
+``$0=H_{n-1}\cdots H_1$''). The book notes that Jacobi proposed an algorithm for tridiagonalizing
+symmetric matrices, implemented by Wallace Givens (p.~269, where both ``tridiagonalizing'' and
+``Wallace'' are misspelled).
+\end{remark}
+
+\begin{gap}[Filling in the tridiagonalization]\label{gap:tridiag}
+\begin{enumerate}[(a)]
+\item Verify step 1 by block multiplication:
+$\begin{psmallmatrix}1&0\\0&H^{(1)}\end{psmallmatrix}
+\begin{psmallmatrix}\alpha&r\\a^{(1)}&A'\end{psmallmatrix}
+=\begin{psmallmatrix}\alpha&r\\H^{(1)}a^{(1)}&H^{(1)}A'\end{psmallmatrix}$.
+\item Verify step 3: for any matrix $M$ and $H_1$ of the form (19), the first column of $MH_1$ is that of
+$M$. More generally, right multiplication by a matrix $\begin{psmallmatrix}I_j&0\\0&*\end{psmallmatrix}$
+leaves the first $j$ columns unaltered.
+\item Show each $A_j=H_jA_{j-1}H_j^\T$ is symmetric and has the same eigenvalues as $A$, and that $O$ is
+orthogonal.
+\item Carry out the induction on $j$: the first $j$ columns of $A_j$ vanish below the subdiagonal.
+In step 4, why is the first column of $H_2A_1$ the same as that of $A_1$?
+\item $H_{n-1}$ acts on a $1\times1$ block and has nothing to annihilate. Conclude that $n-2$ reflections
+$H_1,\dots,H_{n-2}$ suffice in (18)$'$.
+\item (Why not go further?) Explain why this method cannot be used to make $OAO^\T$ \emph{diagonal}: if
+$H_1$ were a full $n\times n$ reflection chosen so that $H_1a_1$ is a multiple of $e_1$, what does the
+right multiplication by $H_1^\T$ do to the first column? (No finite sequence of arithmetic operations
+and square roots can diagonalize in general, since eigenvalues are roots of polynomials of arbitrary
+degree.)
+\item Example. For $A=\begin{psmallmatrix}1&3&4\\3&2&1\\4&1&3\end{psmallmatrix}$ we have $a^{(1)}=(3,4)$,
+$v=(8,4)$, $H^{(1)}=\begin{psmallmatrix}-0.6&-0.8\\-0.8&0.6\end{psmallmatrix}$. Show
+\[
+H_1AH_1^\T=\begin{pmatrix}1&-5&0\\-5&3.6&-0.2\\0&-0.2&1.4\end{pmatrix},
+\]
+and check that the trace is unchanged.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+When the QR algorithm $(7)_k$, $(8)_k$ is applied to a real, symmetric, tridiagonal matrix $L$, all the
+matrices $L_k$ produced by the algorithm are real, symmetric, and tridiagonal, and have the same
+eigenvalues as $L$.
+\end{result}
+
+\begin{outline}
+By $(9)_k$, $L_k$ is symmetric with the same eigenvalues as $L$. For tridiagonality start with $L=L_0$
+and induct on $k$. Suppose $L_{k-1}$ is tridiagonal, factored as $L_{k-1}=Q_kR_k$. The $j$th column $q_j$
+of $Q_k$ is a linear combination of the first $j$ columns of $L_{k-1}$. Since $L_{k-1}$ is tridiagonal,
+the last $n-j-1$ entries of $q_j$ are zero. The $j$th column of $R_kQ_k$ is $R_kq_j$, and since $R_k$ is
+upper triangular the last $n-j-1$ entries of $R_kq_j$ are zero. So the $ij$ entry of $L_k=R_kQ_k$ is zero
+for $i>j+1$. Since $L_k$ is symmetric, it is tridiagonal \gapref{gap:thm2}.
+\end{outline}
+
+\begin{remark}
+The book's proof (p.~269) has four slips: ``is factored as $L_k=Q_kR_k$'' should be $L_{k-1}=Q_kR_k$;
+``the first $j$ columns of $L_k$; since $L_k$ is tridiagonal'' should be $L_{k-1}$ both times; ``the last
+$n-j-1$ entries of $q_k$'' should be $q_j$; and ``$L_k=R_kQ$'' should be $R_kQ_k$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 2]\label{gap:thm2}
+Call a matrix $M$ \emph{upper Hessenberg} if $M_{ij}=0$ for $i>j+1$.
+\begin{enumerate}[(a)]
+\item Why is $q_j$ a combination of the first $j$ columns of $L_{k-1}$? (Outline of Theorem~1, step 1.)
+Conclude that $Q_k$ is upper Hessenberg when $L_{k-1}$ is. Alternatively: $Q_k=L_{k-1}R_k^{-1}$.
+\item Show that the product of an upper triangular matrix and an upper Hessenberg matrix, in either
+order, is upper Hessenberg.
+\item Show a symmetric upper Hessenberg matrix is tridiagonal.
+\item The theorem tacitly assumes that $L$ is invertible. Where is this used?
+\item (``Greatly reduces the number of arithmetic operations.'') Show that an invertible tridiagonal $L$
+can be brought to upper triangular form by $n-1$ orthogonal transformations, the $j$th of which changes
+only rows $j$ and $j+1$ (a $2\times2$ reflection or rotation chosen to annihilate the entry in position
+$(j+1,j)$), and that the resulting $R$ has nonzero entries only on the diagonal and the two
+superdiagonals. Conclude that one QR step costs $O(n)$ arithmetic operations for a tridiagonal matrix,
+compared with $O(n^3)$ for a full one.
+\item Show that if an off-diagonal entry $b_j$ of $L$ is zero, then $L$ is block diagonal, the QR
+algorithm acts on the two blocks separately, and the corresponding entry of every $L_k$ is zero.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Strategy for the tridiagonal case}
+Carry out the QR iteration until the off-diagonal entries of $L_k$ are less than a small number. The
+diagonal elements of $L_k$ are then good approximations to the eigenvalues of $L$.
+\end{result}
+
+%======================================================================
+\section{The Toda flow}
+%======================================================================
+
+\subsection*{Warm-ups}
+$A$ and $M$ are the matrices of Section~1. Both are of the form (22): $A$ has $a_1=3$, $a_2=9$, $b_1=4$,
+and $M$ has $a_1=1$, $a_2=0$, $a_3=1$, $b_1=b_2=1$.
+
+\begin{warm}[The commutator for $n=2$]\label{w:comm2}
+Take $L=A$. Write $B$ of (23), compute $BL$, $LB$ and $BL-LB$, and compare the entries of $BL-LB$ with
+the right sides of (24).
+\end{warm}
+
+\begin{warm}[The commutator for $n=3$; Book Ex.~3 on an example]\label{w:comm3}
+Take $L=M$. Write $B$, compute $BL-LB$ and check that it is symmetric and tridiagonal. Compare with (24).
+If $L(t)$ solves (21) with $L(0)=M$, compute the derivatives at $t=0$ of $\tr L$ and of
+$\tr L^2=\sum a_k^2+2\sum b_k^2$.
+\end{warm}
+
+\begin{warm}[Theorem 3 with a constant $B$]\label{w:rot}
+Let $B=\begin{psmallmatrix}0&1\\-1&0\end{psmallmatrix}$ for all $t$ and
+$L(0)=\begin{psmallmatrix}1&0\\0&-1\end{psmallmatrix}$. Check that
+$V(t)=\begin{psmallmatrix}\cos t&\sin t\\-\sin t&\cos t\end{psmallmatrix}$ solves (25) and is orthogonal.
+Compute $L(t)=V(t)L(0)V^\T(t)$, check that it satisfies (21), and find its eigenvalues. Does $L(t)$
+converge as $t\to\infty$? (This $B$ is not the matrix (23) built from $L$.)
+\end{warm}
+
+\begin{warm}[Lemmas 5 and 6 for $n=2$]\label{w:lemma56}
+For $L=A$ the eigenvalues are $d_1=11$, $d_2=1$. Write the first components $u_{11},u_{12}$ of the
+normalized eigenvectors (choose the signs so that both are positive) and check Lemma~5(i). Now forget
+$A$: from $d_1,d_2,u_{11},u_{12}$ alone compute $a_1$ by $(32)_1$, $b_1^2$ by $(34)_1$, then, taking
+$b_1>0$, the second components $u_{21},u_{22}$ by $(33)_1$, and $a_2$ by $(32)_2$.
+\end{warm}
+
+\begin{warm}[Lemma 8 and Theorem 7 for $n=2$]\label{w:toda2}
+Let $L(t)$ be the solution of (21) with $L(0)=A$. Starting from $u(0)=(u_{11},u_{12})$ of
+\ref{w:lemma56}, use (36) to compute $u_{11}(t)^2$ and $u_{12}(t)^2$. Then find $a_1(t)$ by $(32)_1$,
+$a_2(t)$ from the trace, and $b_1(t)$ from the determinant and Lemma~4. Check $a_1(0)$ and $b_1(0)$,
+and check $\dot a_1(0)$, $\dot b_1(0)$ against \ref{w:comm2}. Find the limits of $L(t)$ as
+$t\to\infty$ and $t\to-\infty$ and compare with Theorem~7.
+\end{warm}
+
+\begin{warm}[A zero off-diagonal entry]\label{w:apart}
+Let $L(0)=\begin{psmallmatrix}3&4&0\\4&9&0\\0&0&5\end{psmallmatrix}$, so $b_2(0)=0$. Using (24) and
+Lemma~4, say which entries of $L(t)$ are constant. Use \ref{w:toda2} to write $L(t)$ and find its limits
+as $t\to\pm\infty$. Is the limit as $t\to\infty$ the matrix $D$ of Theorem~7? Which hypothesis fails?
+\end{warm}
+
+\begin{defn}{Definition (commutator form; the Toda flow (21)--(23))}
+Deift, Nanda and Tomei observed that the Toda flow is a continuous analogue of the QR iteration. Flaschka
+showed that the differential equations of the Toda flow can be put into \emph{commutator form},
+\[
+\ddt L=BL-LB,\tag{21}
+\]
+where $L$ is the symmetric tridiagonal matrix and $B$ the antisymmetric tridiagonal matrix
+\[
+L=\begin{pmatrix}a_1&b_1&&0\\b_1&a_2&\ddots&\\&\ddots&\ddots&b_{n-1}\\0&&b_{n-1}&a_n\end{pmatrix}\quad(22),
+\qquad
+B=\begin{pmatrix}0&b_1&&0\\-b_1&0&\ddots&\\&\ddots&\ddots&b_{n-1}\\0&&-b_{n-1}&0\end{pmatrix}.\quad(23)
+\]
+\end{defn}
+
+\begin{result}{Equations (24) (Book Exercise 3)}
+(i) $BL-LB$ is a tridiagonal matrix. (ii) If $L$ satisfies (21), its entries satisfy
+\[
+\ddt a_k=2\bigl(b_k^2-b_{k-1}^2\bigr),\qquad \ddt b_k=b_k\bigl(a_{k+1}-a_k\bigr),\tag{24}
+\]
+where $k=1,\dots,n$ and $b_0=b_n=0$.
+\end{result}
+
+\begin{gap}[= Book Ex.~3; conserved quantities]\label{gap:comm}
+\begin{enumerate}[(a)]
+\item Show that $BL-LB$ is symmetric whenever $L$ is symmetric and $B$ antisymmetric.
+\item (= Book Ex.~3(i).) Show $BL$ and $LB$ can have nonzero entries only for $|i-j|\le2$, and compute
+\[
+(BL)_{k,k+2}=b_kb_{k+1}=(LB)_{k,k+2}.
+\]
+With (a), $BL-LB$ is tridiagonal.
+\item (= Book Ex.~3(ii).) Compute
+\[
+(BL)_{kk}=b_k^2-b_{k-1}^2=-(LB)_{kk},\qquad (BL)_{k,k+1}=b_ka_{k+1},\qquad (LB)_{k,k+1}=a_kb_k,
+\]
+and deduce (24). Conversely, if $a_k(t)$, $b_k(t)$ satisfy (24), then $L$ defined by (22) satisfies (21)
+with $B$ given by (23). So (21) and (24) are the same system, a system of $2n-1$ quadratic differential
+equations.
+\item Show directly from (24) that $\sum_ka_k$ and $\sum_ka_k^2+2\sum_kb_k^2$ are constant in $t$. Identify
+them as $\tr L$ and $\tr L^2$. (Theorem~3 explains why.)
+\item The case $n=2$ with $\tr L=0$: put $a_1=-a_2=a$, $b_1=b$. Show (24) reads $\dot a=2b^2$,
+$\dot b=-2ab$, that $a^2+b^2=d^2$ is constant, and that for $d>0$, $b(0)\neq 0$ the solution is
+\[
+a(t)=d\tanh(2dt+c),\qquad b(t)=\pm d\,\operatorname{sech}(2dt+c).
+\]
+The eigenvalues of $L$ are $\pm d$, and $L(t)\to\diag(d,-d)$ as $t\to\infty$,
+$L(t)\to\diag(-d,d)$ as $t\to-\infty$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 3}
+Solutions $L(t)$ of equations in commutator form (21), where $B$ is antisymmetric, are isospectral.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Let $V(t)$ be the solution of
+\[
+\ddt V=BV,\qquad V(0)=I.\tag{25}
+\]
+Since $B(t)$ is antisymmetric, the transpose of (25) is
+\[
+\ddt V^\T=-V^\T B,\qquad V^\T(0)=I.\tag*{(25)$^\T$}
+\]
+\item By the product rule, $\ddt V^\T V=\bigl(\ddt V^\T\bigr)V+V^\T\ddt V=-V^\T BV+V^\T BV=0$. Since
+$V^\T V=I$ at $t=0$, $V^\T(t)V(t)=I$ for all $t$: $V(t)$ is orthogonal.
+\item Claim: $V^\T(t)L(t)V(t)$ (26) is independent of $t$. Its derivative is
+\[
+\Bigl(\ddt V^\T\Bigr)LV+V^\T\Bigl(\ddt L\Bigr)V+V^\T L\ddt V,\tag{27}
+\]
+which by (21), (25), (25)$^\T$ equals $-V^\T BLV+V^\T(BL-LB)V+V^\T LBV=0$.
+\item At $t=0$, (26) equals $L(0)$. So
+\[
+V^\T(t)L(t)V(t)=L(0).\tag{28}
+\]
+Since $V(t)$ is orthogonal, $L(t)$ is related to $L(0)$ by an orthogonal similarity
+\gapref{gap:isospec}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~270 the book refers to ``(21), (25), and (25)$^\perp$''; it means (25)$^\T$. The display that
+follows is printed as $-V^\T BLV+V^\T(BL-LV)+V^\T LBV$; the middle term should be $V^\T(BL-LB)V$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 3]\label{gap:isospec}
+\begin{enumerate}[(a)]
+\item Why does (25) have a solution? ($B(t)$ is a given continuous function of $t$ once $L(t)$ is given;
+standing assumption (b).)
+\item Derive (25)$^\T$: transposition commutes with $d/dt$, and $(BV)^\T=V^\T B^\T=-V^\T B$.
+\item Verify that the three terms in step 3 cancel.
+\item From (28) deduce $L(t)=V(t)L(0)V^\T(t)$ and that $L(t)$ has the same eigenvalues, with the same
+multiplicities, as $L(0)$. Deduce that $\tr L(t)^m$ is constant for every $m$, and recover
+Ex.~\ref{gap:comm}(d).
+\item Deduce that $L(t)$ is symmetric for all $t$ if $L(0)$ is.
+\item Where was antisymmetry of $B$ used? Show that for an arbitrary continuous $B(t)$ the solution of
+(21) is still similar to $L(0)$: with $V$ as in (25), $V$ is invertible and $\ddt\bigl(V^{-1}LV\bigr)=0$.
+(Use $\ddt V^{-1}=-V^{-1}\dot VV^{-1}$, Ch.~9.) Antisymmetry makes the similarity orthogonal.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Consequences (29); existence for all $t$}
+By (28), if $L(0)$ is real symmetric, which we assume, then $L(t)$ is symmetric for all $t$. The spectral
+representation of a symmetric matrix $L$ is
+\[
+L=UDU^\T,\tag{29}
+\]
+where $D$ is diagonal with the eigenvalues of $L$ as entries and the columns of $U$ are the normalized
+eigenvectors of $L$. By (29), a set of symmetric matrices whose eigenvalues are uniformly bounded is
+itself uniformly bounded. So by Theorem~3 the matrices $L(t)$ are uniformly bounded, and ``it follows from
+this'' that the system of quadratic equations (24) has a solution for all values of $t$.
+\end{result}
+
+\begin{gap}[Boundedness and global existence]\label{gap:global}
+\begin{enumerate}[(a)]
+\item Show that every entry of a symmetric matrix $L$ satisfies $|L_{ij}|\le\max_k|d_k|$.
+\emph{Hint:} $|L_{ij}|=|(e_i,Le_j)|\le\nrm L$, and $\nrm L=\max|d_k|$ by Ch.~8, Theorem~12. Or use (29)
+directly.
+\item Let $a_k(t),b_k(t)$ be the solution of (24) on its maximal interval of existence. By
+Ex.~\ref{gap:comm}(c) and Theorem~3 the eigenvalues of $L(t)$ are those of $L(0)$ on that interval.
+Conclude from (a) and standing assumption (a) that the interval is the whole real line.
+\item Give a second proof of the bound without eigenvalues, from Ex.~\ref{gap:comm}(d):
+$\sum a_k^2+2\sum b_k^2$ is constant.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 4}
+An off-diagonal entry $b_k(t)$ of $L(t)$ is either nonzero for all $t$, or zero for all $t$.
+\end{result}
+
+\begin{outline}
+Let $[t_0,t_1]$ be an interval on which $b_k(t)$ is nonzero. Divide the equation (24) for $b_k$ by $b_k$
+and integrate:
+\[
+\log b_k(t_1)-\log b_k(t_0)=\int_{t_0}^{t_1}(a_{k+1}-a_k)\,dt.
+\]
+Since the $a_k$ are uniformly bounded for all $t$, the integral can tend to $\infty$ only if $t_0$ or
+$t_1$ tends to $\infty$. So $\log b_k(t)$ is bounded away from $-\infty$, and $b_k(t)$ is bounded away
+from zero, on any bounded interval. Hence if $b_k(t)$ is nonzero for a single value of $t$, it is
+nonzero for all $t$ \gapref{gap:lemma4}.
+\end{outline}
+
+\begin{gap}[Filling in Lemma 4]\label{gap:lemma4}
+\begin{enumerate}[(a)]
+\item The book's formula should read $\log|b_k|$, since $b_k$ may be negative. Give a proof that avoids
+logarithms: with $g(t)=\int_0^t(a_{k+1}-a_k)\,ds$, show $\ddt\bigl(e^{-g(t)}b_k(t)\bigr)=0$, hence
+\[
+b_k(t)=b_k(0)\exp\int_0^t\bigl(a_{k+1}(s)-a_k(s)\bigr)\,ds\qquad\text{for all }t .
+\]
+\item Read off Lemma~4, and the further fact used in Lemma~6: \emph{$b_k(t)$ has the same sign for all
+$t$}.
+\item With $m=\max_k|d_k|$, show $|b_k(0)|e^{-2m|t|}\le|b_k(t)|\le|b_k(0)|e^{2m|t|}$.
+\item (``The matrix $L(0)$ would fall apart.'') If $b_j(0)=0$, show $L(t)$ is block diagonal for all $t$
+with blocks of orders $j$ and $n-j$, and that each block is a solution of the Toda equations (24) of its
+own order. This is why we may assume that no $b_k$ vanishes.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Standing hypothesis}
+Henceforth none of the off-diagonal entries $b_k$ of $L(0)$ is zero. By Lemma~4 the $b_k(t)$ are then
+nonzero for all $t$ and all $k$.
+\end{result}
+
+\begin{result}{Lemma 5}
+Suppose none of the off-diagonal terms $b_k$ in $L$ is zero. (i) The first component $u_{1k}$ of every
+eigenvector $u_k$ of $L$ is nonzero. (ii) Each eigenvalue of $L$ is simple.
+\end{result}
+
+\begin{outline}
+(i) The first component of the eigenvalue equation
+\[
+Lu_k=d_ku_k\tag{30}
+\]
+is
+\[
+a_1u_{1k}+b_1u_{2k}=d_ku_{1k}.\tag{31}
+\]
+If $u_{1k}$ were zero, then since $b_1\ne0$, $u_{2k}=0$. The second component of (30) then gives
+$u_{3k}=0$, and so on: all components of $u_k$ are zero, a contradiction.
+(ii) If $d_k$ were a multiple eigenvalue, its eigenspace would have dimension greater than $1$ and so
+would contain a nonzero vector whose first component is zero, contradicting (i) \gapref{gap:lemma5}.
+\end{outline}
+
+\begin{gap}[Filling in Lemma 5]\label{gap:lemma5}
+\begin{enumerate}[(a)]
+\item Write out the $j$th component of (30), with the conventions $b_0=b_n=0$:
+\[
+b_{j-1}u_{j-1,k}+a_ju_{jk}+b_ju_{j+1,k}=d_ku_{jk},\qquad j=1,\dots,n,
+\]
+and do the induction of (i): if $u_{1k}=\dots=u_{jk}=0$ and $j<n$, then $u_{j+1,k}=0$.
+\item In (ii), exhibit the vector: if $x,y$ are independent eigenvectors for the same eigenvalue, some
+nontrivial combination has first component zero. Why is ``geometric multiplicity $1$'' the same as
+``simple'' for a symmetric matrix? (Ch.~8, Theorem~4.)
+\item Show likewise that the \emph{last} component of every eigenvector is nonzero.
+\item The converse of (ii) is false: $\diag(1,2)$ has simple eigenvalues and $b_1=0$. And (i) fails for
+it.
+\item Show that an eigenvector of $L$ is determined, up to a factor, by its first component through the
+recursion of (a). This is the idea behind Lemma~6.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 6}
+The eigenvalues $d_1,\dots,d_n$ and the first components $u_{1k}$, $k=1,\dots,n$, of the normalized
+eigenvectors of $L$ uniquely determine all entries $a_1,\dots,a_n$ and $b_1,\dots,b_{n-1}$ of $L$.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item From (29), $a_1=L_{11}=\sum_kd_ku_{1k}^2$ $(32)_1$.
+\item From (31), $b_1u_{2k}=(d_k-a_1)u_{1k}$ $(33)_1$. Squaring and summing over $k$, using
+$\sum_ku_{2k}^2=1$ (orthogonality of $U$),
+\[
+b_1^2=\sum_k(d_k-a_1)^2u_{1k}^2.\tag*{(34)$_1$}
+\]
+\item By Lemma~4, $b_1(t)$ does not change sign; therefore $b_1$ is determined by $(34)_1$. Setting it
+into $(33)_1$ gives the $u_{2k}$.
+\item Again from (29), $a_2=L_{22}=\sum_kd_ku_{2k}^2$ $(32)_2$. The second equation in (30) is
+\[
+b_2u_{3k}=-b_1u_{1k}+(d_k-a_2)u_{2k},\tag*{(33)$_2$}
+\]
+and squaring and summing over $k$,
+\[
+b_2^2=\sum_k\bigl(-b_1u_{1k}+(d_k-a_2)u_{2k}\bigr)^2,\tag*{(34)$_2$}
+\]
+and so on \gapref{gap:lemma6}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+(1) As stated, Lemma~6 is not quite true: the data determine $a_k$ and $b_k^2$, but not the signs of the
+$b_k$ (Ex.~\ref{gap:lemma6}(e)). The proof uses the extra information that the sign of each $b_k$ is
+known, which along the Toda flow is supplied by Lemma~4.
+(2) Misprints on pp.~272--273: $(34)_1$ is printed with $u_1^2k$ for $u_{1k}^2$; the sentence after it
+says ``therefore $b_k$ is determined by $(34)_1$'' where $b_1$ is meant; ``the second equation in 30''
+lacks parentheses; $(34)_2$ is printed with $-b_1u_k$ for $-b_1u_{1k}$. The end-of-proof box for Lemma~6
+is printed after the sentence introducing Moser's theorem.
+\end{remark}
+
+\begin{gap}[Filling in Lemma 6]\label{gap:lemma6}
+\begin{enumerate}[(a)]
+\item From (29) show $L_{ij}=\sum_kd_ku_{ik}u_{jk}$. This gives $(32)_1$, $(32)_2$, and in general
+$a_j=\sum_kd_ku_{jk}^2$.
+\item ``$U$ is orthogonal, and therefore $\sum_ku_{2k}^2=1$'': this is a statement about a \emph{row} of
+$U$. Cite Ch.~7, Book Ex.~5. Record all the row relations $\sum_ku_{ik}u_{jk}=\delta_{ij}$.
+\item Derive $(34)_1$, $(33)_2$ and $(34)_2$.
+\item Write out the general step. Suppose $a_i$ $(i<j)$, $b_i$ $(i<j)$ and the rows $u_{ik}$ $(i\le j)$
+are known. Show
+\begin{gather*}
+a_j=\sum_kd_ku_{jk}^2,\qquad
+b_ju_{j+1,k}=(d_k-a_j)u_{jk}-b_{j-1}u_{j-1,k},\\
+b_j^2=\sum_k\bigl((d_k-a_j)u_{jk}-b_{j-1}u_{j-1,k}\bigr)^2 ,
+\end{gather*}
+so that $a_j$, then $|b_j|$, then (given the sign of $b_j$, and $b_j\ne0$) the row $u_{j+1,k}$ are
+determined. Conclude by induction.
+\item (The signs are needed.) Let $S=\diag(1,-1,1,-1,\dots)$. Show $SLS$ is $L$ with every $b_k$
+replaced by $-b_k$, that it has the same eigenvalues, and that its normalized eigenvectors $Su_k$ have
+the same first components as those of $L$. For $n=2$ this is
+$\begin{psmallmatrix}a_1&b_1\\b_1&a_2\end{psmallmatrix}$ versus
+$\begin{psmallmatrix}a_1&-b_1\\-b_1&a_2\end{psmallmatrix}$. More generally any $S=\diag(1,\pm1,\dots,\pm1)$
+changes the signs of some $b_k$ only.
+\item Show the data are constrained: $\sum_ku_{1k}^2=1$, all $u_{1k}\ne0$, and the $d_k$ are distinct
+(Lemma~5). Replacing $u_k$ by $-u_k$ changes the sign of $u_{1k}$; check that this changes nothing in
+$(32)_j$, $(34)_j$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 7 (Moser)}
+Let $L(t)$ be a solution of equation (21). Denote the eigenvalues of $L$ by $d_1,\dots,d_n$, arranged in
+decreasing order, and by $D$ the diagonal matrix with diagonal entries $d_1,\dots,d_n$. Then
+\[
+\lim_{t\to\infty}L(t)=D.\tag{34}
+\]
+Similarly,
+\[
+\lim_{t\to-\infty}L(t)=D_-,\tag*{(34)$_-$}
+\]
+where $D_-$ is the diagonal matrix whose diagonal entries are $d_n,\dots,d_1$.
+\end{result}
+
+\begin{remark}
+The number (34) is used a second time here, after $(34)_1$ and $(34)_2$; below, $(34)_1$ and $(34)_2$
+always refer to the formulas for $b_1^2$ and $b_2^2$. The theorem is under the standing hypothesis that
+no $b_k$ vanishes, so that the $d_k$ are distinct (Lemma~5). The book prints ``J\"ungen Moser'' for
+J\"urgen Moser (p.~273), and an end-of-proof box directly after ``We start with the following lemma''.
+\end{remark}
+
+\begin{result}{Lemma 8}
+Denote by $u(t)$ the row vector consisting of the first components of the normalized eigenvectors of
+$L(t)$:
+\[
+u=(u_{11},\dots,u_{1n}).\tag{35}
+\]
+Then
+\[
+u(t)=\frac{u(0)e^{Dt}}{\nrm{u(0)e^{Dt}}}.\tag{36}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Multiply (28) by $V(t)$ on the left: $L(t)V(t)=V(t)L(0)$ $(28)'$. Apply this to $u_k(0)$, where
+$L(0)u_k(0)=d_ku_k(0)$: $L(t)V(t)u_k(0)=d_kV(t)u_k(0)$. So $V(t)u_k(0)=u_k(t)$ are the normalized
+eigenvectors of $L(t)$.
+\item Since $\ddt V=BV$, $u_k(t)=V(t)u_k(0)$ satisfies
+\[
+\ddt u_k=Bu_k.\tag{37}
+\]
+\item Since $B$ is of the form (23), the first component of (37) is $\ddt u_{1k}=b_1u_{2k}$ $(37)'$. By
+$(33)_1$ this is
+\[
+\ddt u_{1k}=(d_k-a_1)u_{1k}.\tag*{(37)$''$}
+\]
+\item Define $f(t)=\int_0^ta_1(s)\,ds$. Then $(37)''$ is $\ddt\bigl(e^{f(t)-d_kt}u_{1k}(t)\bigr)=0$, so
+$e^{f(t)-d_kt}u_{1k}=c_k$ is constant, and $u_{1k}(t)=c_ke^{d_kt}F(t)$ with $F(t)=\exp[-f(t)]$. Since
+$f(0)=0$, $F(0)=1$ and $c_k=u_{1k}(0)$:
+\[
+u_{1k}(t)=u_{1k}(0)e^{d_kt}F(t),\tag{38}
+\]
+or in vector notation $u(t)=u(0)e^{Dt}F(t)$.
+\item $u(t)$ is the first row of an orthogonal matrix, so it has norm $1$. Hence $F(t)$ is the
+normalizing factor, which proves (36) \gapref{gap:lemma8}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+On p.~275 the book writes ``$F(t)=\exp[f(t)]$''. From $e^{f(t)-d_kt}u_{1k}=c_k$ one gets
+$u_{1k}=c_ke^{d_kt}e^{-f(t)}$, so $F(t)=\exp[-f(t)]$. The slip does not affect (36), which uses only that
+$F$ is a positive scalar factor.
+\end{remark}
+
+\begin{gap}[Filling in Lemma 8]\label{gap:lemma8}
+\begin{enumerate}[(a)]
+\item Show $V(t)u_k(0)$ is a unit vector. Since $d_k$ is a simple eigenvalue of $L(t)$ (Lemma~5 and
+Theorem~3), the normalized eigenvector of $L(t)$ for $d_k$ is determined up to sign.
+\emph{Define} $u_k(t)=V(t)u_k(0)$; this fixes the sign for all $t$ and makes $u_k(t)$ differentiable.
+Check that $U(t)=V(t)U(0)$ and that (29) holds for $L(t)$ with this $U(t)$ and the same $D$.
+\item Derive (37), $(37)'$ and $(37)''$.
+\item Verify $\ddt\bigl(e^{f(t)-d_kt}u_{1k}\bigr)=e^{f(t)-d_kt}\bigl((a_1-d_k)u_{1k}+\dot u_{1k}\bigr)=0$ and
+deduce (38) with $F=e^{-f}$.
+\item In (36), $u(0)e^{Dt}$ is the row vector with entries $u_{1k}(0)e^{d_kt}$. Show
+$F(t)=\bigl(\sum_ku_{1k}(0)^2e^{2d_kt}\bigr)^{-1/2}$, using $F>0$ and Ex.~\ref{gap:lemma6}(b).
+\item (An explicit formula; see Note~1 below.) Deduce
+\[
+a_1(t)=\frac{\sum_kd_ku_{1k}(0)^2e^{2d_kt}}{\sum_ku_{1k}(0)^2e^{2d_kt}}
+=\frac12\,\ddt\log\sum_ku_{1k}(0)^2e^{2d_kt},
+\]
+and check it against $F=e^{-f}$, $\dot f=a_1$. By Lemma~6 and Ex.~\ref{gap:lemma4}(b), (36) determines
+all of $L(t)$ from $L(0)$.
+\item Check (e) for $n=2$ against Ex.~\ref{gap:comm}(e): with $d_1=d$, $d_2=-d$ the formula gives
+$a_1(t)=d\tanh(2dt+c)$ with $e^{2c}=u_{11}(0)^2/u_{12}(0)^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proof of Theorem 7 from Lemma 8: steps (i)--(vii), (39)--(41)}
+\begin{enumerate}[(i)]
+\item Since the eigenvalues of $L(t)$ are distinct (Lemma~5), (36) shows that as $t\to\infty$ the first
+component $u_{11}(t)$ of $u(t)$ is exponentially larger than the other components. Since $u(t)$ has
+norm $1$, $u_{11}(t)\to1$ and $u_{1k}(t)\to0$ for $k>1$, at an exponential rate.
+\item By $(32)_1$, $a_1(t)=\sum_kd_ku_{1k}^2(t)$, so $a_1(t)\to d_1$ at an exponential rate.
+\item By $(34)_1$, $b_1^2(t)=\sum_k(d_k-a_1(t))^2u_{1k}^2(t)$. From $a_1(t)\to d_1$ and the fact that
+$u(t)$ is a unit vector, $b_1(t)\to0$ at an exponential rate.
+\item The first two rows of $U$ are orthogonal:
+\[
+\sum_ku_{1k}(t)u_{2k}(t)=0.\tag{39}
+\]
+With (i), it follows that $u_{21}(t)\to0$ exponentially.
+\item From $(33)_1$,
+\[
+\frac{u_{2k}}{u_{22}}=\frac{d_k-a_1}{d_2-a_1}\,\frac{u_{1k}}{u_{12}},\tag{40}
+\]
+and by (38),
+\[
+\frac{u_{2k}(t)}{u_{22}(t)}=\frac{d_k-a_1(t)}{d_2-a_1(t)}\,\frac{u_{1k}(0)}{u_{12}(0)}\,e^{(d_k-d_2)t}.
+\tag{41}
+\]
+For $k>2$ the right side tends to zero, so $u_{2k}(t)\to0$ for $k>2$. With (iv) and the fact that
+$(u_{21},\dots,u_{2n})$ is a unit vector, $u_{22}(t)\to1$ exponentially.
+\item By $(32)_2$, $a_2(t)=\sum_kd_ku_{2k}^2(t)\to d_2$.
+\item $(34)_2$ represents $b_2^2(t)$ as a sum all of whose terms tend to zero, so $b_2(t)\to0$, at the
+usual exponential rate.
+\end{enumerate}
+The limiting behavior of the rest of the entries ``can be argued similarly; Deift et al.\ supply all the
+details''. ``Identical arguments'' show that $L(t)\to D_-$ as $t\to-\infty$. Moser's proof of Theorem~7
+runs along different lines.
+\end{result}
+
+\begin{remark}
+On p.~275: in (iv) the book says ``the first two rows of $u$''; it means of the matrix $U$. In (v) it
+derives (40) ``from (31)''; that is the same equation as $(33)_1$. In (41) the book prints the factor
+$\dfrac{u_{2k}(0)}{u_{22}(0)}$; by (40) and (38) it must be $\dfrac{u_{1k}(0)}{u_{12}(0)}$. In (i) and
+(v), ``$u_{11}\to1$'' and ``$u_{22}\to1$'' should be read as $|u_{11}|\to1$, $|u_{22}|\to1$: the signs
+depend on the choice of sign of the eigenvectors, and only the squares enter (ii), (iii), (vi), (vii).
+\end{remark}
+
+\begin{gap}[Filling in steps (i)--(vii)]\label{gap:moser}
+Put $\delta_k=d_k-d_{k+1}>0$.
+\begin{enumerate}[(a)]
+\item (i): from (38), $\dfrac{u_{1k}(t)}{u_{11}(t)}=\dfrac{u_{1k}(0)}{u_{11}(0)}e^{-(d_1-d_k)t}$. Which
+lemma guarantees $u_{11}(0)\ne0$? Deduce $|u_{1k}(t)|\le Ce^{-\delta_1t}$ for $k>1$, $t\ge0$, and
+$0\le1-u_{11}^2=\sum_{k>1}u_{1k}^2\le C'e^{-2\delta_1t}$.
+\item (ii): show $d_1-a_1(t)=\sum_{k>1}(d_1-d_k)u_{1k}^2(t)$, so $0<d_1-a_1(t)\le C''e^{-2\delta_1t}$. Check
+against (24): $a_1$ is increasing.
+\item (iii): estimate the term $k=1$ and the terms $k>1$ of $(34)_1$ separately and get
+$|b_1(t)|\le Ce^{-\delta_1t}$.
+\item (iv): where does (39) come from? Solve it for $u_{21}$ and estimate, using $|u_{2k}|\le1$.
+\item (v): derive (40) by writing $(33)_1$ for $k$ and for $2$ and dividing. Three denominators must be
+nonzero: $u_{12}(t)$ (Lemma~5), $d_2-a_1(t)$ (true for large $t$ by (ii)), and $u_{22}(t)$. For the last,
+use $(33)_1$ with $k=2$: $b_1u_{22}=(d_2-a_1)u_{12}$. Then derive the corrected (41), and conclude
+$|u_{2k}(t)|\le Ce^{-(d_2-d_k)t}$ for $k>2$ and $u_{22}^2\to1$.
+\item (vi), (vii): prove $a_2\to d_2$ and, treating the terms $k=2$ and $k\ne2$ of $(34)_2$ separately,
+$b_2\to0$.
+\item For $n=2$ and for $n=3$ the steps above are a complete proof of (34). Check this: for $n=3$, why
+does $a_3\to d_3$ follow without further work?
+\item ($t\to-\infty$.) Show that if $a_k(t),b_k(t)$ solve (24), so do
+\[
+\tilde a_k(t)=a_{n+1-k}(-t),\qquad\tilde b_k(t)=b_{n-k}(-t).
+\]
+Deduce $(34)_-$ from (34).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A complete proof of Theorem 7 along different lines]\label{gap:moser2}
+The book does not carry its argument beyond the second row. The following argument, which uses only
+(24), Theorem~3, Lemma~4 and boundedness, proves (34) for all entries. Assume no $b_k(0)$ vanishes.
+\begin{enumerate}[(a)]
+\item Show from (24) that $s_j(t)=a_1(t)+\dots+a_j(t)$ satisfies $\dot s_j=2b_j^2\ge0$. Since $s_j$ is
+bounded (Ex.~\ref{gap:global}), it converges as $t\to\infty$, and $\int_0^\infty b_j^2\,dt<\infty$.
+\item Show $\ddt b_j^2$ is bounded. Deduce $b_j(t)\to0$ as $t\to\infty$. \emph{Hint:} if
+$b_j^2(t_m)\ge\eps$ for a sequence $t_m\to\infty$ and $|\ddt b_j^2|\le M$, then $b_j^2\ge\eps/2$ on the
+intervals $|t-t_m|\le\eps/(2M)$, and the integral in (a) diverges.
+\item From (a), every $a_j(t)=s_j-s_{j-1}$ has a limit $\lambda_j$. So
+$L(t)\to\Lambda=\diag(\lambda_1,\dots,\lambda_n)$.
+\item Show $\lambda_1,\dots,\lambda_n$ are the eigenvalues $d_1,\dots,d_n$ in some order. \emph{Hint:}
+the characteristic polynomial of $L(t)$ does not depend on $t$ (Theorem~3) and its coefficients are
+continuous functions of the entries.
+\item (The order.) Suppose $\lambda_{k+1}>\lambda_k$ for some $k$. Show that for large $t$,
+$\ddt\log|b_k|=a_{k+1}-a_k>0$, so $|b_k|$ is eventually increasing. This contradicts $b_k\to0$ with
+$b_k\ne0$ (Lemma~4). Since the $d_k$ are distinct (Lemma~5), conclude
+$\lambda_1>\lambda_2>\dots>\lambda_n$, that is, $\Lambda=D$.
+\item (The rate.) Show that for every $\eta>0$ there is $C$ with
+$|b_k(t)|\le Ce^{-(d_k-d_{k+1}-\eta)t}$ for $t\ge0$, using Ex.~\ref{gap:lemma4}(a).
+\item Where does the argument fail if some $b_k(0)=0$? Describe $\lim_{t\to\infty}L(t)$ in that case,
+using Ex.~\ref{gap:lemma4}(d).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Notes 1--4}
+\emph{Note 1.} Lemma~8 is an \emph{explicit solution}. The explanation is that the Toda lattice, of which
+(21) is a form, is \emph{completely integrable}; by Liouville's theorem such systems have explicit
+solutions.
+
+\emph{Note 2.} Moser's theorem is a continuous analogue of the convergence of the QR algorithm to $D$
+when applied to a tridiagonal matrix.
+
+\emph{Note 3.} Deift et al.\ point out that (21) is only one of a whole class of flows of tridiagonal
+symmetric matrices that tend to $D$ as $t\to\infty$. These flows are in commutator form (21), where $B$
+is taken as
+\[
+B=p(L)_+-p(L)_-,
+\]
+where $p$ is a polynomial, $M_+$ denotes the upper triangular part of $M$ and $M_-$ its lower triangular
+part. The choice (23) corresponds to $p(L)=L$.
+
+\emph{Note 4.} Deift et al.\ point out that solving the matrix differential equation (21) numerically until
+$b_1,\dots,b_n$ become less than a preassigned small number is a valid numerical method for finding
+approximately the eigenvalues of $L$. Section~4 of their paper compares its speed with that of the QR
+algorithm.
+\end{result}
+
+\begin{gap}[On the Notes]\label{gap:notes}
+Here $M_+$ and $M_-$ are the \emph{strictly} upper and lower triangular parts of $M$.
+\begin{enumerate}[(a)]
+\item (Note 3.) Check that $L_+-L_-$ is the matrix (23). For symmetric $L$ and any polynomial $p$, show
+$B=p(L)_+-p(L)_-$ is antisymmetric, so that Theorem~3 applies and the flow is isospectral.
+\item (Note 3.) Show that $BL-LB$ is again symmetric and tridiagonal, so that the flow preserves the
+form (22). \emph{Hint:} $p(L)$ commutes with $L$. Writing $B=p(L)-\Delta-2p(L)_-$ with $\Delta$ the
+diagonal part of $p(L)$ gives $BL-LB=-\bigl[(\Delta+2p(L)_-)L-L(\Delta+2p(L)_-)\bigr]$, a product
+expression in which one factor is lower triangular and the other tridiagonal; so its entries with
+$j>i+1$ vanish. Then use symmetry (Ex.~\ref{gap:comm}(a)).
+\item (Note 2, made precise.) Let $e^{tL(0)}=Q(t)R(t)$ be the QR factorization of Theorem~1, and put
+$M(t)=Q(t)^\T L(0)Q(t)$. Differentiate $e^{tL(0)}=QR$ to get
+\[
+Q^\T\dot Q+\dot RR^{-1}=M .
+\]
+Here $Q^\T\dot Q$ is antisymmetric (differentiate $Q^\T Q=I$) and $\dot RR^{-1}$ is upper triangular.
+Show that a symmetric $M$ can be written in only one way as antisymmetric plus upper triangular, namely
+$M=(M_--M_+)+(\text{diagonal}+2M_+)$. Conclude $\dot Q=-Q(M_+-M_-)$ and
+\[
+\dot M=(M_+-M_-)M-M(M_+-M_-),\qquad M(0)=L(0).
+\]
+By uniqueness for this differential equation, $M(t)=L(t)$, the Toda flow. (That $Q(t)$, $R(t)$ are
+differentiable follows from the Gram--Schmidt formulas. The exponential of a matrix is in Ch.~9.)
+\item Deduce the link with Section~1. Let $A=e^{L(0)}$, a symmetric matrix with positive eigenvalues
+$e^{d_k}$. By $(13)_k$ and uniqueness of the QR factorization, $Q(k)=Q^{(k)}$ for integer $k$. Hence
+\[
+e^{L(k)}=A_k,\qquad k=1,2,\dots:
+\]
+the Toda flow, sampled at integer times, is the QR algorithm applied to $e^{L(0)}$.
+\item With (d), compare Theorem~7 with Ex.~\ref{gap:conv}(e), and Theorem~2 with the fact that the Toda
+flow keeps $L$ tridiagonal. (Careful: $e^{L(0)}$ is not tridiagonal.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 18 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item Gram--Schmidt orthonormalization (Ch.~7, Theorem~4); the spectral representation (15), (29) (Ch.~8,
+Theorem~4$'$); the second-order accuracy of the Rayleigh quotient (Ch.~8, (45)$'$).
+\item Convergence of the QR algorithm. The book argues only for the first column and leaves the rest to
+``similarly'' and Book Ex.~1. Ex.~\ref{gap:conv} gives a proof under the condition $(*)$; the general
+case is in the literature cited in the book's bibliography (Francis; Parlett; Golub and Van Loan;
+Trefethen and Bau).
+\item ``Numerical calculations bear out these contentions'' (p.~266): no data are given.
+\item Loss of accuracy when nearly equal numbers are subtracted (p.~267): a statement about floating point
+arithmetic, not proved.
+\item Jacobi's and Givens's method of tridiagonalization (p.~269): mentioned only.
+\item That the Toda lattice equations can be put in the form (21) (Flaschka), and what the Toda lattice
+is: not explained in the chapter. Ex.~\ref{gap:comm} shows only that (21) is the system (24).
+\item Existence, uniqueness and continuation of solutions of ordinary differential equations (assumed).
+\item The limiting behavior of the rows of $L(t)$ beyond the second (``Deift et al.\ supply all the
+details''). Ex.~\ref{gap:moser2} gives a complete proof by another route.
+\item Moser's own proof of Theorem~7; complete integrability and Liouville's theorem (Note~1); the class
+of flows of Note~3 and their convergence; the numerical comparison of Note~4. All outside the book.
+Ex.~\ref{gap:notes} proves the parts of Notes~2 and~3 that are linear algebra.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:conv}(e) & 1 & no & convergence of the QR algorithm \\
+\ref{gap:refl}(b) & 2 & no & Householder reflections (16) \\
+\ref{gap:comm}(b),(c) & 3 & no & the Toda equations (24) \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as clear or ``similar'', or statements it
+makes without proof: \ref{gap:qr}, \ref{gap:backsub} (Theorem~1 and (4)); \ref{gap:switch},
+\ref{gap:first} (the QR algorithm, (6)--(15)$'$); \ref{gap:hqr}, \ref{gap:tridiag}, \ref{gap:thm2}
+(reflections, (17)--(20), Theorem~2); \ref{gap:isospec}, \ref{gap:global}, \ref{gap:lemma4} (Theorem~3,
+global existence, Lemma~4); \ref{gap:lemma5}, \ref{gap:lemma6} (Lemmas~5, 6); \ref{gap:lemma8},
+\ref{gap:moser}, \ref{gap:moser2} (Lemma~8, Theorem~7); \ref{gap:notes} (Notes~2, 3).
+
+\medskip
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~262--277; the chapter's text ends on p.~276 and its bibliography on p.~277).
+\begin{itemize}
+\item p.~264: ``$(9)_k,(9)_{k-1},\dots,(9)$'' should end with $(9)_1$; the label $(10)_k$ lacks its closing
+parenthesis.
+\item p.~265: ``the matrix whose columns as the eigenvectors''; the order of the matrix is called $m$
+here and $n$ elsewhere.
+\item p.~266: $q_i^k$ for $q_i^{(k)}$; ``$Q=H_nH_{n-1}\cdots H_1$'' is $Q^\T$ (compare p.~267,
+$Q=H_1^\T\cdots H_n^\T$).
+\item pp.~267--268: the matrix $O$ in (18), (18)$'$ and in the proof is printed as the digit $0$.
+\item p.~269: ``tridiagonaliring'', ``Wallce Givens''; in the proof of Theorem~2, ``$L_k=Q_kR_k$'' should
+be $L_{k-1}=Q_kR_k$, ``columns of $L_k$; since $L_k$ is tridiagonal'' should be $L_{k-1}$, ``entries of
+$q_k$'' should be $q_j$, ``$L_k=R_kQ$'' should be $R_kQ_k$.
+\item p.~270: ``(25)$^\perp$'' should be (25)$^\T$; ``$V^\T(BL-LV)$'' should be $V^\T(BL-LB)V$.
+\item p.~271: ``nonzero for all $t$ all $k$''; $\log b_k$ should be $\log|b_k|$ when $b_k<0$.
+\item p.~272: $(34)_1$ has $u_1^2k$ for $u_{1k}^2$; ``therefore $b_k$ is determined by $(34)_1$'' should
+be $b_1$. Lemma~6 needs the signs of the $b_k$ as part of the data.
+\item p.~273: ``the second equation in 30''; $(34)_2$ has $-b_1u_k$ for $-b_1u_{1k}$; ``J\"ungen Moser'';
+the equation number (34) is reused in Theorem~7; two end-of-proof boxes are misplaced.
+\item p.~275: ``$F(t)=\exp[f(t)]$'' should be $\exp[-f(t)]$; ``the first two rows of $u$'' should be of
+$U$; ``From (31)'' is $(33)_1$; in (41) the factor $u_{2k}(0)/u_{22}(0)$ should be $u_{1k}(0)/u_{12}(0)$.
+\item p.~276: Note~4 says ``$b_1,\dots,b_n$''; the off-diagonal entries are $b_1,\dots,b_{n-1}$. In the
+bibliography, Flaschka's title is printed ``The Joda lattice''.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:qr} $q_1=\tfrac15(3,4)$, $r_{11}=5$, $r_{12}=(a_2,q_1)=\tfrac{48}5$,
+$w_2=\tfrac{11}{25}(-4,3)$, $r_{22}=\tfrac{11}5$, $q_2=\tfrac15(-4,3)$:
+\[
+Q=\frac15\begin{pmatrix}3&-4\\4&3\end{pmatrix},\qquad
+R=\frac15\begin{pmatrix}25&48\\0&11\end{pmatrix},\qquad r_{11}r_{22}=11=\det A.
+\]
+
+\ans{w:solve} $Q^\T u=\bigl(\tfrac{73}5,\tfrac{11}5\bigr)$. The second equation gives $x_2=1$, the first
+$5x_1+\tfrac{48}5=\tfrac{73}5$, so $x=(1,1)$, and $A(1,1)=(7,13)$.
+
+\ans{w:step}
+\[
+A_1=RQ=\frac1{25}\begin{pmatrix}267&44\\44&33\end{pmatrix}
+=\begin{pmatrix}10.68&1.76\\1.76&1.32\end{pmatrix},\qquad\tr A_1=12,\quad\det A_1=11 .
+\]
+The eigenvalues of $A$ are $d_1=11$, $d_2=1$. The diagonal entries of $A_1$ are within $0.32$ of them
+(those of $A$ were $3$ and $9$, in the wrong order), and the off-diagonal entry has dropped from $4$ to
+$1.76$.
+
+\ans{w:spec} $u_1=\tfrac1{\sqrt5}(1,2)$, $u_2=\tfrac1{\sqrt5}(2,-1)$,
+$U=\tfrac1{\sqrt5}\begin{psmallmatrix}1&2\\2&-1\end{psmallmatrix}$,
+$D=\begin{psmallmatrix}11&0\\0&1\end{psmallmatrix}$. For the first column $b_i=(u_i,e_1)$:
+$b_1=\tfrac1{\sqrt5}$, $b_2=\tfrac2{\sqrt5}$, so
+$A^ke_1=\tfrac15\,11^k(1,2)+\tfrac25(2,-1)$. For $k=1$ this is $(3,4)$. For $k=2$ it is $(25,48)$, the
+first column of $A^2=\begin{psmallmatrix}25&48\\48&97\end{psmallmatrix}$.
+
+\ans{w:second} $q_1^{(2)}=\tfrac1{\sqrt{2929}}(25,48)$, since $25^2+48^2=2929$, and
+\[
+(A_2)_{11}=\frac{3\cdot25^2+2\cdot4\cdot25\cdot48+9\cdot48^2}{2929}=\frac{32211}{2929}\approx10.9973,
+\]
+\[
+A_2=\frac1{2929}\begin{pmatrix}32211&484\\484&2937\end{pmatrix}
+\approx\begin{pmatrix}10.9973&0.1652\\0.1652&1.0027\end{pmatrix}.
+\]
+Here $(A_2)_{22}=12-(A_2)_{11}$ and $(A_2)_{12}^2=(A_2)_{11}(A_2)_{22}-11$. The ratios are
+$\tfrac43\approx1.333$ for $q_1^{(1)}$, $\tfrac{48}{25}=1.92$ for $q_1^{(2)}$, and $2$ for $u_1$. In
+general $(A_k)_{11}=\dfrac{11\cdot121^k+4}{121^k+4}$ and $(A_k)_{12}=\dfrac{20\cdot11^k}{121^k+4}$.
+
+\ans{w:qr3}
+\[
+Q=\begin{pmatrix}\frac1{\sqrt2}&\frac1{\sqrt6}&-\frac1{\sqrt3}\\[2pt]
+\frac1{\sqrt2}&-\frac1{\sqrt6}&\frac1{\sqrt3}\\[2pt]
+0&\frac2{\sqrt6}&\frac1{\sqrt3}\end{pmatrix},\qquad
+R=\begin{pmatrix}\sqrt2&\frac1{\sqrt2}&\frac1{\sqrt2}\\[2pt]
+0&\frac{\sqrt3}{\sqrt2}&\frac1{\sqrt6}\\[2pt]
+0&0&\frac2{\sqrt3}\end{pmatrix},
+\]
+and $r_{11}r_{22}r_{33}=2=|\det M|$ ($\det M=-2$).
+
+\ans{w:refl} $H=\tfrac15\begin{psmallmatrix}3&-4\\-4&-3\end{psmallmatrix}$. $Hv=(-1,-2)=-v$,
+$H(2,-1)=(2,-1)$ (it lies on the line $v^\T x=0$), $H(5,0)=(3,-4)$, of norm $5$.
+
+\ans{w:choices} $v_+=(-2,4)$ with $\nrm{v_+}^2=20$, and $v_-=(8,4)$ with $\nrm{v_-}^2=80$. The rule
+chooses $v_-$. For $v_-$:
+\[
+H_1=\frac15\begin{pmatrix}-3&-4\\-4&3\end{pmatrix},\qquad
+H_1A=\frac15\begin{pmatrix}-25&-48\\0&11\end{pmatrix},\qquad S=\begin{pmatrix}-1&0\\0&1\end{pmatrix}.
+\]
+For $v_+$:
+\[
+H_1=\frac15\begin{pmatrix}3&4\\4&-3\end{pmatrix},\qquad
+H_1A=\frac15\begin{pmatrix}25&48\\0&-11\end{pmatrix},\qquad S=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
+\]
+
+\ans{w:refl3} $\nrm{a_1}=3$, $v_+=(-2,2,2)$ with $\nrm{v_+}^2=12$, $v_-=(4,2,2)$ with
+$\nrm{v_-}^2=24$. Take $v_-$:
+\[
+H=I-\frac2{24}v_-v_-^\T=\frac13\begin{pmatrix}-1&-2&-2\\-2&2&-1\\-2&-1&2\end{pmatrix}.
+\]
+
+\ans{w:tridiag} $\nrm{a^{(1)}}=5$, $v_+=(-8,4)$ with squared norm $80$, $v_-=(2,4)$ with squared norm
+$20$. Take $v_+$; then $H^{(1)}a^{(1)}=(5,0)$ and
+\[
+H^{(1)}=\frac15\begin{pmatrix}-3&4\\4&3\end{pmatrix},\qquad
+H_1=\frac15\begin{pmatrix}5&0&0\\0&-3&4\\0&4&3\end{pmatrix},\qquad
+H_1CH_1^\T=\begin{pmatrix}1&5&0\\5&3&4\\0&4&9\end{pmatrix},
+\]
+with trace $13=\tr C$.
+
+\ans{w:thm2}
+\[
+M_1=RQ=\begin{pmatrix}\frac32&\frac{\sqrt3}2&0\\[2pt]
+\frac{\sqrt3}2&-\frac16&\frac{2\sqrt2}3\\[2pt]
+0&\frac{2\sqrt2}3&\frac23\end{pmatrix},\qquad\tr M_1=2=\tr M .
+\]
+$Q_{31}=0$: $q_1$ is a multiple of the first column of $M$, whose last entry is zero.
+
+\ans{w:comm2} $B=\begin{psmallmatrix}0&4\\-4&0\end{psmallmatrix}$,
+$BL=\begin{psmallmatrix}16&36\\-12&-16\end{psmallmatrix}$,
+$LB=\begin{psmallmatrix}-16&12\\-36&16\end{psmallmatrix}$,
+$BL-LB=\begin{psmallmatrix}32&24\\24&-32\end{psmallmatrix}$. By (24), $\dot a_1=2b_1^2=32$,
+$\dot a_2=-2b_1^2=-32$, $\dot b_1=b_1(a_2-a_1)=24$.
+
+\ans{w:comm3} $B=\begin{psmallmatrix}0&1&0\\-1&0&1\\0&-1&0\end{psmallmatrix}$ and
+$BL-LB=\begin{psmallmatrix}2&-1&0\\-1&0&1\\0&1&-2\end{psmallmatrix}$. By (24),
+$\dot a_1=2$, $\dot a_2=2(b_2^2-b_1^2)=0$, $\dot a_3=-2$, $\dot b_1=b_1(a_2-a_1)=-1$,
+$\dot b_2=b_2(a_3-a_2)=1$. So $\ddt\tr L=2+0-2=0$ and
+$\ddt\tr L^2=2\sum a_k\dot a_k+4\sum b_k\dot b_k=2(2-2)+4(-1+1)=0$.
+
+\ans{w:rot} $\dot V=\begin{psmallmatrix}-\sin t&\cos t\\-\cos t&-\sin t\end{psmallmatrix}=BV$, $V(0)=I$,
+and $V$ is a rotation.
+$L(t)=\begin{psmallmatrix}\cos2t&-\sin2t\\-\sin2t&-\cos2t\end{psmallmatrix}$, and both $\dot L$ and
+$BL-LB$ equal $\begin{psmallmatrix}-2\sin2t&-2\cos2t\\-2\cos2t&2\sin2t\end{psmallmatrix}$. The
+eigenvalues are $1$ and $-1$ for all $t$ ($\tr L=0$, $\det L=-1$). $L(t)$ has period $\pi$ and does
+not converge.
+
+\ans{w:lemma56} $u_{11}=\tfrac1{\sqrt5}$, $u_{12}=\tfrac2{\sqrt5}$, both nonzero.
+$a_1=11\cdot\tfrac15+1\cdot\tfrac45=3$.
+$b_1^2=8^2\cdot\tfrac15+(-2)^2\cdot\tfrac45=16$, so $b_1=4$.
+$u_{21}=\tfrac{8}{4}\,u_{11}=\tfrac2{\sqrt5}$, $u_{22}=\tfrac{-2}{4}\,u_{12}=-\tfrac1{\sqrt5}$.
+$a_2=11\cdot\tfrac45+1\cdot\tfrac15=9$.
+
+\ans{w:toda2} $u(0)e^{Dt}=\tfrac1{\sqrt5}\bigl(e^{11t},2e^{t}\bigr)$, so
+\[
+u_{11}(t)^2=\frac{e^{20t}}{e^{20t}+4},\qquad u_{12}(t)^2=\frac{4}{e^{20t}+4},
+\]
+\[
+a_1(t)=\frac{11e^{20t}+4}{e^{20t}+4},\qquad a_2(t)=12-a_1(t)=\frac{e^{20t}+44}{e^{20t}+4},\qquad
+b_1(t)=\frac{20e^{10t}}{e^{20t}+4}.
+\]
+Here $b_1^2=a_1a_2-11$, and $b_1>0$ because $b_1(0)=4>0$ and $b_1$ keeps its sign. $a_1(0)=3$,
+$b_1(0)=4$, $\dot a_1(0)=32$, $\dot b_1(0)=24$.
+$L(t)\to\begin{psmallmatrix}11&0\\0&1\end{psmallmatrix}=D$ as $t\to\infty$ and
+$L(t)\to\begin{psmallmatrix}1&0\\0&11\end{psmallmatrix}=D_-$ as $t\to-\infty$.
+
+\ans{w:apart} $b_2(t)=0$ for all $t$ by Lemma~4, and then $\dot a_3=-2b_2^2=0$, so $a_3(t)=5$. The
+entries $a_1,a_2,b_1$ satisfy the equations (24) for $n=2$, so they are the functions of \ref{w:toda2}:
+\[
+L(t)=\begin{pmatrix}a_1(t)&b_1(t)&0\\b_1(t)&a_2(t)&0\\0&0&5\end{pmatrix},\qquad
+L(t)\to\begin{psmallmatrix}11&0&0\\0&1&0\\0&0&5\end{psmallmatrix}\ (t\to\infty),\qquad
+L(t)\to\begin{psmallmatrix}1&0&0\\0&11&0\\0&0&5\end{psmallmatrix}\ (t\to-\infty).
+\]
+The eigenvalues are $11,5,1$, so $D=\begin{psmallmatrix}11&0&0\\0&5&0\\0&0&1\end{psmallmatrix}$, and the
+limit is not $D$. The standing hypothesis that no $b_k$ vanishes fails.
+
+\end{document}

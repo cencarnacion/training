@@ -1,0 +1,923 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\nrm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\DeclareMathOperator{\sgn}{sgn}
+
+% Book results keep the book's labels.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Lax, \emph{Linear Algebra and Its Applications} (2nd ed.), Chapter 15\\[2pt]
+\large Linear Mappings Between Normed Linear Spaces\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma and theorem of Chapter~15 (book pp.~229--236) is stated with Lax's own label
+(Lemma~1, Theorem~6, equation~(18)$'$, \dots). Earlier chapters are cited as
+``Ch.~14, Theorem~2''. Lax's Chapter~15 has no section headings, so the sections below are
+topical and follow the order of the text. After each result the book's
+argument is outlined when it has steps worth separating. Every step the book skips (``it is easy to
+see'', ``obvious'', ``it follows'', or a result stated as a book exercise) is marked
+like \gapref{gap:lemma1} and points to a numbered \emph{gap exercise}. Gap exercises
+are numbered consecutively through the chapter. Doing all of them gives complete proofs from
+earlier material.
+
+Where a gap is one of Lax's exercises it is marked ``(= Book Ex.~$n$)'', with
+``(solution in book appendix)'' when Lax's \emph{Solutions of Selected Exercises} covers it. The two sections
+before the answers list claims made but proved elsewhere and cross-reference the book's exercises.
+
+\textbf{Standing assumptions.} $X$, $Y$, $Z$ are \emph{finite-dimensional} normed linear spaces over the reals
+(over $\C$ in Book Ex.~8). From Ch.~14 we use: all norms on a finite-dimensional space are equivalent (Theorem~2);
+completeness and local compactness (Theorem~3); the dual norm $\abs l'$ of (23), the inequality
+$\abs{l(x)}\le\abs l'\abs x$ (24), and Theorem~7(ii) in the form $\abs x=\max_{\abs l'=1}l(x)$ (29); and Theorem~8, the
+norm of $X''$ is the norm of $X$. From Ch.~3 we use the transpose and Corollary~B of the rank--nullity theorem: a
+linear map between spaces of the same finite dimension that is one-to-one is onto. From Ch.~7 we use Theorem~18,
+$\lim\nrm{A^j}^{1/j}=r(A)$ for the Euclidean operator norm.
+
+\textbf{Notation.} As in the book, $\abs{\ }$ denotes the norm in $X$, in $Y$, and the induced norm of a linear
+map, although these have nothing to do with each other. $\abs x_\infty$, $\abs x_1$, $\abs x_2$ are the norms (3), (5),
+(4) of Ch.~14. $(l,x)=l(x)$ is the bilinear pairing of $X'$ and $X$ (Ch.~2); $T'$ is the transpose of $T$ and
+$\abs l'$ the dual norm, so in $\abs{T'l}'$ the two primes mean different things.
+
+\textbf{Misprints.} There are a few, among them a wrong sign in Book Ex.~4 and a wrong equation number in Book
+Ex.~7. Each is corrected where it occurs and is listed again in the final section.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: concrete examples (explicit $2\times2$
+matrices and the norms $\abs x_\infty$, $\abs x_1$, $\abs x_2$ on $\R^2$) on which you compute the objects of the
+section and check its statements by hand. They need only the definitions and statements of the section, so read
+those first, do the warm-ups, and then start on the proofs. One matrix recurs through the chapter:
+$T=\begin{psmallmatrix}2&1\\0&1\end{psmallmatrix}$. Answers are in the last section; the numerical answers were checked by
+machine.
+
+%======================================================================
+\section{Every linear map is bounded}
+%======================================================================
+
+\subsection*{Warm-ups}
+Throughout the warm-ups of this chapter
+\[
+T=\begin{pmatrix}2&1\\0&1\end{pmatrix},\qquad Tx=(2x_1+x_2,\ x_2),
+\]
+is a map of $\R^2$ into $\R^2$, and $e_1=(1,0)$, $e_2=(0,1)$.
+
+\begin{warm}[The constant $k$ of (3)]\label{w:kconst}
+Take the basis $e_1,e_2$ in (2), so that $\abs x_\infty=\max(\abs{x_1},\abs{x_2})$. Compute $k=\abs{Te_1}+\abs{Te_2}$
+when the norm in the target space is (a) $\abs\cdot_\infty$, (b) $\abs\cdot_1$, (c) $\abs\cdot_2$. In each case
+check (3) on the vectors $x=(1,1)$ and $x=(1,-1)$, and say whether equality holds.
+\end{warm}
+
+\begin{warm}[Another basis]\label{w:kbasis}
+Now use the basis $b_1=(1,1)$, $b_2=(1,-1)$ in (2).
+\begin{enumerate}[(a)]
+\item Find the coordinates $a_1,a_2$ of $x=(x_1,x_2)$ and show that $\max(\abs{a_1},\abs{a_2})=\frac12\abs x_1$. So the
+norm called $\abs x_\infty$ in (3) is here half the $1$-norm.
+\item With $\abs\cdot_\infty$ in the target space compute $k=\abs{Tb_1}+\abs{Tb_2}$. What does (3) say? Is it an
+equality for $x=e_1$?
+\item From (b) and $\abs x_1\le2\abs x_\infty$ get a constant $c$ in (1) for the max norm in both spaces. Compare
+with the constant from Warm-up~\ref{w:kconst}(a).
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Differentiation on polynomials of low degree]\label{w:polyderiv}
+Let $X$ be the space of polynomials $p(t)=a+bt$ with $\abs p=\max_{0\le t\le1}\abs{p(t)}$, and let $D$ map $p$ to its
+derivative, the constant $b$, with $\abs b$ as norm.
+\begin{enumerate}[(a)]
+\item Show $\abs p=\max(\abs a,\abs{a+b})$ and that (1) holds for $D$ with $c=2$. Find a $p$ with $\abs{Dp}=2\abs p$.
+\item In the space of polynomials of degree at most $2$, with the same norm for $p$ and for its derivative, take
+$p(t)=8t^2-8t+1$. Compute $\abs p$ and $\abs{p'}$. What does this say about the constant in (1) there?
+\end{enumerate}
+\end{warm}
+
+\begin{result}{Lemma 1}
+For any linear map $T:X\to Y$ there is a constant $c$ such that for all $x$ in $X$
+\[
+\abs{Tx}\le c\abs x .\tag{1}
+\]
+\end{result}
+
+\begin{outline}
+Express $x$ with respect to a basis $\{x_j\}$: $x=\sum a_jx_j$ (2). Then $Tx=\sum a_jTx_j$, and by the properties of
+the norm in $Y$, $\abs{Tx}\le\sum\abs{a_j}\abs{Tx_j}$. ``From this we deduce'' that
+\[
+\abs{Tx}\le k\abs x_\infty ,\qquad\abs x_\infty=\max_j\abs{a_j},\quad k=\sum\abs{Tx_j}.\tag{3}
+\]
+$\abs{\ }_\infty$ is a norm (Ch.~14). Since all norms are equivalent (Ch.~14, Theorem~2),
+$\abs x_\infty\le\mathrm{const}\,\abs x$, and (1) follows from (3) \gapref{gap:lemma1}.
+\end{outline}
+
+\begin{gap}[Filling in Lemma 1; (d) = Book Ex.~1 (solution in book appendix)]\label{gap:lemma1}
+\begin{enumerate}[(a)]
+\item Here $\abs x_\infty$ is the maximum of the coordinates of $x$ in the basis $\{x_j\}$. Show that it is a norm on
+$X$ (Ch.~14, (3), transported by the isomorphism $a\mapsto\sum a_jx_j$).
+\item Which properties of the norm give $\abs{Tx}\le\sum\abs{a_j}\abs{Tx_j}$? Deduce (3).
+\item Write out the last step: if $\abs x_\infty\le c_1\abs x$ for all $x$, then (1) holds with $c=kc_1$.
+\item (Ex.~1.) Show that every linear map $T:X\to Y$ is continuous: if $\lim x_n=x$, then $\lim Tx_n=Tx$.
+\emph{Hint:} apply (1) to $x_n-x$. More precisely, $\abs{Tx-Ty}\le c\abs{x-y}$.
+\item Taking $Y=\R$ with the absolute value as norm, recover Ch.~14, Theorem~6 and Corollary~6$'$.
+\item (Lemma~1 fails in infinite dimensions.) On the space of real polynomials with the norm
+$\abs p=\max_{0\le t\le1}\abs{p(t)}$, let $T$ be differentiation. Show $\abs{t^n}=1$ and $\abs{T(t^n)}=n$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The norm of a linear map}
+%======================================================================
+
+\subsection*{Warm-ups}
+Formula (23) for the norm of a matrix comes only in Section~7. Until then compute every norm from (4): find a
+constant $c$ with $\abs{Tx}\le c\abs x$ for all $x$ and a vector at which equality holds. The matrix $T$ is that of
+Section~1.
+
+\begin{warm}[The norm of $T$ for the max norm]\label{w:normmax}
+With $\abs\cdot_\infty$ in both spaces, show $\abs{Tx}_\infty\le3\abs x_\infty$ and find a vector with equality. What
+is $\abs T$?
+\end{warm}
+
+\begin{warm}[The norm of $T$ for the $1$-norm]\label{w:normone}
+With $\abs\cdot_1$ in both spaces, show $\abs{Tx}_1\le2\abs x_1$ and find a vector with equality. What is $\abs T$?
+\end{warm}
+
+\begin{warm}[The Euclidean norm of $T$]\label{w:normeuc}
+With $\abs\cdot_2$ in both spaces the norm of $T$ is the square root of the largest eigenvalue of $T^*T$ (Ch.~8,
+Theorem~13). Compute it, exactly and to three decimals. So the same map has three different norms.
+\end{warm}
+
+\begin{warm}[The identity between different norms]\label{w:normid}
+Let $I$ be the identity map of $\R^2$. Find $\abs I$ when the norms in domain and target are, in this order:
+$\abs\cdot_\infty$ and $\abs\cdot_1$; $\abs\cdot_1$ and $\abs\cdot_\infty$; $\abs\cdot_\infty$ and $\abs\cdot_2$;
+$\abs\cdot_2$ and $\abs\cdot_\infty$; $\abs\cdot_1$ and $\abs\cdot_2$; $\abs\cdot_2$ and $\abs\cdot_1$.
+\end{warm}
+
+\begin{warm}[The norm of a linear function]\label{w:normfunc}
+Let $l(x)=3x_1-4x_2$, a map of $\R^2$ into $\R$ (with the absolute value as norm). Find $\abs l$ by (4)$'$ when
+$\R^2$ carries $\abs\cdot_\infty$, $\abs\cdot_1$, $\abs\cdot_2$, and in each case a unit vector at which the supremum
+is attained.
+\end{warm}
+
+\begin{warm}[Theorem 2 on examples]\label{w:normthm2}
+Use $\abs\cdot_\infty$ in both spaces. Let $S=\begin{psmallmatrix}0&-1\\0&1\end{psmallmatrix}$ and
+$S'=\begin{psmallmatrix}1&1\\0&0\end{psmallmatrix}$. Compute $\abs S$, $\abs{S'}$, $\abs{T+S}$, $\abs{T+S'}$ and
+$\abs{-2T}$. In which of the two sums is subadditivity an equality?
+\end{warm}
+
+\begin{defn}{Definition (norm of a linear map), (4), (4)$'$}
+The \emph{norm} of the linear map $T:X\to Y$, denoted $\abs T$, is
+\[
+\abs T=\sup_{x\ne0}\frac{\abs{Tx}}{\abs x}.\tag{4}
+\]
+\emph{Remark 1.} It follows from (1) that $\abs T$ is finite.
+\emph{Remark 2.} ``It is easy to see'' that $\abs T$ is the \emph{smallest value} we can choose for $c$ in inequality
+(1). Because of the homogeneity of norms, (4) can be phrased as
+\[
+\abs T=\sup_{\abs x=1}\abs{Tx} .\tag{4$'$}
+\]
+\end{defn}
+
+This is the analogue of the norm of a mapping of one Euclidean space into another, defined in Ch.~7.
+
+\begin{gap}[Remarks 1 and 2, and (4)$'$]\label{gap:normdef}
+\begin{enumerate}[(a)]
+\item Prove Remark~1 and Remark~2: $\abs{Tx}\le\abs T\abs x$ for all $x$, and if $\abs{Tx}\le c\abs x$ for all $x$
+then $c\ge\abs T$.
+\item Derive (4)$'$ from (4). Show also $\abs T=\sup_{\abs x\le1}\abs{Tx}$.
+\item Show that the supremum in (4)$'$ is a maximum. \emph{Hint:} $x\mapsto\abs{Tx}$ satisfies
+$\bigl|\abs{Tx}-\abs{Ty}\bigr|\le c\abs{x-y}$; use the local compactness of $X$ (Ch.~14, Theorem~3(ii)).
+\item For $Y=\R$, check that $\abs T$ is the dual norm $\abs l'$ of Ch.~14, (23).
+\item Show $\abs I=1$ for the identity map of $X\ne\{0\}$, when the same norm is used in domain and target. What is
+the norm of the identity as a map from $(\R^n,\abs\cdot_\infty)$ to $(\R^n,\abs\cdot_1)$? (\emph{Answer:} $n$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 2}
+$\abs T$ as defined in (4) and (4)$'$ is a norm in the linear space of all linear mappings of $X$ into $Y$.
+\end{result}
+
+\begin{outline}
+\emph{Positivity:} if $T$ is nonzero, then $Tx_0\ne0$ for some $x_0\ne0$, and by (4)
+$\abs T\ge\abs{Tx_0}/\abs{x_0}>0$.
+\emph{Subadditivity:} by (4)$'$, for two mappings $S$, $T$ of $X\to Y$,
+\[
+\abs{T+S}=\sup_{\abs x=1}\abs{(T+S)x}\le\sup_{\abs x=1}(\abs{Tx}+\abs{Sx})
+\le\sup_{\abs x=1}\abs{Tx}+\sup_{\abs x=1}\abs{Sx}=\abs T+\abs S .
+\]
+The crux is that the supremum of a sum of two functions is at most the sum of the separate suprema.
+\emph{Homogeneity} is ``obvious'' \gapref{gap:thm2}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 2]\label{gap:thm2}
+\begin{enumerate}[(a)]
+\item Prove the ``crux'': $\sup(f+g)\le\sup f+\sup g$ for real functions $f$, $g$ on a common set.
+\item Prove homogeneity, $\abs{kT}=\abs k\abs T$, and $\abs0=0$.
+\item The linear maps $X\to Y$ form a linear space of dimension $(\dim X)(\dim Y)$ (Ch.~3). Conclude from Ch.~14,
+Theorems~2 and~3: any two norms on this space are equivalent, and it is complete and locally compact. In
+particular, the operator norms belonging to different choices of norms in $X$ and $Y$ are equivalent. This is used in
+Ex.~\ref{gap:conv} and Ex.~\ref{gap:specrad}.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The norm of the transpose}
+%======================================================================
+
+\subsection*{Warm-ups}
+Here $X=Y=\R^2$ with the norm $\abs\cdot_\infty$, and $T$ is the matrix of Section~1. A linear function on $\R^2$ is
+$l=(l_1,l_2)$ with $(l,x)=l_1x_1+l_2x_2$, and the dual norm of $\abs\cdot_\infty$ is $\abs l'=\abs{l_1}+\abs{l_2}$
+(Ch.~14).
+
+\begin{warm}[Computing $T'l$]\label{w:transl}
+For $l=(1,-1)$ write $(l,Tx)$ as a linear function of $x$ and read off $T'l$ from (5). Then find $T'l$ for general
+$l=(l_1,l_2)$. What is the matrix of $T'$?
+\end{warm}
+
+\begin{warm}[The dual norm from (7)]\label{w:dualnorm}
+For $m=(2,0)$ and for $m=(3,-4)$ compute $\sup(m,x)$ over $\abs x_\infty=1$ directly, and compare with
+$\abs{m_1}+\abs{m_2}$.
+\end{warm}
+
+\begin{warm}[Theorem 3 for the max norm]\label{w:transmax}
+Using Warm-up~\ref{w:transl}, show $\abs{T'l}'\le3\abs l'$ and find an $l$ with equality. Compare $\abs{T'}$ with
+$\abs T$ from Warm-up~\ref{w:normmax}.
+\end{warm}
+
+\begin{warm}[Theorem 3 for the $1$-norm]\label{w:transone}
+Now let $X=Y=\R^2$ carry $\abs\cdot_1$, whose dual norm is $\abs l'=\max(\abs{l_1},\abs{l_2})$. Show
+$\abs{T'l}'\le2\abs l'$, find an $l$ with equality, and compare with Warm-up~\ref{w:normone}.
+\end{warm}
+
+\begin{result}{Recall (5)--(8)}
+For a mapping $T$ of a linear space $X$ into $Y$, the \emph{transpose} $T'$ maps $Y'$ into $X'$; it is defined by
+Ch.~3, equation (9):
+\[
+(T'l,x)=(l,Tx),\tag{5}
+\]
+where $x$ is any vector in $X$ and $l$ any element of $Y'$. The pairing $(l,y)$ on the right is that of $Y$ and $Y'$;
+the pairing $(m,x)$ on the left is that of $X$ and $X'$. Relation (5) is symmetric between $T$ and $T'$, and
+\[
+T''=T,\tag{6}
+\]
+just as $X''$ is $X$ and $Y''$ is $Y$ (Ch.~3). The dual norm in $X'$ (Ch.~14) is, for $m$ in $X'$,
+\[
+\abs m'=\sup_{\abs x=1}(m,x).\tag{7}
+\]
+The dual norm for $l$ in $Y'$ is defined similarly as $\sup(l,y)$, $\abs y=1$; from this definition (see Ch.~14, (24))
+\[
+(l,y)\le\abs l'\abs y .\tag{8}
+\]
+\end{result}
+
+\begin{result}{Theorem 3}
+Let $T$ be a linear mapping from a normed linear space $X$ into another normed linear space $Y$, $T'$ its transpose,
+mapping $Y'$ into $X'$. Then
+\[
+\abs{T'}=\abs T,\tag{9}
+\]
+where $X'$ and $Y'$ are equipped with the dual norms.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Apply (7) to $m=T'l$: $\abs{T'l}'=\sup_{\abs x=1}(T'l,x)$. By (5) this is $\sup_{\abs x=1}(l,Tx)$.
+\item By (8) with $y=Tx$: $\abs{T'l}'\le\sup_{\abs x=1}\abs l'\abs{Tx}$. By (4)$'$: $\abs{T'l}'\le\abs l'\abs T$.
+\item By definition (4) of the norm of $T'$, this implies $\abs{T'}\le\abs T$ (10).
+\item Replace $T$ by $T'$ in (10): $\abs{T''}\le\abs{T'}$ (10)$'$.
+\item By (6), $T''=T$, and by Ch.~14, Theorem~8, the norms in $X''$ and $Y''$, the spaces between which $T''$ acts, are
+the same as the norms in $X$ and $Y$. So $\abs{T''}=\abs T$, and (10), (10)$'$ give (9) \gapref{gap:transpose}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+In step~2 the book (p.~232) prints ``$\abs{T'l}\le\abs l'\abs T$'', without the prime of the dual norm on the left;
+it is $\abs{T'l}'$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 3]\label{gap:transpose}
+\begin{enumerate}[(a)]
+\item Formula (7) has no absolute value, while Ch.~14, (23) has. Show that they agree: on the unit sphere,
+$\sup(m,x)=\sup\abs{(m,x)}$, because $x$ may be replaced by $-x$.
+\item Derive (8) from Ch.~14, (24).
+\item Carry out steps 1--3, noting where each of (4), (4)$'$, (5), (7), (8) is used.
+\item In step~5, $T''$ maps $X''$ into $Y''$, with the norms induced by the dual norms of $X'$ and $Y'$. State precisely
+how Ch.~14, Theorem~8 and (6) give $\abs{T''}=\abs T$.
+\item (Direct proof of $\abs T\le\abs{T'}$, avoiding second duals.) Given $x$, choose by Ch.~14, Theorem~7(ii) an $l$ in
+$Y'$ with $\abs l'=1$ and $(l,Tx)=\abs{Tx}$. Then
+$\abs{Tx}=(T'l,x)\le\abs{T'l}'\abs x\le\abs{T'}\abs x$.
+\item Show the symmetric formula
+$\abs T=\max\{(l,Tx):\abs x=1,\ \abs l'=1\}=\abs{T'}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Products}
+%======================================================================
+
+\subsection*{Warm-ups}
+All norms here are for $\abs\cdot_\infty$ in every space unless stated otherwise, and $T$ is the matrix of
+Section~1, with $\abs T=3$ (Warm-up~\ref{w:normmax}).
+
+\begin{warm}[The inequality (11), strict and not]\label{w:prodstrict}
+Let $S=\begin{psmallmatrix}1&0\\1&1\end{psmallmatrix}$ and $E=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$. Compute
+$\abs S$, $\abs E$, the products $ST$, $TS$, $TE$ and their norms. In which cases is (11) an equality?
+\end{warm}
+
+\begin{warm}[Powers of $T$]\label{w:prodpowers}
+Compute $T^2$ and $T^3$, guess $T^n$, and find $\abs{T^n}$. Compare with $\abs T^n$ for $n=1,2,3$. Repeat with
+$\abs\cdot_1$ in place of $\abs\cdot_\infty$, where $\abs T=2$ (Warm-up~\ref{w:normone}).
+\end{warm}
+
+\begin{warm}[A rotation]\label{w:prodrot}
+Let $Q=\frac1{\sqrt2}\begin{psmallmatrix}1&-1\\1&1\end{psmallmatrix}$, the rotation by $45^\circ$. Compute $\abs Q$,
+$Q^2$ and $\abs{Q^2}$ for the max norm, and compare $\abs{Q^2}$ with $\abs Q^2$. What are the two norms for
+$\abs\cdot_2$?
+\end{warm}
+
+Let $T$ be a linear map of $X$ into $Y$ and $S$ a linear map of $Y$ into $Z$. The \emph{product} $ST$ is the
+composite mapping, $T$ followed by $S$ (Ch.~3).
+
+\begin{result}{Theorem 4}
+Suppose $X$, $Y$ and $Z$ above are normed linear spaces; then
+\[
+\abs{ST}\le\abs S\abs T .\tag{11}
+\]
+\end{result}
+
+\begin{outline}
+By definition (4), $\abs{Sy}\le\abs S\abs y$ and $\abs{Tx}\le\abs T\abs x$ (12). Hence
+$\abs{STx}\le\abs S\abs{Tx}\le\abs S\abs T\abs x$ (13). Applying definition (4) to $ST$ gives (11)
+\gapref{gap:product}.
+\end{outline}
+
+\begin{gap}[Theorem 4 and consequences]\label{gap:product}
+\begin{enumerate}[(a)]
+\item Write out the last step: (13) says $c=\abs S\abs T$ is admissible in (1) for the map $ST$; apply Remark~2.
+\item Show $\abs{T^n}\le\abs T^n$ for $T:X\to X$ and $n\ge1$. (This is used in the proof of Theorem~6.)
+\item Show that (11) can be a strict inequality: for
+$N=\begin{psmallmatrix}0&1\\0&0\end{psmallmatrix}$, $N^2=0$ while $\abs N\ne0$ in any norm.
+\item Let $T:X\to Y$ be invertible. Show $\abs{T^{-1}}\abs T\ge1$ when $X=Y$ carry the same norm, and in general
+\[
+\frac1{\abs{T^{-1}}}=\min_{\abs x=1}\abs{Tx}.
+\]
+\emph{Hint:} $\abs{T^{-1}}=\sup_{y\ne0}\abs{T^{-1}y}/\abs y=\sup_{x\ne0}\abs x/\abs{Tx}$, substituting $y=Tx$.
+So $\abs{Tx}\ge\abs x/\abs{T^{-1}}$ for all $x$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Maps close to an invertible map are invertible}
+%======================================================================
+
+\subsection*{Warm-ups}
+$T=\begin{psmallmatrix}2&1\\0&1\end{psmallmatrix}$ is invertible, with
+$T^{-1}=\begin{psmallmatrix}1/2&-1/2\\0&1\end{psmallmatrix}$.
+
+\begin{warm}[The number $k$ of (14)]\label{w:invk}
+Compute $\abs{T^{-1}}$ and $k$ for the max norm, and again for the $1$-norm (the same norm in both spaces each
+time).
+\end{warm}
+
+\begin{warm}[A nearby map]\label{w:invnear}
+Let $S=\begin{psmallmatrix}2&1\\1/2&1\end{psmallmatrix}$. Compute $\abs{S-T}$ for the max norm and check (14). Verify
+the conclusion of Theorem~5 by computing $\det S$ and $S^{-1}$. What is $\abs{S^{-1}}$?
+\end{warm}
+
+\begin{warm}[The bound (14) cannot be improved: max norm]\label{w:invsharpmax}
+Let $S_0=\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$. Compute $\abs{S_0-T}$ for the max norm. Is $S_0$ invertible?
+Which hypothesis of Theorem~5 fails, and by how much?
+\end{warm}
+
+\begin{warm}[The bound (14) cannot be improved: $1$-norm]\label{w:invsharpone}
+Let $S_1=\begin{psmallmatrix}2&1\\2/3&1/3\end{psmallmatrix}$. Compute $\abs{S_1-T}$ for the $1$-norm and for the max
+norm, and compare each with the corresponding $k$ of Warm-up~\ref{w:invk}. Find a nonzero $x$ with $S_1x=0$.
+\end{warm}
+
+\begin{defn}{Definition (invertible)}
+A mapping $T$ of one linear space $X$ into another $Y$ is \emph{invertible} if it maps $X$ \emph{onto} $Y$ and is
+\emph{one-to-one}. In this case $T$ has an \emph{inverse}, denoted $T^{-1}$.
+\end{defn}
+
+The next theorem extends Ch.~7, Theorem~15 from Euclidean to normed linear spaces.
+
+\begin{result}{Theorem 5}
+Let $X$ and $Y$ be finite-dimensional normed linear spaces of the same dimension, and let $T$ be a linear mapping of
+$X$ into $Y$ that is invertible. Let $S$ be another linear map of $X$ into $Y$ that does not differ too much from $T$
+in the sense that
+\[
+\abs{S-T}<k,\qquad k=\frac1{\abs{T^{-1}}}.\tag{14}
+\]
+Then $S$ is invertible.
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item \emph{$S$ is one-to-one.} Suppose that for some $x_0\ne0$, $Sx_0=0$ (15). Then $Tx_0=(T-S)x_0$, and since $T$
+is invertible, $x_0=T^{-1}(T-S)x_0$. By Theorem~4 and (14), and since $\abs{x_0}>0$,
+\[
+\abs{x_0}\le\abs{T^{-1}}\abs{T-S}\abs{x_0}<\abs{T^{-1}}k\abs{x_0}=\abs{x_0},
+\]
+a contradiction.
+\item \emph{$S$ is onto.} By Ch.~3, Corollary~B, a mapping of a linear space $X$ into another linear space of the same
+dimension that is one-to-one is onto \gapref{gap:thm5}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+The book (p.~233, twice) cites ``Corollary~B of Theorem~1'' of Chapter~3. In Chapter~3, Corollaries~A and~B follow
+Theorem~2 (the rank--nullity theorem), from which they are derived.
+\end{remark}
+
+\begin{result}{Remark of the text}
+Theorem~5 holds for normed linear spaces that are not finite-dimensional, provided that they are complete.
+Corollary~B of Ch.~3 does not hold in spaces of infinite dimension; so a different, more direct argument is needed to
+invert $S$. It is given by Theorem~6 together with Book Ex.~4.
+\end{result}
+
+\begin{gap}[Filling in Theorem 5]\label{gap:thm5}
+\begin{enumerate}[(a)]
+\item Justify each step of the displayed chain in step~1, and explain where $\abs{x_0}>0$ is needed.
+\item (A quantitative version.) Using Ex.~\ref{gap:product}(d), show
+$\abs{Sx}\ge\abs{Tx}-\abs{(T-S)x}\ge(k-\abs{S-T})\abs x$ for all $x$. Deduce again that $S$ is one-to-one, and that
+\[
+\abs{S^{-1}}\le\frac1{k-\abs{S-T}}=\frac{\abs{T^{-1}}}{1-\abs{T^{-1}}\abs{S-T}} .
+\]
+\item Why is ``one-to-one'' the same as ``$Sx_0=0$ only for $x_0=0$'', and how does Corollary~B give ``onto''?
+\item (The bound (14) is sharp.) Choose $x$ with $\abs x=1$ and $\abs{Tx}=k$ (Ex.~\ref{gap:product}(d)), and by
+Ch.~14, Theorem~7(ii) a linear function $l$ on $X$ with $\abs l'=1$, $l(x)=1$. Define $Su=Tu-l(u)Tx$. Show $Sx=0$,
+so $S$ is not invertible, and $\abs{S-T}=k$. So $1/\abs{T^{-1}}$ is exactly the distance from $T$ to the set of
+noninvertible maps.
+\item (Inversion is continuous.) For $S$ as in (14) verify $S^{-1}-T^{-1}=S^{-1}(T-S)T^{-1}$ and deduce
+$\abs{S^{-1}-T^{-1}}\le\dfrac{\abs{T^{-1}}^2\abs{S-T}}{1-\abs{T^{-1}}\abs{S-T}}$. So $S_n\to T$ in the sense of (16) below
+implies $S_n^{-1}\to T^{-1}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Convergence of maps. The geometric series}
+%======================================================================
+
+\subsection*{Warm-ups}
+All norms here are for $\abs\cdot_\infty$ on $\R^2$.
+
+\begin{warm}[A geometric series]\label{w:geomseries}
+Let $R=\begin{psmallmatrix}0&1/2\\1/4&0\end{psmallmatrix}$. Compute $\abs R$ and $R^2$. Write the partial sums
+$T_n=\sum_0^nR^k$ for $n=0,1,2,3$. Use $R^2$ to sum the series (18)$'$ in closed form, and check that the sum is
+the inverse of $S=I-R$.
+\end{warm}
+
+\begin{warm}[Convergence in the sense of (16)]\label{w:geomconv}
+For the series of Warm-up~\ref{w:geomseries} compute $\abs{S^{-1}-T_n}$ for $n=0,1,2,3$. By what factor does it
+drop every two steps? Also compute $\abs{S^{-1}}$.
+\end{warm}
+
+\begin{warm}[Book Ex.~5 on an example]\label{w:geompower}
+Let $R=\begin{psmallmatrix}0&2\\1/8&0\end{psmallmatrix}$. Compute $\abs R$, $R^2$ and $\abs{R^2}$. Does (17) hold? Does
+(22) hold, and for which $m$? Sum $\sum_0^\infty R^k$ in closed form and check that it is the inverse of $I-R$.
+\end{warm}
+
+\begin{warm}[Book Ex.~4 on an example]\label{w:geomfive}
+Take $T=\begin{psmallmatrix}2&1\\0&1\end{psmallmatrix}$ and $S=\begin{psmallmatrix}2&1\\1/2&1\end{psmallmatrix}$ as in
+Warm-up~\ref{w:invnear}. Compute $R=T^{-1}(T-S)$ and $\abs R$, and check $S=T(I-R)$. Compute $R^2$, express $R^k$
+through $R$, and sum $\sum_0^\infty R^k$. Then compute $S^{-1}=\bigl(\sum_0^\infty R^k\bigr)T^{-1}$ and compare
+with Warm-up~\ref{w:invnear}.
+\end{warm}
+
+\begin{warm}[When (17) fails]\label{w:geomfail}
+Let $R=\begin{psmallmatrix}0&1\\1&0\end{psmallmatrix}$. Compute $\abs R$ and $R^2$. Is $I-R$ invertible? What do
+the partial sums $T_n$ do as $n\to\infty$?
+\end{warm}
+
+\begin{defn}{Definition (convergence of linear maps), (16)}
+Let $X$, $Y$ be a pair of finite-dimensional normed linear spaces. A sequence $\{T_n\}$ of linear maps of $X$ into $Y$
+is said to \emph{converge} to the linear map $T$, denoted $\lim_{n\to\infty}T_n=T$, if
+\[
+\lim_{n\to\infty}\abs{T_n-T}=0 .\tag{16}
+\]
+\end{defn}
+
+\begin{gap}[Convergence in norm and pointwise convergence; (b) = Book Ex.~2]\label{gap:conv}
+\begin{enumerate}[(a)]
+\item Check that (16) is convergence in the sense of Ch.~14 in the normed linear space of all linear maps $X\to Y$
+(Theorem~2). Show that (16) implies $\abs{T_nx-Tx}\to0$ for every $x$ in $X$.
+\item (Ex.~2.) Show conversely that if $\abs{T_nx-Tx}\to0$ for every $x$ in $X$, then $\abs{T_n-T}\to0$.
+\emph{Hint:} apply (3) to the map $T_n-T$: with a basis $x_1,\dots,x_d$ of $X$,
+$\abs{(T_n-T)x}\le\abs x_\infty\sum_j\abs{(T_n-T)x_j}\le c_1\abs x\sum_j\abs{(T_n-T)x_j}$. So
+$\abs{T_n-T}\le c_1\sum_j\abs{(T_n-T)x_j}$, a finite sum of sequences tending to zero.
+\item Show that $T_n\to T$ iff each entry of the matrix of $T_n$ (in fixed bases of $X$ and $Y$) converges to the
+corresponding entry of the matrix of $T$.
+\item Where is finite dimensionality used in (b)? (Outside the book: in the space $\ell^2$ of square-summable
+sequences, the projections $P_n$ onto the first $n$ coordinates satisfy $P_nx\to x$ for every $x$, yet
+$\abs{P_n-I}=1$ for all $n$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 6}
+Let $X$ be a normed finite-dimensional linear space, $R$ a linear map of $X$ into itself whose norm is less than $1$:
+\[
+\abs R<1 .\tag{17}
+\]
+Then
+\[
+S=I-R\tag{18}
+\]
+is invertible, and
+\[
+S^{-1}=\sum_0^\infty R^k .\tag{18$'$}
+\]
+\end{result}
+
+\begin{outline}
+\begin{enumerate}[1.]
+\item Denote $\sum_0^nR^k$ as $T_n$ and $T_nx$ as $y_n$. Claim: $\{y_n\}$ is a Cauchy sequence. For $j<n$,
+$y_n-y_j=T_nx-T_jx=\sum_{j+1}^nR^kx$, so by the triangle inequality
+$\abs{y_n-y_j}\le\sum_{j+1}^n\abs{R^kx}$ (19).
+\item Using repeatedly the multiplicative property (11), $\abs{R^k}\le\abs R^k$. So
+$\abs{R^kx}\le\abs{R^k}\abs x\le\abs R^k\abs x$, and (19) gives
+\[
+\abs{y_n-y_j}\le\Bigl(\sum_{j+1}^n\abs R^k\Bigr)\abs x .\tag{20}
+\]
+\item Since $\abs R<1$, the right side of (20) tends to zero as $n$ and $j$ tend to $\infty$. So
+$y_n=T_nx=\sum_0^nR^kx$ is a Cauchy sequence.
+\item By Ch.~14, Theorem~3, every Cauchy sequence in a finite-dimensional normed linear space has a limit. Define
+$Tx=\lim_{n\to\infty}T_nx$ (21).
+\item Claim: $T$ is the inverse of $I-R$. By Book Ex.~1 the mapping $I-R$ is continuous, so by (21)
+$(I-R)Tx=\lim_{n\to\infty}(I-R)T_nx$. Since $T_n=\sum_0^nR^k$,
+\[
+(I-R)T_nx=(I-R)\sum_0^nR^kx=x-R^{n+1}x .
+\]
+As $n\to\infty$ the left side tends to $(I-R)Tx$ and the right side tends to $x$ \gapref{gap:neumann}.
+\end{enumerate}
+\end{outline}
+
+\begin{remark}
+Misprints in the proof (pp.~234--235). The book first writes the difference as $y_n-y_l$ (``as $n$ and $l$ tend to
+$\infty$'') and sums from $j+1$; from (19) on it writes $y_n-y_j$. The index $l$ should be $j$ throughout. After (20)
+it writes $y_n=T_nx=\sum_0^nR^nx$; the summand is $R^kx$. In the display for $(I-R)Tx$ it prints $(1-R)$ for $(I-R)$.
+\end{remark}
+
+\begin{gap}[Filling in Theorem 6; (f) = Book Ex.~3 (solution in book appendix)]\label{gap:neumann}
+\begin{enumerate}[(a)]
+\item Sum the geometric series: $\sum_{j+1}^n\abs R^k\le\dfrac{\abs R^{j+1}}{1-\abs R}$. Conclude step~3.
+\item Show that $T$ defined by (21) is a linear map: the limit of a sum is the sum of the limits, and likewise for scalar multiples.
+\item Justify $(I-R)Tx=\lim(I-R)T_nx$ by Ex.~\ref{gap:lemma1}(d), and verify the telescoping identity
+$(I-R)T_n=I-R^{n+1}$. Why does $R^{n+1}x\to0$?
+\item The book's step~5 proves $(I-R)T=I$ only. Complete the proof that $T$ is the inverse of $I-R$ in two ways:
+(1) show $T_n(I-R)=I-R^{n+1}$ as well, hence $T(I-R)=I$; (2) $(I-R)T=I$ shows that $I-R$ maps $X$ onto $X$, and a map
+of a finite-dimensional space onto itself is one-to-one (Ch.~3). Only (1) survives in infinite dimensions.
+\item (Direct proof that $I-R$ is invertible.) If $(I-R)x=0$ then $\abs x=\abs{Rx}\le\abs R\abs x$, so $x=0$; now
+use Ch.~3, Corollary~B. This is Theorem~5 with $Y=X$, $T=I$ and $S=I-R$: check that (14) becomes (17).
+\item (Ex.~3.) Show that $T_n=\sum_0^nR^k$ converges to $S^{-1}$ in the sense of definition (16). \emph{Hint:}
+multiply $(I-R)T_n=I-R^{n+1}$ on the left by $S^{-1}$: $T_n=S^{-1}-S^{-1}R^{n+1}$, so
+$\abs{T_n-S^{-1}}\le\abs{S^{-1}}\abs R^{n+1}$. (Alternatively use Ex.~\ref{gap:conv}(b).) This gives a meaning to the
+infinite sum in (18)$'$.
+\item Show $\abs{S^{-1}}\le\dfrac1{1-\abs R}$ and $\abs{S^{-1}-T_n}\le\dfrac{\abs R^{n+1}}{1-\abs R}$.
+\item (A proof inside the space of maps.) Show that $\{T_n\}$ is a Cauchy sequence for the norm of Theorem~2, and
+obtain $T$ at once from completeness (Ex.~\ref{gap:thm2}(c)).
+\item (Example.) Let $R=\begin{psmallmatrix}0&1/2\\1/2&0\end{psmallmatrix}$ on $\R^2$ with the norm $\abs\cdot_\infty$.
+By (23) below, $\abs R=\tfrac12$. Show $(I-R)^{-1}=\begin{psmallmatrix}4/3&2/3\\2/3&4/3\end{psmallmatrix}$, with norm
+$2=1/(1-\abs R)$: the bound in (g) is attained.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Remark of the text}
+Theorem~6 is a special case of Theorem~5, with $Y=X$ and $T=I$. Conversely (Book Ex.~4), Theorem~5 can be deduced
+from Theorem~6.
+\end{result}
+
+\begin{gap}[= Book Ex.~4: Theorem 5 from Theorem 6]\label{gap:fivefromsix}
+\begin{enumerate}[(a)]
+\item Verify the factorization $S=T+(S-T)=T\bigl[I-T^{-1}(T-S)\bigr]$.
+\item Put $R=T^{-1}(T-S)$, a map of $X$ into itself. Show $\abs R<1$ under hypothesis (14).
+\item Conclude from Theorem~6 that $S$ is invertible, as a product of invertible maps, with
+$S^{-1}=\sum_0^\infty R^kT^{-1}$.
+\item Check that this proof of Theorem~5 does not use Corollary~B of Ch.~3 or the equality of dimensions, provided
+the proof of Theorem~6 is completed as in Ex.~\ref{gap:neumann}(d)(1). What it uses about $X$ is completeness
+(step~4 of Theorem~6).
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+The book (p.~235) states Ex.~4 with the factoring ``$S=T+S-T$ as $T[I-T^{-1}(S-T)]$''. The sign is wrong:
+$T[I-T^{-1}(S-T)]=2T-S$. The correct factoring is $T[I+T^{-1}(S-T)]=T[I-T^{-1}(T-S)]$.
+\end{remark}
+
+\begin{gap}[= Book Ex.~5 (solution in book appendix)]\label{gap:power}
+Show that Theorem~6 remains true if hypothesis (17) is replaced by: for some positive integer $m$,
+\[
+\abs{R^m}<1 .\tag{22}
+\]
+\begin{enumerate}[(a)]
+\item Decompose $n=km+r$, $0\le r<m$. Show $\abs{R^n}\le\abs{R^m}^k\abs{R^r}$, so $\abs{R^n}\to0$ as $n\to\infty$, and
+\[
+\sum_{n=0}^\infty\abs{R^n}\le\Bigl(\sum_{r=0}^{m-1}\abs{R^r}\Bigr)\frac1{1-\abs{R^m}}<\infty .
+\]
+\item Rerun the proof of Theorem~6: (19) holds as before, and $\abs{y_n-y_j}\le\bigl(\sum_{j+1}^n\abs{R^k}\bigr)\abs x$
+is the tail of a convergent series. The rest of the proof needs only $R^{n+1}x\to0$.
+\item (Second proof.) By Theorem~6, $I-R^m$ is invertible. From
+$I-R^m=(I-R)(I+R+\dots+R^{m-1})=(I+R+\dots+R^{m-1})(I-R)$ conclude that $I-R$ is invertible.
+\item Example: $R=\begin{psmallmatrix}0&2\\0&0\end{psmallmatrix}$ has $\abs R=2$ for the norm $\abs\cdot_\infty$, but
+$R^2=0$. Here $(I-R)^{-1}=I+R$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Norms of matrices. The spectral radius}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[Book Ex.~6 on an example]\label{w:matrow}
+Let $A=\begin{psmallmatrix}1&-2&0\\3&0&-1\\-1&1&1\end{psmallmatrix}$ on $\R^3$ with the max norm. Compute $\abs A$ by
+(23). Find a vector $x$ with $\abs x_\infty=1$ and $\abs{Ax}_\infty=\abs A$; its entries are the signs of the entries
+of the row with the largest sum.
+\end{warm}
+
+\begin{warm}[Formula (23) and Book Ex.~7 for $T$]\label{w:matT}
+For $T=\begin{psmallmatrix}2&1\\0&1\end{psmallmatrix}$ check that (23) gives the value of Warm-up~\ref{w:normmax}.
+Then take $\abs\cdot_\infty$ in the domain and $\abs\cdot_1$ in the target: compute the bound of Book Ex.~7, and
+compute $\abs T$ exactly by evaluating $\abs{Tx}_1$ at the four corners $(\pm1,\pm1)$ of the unit square (the
+maximum of $\abs{Tx}_1$ over the square is taken at a corner). Is the bound attained?
+\end{warm}
+
+\begin{warm}[Book Ex.~7 with a strict inequality]\label{w:matstrict}
+Do the same for $V=\begin{psmallmatrix}1&2\\2&-1\end{psmallmatrix}$: the bound of Book Ex.~7, and the exact norm
+from the four corners.
+\end{warm}
+
+\begin{warm}[Book Ex.~8 on an example]\label{w:matspec}
+For $T=\begin{psmallmatrix}2&1\\0&1\end{psmallmatrix}$ find the eigenvalues and $r(T)$. With the max norm,
+$\abs{T^n}=2^{n+1}-1$ (Warm-up~\ref{w:prodpowers}). Check (i) and (ii), and compute $\abs{T^n}^{1/n}$ to three
+decimals for $n=1,2,3,10$. What happens in (ii) for the $1$-norm, where $\abs{T^n}=2^n$?
+\end{warm}
+
+\begin{warm}[Spectral radius less than $1$, norm greater than $1$]\label{w:matsmall}
+Let $R=\begin{psmallmatrix}0&2\\1/8&0\end{psmallmatrix}$, as in Warm-up~\ref{w:geompower}. Find its eigenvalues and
+$r(R)$. Compute $\abs{R^n}$ for the max norm and $\abs{R^n}^{1/n}$ for $n=1,2,3,4$, and compare with (i), (ii), (iii).
+\end{warm}
+
+The chapter ends with three book exercises that compute or estimate norms.
+
+\begin{result}{Book Ex.~6: formula (23)}
+Take $X=Y=\R^n$ and $T:X\to X$ the matrix $(t_{ij})$, with the maximum norm $\abs x_\infty$ of Ch.~14, (3). Then the
+norm of the matrix $(t_{ij})$, regarded as a mapping of $X$ into $X$, is
+\[
+\abs T=\max_i\sum_j\abs{t_{ij}} .\tag{23}
+\]
+\end{result}
+
+\begin{result}{Book Ex.~7}
+Take $X$ to be $\R^n$ normed by the maximum norm $\abs x_\infty$ and $Y$ to be $\R^n$ normed by the $1$-norm
+$\abs x_1$, defined by formulas (3) and (5) in Ch.~14. Then the norm of the matrix $(t_{ij})$ regarded as a mapping
+of $X$ into $Y$ is bounded by
+\[
+\abs T\le\sum_{i,j}\abs{t_{ij}} .
+\]
+\end{result}
+
+\begin{remark}
+The book (p.~236) says the two norms are ``defined by formulas (3) and (4) in Chapter~14''. Formula (4) there is the
+Euclidean norm; the $1$-norm is formula (5).
+\end{remark}
+
+\begin{gap}[= Book Ex.~6 (solution in book appendix) and Ex.~7: matrix norms]\label{gap:matrix}
+Let $y=Tx$, $y_i=\sum_jt_{ij}x_j$.
+\begin{enumerate}[(a)]
+\item (Ex.~6, upper bound.) Show $\abs{y_i}\le\sum_j\abs{t_{ij}}\abs x_\infty$, hence
+$\abs{Tx}_\infty\le\max_i\sum_j\abs{t_{ij}}\,\abs x_\infty$.
+\item (Ex.~6, equality.) Let $i$ be a row for which $\sum_j\abs{t_{ij}}$ is largest, and let $x_j=1$ if $t_{ij}\ge0$,
+$x_j=-1$ if $t_{ij}<0$. Show $\abs x_\infty=1$ and $y_i=\sum_j\abs{t_{ij}}$. Conclude (23). (The book's solution
+proves only the upper bound (a) and then says ``(23) follows''.)
+\item (The $1$-norm.) With $\abs\cdot_1$ in both $X$ and $Y$, show $\abs T=\max_j\sum_i\abs{t_{ij}}$, the largest column
+sum. \emph{Hint:} $\abs{Tx}_1\le\sum_j\abs{x_j}\sum_i\abs{t_{ij}}$, with equality for a suitable unit vector $e_j$.
+\item Check (b), (c) against Theorem~3: the dual of $(\R^n,\abs\cdot_\infty)$ is $(\R^n,\abs\cdot_1)$ (Ch.~14), and the
+matrix of $T'$ is the transposed matrix (Ch.~3).
+\item (Ex.~7.) Show $\abs{Tx}_1=\sum_i\bigl|\sum_jt_{ij}x_j\bigr|\le\sum_{i,j}\abs{t_{ij}}\,\abs x_\infty$.
+\item Show that equality holds in Ex.~7 when all $t_{ij}\ge0$, and that the inequality can be strict: for
+$T=\begin{psmallmatrix}1&1\\1&-1\end{psmallmatrix}$, $\abs{Tx}_1=\abs{x_1+x_2}+\abs{x_1-x_2}=2\max(\abs{x_1},\abs{x_2})$, so
+$\abs T=2<4$.
+\item (The remaining case.) With $\abs\cdot_1$ in $X$ and $\abs\cdot_\infty$ in $Y$, show $\abs T=\max_{i,j}\abs{t_{ij}}$.
+\item (Worked example.) For $T=\begin{psmallmatrix}1&-2\\3&4\end{psmallmatrix}$: the norm is $7$ for
+$\abs\cdot_\infty\to\abs\cdot_\infty$, $6$ for $\abs\cdot_1\to\abs\cdot_1$, $4$ for $\abs\cdot_1\to\abs\cdot_\infty$, and
+$8$ for $\abs\cdot_\infty\to\abs\cdot_1$ (the maximum of $\abs{x_1-2x_2}+\abs{3x_1+4x_2}$ over the square
+$\abs x_\infty\le1$ is attained at the vertex $(1,1)$; the bound of Ex.~7 is $10$). The Euclidean norm is the square
+root of the largest eigenvalue $15+5\sqrt5$ of $T^*T=\begin{psmallmatrix}10&10\\10&20\end{psmallmatrix}$ (Ch.~8,
+Theorem~13), about $5.117$.
+\item Let $\nrm T$ be the Euclidean operator norm and $\abs T_1$, $\abs T_\infty$ the norms of (c) and (23). Show
+$\nrm T^2\le\abs T_1\abs T_\infty$. \emph{Hint:} let $T^*Tv=\lambda v$ with $\lambda=\nrm T^2$ and $v\ne0$ (Ch.~8,
+Theorem~13). Then $\lambda\abs v_1\le\abs{T^*}_1\abs T_1\abs v_1$ and $\abs{T^*}_1=\abs T_\infty$. Check on (h):
+$5.117^2\approx26.2\le42$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Book Ex.~8: spectral radius}
+$X$ is any finite-dimensional normed linear space over $\C$, and $T$ is a linear mapping of $X$ into $X$. Denote by
+$t_j$ the eigenvalues of $T$, and by $r(T)=\max\abs{t_j}$ its spectral radius. Then
+(i) $\abs T\ge r(T)$; (ii) $\abs{T^n}\ge r(T)^n$; (iii) $\lim_{n\to\infty}\abs{T^n}^{1/n}=r(T)$.
+\end{result}
+
+\begin{gap}[= Book Ex.~8]\label{gap:specrad}
+\begin{enumerate}[(a)]
+\item Check that Lemma~1, definition (4) and Theorems~2 and~4 hold verbatim for complex normed linear spaces (Ch.~14,
+last sections).
+\item (i) Let $Th=th$, $h\ne0$. Show $\abs t\abs h=\abs{Th}\le\abs T\abs h$.
+\item (ii) Show $T^nh=t^nh$ and apply (i) to $T^n$.
+\item (iii) Choose a basis of $X$, and with it a complex Euclidean structure; let $\nrm A$ be the corresponding
+operator norm of Ch.~7. Both $\abs A$ and $\nrm A$ are norms on the finite-dimensional space of linear maps of $X$
+into itself, so by Ch.~14, Theorem~2 there is a $c$ with $c^{-1}\nrm A\le\abs A\le c\nrm A$ for all $A$. Hence
+\[
+c^{-1/n}\nrm{T^n}^{1/n}\le\abs{T^n}^{1/n}\le c^{1/n}\nrm{T^n}^{1/n}.
+\]
+Let $n\to\infty$ and use Ch.~7, Theorem~18 and $c^{1/n}\to1$.
+\item Deduce that the following are equivalent: $r(T)<1$; $\abs{T^m}<1$ for some $m$; $\abs{T^n}\to0$. In particular
+hypothesis (22) of Book Ex.~5 does not depend on the choice of norm, although hypothesis (17) does.
+\item Show that the series $\sum_0^\infty R^k$ converges in the sense of (16) iff $r(R)<1$. (If it converges, then
+$R^k=T_k-T_{k-1}\to0$.)
+\item Compare (i) with Ex.~\ref{gap:matrix}: every eigenvalue $t$ of a matrix satisfies
+$\abs t\le\max_i\sum_j\abs{t_{ij}}$ and $\abs t\le\max_j\sum_i\abs{t_{ij}}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 15 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item $\abs{\ }_\infty$ is a norm and all norms are equivalent (Ch.~14, Example~(a) and Theorem~2).
+\item The norm of a mapping between Euclidean spaces (Ch.~7).
+\item The transpose, relation (5) and $T''=T$ (Ch.~3, equation (9)); $X''=X$ (Ch.~2).
+\item The dual norm, (7), (8), and the equality of the norms of $X''$ and $X$ (Ch.~14, Theorems~7 and~8).
+\item The Euclidean version of Theorem~5 (Ch.~7, Theorem~15).
+\item A one-to-one map between spaces of the same finite dimension is onto (Ch.~3, Corollary~B).
+\item Completeness of finite-dimensional normed spaces (Ch.~14, Theorem~3), used in Theorem~6.
+\item ``Theorem~5 holds for normed linear spaces that are not finite-dimensional, provided that they are complete''
+(outside the book; the argument is Ex.~\ref{gap:fivefromsix}).
+\item $\lim\nrm{T^n}^{1/n}=r(T)$ for the Euclidean norm (Ch.~7, Theorem~18, proved in Appendix~10).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Gap ex.} & \textbf{Book ex.} & \textbf{Book solution?} & \textbf{Used in} \\ \hline
+\ref{gap:lemma1}(d) & 1 & yes & continuity; Theorem~6, step 5 \\
+\ref{gap:conv}(b) & 2 & no & convergence of maps (16) \\
+\ref{gap:neumann}(f) & 3 & yes & meaning of (18)$'$ \\
+\ref{gap:fivefromsix} & 4 & no & Theorem~5 from Theorem~6 \\
+\ref{gap:power} & 5 & yes & Theorem~6 under (22) \\
+\ref{gap:matrix}(a), (b) & 6 & yes (upper bound only) & formula (23) \\
+\ref{gap:matrix}(e), (f) & 7 & no & norm from $\abs\cdot_\infty$ to $\abs\cdot_1$ \\
+\ref{gap:specrad} & 8 & no & spectral radius \\
+\end{tabular}
+\end{center}
+
+\noindent All other gap exercises are steps the text treats as easy or obvious, or computations it leaves
+unjustified.
+
+\noindent\textbf{Misprints in the book, collected.} All statements above were read from the page images
+(pp.~229--236, and p.~298 of the solutions).
+\begin{itemize}
+\item p.~232: ``$\abs{T'l}\le\abs l'\abs T$'' should be $\abs{T'l}'\le\abs l'\abs T$.
+\item p.~233 (twice): ``Corollary~B of Theorem~1'' of Chapter~3 should be of Theorem~2.
+\item p.~234: in the proof of Theorem~6, ``$\abs{y_n-y_l}$ \dots\ as $n$ and $l$ tend to $\infty$'' and
+``$y_n-y_l=T_nx-T_lx$'' should have $j$ in place of $l$, as in (19) and (20).
+\item p.~235: ``$y_n=T_nx=\sum_0^nR^nx$'' should be $\sum_0^nR^kx$; ``$\lim(1-R)T_nx$'' should be $\lim(I-R)T_nx$.
+\item p.~235, Ex.~4: ``$T[I-T^{-1}(S-T)]$'' should be $T[I-T^{-1}(T-S)]$.
+\item p.~236, Ex.~7: ``formulas (3) and (4) in Chapter~14'' should be (3) and (5).
+\item p.~298 (solutions): in Ex.~1, ``According to (i)'' should be (1); in Ex.~3 the partial sums $T_n$ are written
+$T^n$; the solution of Ex.~6 proves only $\abs T\le\max_i\sum_j\abs{t_{ij}}$.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:kconst} $Te_1=(2,0)$, $Te_2=(1,1)$, $T(1,1)=(3,1)$, $T(1,-1)=(1,-1)$. (a) $k=2+1=3$; $3\le3$ (equality)
+and $1\le3$. (b) $k=2+2=4$; $4\le4$ (equality) and $2\le4$. (c) $k=2+\sqrt2\approx3.414$;
+$\sqrt{10}\approx3.162\le3.414$ and $\sqrt2\le3.414$, no equality.
+
+\ans{w:kbasis} (a) $a_1=\frac12(x_1+x_2)$, $a_2=\frac12(x_1-x_2)$, and
+$\max(\abs{x_1+x_2},\abs{x_1-x_2})=\abs{x_1}+\abs{x_2}$. (b) $k=\abs{(3,1)}_\infty+\abs{(1,-1)}_\infty=4$, so (3) says
+$\abs{Tx}_\infty\le4\cdot\frac12\abs x_1=2\abs x_1$; for $x=e_1$ both sides are $2$. (c) $c=4$, against $c=3$ from the
+standard basis: the constant produced by the proof depends on the basis and need not be the smallest one.
+
+\ans{w:polyderiv} (a) $p$ is monotone on $[0,1]$, so $\abs p=\max(\abs{p(0)},\abs{p(1)})$, and
+$\abs b=\abs{(a+b)-a}\le2\abs p$. Equality for $p(t)=1-2t$: $\abs p=1$, $\abs{Dp}=2$. (b) $p(0)=p(1)=1$,
+$p(\frac12)=-1$, so $\abs p=1$; $p'(t)=16t-8$, so $\abs{p'}=8$. No constant smaller than $8$ works there.
+
+\ans{w:normmax} $\abs{2x_1+x_2}\le3\abs x_\infty$ and $\abs{x_2}\le\abs x_\infty$; equality at $x=(1,1)$, $Tx=(3,1)$.
+$\abs T=3$.
+
+\ans{w:normone} $\abs{2x_1+x_2}+\abs{x_2}\le2\abs{x_1}+2\abs{x_2}$; equality at $e_1$ (and at $e_2$). $\abs T=2$.
+
+\ans{w:normeuc} $T^*T=\begin{psmallmatrix}4&2\\2&2\end{psmallmatrix}$ has eigenvalues $3\pm\sqrt5$, so
+$\abs T=\sqrt{3+\sqrt5}\approx2.288$.
+
+\ans{w:normid} $2$; $1$; $\sqrt2$; $1$; $1$; $\sqrt2$. The values greater than $1$ are attained at $(1,1)$, or at
+$\frac1{\sqrt2}(1,1)$ for the last one.
+
+\ans{w:normfunc} $7$ at $(1,-1)$; $4$ at $(0,-1)$; $5$ at $\frac15(3,-4)$.
+
+\ans{w:normthm2} $\abs S=1$, $\abs{S'}=2$; $T+S=2I$ with norm $2<3+1$; $T+S'=\begin{psmallmatrix}3&2\\0&1\end{psmallmatrix}$
+with norm $5=3+2$, an equality; $\abs{-2T}=6$.
+
+\ans{w:transl} $(l,Tx)=(2x_1+x_2)-x_2=2x_1$, so $T'l=(2,0)$. In general $T'l=(2l_1,\ l_1+l_2)$; the matrix of $T'$
+is the transposed matrix $\begin{psmallmatrix}2&0\\1&1\end{psmallmatrix}$.
+
+\ans{w:dualnorm} $\sup2x_1=2$, at $x_1=1$; $\sup(3x_1-4x_2)=7$, at $x=(1,-1)$. Both equal $\abs{m_1}+\abs{m_2}$.
+
+\ans{w:transmax} $\abs{T'l}'=2\abs{l_1}+\abs{l_1+l_2}\le3\abs{l_1}+\abs{l_2}\le3\abs l'$; equality at $l=(1,0)$. So
+$\abs{T'}=3=\abs T$.
+
+\ans{w:transone} $\abs{T'l}'=\max(2\abs{l_1},\abs{l_1+l_2})\le2\abs l'$; equality at $l=(1,0)$ and at $l=(1,1)$. So
+$\abs{T'}=2=\abs T$.
+
+\ans{w:prodstrict} $\abs S=2$, $\abs E=2$. $ST=\begin{psmallmatrix}2&1\\2&2\end{psmallmatrix}$ and
+$TS=\begin{psmallmatrix}3&1\\1&1\end{psmallmatrix}$, both of norm $4<6$. $TE=\begin{psmallmatrix}3&3\\1&1\end{psmallmatrix}$
+of norm $6=\abs T\abs E$.
+
+\ans{w:prodpowers} $T^2=\begin{psmallmatrix}4&3\\0&1\end{psmallmatrix}$, $T^3=\begin{psmallmatrix}8&7\\0&1\end{psmallmatrix}$,
+$T^n=\begin{psmallmatrix}2^n&2^n-1\\0&1\end{psmallmatrix}$. Max norm: $\abs{T^n}=2^{n+1}-1$, that is $3,7,15$ against
+$3,9,27$. $1$-norm: $\abs{T^n}=2^n=\abs T^n$.
+
+\ans{w:prodrot} $\abs Q=\sqrt2$, attained at $x=(1,1)$, $Qx=(0,\sqrt2)$. $Q^2=\begin{psmallmatrix}0&-1\\1&0\end{psmallmatrix}$
+with $\abs{Q^2}=1<2=\abs Q^2$. For $\abs\cdot_2$ both norms are $1$.
+
+\ans{w:invk} Max norm: $\abs{T^{-1}}=1$ (attained at $(1,-1)$), $k=1$. $1$-norm: $\abs{T^{-1}}=\frac32$ (attained at
+$e_2$), $k=\frac23$.
+
+\ans{w:invnear} $S-T=\begin{psmallmatrix}0&0\\1/2&0\end{psmallmatrix}$, $\abs{S-T}=\frac12<1=k$. $\det S=\frac32$,
+$S^{-1}=\begin{psmallmatrix}2/3&-2/3\\-1/3&4/3\end{psmallmatrix}$, $\abs{S^{-1}}=\frac53$.
+
+\ans{w:invsharpmax} $S_0-T=\begin{psmallmatrix}-1&0\\1&0\end{psmallmatrix}$, $\abs{S_0-T}=1=k$. $S_0$ is not
+invertible: $S_0(1,-1)=0$. Only the strictness of the inequality in (14) fails.
+
+\ans{w:invsharpone} $S_1-T=\begin{psmallmatrix}0&0\\2/3&-2/3\end{psmallmatrix}$; its $1$-norm is $\frac23=k$ and its
+max norm is $\frac43>1$. $S_1(1,-2)=0$.
+
+\ans{w:geomseries} $\abs R=\frac12$, $R^2=\frac18I$. $T_0=I$, $T_1=\begin{psmallmatrix}1&1/2\\1/4&1\end{psmallmatrix}$,
+$T_2=\begin{psmallmatrix}9/8&1/2\\1/4&9/8\end{psmallmatrix}$, $T_3=\begin{psmallmatrix}9/8&9/16\\9/32&9/8\end{psmallmatrix}$.
+$\sum_0^\infty R^k=(I+R)\sum_0^\infty8^{-j}=\frac87(I+R)=\begin{psmallmatrix}8/7&4/7\\2/7&8/7\end{psmallmatrix}$, and
+$(I-R)\cdot\frac87(I+R)=\frac87(I-R^2)=I$.
+
+\ans{w:geomconv} $\frac57,\ \frac3{14},\ \frac5{56},\ \frac3{112}$; the factor is $\frac18$ every two steps.
+$\abs{S^{-1}}=\frac{12}7$.
+
+\ans{w:geompower} $\abs R=2$, so (17) fails. $R^2=\frac14I$, $\abs{R^2}=\frac14$, so (22) holds with $m=2$ (and with
+every $m\ge2$).
+$\sum_0^\infty R^k=\frac43(I+R)=\begin{psmallmatrix}4/3&8/3\\1/6&4/3\end{psmallmatrix}$, and $(I-R)\cdot\frac43(I+R)=\frac43(I-R^2)=I$.
+
+\ans{w:geomfive} $R=\begin{psmallmatrix}1/4&0\\-1/2&0\end{psmallmatrix}$, $\abs R=\frac12$. $R^2=\frac14R$, so
+$R^k=4^{-(k-1)}R$ for $k\ge1$ and $\sum_0^\infty R^k=I+\frac43R=\begin{psmallmatrix}4/3&0\\-2/3&1\end{psmallmatrix}$.
+Then $S^{-1}=\begin{psmallmatrix}4/3&0\\-2/3&1\end{psmallmatrix}\begin{psmallmatrix}1/2&-1/2\\0&1\end{psmallmatrix}
+=\begin{psmallmatrix}2/3&-2/3\\-1/3&4/3\end{psmallmatrix}$, as before.
+
+\ans{w:geomfail} $\abs R=1$, $R^2=I$. $I-R=\begin{psmallmatrix}1&-1\\-1&1\end{psmallmatrix}$ is not invertible. The
+partial sums are $T_{2j}=(j+1)I+jR$ and $T_{2j+1}=(j+1)(I+R)$; they are unbounded and do not converge.
+
+\ans{w:matrow} The row sums of absolute values are $3,4,3$, so $\abs A=4$. $x=(1,1,-1)$ gives $Ax=(-1,4,-1)$.
+
+\ans{w:matT} Row sums $3$ and $1$: $\abs T=3$. The bound of Book Ex.~7 is $2+1+0+1=4$. At the corners,
+$\abs{Tx}_1=\abs{2x_1+x_2}+\abs{x_2}$ is $4$ at $\pm(1,1)$ and $2$ at $\pm(1,-1)$. So $\abs T=4$ and the bound is
+attained (all entries are $\ge0$).
+
+\ans{w:matstrict} The bound is $6$. $\abs{Vx}_1=\abs{x_1+2x_2}+\abs{2x_1-x_2}$ is $3+1=4$ at $\pm(1,1)$ and $1+3=4$ at
+$\pm(1,-1)$. So $\abs V=4<6$.
+
+\ans{w:matspec} Eigenvalues $2$ and $1$, $r(T)=2$. (i) $3\ge2$. (ii) $2^{n+1}-1\ge2^n$. $\abs{T^n}^{1/n}\approx3,\ 2.646,\
+2.466,\ 2.143$ for $n=1,2,3,10$, decreasing toward $2$. For the $1$-norm (ii) is an equality for every $n$.
+
+\ans{w:matsmall} Eigenvalues $\pm\frac12$, $r(R)=\frac12$. $\abs{R^n}=2,\ \frac14,\ \frac12,\ \frac1{16}$ and
+$\abs{R^n}^{1/n}\approx2,\ 0.5,\ 0.794,\ 0.5$ for $n=1,2,3,4$. (i): $2\ge\frac12$. (ii): $\abs{R^n}\ge2^{-n}$, with
+equality for even $n$. (iii): the even terms equal $\frac12$ and the odd terms $2^{(2-n)/n}$ tend to $\frac12$.
+
+\end{document}
