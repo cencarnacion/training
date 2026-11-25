@@ -1,0 +1,695 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\legendre}[2]{\Bigl(\frac{#1}{#2}\Bigr)}
+\newcommand{\tlegendre}[2]{\bigl(\tfrac{#1}{#2}\bigr)}
+\newcommand{\SL}{\mathrm{SL}_2(\Z)}
+\newcommand{\GL}{\mathrm{GL}_2(\Z)}
+\newcommand{\mat}[4]{\begin{pmatrix}#1&#2\\#3&#4\end{pmatrix}}
+\newcommand{\smat}[4]{\bigl(\begin{smallmatrix}#1&#2\\#3&#4\end{smallmatrix}\bigr)}
+
+% Results carry descriptive titles, not the book's numbers (see "How to use this document").
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Proof, step by step.}\ }{\par\smallskip}
+
+\title{Buell, \emph{Binary Quadratic Forms: Classical Theory and Modern Computations}, Chapters 1--2\\[2pt]
+\large Elementary Concepts; Reduction of Positive Definite Forms\\[2pt]
+\normalsize Definitions and results in the chapters' order, with warm-up drills and exercises that complete the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+This guide covers the material of Buell's Chapter~1 (forms, discriminants, equivalence,
+representation) and Chapter~2 (reduction of positive definite forms, finiteness of the class number).
+Section~1 here goes with Chapter~1 and Section~2 with Chapter~2.
+
+\textbf{It was written without access to the text of the book}, only its table of contents. So,
+unlike the Lax and Nathanson guides, it does \emph{not} carry Buell's theorem and equation numbers,
+his wording, or page references, and the proof outlines are the standard arguments rather than
+transcriptions of his. Every result has a descriptive title instead. Read it next to your copy:
+the notation and conventions used here are listed below so that you can spot any difference, and
+the last section says what to send if you want the labels aligned with the book.
+
+After each result comes a proof outline. Every step that needs work is marked \gapref{gap:disc} and
+points to a numbered exercise. Doing all exercises of a section gives complete proofs of its
+results. Each section opens with \emph{warm-ups}: short computations on the section's definitions
+and algorithms, with answers at the end. Numerical \emph{Check} values were computed by machine.
+
+\subsection*{Notation and conventions}
+\begin{itemize}
+\item A \emph{form} is $f=(a,b,c)$, meaning $f(x,y)=ax^2+bxy+cy^2$ with $a,b,c\in\Z$. The middle
+coefficient is $b$, not $2b$ (Gauss wrote $ax^2+2bxy+cy^2$).
+\item The \emph{discriminant} is $\Delta=b^2-4ac$.
+\item $\SL$ is the group of integer $2\times2$ matrices of determinant $1$, and $\GL$ those of
+determinant $\pm1$.
+\item A matrix $T=\smat\alpha\beta\gamma\delta$ acts by the substitution $x\mapsto\alpha x+\beta y$,
+$y\mapsto\gamma x+\delta y$; the result is written $fT$.
+\item \emph{Equivalent} means properly equivalent (by a matrix in $\SL$) unless ``improperly'' is said.
+\item $\tlegendre np$ is the Legendre symbol, $p$ an odd prime.
+\end{itemize}
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item Divisibility, gcd, B\'ezout: if $\gcd(\alpha,\gamma)=1$ there are $\beta,\delta$ with
+$\alpha\delta-\beta\gamma=1$.
+\item Congruences and the Chinese remainder theorem.
+\item Quadratic residues and the law of quadratic reciprocity with its two supplements
+(Nathanson Ch.~3 guide, \S3.4--3.5).
+\item $2\times2$ matrices: $\det(AB)=\det A\det B$, transpose, inverse of a matrix of determinant $\pm1$.
+\end{itemize}
+
+\tableofcontents
+
+%======================================================================
+\section{Elementary concepts (Chapter 1)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:disc}
+Compute the discriminant of $(1,0,1)$, $(2,1,3)$, $(1,1,-1)$, $(3,5,2)$, $(1,4,4)$ and $(2,-6,5)$.
+\end{warmup}
+\begin{warmup}\label{wu:type}
+For each form of Warm-up~\ref{wu:disc} say whether it is positive definite, negative definite,
+indefinite, or has square discriminant. Factor the ones with square discriminant over $\Z$.
+\end{warmup}
+\begin{warmup}\label{wu:isdisc}
+Which of $-23,-22,-20,-15,-13,5,6,8,12,17$ are discriminants of forms? For each one that is, write
+down the principal form.
+\end{warmup}
+\begin{warmup}\label{wu:fund}
+Which of $-3,-4,-7,-8,-12,-16,-20,-23,-24,-27,-28,5,8,12,13,20$ are fundamental discriminants? Write
+each of the others as $\Delta_0g^2$ with $\Delta_0$ fundamental.
+\end{warmup}
+\begin{warmup}\label{wu:subst}
+Let $f=(2,1,3)$. Compute $fT$ for $T=\smat1101$, for $T=\smat0{-1}10$ and for $T=\smat2111$, and
+check that the discriminant is unchanged each time.
+\end{warmup}
+\begin{warmup}\label{wu:rep}
+List all $(x,y)$ with $2x^2+xy+3y^2=n$ for $n=2,3,4,6$. Which of these representations are proper?
+\end{warmup}
+\begin{warmup}\label{wu:sqrt}
+Find all $b$ modulo $52$ with $b^2\equiv-23\pmod{52}$. For one of them write down a form $(13,b,c)$
+of discriminant $-23$.
+\end{warmup}
+\begin{warmup}\label{wu:leg}
+Decide with the Legendre symbol whether $7$ is represented by some form of discriminant $-23$, and
+by some form of discriminant $-20$.
+\end{warmup}
+\end{warmups}
+
+\subsection{Forms and discriminants}
+
+\begin{defn}{Definition (binary quadratic form, discriminant, primitive)}
+A \emph{binary quadratic form} is $f(x,y)=ax^2+bxy+cy^2$ with $a,b,c\in\Z$, written $f=(a,b,c)$. Its
+\emph{discriminant} is $\Delta=b^2-4ac$. Its \emph{content} is $\gcd(a,b,c)$, and $f$ is
+\emph{primitive} if the content is $1$. The \emph{matrix} of $f$ is
+\[
+M_f=\mat a{b/2}{b/2}c,\qquad f(x,y)=\begin{pmatrix}x&y\end{pmatrix}M_f\begin{pmatrix}x\\y\end{pmatrix},
+\qquad \Delta=-4\det M_f .
+\]
+\end{defn}
+
+\begin{result}{Proposition (which integers are discriminants)}
+An integer $\Delta$ is the discriminant of some form iff $\Delta\equiv0$ or $1\pmod4$. In that case
+the \emph{principal form} of discriminant $\Delta$ is
+\[
+\bigl(1,0,-\tfrac\Delta4\bigr)\ \text{ if }\Delta\equiv0\pmod4,\qquad
+\bigl(1,1,\tfrac{1-\Delta}4\bigr)\ \text{ if }\Delta\equiv1\pmod4 .
+\]
+The parity of $b$ is the parity of $\Delta$ for every form of discriminant $\Delta$.
+\end{result}
+
+\begin{gap}[Discriminants]\label{gap:disc}
+\begin{enumerate}[(a)]
+\item Prove the proposition. Which residues are squares modulo $4$?
+\item Show that $\Delta(kf)=k^2\Delta(f)$ for $k\in\Z$, so the content squared divides $\Delta$.
+\item Show that a form of discriminant $\Delta$ with $b$ even is $(a,2b',c)$ with $\Delta/4=b'^2-ac$.
+This is Gauss's normalization; his ``determinant'' is $\Delta/4$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition (definite and indefinite forms)}
+For every form $f=(a,b,c)$ of discriminant $\Delta$,
+\[
+4af(x,y)=(2ax+by)^2-\Delta y^2 .\tag{$\ast$}
+\]
+Consequently:
+\begin{enumerate}[(i)]
+\item If $\Delta<0$ then $a$ and $c$ are nonzero of the same sign, and $f(x,y)$ has that sign for all
+$(x,y)\neq(0,0)$. The form is \emph{positive definite} if $a>0$ and \emph{negative definite} if $a<0$.
+\item If $\Delta>0$ is not a square, then $f$ takes both positive and negative values, and
+$f(x,y)=0$ only for $(x,y)=(0,0)$. The form is \emph{indefinite}.
+\item If $\Delta$ is a square (including $0$), then $f$ is a product of two linear forms with
+integer coefficients, and $f(x,y)=0$ has solutions $(x,y)\neq(0,0)$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+Expand the right side of $(\ast)$. For (i), $ac=(b^2-\Delta)/4>0$, and $(\ast)$ shows $4af>0$ unless
+$y=0$ and $2ax=0$. For (ii), evaluate at $(1,0)$ and at a point where $(\ast)$ is negative
+\gapref{gap:definite}. For (iii) see \gapref{gap:definite}.
+\end{outline}
+
+\begin{gap}[Definite, indefinite, degenerate]\label{gap:definite}
+\begin{enumerate}[(a)]
+\item Verify $(\ast)$ and prove (i).
+\item Prove (ii). If $a\neq0$, compare $f(1,0)$ with $f(b,-2a)$. What do you do if $a=0$? Why does
+$f(x,y)=0$ force $x=y=0$ when $\Delta$ is not a square?
+\item Prove (iii) when $a\neq0$: with $\Delta=d^2$, $(\ast)$ gives
+$4af=(2ax+(b-d)y)(2ax+(b+d)y)$. Use Gauss's lemma, or divide the factor $4a$ out by hand, to get
+integer linear factors. Treat $a=0$ separately.
+\item Show that $f$ is positive definite iff $-f$ is negative definite. From here on, ``definite''
+forms are taken positive, which loses nothing.
+\end{enumerate}
+\end{gap}
+
+\subsection{Equivalence}
+
+\begin{defn}{Definition (action of a matrix)}
+For $T=\smat\alpha\beta\gamma\delta$ with integer entries, $fT$ is the form
+\[
+(fT)(x,y)=f(\alpha x+\beta y,\ \gamma x+\delta y).
+\]
+If $f=(a,b,c)$ then $fT=(a',b',c')$ with
+\[
+a'=f(\alpha,\gamma),\qquad
+b'=2a\alpha\beta+b(\alpha\delta+\beta\gamma)+2c\gamma\delta,\qquad
+c'=f(\beta,\delta),
+\]
+and $M_{fT}=T^{\mathsf t}M_fT$.
+\end{defn}
+
+\begin{defn}{Definition (equivalence)}
+Forms $f$ and $g$ are \emph{(properly) equivalent}, written $f\sim g$, if $g=fT$ for some
+$T\in\SL$. They are \emph{improperly equivalent} if $g=fT$ with $\det T=-1$. The equivalence class
+of $f$ under $\SL$ is its \emph{class}.
+\end{defn}
+
+\begin{result}{Proposition (what equivalence preserves)}
+\begin{enumerate}[(i)]
+\item $f(TU)=(fT)U$, and $\sim$ is an equivalence relation.
+\item $\Delta(fT)=(\det T)^2\Delta(f)$. Equivalent forms have the same discriminant.
+\item Equivalent forms have the same content, and the same type (positive definite, negative
+definite, indefinite).
+\item If $g=fT$ with $T\in\GL$, then $f$ and $g$ represent the same integers, and for each $n$ the
+map $v\mapsto T^{-1}v$ is a bijection from the solutions of $f(v)=n$ to those of $g(v)=n$. It
+preserves $\gcd(x,y)$.
+\end{enumerate}
+\end{result}
+
+\begin{gap}[Equivalence]\label{gap:equiv}
+\begin{enumerate}[(a)]
+\item Derive the formulas for $a',b',c'$ and the matrix identity $M_{fT}=T^{\mathsf t}M_fT$.
+\item Prove (i) and (ii). For (ii) take determinants.
+\item Prove (iii). Why does the content of $fT$ divide the content of $f$ and conversely?
+\item Prove (iv). Why does $T^{-1}$ map vectors with coprime entries to vectors with coprime entries?
+\item Record the two moves used in every reduction algorithm:
+\[
+S=\mat0{-1}10:\ (a,b,c)\mapsto(c,-b,a),\qquad
+T_k=\mat1k01:\ (a,b,c)\mapsto(a,\ b+2ak,\ ak^2+bk+c).
+\]
+\item The \emph{opposite} of $f=(a,b,c)$ is $(a,-b,c)$. Show that $f$ is improperly equivalent to
+its opposite, by $\smat100{-1}$. Deduce that improper equivalence of $f$ and $g$ is the same as
+proper equivalence of $f$ and the opposite of $g$.
+\item Why is improper equivalence not an equivalence relation, while equivalence under $\GL$ is one?
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+The reason for using $\SL$ and not $\GL$ appears in Chapter~4: the proper classes of primitive forms
+of a given discriminant form a group under composition, and the class of the opposite form is the
+inverse. Under $\GL$ a class and its inverse are merged and the group structure is lost.
+\end{remark}
+
+\subsection{Representation of integers}
+
+\begin{defn}{Definition (representation)}
+A form $f$ \emph{represents} the integer $n$ if $f(x,y)=n$ for some integers $x,y$. The
+representation is \emph{proper} (or \emph{primitive}) if $\gcd(x,y)=1$.
+\end{defn}
+
+\begin{result}{Lemma (leading coefficients are the properly represented integers)}
+A form $f$ properly represents $n$ iff $f$ is equivalent to a form $(n,b,c)$ with leading
+coefficient $n$.
+\end{result}
+
+\begin{outline}
+If $f(\alpha,\gamma)=n$ with $\gcd(\alpha,\gamma)=1$, complete $(\alpha,\gamma)$ to a matrix of
+determinant $1$ by B\'ezout; then $fT$ has leading coefficient $f(\alpha,\gamma)=n$. Conversely the
+leading coefficient of $fT$ is $f(\alpha,\gamma)$ and the first column of a matrix in $\SL$ has
+coprime entries \gapref{gap:rep}.
+\end{outline}
+
+\begin{result}{Theorem (representation by some form of discriminant $\Delta$)}
+Let $\Delta\equiv0,1\pmod4$ and $n\neq0$. Then $n$ is properly represented by some form of
+discriminant $\Delta$ iff the congruence
+\[
+b^2\equiv\Delta\pmod{4n}
+\]
+has a solution.
+\end{result}
+
+\begin{outline}
+If $n$ is properly represented by $f$, the lemma gives $f\sim(n,b,c)$, and $\Delta=b^2-4nc$. Conversely,
+if $b^2=\Delta+4nc$ then $(n,b,c)$ has discriminant $\Delta$ and represents $n$ at $(1,0)$.
+\end{outline}
+
+\begin{result}{Corollary (odd primes)}
+Let $p$ be an odd prime with $p\nmid\Delta$. Then $p$ is represented by some form of discriminant
+$\Delta$ iff $\tlegendre\Delta p=1$. Every representation of a prime is proper.
+\end{result}
+
+\begin{gap}[Representation]\label{gap:rep}
+\begin{enumerate}[(a)]
+\item Write out the proof of the lemma.
+\item Prove the corollary. From a solution of $b^2\equiv\Delta\pmod p$ you need one modulo $4p$:
+replace $b$ by $b+p$ if necessary to fix the parity, then use $\Delta\equiv0,1\pmod4$.
+\item What happens for $p\mid\Delta$, $p$ odd? Show that $p$ is always represented by some form of
+discriminant $\Delta$, and that the form can be taken primitive iff $p^2\nmid\Delta$.
+\item Show that $2$ is properly represented by some form of odd discriminant $\Delta$ iff
+$\Delta\equiv1\pmod8$.
+\item If $f$ represents $n$ with $\gcd(x,y)=g$, then $f$ properly represents $n/g^2$. So the
+integers represented by $f$ are the $g^2m$ with $m$ properly represented.
+\item (The theorem says ``some form''.) For $\Delta=-20$ show with the theorem that an odd prime
+$p\neq5$ is represented by $x^2+5y^2$ or by $2x^2+2xy+3y^2$ iff $p\equiv1,3,7,9\pmod{20}$. Then
+reduce the two forms modulo $4$ and modulo $5$ to show that $x^2+5y^2$ takes the classes $1,9$ and
+$2x^2+2xy+3y^2$ the classes $3,7$. That these two forms are the only ones needed is Section~2.
+\emph{Check:} primes below $110$ of the form $x^2+5y^2$: $5,29,41,61,89,101,109$; of the form
+$2x^2+2xy+3y^2$: $2,3,7,23,43,47,67,83,103,107$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Fundamental discriminants}
+
+\begin{defn}{Definition (fundamental discriminant, conductor)}
+A discriminant $\Delta$ (an integer $\equiv0,1\pmod4$, not a square) is \emph{fundamental} if it
+cannot be written $\Delta=\Delta'g^2$ with $g>1$ and $\Delta'\equiv0,1\pmod4$. Every discriminant
+is uniquely $\Delta=\Delta_0g^2$ with $\Delta_0$ fundamental and $g\ge1$; $g$ is the
+\emph{conductor} of $\Delta$.
+\end{defn}
+
+\begin{result}{Proposition (fundamental discriminants)}
+\begin{enumerate}[(i)]
+\item $\Delta$ is fundamental iff either $\Delta\equiv1\pmod4$ and $\Delta$ is squarefree, or
+$\Delta=4m$ with $m\equiv2,3\pmod4$ and $m$ squarefree.
+\item $\Delta$ is fundamental iff every form of discriminant $\Delta$ is primitive.
+\end{enumerate}
+\end{result}
+
+\begin{gap}[Fundamental discriminants]\label{gap:fund}
+\begin{enumerate}[(a)]
+\item Prove (i). For $\Delta=4m$ with $m\equiv1\pmod4$, which $\Delta'$ and $g$ work?
+\item Prove (ii). One direction is Exercise~\ref{gap:disc}(b); for the other multiply a principal
+form by $g$.
+\item Prove existence and uniqueness of $\Delta=\Delta_0g^2$.
+\item List the fundamental discriminants with $-40\le\Delta<0$ and with $0<\Delta\le40$.
+\emph{Check:} $-3$, $-4$, $-7$, $-8$, $-11$, $-15$, $-19$, $-20$, $-23$, $-24$, $-31$, $-35$,
+$-39$, $-40$ and $5$, $8$, $12$, $13$, $17$, $21$, $24$, $28$, $29$, $33$, $37$, $40$.
+\item (Looking ahead to Chapter~6.) Show that the fundamental discriminants are exactly the
+discriminants of quadratic fields $\Q(\sqrt m)$, $m$ squarefree: $\Delta=m$ if $m\equiv1\pmod4$ and
+$\Delta=4m$ otherwise.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Reduction of positive definite forms (Chapter 2)}
+%======================================================================
+
+Throughout this section $\Delta<0$ and all forms are positive definite, so $a>0$ and $c>0$.
+
+\begin{warmups}
+\begin{warmup}\label{wu:isred}
+Which of these are reduced: $(2,1,3)$, $(2,-1,3)$, $(2,-2,3)$, $(2,2,3)$, $(3,1,3)$, $(3,-1,3)$,
+$(3,4,2)$, $(1,1,1)$?
+\end{warmup}
+\begin{warmup}\label{wu:reduce}
+Reduce $(2,5,6)$, $(3,5,6)$, $(4,7,5)$ and $(6,-11,7)$. Each needs one or two moves.
+\end{warmup}
+\begin{warmup}\label{wu:reducelong}
+Reduce $(10,14,5)$, $(15,25,11)$ and $(33,47,17)$, writing down every intermediate form.
+\end{warmup}
+\begin{warmup}\label{wu:list23}
+List the reduced forms of discriminant $-23$.
+\end{warmup}
+\begin{warmup}\label{wu:list20}
+List the reduced forms of discriminant $-20$ and of discriminant $-56$.
+\end{warmup}
+\begin{warmup}\label{wu:minima}
+For $f=(2,1,3)$ find the three smallest integers properly represented by $f$, and compare with
+$a$, $c$ and $a-|b|+c$.
+\end{warmup}
+\begin{warmup}\label{wu:auto}
+How many $T\in\SL$ satisfy $fT=f$ for $f=(1,0,1)$? For $f=(1,1,1)$? Count the solutions of
+$f(x,y)=1$ first.
+\end{warmup}
+\end{warmups}
+
+\subsection{Reduced forms and the reduction algorithm}
+
+\begin{defn}{Definition (reduced form)}
+A positive definite form $(a,b,c)$ is \emph{reduced} if
+\[
+|b|\le a\le c,\qquad\text{and}\quad b\ge0\ \text{ whenever }|b|=a\text{ or }a=c .
+\]
+\end{defn}
+
+\begin{remark}
+The inequalities $|b|\le a\le c$ alone pick out the forms that cannot be made smaller by the moves
+$S$ and $T_k$. The sign condition removes the two coincidences
+$(a,-a,c)\sim(a,a,c)$ (by $T_1$) and $(a,-b,a)\sim(a,b,a)$ (by $S$), so that each class has exactly
+one reduced form.
+\end{remark}
+
+\begin{result}{Theorem (existence: every form is equivalent to a reduced form)}
+Every positive definite form is equivalent to a reduced form. The following algorithm finds one.
+Starting from $(a,b,c)$, repeat:
+\begin{enumerate}[(1)]
+\item If $a>c$, or $a=c$ and $b<0$, apply $S$: replace $(a,b,c)$ by $(c,-b,a)$.
+\item Otherwise, if $b\notin(-a,a]$, apply $T_k$ with the unique $k$ such that $-a<b+2ak\le a$:
+replace $(a,b,c)$ by $(a,\ b+2ak,\ ak^2+bk+c)$.
+\item Otherwise stop.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+Each move is a substitution in $\SL$, so the form stays in its class. When the algorithm stops,
+neither (1) nor (2) applies, and that is the definition of reduced \gapref{gap:algo}. For
+termination: a move (2) does not change $a$ and is followed by a move (1) or by a stop. A move (1)
+with $a>c$ strictly decreases the positive integer $a$. A move (1) with $a=c$, $b<0$ leaves $a$
+unchanged, but it is followed either by a stop or by a move (2) and then a stop or a move (1) with
+$a>c$ \gapref{gap:algo}. So the leading coefficient decreases at least at every second swap.
+\end{outline}
+
+\begin{gap}[The reduction algorithm]\label{gap:algo}
+\begin{enumerate}[(a)]
+\item Show that ``neither (1) nor (2) applies'' is exactly the definition of reduced.
+\item Complete the termination argument. After a move (1) with $a=c$ and $b<0$ the form is
+$(a,\beta,a)$ with $\beta=-b>0$. If $\beta\le a$ it is reduced. If $\beta>a$, move (2) gives
+$(a,b',c')$ with $|b'|\le a<\beta$; show that $c'\neq a$ by comparing discriminants, so either
+$c'>a$ and the form is reduced, or $c'<a$ and the next swap decreases $a$. Try it on $(3,-5,3)$.
+\emph{Check:} $(3,-5,3)\to(3,5,3)\to(3,-1,1)\to(1,1,3)$.
+\item In move (2), the new $c$ can be computed without squaring $k$: it is
+$(b'^2-\Delta)/(4a)$ with $b'=b+2ak$. Check this.
+\item Show that as long as $a>\sqrt{|\Delta|}$, a move (2) followed by a move (1) at least halves
+the leading coefficient, so the number of moves grows only like $\log(a/\sqrt{|\Delta|})$.
+\emph{Hint:} the new leading coefficient is $c'=(b'^2-\Delta)/(4a)\le a/4+|\Delta|/(4a)$.
+\item Reduce $(101,20,1)$, $(7,12,6)$ and $(21,37,17)$. \emph{Check:} $(1,0,1)$, $(1,0,6)$, $(1,1,15)$.
+\item Keep track of the matrix: reduce $f=(15,25,11)$ and find $T\in\SL$ with $fT$ reduced. Verify
+by computing $fT$ from the formulas of Section~1.
+\end{enumerate}
+\end{gap}
+
+\subsection{Uniqueness}
+
+\begin{result}{Lemma (the small values of a reduced form)}
+Let $f=(a,b,c)$ be reduced. Then for integers $x,y$ with $xy\neq0$,
+\[
+f(x,y)\ \ge\ (a-|b|+c)\min(x^2,y^2)\ \ge\ a-|b|+c\ \ge\ c .
+\]
+Consequently $a$ is the smallest nonzero integer represented by $f$, and $c$ is the smallest
+integer properly represented by $f$ at a point other than $(\pm1,0)$.
+\end{result}
+
+\begin{outline}
+$f(x,y)\ge ax^2-|b|\,|x|\,|y|+cy^2$. If $|x|\ge|y|$, bound $ax^2-|b||x||y|\ge(a-|b|)|x||y|\ge(a-|b|)y^2$.
+If $|y|\ge|x|$, bound $cy^2-|b||x||y|\ge(c-|b|)x^2$ \gapref{gap:minima}.
+\end{outline}
+
+\begin{result}{Theorem (uniqueness: distinct reduced forms are inequivalent)}
+If two reduced forms are equivalent, they are equal. So every class of positive definite forms
+contains exactly one reduced form.
+\end{result}
+
+\begin{outline}
+Let $f=(a,b,c)$ and $g=(a',b',c')$ be reduced with $g=fT$, $T=\smat\alpha\beta\gamma\delta\in\SL$.
+\begin{enumerate}[(1)]
+\item $a=a'$, because both are the smallest nonzero value of the common set of represented integers.
+\item The number $r$ of proper representations of $a$ is the same for $f$ and $g$. By the lemma,
+$r=2$ iff $a<c$, and $r\ge4$ iff $a=c$ \gapref{gap:unique}. So $a<c$ iff $a'<c'$.
+\item Case $a<c$. The only solutions of $f(x,y)=a$ are $(\pm1,0)$. Since
+$a=a'=f(\alpha,\gamma)$, we get $(\alpha,\gamma)=(\pm1,0)$, hence $T=\pm T_k$ and
+$b'=b+2ak$. Both $b$ and $b'$ lie in $(-a,a]$, so $k=0$ and $g=f$.
+\item Case $a=c$. Then $a'=c'=a$, and equal discriminants give $b^2=b'^2$. Both $b,b'\ge0$ by the
+sign condition, so $b=b'$.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Minima of a reduced form]\label{gap:minima}
+\begin{enumerate}[(a)]
+\item Complete the proof of the lemma, including the two ``consequently'' claims. What are
+$f(x,0)$ and $f(0,y)$?
+\item Show that for a reduced form, $a$, $c$ and $a-|b|+c$ are the three smallest integers properly
+represented, counted in the order in which the points $(1,0)$, $(0,1)$, $(1,\mp1)$ give them.
+\item Show that a positive definite form is reduced (up to the sign condition) iff
+$f(1,0)\le f(0,1)\le f(1,\pm1)$. This is the geometric meaning: $(1,0)$ and $(0,1)$ are a shortest
+basis of the lattice $\Z^2$ for the norm $f$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Uniqueness]\label{gap:unique}
+\begin{enumerate}[(a)]
+\item Prove step (2): find all solutions of $f(x,y)=a$ for a reduced $f$. The answer depends on
+whether $a<c$, or $a=c$ and $|b|<a$, or $a=b=c$.
+\item In step (3), why does $(\alpha,\gamma)=(\pm1,0)$ force $T=\pm T_k$? Why is $f(-T)=fT$?
+\item In step (3), where is the sign condition ``$b\ge0$ if $|b|=a$'' used?
+\item Give an example of two different forms with $|b|\le a\le c$ that are equivalent, for each of
+the two coincidences in the remark after the definition.
+\item Deduce: two positive definite forms are equivalent iff the reduction algorithm takes them to
+the same reduced form. Decide whether $(4,7,5)$ and $(6,-11,7)$ are equivalent, and whether
+$(15,25,11)$ and $(33,47,17)$ are. \emph{Check:} no ($\Delta=-31$ and $-47$); no (reduced forms
+$(1,1,9)$ and $(3,1,3)$, both of discriminant $-35$).
+\end{enumerate}
+\end{gap}
+
+\subsection{Finiteness and the class number}
+
+\begin{result}{Theorem (finiteness)}
+If $(a,b,c)$ is reduced of discriminant $\Delta<0$, then
+\[
+a\le\sqrt{|\Delta|/3}\,.
+\]
+So there are only finitely many reduced forms, hence finitely many classes, of each discriminant
+$\Delta<0$.
+\end{result}
+
+\begin{outline}
+$|\Delta|=4ac-b^2\ge4a^2-a^2=3a^2$. For each $a$ there are at most $2a+1$ values of $b$, and
+$c=(b^2-\Delta)/(4a)$ is determined.
+\end{outline}
+
+\begin{defn}{Definition (class number)}
+For $\Delta<0$, the \emph{class number} $h(\Delta)$ is the number of classes of primitive positive
+definite forms of discriminant $\Delta$. By the two theorems it equals the number of primitive
+reduced forms.
+\end{defn}
+
+\noindent\textbf{Enumeration.} To list the reduced forms of discriminant $\Delta$: for
+$a=1,2,\dots,\lfloor\sqrt{|\Delta|/3}\rfloor$ and each $b$ with $-a<b\le a$ and
+$b\equiv\Delta\pmod2$, test whether $4a\mid b^2-\Delta$. If so put $c=(b^2-\Delta)/(4a)$ and keep
+$(a,b,c)$ when $c\ge a$, dropping it if $c=a$ and $b<0$. Discard the imprimitive ones to count
+$h(\Delta)$.
+
+\begin{gap}[Counting classes]\label{gap:classnumber}
+\begin{enumerate}[(a)]
+\item Prove the bound, and show equality holds only for multiples of $(1,1,1)$.
+\item Show that $b^2\le|\Delta|/3$ and $ac\le|\Delta|/3$ as well. An equivalent enumeration runs over
+$b$ and factors $(b^2-\Delta)/4=ac$.
+\item Compute $h(\Delta)$ for every discriminant $-3\ge\Delta\ge-100$ by listing reduced forms.
+\emph{Check} (primitive forms only):
+\begin{center}
+\begin{tabular}{r|cccccccccccc}
+$-\Delta$ & 3&4&7&8&11&12&15&16&19&20&23&24\\ \hline
+$h$ & 1&1&1&1&1&1&2&1&1&2&3&2\\[4pt]
+$-\Delta$ & 27&28&31&32&35&36&39&40&43&44&47&48\\ \hline
+$h$ & 1&1&3&2&2&2&4&2&1&3&5&2\\[4pt]
+$-\Delta$ & 51&52&55&56&59&60&63&64&67&68&71&72\\ \hline
+$h$ & 2&2&4&4&3&2&4&2&1&4&7&2\\[4pt]
+$-\Delta$ & 75&76&79&80&83&84&87&88&91&92&95&96\\ \hline
+$h$ & 2&3&5&4&3&4&6&2&2&3&8&4\\
+\end{tabular}
+\end{center}
+and $h(-99)=2$, $h(-100)=2$. Compare with the tables in Buell's Appendix~1.
+\item For which $\Delta$ in the table is there an imprimitive reduced form? Explain the answer with
+Exercise~\ref{gap:fund}(b). \emph{Check:} $-12$, $-16$, $-27$, $-28$, $-32$, $-36$, $-44$, $-48$, $-60$, $-63$, $-64$, $-72$,
+$-75$, $-76$, $-80$, $-92$, $-96$, $-99$, $-100$.
+\item Show that the number of reduced forms of discriminant $\Delta$, imprimitive ones included, is
+$\sum_{g^2\mid\Delta}h(\Delta/g^2)$, the sum over $g\ge1$ with $\Delta/g^2\equiv0,1\pmod4$. Check it for
+$\Delta=-48$ (four reduced forms) and $\Delta=-144$ (eight).
+\item Show that the principal form is reduced and that $h(\Delta)=1$ iff every reduced primitive
+form is principal. Verify $h=1$ for $\Delta=-43,-67,-163$. (These, with
+$-3,-4,-7,-8,-11,-19$, are all the fundamental discriminants with $h=1$; that is the
+Heegner--Baker--Stark theorem and is not proved in the book.)
+\item A reduced form is equivalent to its opposite iff $b=0$, or $b=a$, or $a=c$. Prove it from the
+uniqueness theorem. Such forms are called \emph{ambiguous}; for $\Delta=-56$ and $\Delta=-84$ count
+them. \emph{Check:} two of the four for $-56$, all four for $-84$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Which primes a form represents}
+
+Finiteness turns the ``some form'' of Section~1 into a finite list.
+
+\begin{result}{Corollary (primes and reduced forms)}
+Let $\Delta<0$ and let $p$ be an odd prime, $p\nmid\Delta$. Then $\tlegendre\Delta p=1$ iff $p$ is
+represented by one of the reduced forms of discriminant $\Delta$. If $h(\Delta)=1$, then
+$\tlegendre\Delta p=1$ iff $p$ is represented by the principal form.
+\end{result}
+
+\begin{gap}[Primes represented by forms]\label{gap:primes}
+\begin{enumerate}[(a)]
+\item Prove the corollary. Why may imprimitive forms be ignored?
+\item Deduce Fermat's theorems: for an odd prime $p$,
+$p=x^2+y^2$ iff $p\equiv1\pmod4$;\ \ $p=x^2+2y^2$ iff $p\equiv1,3\pmod8$;\ \
+$p=x^2+3y^2$ iff $p=3$ or $p\equiv1\pmod3$;\ \ $p=x^2+7y^2$ iff $p=7$ or $p\equiv1,2,4\pmod7$.
+For $-12$ and $-28$ there is a second, imprimitive, reduced form; say why it does not matter.
+\item Finish Exercise~\ref{gap:rep}(f): $h(-20)=2$, so the two forms there are all that is needed.
+\item $\Delta=-23$: show that a prime $p\neq23$ is represented by $x^2+xy+6y^2$ or by
+$2x^2+xy+3y^2$ iff $\tlegendre p{23}=1$. Note that $(2,1,3)$ and $(2,-1,3)$ represent the same
+integers. \emph{Check:} below $110$, $x^2+xy+6y^2$ gives $23,59,101$ and $2x^2+xy+3y^2$ gives
+$2,3,13,29,31,41,47,71,73$. No congruence condition on $p$ separates the two lists; the reason is
+genus theory (Chapter~4).
+\item Show that a prime is represented by at most one reduced form up to opposites: if $p$ is
+properly represented by $f$ and by $g$ of the same discriminant, then $f\sim(p,b,c)$ and
+$g\sim(p,b',c')$ with $b'\equiv\pm b\pmod{2p}$, so $g\sim f$ or $g\sim$ the opposite of $f$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Automorphs of a positive definite form}
+
+\begin{defn}{Definition (automorph)}
+An \emph{automorph} of $f$ is a matrix $T\in\SL$ with $fT=f$. The automorphs of $f$ form a group,
+and equivalent forms have conjugate, hence isomorphic, automorph groups.
+\end{defn}
+
+\begin{result}{Theorem (number of automorphs, $\Delta<0$)}
+Let $f$ be a primitive positive definite form of discriminant $\Delta$ and $w$ the number of its
+automorphs. Then
+\[
+w=6\ \text{ if }\Delta=-3,\qquad w=4\ \text{ if }\Delta=-4,\qquad w=2\ \text{ otherwise}.
+\]
+\end{result}
+
+\begin{outline}
+By conjugation, assume $f=(a,b,c)$ reduced. If $T=\smat\alpha\beta\gamma\delta$ is an automorph then
+$f(\alpha,\gamma)=a$. If $a<c$, the uniqueness proof gives $T=\pm T_k$ with $k=0$, so $w=2$. If
+$a=c$, run through the further solutions of $f(x,y)=a$ \gapref{gap:auto}.
+\end{outline}
+
+\begin{gap}[Automorphs]\label{gap:auto}
+\begin{enumerate}[(a)]
+\item Prove that the automorphs form a group and that those of $fU$ are $U^{-1}TU$.
+\item Case $a=c$, $0\le b<a$: the solutions of $f(x,y)=a$ are $(\pm1,0)$ and $(0,\pm1)$. Show that an
+automorph with first column $(0,\pm1)$ exists iff $b=0$, and that primitivity then gives $f=(1,0,1)$.
+List its four automorphs.
+\item Case $a=b=c$: primitivity gives $f=(1,1,1)$. Find the six solutions of $x^2+xy+y^2=1$ and the
+six automorphs. Show the group is cyclic, generated by $\smat0{-1}11$.
+\item If $f=(a,b,c)$ is primitive and $n$ is properly represented, how many proper representations
+of $n$ does one equivalence $f\sim(n,b',c')$ account for? (Answer: $w$.) This is the first step of
+the formula for the number of representations of $n$ by the forms of discriminant $\Delta$ (Chapter~4).
+\item The general statement, for any primitive form of nonsquare discriminant, is that the
+automorphs are
+\[
+\mat{(t-bu)/2}{-cu}{au}{(t+bu)/2},\qquad t^2-\Delta u^2=4 .
+\]
+Check that these are automorphs, and that for $\Delta<0$ the equation $t^2-\Delta u^2=4$ has
+$6$, $4$, $2$ solutions in the three cases. The proof that there are no others, and the case
+$\Delta>0$ (Pell's equation), belong to Chapter~3, \S3.2.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}[leftmargin=1.5em,font=\normalfont\bfseries]
+\item[\ref{wu:disc}] $-4$, $-23$, $5$, $1$, $0$, $-4$.
+\item[\ref{wu:type}] $(1,0,1)$, $(2,1,3)$ and $(2,-6,5)$ are positive definite. $(1,1,-1)$ is
+indefinite. $(3,5,2)=(3x+2y)(x+y)$ and $(1,4,4)=(x+2y)^2$ have square discriminant.
+\item[\ref{wu:isdisc}] Discriminants: $-23$: $(1,1,6)$; $-20$: $(1,0,5)$; $-15$: $(1,1,4)$;
+$5$: $(1,1,-1)$; $8$: $(1,0,-2)$; $12$: $(1,0,-3)$; $17$: $(1,1,-4)$. Not discriminants:
+$-22,-13,6$ (they are $\equiv2,3\pmod4$).
+\item[\ref{wu:fund}] Fundamental: $-3,-4,-7,-8,-20,-23,-24,5,8,12,13$. The others:
+$-12=-3\cdot2^2$, $-16=-4\cdot2^2$, $-27=-3\cdot3^2$, $-28=-7\cdot2^2$, $20=5\cdot2^2$.
+\item[\ref{wu:subst}] $(2,5,6)$; $(3,-1,2)$; $(13,17,6)$. Each has discriminant $-23$:
+$25-48$, $1-24$, $289-312$.
+\item[\ref{wu:rep}] $n=2$: $(\pm1,0)$. $n=3$: $(0,\pm1)$. $n=4$: $(1,-1),(-1,1)$.
+$n=6$: $(1,1),(-1,-1)$. All are proper.
+\item[\ref{wu:sqrt}] $b\equiv9,17,35,43\pmod{52}$. For example $(13,9,2)$ or $(13,17,6)$.
+\item[\ref{wu:leg}] $\tlegendre{-23}7=\tlegendre57=\tlegendre25=-1$: no.
+$\tlegendre{-20}7=\tlegendre17=1$: yes, and $7=2+2+3$ is $(2,2,3)$ at $(1,1)$.
+\item[\ref{wu:isred}] Reduced: $(2,1,3)$, $(2,-1,3)$, $(2,2,3)$, $(3,1,3)$, $(1,1,1)$. Not reduced:
+$(2,-2,3)$ ($|b|=a$, $b<0$), $(3,-1,3)$ ($a=c$, $b<0$), $(3,4,2)$ ($a>c$).
+\item[\ref{wu:reduce}] $(2,5,6)\to(2,1,3)$ by $T_{-1}$.\quad $(3,5,6)\to(3,-1,4)$ by $T_{-1}$.\quad
+$(4,7,5)\to(4,-1,2)\to(2,1,4)$.\quad $(6,-11,7)\to(6,1,2)\to(2,-1,6)$.
+\item[\ref{wu:reducelong}]
+$(10,14,5)\to(5,-14,10)\to(5,-4,1)\to(1,4,5)\to(1,0,1)$.\\
+$(15,25,11)\to(11,-25,15)\to(11,-3,1)\to(1,3,11)\to(1,1,9)$.\\
+$(33,47,17)\to(17,-47,33)\to(17,-13,3)\to(3,13,17)\to(3,1,3)$.
+\item[\ref{wu:list23}] $a\le\sqrt{23/3}<3$, $b$ odd: $(1,1,6)$, $(2,1,3)$, $(2,-1,3)$. So $h(-23)=3$.
+\item[\ref{wu:list20}] $\Delta=-20$: $(1,0,5)$, $(2,2,3)$; $h=2$.\quad
+$\Delta=-56$: $(1,0,14)$, $(2,0,7)$, $(3,2,5)$, $(3,-2,5)$; $h=4$.
+\item[\ref{wu:minima}] $2$, $3$, $4$, at $(1,0)$, $(0,1)$, $(1,-1)$. They are $a$, $c$ and
+$a-|b|+c$. The next values represented are $6,8,9,12,13$.
+\item[\ref{wu:auto}] $x^2+y^2=1$ has $4$ solutions and $(1,0,1)$ has $4$ automorphs:
+$\pm I$, $\pm S$. $x^2+xy+y^2=1$ has $6$ solutions,
+$\pm(1,0),\pm(0,1),\pm(1,-1)$, and $(1,1,1)$ has $6$ automorphs.
+\end{description}
+
+%======================================================================
+\section*{Where this goes next}
+\addcontentsline{toc}{section}{Where this goes next}
+%======================================================================
+\begin{itemize}
+\item Chapter~3: indefinite forms. Reduced forms are no longer unique in a class; they fall into
+cycles, and the automorphs come from Pell's equation and continued fractions.
+\item Chapter~4: composition makes the classes of primitive forms of discriminant $\Delta$ into a
+finite abelian group of order $h(\Delta)$; genera explain which congruence classes of primes each
+form takes (Exercise~\ref{gap:primes}(d)).
+\item Chapter~5, \S5.1: class number computations beyond listing reduced forms.
+\item Chapter~6: forms of fundamental discriminant $\Delta$ correspond to ideal classes of the
+quadratic field of discriminant $\Delta$ (Marcus Ch.~5; Track~1, Unit~5).
+\end{itemize}
+
+%======================================================================
+\section*{Aligning this guide with your copy}
+\addcontentsline{toc}{section}{Aligning this guide with your copy}
+%======================================================================
+Things to check against the book, since this guide was not made from its text:
+\begin{itemize}
+\item \textbf{Conventions.} Whether Buell's reduced forms use the same sign condition
+($b\ge0$ when $|b|=a$ or $a=c$), and whether his $h(\Delta)$ counts primitive forms only.
+\item \textbf{Labels.} His theorem, proposition and equation numbers for the results above, so the
+titles here can be replaced by them.
+\item \textbf{Coverage.} Results or examples in Chapters~1--2 that are missing here, and steps in
+his proofs that he skips; those are the real gap exercises.
+\end{itemize}
+Photos of the pages of Chapters~1--2 (20 pages), or just a list of the theorem numbers with their
+statements, are enough to redo this guide with the book's own labels and gaps.
+
+\end{document}
