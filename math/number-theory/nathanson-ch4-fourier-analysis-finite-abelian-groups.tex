@@ -1,0 +1,1569 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\dual}[1]{\widehat{#1}}            % dual group
+\newcommand{\ddual}[1]{\widehat{\widehat{#1}}} % double dual
+\newcommand{\ft}[1]{\widehat{#1}}              % Fourier transform
+\newcommand{\conj}[1]{\overline{#1}}
+\newcommand{\legendre}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\lp}{\ell_p}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Ltwo}{L^2}
+\newcommand{\norm}[1]{\|#1\|}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\ord}{ord}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Nathanson, \emph{Elementary Methods in Number Theory}, Chapter 4\\[2pt]
+\large Fourier Analysis on Finite Abelian Groups\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, lemma and theorem of Chapter~4 is stated with the book's label (Theorem~4.1,
+Lemma~4.3, \dots) and the book's equation numbers (4.1)--(4.24). Section $k$ here is Nathanson's
+\S4.$k$, and gap exercises are numbered by section, so Exercise~3.2 belongs to \S4.3.
+
+After each result you get the book's argument as an outline, with every skipped or terse step (a cited
+exercise, ``it is easy to check'', ``a straightforward calculation'', ``follows immediately'') marked
+\gapref{gap:sums} and pointing to a numbered \emph{gap exercise}. Doing every gap exercise in a section
+gives complete proofs of that section's results from earlier material and the facts listed under
+``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's objects before
+any proof is attempted (Warm-up~2.3 belongs to \S4.2). Answers are collected at the end.
+
+Where a gap is one of the book's end-of-section exercises, that is noted as ``(= Book Ex.~$n$,
+\S4.$k$)''. The last two sections list claims proved elsewhere and cross-reference gap exercises with
+book exercises.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item From Chapters 1--3: B\'ezout for several integers (if $(m_1,\dots,m_k)=1$ then
+$\sum m_iu_i=1$ is solvable); Theorem~2.16 (the order of an element of a finite group divides the order
+of the group); existence of primitive roots modulo a prime; Theorem~3.12 (Euler's criterion
+$\legendre ap\equiv a^{(p-1)/2}\pmod p$); Theorem~3.14 ($\legendre{-1}p=(-1)^{(p-1)/2}$);
+multiplicativity of the Legendre symbol.
+\item Linear algebra over $\C$: bases, matrix of an operator, determinant and trace, Hermitian inner
+products, mutually orthogonal nonzero vectors are linearly independent.
+\item Complex numbers: roots of unity, $\sum_{x=0}^{n-1}\omega^{cx}=n$ or $0$ according as $n\mid c$ or not,
+for $\omega=e^{2\pi i/n}$.
+\end{itemize}
+
+\subsection*{Conventions that matter}
+Groups are finite abelian and written additively unless stated otherwise. The normalizations are the
+book's and are used without change:
+\[
+(f_1,f_2)=\sum_{x\in G}f_1(x)\conj{f_2(x)},\qquad
+\ft f(\chi)=(f,\chi)=\sum_{g\in G}f(g)\conj{\chi(g)},\qquad
+f=\frac1n\sum_{\chi\in\dual G}\ft f(\chi)\chi .
+\]
+So the Haar measure is counting measure with $\mu(G)=n$, there is \emph{no} factor $1/n$ in the transform,
+the $1/n$ sits in the inversion formula, and Plancherel reads $\norm{\ft f}_2=\sqrt n\,\norm f_2$.
+$e(x)=e^{2\pi ix}$ and $e_n(x)=e(x/n)$.
+
+\subsection*{Text notes}
+The extracted text of the PDF drops hats, bars and several superscripts, so all conjugations and hats
+below were restored by checking each identity. The book writes $\sharp$ for everything attached to the quotient $G/H$
+($\pi^\sharp$, $f^\sharp$, $x^\sharp$, $\chi^\sharp$); here $\pi^\sharp$ and $f^\sharp$ are kept and
+characters of $G/H$ are written $\chi'$. $\lambda^\flat$ is the function $a\mapsto\lambda(\psi_a)$ on
+$\Z/n\Z$. Misprints in the book that are corrected here are flagged where they occur
+(Lemma~4.4, Theorem~4.10, the definition of convolution, Theorem~4.18, Theorem~4.21, Theorem~4.25). The PDF page is the book page $+13$.
+
+%======================================================================
+\section{The structure of finite abelian groups (\S4.1)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:z12}
+(= Book Ex.~1, \S4.1) In $G=\Z/12\Z$ list $G(2)$ and $G(3)$. Follow the proof of Theorem~4.1 with
+$m_1=3$, $m_2=4$ to write $7=g_1+g_2$ with $g_1\in G(2)$, $g_2\in G(3)$.
+\end{warmup}
+\begin{warmup}\label{wu:72}
+List, up to isomorphism, the abelian groups of order $72$ as direct sums of cyclic groups of prime
+power order. How many are there?
+\end{warmup}
+\begin{warmup}\label{wu:u15}
+List the orders of the elements of $(\Z/15\Z)^\times$. Write the group as a direct product of two cyclic
+subgroups, giving generators.
+\end{warmup}
+\begin{warmup}\label{wu:lift}
+In $G=\Z/4\Z\times\Z/2\Z$ let $g_1=(1,0)$, $G_1=\gen{g_1}$, $h=(1,1)$. Find the order of $h$ in $G$ and
+of $h+G_1$ in $G/G_1$. Find the $g$ promised by Lemma~4.1.
+\end{warmup}
+\begin{warmup}\label{wu:pG}
+For $G=\Z/8\Z\oplus\Z/2\Z\oplus\Z/2\Z$ compute $2G$, its type, and check $|G|=2^k|2G|$ with $k=3$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definitions (sumset, direct sum, order, $p$-group, $G(p)$)}
+Let $G$ be an additive abelian group and $A_1,\dots,A_k\subseteq G$. The \emph{sumset} is
+$A_1+\cdots+A_k=\{a_1+\cdots+a_k: a_i\in A_i\}$. For subgroups $G_1,\dots,G_k$, $G$ is the
+\emph{direct sum} $G=G_1\oplus\cdots\oplus G_k$ if every $g\in G$ can be written \emph{uniquely} as
+$g=g_1+\cdots+g_k$ with $g_i\in G_i$. The \emph{order} of $g$ is the least $d\ge1$ with $dg=0$. For a prime $p$,
+a \emph{$p$-group} is a group in which every element has order a power of $p$, and $G(p)$ is the set of
+elements of $G$ whose order is a power of $p$.
+\end{defn}
+
+\begin{gap}[Facts the book delegates to exercises]\label{gap:sums}
+Let $G_1,\dots,G_k$ be subgroups of the abelian group $G$.
+\begin{enumerate}[(a)]
+\item (= Book Ex.~2, \S4.1) Prove that $G_1+\cdots+G_k$ is a subgroup.
+\item (= Book Ex.~4) Suppose $G=G_1+\cdots+G_k$. Prove that $G=G_1\oplus\cdots\oplus G_k$ iff the only
+representation $0=g_1+\cdots+g_k$ with $g_i\in G_i$ is the trivial one. \emph{Hint:} subtract two
+representations of the same $g$.
+\item (= Book Ex.~3) Suppose $G=G_1+\cdots+G_k$ is finite. Prove $|G|\le|G_1|\cdots|G_k|$, with equality
+iff the sum is direct. \emph{Hint:} the map $G_1\times\cdots\times G_k\to G$, $(g_i)\mapsto\sum g_i$, is onto.
+\item (= Book Ex.~6) Prove that $G(p)$ is a subgroup. \emph{Hint:} if $p^rg=0$ and $p^sh=0$, what kills $g-h$?
+Where is commutativity used?
+\item (= Book Ex.~7) Let $f\colon G\to H$ be a homomorphism. Prove that the order of $f(g)$ divides the
+order of $g$. Deduce that a homomorphic image of a $p$-group is a $p$-group, and that the order of
+$h+G_1$ in $G/G_1$ divides the order of $h$ in $G$.
+\item Show that a finite abelian group is a $p$-group iff its order is a power of $p$. \emph{Hint:} for
+``only if'', use Theorem~4.1 below, or induct on $|G|$ using the quotient by a cyclic subgroup.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.1 (primary decomposition)}
+Let $G$ be a finite abelian group of order $m$. Then
+\[
+G=\bigoplus_{p\mid m}G(p).
+\]
+\end{result}
+
+\begin{outline}
+Let $m=\prod_{i=1}^kp_i^{r_i}$ and $m_i=m\,p_i^{-r_i}$. Then $(m_1,\dots,m_k)=1$, so
+$m_1u_1+\cdots+m_ku_k=1$ for some integers $u_i$ \gapref{gap:primary}. For $g\in G$ put $g_i=m_iu_ig$. Then
+$p_i^{r_i}g_i=mu_ig=0$, so $g_i\in G(p_i)$, and $g=\sum g_i$. Hence $G=G(p_1)+\cdots+G(p_k)$.
+For uniqueness, suppose $g_1+\cdots+g_k=0$ with $g_i\in G(p_i)$ of order $p_i^{s_i}$, and put
+$d_j=\prod_{i\ne j}p_i^{s_i}$. Then $d_jg_i=0$ for $i\ne j$, so $0=d_j\sum_ig_i=d_jg_j$. But if $g_j\ne0$ then
+$d_jg_j\ne0$. So every $g_j=0$, and Ex.~\ref{gap:sums}(b) applies. (The book reuses the letters $r_i$
+for the exponents $s_i$.)
+\end{outline}
+
+\begin{gap}\label{gap:primary}
+\begin{enumerate}[(a)]
+\item Prove $(m_1,\dots,m_k)=1$: which prime could divide every $m_i$? (This is Exercise~15 of \S1.4.)
+\item Why is $mu_ig=0$? Name the theorem.
+\item Justify ``if $g_j\neq0$ then $d_jg_j\ne0$'': the order of $g_j$ is $p_j^{s_j}>1$ and
+$(d_j,p_j)=1$. Prove the general fact: if $g$ has order $d$ then $cg=0$ iff $d\mid c$.
+\item Show that $|G(p_i)|=p_i^{r_i}$. \emph{Hint:} $|G|=\prod|G(p_i)|$ and Ex.~\ref{gap:sums}(f); or
+show directly that $G(p_i)=m_iG$.
+\item Carry out the decomposition $g=\sum m_iu_ig$ for $G=\Z/60\Z$ and $g=1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 4.1 (lifting with the same order)}
+Let $G$ be a finite abelian $p$-group, $g_1\in G$ an element of maximum order $p^{r_1}$, and
+$G_1=\gen{g_1}$. If $h\in G$ and $h+G_1$ has order $p^r$ in $G/G_1$, then there is $g\in G$ with
+$g+G_1=h+G_1$ and $g$ of order $p^r$ in $G$.
+\end{result}
+
+\begin{outline}
+The order of $h$ is at most $p^{r_1}$ and at least $p^r$ (Ex.~\ref{gap:sums}(e)). Since $p^rh\in G_1$,
+write $p^rh=ug_1$ with $1\le u\le p^{r_1}$, and $u=p^sv$ with $(p,v)=1$, $0\le s\le r_1$. Then $vg_1$ has
+order $p^{r_1}$, so $p^rh=p^svg_1$ has order $p^{r_1-s}$, so $h$ has order $p^{r_1+r-s}\le p^{r_1}$, whence
+$r\le s$ \gapref{gap:lift}. Now $p^rh=p^r g_1'$ with $g_1'=p^{s-r}vg_1\in G_1$. Put $g=h-g_1'$. Then
+$g+G_1=h+G_1$ and $p^rg=0$, so the order of $g$ is at most $p^r$. It is at least $p^r$ because $g+G_1$ has
+order $p^r$.
+\end{outline}
+
+\begin{gap}\label{gap:lift}
+\begin{enumerate}[(a)]
+\item Prove: in a cyclic group of order $p^{r_1}$ generated by $g_1$, the element $p^svg_1$ with
+$(p,v)=1$ and $0\le s\le r_1$ has order $p^{r_1-s}$.
+\item Prove: if $x$ lies in a $p$-group and $p^rx$ has order $p^t$, then $x$ has order $p^{r+t}$ when
+$t\ge1$. What goes wrong when $t=0$, and why does the proof survive? (If $p^rh=0$ take $g=h$; in the
+book's notation this is $u=p^{r_1}$, $s=r_1$.)
+\item Where exactly is the \emph{maximality} of the order of $g_1$ used? Give an example where the
+conclusion fails for a $g_1$ not of maximal order (see Warm-up~\ref{wu:lift} with the roles changed:
+$G=\Z/4\Z\times\Z/2\Z$, $g_1=(2,0)$, $h=(1,0)$).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.2}
+Every finite abelian $p$-group is a direct sum of cyclic groups.
+\end{result}
+
+\begin{outline}
+Induction on $|G|$. If $G$ is not cyclic, pick $g_1$ of maximum order $p^{r_1}$ and $G_1=\gen{g_1}$. Then
+$1<|G/G_1|=|G|/p^{r_1}<|G|$, and $G/G_1$ is a $p$-group, so $G/G_1=H_2\oplus\cdots\oplus H_k$ with $H_i$
+cyclic of order $p^{r_i}$, and $|G|/p^{r_1}=\prod_{i\ge2}p^{r_i}$. By Lemma~4.1 choose $g_i\in G$ of order
+$p^{r_i}$ with $g_i+G_1$ generating $H_i$, and let $G_i=\gen{g_i}$. Every $g\in G$ satisfies
+$g+G_1=(u_2g_2+\cdots+u_kg_k)+G_1$, so $g-\sum_{i\ge2}u_ig_i=u_1g_1$ and $G=G_1+\cdots+G_k$. Finally
+$|G|\le|G_1|\cdots|G_k|=\prod_{i=1}^kp^{r_i}=|G|$, so the sum is direct \gapref{gap:pgroup}.
+\end{outline}
+
+\begin{gap}\label{gap:pgroup}
+\begin{enumerate}[(a)]
+\item State the induction hypothesis and the base case. Why is $G/G_1$ nontrivial, and why is it a
+$p$-group?
+\item To apply Lemma~4.1 to a generator $h_i+G_1$ of $H_i$ one needs its order to be $p^{r_i}$. Why is it?
+\item Which earlier exercise converts $|G|=|G_1|\cdots|G_k|$ into directness?
+\item Run the proof on $G=\Z/4\Z\times\Z/2\Z$ starting from $g_1=(1,1)$: find $g_2$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.3}
+Every finite abelian group is a direct sum of cyclic groups (of prime power order).
+\end{result}
+
+\begin{defn}{Definition (direct product)}
+For abelian groups $G_1,\dots,G_k$ the \emph{direct product} $G_1\times\cdots\times G_k$ is the set of
+$k$-tuples with coordinatewise operation. If $G=G_1\oplus\cdots\oplus G_k$ for subgroups $G_i$, then
+$G\cong G_1\times\cdots\times G_k$.
+\end{defn}
+
+\begin{gap}[Direct sum versus product, and uniqueness of the type]\label{gap:type}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~5, \S4.1) Prove $G_1\oplus\cdots\oplus G_k\cong G_1\times\cdots\times G_k$.
+\item (= Book Ex.~8) A finite abelian $p$-group is \emph{of type} $(p^{r_1},\dots,p^{r_k})$,
+$r_1\ge\cdots\ge r_k\ge1$, if it is a direct sum of cyclic groups of these orders. Let $pG=\{pg:g\in G\}$.
+Prove: (i) $pG$ is a subgroup; (ii) if $r_j\ge2$ and $r_{j+1}=\cdots=r_k=1$, then $pG$ is of type
+$(p^{r_1-1},\dots,p^{r_j-1})$; (iii) $|G|=p^k|pG|$; (iv) two types of the same group have the same
+length $k$; (v) the type is unique. \emph{Hint for (v):} induct on $|G|$ and apply the hypothesis to $pG$.
+\item Use (b) and Theorem~4.1 to decide whether $\Z/4\Z\oplus\Z/4\Z\cong\Z/8\Z\oplus\Z/2\Z$ and whether
+$\Z/12\Z\oplus\Z/2\Z\cong\Z/6\Z\oplus\Z/4\Z$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Characters of finite abelian groups (\S4.2)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:c2c2}
+(= Book Ex.~1, \S4.2) Write the character tables of $C_2$ and of $C_2\times C_2$.
+\end{warmup}
+\begin{warmup}\label{wu:c3}
+Write the character table of $\Z/3\Z$ in terms of $\omega=e^{2\pi i/3}$. Check that rows $\psi_1,\psi_2$
+are orthogonal.
+\end{warmup}
+\begin{warmup}\label{wu:c6}
+(Part of Book Ex.~2.) For $\Z/6\Z$ and $\psi_a(j)=e_6(aj)$: give the order of each $\psi_a$ in the dual
+group, and compute $\psi_2\psi_5$, $\psi_4^{-1}$, $\conj{\psi_1}$.
+\end{warmup}
+\begin{warmup}\label{wu:c4orth}
+From the $C_4$ table in this section compute $\sum_a\psi_1(a)\conj{\psi_3(a)}$ and
+$\sum_\chi\chi(g_0)\conj{\chi(3g_0)}$.
+\end{warmup}
+\begin{warmup}\label{wu:u5}
+For $G=(\Z/5\Z)^\times$ with primitive root $g=2$, tabulate $\chi_b(2^j)=e_4(bj)$ for $b=0,1,2,3$ on
+$x=1,2,3,4$. Which $\chi_b$ is the Legendre symbol?
+\end{warmup}
+\begin{warmup}\label{wu:gr}
+For $G=\Z/4\Z$ and $r=2$ find $G^r=\{rg\}$ and $\dual G_r=\{\chi:\chi^r=\chi_0\}$, and evaluate
+$\sum_{\chi\in\dual G_r}\chi(a)$ for $a=0,1,2,3$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definitions (character, dual group)}
+A \emph{character} of a finite abelian group $G$ is a homomorphism $\chi\colon G\to\C^\times$. So
+$\chi(0)=1$ and $\chi(g_1+g_2)=\chi(g_1)\chi(g_2)$ (for multiplicative $G$: $\chi(1)=1$,
+$\chi(g_1g_2)=\chi(g_1)\chi(g_2)$). The \emph{principal} (trivial) character is $\chi_0\equiv1$. If
+$|G|=n$ and $g$ has order $d$, then $\chi(g)^d=\chi(dg)=1$, so $\chi(g)$ is a $d$th root of unity, hence an
+$n$th root of unity, and $|\chi(g)|=1$. Characters multiply pointwise, $\chi_1\chi_2(g)=\chi_1(g)\chi_2(g)$.
+The inverse is $\chi^{-1}(g)=\chi(-g)=\conj{\chi(g)}$. The set $\dual G$ of all characters is an abelian
+group under this product, the \emph{dual group} or \emph{character group} of $G$.
+\end{defn}
+
+\begin{gap}\label{gap:dualgroup}
+Check that $\chi_1\chi_2$, $\chi^{-1}$ and $\conj\chi$ are characters, that $\chi\chi^{-1}=\chi_0$, and that
+$\chi^{-1}=\conj\chi$. Which of these uses $|\chi(g)|=1$? Why is $\dual G$ finite?
+\end{gap}
+
+\begin{result}{Lemma 4.2}
+The dual of a cyclic group of order $n$ is a cyclic group of order $n$. Explicitly, if $G$ has generator
+$g_0$, the characters are
+\[
+\psi_a(jg_0)=e_n(aj),\qquad a=0,1,\dots,n-1,\tag{4.1}
+\]
+and $\psi_a=\psi_1^a$.
+\end{result}
+
+\begin{outline}
+$\psi_a\psi_b=\psi_{a+b}$, $\psi_a^{-1}=\psi_{-a}$, and $\psi_a=\psi_b$ iff $a\equiv b\pmod n$
+\gapref{gap:cyclicdual}. A character $\chi$ is determined by $\chi(g_0)$, an $n$th root of unity $e_n(a)$, so
+$\chi=\psi_a$. Hence $\dual G=\{\psi_1^a:0\le a<n\}$ is cyclic of order $n$.
+\end{outline}
+
+\begin{gap}\label{gap:cyclicdual}
+\begin{enumerate}[(a)]
+\item Show (4.1) is well defined: $jg_0=j'g_0$ implies $e_n(aj)=e_n(aj')$. Show $\psi_a$ is a character.
+\item (= Book Ex.~3, \S4.2) Prove the three identities.
+\item (= Book Ex.~4) The ``simple but critical observation'': if $g\ne0$ in the cyclic group $G$, then
+$\psi_1(g)\neq1$.
+\item For which $a$ does $\psi_a$ generate $\dual G$? What is the order of $\psi_a$ in general?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 4.3}
+Let $G=G_1\oplus\cdots\oplus G_k$. For every $\chi\in\dual G$ there are unique $\chi_i\in\dual{G_i}$ with
+\[
+\chi(g)=\chi_1(g_1)\cdots\chi_k(g_k)\qquad(g=g_1+\cdots+g_k,\ g_i\in G_i),\tag{4.2}
+\]
+and $\dual G\cong\dual{G_1}\times\cdots\times\dual{G_k}$.
+\end{result}
+
+\begin{outline}
+Given $\chi_i\in\dual{G_i}$, formula (4.2) defines a character of $G$. This gives a map
+\[
+\Psi\colon\dual{G_1}\times\cdots\times\dual{G_k}\to\dual G,\tag{4.3}
+\]
+which is a one-to-one homomorphism \gapref{gap:productdual}. It is onto: given $\chi$, let $\chi_i$ be the
+restriction of $\chi$ to $G_i$; then $\chi(g)=\prod\chi(g_i)=\prod\chi_i(g_i)$, so $\Psi(\chi_1,\dots,\chi_k)=\chi$.
+\end{outline}
+
+\begin{gap}\label{gap:productdual}
+\begin{enumerate}[(a)]
+\item Check that (4.2) defines a character. Where is uniqueness of the decomposition $g=\sum g_i$ used?
+\item (= Book Ex.~5, \S4.2) Prove that $\Psi$ is a one-to-one homomorphism. \emph{Hint:} evaluate at
+$g=g_i\in G_i$.
+\item (= Book Ex.~7) For $G=\Z/m\Z\times\Z/m\Z$ and $\psi_{a,b}(x,y)=e_m(ax+by)$: show $\psi_{a,b}$ is a
+well-defined character, that $\psi_{a,b}=\psi_{c,d}$ iff $a\equiv c$ and $b\equiv d\pmod m$, and that these are
+all the characters.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.4 (characters separate points)}
+If $g\ne0$ in the finite abelian group $G$, there is $\chi\in\dual G$ with $\chi(g)\ne1$.
+\end{result}
+
+\begin{outline}
+Write $G=G_1\oplus\cdots\oplus G_k$ with $G_i$ cyclic (Theorem~4.3) and $g=\sum g_i$ with some $g_j\ne0$.
+Take $\chi_j\in\dual{G_j}$ with $\chi_j(g_j)\ne1$ (Ex.~\ref{gap:cyclicdual}(c)) and $\chi_i$ trivial for
+$i\ne j$. Then $\chi=\Psi(\chi_1,\dots,\chi_k)$ has $\chi(g)=\chi_j(g_j)\neq1$.
+\end{outline}
+
+\begin{result}{Theorem 4.5}
+A finite abelian group is isomorphic to its dual: $\dual G\cong G$.
+\end{result}
+
+\begin{outline}
+$\dual G\cong\dual{G_1}\times\cdots\times\dual{G_k}\cong G_1\times\cdots\times G_k\cong G_1\oplus\cdots\oplus G_k=G$
+by Lemma~4.3, Lemma~4.2 and Ex.~\ref{gap:type}(a). In particular $|\dual G|=|G|$.
+\end{outline}
+
+\begin{defn}{Definition (pairing, double dual)}
+The pairing $\gen{a,\chi}=\chi(a)$ maps $G\times\dual G$ to the $n$th roots of unity. It is
+\emph{nondegenerate}: $\gen{a,\chi}=1$ for all $a$ iff $\chi=\chi_0$, and $\gen{a,\chi}=1$ for all $\chi$ iff
+$a=0$ (Theorem~4.4). For $a\in G$ define $\Delta(a)\in\ddual G$ by
+\[
+\Delta(a)(\chi)=\gen{a,\chi}=\chi(a).\tag{4.4}
+\]
+Then $\Delta\colon G\to\ddual G$ is a natural isomorphism.
+\end{defn}
+
+\begin{gap}\label{gap:pairing}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~6, \S4.2) Prove bilinearity: $\gen{g+g',\chi}=\gen{g,\chi}\gen{g',\chi}$ and
+$\gen{g,\chi\chi'}=\gen{g,\chi}\gen{g,\chi'}$. Deduce that $\Delta(a)$ is a character of $\dual G$ and that
+$\Delta$ is a homomorphism.
+\item Prove $\Delta$ is one-to-one (which half of nondegeneracy?) and onto (count).
+\item The isomorphism $G\cong\dual G$ of Theorem~4.5 depends on choices; $\Delta$ does not. For
+$G=\Z/n\Z$ show that $a\mapsto\psi_{ua}$ is an isomorphism $G\to\dual G$ for every unit $u$ modulo $n$,
+so there is no preferred one.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.6 (orthogonality relations)}
+Let $|G|=n$. For $\chi\in\dual G$ and $a\in G$,
+\[
+\sum_{a\in G}\chi(a)=\begin{cases}n&\chi=\chi_0,\\0&\chi\ne\chi_0,\end{cases}\qquad
+\sum_{\chi\in\dual G}\chi(a)=\begin{cases}n&a=0,\\0&a\ne0.\end{cases}
+\]
+\end{result}
+
+\begin{outline}
+Let $S(\chi)=\sum_a\chi(a)$. If $\chi\ne\chi_0$ pick $b$ with $\chi(b)\ne1$. Then
+$\chi(b)S(\chi)=\sum_a\chi(a+b)=S(\chi)$, so $S(\chi)=0$. Let $T(a)=\sum_\chi\chi(a)$. If $a\ne0$ pick $\chi'$
+with $\chi'(a)\neq1$ (Theorem~4.4). Then $\chi'(a)T(a)=\sum_\chi\chi'\chi(a)=T(a)$, so $T(a)=0$
+\gapref{gap:orth}. (The book writes $\chi(ba)$ for $\chi(b+a)$.)
+\end{outline}
+
+\begin{result}{Theorem 4.7 (orthogonality relations)}
+For $\chi_1,\chi_2\in\dual G$ and $a,b\in G$,
+\[
+\sum_{a\in G}\chi_1(a)\conj{\chi_2(a)}=\begin{cases}n&\chi_1=\chi_2,\\0&\chi_1\ne\chi_2,\end{cases}\qquad
+\sum_{\chi\in\dual G}\chi(a)\conj{\chi(b)}=\begin{cases}n&a=b,\\0&a\ne b.\end{cases}
+\]
+\end{result}
+
+\begin{outline}
+Apply Theorem~4.6 to $\chi_1\conj{\chi_2}=\chi_1\chi_2^{-1}$ and to $\chi(a)\conj{\chi(b)}=\chi(a-b)$.
+\end{outline}
+
+\begin{gap}\label{gap:orth}
+\begin{enumerate}[(a)]
+\item Justify both reindexings: $a\mapsto a+b$ is a bijection of $G$, and $\chi\mapsto\chi'\chi$ is a
+bijection of $\dual G$.
+\item The second relation used $|\dual G|=n$ and Theorem~4.4, hence the structure theorem. Give a proof of
+the second relation from the first that uses only $|\dual G|=|G|$ and linear algebra. \emph{Hint:} the
+matrix $U=(\chi(a)/\sqrt n)_{\chi,a}$ has orthonormal rows, so $UU^*=I$, so $U^*U=I$.
+\item Prove the second relation directly for $G=\Z/n\Z$ by summing a geometric series.
+\item (= Book Ex.~9, \S4.2) For an integer $r$ let $G^r=\{rg:g\in G\}$ and
+$\dual G_r=\{\chi\in\dual G:\chi^r=\chi_0\}$. Show both are subgroups; that $G^r=G^d$ and
+$\dual G_r=\dual G_d$ for $d=(r,n)$; that $\chi\in\dual G_r$ iff $\chi(a)=1$ for all $a\in G^r$; and that
+$\chi\mapsto\chi'$, $\chi'(a+G^r)=\chi(a)$, is a well-defined isomorphism $\dual G_r\to\dual{G/G^r}$.
+\item (= Book Ex.~10) Deduce
+$\sum_{\chi\in\dual G_r}\chi(a)=[G:G^r]$ if $a\in G^r$ and $0$ otherwise. For $G=(\Z/p\Z)^\times$ and
+$r=2$ this counts square roots: interpret the formula as $1+\legendre ap$.
+\item (= Book Ex.~8) Let $g$ be a primitive root modulo the prime $p$ and
+$\chi_a(g^y)=e_{p-1}(ay)$. Show the $\chi_a$, $0\le a\le p-2$, are the characters of $(\Z/p\Z)^\times$, and
+$\chi_a=\chi_b$ iff $a\equiv b\pmod{p-1}$.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}[Character table of $C_4$, the book's example]
+With generator $g_0$ and $\psi_a(jg_0)=i^{aj}$:
+\[
+\begin{array}{c|rrrr}
+&0&g_0&2g_0&3g_0\\\hline
+\psi_0&1&1&1&1\\
+\psi_1&1&i&-1&-i\\
+\psi_2&1&-1&1&-1\\
+\psi_3&1&-i&-1&i
+\end{array}
+\]
+The first row and the first column sum to $4$, every other row and column sums to $0$ (Theorem~4.6).
+\end{remark}
+
+%======================================================================
+\section{Elementary Fourier analysis (\S4.3)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:ft4}
+On $G=\Z/4\Z$ let $f=\delta_0+\delta_1$. Compute $\ft f(\psi_a)$ for $a=0,1,2,3$. Check Plancherel and the
+uncertainty inequality.
+\end{warmup}
+\begin{warmup}\label{wu:ftH}
+On $\Z/4\Z$ let $f$ be the indicator of $\{0,2\}$. Compute $\ft f$ and $|\supp f|\,|\supp\ft f|$.
+\end{warmup}
+\begin{warmup}\label{wu:ft3}
+On $\Z/3\Z$ let $f(0)=1$, $f(1)=2$, $f(2)=0$. Compute $\ft f(\psi_a)$ for $a=0,1,2$, then recover $f(1)$
+from the inversion formula (4.7).
+\end{warmup}
+\begin{warmup}\label{wu:conv3}
+For the same $f$ compute $f*f$ and check $\ft{f*f}=\ft f^{\,2}$.
+\end{warmup}
+\begin{warmup}\label{wu:ip}
+On $\Z/2\Z$ let $f=(1,i)$ and $g=(i,1)$ (values at $0,1$). Compute $(f,g)$, $(g,f)$ and $\norm f_2$.
+\end{warmup}
+\begin{warmup}\label{wu:ftchar}
+On $\Z/4\Z$ compute $\ft{\psi_1}$ and $\ft{\delta_1}$ as functions on $\dual G=\{\psi_0,\dots,\psi_3\}$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definitions ($\Ltwo(G)$, Haar measure, inner product)}
+Let $|G|=n$. $\Ltwo(G)$ is the $n$-dimensional space of functions $f\colon G\to\C$. $\conj f(x)=\conj{f(x)}$.
+The delta functions $\delta_a(x)=1$ if $x=a$, $0$ otherwise, form a basis: $f=\sum_af(a)\delta_a$. The
+\emph{Haar measure} is $\mu(U)=|U|$: additive, translation invariant, $\mu(G)=n$. The integral and the
+inner product are
+\[
+\int_Gf=\sum_{x\in G}f(x),\qquad(f_1,f_2)=\int_Gf_1\conj{f_2}=\sum_{x\in G}f_1(x)\conj{f_2(x)},
+\]
+and $\norm f_2=(f,f)^{1/2}$. Then $\{\delta_a\}$ is an orthonormal basis and $(f,\delta_a)=f(a)$.
+The Cauchy--Schwarz inequality is
+\[
+|(f_1,f_2)|\le\norm{f_1}_2\norm{f_2}_2.\tag{4.5}
+\]
+\end{defn}
+
+\begin{gap}\label{gap:ip}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~1, \S4.3) Prove $(g,f)=\conj{(f,g)}$, and that $(\cdot,\cdot)$ is linear in the first
+slot and conjugate-linear in the second.
+\item (= Book Ex.~5) Prove (4.5). \emph{Hint:} $\norm{f-\lambda g}_2^2\ge0$ with $\lambda=(f,g)/(g,g)$.
+When does equality hold?
+\item (= Book Ex.~6) Prove $\norm{f+g}_2\le\norm f_2+\norm g_2$.
+\item (= Book Ex.~3) Prove that $\mu$ is the unique additive, translation invariant function on
+subsets of $G$ with $\mu(G)=n$. \emph{Hint:} all singletons have the same measure.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition (characters are an orthogonal basis; \S4.3, unnumbered)}
+For $\chi_1,\chi_2\in\dual G$, $(\chi_1,\chi_2)=n$ if $\chi_1=\chi_2$ and $0$ otherwise. Hence $\dual G$ is a
+basis of $\Ltwo(G)$. The same holds on the dual side: with
+$(f_1,f_2)_{\dual G}=\sum_{\chi\in\dual G}f_1(\chi)\conj{f_2(\chi)}$ for $f_1,f_2\in\Ltwo(\dual G)$,
+$(\Delta(a),\Delta(b))_{\dual G}=n$ if $a=b$ and $0$ otherwise.
+\end{result}
+
+\begin{gap}\label{gap:basis}
+Deduce ``basis'' from orthogonality (Theorem~4.7) and $|\dual G|=n=\dim\Ltwo(G)$. Prove that the
+coefficient of $\chi$ in the expansion of $f$ must be $(f,\chi)/n$.
+\end{gap}
+
+\begin{defn}{Definition (Fourier transform)}
+The \emph{Fourier transform} is the linear map $\Ltwo(G)\to\Ltwo(\dual G)$, $f\mapsto\ft f$,
+\[
+\ft f(\chi)=(f,\chi)=\sum_{g\in G}f(g)\conj{\chi(g)}.\tag{4.6}
+\]
+Example: $\ft{\delta_a}(\chi)=\conj{\chi(a)}=\chi(-a)$.
+\end{defn}
+
+\begin{result}{Theorem 4.8 (Fourier inversion)}
+If $f\in\Ltwo(G)$, then
+\[
+f=\frac1n\sum_{\chi\in\dual G}\ft f(\chi)\chi,\tag{4.7}
+\]
+and this is the unique representation of $f$ as a linear combination of characters. Moreover
+$\ft{\ft f}\in\Ltwo(\ddual G)$ satisfies, for every $a\in G$,
+\[
+\ft{\ft f}(\Delta(a))=n\,f(-a).\tag{4.8}
+\]
+\end{result}
+
+\begin{outline}
+$\frac1n\sum_\chi\ft f(\chi)\chi(a)=\sum_bf(b)\,\frac1n\sum_\chi\chi(a)\conj{\chi(b)}=f(a)$ by Theorem~4.7.
+For (4.8): $\ft{\ft f}(\Delta(a))=\sum_\chi\ft f(\chi)\conj{\Delta(a)(\chi)}
+=\sum_g f(g)\sum_\chi\conj{\chi(g+a)}=nf(-a)$ \gapref{gap:inversion}. The sum (4.7) is the
+\emph{Fourier series} of $f$.
+\end{outline}
+
+\begin{gap}\label{gap:inversion}
+\begin{enumerate}[(a)]
+\item Write out both computations with every conjugation in place. In (4.8), which form of the
+orthogonality relations is used, and for which element?
+\item (= Book Ex.~2, \S4.3) Uniqueness: if $f=\frac1n\sum_\chi c(\chi)\chi$ then $c=\ft f$.
+\item (= Book Ex.~4) If $U\colon\Ltwo(G)\to\Ltwo(\dual G)$ is linear with
+$U(\delta_a)(\chi)=\conj{\chi(a)}$ for all $a,\chi$, then $U$ is the Fourier transform.
+\item (= Book Ex.~7) Show $\ft{\chi_1}(\chi_2)=n$ if $\chi_1=\chi_2$ and $0$ otherwise, i.e.
+$\ft{\chi_1}=n\,\delta_{\chi_1}$.
+\item For $G=\Z/n\Z$ write (4.6), (4.7) with $\ft f(a)=\ft f(\psi_a)$:
+$\ft f(a)=\sum_xf(x)e_n(-ax)$, $f(x)=\frac1n\sum_a\ft f(a)e_n(ax)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.9 (Plancherel's formula)}
+If $|G|=n$ and $f\in\Ltwo(G)$, then $\norm{\ft f}_2=\sqrt n\,\norm f_2$.
+\end{result}
+
+\begin{outline}
+$\norm{\ft f}_2^2=\sum_\chi\ft f(\chi)\conj{\ft f(\chi)}
+=\sum_a\sum_bf(b)\conj{f(a)}\sum_\chi\chi(a)\conj{\chi(b)}=n\sum_a|f(a)|^2$.
+\end{outline}
+
+\begin{gap}\label{gap:plancherel}
+\begin{enumerate}[(a)]
+\item Write the outline in full. Then prove the polarized form (Parseval):
+$(\ft f,\ft g)_{\dual G}=n\,(f,g)$.
+\item Deduce Plancherel instead from (4.7) and the orthogonality of the basis $\dual G$
+(Pythagoras), without expanding a double sum.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definitions (support, $L^\infty$-norm)}
+$\supp(f)=\{a\in G:f(a)\ne0\}$ and $\norm f_\infty=\max\{|f(a)|:a\in G\}$. Then
+\[
+\norm f_2^2=\sum_{a\in G}|f(a)|^2\le\norm f_\infty^2\,|\supp(f)|.\tag{4.9}
+\]
+\end{defn}
+
+\begin{result}{Theorem 4.10 (uncertainty principle)}
+If $f\in\Ltwo(G)$ and $f\ne0$, then $|\supp(f)|\,|\supp(\ft f)|\ge|G|$.
+\end{result}
+
+\begin{outline}
+By (4.7) and $|\chi(a)|=1$, $\norm f_\infty\le\frac1n\sum_{\chi\in\supp\ft f}|\ft f(\chi)|$. By
+Cauchy--Schwarz on $\dual G$ applied to $|\ft f|$ and the indicator of $\supp\ft f$,
+$\big(\sum_{\chi\in\supp\ft f}|\ft f(\chi)|\big)^2\le\norm{\ft f}_2^2\,|\supp\ft f|$. (The book prints this
+with ``$=$''; it is ``$\le$''.) Then by Plancherel and (4.9),
+\[
+\norm f_\infty^2\le\frac1{n^2}\norm{\ft f}_2^2|\supp\ft f|=\frac1n\norm f_2^2|\supp\ft f|
+\le\frac1n\norm f_\infty^2\,|\supp f|\,|\supp\ft f|,
+\]
+and $\norm f_\infty>0$. The bound is sharp: $f=\delta_a$ has $|\supp f|=1$ and
+$\ft{\delta_a}(\chi)=\conj{\chi(a)}\neq0$ for all $\chi$.
+\end{outline}
+
+\begin{gap}\label{gap:uncertainty}
+\begin{enumerate}[(a)]
+\item Write the Cauchy--Schwarz step with explicit functions $f_1,f_2\in\Ltwo(\dual G)$.
+\item (= Book Ex.~8, \S4.3) Use the theorem to show that the Fourier transform is one-to-one. Give a
+second proof from (4.7), and a third from Plancherel.
+\item Trace the proof to find when equality holds: $|f|$ must be constant on its support and $|\ft f|$
+constant on its support. Verify this for $f=\delta_H$, $H$ a subgroup (Ex.~\ref{gap:deltaH}).
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definitions (translation, convolution; Book Ex.~9, 10)}
+For $a\in G$ the \emph{translation operator} is $T_a(f)(x)=f(x-a)$. The \emph{convolution} of
+$f_1,f_2\in\Ltwo(G)$ is
+\[
+f_1*f_2(a)=\int_Gf_1(a-x)f_2(x)\,dx=\sum_{x\in G}f_1(a-x)f_2(x).
+\]
+(The book's display has the misprint $\sum_{a\in G}$.)
+\end{defn}
+
+\begin{gap}[Translation and convolution: used in \S4.5 and \S4.6]\label{gap:conv}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~9, \S4.3) Prove $\ft{T_a(f)}(\chi)=\conj{\chi(a)}\,\ft f(\chi)$.
+\item (= Book Ex.~10) Prove $f_1*f_2(a)=\sum_{x+y=a}f_1(x)f_2(y)$, that $*$ is commutative and
+associative, and $f_1*\cdots*f_k(a)=\sum_{x_1+\cdots+x_k=a}f_1(x_1)\cdots f_k(x_k)$.
+\item (= Book Ex.~13) Prove $\ft{f_1*f_2}=\ft{f_1}\cdot\ft{f_2}$, and by induction
+$\ft{f_1*\cdots*f_k}=\ft{f_1}\cdots\ft{f_k}$. \emph{Hint:} $\conj{\chi(a)}=\conj{\chi(x)}\,\conj{\chi(y)}$
+when $x+y=a$.
+\item (= Book Ex.~14) Prove $\delta_a*f=T_a(f)$ and rederive (a) from (c).
+\item (= Book Ex.~11) For $\chi\in\dual G$, the $k$-fold convolution is
+$\chi*\cdots*\chi(a)=\sum_{x_1+\cdots+x_k=a}\chi(x_1+\cdots+x_k)$. Evaluate it in closed form:
+$n^{k-1}\chi(a)$.
+\item (= Book Ex.~12) For a prime $p$ let $\lp(a+p\Z)=\legendre ap$ on $\Z/p\Z$. Prove
+\[
+\underbrace{\lp*\cdots*\lp}_{k}(a+p\Z)=\sum_{\substack{x_1+\cdots+x_k\equiv a\ (\mathrm{mod}\ p)\\1\le x_i\le p-1}}\legendre{x_1x_2\cdots x_k}p .
+\]
+\item Dual statement, not in the book: $\ft{f_1f_2}=\frac1n\,\ft{f_1}*\ft{f_2}$, convolution taken on
+$\dual G$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Poisson summation (\S4.4)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:annih}
+For $G=\Z/6\Z$ and $H=\{0,3\}$ list $\dual G^H$. Compare $|\dual G^H|$ with $|G/H|$.
+\end{warmup}
+\begin{warmup}\label{wu:poisson6}
+On $\Z/6\Z$ let $f(x)=x$ for $x=0,\dots,5$ and $H=\{0,3\}$. Compute both sides of the Poisson summation
+formula.
+\end{warmup}
+\begin{warmup}\label{wu:trivialH}
+What does the Poisson summation formula say for $H=\{0\}$ and for $H=G$?
+\end{warmup}
+\begin{warmup}\label{wu:sharp}
+On $\Z/4\Z$ let $f=(1,2,3,4)$ (values at $0,1,2,3$) and $H=\{0,2\}$. Compute $f^\sharp$ on $G/H$ and compare
+$\int_Gf$ with $\int_{G/H}f^\sharp$.
+\end{warmup}
+\begin{warmup}\label{wu:diag}
+For $G=\Z/2\Z\times\Z/2\Z$ and $H=\{(0,0),(1,1)\}$ list $\dual G^H$ in the notation
+$\psi_{a,b}(x,y)=(-1)^{ax+by}$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definitions ($\Ltwo(G)^H$, $\dual G^H$)}
+Let $H$ be a subgroup of $G$.
+$\Ltwo(G)^H=\{f\in\Ltwo(G):f(x+h)=f(x)\text{ for all }x\in G,\ h\in H\}$ is the space of functions
+constant on cosets of $H$, and $\dual G^H=\{\chi\in\dual G:\chi(h)=1\text{ for all }h\in H\}$ is the group
+of characters trivial on $H$.
+\end{defn}
+
+\begin{result}{Lemma 4.4}
+$\dual G^H=\dual G\cap\Ltwo(G)^H$.
+\end{result}
+
+\begin{outline}
+If $\chi\in\dual G^H$ then $\chi(x+h)=\chi(x)\chi(h)=\chi(x)$. Conversely, if $\chi$ is constant on cosets
+then $\chi(h)=\chi(0+h)=\chi(0)=1$. (The book's proof writes $\Ltwo(G/H)$ where $\Ltwo(G)^H$ is meant.)
+\end{outline}
+
+\begin{result}{Lemma 4.5}
+Let $\pi\colon G\to G/H$ be the natural map. For $f'\in\Ltwo(G/H)$ define $\pi^\sharp(f')\in\Ltwo(G)$ by
+$\pi^\sharp(f')(x)=f'(\pi(x))=f'(x+H)$. Then $\pi^\sharp$ is a vector space isomorphism of $\Ltwo(G/H)$ onto
+$\Ltwo(G)^H$, it maps $\dual{G/H}$ into $\dual G^H$, and $\pi^\sharp\colon\dual{G/H}\to\dual G^H$ is a group
+isomorphism.
+\end{result}
+
+\begin{outline}
+$\pi^\sharp(f')(x+h)=f'(\pi(x+h))=f'(\pi(x))$, so the image lies in $\Ltwo(G)^H$. Linearity is ``easy to
+check''. Onto: for $f\in\Ltwo(G)^H$, $f'(x+H)=f(x)$ is well defined and $\pi^\sharp(f')=f$. One-to-one:
+$\pi^\sharp(f')=0$ iff $f'=0$. If $\chi'\in\dual{G/H}$ then $\pi^\sharp(\chi')(x+y)=\chi'(x+H)\chi'(y+H)$, so
+$\pi^\sharp(\chi')\in\dual G\cap\Ltwo(G)^H=\dual G^H$. The group isomorphism is left to the reader
+\gapref{gap:pullback}.
+\end{outline}
+
+\begin{gap}\label{gap:pullback}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~1, \S4.4) Prove $\dual G^H$ is a subgroup of $\dual G$.
+\item Check linearity of $\pi^\sharp$, and that $\dim\Ltwo(G)^H=[G:H]$.
+\item (= Book Ex.~2) Prove that $\pi^\sharp\colon\dual{G/H}\to\dual G^H$ is a homomorphism. Define
+$\lambda\colon\dual G^H\to\dual{G/H}$ by $\lambda(\chi)(x+H)=\chi(x)$. Show $\lambda$ is a well-defined
+homomorphism with $\lambda^{-1}=\pi^\sharp$. Conclude $|\dual G^H|=[G:H]$.
+\item (= Book Ex.~3) Prove that $G$ contains a subgroup isomorphic to $G/H$. \emph{Hint:}
+$G/H\cong\dual{G/H}\cong\dual G^H\subseteq\dual G\cong G$.
+\item (= Book Ex.~4) Restriction $\rho\colon\dual G\to\dual H$, $\rho(\chi)=\chi|_H$, is a homomorphism
+with kernel $\dual G^H$. Prove that the induced map $\dual G/\dual G^H\to\dual H$ is an isomorphism (count).
+Consequence: every character of $H$ extends to a character of $G$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.11 (Poisson summation formula)}
+Let $H$ be a subgroup of the finite abelian group $G$. If $f\in\Ltwo(G)$, then
+\[
+\frac1{|H|}\sum_{y\in H}f(y)=\frac1{|G|}\sum_{\chi\in\dual G^H}\ft f(\chi).
+\]
+More generally, for every $x\in G$,
+\[
+\frac1{|H|}\sum_{y\in H}f(x+y)=\frac1{|G|}\sum_{\chi\in\dual G^H}\ft f(\chi)\chi(x).
+\]
+\end{result}
+
+\begin{outline}
+Define $f^\sharp\in\Ltwo(G/H)$ by $f^\sharp(x+H)=\sum_{y\in H}f(x+y)$. For $\chi\in\dual G^H$ let
+$\chi'=\lambda(\chi)\in\dual{G/H}$, so $\pi^\sharp(\chi')=\chi$. Then
+\[
+\ft{f^\sharp}(\chi')=\sum_{x+H}\sum_{y\in H}f(x+y)\conj{\chi(x)}
+=\sum_{x+H}\sum_{y\in H}f(x+y)\conj{\chi(x+y)}=\sum_{x\in G}f(x)\conj{\chi(x)}=\ft f(\chi).
+\]
+Fourier inversion on $G/H$ gives
+$f^\sharp(x+H)=\frac1{|G/H|}\sum_{\chi'}\ft{f^\sharp}(\chi')\chi'(x+H)=\frac{|H|}{|G|}\sum_{\chi\in\dual G^H}\ft f(\chi)\chi(x)$.
+Divide by $|H|$; set $x=0$ for the first form \gapref{gap:poisson}.
+\end{outline}
+
+\begin{gap}\label{gap:poisson}
+\begin{enumerate}[(a)]
+\item Show $f^\sharp$ is well defined. (= Book Ex.~5, \S4.4) Show that $x\mapsto\sum_{h\in H}f(x+h)$ lies in
+$\Ltwo(G)^H$ and has integral $|H|\int_Gf$ over $G$, equivalently $\int_{G/H}f^\sharp=\int_Gf$.
+\item Justify each equality in the computation of $\ft{f^\sharp}(\chi')$: where is $\chi\in\dual G^H$
+used, and why is $\sum_{x+H}\sum_{y\in H}F(x+y)=\sum_{x\in G}F(x)$?
+\item Why does the sum over $\chi'\in\dual{G/H}$ become a sum over $\chi\in\dual G^H$?
+\item Prove Theorem~4.11 directly from orthogonality: show
+$\sum_{\chi\in\dual G^H}\chi(x)=[G:H]$ if $x\in H$ and $0$ otherwise, then expand $\ft f$.
+\item What are Theorem~4.11 for $H=\{0\}$ and for $H=G$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Applications]\label{gap:deltaH}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~8, \S4.4) Let $\delta_H$ be the indicator of $H$. Show $\supp(\delta_H)=H$,
+$\ft{\delta_H}(\chi)=|H|$ if $\chi\in\dual G^H$ and $0$ otherwise, and
+$|\supp\delta_H|\,|\supp\ft{\delta_H}|=|G|$. So the uncertainty bound is attained by every subgroup.
+\item (= Book Ex.~6) For $f\in\Ltwo(G_1\times G_2)$ and $f_{x_1}(x_2)=f(x_1,x_2)$, apply Poisson
+summation with $H=G_1\times\{0\}$ to get
+$\sum_{x_1\in G_1}f_{x_1}(0)=\frac1{|G_2|}\sum_{x_1\in G_1}\sum_{\chi_2\in\dual{G_2}}\ft{f_{x_1}}(\chi_2)$.
+\item (= Book Ex.~7) For $f\in\Ltwo(G\times G)$ use Poisson summation with $H$ the diagonal to prove
+$\sum_{x\in G}f(x,x)=\frac1{|G|}\sum_{\chi\in\dual G}\sum_{(x,y)\in G\times G}f(x,y)\chi(x)\conj{\chi(y)}$.
+Then reprove it in one line from Theorem~4.7.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Trace formulae on finite abelian groups (\S4.5)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:circ}
+On $\Z/3\Z$ let $h=(1,2,0)$. Write the matrix of $C_h$ in the basis $\delta_0,\delta_1,\delta_2$. Check
+$\tr(C_h)=nh(0)=\sum_\chi\ft h(\chi)$ using Warm-up~\ref{wu:ft3}.
+\end{warmup}
+\begin{warmup}\label{wu:circ2}
+Find the eigenvalues of $\begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}$ by recognizing it as a convolution
+operator on $\Z/3\Z$.
+\end{warmup}
+\begin{warmup}\label{wu:transl}
+Write $T_a$ as a convolution operator $C_h$. What are its eigenvalues on the characters, and its trace?
+\end{warmup}
+\begin{warmup}\label{wu:kernel}
+On $\Z/3\Z=\{0,1,2\}$ let $K(x,y)=xy$ (product of the representatives $0,1,2$). Compute $\tr(\Phi_K)$. Does
+$\Phi_K$ commute with translations?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Linear algebra recalled}
+For $n\times n$ matrices, $\tr(A)=\sum_ia_{ii}$ and
+\[
+\tr(AB)=\tr(BA).\tag{4.10}
+\]
+If $T\colon V\to V$ is linear and $\mathcal B=\{v_1,\dots,v_n\}$ is a basis, the matrix $A=(a_{ij})=[T]_{\mathcal B}$
+is defined by $T(v_j)=\sum_ia_{ij}v_i$. For a second basis $\mathcal B'=\{v_j'\}$ with
+$T(v_j')=\sum_ia_{ij}'v_i'$ (4.11), $v_j'=\sum_ir_{ij}v_i$ (4.12) and $v_j=\sum_is_{ij}v_i'$ (4.13), one has
+$S=R^{-1}$ and $A'=SAR=R^{-1}AR$, so $\tr(A')=\tr(A)$. The trace of $T$ is the trace of any of its matrices.
+$T$ is \emph{diagonalizable} if $V$ has a basis of eigenvectors.
+\end{defn}
+
+\begin{gap}\label{gap:trace}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~1, \S4.5) Prove (4.10).
+\item (= Book Ex.~2) Prove $S=R^{-1}$.
+\item Derive $a'_{ij}=\sum_k\sum_\ell s_{ik}a_{k\ell}r_{\ell j}$ by expanding $T(v_j')$ as the book does.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.12 (elementary trace formula)}
+Let $T$ be a diagonalizable operator on an $n$-dimensional space, $A=(a_{ij})$ its matrix in some basis,
+and $\lambda_1,\dots,\lambda_n$ the eigenvalues belonging to a basis of eigenvectors. Then
+$\sum_{i=1}^na_{ii}=\sum_{i=1}^n\lambda_i$.
+\end{result}
+
+\begin{defn}{Definitions (integral operator, kernel)}
+A function $K\in\Ltwo(G\times G)$ induces the \emph{integral operator} $\Phi_K$ on $\Ltwo(G)$ with
+\emph{kernel} $K$:
+\[
+\Phi_K(f)(x)=\int_GK(x,y)f(y)\,dy=\sum_{y\in G}K(x,y)f(y).
+\]
+With $G=\{x_1,\dots,x_n\}$, kernels correspond to matrices via
+\[
+a_{ij}=K(x_i,x_j).\tag{4.14}
+\]
+\end{defn}
+
+\begin{result}{Theorem 4.13}
+The matrix of $\Phi_K$ with respect to the orthonormal basis $\{\delta_{x_i}\}$ is $(K(x_i,x_j))$, and
+\[
+\tr(\Phi_K)=\sum_{i=1}^nK(x_i,x_i).\tag{4.15}
+\]
+\end{result}
+
+\begin{outline}
+If $\Phi_K(\delta_{x_j})=\sum_ic_{ij}\delta_{x_i}$, then
+$c_{ij}=\Phi_K(\delta_{x_j})(x_i)=\sum_yK(x_i,y)\delta_{x_j}(y)=K(x_i,x_j)$.
+\end{outline}
+
+\begin{gap}\label{gap:kernel}
+(= Book Ex.~3, \S4.5) Prove that $A\mapsto K_A$, $K_A(x_i,x_j)=a_{ij}$, is a vector space isomorphism
+$M_n(\C)\to\Ltwo(G\times G)$. Deduce that \emph{every} linear operator on $\Ltwo(G)$ is an integral
+operator with a unique kernel, and that $\Phi_K\Phi_L=\Phi_M$ with $M(x,z)=\sum_yK(x,y)L(y,z)$.
+\end{gap}
+
+\begin{result}{Theorem 4.14}
+$\Phi_K$ commutes with all translations ($T_a\Phi_K=\Phi_KT_a$ for all $a\in G$) iff there is
+$h\in\Ltwo(G)$ with $K(x,y)=h(x-y)$ for all $x,y$. In that case $\Phi_K$ is convolution by $h$,
+\[
+\Phi_K(f)(x)=h*f(x)=\int_Gh(x-y)f(y)\,dy,
+\]
+and $\tr(\Phi_K)=n\,h(0)$.
+\end{result}
+
+\begin{outline}
+Write $C_h(f)=h*f$. If $K(x,y)=h(x-y)$ then $\Phi_K=C_h$, and
+$T_aC_h(f)(x)=\sum_yh(x-a-y)f(y)=\sum_yh(x-y)f(y-a)=C_hT_a(f)(x)$. Conversely,
+$T_a\Phi_K(f)(x)=\sum_yK(x-a,y)f(y)$ and $\Phi_KT_a(f)(x)=\sum_yK(x,a+y)f(y)$. If these agree for all $f$,
+take $f=\delta_0$: $K(x-a,0)=K(x,a)$. Put $h(x)=K(x,0)$. Then $K(x,y)=K(x-y,0)=h(x-y)$, and the trace is
+$nh(0)$ by (4.15) \gapref{gap:convop}.
+\end{outline}
+
+\begin{gap}\label{gap:convop}
+\begin{enumerate}[(a)]
+\item Name the substitution in each of the two reindexed sums.
+\item (= Book Ex.~4, \S4.5) Prove $C_h(\delta_a)=T_a(h)$. So $h$ is recovered from $C_h$ as $C_h(\delta_0)$.
+\item Show $C_{h_1}C_{h_2}=C_{h_1*h_2}$ and $T_a=C_{\delta_a}$. Deduce that the operators commuting with all
+translations form a commutative algebra isomorphic to $(\Ltwo(G),+,*)$.
+\item For $G=\Z/n\Z$ the matrices of the $C_h$ are the \emph{circulant} matrices. Write the general
+$4\times4$ one.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.15 (trace formula)}
+For $h\in\Ltwo(G)$ the dual group $\dual G$ is a basis of eigenvectors for $C_h$: for $\chi\in\dual G$,
+\[
+C_h(\chi)=\ft h(\chi)\,\chi,\qquad\text{and}\qquad n\,h(0)=\sum_{\chi\in\dual G}\ft h(\chi).
+\]
+\end{result}
+
+\begin{outline}
+$C_h(\chi)(x)=h*\chi(x)=\chi*h(x)=\sum_y\chi(x-y)h(y)=\big(\sum_yh(y)\conj{\chi(y)}\big)\chi(x)=\ft h(\chi)\chi(x)$.
+By Theorem~4.12 the trace of $C_h$ is $\sum_\chi\ft h(\chi)$,
+and by Theorem~4.14 it is $nh(0)$.
+\end{outline}
+
+\begin{result}{Corollaries drawn in the text}
+(i) For $f\in\Ltwo(G)$,
+\[
+f(0)=\frac1n\sum_{\chi\in\dual G}\ft f(\chi).\tag{4.16}
+\]
+(ii) Applying (4.16) to $T_{-a}(f)$ gives the Fourier inversion formula (4.7).
+(iii) Applying the trace formula to $C_{f^\sharp}$ on $\Ltwo(G/H)$ gives the Poisson summation formula.
+\end{result}
+
+\begin{outline}
+(ii) $f(a)=T_{-a}(f)(0)=\frac1n\sum_\chi\ft{T_{-a}(f)}(\chi)=\frac1n\sum_\chi\ft f(\chi)\chi(a)$ by
+Ex.~\ref{gap:conv}(a). (iii) $C_{f^\sharp}$ has matrix $(f^\sharp(x'-y'))$ in the basis $\{\delta_{x'}\}$ of
+$\Ltwo(G/H)$, so $\tr(C_{f^\sharp})=|G/H|f^\sharp(0')=\frac{|G|}{|H|}\sum_{y\in H}f(y)$. Its eigenvalue on
+$\chi'\in\dual{G/H}$, with $\chi=\pi^\sharp(\chi')\in\dual G^H$, is $\ft{f^\sharp}(\chi')=\ft f(\chi)$, as computed
+in Theorem~4.11. So $\tr(C_{f^\sharp})=\sum_{\chi\in\dual G^H}\ft f(\chi)$. (The book writes $C_{y^\sharp}$ for
+$C_{f^\sharp}$ at one point.)
+\end{outline}
+
+\begin{gap}\label{gap:traceformula}
+\begin{enumerate}[(a)]
+\item Is the argument for (ii) circular? Theorem~4.15 needs $\dual G$ to be a basis of $\Ltwo(G)$. Trace
+back which results that used: orthogonality (Theorem~4.7) and $|\dual G|=n$, but not Theorem~4.8.
+\item Carry out (ii) in full, with the conjugation in Ex.~\ref{gap:conv}(a) made explicit.
+\item Carry out (iii) in full.
+\item Apply the trace formula to $h=f*\tilde f$, $\tilde f(x)=\conj{f(-x)}$, to get Plancherel's formula.
+\emph{Hint:} $\ft{\tilde f}=\conj{\ft f}$ and $h(0)=\norm f_2^2$.
+\item Take $G=\Z/n\Z$, $h=\delta_1+\delta_{-1}$ ($n\ge3$). Find the eigenvalues of $C_h$ (the adjacency
+matrix of the $n$-cycle): $2\cos(2\pi a/n)$. Check that they sum to $0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Gauss sums and quadratic reciprocity (\S4.6)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:tau5}
+(= Book Ex.~1, \S4.6) Write $\tau(5)=\sum_{k=1}^4\legendre k5e_5(k)$ in terms of cosines. Assuming
+Theorem~4.25, give $\tau(\ell_5,a)$ for $a=1,2,3,4$.
+\end{warmup}
+\begin{warmup}\label{wu:tau7}
+(= Book Ex.~2, \S4.6) List the quadratic residues modulo $7$ and express $\tau(7)$ as
+$1+2\sum_{k\in R}e_7(k)$ and in terms of sines.
+\end{warmup}
+\begin{warmup}\label{wu:tauchi0}
+(= Book Ex.~3, \S4.6) Compute $\tau(\chi_0,a)$ modulo $5$ for $a=0,\dots,4$, where $\chi_0$ is the
+principal character extended by $\chi_0(0)=0$.
+\end{warmup}
+\begin{warmup}\label{wu:tauchi1}
+Modulo $5$ with $g=2$, write $\tau(\chi_1,1)$ in the form $x+iy$ with $x,y$ in terms of sines. Compute
+$|\tau(\chi_1,1)|^2$.
+\end{warmup}
+\begin{warmup}\label{wu:419}
+Check Theorem~4.19 for $p=3$, $q=5$, $a=1$ using $\tau(3)^2=-3$.
+\end{warmup}
+\begin{warmup}\label{wu:S35}
+For $p=3$, $q=5$ compute $S=\sum\legendre{x_1\cdots x_5}3$ over $x_i\in\{1,2\}$ with
+$x_1+\cdots+x_5\equiv5\pmod3$. Check $S\equiv1\pmod5$ and $p\,\tau(p)^{q-1}\legendre qp=pS$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definitions (additive and multiplicative characters, Gauss sum)}
+An \emph{additive character modulo $m$} is a character of the additive group $\Z/m\Z$: these are
+$\psi_a(k+m\Z)=e_m(ak)$, $a=0,\dots,m-1$, and $a+m\Z\mapsto\psi_a$ is an isomorphism
+$\Z/m\Z\to\dual{\Z/m\Z}$. A \emph{multiplicative character modulo $m$} is a character $\chi$ of
+$(\Z/m\Z)^\times$, extended to $\Z/m\Z$ by $\chi(a+m\Z)=0$ if $(a,m)\ne1$, so that $\chi\in\Ltwo(\Z/m\Z)$.
+The \emph{principal character} $\chi_0$ is $1$ on units. The Fourier transform of $\chi$ is
+\[
+\ft\chi(\psi_a)=\sum_{\substack{k=1\\(k,m)=1}}^{m-1}\chi(k+m\Z)e_m(-ak).
+\]
+The \emph{Gauss sum} is
+\[
+\tau(\chi,a)=\ft\chi(\psi_{-a})=\sum_{\substack{k=1\\(k,m)=1}}^{m-1}\chi(k+m\Z)e_m(ak)
+=\sum_{k=0}^{m-1}\chi(k+m\Z)e_m(ak).\tag{4.17, 4.18}
+\]
+From here on the modulus is an odd prime $p$.
+\end{defn}
+
+\begin{result}{Theorem 4.16}
+Let $\chi$ be a nonprincipal multiplicative character modulo the odd prime $p$. Then
+\[
+\tau(\chi,a)=\conj{\chi(a+p\Z)}\,\tau(\chi,1).
+\]
+\end{result}
+
+\begin{outline}
+If $p\mid a$, then $\tau(\chi,a)=\sum_{k=1}^{p-1}\chi(k)=0$ by Theorem~4.6, and $\chi(a)=0$. If
+$p\nmid a$, then $|\chi(a)|=1$, and $k\mapsto ak$ permutes the reduced residues, so
+\[
+\tau(\chi,a)=\sum_{k=1}^{p-1}\conj{\chi(a)}\chi(a)\chi(k)e_p(ak)=\conj{\chi(a)}\sum_{k=1}^{p-1}\chi(ak)e_p(ak)
+=\conj{\chi(a)}\,\tau(\chi,1).
+\]
+\end{outline}
+
+\begin{gap}\label{gap:gauss}
+\begin{enumerate}[(a)]
+\item Where is ``nonprincipal'' used? Compute $\tau(\chi_0,a)$ for all $a$ (= Book Ex.~3, \S4.6:
+$\tau(\chi_0,a)=p-1$ if $p\mid a$) and see that the formula of Theorem~4.16 fails for $\chi_0$ at $p\mid a$.
+\item (= Book Ex.~9) For a multiplicative character $\chi$ modulo any $m$ and $a,b$ prime to $m$, prove
+$\chi(a)\ft\chi(\psi_a)=\chi(b)\ft\chi(\psi_b)$. \emph{Hint:} both equal $\chi(-1)\tau(\chi,1)$.
+\item (= Book Ex.~10) Prove $\chi=\frac1m\sum_{a=0}^{m-1}\tau(\chi,-a)\psi_a$. What theorem is this?
+\item (= Book Ex.~11) For an additive character $\psi$ and a multiplicative character $\chi$ modulo $m$,
+prove $\ft\chi(\psi^{-1})=\ft\psi(\chi^{-1})$, where on the right $\psi$ is restricted to
+$(\Z/m\Z)^\times$ and transformed there. Both sides are $\sum_k\chi(k)\psi(k)$: the Gauss sum is
+symmetric in the additive and the multiplicative character.
+\item Prove $|\tau(\chi,1)|^2=p$ for nonprincipal $\chi$ modulo $p$. \emph{Hint:} Plancherel on
+$\Z/p\Z$ and Theorem~4.16: $\sum_a|\tau(\chi,a)|^2=p(p-1)$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definitions ($\lp$, the classical Gauss sum)}
+For an odd prime $p$ define $\lp\in\Ltwo(\Z/p\Z)$ by $\lp(a+p\Z)=\legendre ap$. It is a real-valued
+multiplicative character modulo $p$ (extended by $0$), and
+\[
+\tau(\lp,a)=\ft{\lp}(\psi_{-a})=\sum_{k=1}^{p-1}\legendre kpe_p(ak),\qquad\tau(p)=\tau(\lp,1).
+\]
+By Theorem~4.16,
+\[
+\tau(\lp,a)=\legendre ap\tau(p).\tag{4.19}
+\]
+Example: $\tau(3)=e_3(1)-e_3(2)=\frac{-1+i\sqrt3}2-\frac{-1-i\sqrt3}2=i\sqrt3$ and
+$\tau(\ell_3,2)=\legendre23\tau(3)=-i\sqrt3$.
+\end{defn}
+
+\begin{gap}[Characters of $(\Z/p\Z)^\times$ via a primitive root]\label{gap:chib}
+Let $g$ be a primitive root modulo $p$ and define
+\[
+\chi_b(g^j+p\Z)=e_{p-1}(bj).\tag{4.20}
+\]
+\begin{enumerate}[(a)]
+\item (= Book Ex.~4, 5, \S4.6) Prove that $\chi_b$ is a multiplicative character modulo $p$ and that
+$\chi_0,\dots,\chi_{p-2}$ are all of them. \emph{Hint:} $g^j+p\Z\mapsto j+(p-1)\Z$ is an isomorphism
+$(\Z/p\Z)^\times\to\Z/(p-1)\Z$; apply Lemma~4.2.
+\item (= Book Ex.~6) Prove $\chi_b^{-1}=\conj{\chi_b}=\chi_{p-1-b}$.
+\item (= Book Ex.~7) Prove $\chi_b(-1+p\Z)=(-1)^b$. \emph{Hint:} $-1\equiv g^{(p-1)/2}$.
+\item (= Book Ex.~8) Prove $\lp=\chi_{(p-1)/2}$. \emph{Hint:} $g^j$ is a square iff $j$ is even.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.17}
+If $p$ is an odd prime and $(a,p)=1$, then
+\[
+\tau(\lp,a)=\sum_{x=0}^{p-1}e_p(ax^2),\qquad\text{in particular}\qquad\tau(p)=\sum_{x=0}^{p-1}e^{2\pi ix^2/p}.
+\]
+\end{result}
+
+\begin{outline}
+Let $R$, $N\subseteq\{1,\dots,p-1\}$ be the residues and nonresidues, $|R|=|N|=(p-1)/2$. Each $k\in R$ is
+$x^2$ for exactly two $x\in\{1,\dots,p-1\}$, so $\sum_{x=1}^{p-1}e_p(ax^2)=2\sum_{k\in R}e_p(ak)$. Then
+\begin{align*}
+\tau(\lp,a)&=\sum_{R}e_p(ak)-\sum_{N}e_p(ak)=2\sum_Re_p(ak)-\sum_{R\cup N}e_p(ak)\\
+&=1+2\sum_Re_p(ak)-\sum_{k=0}^{p-1}e_p(ak)=\sum_{x=0}^{p-1}e_p(ax^2).
+\end{align*}
+\end{outline}
+
+\begin{gap}\label{gap:squares}
+\begin{enumerate}[(a)]
+\item Where is $(a,p)=1$ used? What is $\sum_{x=0}^{p-1}e_p(ax^2)$ when $p\mid a$, and what is $\tau(\lp,a)$?
+\item Second proof: the number of $x$ modulo $p$ with $x^2\equiv k$ is $1+\legendre kp$. Sum
+$e_p(ak)\big(1+\legendre kp\big)$ over $k$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.18}
+If $p$ is an odd prime and $(a,p)=1$, then
+\[
+\tau(\lp,a)^2=\legendre{-1}pp=(-1)^{\frac{p-1}2}p.
+\]
+\end{result}
+
+\begin{outline}
+$\tau(\lp,a)^2=\sum_{x=1}^{p-1}\sum_{y=1}^{p-1}\legendre{xy}pe_p(a(x+y))$. For fixed $x$ replace $y$ by
+$xy$ (a permutation of the reduced residues) and use $\legendre{x^2}p=1$:
+\[
+\sum_{y=1}^{p-1}\legendre{xy}pe_p(a(x+y))=\sum_{y=1}^{p-1}\legendre ype_p(ax(1+y)).
+\]
+Since $\sum_{x=1}^{p-1}e_p(ax(1+y))=p-1$ if $y\equiv p-1$ and $-1$ otherwise,
+\[
+\tau(\lp,a)^2=\sum_{y=1}^{p-1}\legendre yp\sum_{x=1}^{p-1}e_p(ax(1+y))
+=\legendre{-1}p(p-1)-\sum_{y=1}^{p-2}\legendre yp=\legendre{-1}pp-\sum_{y=1}^{p-1}\legendre yp=\legendre{-1}pp .
+\]
+The last step is Theorem~3.14. (The book's proof switches between $e_p(a(x+y))$ and $e_p(-a(x+y))$ from
+line to line; the signs above are consistent.)
+\end{outline}
+
+\begin{gap}\label{gap:tausq}
+\begin{enumerate}[(a)]
+\item Justify the evaluation of $\sum_{x=1}^{p-1}e_p(ax(1+y))$ and the vanishing of
+$\sum_{y=1}^{p-1}\legendre yp$.
+\item Shorter proof from the general theory: by Theorem~4.16 with $\chi=\lp$ real,
+$\conj{\tau(p)}=\tau(\lp,-1)=\legendre{-1}p\tau(p)$, and $|\tau(p)|^2=p$ by Ex.~\ref{gap:gauss}(e).
+\item Conclude $\tau(p)=\pm\sqrt p$ if $p\equiv1\pmod4$ and $\pm i\sqrt p$ if $p\equiv3\pmod4$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.19}
+Let $p,q$ be distinct odd primes. If $(a,p)=1$, then
+\[
+\tau(\lp,a)^{q-1}\equiv(-1)^{\frac{p-1}2\frac{q-1}2}\legendre pq\pmod q.
+\]
+\end{result}
+
+\begin{outline}
+$\tau(\lp,a)^{q-1}=\big(\tau(\lp,a)^2\big)^{(q-1)/2}=(-1)^{\frac{p-1}2\frac{q-1}2}p^{(q-1)/2}$, and
+$p^{(q-1)/2}\equiv\legendre pq\pmod q$ by Euler's criterion (Theorem~3.12). Both sides are integers.
+\end{outline}
+
+\begin{result}{Theorem 4.20}
+If $p$ and $q$ are distinct odd primes, then
+\[
+\ft{\ft{\lp}^{\,q}}\big(\Delta(-q+p\Z)\big)=p\,\tau(p)^{q-1}\legendre qp .
+\]
+\end{result}
+
+\begin{outline}
+Read the left side from the inside out: $\lp\in\Ltwo(G)$ with $G=\Z/p\Z$; $\ft{\lp}\in\Ltwo(\dual G)$;
+its $q$th power (pointwise) is again in $\Ltwo(\dual G)$; the Fourier transform of that lies in
+$\Ltwo(\ddual G)$, whose domain is $\{\Delta(a+p\Z)\}$. Now
+$\ft{\lp}(\psi_x)=\tau(\lp,-x)=\legendre{-x}p\tau(p)$ and
+$\conj{\Delta(-q)(\psi_x)}=\conj{\psi_x(-q)}=e_p(qx)$, so
+\begin{align*}
+\ft{\ft{\lp}^{\,q}}(\Delta(-q+p\Z))&=\sum_{x=0}^{p-1}\ft{\lp}(\psi_x)^q\,\conj{\Delta(-q+p\Z)(\psi_x)}
+=\tau(p)^q\sum_{x=1}^{p-1}\legendre{-x}pe_p(qx)\\
+&=\legendre{-q}p\tau(p)^q\sum_{x=1}^{p-1}\legendre{qx}pe_p(qx)=\legendre{-q}p\tau(p)^{q+1}
+=\legendre{-q}p\legendre{-1}pp\,\tau(p)^{q-1},
+\end{align*}
+by Theorem~4.18 \gapref{gap:thm420}.
+\end{outline}
+
+\begin{gap}\label{gap:thm420}
+\begin{enumerate}[(a)]
+\item Why does $\legendre{-x}p^q=\legendre{-x}p$? Why is $\legendre{-x}p=\legendre{-q}p\legendre{qx}p$?
+\item Why is $\sum_{x=1}^{p-1}\legendre{qx}pe_p(qx)=\tau(p)$?
+\item Shortcut: by (4.19), $\ft{\lp}^{\,q}=\tau(p)^{q-1}\ft{\lp}$ as functions on $\dual G$. Apply (4.8) to
+get the theorem in two lines.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.21}
+If $p$ and $q$ are distinct odd primes, then
+\[
+\ft{\ft{\lp}^{\,q}}\big(\Delta(-q+p\Z)\big)
+=p\sum_{\substack{x_1+\cdots+x_q\equiv q\ (\mathrm{mod}\ p)\\1\le x_i\le p-1}}\legendre{x_1\cdots x_q}p .
+\]
+\end{result}
+
+\begin{outline}
+For $k\ge1$, $\ft{\lp}^{\,k}=\ft{\lp*\cdots*\lp}$ ($k$ factors) by Ex.~\ref{gap:conv}(c). (The book cites
+Exercise~10 of \S4.3; the statement is Exercise~13.) By (4.8),
+\[
+\ft{\ft{\lp}^{\,k}}(\Delta(-a+p\Z))=p\;\lp*\cdots*\lp\,(a+p\Z),
+\]
+and the convolution is the sum of Ex.~\ref{gap:conv}(f). Take $k=a=q$.
+\end{outline}
+
+\begin{result}{Quadratic reciprocity, second proof (\S4.6)}
+For distinct odd primes $p,q$: $\legendre pq\legendre qp=(-1)^{\frac{p-1}2\frac{q-1}2}$.
+\end{result}
+
+\begin{outline}
+Theorems~4.20 and 4.21 give
+$\tau(p)^{q-1}\legendre qp=\sum\legendre{x_1\cdots x_q}p$ over $x_1+\cdots+x_q\equiv q\pmod p$,
+$1\le x_i\le p-1$. This sum is $\equiv1\pmod q$ (Exercise~14 of \S3.4). So
+$\tau(p)^{q-1}\legendre qp\equiv1\pmod q$. With Theorem~4.19,
+$(-1)^{\frac{p-1}2\frac{q-1}2}\legendre pq\legendre qp\equiv1\pmod q$, and equality follows
+\gapref{gap:qr}.
+\end{outline}
+
+\begin{gap}\label{gap:qr}
+\begin{enumerate}[(a)]
+\item Prove the congruence of Exercise~14, \S3.4. \emph{Hint:} cyclic rotation of $(x_1,\dots,x_q)$ acts on
+the solutions; since $q$ is prime, orbits have size $q$ or $1$. The fixed points are the constant tuples
+$(x,\dots,x)$ with $qx\equiv q\pmod p$, i.e.\ $x=1$. The summand is constant on orbits.
+\item Why does a congruence modulo $q$ between two numbers in $\{\pm1\}$ force equality?
+\item Why is $\tau(p)^{q-1}$ an integer, so that the congruences make sense?
+\item Lay out the whole proof as a chain of five numbered facts, each with its source, and reproduce
+it cold. The idea in one sentence: compute the number $\ft{\ft{\lp}^{\,q}}(\Delta(-q))$ once on the
+Fourier side (product) and once on the group side (convolution), and compare modulo $q$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The sign of the Gauss sum (\S4.7)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:M2}
+Write $M(\F)$ for $n=2$. Give its trace, determinant and eigenvalues, and compare with $\tau(2)$.
+\end{warmup}
+\begin{warmup}\label{wu:M3}
+(= Book Ex.~3, \S4.7) With $\omega=e^{2\pi i/3}$ compute the trace and determinant of
+$M=\begin{pmatrix}1&1&1\\1&\omega^2&\omega\\1&\omega&\omega^2\end{pmatrix}$. Compare with Theorem~4.23 and
+with $\conj{\tau(3)}$.
+\end{warmup}
+\begin{warmup}\label{wu:taun}
+Compute $\tau(n)=\sum_{k=0}^{n-1}e^{2\pi ik^2/n}$ for $n=1,\dots,6$.
+\end{warmup}
+\begin{warmup}\label{wu:powi}
+Evaluate $(-i)^{n(n-1)/2}$ for $n=5,7,9$ and compare with Ex.~\ref{gap:det}(d).
+\end{warmup}
+\begin{warmup}\label{wu:eig3}
+For $n=3$: $\F^2(\delta_1)=?$ Using $\F^4=n^2I$, the trace and the determinant from
+Warm-up~\ref{wu:M3}, find the three eigenvalues of $\F$.
+\end{warmup}
+\begin{warmup}\label{wu:p5}
+For $p=5$, $g=2$: evaluate $\tau(\chi_1,1)\tau(\chi_3,1)$ and $\tau(\chi_2,1)^2$ from the identity
+$\tau(\chi_b,1)\tau(\chi_{p-1-b},1)=(-1)^bp$. Then get $\det(\F)$ from Theorem~4.24, taking
+$\tau(\chi_2,1)=\tau(5)=\sqrt5$.
+\end{warmup}
+\end{warmups}
+
+By Theorem~4.18, $\tau(p)=\pm\sqrt p$ if $p\equiv1\pmod4$ and $\tau(p)=\pm i\sqrt p$ if $p\equiv3\pmod4$.
+This section shows the sign is always $+$.
+
+\begin{defn}{Definition (the operator $\F$ on $\Ltwo(\Z/n\Z)$)}
+Let $G=\Z/n\Z$, $\psi_a(x+n\Z)=e_n(ax)$, $\omega=e_n(1)=e^{2\pi i/n}$. For $\lambda\in\Ltwo(\dual G)$ define
+$\lambda^\flat\in\Ltwo(G)$ by $\lambda^\flat(a+n\Z)=\lambda(\psi_a)$. Define
+$\F\colon\Ltwo(G)\to\Ltwo(G)$ by $\F(f)=(\ft f)^\flat$:
+\[
+\F(f)(a+n\Z)=\ft f(\psi_a)=\sum_{x=0}^{n-1}f(x+n\Z)\,\omega^{-ax}.
+\]
+$\F$ is also called the Fourier transform.
+\end{defn}
+
+\begin{result}{Theorem 4.22}
+For all $f\in\Ltwo(\Z/n\Z)$, $\F^2(f)(a+n\Z)=n\,f(-a+n\Z)$.
+\end{result}
+
+\begin{outline}
+With $g=\F(f)$: $\F^2(f)(a)=\sum_xg(x)\omega^{-ax}=\sum_yf(y)\sum_x\omega^{-x(a+y)}=nf(-a)$.
+\end{outline}
+
+\begin{result}{Matrix and trace of $\F$ (\S4.7, unnumbered)}
+In the basis $\delta_0,\dots,\delta_{n-1}$, $\F(\delta_k)=\sum_j\omega^{-jk}\delta_j$, so
+\[
+M(\F)=\big(\omega^{-jk}\big)_{j,k=0}^{n-1}.\tag{4.21}
+\]
+For any positive integer $n$ define $\tau(n)=\sum_{k=0}^{n-1}e^{2\pi ik^2/n}$ (consistent with $\tau(p)$ by
+Theorem~4.17). Then $\tr(\F)=\sum_k\omega^{-k^2}=\conj{\tau(n)}$.
+\end{result}
+
+\begin{gap}\label{gap:F}
+\begin{enumerate}[(a)]
+\item Deduce Theorem~4.22 from (4.8), identifying $\ddual G$ with $G$ through the two $\flat$ maps.
+\item (= Book Ex.~5, \S4.7) Prove $M(\F)^4=n^2I_n$, hence $\det(\F)^4=n^{2n}$ and every eigenvalue of
+$\F$ is one of $\pm\sqrt n,\pm i\sqrt n$.
+\item Show $\frac1{\sqrt n}M(\F)$ is unitary and symmetric.
+\item Check $\tr(\F)=\conj{\tau(n)}$ against Warm-ups~\ref{wu:M2}, \ref{wu:M3} and \ref{wu:taun}. Why is
+the trace of $\F$ the trace of $M(\F)$, although $M(\F)$ was computed in one particular basis?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.23}
+Let $n$ be an odd positive integer and $G=\Z/n\Z$. Then
+\[
+\det(\F)=\begin{cases}(-1)^kn^{n/2}&n=4k+1,\\(-1)^k\,i\,n^{n/2}&n=4k+3.\end{cases}
+\]
+\end{result}
+
+\begin{outline}
+\emph{Modulus.} $M(\F)^2=B=(b_{jk})$ with $b_{jk}=\sum_\ell\omega^{-\ell(j+k)}=n$ if $j+k\equiv0\pmod n$ and
+$0$ otherwise. So $\det(M(\F))^2=\det B=(-1)^{(n-1)/2}n^n=i^{n-1}n^n$ and
+\[
+\det(M(\F))=\pm\,i^{(n-1)/2}n^{n/2}.\tag{4.22}
+\]
+\emph{Argument.} $M(\F)$ is a Vandermonde matrix in the nodes $\omega^{-k}$:
+\begin{align*}
+\det(\F)&=\prod_{0\le j<k\le n-1}\big(\omega^{-k}-\omega^{-j}\big)
+=\prod_{j<k}\omega^{-(j+k)/2}\Big(\omega^{-(k-j)/2}-\omega^{(k-j)/2}\Big)\\
+&=\omega^{-\sum_{j<k}(j+k)/2}\,(-i)^{n(n-1)/2}\prod_{j<k}2\sin\frac{(k-j)\pi}n .
+\end{align*}
+Here $\sum_{0\le j<k\le n-1}\frac{j+k}2=\frac14\sum_{k=1}^{n-1}(3k^2-k)=n\big(\frac{n-1}2\big)^2\equiv0\pmod n$
+since $n$ is odd, so the power of $\omega$ is $1$. Every sine is positive because
+$0<(k-j)\pi/n<\pi$. Hence
+\[
+\det(M(\F))=(-i)^{n(n-1)/2}\prod_{0\le j<k\le n-1}2\sin\frac{(k-j)\pi}n,\tag{4.23}
+\]
+with a positive product. Comparing with (4.22): $\det(\F)=(-i)^{n(n-1)/2}n^{n/2}$, and
+$(-i)^{n(n-1)/2}$ is evaluated in Ex.~\ref{gap:det}(d).
+\end{outline}
+
+\begin{gap}\label{gap:det}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~4, \S4.7) Let $A=(a_{j,k})_{j,k=1}^{n-1}$ with $a_{j,k}=0$ unless $j+k\equiv0\pmod n$.
+Prove $\det A=(-1)^{(n-1)/2}\prod_{j=1}^{n-1}a_{j,n-j}$ for $n$ odd and
+$(-1)^{(n-2)/2}\prod_{j=1}^{n-1}a_{j,n-j}$ for $n$ even. \emph{Hint:} the sign of the permutation
+$j\mapsto n-j$ of $\{1,\dots,n-1\}$: count its $2$-cycles. Deduce $\det B=(-1)^{(n-1)/2}n^n$ for $n$ odd and
+$(-1)^{(n-2)/2}n^n$ for $n$ even.
+\item State the Vandermonde determinant and identify the nodes in $M(\F)$ so that the product is over
+$j<k$ of $\omega^{-k}-\omega^{-j}$. Here $\omega^{1/2}$ means $e^{\pi i/n}$; check
+$\omega^{-m/2}-\omega^{m/2}=-2i\sin(m\pi/n)$.
+\item (= Book Ex.~6) Prove $\sum_{k=1}^{n-1}(3k^2-k)=n(n-1)^2$, and the step
+$\sum_{j<k}(j+k)=\sum_{k=1}^{n-1}\big(\frac{k(k-1)}2+k^2\big)$. Where is ``$n$ odd'' used? What does the
+power of $\omega$ become for $n$ even?
+\item (= Book Ex.~7) For odd $n$ prove $(-i)^{n(n-1)/2}=(-1)^k$ if $n=4k+1$ and $(-1)^ki$ if $n=4k+3$.
+\item Make the ``comparison'' of (4.22) and (4.23) precise: both give $|\det|=n^{n/2}$, so
+$\prod_{j<k}2\sin\frac{(k-j)\pi}n=n^{n/2}$. Is (4.22) actually needed for the argument of $\det(\F)$, or
+only for the modulus? Give a second proof of the modulus from Ex.~\ref{gap:F}(c).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.24}
+Let $p$ be an odd prime and $G=\Z/p\Z$. Then
+\[
+\det(\F)=p\prod_{b=1}^{p-2}\tau(\chi_b,1),
+\]
+where $\chi_b$ is the multiplicative character (4.20).
+\end{result}
+
+\begin{outline}
+The $p$ functions $\delta_0,\chi_0,\chi_1,\dots,\chi_{p-2}$ are mutually orthogonal in $\Ltwo(G)$:
+$(\chi_a,\chi_b)=p-1$ or $0$ by Theorem~4.7 on $(\Z/p\Z)^\times$, and $(\chi_b,\delta_0)=\chi_b(0)=0$. They
+form the \emph{basis of multiplicative characters}. In this basis:
+\begin{align*}
+\F(\delta_0)&=\delta_0+\chi_0,\\
+\F(\chi_0)&=(p-1)\delta_0-\chi_0,\\
+\F(\chi_b)&=(-1)^b\tau(\chi_b,1)\,\chi_{p-1-b}\qquad(1\le b\le p-2).\tag{4.24}
+\end{align*}
+For (4.24): $\F(\chi_b)(a)=\ft{\chi_b}(\psi_a)=\tau(\chi_b,-a)=\tau(\chi_b,1)\conj{\chi_b(-a)}
+=\tau(\chi_b,1)\chi_{p-1-b}(-a)=(-1)^b\tau(\chi_b,1)\chi_{p-1-b}(a)$ by Theorem~4.16 and
+Ex.~\ref{gap:chib}(b),(c). For $p=5$ the matrix is
+\[
+\begin{pmatrix}
+1&4&0&0&0\\
+1&-1&0&0&0\\
+0&0&0&0&-\tau(\chi_3,1)\\
+0&0&0&\tau(\chi_2,1)&0\\
+0&0&-\tau(\chi_1,1)&0&0
+\end{pmatrix}.
+\]
+By Ex.~\ref{gap:det}(a),
+$\det(\F)=-p\,(-1)^{(p-3)/2}\prod_{b=1}^{p-2}(-1)^b\tau(\chi_b,1)=p\prod_{b=1}^{p-2}\tau(\chi_b,1)$
+\gapref{gap:multbasis}.
+\end{outline}
+
+\begin{gap}\label{gap:multbasis}
+\begin{enumerate}[(a)]
+\item Verify $\F(\delta_0)(a)=1=\delta_0(a)+\chi_0(a)$ and
+$\F(\chi_0)(a)=\sum_{x=1}^{p-1}\omega^{-ax}=(p-1)\delta_0(a)-\chi_0(a)$.
+\item Verify each equality in the derivation of (4.24).
+\item The matrix is block diagonal. Compute the $2\times2$ block's determinant ($-p$), and apply
+Ex.~\ref{gap:det}(a) to the lower block with $n=p-1$ (even). Check
+$\prod_{b=1}^{p-2}(-1)^b=(-1)^{(p-1)/2}$ and that all signs cancel.
+\item Why may the determinant be computed in this basis rather than the $\delta$ basis?
+\item (= Book Ex.~8, \S4.7) Show $\lp$ is an eigenvector of $\F$ with eigenvalue $(-1)^{(p-1)/2}\tau(p)$.
+Check it against (4.19) directly: $\F(\lp)(a)=\tau(\lp,-a)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 4.25 (sign of the Gauss sum)}
+If $p$ is an odd prime, then
+\[
+\tau(p)=\sum_{x=0}^{p-1}e^{2\pi ix^2/p}=\begin{cases}\sqrt p&p\equiv1\pmod4,\\i\sqrt p&p\equiv3\pmod4.\end{cases}
+\]
+(The book's display starts the sum at $x=1$, a misprint.)
+\end{result}
+
+\begin{outline}
+Apply (4.24) twice:
+$\F^2(\chi_b)=(-1)^b\tau(\chi_b,1)(-1)^{p-1-b}\tau(\chi_{p-1-b},1)\chi_b=\tau(\chi_b,1)\tau(\chi_{p-1-b},1)\chi_b$.
+By Theorem~4.22, $\F^2(\chi_b)(a)=p\chi_b(-a)=(-1)^bp\,\chi_b(a)$. Hence
+\[
+\tau(\chi_b,1)\,\tau(\chi_{p-1-b},1)=(-1)^bp\qquad(1\le b\le p-2).
+\]
+Let $r=(p-1)/2$, so $\lp=\chi_r$ and $\tau(p)=\tau(\chi_r,1)$. Pair $b$ with $p-1-b$ in Theorem~4.24:
+\[
+\det(\F)=p\,\tau(p)\prod_{b=1}^{r-1}(-1)^bp=(-1)^{r(r-1)/2}p^{(p-1)/2}\tau(p).
+\]
+Compare with Theorem~4.23. If $p=4k+1$: $r=2k$, $(-1)^{r(r-1)/2}=(-1)^{k(2k-1)}=(-1)^k$, so
+$(-1)^kp^{(p-1)/2}\tau(p)=(-1)^kp^{p/2}$ and $\tau(p)=\sqrt p$. If $p=4k+3$: $r=2k+1$,
+$(-1)^{r(r-1)/2}=(-1)^{k(2k+1)}=(-1)^k$, so $(-1)^kp^{(p-1)/2}\tau(p)=(-1)^kip^{p/2}$ and
+$\tau(p)=i\sqrt p$.
+\end{outline}
+
+\begin{gap}\label{gap:sign}
+\begin{enumerate}[(a)]
+\item In the pairing $b\leftrightarrow p-1-b$, which $b$ is unpaired? Check the count of factors $p$:
+$1+(r-1)=(p-1)/2$.
+\item Note that the identity $\tau(\chi_b,1)\tau(\chi_{p-1-b},1)=(-1)^bp$ with $b=r$ recovers
+Theorem~4.18. Reprove the identity directly from Theorem~4.16 and $|\tau(\chi_b,1)|^2=p$
+(Ex.~\ref{gap:gauss}(e)): $\conj{\tau(\chi_b,1)}=\chi_b(-1)\tau(\conj{\chi_b},1)$.
+\item (= Book Ex.~2, \S4.7) Deduce the four-case table: $\tau(\lp,a)=\legendre ap\sqrt p$ for
+$p\equiv1\pmod4$ and $\legendre api\sqrt p$ for $p\equiv3\pmod4$.
+\item (= Book Ex.~1, \S4.7) Prove $2\big(\cos\frac\pi5+\cos\frac{2\pi}5\big)=\sqrt5$ and
+$2\big(\sin\frac{2\pi}7+\sin\frac{4\pi}7-\sin\frac\pi7\big)=\sqrt7$.
+\item The whole section in outline: (1) $\det\F$ by Vandermonde, which sees the argument;
+(2) $\det\F$ in the multiplicative basis, which sees $\tau(p)$ times known quantities; (3) compare.
+Reproduce it cold for $p=3$ and $p=5$ with all matrices written out.
+\item Multiplicities of the eigenvalues. For odd $n$ let $m_1,m_2,m_3,m_4$ be the multiplicities of
+$\sqrt n,-\sqrt n,i\sqrt n,-i\sqrt n$ as eigenvalues of $\F$. Use $\tr(\F^2)=n$ (from Theorem~4.22: how many
+$a$ satisfy $a\equiv-a$?), $\sum m_i=n$, and $\tr(\F)=\conj{\tau(n)}$ to determine them for $n=p$ prime.
+Check with $n=3$ and $n=5$.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}[\S4.8 Notes]
+The proof of the sign of the Gauss sum is Schur's, as presented by Landau and by Auslander and Tolimieri.
+For analysis and trace formulae on finite groups the book refers to Terras, \emph{Fourier Analysis on
+Finite Groups and Applications}; for Gauss sums to Berndt, Evans and Williams, \emph{Gauss and Jacobi Sums};
+for harmonic analysis in algebraic number theory to Ramakrishnan and Valenza and to Weil's
+\emph{Basic Number Theory}.
+\end{remark}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+%======================================================================
+\small
+\subsection*{\S4.1}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{wu:z12}] $G(2)=\{0,3,6,9\}\cong\Z/4\Z$ (generated by $3$), $G(3)=\{0,4,8\}\cong\Z/3\Z$.
+$3u_1+4u_2=1$ with $u_1=-1$, $u_2=1$: $g_1=-3\cdot7\equiv3$, $g_2=4\cdot7\equiv4$, and $3+4=7$.
+\item[\ref{wu:72}] $72=2^3\cdot3^2$. Types for $p=2$: $(8)$, $(4,2)$, $(2,2,2)$; for $p=3$: $(9)$, $(3,3)$.
+Six groups: each of $\Z/8$, $\Z/4\oplus\Z/2$, $(\Z/2)^3$ summed with $\Z/9$ or $(\Z/3)^2$.
+\item[\ref{wu:u15}] Orders: $1\mapsto1$; $4,11,14\mapsto2$; $2,7,8,13\mapsto4$. The group is
+$\gen2\times\gen{14}\cong C_4\times C_2$, with $\gen2=\{1,2,4,8\}$ ($\gen{11}$ also works as the second factor).
+\item[\ref{wu:lift}] $h$ has order $4$; $h+G_1$ has order $2$ since $G/G_1\cong\Z/2\Z$ and $h\notin G_1$.
+Here $2h=(2,0)=2g_1$, so $g_1'=g_1$ and $g=h-g_1=(0,1)$, of order $2$.
+\item[\ref{wu:pG}] $2G=\{(2a,0,0)\}\cong\Z/4\Z$, of type $(4)$. $|G|=32=2^3\cdot4$.
+\end{description}
+
+\subsection*{\S4.2}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{wu:c2c2}] $C_2$: rows $(1,1)$, $(1,-1)$. $C_2\times C_2$ on the elements $(0,0),(1,0),(0,1),(1,1)$:
+$\psi_{0,0}=(1,1,1,1)$, $\psi_{1,0}=(1,-1,1,-1)$, $\psi_{0,1}=(1,1,-1,-1)$, $\psi_{1,1}=(1,-1,-1,1)$.
+\item[\ref{wu:c3}] $\psi_0=(1,1,1)$, $\psi_1=(1,\omega,\omega^2)$, $\psi_2=(1,\omega^2,\omega)$.
+$\sum\psi_1\conj{\psi_2}=1+\omega\cdot\omega+\omega^2\cdot\omega^2=1+\omega^2+\omega=0$.
+\item[\ref{wu:c6}] The order of $\psi_a$ is $6/(a,6)$: $1,6,3,2,3,6$ for $a=0,\dots,5$.
+$\psi_2\psi_5=\psi_7=\psi_1$, $\psi_4^{-1}=\psi_2$, $\conj{\psi_1}=\psi_5$.
+\item[\ref{wu:c4orth}] $1\cdot1+i\cdot i+(-1)(-1)+(-i)(-i)=1-1+1-1=0$. Second sum: $\sum_\chi\chi(g_0-3g_0)=\sum_\chi\chi(2g_0)=1-1+1-1=0$.
+\item[\ref{wu:u5}] $1=2^0$, $2=2^1$, $4=2^2$, $3=2^3$. On $x=1,2,3,4$: $\chi_0=(1,1,1,1)$,
+$\chi_1=(1,i,-i,-1)$, $\chi_2=(1,-1,-1,1)$, $\chi_3=(1,-i,i,-1)$. $\chi_2=\legendre\cdot5$.
+\item[\ref{wu:gr}] $G^2=\{0,2\}$, $\dual G_2=\{\psi_0,\psi_2\}$. The sum is $1+(-1)^a$: $2,0,2,0$.
+$[G:G^2]=2$.
+\end{description}
+
+\subsection*{\S4.3}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{wu:ft4}] $\ft f(\psi_a)=1+i^{-a}$: $2,\ 1-i,\ 0,\ 1+i$. $\norm f_2^2=2$,
+$\norm{\ft f}_2^2=4+2+0+2=8=4\cdot2$. Supports: $2\cdot3=6\ge4$.
+\item[\ref{wu:ftH}] $\ft f(\psi_a)=1+(-1)^a$: $2,0,2,0$. $|\supp f||\supp\ft f|=2\cdot2=4=|G|$.
+\item[\ref{wu:ft3}] $\ft f(\psi_a)=1+2\omega^{-a}$: $3,\ -i\sqrt3,\ i\sqrt3$.
+$f(1)=\frac13\big(3+(-i\sqrt3)\omega+(i\sqrt3)\omega^2\big)=\frac13\big(3+i\sqrt3(\omega^2-\omega)\big)
+=\frac13(3+3)=2$.
+\item[\ref{wu:conv3}] $f*f=(1,4,4)$. $\ft{f*f}=(9,\,1+4\omega^2+4\omega,\,1+4\omega+4\omega^2)=(9,-3,-3)$, and
+$\ft f^{\,2}=(9,(-i\sqrt3)^2,(i\sqrt3)^2)=(9,-3,-3)$.
+\item[\ref{wu:ip}] $(f,g)=1\cdot\conj i+i\cdot1=-i+i=0$, $(g,f)=0$, $\norm f_2=\sqrt2$.
+\item[\ref{wu:ftchar}] $\ft{\psi_1}=4\delta_{\psi_1}$: values $0,4,0,0$. $\ft{\delta_1}(\psi_a)=\conj{\psi_a(1)}=i^{-a}$: $1,-i,-1,i$.
+\end{description}
+
+\subsection*{\S4.4}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{wu:annih}] $\psi_a(3)=(-1)^a$, so $\dual G^H=\{\psi_0,\psi_2,\psi_4\}$, of order $3=|G/H|$.
+\item[\ref{wu:poisson6}] Left: $\frac12(f(0)+f(3))=\frac32$. Right: $\ft f(\psi_0)=15$,
+$\ft f(\psi_2)=-3+i\sqrt3$, $\ft f(\psi_4)=-3-i\sqrt3$, and $\frac16(15-3-3)=\frac32$.
+\item[\ref{wu:trivialH}] $H=\{0\}$: $f(0)=\frac1n\sum_{\chi}\ft f(\chi)$, which is (4.16). $H=G$:
+$\frac1n\sum_yf(y)=\frac1n\ft f(\chi_0)$, the definition of $\ft f(\chi_0)$.
+\item[\ref{wu:sharp}] $f^\sharp(0+H)=1+3=4$, $f^\sharp(1+H)=2+4=6$. Both integrals are $10$.
+\item[\ref{wu:diag}] $\psi_{a,b}(1,1)=(-1)^{a+b}$, so $\dual G^H=\{\psi_{0,0},\psi_{1,1}\}$.
+\end{description}
+
+\subsection*{\S4.5}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{wu:circ}] Entry $(x,y)$ is $h(x-y)$:
+$\begin{pmatrix}1&0&2\\2&1&0\\0&2&1\end{pmatrix}$. Trace $3=3h(0)$, and
+$\sum_\chi\ft h(\chi)=3-i\sqrt3+i\sqrt3=3$.
+\item[\ref{wu:circ2}] It is $C_h$ with $h=(2,1,1)$. Eigenvalues $\ft h(\psi_a)=2+\omega^{-a}+\omega^{-2a}$: $4,1,1$.
+\item[\ref{wu:transl}] $T_a=C_{\delta_a}$ (Ex.~\ref{gap:conv}(d)). Eigenvalue on $\chi$:
+$\ft{\delta_a}(\chi)=\conj{\chi(a)}$. Trace $n\delta_a(0)$: $n$ if $a=0$, else $0$, in agreement with
+Theorem~4.6.
+\item[\ref{wu:kernel}] $\tr=K(0,0)+K(1,1)+K(2,2)=0+1+4=5$. No: $K(x,y)$ is not a function of $x-y$
+($K(0,0)=0\ne K(1,1)$).
+\end{description}
+
+\subsection*{\S4.6}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{wu:tau5}] Residues $1,4$; nonresidues $2,3$.
+$\tau(5)=e_5(1)+e_5(4)-e_5(2)-e_5(3)=2\cos\frac{2\pi}5-2\cos\frac{4\pi}5=2\big(\cos\frac{2\pi}5+\cos\frac\pi5\big)=\sqrt5$.
+$\tau(\ell_5,a)=\legendre a5\sqrt5$: $\sqrt5,-\sqrt5,-\sqrt5,\sqrt5$.
+\item[\ref{wu:tau7}] $R=\{1,2,4\}$.
+$\tau(7)=1+2(e_7(1)+e_7(2)+e_7(4))=e_7(1)+e_7(2)+e_7(4)-e_7(3)-e_7(5)-e_7(6)
+=2i\big(\sin\frac{2\pi}7+\sin\frac{4\pi}7-\sin\frac\pi7\big)=i\sqrt7$.
+\item[\ref{wu:tauchi0}] $\tau(\chi_0,0)=4$; for $a\not\equiv0$, $\sum_{k=1}^4e_5(ak)=-1$.
+\item[\ref{wu:tauchi1}] $\chi_1=(1,i,-i,-1)$ on $1,2,3,4$, so
+$\tau(\chi_1,1)=\big(e_5(1)-e_5(4)\big)+i\big(e_5(2)-e_5(3)\big)=2i\sin\frac{2\pi}5-2\sin\frac{4\pi}5
+=-2\sin\frac\pi5+2i\sin\frac{2\pi}5\approx-1.176+1.902i$. $|\tau|^2=4\big(\sin^2\frac\pi5+\sin^2\frac{2\pi}5\big)=5$.
+\item[\ref{wu:419}] $\tau(3)^4=(-3)^2=9\equiv-1\pmod5$. Right side:
+$(-1)^{1\cdot2}\legendre35=-1$.
+\item[\ref{wu:S35}] A tuple with $j$ twos has sum $5+j$, so $j\in\{0,3\}$, and its Legendre symbol is
+$(-1)^j$. $S=\binom50-\binom53=1-10=-9\equiv1\pmod5$. And
+$\tau(3)^4\legendre53=9\cdot(-1)=-9=S$.
+\end{description}
+
+\subsection*{\S4.7}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{wu:M2}] $\begin{pmatrix}1&1\\1&-1\end{pmatrix}$: trace $0$, determinant $-2$, eigenvalues
+$\pm\sqrt2$. $\tau(2)=1+e^{\pi i}=0$.
+\item[\ref{wu:M3}] $M=M(\F)$ for $n=3$, since $\omega^{-1}=\omega^2$. Trace
+$1+2\omega^2=-i\sqrt3=\conj{\tau(3)}$. Determinant $3\sqrt3\,i=i\cdot3^{3/2}$, as Theorem~4.23 gives for
+$n=4\cdot0+3$.
+\item[\ref{wu:taun}] $1,\ 0,\ i\sqrt3,\ 2+2i,\ \sqrt5,\ 0$.
+\item[\ref{wu:powi}] $(-i)^{10}=-1$, $(-i)^{21}=-i$, $(-i)^{36}=1$; the formula gives $(-1)^1$, $(-1)^1i$,
+$(-1)^2$.
+\item[\ref{wu:eig3}] $\F^2(\delta_1)=3\delta_2$. Eigenvalues lie in $\{\pm\sqrt3,\pm i\sqrt3\}$, sum to
+$-i\sqrt3$ and multiply to $3\sqrt3\,i$: they are $\sqrt3,\ -\sqrt3,\ -i\sqrt3$.
+\item[\ref{wu:p5}] $\tau(\chi_1,1)\tau(\chi_3,1)=-5$ and $\tau(\chi_2,1)^2=5$. So
+$\det(\F)=5\cdot\sqrt5\cdot(-5)=-25\sqrt5=-5^{5/2}$, as Theorem~4.23 gives for $n=4\cdot1+1$.
+\end{description}
+\normalsize
+
+%======================================================================
+\section*{Claims stated in Chapter 4 but proved elsewhere}
+%======================================================================
+\begin{itemize}
+\item \textbf{Theorem 2.16} (the order of an element divides the order of the group): used in
+Theorem~4.1 and for ``$\chi(g)$ is an $n$th root of unity''.
+\item \textbf{Exercise 15, \S1.4} ($(m_1,\dots,m_k)=1$ for $m_i=m/p_i^{r_i}$) and B\'ezout for several
+integers: Theorem~4.1. See Ex.~\ref{gap:primary}(a).
+\item \textbf{Existence of primitive roots modulo $p$} (Chapter~3): the characters $\chi_b$ of (4.20).
+\item \textbf{Theorem 3.12} (Euler's criterion): Theorem~4.19.
+\item \textbf{Theorem 3.14} ($\legendre{-1}p=(-1)^{(p-1)/2}$): Theorem~4.18.
+\item \textbf{Exercise 14, \S3.4} (the sum of $\legendre{x_1\cdots x_q}p$ over $x_1+\cdots+x_q\equiv q$ is
+$\equiv1\pmod q$): the reciprocity proof. See Ex.~\ref{gap:qr}(a).
+\item \textbf{Vandermonde determinant}: cited to Nathanson, \emph{Additive Number Theory: Inverse
+Problems and the Geometry of Sumsets}, pp.~78--81. Used in Theorem~4.23.
+\item \textbf{Linear algebra}: independence of trace and determinant from the basis (the trace is
+proved in \S4.5; the determinant is assumed), orthogonal nonzero vectors are independent.
+\item \textbf{Uniqueness of the type of a finite abelian $p$-group}: not in the text, only Book Ex.~8 of
+\S4.1 (Ex.~\ref{gap:type}(b)).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+%======================================================================
+Book exercises are numbered within each section. ``W'' refers to a warm-up.
+
+\medskip
+\noindent\begin{tabular}{@{}ll@{}}
+\textbf{Book exercise} & \textbf{Here}\\\hline
+\S4.1: 1 & W~\ref{wu:z12}\\
+\S4.1: 2, 3, 4, 6, 7 & Ex.~\ref{gap:sums}(a), (c), (b), (d), (e)\\
+\S4.1: 5, 8 & Ex.~\ref{gap:type}(a), (b)\\
+\S4.2: 1, 2 & W~\ref{wu:c2c2}, W~\ref{wu:c6} (part)\\
+\S4.2: 3, 4 & Ex.~\ref{gap:cyclicdual}(b), (c)\\
+\S4.2: 5, 7 & Ex.~\ref{gap:productdual}(b), (c)\\
+\S4.2: 6 & Ex.~\ref{gap:pairing}(a)\\
+\S4.2: 8, 9, 10 & Ex.~\ref{gap:orth}(f), (d), (e)\\
+\S4.3: 1, 3, 5, 6 & Ex.~\ref{gap:ip}(a), (d), (b), (c)\\
+\S4.3: 2, 4, 7 & Ex.~\ref{gap:inversion}(b), (c), (d)\\
+\S4.3: 8 & Ex.~\ref{gap:uncertainty}(b)\\
+\S4.3: 9, 10, 11, 12, 13, 14 & Ex.~\ref{gap:conv}(a), (b), (e), (f), (c), (d)\\
+\S4.4: 1, 2, 3, 4 & Ex.~\ref{gap:pullback}(a), (c), (d), (e)\\
+\S4.4: 5 & Ex.~\ref{gap:poisson}(a)\\
+\S4.4: 6, 7, 8 & Ex.~\ref{gap:deltaH}(b), (c), (a)\\
+\S4.5: 1, 2 & Ex.~\ref{gap:trace}(a), (b)\\
+\S4.5: 3, 4 & Ex.~\ref{gap:kernel}, Ex.~\ref{gap:convop}(b)\\
+\S4.6: 1, 2 & W~\ref{wu:tau5}, W~\ref{wu:tau7}\\
+\S4.6: 3, 9, 10, 11 & Ex.~\ref{gap:gauss}(a), (b), (c), (d)\\
+\S4.6: 4--5, 6, 7, 8 & Ex.~\ref{gap:chib}(a), (b), (c), (d)\\
+\S4.7: 1, 2 & Ex.~\ref{gap:sign}(d), (c)\\
+\S4.7: 3 & W~\ref{wu:M3}\\
+\S4.7: 4, 6, 7 & Ex.~\ref{gap:det}(a), (c), (d)\\
+\S4.7: 5 & Ex.~\ref{gap:F}(b)\\
+\S4.7: 8 & Ex.~\ref{gap:multbasis}(e)\\
+\end{tabular}
+
+\medskip
+\noindent Gap exercises with no book counterpart: \ref{gap:sums}(f), \ref{gap:primary}, \ref{gap:lift},
+\ref{gap:pgroup}, \ref{gap:type}(c), \ref{gap:dualgroup}, \ref{gap:cyclicdual}(a),(d),
+\ref{gap:productdual}(a), \ref{gap:pairing}(b),(c), \ref{gap:orth}(a)--(c), \ref{gap:basis},
+\ref{gap:inversion}(a),(e), \ref{gap:plancherel}, \ref{gap:uncertainty}(a),(c), \ref{gap:conv}(g),
+\ref{gap:pullback}(b), \ref{gap:poisson}(b)--(e), \ref{gap:trace}(c), \ref{gap:convop}(a),(c),(d),
+\ref{gap:traceformula}, \ref{gap:gauss}(e), \ref{gap:squares}, \ref{gap:tausq}, \ref{gap:thm420},
+\ref{gap:qr}, \ref{gap:F}(a),(c),(d), \ref{gap:det}(b),(e), \ref{gap:multbasis}(a)--(d),
+\ref{gap:sign}(a),(b),(e),(f).
+
+\end{document}
