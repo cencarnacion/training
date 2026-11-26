@@ -1,0 +1,1319 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\tikzset{
+  graph/.style={x=1cm,y=1cm,baseline=(current bounding box.center)},
+  vx/.style={circle,draw,semithick,inner sep=0pt,minimum size=5.6mm,font=\small\upshape},
+  sq/.style={rectangle,draw,semithick,fill=black!25,inner sep=0pt,minimum size=2.4mm},
+  dot/.style={circle,fill,inner sep=0pt,minimum size=1.6mm},
+  ue/.style={semithick},
+  de/.style={semithick,-{Stealth[length=2mm,width=1.6mm]}},
+  glabel/.style={font=\small\upshape},
+}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\const}[1]{\textnormal{\textsc{#1}}}
+\newcommand{\NIL}{\const{nil}}
+\newcommand{\pathto}{\leadsto}
+\newcommand{\seq}[1]{\langle #1\rangle}
+\newcommand{\dg}{\operatorname{degree}}
+\newcommand{\depth}{\operatorname{depth}}
+\newcommand{\height}{\operatorname{height}}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warm}{Warm-up}[section]
+\renewcommand{\thewarm}{W\arabic{section}.\arabic{warm}}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Cormen, Leiserson, Rivest \& Stein, \emph{Introduction to Algorithms} (3rd ed.), Appendix B.4--B.5\\[2pt]
+\large Graphs and Trees\\[2pt]
+\normalsize Every definition and result, with exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition and result of \S B.4 (Graphs) and \S B.5 (Trees) is stated here. The only numbered
+result is Theorem~B.2; it keeps the book's label. Claims the book makes in running text get a
+descriptive tag. Section~1 here is \S B.4 and Section~2 is \S B.5, with the book's subsections B.5.1 to
+B.5.3 in order. Gap exercises are numbered by section, so Exercise~2.3 belongs to \S B.5.
+
+These two sections are mostly definitions, and the definitions are used in every graph chapter of the
+book (22--26) and in the tree chapters (6, 12--14, 18). The work is of two kinds. First, the proof of
+Theorem~B.2 is compressed: every step the book skips (``without loss of generality'', ``actually
+$k=2$'', ``or else $G$ would not satisfy (3)'', a book exercise cited for a proof) is marked like
+\gapref{gap:simple} and points to a numbered \emph{gap exercise}. Second, the book states many small
+facts in passing while defining things (``the root is the only node with no parent'', ``the height of a
+tree is also equal to the largest depth of any node''); each of these also gets a gap exercise. Doing
+every gap exercise gives complete proofs of everything in the two sections.
+
+All thirteen of the book's exercises B.4-1 to B.4-6 and B.5-1 to B.5-7 appear, as gap exercises or
+warm-ups, marked ``(= Book Ex.~B.4-$n$)''. A star after a book exercise number is the book's mark for a
+harder exercise. The book has no answers section. Where an exercise has a definite answer (a list of
+degrees, a count) the answer is stated so you can check your work; every such answer was confirmed by
+machine.
+
+\textbf{Warm-ups.} Each section opens with warm-ups, numbered W$k$.$n$: small concrete graphs and
+trees on which you check the definitions and statements by hand. They need only the definitions of
+the section, so read those first, do the warm-ups, and then start on the proofs. Answers are in the
+last section; all of them were computed by machine.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item \textbf{Sets and relations (\S B.1, \S B.2).} A \emph{binary relation} on $V$ is a subset of
+$V\times V$. An \emph{equivalence relation} is reflexive, symmetric and transitive, and its equivalence
+classes partition $V$ (Theorem~B.1). A \emph{partial order} is reflexive, antisymmetric and transitive.
+\item \textbf{Functions (\S B.3).} A \emph{bijection} is a function that is injective and surjective.
+\item \textbf{Finiteness.} Every vertex set $V$ is finite. From Theorem~B.2 on, $V$ is also nonempty
+(Ex.~\ref{gap:six61}(c) says why).
+\item \textbf{Notation not in the book.} For an undirected graph $G=(V,E)$ and an edge $e$, $G-e$ is
+$(V,E\setminus\{e\})$, and $G+e$ is $(V,E\cup\{e\})$ for a pair $e$ of distinct vertices of $V$.
+$N(u)$ is the set of vertices adjacent to $u$. $c(G)$ is the number of connected components of $G$.
+\item \textbf{Arithmetic.} $\lg$ is $\log_2$. Equation (A.5) is the geometric series
+$\sum_{i=0}^{n}x^i=(x^{n+1}-1)/(x-1)$ for $x\ne1$.
+\end{itemize}
+
+\subsection*{Text notes}
+The PDF text is reliable, but extraction drops several glyphs. The letter $v$ vanishes, so
+``$(u;\ )$'' is $(u,v)$ and ``$h\ _0;\ _1;\dots;\ _k i$'' is $\seq{v_0,v_1,\dots,v_k}$. The relations
+$\le$, $\ge$, $\subseteq$ and the minus sign vanish, so ``$|E|\ \ |V|\ \ 1$'' is $|E|\ge|V|-1$ or
+$|E|\le|V|-1$, whichever the sentence needs. ``D'' is $=$ and a bare acute accent is $z$. The figures are not
+in the text. Figures~B.2, B.6, B.7 and B.8 were read from the page images and redrawn, and Figure~B.5
+is redrawn as a schematic. Figures~B.3 (isomorphic graphs) and B.4 (a tree, a forest, a graph with a
+cycle) are not reproduced; warm-ups \ref{w:iso} and \ref{w:six} use other graphs for the same purpose.
+The PDF page is the book page $+21$.
+
+%======================================================================
+\section{Graphs (\S B.4)}
+%======================================================================
+
+\subsection*{Warm-ups}
+The warm-ups use the two graphs of Figure~B.2 on the vertex set $\{1,2,3,4,5,6\}$:
+\begin{itemize}
+\item $A$, directed, with edges $(1,2),(2,2),(2,4),(2,5),(4,1),(4,5),(5,4),(6,3)$;
+\item $B$, undirected, with edges $(1,2),(1,5),(2,5),(3,6)$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[graph]
+\node[vx] (1) at (0,1.5) {$1$};
+\node[vx] (2) at (1.5,1.5) {$2$};
+\node[vx] (3) at (3,1.5) {$3$};
+\node[vx] (4) at (0,0) {$4$};
+\node[vx] (5) at (1.5,0) {$5$};
+\node[vx] (6) at (3,0) {$6$};
+\draw[de] (1) -- (2);
+\draw[de] (2) to[out=60,in=120,looseness=6] (2);
+\draw[de] (2) -- (4);
+\draw[de] (2) -- (5);
+\draw[de] (4) -- (1);
+\draw[de] (4) to[bend left=18] (5);
+\draw[de] (5) to[bend left=18] (4);
+\draw[de] (6) -- (3);
+\node[glabel] at (1.5,-0.9) {$A$ (Figure B.2(a))};
+\begin{scope}[xshift=5.2cm]
+\node[vx] (1) at (0,1.5) {$1$};
+\node[vx] (2) at (1.5,1.5) {$2$};
+\node[vx] (3) at (3,1.5) {$3$};
+\node[vx] (4) at (0,0) {$4$};
+\node[vx] (5) at (1.5,0) {$5$};
+\node[vx] (6) at (3,0) {$6$};
+\draw[ue] (1) -- (2);
+\draw[ue] (1) -- (5);
+\draw[ue] (2) -- (5);
+\draw[ue] (3) -- (6);
+\node[glabel] at (1.5,-0.9) {$B$ (Figure B.2(b))};
+\end{scope}
+\begin{scope}[xshift=10.4cm]
+\node[vx] (1) at (0,1.5) {$1$};
+\node[vx] (2) at (1.5,1.5) {$2$};
+\node[vx] (3) at (3,1.5) {$3$};
+\node[vx] (6) at (3,0) {$6$};
+\draw[de] (1) -- (2);
+\draw[de] (2) to[out=60,in=120,looseness=6] (2);
+\draw[de] (6) -- (3);
+\node[glabel] at (1.5,-0.9) {Figure B.2(c)};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{warm}[Degrees]\label{w:deg}
+For each vertex of $A$ give the out-degree, the in-degree and the degree. Add up each of the three
+columns and compare with $|E|=8$. For each vertex of $B$ give the degree; add them up and compare with
+$|E|=4$. Which vertices are isolated?
+\end{warm}
+
+\begin{warm}[Paths and cycles]\label{w:paths}
+In $A$:
+\begin{enumerate}[(a)]
+\item Is $\seq{1,2,2,4}$ a path? What is its length? Is it simple?
+\item List every simple path from $1$ to $4$.
+\item List every simple cycle, counting paths that form the same cycle once.
+\end{enumerate}
+In $B$: how many vertex sequences $\seq{v_0,v_1,v_2,v_3}$ are simple cycles?
+\end{warm}
+
+\begin{warm}[Reachability and components]\label{w:reach}
+For each vertex $u$ of $A$ list the vertices reachable from $u$. Read off the strongly connected
+components. Find a pair $u,v$ with $v$ reachable from $u$ and $u$ not reachable from $v$. Then list the
+connected components of $B$.
+\end{warm}
+
+\begin{warm}[= Book Ex.~B.4-5]\label{w:versions}
+Write the edge set of the undirected version of $A$ and of the directed version of $B$. How many edges
+does each have? What are the neighbors of vertex $2$ in $A$?
+\end{warm}
+
+\begin{warm}[Subgraphs]\label{w:sub}
+Write the edge set of the subgraph of $A$ induced by $\{1,2,4,5\}$, and check Figure~B.2(c) against
+the definition. How many subgraphs of $B$ have vertex set exactly $\{1,2,5\}$? Which one of them is
+induced?
+\end{warm}
+
+\begin{warm}[Isomorphism]\label{w:iso}
+Three undirected graphs, each with $6$ vertices and $6$ edges:
+\begin{itemize}
+\item $P$ on $\{1,\dots,6\}$ with edges $(1,2),(2,3),(3,4),(4,5),(5,6),(6,1)$;
+\item $Q$ on $\{1,\dots,6\}$ with edges $(1,2),(2,3),(1,3),(4,5),(5,6),(4,6)$;
+\item $R$ on $\{a,b,c,x,y,z\}$ with edges $(a,y),(a,z),(b,x),(b,z),(c,x),(c,y)$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[graph]
+\foreach \i/\a in {1/90,2/30,3/-30,4/-90,5/-150,6/150} \node[vx] (p\i) at (\a:1.1) {$\i$};
+\draw[ue] (p1)--(p2)--(p3)--(p4)--(p5)--(p6)--(p1);
+\node[glabel] at (0,-1.8) {$P$};
+\begin{scope}[xshift=4.2cm]
+\node[vx] (1) at (-1.2,0.7) {$1$}; \node[vx] (2) at (-0.4,-0.7) {$2$}; \node[vx] (3) at (-2,-0.7) {$3$};
+\node[vx] (4) at (1.2,0.7) {$4$}; \node[vx] (5) at (2,-0.7) {$5$}; \node[vx] (6) at (0.4,-0.7) {$6$};
+\draw[ue] (1)--(2)--(3)--(1); \draw[ue] (4)--(5)--(6)--(4);
+\node[glabel] at (0,-1.8) {$Q$};
+\end{scope}
+\begin{scope}[xshift=9cm]
+\node[vx] (a) at (-1.4,0.8) {$a$}; \node[vx] (b) at (0,0.8) {$b$}; \node[vx] (c) at (1.4,0.8) {$c$};
+\node[vx] (x) at (-1.4,-0.8) {$x$}; \node[vx] (y) at (0,-0.8) {$y$}; \node[vx] (z) at (1.4,-0.8) {$z$};
+\draw[ue] (a)--(y); \draw[ue] (a)--(z); \draw[ue] (b)--(x); \draw[ue] (b)--(z); \draw[ue] (c)--(x); \draw[ue] (c)--(y);
+\node[glabel] at (0,-1.8) {$R$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}[(a)]
+\item Every vertex of every one of the three graphs has degree $2$. Which pairs are isomorphic? Give a
+bijection for each pair that is, and a reason for each pair that is not.
+\item How many isomorphisms are there from $P$ to $R$?
+\item Draw every undirected graph on $4$ vertices up to isomorphism. How many are there with
+$0,1,\dots,6$ edges?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Special graphs and contraction]\label{w:special}
+\begin{enumerate}[(a)]
+\item Which of $B$, $P$, $Q$ are bipartite? Give the partition or the obstruction.
+\item How many edges does the complete graph on $5$ vertices have?
+\item Contract $B$ by the edge $(1,2)$. Write the vertex set and the edge set of the result. By how
+much did the number of edges drop, and why not by $1$?
+\item Contract $P$ by the edge $(1,2)$. What graph do you get?
+\end{enumerate}
+\end{warm}
+
+\subsection*{Graphs, incidence, adjacency, degree}
+
+\begin{defn}{Definition (directed graph)}
+A \emph{directed graph} (or \emph{digraph}) $G$ is a pair $(V,E)$, where $V$ is a finite set and $E$ is
+a binary relation on $V$. $V$ is the \emph{vertex set} and its elements are \emph{vertices}; $E$ is
+the \emph{edge set} and its elements are \emph{edges}. \emph{Self-loops}, edges $(u,u)$ from a vertex
+to itself, are possible.
+\end{defn}
+
+\begin{defn}{Definition (undirected graph)}
+In an \emph{undirected graph} $G=(V,E)$ the edge set consists of unordered pairs of vertices: an edge
+is a set $\{u,v\}$ with $u,v\in V$ and $u\ne v$. By convention it is written $(u,v)$, and $(u,v)$ and
+$(v,u)$ are the same edge. Self-loops are forbidden.
+\end{defn}
+
+\begin{defn}{Definition (incidence)}
+If $(u,v)$ is an edge of a directed graph, it is \emph{incident from} (or \emph{leaves}) $u$ and is
+\emph{incident to} (or \emph{enters}) $v$. If $(u,v)$ is an edge of an undirected graph, it is
+\emph{incident on} $u$ and $v$.
+\end{defn}
+
+\begin{defn}{Definition (adjacency)}
+If $(u,v)$ is an edge of a graph, vertex $v$ is \emph{adjacent} to vertex $u$. In a directed graph
+this is sometimes written $u\to v$.
+\end{defn}
+
+\begin{result}{Claim (symmetry of adjacency, \S B.4)}
+In an undirected graph the adjacency relation is symmetric. In a directed graph it need not be.
+\end{result}
+
+\begin{defn}{Definition (degree)}
+In an undirected graph the \emph{degree} of a vertex is the number of edges incident on it. A vertex
+of degree $0$ is \emph{isolated}. In a directed graph the \emph{out-degree} of a vertex is the number
+of edges leaving it, the \emph{in-degree} is the number of edges entering it, and the \emph{degree} is
+the in-degree plus the out-degree.
+\end{defn}
+
+\begin{gap}[Sizes; the symmetry claim]\label{gap:size}
+\begin{enumerate}[(a)]
+\item Prove the symmetry claim from the definitions, and give a directed graph on two vertices whose
+adjacency relation is not symmetric. In a directed graph, is ``$v$ is adjacent to $u$'' the relation
+$E$ or its converse?
+\item Show $|E|\le|V|^2$ for a directed graph and $|E|\le\binom{|V|}2$ for an undirected one. When is
+each bound attained?
+\item In an undirected graph show that the degree of $u$ equals $|N(u)|$, so it is at most $|V|-1$.
+In a directed graph show that a self-loop $(u,u)$ adds $2$ to the degree of $u$, and that the degree of
+a vertex can be as large as $2|V|$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The handshaking lemma]\label{gap:handshake}
+(= Book Ex.~B.4-1)
+\begin{enumerate}[(a)]
+\item Let $G=(V,E)$ be undirected. Prove $\sum_{v\in V}\dg(v)=2|E|$ by counting the set of pairs
+$\{(v,e):e\in E,\ e\text{ incident on }v\}$ in two ways.
+\item The book's story: professors at a party shake hands, and each remembers how many times. Say what
+graph models this so that (a) shows the total is even. Two professors may shake hands twice; what does
+that do to the model, and does the conclusion survive?
+\item Let $G$ be directed. Prove $\sum_v\text{out-degree}(v)=\sum_v\text{in-degree}(v)=|E|$.
+\item Deduce that in an undirected graph the number of vertices of odd degree is even.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Paths and cycles}
+
+\begin{defn}{Definition (path, reachable, simple, subpath)}
+A \emph{path of length $k$} from a vertex $u$ to a vertex $u'$ in $G=(V,E)$ is a sequence
+$\seq{v_0,v_1,\dots,v_k}$ of vertices with $u=v_0$, $u'=v_k$ and $(v_{i-1},v_i)\in E$ for
+$i=1,\dots,k$. The \emph{length} is the number of edges. The path \emph{contains} the vertices
+$v_0,\dots,v_k$ and the edges $(v_0,v_1),\dots,(v_{k-1},v_k)$. There is always a path of length $0$
+from $u$ to $u$. If there is a path $p$ from $u$ to $u'$, then $u'$ is \emph{reachable} from $u$ via
+$p$, written $u\overset{p}{\pathto}u'$ when $G$ is directed. A path is \emph{simple} if all its
+vertices are distinct. A \emph{subpath} of $p=\seq{v_0,\dots,v_k}$ is a contiguous subsequence
+$\seq{v_i,v_{i+1},\dots,v_j}$ with $0\le i\le j\le k$.
+\end{defn}
+
+The book's footnote: some authors call a path a ``walk'' and a simple path a ``path''.
+
+\begin{defn}{Definition (cycle in a directed graph)}
+In a directed graph a path $\seq{v_0,\dots,v_k}$ \emph{forms a cycle} if $v_0=v_k$ and the path
+contains at least one edge. The cycle is \emph{simple} if in addition $v_1,\dots,v_k$ are distinct. A
+self-loop is a cycle of length $1$. Two paths $\seq{v_0,\dots,v_{k-1},v_0}$ and
+$\seq{v'_0,\dots,v'_{k-1},v'_0}$ \emph{form the same cycle} if there is an integer $j$ with
+$v'_i=v_{(i+j)\bmod k}$ for $i=0,\dots,k-1$. A directed graph with no self-loops is \emph{simple}.
+\end{defn}
+
+\begin{defn}{Definition (cycle in an undirected graph; acyclic)}
+In an undirected graph a path $\seq{v_0,\dots,v_k}$ \emph{forms a cycle} if $k\ge3$ and $v_0=v_k$; the
+cycle is \emph{simple} if $v_1,\dots,v_k$ are distinct. A graph with no cycles is \emph{acyclic}.
+\end{defn}
+
+\begin{remark}[The undirected definition needs a repair]
+Read literally, the definition makes $\seq{a,b,a,b,a}$ a cycle in the graph with the single edge
+$(a,b)$, so no graph with an edge would be acyclic and no tree would have two vertices. The book never
+uses the definition that way: every cycle it produces or excludes in \S B.5 is simple. So in this
+document \textbf{an undirected graph is acyclic if it has no simple cycle}. Ex.~\ref{gap:ucycle} shows
+that this agrees with the other common repair, ``a closed path with at least one edge and no repeated
+edge'', which is the definition the fourth edition adopts as far as I recall; I did not check it.
+\end{remark}
+
+\begin{gap}[Paths contain simple paths]\label{gap:simple}
+(= Book Ex.~B.4-2)
+\begin{enumerate}[(a)]
+\item Let $G$ be directed or undirected and let $p$ be a path from $u$ to $v$. Show there is a simple
+path from $u$ to $v$ all of whose edges are edges of $p$. (Take a path of least length among those
+using only edges of $p$, or cut out the stretch between two occurrences of a repeated vertex.) What is
+the simple path when $u=v$?
+\item Show that if a directed graph contains a cycle, it contains a simple cycle, again using only
+edges of the given cycle.
+\item Show that a simple path has length at most $|V|-1$ and a simple cycle in a directed graph has
+length at most $|V|$. So reachability can be decided by looking at finitely many sequences.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cycles in undirected graphs]\label{gap:ucycle}
+Let $G$ be undirected.
+\begin{enumerate}[(a)]
+\item Check the remark: under the literal definition, every graph with at least one edge has a cycle.
+Why does the same trick not produce a \emph{simple} cycle?
+\item Show that the $k$ edges contained in a simple cycle $\seq{v_0,\dots,v_k}$ are distinct. Where is
+$k\ge3$ used?
+\item Let $\seq{v_0,\dots,v_k}$ be a path with $k\ge1$, $v_0=v_k$ and no edge used twice. Show that
+$G$ contains a simple cycle using only edges of this path. (Take such a closed path of least length.
+Rule out a repeated vertex among $v_1,\dots,v_k$, then rule out $k=1$ and $k=2$.) This is the undirected
+form of Ex.~\ref{gap:simple}(b), which the book asks for directed graphs only and then uses for
+undirected ones in the proof of Theorem~B.2.
+\item Deduce: $G$ is acyclic (no simple cycle) if and only if it has no closed path with at least one
+edge and no repeated edge.
+\item Let $\seq{v_0,\dots,v_k}$ be a simple cycle. Show that each rotation
+$\seq{v_j,\dots,v_k,v_1,\dots,v_j}$ and the reversal $\seq{v_k,\dots,v_0}$ are simple cycles with the
+same edges. So one ``geometric'' cycle of length $k$ is formed by $2k$ paths.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Connectivity}
+
+\begin{defn}{Definition (connected, connected components)}
+An undirected graph is \emph{connected} if every vertex is reachable from all other vertices. The
+\emph{connected components} of an undirected graph are the equivalence classes of vertices under the
+``is reachable from'' relation. The \emph{edges of a connected component} are those incident only on
+vertices of the component.
+\end{defn}
+
+\begin{defn}{Definition (strongly connected, strongly connected components)}
+A directed graph is \emph{strongly connected} if every two vertices are reachable from each other. The
+\emph{strongly connected components} of a directed graph are the equivalence classes of vertices
+under the ``are mutually reachable'' relation.
+\end{defn}
+
+\begin{result}{Claim (components, \S B.4)}
+``Is reachable from'' is an equivalence relation on the vertices of an undirected graph, and ``are
+mutually reachable'' is one on the vertices of a directed graph. An undirected graph is connected if
+and only if it has exactly one connected component, and a directed graph is strongly connected if and
+only if it has exactly one strongly connected component.
+\end{result}
+
+\begin{gap}[Reachability is an equivalence relation]\label{gap:reach}
+\begin{enumerate}[(a)]
+\item Show that a subpath of a path is a path; that a path from $u$ to $v$ followed by a path from $v$
+to $w$ is a path from $u$ to $w$, of length the sum; and that in an undirected graph the reversal of a
+path is a path.
+\item (= Book Ex.~B.4-4) Show that in an undirected graph ``is reachable from'' is an equivalence
+relation. Which of the three properties hold for every directed graph? Give a counterexample for each
+one that fails.
+\item Show that ``$u$ and $v$ are mutually reachable'' is an equivalence relation on the vertices of
+any directed graph.
+\item Prove the two ``exactly one component'' statements for $V\ne\emptyset$. What happens for
+$V=\emptyset$ under each of the two descriptions of ``connected''?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Components and their edges]\label{gap:comp}
+Let $G=(V,E)$ be undirected with connected components $V_1,\dots,V_c$, and let $E_i$ be the set of
+edges with both endpoints in $V_i$.
+\begin{enumerate}[(a)]
+\item Show that every edge has both endpoints in the same component. Deduce that $E_1,\dots,E_c$
+partition $E$, so $\sum|V_i|=|V|$ and $\sum|E_i|=|E|$.
+\item Show that every path stays inside one component, and that $G_i=(V_i,E_i)$ is the subgraph
+induced by $V_i$ and is connected. The proof of Theorem~B.2 treats each component as a graph in its
+own right; this is the justification.
+\item Show that $G$ is acyclic if and only if every $G_i$ is.
+\item Show that the analogue of (a) fails for strongly connected components: in $A$, find an edge whose
+endpoints lie in different strongly connected components.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Counting components]\label{gap:count}
+Let $G=(V,E)$ be undirected and let $u\ne v$ be vertices with $(u,v)\notin E$.
+\begin{enumerate}[(a)]
+\item If $u$ and $v$ lie in different components of $G$, show that $c(G+(u,v))=c(G)-1$ and that every
+simple cycle of $G+(u,v)$ is a simple cycle of $G$.
+\item If $u$ and $v$ lie in the same component, show that $c(G+(u,v))=c(G)$ and that $G+(u,v)$ has a
+simple cycle containing the edge $(u,v)$. (Use Ex.~\ref{gap:simple}(a). Why does the cycle have length
+at least $3$?)
+\item Build $G$ from the edgeless graph on $V$ one edge at a time. Deduce $c(G)\ge|V|-|E|$, with
+equality if and only if $G$ is acyclic.
+\item (= Book Ex.~B.4-3) Conclude that every connected undirected graph satisfies $|E|\ge|V|-1$.
+\end{enumerate}
+Part (c) goes beyond the book. It gives a second proof of most of Theorem~B.2; see
+Ex.~\ref{gap:six34}(e) and Ex.~\ref{gap:six45}(e).
+\end{gap}
+
+\subsection*{Isomorphism, subgraphs, directed and undirected versions}
+
+\begin{defn}{Definition (isomorphic)}
+Two graphs $G=(V,E)$ and $G'=(V',E')$ are \emph{isomorphic} if there is a bijection $f\colon V\to V'$
+such that $(u,v)\in E$ if and only if $(f(u),f(v))\in E'$.
+\end{defn}
+
+\begin{result}{Claim (Figure B.3(b), \S B.4)}
+Two graphs with the same numbers of vertices and edges need not be isomorphic: the figure shows two
+graphs with $5$ vertices and $7$ edges, one of which has a vertex of degree $4$ while the other does
+not.
+\end{result}
+
+\begin{gap}[What an isomorphism preserves]\label{gap:iso}
+Let $f$ be an isomorphism from $G$ to $G'$, both undirected or both directed.
+\begin{enumerate}[(a)]
+\item Show that ``is isomorphic to'' is reflexive, symmetric and transitive.
+\item Show $|V|=|V'|$, $|E|=|E'|$, and $\dg(f(v))=\dg(v)$ for every $v$ (in the directed case,
+in-degree and out-degree separately). This justifies the claim about Figure~B.3(b).
+\item Show that $\seq{v_0,\dots,v_k}$ is a path (simple path, cycle, simple cycle) in $G$ if and only
+if $\seq{f(v_0),\dots,f(v_k)}$ is one in $G'$. Deduce that $f$ maps components onto components, and
+that connectedness and acyclicity are preserved.
+\item The invariants in (b) do not decide isomorphism: name two graphs from the warm-ups with equal
+$|V|$, $|E|$ and degrees that are not isomorphic, and the invariant from (c) that separates them.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (subgraph, induced subgraph)}
+$G'=(V',E')$ is a \emph{subgraph} of $G=(V,E)$ if $V'\subseteq V$ and $E'\subseteq E$. Given
+$V'\subseteq V$, the subgraph of $G$ \emph{induced} by $V'$ is $G'=(V',E')$ with
+$E'=\{(u,v)\in E:u,v\in V'\}$.
+\end{defn}
+
+\begin{defn}{Definition (directed version, undirected version, neighbor)}
+The \emph{directed version} of an undirected graph $G=(V,E)$ is the directed graph $G'=(V,E')$ where
+$(u,v)\in E'$ if and only if $(u,v)\in E$: each undirected edge is replaced by the two directed edges
+$(u,v)$ and $(v,u)$. The \emph{undirected version} of a directed graph $G=(V,E)$ is the undirected
+graph $G'=(V,E')$ where $(u,v)\in E'$ if and only if $u\ne v$ and $(u,v)\in E$: directions are removed
+and self-loops eliminated, and if $G$ contains both $(u,v)$ and $(v,u)$ the undirected version
+contains the edge once. In a directed graph a \emph{neighbor} of $u$ is any vertex adjacent to $u$ in
+the undirected version: $v$ is a neighbor of $u$ if $u\ne v$ and $(u,v)\in E$ or $(v,u)\in E$. In an
+undirected graph $u$ and $v$ are neighbors if they are adjacent.
+\end{defn}
+
+\begin{gap}[Subgraphs and versions]\label{gap:versions}
+\begin{enumerate}[(a)]
+\item A subgraph must be a graph: show that for $V'\subseteq V$ and $E'\subseteq E$ the pair $(V',E')$
+is a graph exactly when every edge of $E'$ has its endpoints in $V'$. Show that the induced subgraph
+is the subgraph on $V'$ with the most edges, and that a subgraph of an acyclic graph is acyclic.
+\item Let $G$ be undirected with directed version $D$. Show that $D$ has $2|E|$ edges and no
+self-loops, that the undirected version of $D$ is $G$, and that the out-degree and the in-degree of
+$v$ in $D$ both equal $\dg(v)$ in $G$.
+\item Show that a sequence of vertices is a path in $G$ if and only if it is a path in $D$. Deduce
+that the strongly connected components of $D$ are the connected components of $G$.
+\item Let $D$ be directed with undirected version $U$. Show $|E(U)|\le|E(D)|$, with equality if and
+only if $D$ has no self-loops and no pair of edges $(u,v),(v,u)$. Show that the number of neighbors of
+$u$ is at most the degree of $u$, with equality under the same condition at $u$.
+\item Show that ``neighbor'' is a symmetric relation in a directed graph, although ``adjacent'' is
+not.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Special graphs}
+
+\begin{defn}{Definition (complete, bipartite, forest, tree, dag)}
+A \emph{complete graph} is an undirected graph in which every pair of vertices is adjacent. A
+\emph{bipartite graph} is an undirected graph $G=(V,E)$ in which $V$ can be partitioned into two sets
+$V_1$ and $V_2$ such that $(u,v)\in E$ implies either $u\in V_1$ and $v\in V_2$, or $u\in V_2$ and
+$v\in V_1$. An acyclic undirected graph is a \emph{forest}, and a connected acyclic undirected graph is
+a \emph{(free) tree}. A directed acyclic graph is a \emph{dag}.
+\end{defn}
+
+\begin{defn}{Definition (multigraph, hypergraph)}
+A \emph{multigraph} is like an undirected graph, but it can have both multiple edges between vertices
+and self-loops. A \emph{hypergraph} is like an undirected graph, but each \emph{hyperedge}, rather
+than connecting two vertices, connects an arbitrary subset of vertices.
+\end{defn}
+
+\begin{defn}{Definition (contraction)}
+The \emph{contraction} of an undirected graph $G=(V,E)$ by an edge $e=(u,v)$ is the graph
+$G'=(V',E')$ where $V'=V\setminus\{u,v\}\cup\{x\}$ and $x$ is a new vertex. $E'$ is formed from $E$ by
+deleting $(u,v)$ and, for each vertex $w$ adjacent to $u$ or $v$, deleting whichever of $(u,w)$ and
+$(v,w)$ is in $E$ and adding the new edge $(x,w)$.
+\end{defn}
+
+The book says ``for each vertex $w$ incident on $u$ or $v$''; vertices are adjacent, edges are
+incident. The vertex $w$ ranges over vertices other than $u$ and $v$.
+
+\begin{gap}[Complete and bipartite graphs]\label{gap:special}
+\begin{enumerate}[(a)]
+\item Show that the complete graph on $n$ vertices has $\binom n2$ edges, that any two complete graphs
+on $n$ vertices are isomorphic, and that every undirected graph on $n$ vertices is isomorphic to a
+subgraph of it.
+\item Show that a subgraph of a bipartite graph is bipartite, and that the complete graph on $n$
+vertices is bipartite exactly for $n\le2$. (Decide what you allow for empty $V_1$ or $V_2$ and say
+so.)
+\item Let $G$ be bipartite with parts $V_1,V_2$. Show
+$\sum_{v\in V_1}\dg(v)=\sum_{v\in V_2}\dg(v)=|E|$, and $|E|\le|V_1|\,|V_2|\le|V|^2/4$.
+\item Show that in a bipartite graph every path from a vertex to itself has even length. In
+particular there is no simple cycle of odd length. (The converse is Problem~B-1(b).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Hypergraphs as bipartite graphs]\label{gap:hyper}
+(= Book Ex.~B.4-6$\star$) Make the definition precise: a hypergraph is a pair $H=(V,F)$ with $F$ a set
+of subsets of $V$. Let $I(H)$ be the undirected graph with vertex set $V\cup F$ (taken disjoint) and
+an edge $(v,S)$ whenever $v\in S$.
+\begin{enumerate}[(a)]
+\item Show that $I(H)$ is bipartite, that the degree of $S\in F$ is $|S|$, and that the degree of
+$v\in V$ is the number of hyperedges containing $v$. Deduce $\sum_{S\in F}|S|=\sum_{v\in V}|\{S:v\in S\}|$.
+\item Show that $H$ can be recovered from $I(H)$ together with the part $V$. Which bipartite graphs
+with a chosen partition $(V_1,V_2)$ arise as $I(H)$?
+\item When $H$ is an ordinary undirected graph, describe $I(H)$ in terms of $H$. What are its degrees
+on the $F$ side?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Contraction]\label{gap:contract}
+Let $G'$ be the contraction of $G=(V,E)$ by $(u,v)$.
+\begin{enumerate}[(a)]
+\item Show $|V'|=|V|-1$ and $|E'|=|E|-1-|N(u)\cap N(v)|$. In the definition, ``whichever of $(u,w)$ and
+$(v,w)$ is in $E$'' may be both; that is where the last term comes from.
+\item Show that the degree of $x$ in $G'$ is $\dg(u)+\dg(v)-2-|N(u)\cap N(v)|$.
+\item Show that if $G$ is connected then $G'$ is connected. (Map each path of $G$ to a path of $G'$.)
+\item Had the definition kept one new edge for each deleted edge, what kind of object would $G'$ be,
+and what would the edge count in (a) become?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Trees (\S B.5)}
+%======================================================================
+
+\subsection*{Warm-ups}
+\begin{warm}[= Book Ex.~B.5-1]\label{w:b51}
+On the three vertices $x,y,z$: draw all the free trees; all the rooted trees with root $x$; all the
+ordered trees with root $x$; all the binary trees with root $x$. How many of each?
+\end{warm}
+
+\begin{warm}[The six statements of Theorem~B.2 on four graphs]\label{w:six}
+Four undirected graphs:
+\begin{itemize}
+\item $T_1$ on $\{a,\dots,f\}$ with edges $(a,b),(b,c),(b,d),(d,e),(d,f)$;
+\item $T_2$ on $\{a,\dots,f\}$ with edges $(a,b),(b,c),(d,e)$;
+\item $T_3$ on $\{a,b,c,d\}$ with edges $(a,b),(b,c),(a,c)$;
+\item $T_4$ on $\{a,\dots,e\}$ with edges $(a,b),(b,c),(c,d),(d,a),(d,e)$.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[graph]
+\node[vx] (a) at (0,0.7) {$a$}; \node[vx] (b) at (1,0) {$b$}; \node[vx] (c) at (0,-0.7) {$c$};
+\node[vx] (d) at (2.1,0) {$d$}; \node[vx] (e) at (3.1,0.7) {$e$}; \node[vx] (f) at (3.1,-0.7) {$f$};
+\draw[ue] (a)--(b)--(c); \draw[ue] (b)--(d)--(e); \draw[ue] (d)--(f);
+\node[glabel] at (1.55,-1.5) {$T_1$};
+\begin{scope}[xshift=4.4cm]
+\node[vx] (a) at (0,0.7) {$a$}; \node[vx] (b) at (1,0.7) {$b$}; \node[vx] (c) at (2,0.7) {$c$};
+\node[vx] (d) at (0,-0.7) {$d$}; \node[vx] (e) at (1,-0.7) {$e$}; \node[vx] (f) at (2,-0.7) {$f$};
+\draw[ue] (a)--(b)--(c); \draw[ue] (d)--(e);
+\node[glabel] at (1,-1.5) {$T_2$};
+\end{scope}
+\begin{scope}[xshift=7.8cm]
+\node[vx] (a) at (0,0.7) {$a$}; \node[vx] (b) at (1.2,0.7) {$b$}; \node[vx] (c) at (0.6,-0.5) {$c$};
+\node[vx] (d) at (2.2,-0.5) {$d$};
+\draw[ue] (a)--(b)--(c)--(a);
+\node[glabel] at (1.1,-1.5) {$T_3$};
+\end{scope}
+\begin{scope}[xshift=12.6cm]
+\node[vx] (a) at (0,0.7) {$a$}; \node[vx] (b) at (1.2,0.7) {$b$}; \node[vx] (c) at (1.2,-0.7) {$c$};
+\node[vx] (d) at (0,-0.7) {$d$}; \node[vx] (e) at (-1.2,-0.7) {$e$};
+\draw[ue] (a)--(b)--(c)--(d)--(a); \draw[ue] (d)--(e);
+\node[glabel] at (0,-1.5) {$T_4$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+For each graph decide each of statements (1) to (6) of Theorem~B.2, and for each false one name what
+fails. $T_2$ and $T_3$ are there to show why (4) and (5) each need both halves: which half does $T_3$
+satisfy in (4), and which in (5)?
+\end{warm}
+
+\begin{warm}[Counting free trees]\label{w:count}
+How many free trees are there on the vertex set $\{1,2,3,4\}$? How many up to isomorphism? Same two
+questions for $\{1,2,3,4,5\}$. In each isomorphism class, how many vertices have degree $1$?
+\end{warm}
+
+The next warm-ups use the rooted tree of Figure~B.6(a), with root $7$:
+\begin{center}
+\begin{tikzpicture}[graph,y=0.85cm]
+\node[vx] (7) at (0,0) {$7$};
+\node[vx] (3) at (-1.6,-1) {$3$}; \node[vx] (10) at (0,-1) {$10$}; \node[vx] (4) at (1.6,-1) {$4$};
+\node[vx] (8) at (-2.4,-2) {$8$}; \node[vx] (12) at (-0.8,-2) {$12$};
+\node[vx] (11) at (0.8,-2) {$11$}; \node[vx] (2) at (2.4,-2) {$2$};
+\node[vx] (6) at (-2.8,-3) {$6$}; \node[vx] (5) at (-2,-3) {$5$}; \node[vx] (1) at (-0.4,-3) {$1$};
+\node[vx] (9) at (-2.2,-4) {$9$};
+\draw[ue] (7)--(3); \draw[ue] (7)--(10); \draw[ue] (7)--(4);
+\draw[ue] (3)--(8); \draw[ue] (3)--(12); \draw[ue] (4)--(11); \draw[ue] (4)--(2);
+\draw[ue] (8)--(6); \draw[ue] (8)--(5); \draw[ue] (12)--(1); \draw[ue] (5)--(9);
+\foreach \d in {0,1,2,3,4} \node[glabel,anchor=west] at (3.6,-\d) {depth $\d$};
+\end{tikzpicture}
+\end{center}
+
+\begin{warm}[Vocabulary on Figure~B.6(a)]\label{w:b6}
+\begin{enumerate}[(a)]
+\item List the ancestors of $9$, the proper descendants of $3$, the siblings of $8$, the leaves and
+the internal nodes.
+\item Give the depth and the height of every node, and the number of nodes on each level. Check that
+the height of the tree is the largest depth.
+\item What is the degree of node $3$ in the rooted tree? In the underlying free tree? Same for node
+$7$ and node $9$.
+\item Which nodes does the subtree rooted at $8$ contain, and what is its height?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[The same free tree with another root]\label{w:reroot}
+Keep the edges of Figure~B.6(a) but take $8$ as the root. List the children of each internal node.
+Which nodes have a different parent than before? What are the height of the tree, the depth of node
+$2$, the leaves, and the number of nodes on each level?
+\end{warm}
+
+\begin{warm}[Orderings and positions]\label{w:ordered}
+\begin{enumerate}[(a)]
+\item How many different ordered trees have the rooted tree of Figure~B.6(a) as their underlying
+rooted tree?
+\item The binary tree $S$ below is Figure~B.7(a). How many binary trees have the same underlying
+ordered tree as $S$? (Figure~B.7(b) is one of them: it moves $5$ to be the right child of $7$.)
+\end{enumerate}
+\end{warm}
+
+\begin{center}
+\begin{tikzpicture}[graph,y=0.85cm]
+\node[vx] (3) at (0,0) {$3$};
+\node[vx] (2) at (-1.4,-1) {$2$}; \node[vx] (7) at (1.4,-1) {$7$};
+\node[vx] (4) at (-2.1,-2) {$4$}; \node[vx] (1) at (-0.7,-2) {$1$}; \node[vx] (5) at (0.7,-2) {$5$};
+\node[vx] (6) at (-1.2,-3) {$6$};
+\draw[ue] (3)--(2); \draw[ue] (3)--(7); \draw[ue] (2)--(4); \draw[ue] (2)--(1);
+\draw[ue] (7)--(5); \draw[ue] (1)--(6);
+\node[glabel] at (0,-4.6) {$S$ (Figure B.7(a))};
+\begin{scope}[xshift=7cm]
+\node[vx] (3) at (0,0) {$3$};
+\node[vx] (2) at (-1.6,-1) {$2$}; \node[vx] (7) at (1.6,-1) {$7$};
+\node[vx] (4) at (-2.4,-2) {$4$}; \node[vx] (1) at (-0.8,-2) {$1$}; \node[vx] (5) at (0.9,-2) {$5$};
+\node[sq] (7r) at (2.3,-2) {};
+\node[vx] (6) at (-1.3,-3) {$6$};
+\node[sq] (4l) at (-2.8,-3) {}; \node[sq] (4r) at (-2,-3) {}; \node[sq] (1r) at (-0.3,-3) {};
+\node[sq] (5l) at (0.5,-3) {}; \node[sq] (5r) at (1.3,-3) {};
+\node[sq] (6l) at (-1.7,-4) {}; \node[sq] (6r) at (-0.9,-4) {};
+\draw[ue] (3)--(2); \draw[ue] (3)--(7); \draw[ue] (2)--(4); \draw[ue] (2)--(1);
+\draw[ue] (7)--(5); \draw[ue] (7)--(7r); \draw[ue] (1)--(6); \draw[ue] (1)--(1r);
+\draw[ue] (4)--(4l); \draw[ue] (4)--(4r); \draw[ue] (5)--(5l); \draw[ue] (5)--(5r);
+\draw[ue] (6)--(6l); \draw[ue] (6)--(6r);
+\node[glabel] at (0,-4.6) {$S^+$ (Figure B.7(c))};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{warm}[The binary tree of Figure~B.7]\label{w:b7}
+In $S$, the left child is drawn below and to the left, the right child below and to the right. $S^+$
+is $S$ with every missing child replaced by a square leaf.
+\begin{enumerate}[(a)]
+\item In $S$, list the nodes with two children, with one child, and the leaves. Check Book
+Ex.~B.5-3 on $S$.
+\item Count the square leaves of $S^+$ and compare with the number of nodes of $S$.
+\item Compute the internal path length $i$ and the external path length $e$ of $S^+$ (defined in
+Ex.~\ref{gap:pathlen}) and check $e=i+2n$.
+\item Compute $\sum 2^{-\depth(x)}$ over the leaves of $S$, and then over the leaves of $S^+$.
+\item $S$ has $L=3$ leaves. Find a node whose subtree has between $L/3$ and $2L/3$ leaves.
+\item What is the height of $S$, and what does Book Ex.~B.5-4 promise?
+\end{enumerate}
+\end{warm}
+
+\begin{warm}[Complete trees and counts]\label{w:complete}
+\begin{enumerate}[(a)]
+\item For the complete binary tree of height $3$ (Figure~B.8, below) and the complete $3$-ary tree of
+height $3$, give the number of leaves, of internal nodes, and of nodes.
+\item How many binary trees are there with $n$ unlabelled nodes, for $n=0,1,2,3,4$? (Two are the same
+if they have the same shape, left and right distinguished.)
+\end{enumerate}
+\begin{center}
+\begin{tikzpicture}[graph,y=0.7cm]
+\node[dot] (r) at (0,0) {};
+\foreach \i/\x in {0/-2.8,1/2.8} \node[dot] (a\i) at (\x,-1) {};
+\foreach \i/\x in {0/-4.2,1/-1.4,2/1.4,3/4.2} \node[dot] (b\i) at (\x,-2) {};
+\foreach \i in {0,...,7} \node[dot] (c\i) at (-4.9+1.4*\i,-3) {};
+\draw[ue] (r)--(a0); \draw[ue] (r)--(a1);
+\draw[ue] (a0)--(b0); \draw[ue] (a0)--(b1); \draw[ue] (a1)--(b2); \draw[ue] (a1)--(b3);
+\draw[ue] (b0)--(c0); \draw[ue] (b0)--(c1); \draw[ue] (b1)--(c2); \draw[ue] (b1)--(c3);
+\draw[ue] (b2)--(c4); \draw[ue] (b2)--(c5); \draw[ue] (b3)--(c6); \draw[ue] (b3)--(c7);
+\end{tikzpicture}
+\end{center}
+\end{warm}
+
+\subsection{Free trees (\S B.5.1)}
+
+\begin{defn}{Definition (free tree, forest)}
+A \emph{free tree} is a connected, acyclic, undirected graph; the adjective ``free'' is often omitted.
+An undirected graph that is acyclic but possibly disconnected is a \emph{forest}.
+\end{defn}
+
+\begin{result}{Theorem B.2 (Properties of free trees)}
+Let $G=(V,E)$ be an undirected graph. The following statements are equivalent.
+\begin{enumerate}[(1)]
+\item $G$ is a free tree.
+\item Any two vertices in $G$ are connected by a unique simple path.
+\item $G$ is connected, but if any edge is removed from $E$, the resulting graph is disconnected.
+\item $G$ is connected, and $|E|=|V|-1$.
+\item $G$ is acyclic, and $|E|=|V|-1$.
+\item $G$ is acyclic, but if any edge is added to $E$, the resulting graph contains a cycle.
+\end{enumerate}
+\end{result}
+
+The proof goes round the circle $(1)\Rightarrow(2)\Rightarrow(3)\Rightarrow(4)\Rightarrow(5)
+\Rightarrow(6)\Rightarrow(1)$. Each implication gets its own outline and gap exercise.
+
+\begin{center}
+\begin{tikzpicture}[graph]
+\node[vx] (u) at (0,0) {$u$}; \node[vx] (w) at (2,0) {$w$};
+\node[vx] (x) at (3.2,0.8) {$x$}; \node[vx] (y) at (3.2,-0.8) {$y$};
+\node[vx] (z) at (5.6,0) {$z$}; \node[vx] (v) at (7.6,0) {$v$};
+\draw[ue,dashed] (u)--(w); \draw[ue] (w)--(x); \draw[ue] (w)--(y);
+\draw[ue,dashed] (x) to[bend left=20] node[above,glabel] {$p'$} (z);
+\draw[ue,dashed] (y) to[bend right=20] node[below,glabel] {$p''$} (z);
+\draw[ue,dashed] (z)--(v);
+\end{tikzpicture}
+
+\smallskip
+{\small Figure B.5, schematically: $p_1$ and $p_2$ first diverge at $w$ and first reconverge at $z$.}
+\end{center}
+
+\begin{outline}
+$(1)\Rightarrow(2)$. A tree is connected, so any two vertices are joined by at least one simple path
+\gapref{gap:six12}. Suppose $u$ and $v$ are joined by two distinct simple paths $p_1$ and $p_2$. Let
+$w$ be the vertex at which the paths first diverge: the first vertex on both whose successor on $p_1$
+is $x$ and whose successor on $p_2$ is $y$, with $x\ne y$. Let $z$ be the first vertex at which they
+reconverge: the first vertex following $w$ on $p_1$ that is also on $p_2$. Let $p'$ be the subpath of
+$p_1$ from $w$ through $x$ to $z$ and $p''$ the subpath of $p_2$ from $w$ through $y$ to $z$. These
+share no vertices except their endpoints, so $p'$ followed by the reverse of $p''$ is a cycle,
+contradicting acyclicity \gapref{gap:six12}.
+\end{outline}
+
+\begin{gap}[$(1)\Rightarrow(2)$: the points and the cycle exist]\label{gap:six12}
+Let $p_1=\seq{a_0,\dots,a_r}$ and $p_2=\seq{b_0,\dots,b_s}$ be distinct simple paths from $u$ to $v$.
+\begin{enumerate}[(a)]
+\item Why is there at least one simple path between any two vertices of a connected graph?
+\item Show that neither path is an initial segment of the other, so there is a least $j<\min(r,s)$
+with $a_{j+1}\ne b_{j+1}$. This gives $w=a_j=b_j$, $x=a_{j+1}$, $y=b_{j+1}$. Which hypothesis is used?
+\item Show that some vertex after $w$ on $p_1$ lies on $p_2$, so $z$ exists, and that $z$ comes after
+$w$ on $p_2$ as well. So $p''$ is defined.
+\item Show that $p'$ and $p''$ have only $w$ and $z$ in common.
+\item Show that $p'$ followed by the reverse of $p''$ is a \emph{simple} cycle. Its length must be at
+least $3$: why can $p'$ and $p''$ not both have length $1$?
+\item The outline proves ``at most one''. Where did it use that $G$ is acyclic, and where that $G$ is
+connected?
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+$(2)\Rightarrow(3)$. If any two vertices are joined by a unique simple path, $G$ is connected. Let
+$(u,v)\in E$. This edge is a path from $u$ to $v$, so it is the unique simple path from $u$ to $v$. If
+it is removed there is no path from $u$ to $v$ \gapref{gap:six23}, so $G-(u,v)$ is disconnected.
+\end{outline}
+
+\begin{gap}[$(2)\Rightarrow(3)$: ``no path'' needs Ex.~\ref{gap:simple}]\label{gap:six23}
+\begin{enumerate}[(a)]
+\item Statement (2) is about \emph{simple} paths, and the conclusion ``there is no path from $u$ to
+$v$'' is about all paths. Fill the step: a path from $u$ to $v$ in $G-(u,v)$ would give a second
+simple path from $u$ to $v$ in $G$.
+\item In a graph satisfying (2), what is the unique simple path from $u$ to $u$? Does (2) hold for the
+graph with one vertex?
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+$(3)\Rightarrow(4)$. $G$ is connected, so $|E|\ge|V|-1$ by Ex.~\ref{gap:count}(d). The bound
+$|E|\le|V|-1$ is proved by induction on $n=|V|$. A connected graph with $n=1$ or $n=2$ vertices has
+$n-1$ edges. Let $n\ge3$ and suppose every graph satisfying (3) with fewer than $n$ vertices satisfies
+$|E|\le|V|-1$. Removing an arbitrary edge separates $G$ into $k\ge2$ connected components (actually
+$k=2$). Each component satisfies (3), or else $G$ would not \gapref{gap:six34}. Each component
+$(V_i,E_i)$ has fewer than $|V|$ vertices, so $|E_i|\le|V_i|-1$ by induction. The components together
+have at most $|V|-k\le|V|-2$ edges, and adding the removed edge back gives $|E|\le|V|-1$.
+\end{outline}
+
+\begin{gap}[$(3)\Rightarrow(4)$]\label{gap:six34}
+Let $G$ satisfy (3).
+\begin{enumerate}[(a)]
+\item Check the base cases. What if $G$ has $n\ge3$ vertices and no edge to remove?
+\item Prove ``actually $k=2$'': $G-(u,v)$ has exactly two components, the one containing $u$ and the
+one containing $v$. (Every vertex $w$ has a simple path to $u$ in $G$; look at whether it contains the
+edge.)
+\item Prove ``each component satisfies (3), or else $G$ would not'': if $G_i=(V_i,E_i)$ is a component
+of $G-(u,v)$ and $G_i-e'$ is connected for some $e'\in E_i$, show that $G-e'$ is connected.
+Ex.~\ref{gap:comp}(b) gives the other half of (3).
+\item Write out the count, saying where $\sum|V_i|=|V|$ and $\sum|E_i|=|E|-1$ come from.
+\item A second proof, by Ex.~\ref{gap:count}(c). Show that a graph satisfying (3) is acyclic: removing
+an edge of a simple cycle leaves a connected graph connected. Then $1=c(G)=|V|-|E|$.
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+$(4)\Rightarrow(5)$. Let $G$ be connected with $|E|=|V|-1$, and suppose $G$ has a cycle containing $k$
+vertices $v_1,\dots,v_k$; without loss of generality it is simple \gapref{gap:six45}. Let
+$G_k=(V_k,E_k)$ be the subgraph consisting of the cycle, so $|V_k|=|E_k|=k$. If $k<|V|$ there is a
+vertex $v_{k+1}\in V\setminus V_k$ adjacent to some $v_i\in V_k$, since $G$ is connected. Let
+$V_{k+1}=V_k\cup\{v_{k+1}\}$ and $E_{k+1}=E_k\cup\{(v_i,v_{k+1})\}$, so $|V_{k+1}|=|E_{k+1}|=k+1$.
+Continue until $G_n=(V_n,E_n)$ with $n=|V|$, $V_n=V$ and $|E_n|=|V|$. Since $E_n\subseteq E$,
+$|E|\ge|V|$, a contradiction.
+\end{outline}
+
+\begin{gap}[$(4)\Rightarrow(5)$]\label{gap:six45}
+\begin{enumerate}[(a)]
+\item ``Without loss of generality the cycle is simple'': with the convention of this document there
+is nothing to do. With the convention ``closed path with no repeated edge'', which exercise supplies
+the simple cycle?
+\item Show that a simple cycle with $k$ vertices has exactly $k$ edges.
+\item Let $\emptyset\ne W\subsetneq V$ in a connected graph. Show that some edge has one endpoint in $W$
+and the other outside. This is ``since $G$ is connected''.
+\item Why is $(v_i,v_{k+1})\notin E_k$? State the invariant of the construction and finish the proof.
+\item A second proof, by Ex.~\ref{gap:count}(c): $c(G)=1=|V|-|E|$ forces $G$ to be acyclic.
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+$(5)\Rightarrow(6)$. Let $G$ be acyclic with $|E|=|V|-1$, and let $k$ be its number of connected
+components. Each component is a free tree, and since (1) implies (5), the components together have
+$|V|-k$ edges. So $k=1$ and $G$ is a tree. Since (1) implies (2), any two vertices are joined by a
+unique simple path, so adding any edge creates a cycle \gapref{gap:six56}.
+\end{outline}
+
+\begin{gap}[$(5)\Rightarrow(6)$]\label{gap:six56}
+\begin{enumerate}[(a)]
+\item ``Since (1) implies (5)'': which of the implications already proved make up this one? Check that
+none of them is $(5)\Rightarrow(6)$, so the argument is not circular.
+\item Why is each component a free tree, and why do the edge counts add up to $|V|-k$?
+\item ``Adding any edge'' means adding $(u,v)$ for vertices $u\ne v$ with $(u,v)\notin E$. Show that
+the unique simple path from $u$ to $v$ has length at least $2$, and that it closes up with the new edge
+into a simple cycle.
+\item Show that $G+(u,v)$ has exactly one simple cycle, up to rotation and reversal
+(Ex.~\ref{gap:ucycle}(e)). This is the \emph{fundamental cycle} used in Chapter~23.
+\end{enumerate}
+\end{gap}
+
+\begin{outline}
+$(6)\Rightarrow(1)$. Let $G$ be acyclic such that adding any edge creates a cycle. Let $u,v$ be
+arbitrary vertices. If they are not already adjacent, adding $(u,v)$ creates a cycle in which all
+edges but $(u,v)$ belong to $G$. So the cycle minus the edge $(u,v)$ contains a path from $u$ to $v$
+\gapref{gap:six61}, and $G$ is connected.
+\end{outline}
+
+\begin{gap}[$(6)\Rightarrow(1)$]\label{gap:six61}
+\begin{enumerate}[(a)]
+\item Take the cycle created in $G+(u,v)$ to be simple. Show that it contains the edge $(u,v)$ exactly
+once, and that after a rotation and possibly a reversal it reads $\seq{u,\dots,v,u}$. Read off the
+path from $u$ to $v$ in $G$.
+\item The outline handles $u,v$ non-adjacent. Dispose of the cases $u=v$ and $u,v$ adjacent.
+\item Decide each of (1) to (6) for $V=\emptyset$, taking ``connected'' to mean ``every vertex is
+reachable from all others''. Conclude that the theorem needs $V\ne\emptyset$. Which implication of the
+book's proof breaks?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Consequences of Theorem~B.2 that the rest of the book uses]\label{gap:conseq}
+None of these is stated in \S B.5, but each is used later without comment.
+\begin{enumerate}[(a)]
+\item A forest with $k$ connected components has $|V|-k$ edges.
+\item A tree with at least two vertices has at least two vertices of degree $1$. (Use the handshaking
+lemma.) Removing a vertex of degree $1$ and its edge from a tree leaves a tree. This gives induction
+on the number of vertices for trees.
+\item Removing an edge from a tree leaves a forest with exactly two components.
+\item Every connected undirected graph $G=(V,E)$ has a \emph{spanning tree}: a subgraph $(V,E')$ that
+is a tree. (Remove edges while (3) fails.)
+\item The contraction of a tree by one of its edges is a tree. (Use Ex.~\ref{gap:contract} and
+statement (4). Why is $N(u)\cap N(v)$ empty?)
+\item (= Problem~B-1(a)) Every tree is bipartite. (Fix a vertex $r$ and split the vertices by the
+parity of the length of the unique simple path from $r$.) Hence every forest is bipartite.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A dag with unique paths from one vertex]\label{gap:b52}
+(= Book Ex.~B.5-2) Let $G=(V,E)$ be a directed acyclic graph with a vertex $v_0$ such that there is a
+unique path from $v_0$ to every vertex $v\in V$.
+\begin{enumerate}[(a)]
+\item Show that every vertex $v\ne v_0$ has in-degree exactly $1$ and that $v_0$ has in-degree $0$.
+\item Deduce $|E|=|V|-1$, and that the undirected version of $G$ has the same number of edges.
+\item Show the undirected version is connected, and conclude that it is a tree.
+\item Is the hypothesis ``acyclic'' needed, or does it follow from the uniqueness of paths?
+\end{enumerate}
+\end{gap}
+
+\subsection{Rooted and ordered trees (\S B.5.2)}
+
+\begin{defn}{Definition (rooted tree, node)}
+A \emph{rooted tree} is a free tree in which one of the vertices is distinguished from the others.
+The distinguished vertex is the \emph{root}. A vertex of a rooted tree is often called a \emph{node}.
+\end{defn}
+
+\begin{defn}{Definition (ancestor, descendant, subtree)}
+Let $x$ be a node in a rooted tree $T$ with root $r$. Any node $y$ on the unique simple path from $r$
+to $x$ is an \emph{ancestor} of $x$, and then $x$ is a \emph{descendant} of $y$. Every node is both an
+ancestor and a descendant of itself. If $y$ is an ancestor of $x$ and $x\ne y$, then $y$ is a
+\emph{proper ancestor} of $x$ and $x$ is a \emph{proper descendant} of $y$. The \emph{subtree rooted
+at $x$} is the tree induced by the descendants of $x$, rooted at $x$.
+\end{defn}
+
+\begin{defn}{Definition (parent, child, sibling, leaf, internal node)}
+If the last edge on the simple path from the root $r$ to a node $x$ is $(y,x)$, then $y$ is the
+\emph{parent} of $x$ and $x$ is a \emph{child} of $y$. Two nodes with the same parent are
+\emph{siblings}. A node with no children is a \emph{leaf} or \emph{external node}. A nonleaf node is
+an \emph{internal node}.
+\end{defn}
+
+\begin{result}{Claim (parents, \S B.5.2)}
+The root is the only node in $T$ with no parent.
+\end{result}
+
+\begin{defn}{Definition (degree, depth, level, height)}
+The number of children of a node $x$ in a rooted tree $T$ is the \emph{degree} of $x$. The length of
+the simple path from the root $r$ to $x$ is the \emph{depth} of $x$ in $T$. A \emph{level} of a tree
+consists of all nodes at the same depth. The \emph{height} of a node is the number of edges on the
+longest simple downward path from the node to a leaf, and the \emph{height} of a tree is the height of
+its root.
+\end{defn}
+
+The book's footnote: the degree of a node depends on whether $T$ is considered as a rooted tree or as
+a free tree. In a free tree it is the number of adjacent vertices; in a rooted tree the parent does
+not count.
+
+\begin{result}{Claim (height and depth, \S B.5.2)}
+The height of a tree is equal to the largest depth of any node in the tree.
+\end{result}
+
+\begin{defn}{Definition (ordered tree)}
+An \emph{ordered tree} is a rooted tree in which the children of each node are ordered: if a node has
+$k$ children, there is a first child, a second child, \dots, and a $k$th child.
+\end{defn}
+
+\begin{gap}[Parents and edges]\label{gap:parent}
+Let $T=(V,E)$ be a rooted tree with root $r$.
+\begin{enumerate}[(a)]
+\item Prove the claim: every node $x\ne r$ has exactly one parent, and $r$ has none.
+\item Show that $x\mapsto(\text{parent}(x),x)$ is a bijection from $V\setminus\{r\}$ to $E$. This
+proves $|E|=|V|-1$ again, given unique simple paths. Deduce that the degrees of the nodes of a rooted
+tree add up to $|V|-1$.
+\item Prove the footnote: the degree of $x$ in the free tree is its number of children plus $1$, except
+for the root, where it is the number of children.
+\item Compare ``leaf'' with ``vertex of degree $1$ in the free tree''. For which nodes can the two
+disagree? Use Ex.~\ref{gap:conseq}(b) to show that a rooted tree with at least two nodes has a leaf
+other than the root, and one with a root of degree at least $2$ has at least two leaves.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Ancestors, depth and subtrees]\label{gap:anc}
+Let $T$ be a rooted tree with root $r$.
+\begin{enumerate}[(a)]
+\item Show that if $y$ is an ancestor of $x$, the simple path from $r$ to $y$ is an initial segment of
+the simple path from $r$ to $x$. Deduce that ``is an ancestor of'' is a partial order on the nodes.
+\item Show that the ancestors of $x$ are totally ordered by this relation and that there is exactly
+one at each depth $0,1,\dots,\depth(x)$. Deduce $\depth(x)=\depth(\text{parent}(x))+1$ for $x\ne r$,
+and that the proper ancestors of $x$ are its parent, its parent's parent, and so on up to $r$.
+\item Let $D(x)$ be the set of descendants of $x$. Show that $D(x)$ is the disjoint union of $\{x\}$
+and the sets $D(c)$ for the children $c$ of $x$.
+\item Show that the subgraph induced by $D(x)$ is a tree, so ``the tree induced by the descendants of
+$x$'' makes sense. Show that in the subtree rooted at $x$ every node other than $x$ has the same
+parent and the same children as in $T$, and that its depth there is $\depth(y)-\depth(x)$.
+\item Show that for any two nodes $x,y$, either one is an ancestor of the other or $D(x)$ and $D(y)$
+are disjoint.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Height]\label{gap:height}
+Call a path $\seq{x_0,\dots,x_k}$ \emph{downward} if each $x_i$ is a child of $x_{i-1}$. The book does
+not define the word.
+\begin{enumerate}[(a)]
+\item Show that a downward path is simple and lies inside $D(x_0)$, and that the height of $x$ is the
+largest depth of a node in the subtree rooted at $x$. Prove the claim on height and depth.
+\item Show that the height of a leaf is $0$ and the height of an internal node is $1$ plus the largest
+height of its children. This recursion is how heights are computed in practice.
+\item Show $\depth(x)+\height(x)\le\height(T)$ for every node, with equality exactly for the nodes on
+a longest path from the root to a leaf.
+\item Show that a tree of height $h$ has $h+1$ nonempty levels and at least $h+1$ nodes. Which rooted
+trees with $n$ nodes have height $n-1$? Which have height $1$?
+\item Show that the height depends on the choice of root, but by at most a factor of $2$: if $h$ and
+$h'$ are the heights of the same free tree for two roots, then $h'\le2h$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Ordered versus rooted]\label{gap:ordered}
+\begin{enumerate}[(a)]
+\item Show that the number of ordered trees with a given underlying rooted tree is
+$\prod_x\dg(x)!$, the product over all nodes of the factorial of the number of children.
+\item The caption of Figure~B.6 says that tree (b) ``as a rooted tree is identical to the tree in
+(a)''. Both have the same node set. State exactly what must be equal for two rooted trees on the same
+node set to be identical, and what more for two ordered trees.
+\end{enumerate}
+\end{gap}
+
+\subsection{Binary and positional trees (\S B.5.3)}
+
+\begin{defn}{Definition (binary tree)}
+A \emph{binary tree} $T$ is a structure defined on a finite set of nodes that either
+\begin{itemize}
+\item contains no nodes, or
+\item is composed of three disjoint sets of nodes: a \emph{root} node, a binary tree called its
+\emph{left subtree}, and a binary tree called its \emph{right subtree}.
+\end{itemize}
+The binary tree with no nodes is the \emph{empty tree} or \emph{null tree}, sometimes denoted \NIL.
+If the left subtree is nonempty, its root is the \emph{left child} of the root of the entire tree;
+likewise the root of a nonnull right subtree is the \emph{right child}. If a subtree is the null tree,
+the child is \emph{absent} or \emph{missing}.
+\end{defn}
+
+\begin{result}{Claim (binary trees are not ordered trees, \S B.5.3)}
+A binary tree is not simply an ordered tree in which each node has degree at most $2$: if a node has
+just one child, it matters whether it is the left child or the right child, and an ordered tree cannot
+record that.
+\end{result}
+
+\begin{defn}{Definition (full binary tree)}
+A \emph{full binary tree} is one in which each node is either a leaf or has degree exactly $2$. There
+are no degree-$1$ nodes.
+\end{defn}
+
+\begin{result}{Claim (positions as a full binary tree, \S B.5.3)}
+Replacing each missing child of a binary tree by a node with no children gives a full binary tree. The
+nodes of the original tree are its internal nodes, and the order of the children of a node preserves
+the position information.
+\end{result}
+
+\begin{defn}{Definition (positional tree, $k$-ary tree, complete $k$-ary tree)}
+In a \emph{positional tree} the children of a node are labelled with distinct positive integers. The
+$i$th child of a node is \emph{absent} if no child is labelled $i$. A \emph{$k$-ary tree} is a
+positional tree in which, for every node, all children with labels greater than $k$ are missing. A
+binary tree is a $k$-ary tree with $k=2$. A \emph{complete $k$-ary tree} is a $k$-ary tree in which
+all leaves have the same depth and all internal nodes have degree $k$.
+\end{defn}
+
+\begin{result}{Claim (complete $k$-ary trees, \S B.5.3)}
+A complete $k$-ary tree of height $h$ has $k^h$ leaves, so the height of a complete $k$-ary tree with
+$n$ leaves is $\log_kn$. Its number of internal nodes is
+\[
+1+k+k^2+\dots+k^{h-1}=\sum_{i=0}^{h-1}k^i=\frac{k^h-1}{k-1}
+\]
+by equation (A.5). Thus a complete binary tree has $2^h-1$ internal nodes.
+\end{result}
+
+\begin{gap}[The recursive definition]\label{gap:bindef}
+\begin{enumerate}[(a)]
+\item Justify \emph{structural induction}: if a property holds for the empty tree, and holds for a
+binary tree whenever it holds for its left and right subtrees, then it holds for all binary trees.
+(Induct on the number of nodes.)
+\item Show that a nonempty binary tree determines a rooted tree on its nodes, with an edge from each
+node to each of its children, and that every node has at most $2$ children there. Ordering left before
+right makes it an ordered tree.
+\item Prove the first claim quantitatively: the number of binary trees with a given underlying ordered
+tree is $2^m$, where $m$ is the number of nodes with exactly one child, provided no node has more than
+two children.
+\item Translate between the two definitions of ``binary tree'': the recursive one and ``$k$-ary tree
+with $k=2$''. One of them allows a tree with no nodes; does the other?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Leaves and degree-$2$ nodes]\label{gap:full}
+(= Book Ex.~B.5-3)
+\begin{enumerate}[(a)]
+\item Show by induction that in any nonempty binary tree the number of degree-$2$ nodes is $1$ fewer
+than the number of leaves.
+\item Prove (a) again by counting: with $n_0,n_1,n_2$ the numbers of nodes of degree $0,1,2$, count the
+edges in two ways using Ex.~\ref{gap:parent}(b).
+\item Conclude that the number of internal nodes of a full binary tree is $1$ fewer than the number of
+leaves.
+\item Prove the second claim: a binary tree with $n\ge1$ nodes has exactly $n+1$ missing children, and
+replacing them by leaves gives a full binary tree with $n$ internal nodes and $n+1$ leaves. Show that
+this is a bijection between binary trees with $n$ nodes and full binary trees with $n$ internal nodes,
+and say what corresponds to the empty tree.
+\item Generalize (c): if every internal node of a rooted tree has exactly $k$ children, then the
+number of leaves is $(k-1)$ times the number of internal nodes, plus $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Complete $k$-ary trees]\label{gap:complete}
+\begin{enumerate}[(a)]
+\item Prove by induction on $d$ that a complete $k$-ary tree of height $h$ has exactly $k^d$ nodes at
+depth $d$ for $0\le d\le h$, and that its leaves are exactly the nodes at depth $h$. The book's ``the
+root has $k$ children at depth $1$, each of which has $k$ children at depth $2$, etc.''\ is this
+induction.
+\item ``The height of a complete $k$-ary tree with $n$ leaves is $\log_kn$'': for which $n$ does such a
+tree exist?
+\item The formula for the number of internal nodes divides by $k-1$. What is the count when $k=1$, and
+what does a complete $1$-ary tree look like?
+\item Show that the total number of nodes is $(k^{h+1}-1)/(k-1)$ for $k\ge2$, and check
+Ex.~\ref{gap:full}(e) against the two counts.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Height of a binary tree]\label{gap:lg}
+(= Book Ex.~B.5-4)
+\begin{enumerate}[(a)]
+\item Show that a binary tree has at most $2^d$ nodes at depth $d$.
+\item Deduce that a binary tree of height $h$ has at most $2^{h+1}-1$ nodes and at most $2^h$ leaves.
+\item Conclude that a nonempty binary tree with $n$ nodes has height at least $\lfloor\lg n\rfloor$.
+The book asks for a proof by induction; give that one too, by induction on $n$ using the two subtrees
+of the root.
+\item Show that a binary tree with $L$ leaves has height at least $\lceil\lg L\rceil$. This is the
+form used for decision trees in \S8.1.
+\item For which $n$ is there a binary tree with $n$ nodes and height exactly $\lfloor\lg n\rfloor$?
+State and prove the bounds for $k$-ary trees.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Internal and external path length]\label{gap:pathlen}
+(= Book Ex.~B.5-5$\star$) The \emph{internal path length} of a full binary tree is the sum of the
+depths of its internal nodes, and the \emph{external path length} is the sum of the depths of its
+leaves. Let a full binary tree have $n$ internal nodes, internal path length $i$ and external path
+length $e$.
+\begin{enumerate}[(a)]
+\item Prove $e=i+2n$ by induction on $n$. (Take an internal node of greatest depth; both its children
+are leaves. Replace it and its children by a single leaf.)
+\item Prove it again by structural induction on the left and right subtrees of the root, using
+Ex.~\ref{gap:full}(c) to track how depths shift.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Kraft inequality]\label{gap:kraft}
+(= Book Ex.~B.5-6$\star$) Give each leaf $x$ of depth $d$ in a binary tree $T$ the weight
+$w(x)=2^{-d}$, and let $L$ be the set of leaves of $T$.
+\begin{enumerate}[(a)]
+\item Let $K(T)=\sum_{x\in L}w(x)$. For a tree whose root is not a leaf, express $K(T)$ through $K$ of
+the left and right subtrees. Prove $K(T)\le1$ for every nonempty binary tree.
+\item Show that $K(T)=1$ if and only if $T$ is a full binary tree.
+\item Deduce Ex.~\ref{gap:lg}(d) from the inequality.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A balanced subtree]\label{gap:balance}
+(= Book Ex.~B.5-7$\star$) Show that if $L\ge2$, every binary tree with $L$ leaves contains a subtree
+having between $L/3$ and $2L/3$ leaves, inclusive. (Walk down from the root, always into the child
+whose subtree has more leaves, and stop at the first node whose subtree has at most $2L/3$ leaves.
+Bound the number of leaves there from below by looking at its parent.) Where is $L\ge2$ used?
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in \S B.4--B.5 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The two sections do not prove these. They need no gap exercise here.
+\begin{itemize}
+\item \S B.1--B.3: sets, relations, equivalence classes (Theorem~B.1), functions and bijections.
+\item Equation (A.5), the geometric series.
+\item \S10.4 and \S22.1: how trees and graphs are represented in computer memory.
+\item The remark that many algorithms for directed and undirected graphs can be adapted to
+multigraphs and hypergraphs, and that many algorithms for trees also work for forests.
+\item The appendix notes: graph theory began with Euler's 1736 solution of the K\"onigsberg bridges
+problem; Harary's book is cited as a compendium of definitions and results.
+\end{itemize}
+Problems B-1 (graph coloring), B-2 (friendly graphs) and B-3 (bisecting trees) are not treated here,
+apart from B-1(a), which is Ex.~\ref{gap:conseq}(f). They extend the two sections and are not used in
+them.
+
+\begin{remark}[Places where the text needs care]
+(1) The definition of a cycle in an undirected graph is too weak as printed; see the remark after it
+and Ex.~\ref{gap:ucycle}.
+(2) Theorem~B.2 needs $V\ne\emptyset$ (Ex.~\ref{gap:six61}(c)).
+(3) In the proof of $(4)\Rightarrow(5)$ the reduction to a simple cycle rests on the undirected form
+of Book Ex.~B.4-2, which that exercise does not ask for (Ex.~\ref{gap:ucycle}(c)).
+(4) ``Connected components'' are defined for ``a graph'' through reachability, which is an equivalence
+relation only for undirected graphs (Ex.~\ref{gap:reach}(b)).
+(5) The definition of contraction says ``incident'' where it means ``adjacent''.
+(6) ``Downward path'' in the definition of height is not defined (Ex.~\ref{gap:height}).
+(7) The formula $(k^h-1)/(k-1)$ assumes $k\ge2$ (Ex.~\ref{gap:complete}(c)).
+\end{remark}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+Ex.~\ref{gap:handshake} & B.4-1 & Ex.~\ref{gap:conseq}(b) \\
+Ex.~\ref{gap:simple}(a),(b) & B.4-2 & Theorem B.2, $(1)\Rightarrow(2)$, $(2)\Rightarrow(3)$ \\
+Ex.~\ref{gap:count}(d) & B.4-3 & Theorem B.2, $(3)\Rightarrow(4)$ \\
+Ex.~\ref{gap:reach}(b) & B.4-4 & connected components \\
+Warm-up~\ref{w:versions} & B.4-5 & directed and undirected versions \\
+Ex.~\ref{gap:hyper} & B.4-6$\star$ & hypergraphs \\
+Warm-up~\ref{w:b51} & B.5-1 & the four kinds of tree \\
+Ex.~\ref{gap:b52} & B.5-2 & rooted trees as dags \\
+Ex.~\ref{gap:full}(a),(c) & B.5-3 & full binary trees \\
+Ex.~\ref{gap:lg}(c) & B.5-4 & height of a binary tree \\
+Ex.~\ref{gap:pathlen} & B.5-5$\star$ & path lengths \\
+Ex.~\ref{gap:kraft}(a) & B.5-6$\star$ & Kraft inequality \\
+Ex.~\ref{gap:balance} & B.5-7$\star$ & balanced subtree \\
+Ex.~\ref{gap:conseq}(f) & Problem B-1(a) & trees are bipartite \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text calls easy, omits, or states without proof.
+Ex.~\ref{gap:count}(c), Ex.~\ref{gap:conseq} and Ex.~\ref{gap:height}(e) go beyond the two sections.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\newcommand{\ans}[1]{\par\smallskip\noindent\textbf{\ref{#1}.}\ }
+
+\ans{w:deg} In $A$, for vertices $1,\dots,6$: out-degrees $1,3,0,2,1,1$; in-degrees $1,2,1,2,2,0$;
+degrees $2,5,1,4,3,1$. The sums are $8$, $8$ and $16=2|E|$. In $B$ the degrees are $2,2,1,0,2,1$, with
+sum $8=2|E|$. Vertex $4$ of $B$ is isolated; $A$ has no vertex of degree $0$.
+
+\ans{w:paths} (a) Yes, since $(1,2),(2,2),(2,4)\in E$; length $3$; not simple, because $2$ repeats.
+(b) $\seq{1,2,4}$ and $\seq{1,2,5,4}$.
+(c) Four: $\seq{2,2}$, $\seq{4,5,4}$, $\seq{1,2,4,1}$ and $\seq{1,2,5,4,1}$.
+In $B$: six, the three rotations of $\seq{1,2,5,1}$ and the three of $\seq{1,5,2,1}$.
+
+\ans{w:reach} From each of $1,2,4,5$: $\{1,2,4,5\}$. From $3$: $\{3\}$. From $6$: $\{3,6\}$. Strongly
+connected components $\{1,2,4,5\}$, $\{3\}$, $\{6\}$. The only such pair is $u=6$, $v=3$. Connected
+components of $B$: $\{1,2,5\}$, $\{3,6\}$, $\{4\}$.
+
+\ans{w:versions} Undirected version of $A$: $(1,2),(1,4),(2,4),(2,5),(4,5),(3,6)$, six edges; the
+self-loop is dropped and $(4,5),(5,4)$ merge. Directed version of $B$:
+$(1,2)$, $(2,1)$, $(1,5)$, $(5,1)$, $(2,5)$, $(5,2)$, $(3,6)$, $(6,3)$, eight edges. The neighbors of $2$ in $A$ are
+$1,4,5$.
+
+\ans{w:sub} $(1,2),(2,2),(2,4),(2,5),(4,1),(4,5),(5,4)$: all edges of $A$ except $(6,3)$. Figure~B.2(c)
+has the edges of $A$ inside $\{1,2,3,6\}$, namely $(1,2),(2,2),(6,3)$. $B$ has $2^3=8$ subgraphs with
+vertex set $\{1,2,5\}$, one for each subset of $\{(1,2),(1,5),(2,5)\}$; the induced one has all three.
+
+\ans{w:iso} (a) $P$ and $R$ are isomorphic, by $1\mapsto a$, $2\mapsto y$, $3\mapsto c$, $4\mapsto x$,
+$5\mapsto b$, $6\mapsto z$: $R$ is the cycle $\seq{a,y,c,x,b,z,a}$. $Q$ is isomorphic to neither: it is
+not connected (and it has simple cycles of length $3$, which $P$ and $R$ lack).
+(b) $12$: choose the image of $1$ in $6$ ways and the direction in $2$.
+(c) $11$ graphs; with $0,1,\dots,6$ edges there are $1,1,2,3,2,1,1$.
+
+\ans{w:special} (a) $B$ is not bipartite: $\seq{1,2,5,1}$ has odd length. $P$ is, with parts
+$\{1,3,5\}$ and $\{2,4,6\}$. $Q$ is not: it has triangles.
+(b) $\binom52=10$.
+(c) $V'=\{x,3,4,5,6\}$, $E'=\{(x,5),(3,6)\}$. The count drops from $4$ to $2$: the edge $(1,2)$
+disappears, and $(1,5),(2,5)$ merge into $(x,5)$ because $5$ is adjacent to both $1$ and $2$.
+(d) A simple cycle on the five vertices $x,3,4,5,6$, with five edges.
+
+\ans{w:b51} Free trees: $3$ (choose the middle vertex of the path). Rooted trees with root $x$: $3$
+(the chains $x,y,z$ and $x,z,y$, and $x$ with the two children $y,z$). Ordered trees: $4$ (the two
+chains, and the two orders of the children). Binary trees: $10$ (each chain in $2\cdot2=4$ ways, left
+or right at each step, and $x$ with two children in $2$ ways).
+
+\ans{w:six} $T_1$: all six true. $T_2$, $T_3$, $T_4$: all six false.
+$T_2$ is acyclic with $6$ vertices and $3$ edges: it is not connected, so (1)--(4) fail; (5) fails on
+the count; (6) fails because adding $(a,d)$ creates no cycle.
+$T_3$ has $|E|=|V|-1=3$: it is not connected ($d$ is isolated), so (1)--(4) fail although the count in
+(4) holds; it has a cycle, so (5) and (6) fail although the count in (5) holds.
+$T_4$ is connected with a cycle and $|E|=|V|=5$: (1), (5), (6) fail on the cycle, (2) fails for $a$
+and $c$, (3) fails because removing $(a,b)$ leaves it connected, (4) fails on the count.
+
+\ans{w:count} On $\{1,2,3,4\}$: $16$ trees, in $2$ classes: $12$ paths (two vertices of degree $1$)
+and $4$ stars (three). On $\{1,\dots,5\}$: $125$ trees, in $3$ classes: $60$ paths (two), $5$ stars
+(four), and $60$ trees with one vertex of degree $3$ and a path of length $2$ hanging from it (three).
+
+\ans{w:b6} (a) Ancestors of $9$: $9,5,8,3,7$. Proper descendants of $3$: $8,12,6,5,1,9$. Siblings of
+$8$: $12$. Leaves: $1,2,6,9,10,11$. Internal nodes: $7,3,4,8,12,5$.
+(b) Depths: $7{:}0$; $3,10,4{:}1$; $8,12,11,2{:}2$; $6,5,1{:}3$; $9{:}4$. Level sizes $1,3,4,3,1$.
+Heights: $7{:}4$; $3{:}3$; $8{:}2$; $4,12,5{:}1$; all leaves $0$.
+(c) Node $3$: $2$ rooted, $3$ free. Node $7$: $3$ and $3$. Node $9$: $0$ and $1$.
+(d) $8,6,5,9$; height $2$.
+
+\ans{w:reroot} Children: $8{:}\ 3,6,5$; $3{:}\ 7,12$; $7{:}\ 10,4$; $4{:}\ 11,2$; $12{:}\ 1$; $5{:}\ 9$.
+The nodes on the path between the two roots change: $8$ loses its parent, the parent of $3$ becomes
+$8$, and $7$ gets the parent $3$. Height $4$; node $2$ has depth $4$; the leaves are again
+$1,2,6,9,10,11$; level sizes $1,3,3,3,2$.
+
+\ans{w:ordered} (a) $3!\cdot2!\cdot2!\cdot2!=48$, from the nodes $7$, $3$, $4$, $8$ (Ex.~\ref{gap:ordered}(a)).
+(b) $4$: the nodes $7$ and $1$ have one child each, and each child can be left or right
+(Ex.~\ref{gap:bindef}(c)).
+
+\ans{w:b7} (a) Two children: $3,2$. One child: $7,1$. Leaves: $4,6,5$. Two degree-$2$ nodes, three
+leaves.
+(b) $8$ squares, and $S$ has $7$ nodes.
+(c) $i=0+1+1+2+2+2+3=11$. The squares are at depths $2,3,3,3,3,3,4,4$, so $e=25=11+2\cdot7$.
+(d) $\tfrac14+\tfrac14+\tfrac18=\tfrac58$ for $S$, and $1$ for $S^+$.
+(e) Node $2$ (two leaves, $4$ and $6$), or any leaf (one leaf); $1\le\cdot\le2$ is required.
+(f) Height $3$; the bound is $\lfloor\lg7\rfloor=2$.
+
+\ans{w:complete} (a) Binary: $8$ leaves, $7$ internal nodes, $15$ nodes. $3$-ary: $27$, $13$, $40$.
+(b) $1,1,2,5,14$.
+
+\end{document}
