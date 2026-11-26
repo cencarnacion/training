@@ -1,0 +1,1408 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vb}[1]{\mathbf{#1}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\grad}{\nabla}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\unit}[1]{\,\mathrm{#1}}
+
+% Book results keep the book's numbering where the book has one.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's argument, step by step.}\ }{\par\smallskip}
+
+\title{Koenders, \emph{Constructing the Edifice of Mechanics} (2023), Chapter 1\\[2pt]
+\large Newtonian Mechanics\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the derivations}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~1 of Koenders has four sections: \S1.1 \emph{Initial Considerations}, \S1.2 \emph{Newton's
+Laws}, \S1.3 \emph{Conservation Laws} and \S1.4 \emph{Examples of Motion in One Dimension}.
+Section $k$ here is the book's \S1.$k$, and the subsections follow the book's.
+
+The book states no numbered theorems. It numbers displayed equations, (1.1)--(1.61), and makes its
+claims in the running text. So each result here carries the book's equation numbers where there are
+any, and a descriptive tag otherwise. Definitions get a descriptive tag. Gap exercises are numbered
+by section: Exercise~3.2 is the second gap exercise of \S3.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+called easy is marked like \gapref{gap:galileo} and points to a numbered \emph{gap exercise}. Doing
+the gap exercises of a section gives complete derivations of that section's results from the facts
+listed under ``Standing assumptions''. Where a gap exercise has a definite answer, a \emph{Check}
+value is given.
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's formulas
+(Warm-up~4.3 belongs to \S4). Answers are in ``Answers to the warm-ups'' at the end.
+
+The chapter has no exercises of its own, so there is no list of book exercises to cover. Instead
+the last two sections list what the chapter defers to other chapters, and index the gap exercises
+against the book's equations.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item Vector algebra and calculus in $\R^3$: inner product, vector (``outer'') product, gradient,
+curl, line integrals, Stokes' theorem. The book refers to its Appendix, Sects.~A.1 and A.3.
+\item Linear ordinary differential equations with constant coefficients, and separation of
+variables.
+\item For \S1.4.3.2: the Fourier transform, the delta function (book Sect.~A.6) and the residue
+theorem. The residue theorem is used only in Ex.~\ref{gap:green}, which also has a route that
+avoids it.
+\item For \S1.4.5.3: Bessel's equation $s^2u''+su'+(s^2-\nu^2)u=0$, its solutions $J_\nu$, $Y_\nu$
+and their behaviour for large argument, (1.59)--(1.60) (book Sect.~A.8.3).
+\item SI units throughout. Values of constants are given where they are needed.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF. The pages carrying the formulas that looked
+doubtful in the extraction (book pp.~10--12, 15, 17, 19--21) were compared with the page images; the
+PDF page is the book page $+14$. Vectors are bold. A dot is a time derivative.
+
+The following are slips or loose statements in the book. Each formula was confirmed on the page
+image, and each correction was verified by machine (see ``Answers to the warm-ups''). The sections
+below state the corrected form and say so.
+\begin{itemize}
+\item p.~5: the kilogram prototype is kept at S\`evres (the book has ``S\`evre''), and SI stands for
+\emph{Syst\`eme International}, not ``Soci\'et\'e Internationale''. The book's
+$g=3.8\unit{m\,s^{-2}}$ for Mars is $3.7\unit{m\,s^{-2}}$ from the standard mass and mean radius
+(Ex.~\ref{gap:gravity}).
+\item p.~10: the highest point is at $\tfrac12\dot z_0^2/g$ (the book omits the subscript). The
+phase-space orbit is printed as $\dot z=\pm\sqrt{\tfrac12m(\dot z_0^2-\dot z^2)-mgz}$, which is
+dimensionally inconsistent; the orbit is $\dot z=\pm\sqrt{\dot z_0^2-2gz}$.
+\item p.~12, (1.22): the second term needs a factor $1/\omega$:
+$x(t)=x_0\cos\omega t+(\dot x_0/\omega)\sin\omega t$.
+\item p.~14: the right-hand side of (1.28) is ``always negative''. It is $\le0$, and zero whenever
+$\dot x=0$. The conclusion that the energy goes to zero needs one more step
+(Ex.~\ref{gap:lyapunov}).
+\item p.~15, (1.30) and (1.31): the integration variable is $\omega$, not $t$.
+\item p.~15, after (1.38): the displacement amplitude is said to be maximal when the driving
+frequency equals the natural frequency. It is maximal at $\omega_0^2=\omega^2-\bar\gamma^2/2$. What
+peaks exactly at $\omega_0=\omega$ is the velocity amplitude (Ex.~\ref{gap:resonance}).
+\item p.~17: the count of equations for a collision uses conservation of angular momentum as an
+extra equation. For point masses it is not independent of momentum conservation, and the outgoing
+velocities need not lie in the plane of the incoming ones (Ex.~\ref{gap:count}).
+\item p.~18: the two definitions of the coefficient of restitution are said to coincide for head-on
+collisions. They coincide in the centre-of-mass frame only, and with (1.41) the value $e=0$ does
+not mean that the bodies stick together unless the total momentum is zero
+(Ex.~\ref{gap:restitution}).
+\item p.~19, (1.47): printed as $Q=\tfrac12(v_e-u)^2+\tfrac12D$; it should read
+$Q=\tfrac12(v-u_e)^2+\tfrac12D$. The sentence before it, ``if no matter is ejected $u_e=v$'', means:
+if the matter is released with no velocity relative to the body.
+\item pp.~21--22, (1.61): the amplitude decays as $e^{-\beta\zeta t/4}$, not $e^{-\zeta t/4}$ (the
+printed exponent is not dimensionless).
+\end{itemize}
+Two further points are comments of these notes rather than misprints, and are marked as remarks
+where they occur: what the ``constant thrust'' $F$ in the rocket equation (1.19) means
+(\S\ref{sec:rocket}), and how the model of \S1.4.5.3 relates to the momentum balance (1.44)
+(\S\ref{sec:massloss}).
+
+\tableofcontents
+
+%======================================================================
+\section{Initial considerations (\S1.1)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:kin}
+A point mass has position $\vb r(t)=(3t,\,4t-5t^2,\,0)$ in metres, $t$ in seconds. Find $\vb v(t)$,
+$\vb a(t)$ and the speed at $t=0$.
+\end{warmup}
+\begin{warmup}\label{wu:circ}
+For $\vb r(t)=(R\cos\omega t,\,R\sin\omega t,\,0)$ find $\vb v$, $\vb a$, $\abs{\vb v}$ and
+$\abs{\vb a}$, and express $\vb a$ in terms of $\vb r$.
+\end{warmup}
+\begin{warmup}\label{wu:validity}
+Which of the three validity conditions of Newtonian mechanics fails for (a) a proton moving at
+$0.99c$, (b) an electron bound in an atom, (c) the perihelion advance of Mercury?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (validity range, classical limit)}
+Newtonian mechanics describes objects that
+\begin{enumerate}[(i)]
+\item move much slower than light (otherwise: special relativity),
+\item are well above atomic size (otherwise: quantum mechanics),
+\item are in a space-time that is not too curved, away from very heavy dense objects (otherwise:
+general relativity).
+\end{enumerate}
+An extension of the theory must have a \emph{classical limit}: a regime in which it reduces to
+Newtonian mechanics. For special relativity this is the limit of small velocities; for quantum
+mechanics it is the content of the \emph{correspondence principle}.
+\end{defn}
+
+\begin{defn}{Definition (point mass, frame, velocity, acceleration)}
+A \emph{point mass} is a body of finite extent treated as if its whole mass sat at one point. (The
+best choice of point is the centre of gravity; see \S\ref{sec:momentum}.) A coordinate frame is
+fixed with respect to the distant stars, with Cartesian coordinates. The point mass is then given by
+a vector $\vb r(t)=(r_1,r_2,r_3)=(x,y,z)$, and
+\[
+\vb v=\frac{\dd\vb r}{\dd t}=\dot{\vb r},\qquad \vb a=\dot{\vb v}=\ddot{\vb r}
+\]
+are its \emph{velocity} and \emph{acceleration}.
+\end{defn}
+
+\begin{remark}
+The book stresses that classical mechanics is not a purely mathematical theory: choosing the frame
+of the distant stars is a statement about the cosmos. The discussion of which frames are suitable is
+postponed (to Chapter~2 for rotating frames and Chapter~6 for inertial frames in relativity).
+\end{remark}
+
+\begin{gap}[Kinematics of a point mass]\label{gap:kinematics}
+\begin{enumerate}[(a)]
+\item Show that the speed $\abs{\vb v}$ is constant if and only if $\vb a\cdot\vb v=0$ at all times.
+\item A point moves on a circle of radius $R$ about the origin with angle $\theta(t)$, so
+$\vb r=R(\cos\theta,\sin\theta,0)$. Write $\vb a$ as a sum of a part along $\vb r$ and a part along
+$\vb v$. \emph{Check:} $\vb a=-\dot\theta^2\,\vb r+(\ddot\theta/\dot\theta)\,\vb v$ when
+$\dot\theta\ne0$.
+\item Given constant $\vb a$ and initial data $\vb r_0$, $\vb v_0$, integrate twice to get
+$\vb r(t)=\vb r_0+\vb v_0t+\tfrac12\vb at^2$. This is the vector form of (1.18).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Newton's laws (\S1.2)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:galileo}
+The primed frame moves with $\vb V=(20,0,0)\unit{m/s}$ relative to the unprimed one, and the origins
+coincide at $t=t'=0$. An event occurs at $\vb x=(100,5,0)\unit m$, $t=4\unit s$. Find $\vb x'$ and
+$t'$. A particle has $\vb v=(30,2,0)\unit{m/s}$; find $\vb v'$.
+\end{warmup}
+\begin{warmup}\label{wu:second}
+Forces $(3,0,0)\unit N$ and $(1,-8,0)\unit N$ act on a mass of $2\unit{kg}$. Find $\vb a$ and
+$\abs{\vb a}$.
+\end{warmup}
+\begin{warmup}\label{wu:impulse}
+A ball of mass $0.2\unit{kg}$ changes its velocity from $15\unit{m/s}$ to $-10\unit{m/s}$ in
+$0.05\unit s$. Find the average force from (1.2).
+\end{warmup}
+\begin{warmup}\label{wu:grav}
+With $G=6.67408\times10^{-11}\unit{m^3\,kg^{-1}\,s^{-2}}$: find the attraction between two
+$1\unit{kg}$ point masses $1\unit m$ apart, and the gravitational acceleration at a height of one
+Earth radius above the surface in terms of $g$.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{First law (inertial principle, Galileo)}
+A body persists in its motion unless a force is exerted on it: with no force, it keeps the same
+velocity along a straight line, straight with respect to the distant stars. A coordinate frame
+referenced to the fixed stars is an \emph{inertial frame}.
+\end{result}
+
+\begin{defn}{Definition (Galileo transformation)}
+Let the primed frame move with constant velocity $\vb V=(V,0,0)$ relative to the unprimed one, with
+the $x_1$ axes aligned and clocks set so that the origins coincide at $t'=t=0$ (book Fig.~1.1). An
+event at $(\vb x,t)$ in the unprimed frame has, in the primed frame,
+\[
+x_1'=x_1-Vt,\qquad x_2'=x_2,\qquad x_3'=x_3,\qquad t'=t,
+\]
+and velocities transform as $v_1'=v_1-V$. Built into this is \emph{universal time}: all clocks, in
+whatever inertial frame, run synchronously.
+\end{defn}
+
+\begin{outline}
+The book calls the relation ``easily established'' and does not derive it; it is the assumption of
+universal time plus the fact that the primed origin sits at $x_1=Vt$. What the transformation does
+to accelerations and to the second law is not discussed in this chapter \gapref{gap:galileo}.
+Universal time is what relativity alters; for speeds small compared with that of light it is
+adequate (the classical limit).
+\end{outline}
+
+\begin{result}{Equations (1.1), (1.2) (second law)}
+When a force $\vb F$ acts on a body of mass $m$, its acceleration is proportional to the force,
+\[
+\vb F=m\vb a.\tag{1.1}
+\]
+This is a vector equation: three equations, one per Cartesian component. The more fundamental form
+uses the \emph{momentum} $\vb p=m\vb v$:
+\[
+\vb F=\frac{\dd\vb p}{\dd t}.\tag{1.2}
+\]
+For constant mass (1.2) reduces to (1.1).
+\end{result}
+
+\begin{outline}
+The second law is stated, not derived. (1.2) is preferred because a body may gain or lose mass
+while the force acts; the two forms then differ by the term $\dot m\vb v$ \gapref{gap:momentumform}.
+The rocket of \S\ref{sec:rocket} is the book's example.
+\end{outline}
+
+\begin{result}{Third law}
+If one point mass exerts a force on a second, the second exerts an equal and opposite force on the
+first: $\vb F_{12}=-\vb F_{21}$.
+\end{result}
+
+\begin{result}{Equation (1.3) (law of gravitation)}
+Two masses $m_1$, $m_2$ at distance $r$ attract each other with a force of magnitude
+\[
+F_{12}=G\,\frac{m_1m_2}{r^2},\tag{1.3}
+\]
+where $G=6.67408\times10^{-11}\unit{m^3\,kg^{-1}\,s^{-2}}$ is the gravitational constant.
+\end{result}
+
+\begin{outline}
+Newton's three laws alone are close to a tautology: force could be measured by the acceleration it
+gives a mass, or mass by its response to a known force, so one of the two has to be defined
+independently. A force law does that. (1.3) is such a law, at a price:
+\begin{itemize}
+\item The $m$ in (1.1) is the \emph{inertial mass}; the masses in (1.3) are \emph{gravitational
+masses}. They are different concepts. E\"otv\"os found no difference between them within his
+accuracy, and general relativity takes their equality as its basis.
+\item $G$ is hard to measure: experiments disagree beyond the fifth decimal place.
+\end{itemize}
+Gravity is weak: for two protons the electrical force is some $10^{36}$ times the gravitational
+one \gapref{gap:gravity}. For macroscopic bodies the charges balance, so gravity dominates. At the
+surface of the Earth (mass $5.9724\times10^{24}\unit{kg}$, mean radius $6371\unit{km}$) the force
+per unit mass is $g=9.82\unit{N\,kg^{-1}}=9.82\unit{m\,s^{-2}}$; the book quotes $1.6$, $3.8$ and
+$26\unit{m\,s^{-2}}$ for the Moon, Mars and Jupiter \gapref{gap:gravity}. Given $g$, the unit of
+mass is calibrated against a standard; since 2019 the kilogram is instead tied to fixed values of
+fundamental constants.
+\end{outline}
+
+\begin{gap}[Galileo transformations and the second law]\label{gap:galileo}
+\begin{enumerate}[(a)]
+\item Derive the Galileo transformation from universal time and the position of the primed origin.
+Write it for a general constant $\vb V$: $\vb x'=\vb x-\vb Vt$, $t'=t$.
+\item Show that $\vb v'=\vb v-\vb V$ and $\vb a'=\vb a$. Conclude that a frame moving with constant
+velocity relative to an inertial frame is inertial (the first law holds in it).
+\item Suppose the force on body $i$ depends only on relative positions $\vb r_i-\vb r_j$ and
+relative velocities. Show that (1.1) has the same form in both frames.
+\item Show that two Galileo transformations with velocities $\vb V$ and $\vb W$ compose to one with
+velocity $\vb V+\vb W$.
+\item For a system with total mass $M$, total momentum $\vb P$ and kinetic energy $T$, show that
+$\vb P'=\vb P-M\vb V$ and $T'=T-\vb V\cdot\vb P+\tfrac12MV^2$. So $T$ is not invariant, but if $T$
+and $\vb P$ are both conserved in one frame, then $T'$ is conserved in the other.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Momentum form of the second law]\label{gap:momentumform}
+\begin{enumerate}[(a)]
+\item Show that (1.2) reads $\vb F=m\vb a+\dot m\vb v$, and reduces to (1.1) when $\dot m=0$.
+\item The term $\dot m\vb v$ changes under a Galileo transformation while $m\vb a$ does not. So if
+(1.2) is applied to a body of changing mass, the ``force'' $\vb F$ cannot be the same in all
+inertial frames. Show that $\vb F'=\vb F-\dot m\vb V$. (The resolution, in \S\ref{sec:disint}, is
+that the mass that leaves carries momentum away, and this has to be accounted for.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Numbers for gravity]\label{gap:gravity}
+\begin{enumerate}[(a)]
+\item Write (1.3) as a vector: the force on mass 1 at $\vb r_1$ due to mass 2 at $\vb r_2$ is
+$\vb F_{12}=-Gm_1m_2(\vb r_1-\vb r_2)/\abs{\vb r_1-\vb r_2}^3$. Check that it satisfies the third
+law.
+\item Assume the Earth attracts as if all its mass were at its centre (this is proved in the book's
+Chapter~4). Using equality of inertial and gravitational mass, show that $g=GM/R^2$ and compute it.
+\emph{Check:} $9.820\unit{m\,s^{-2}}$.
+\item Do the same for the Moon ($M=7.346\times10^{22}\unit{kg}$, $R=1737.4\unit{km}$), Mars
+($6.4171\times10^{23}\unit{kg}$, $3389.5\unit{km}$) and Jupiter ($1.89819\times10^{27}\unit{kg}$,
+mean radius $69911\unit{km}$). \emph{Check:} $1.62$, $3.73$, $25.9\unit{m\,s^{-2}}$.
+\item For two protons (charge $e=1.602\times10^{-19}\unit C$, mass $1.6726\times10^{-27}\unit{kg}$,
+$1/4\pi\epsilon_0=8.988\times10^9\unit{N\,m^2\,C^{-2}}$) show that the ratio of the electrical to
+the gravitational force does not depend on the distance, and compute it.
+\emph{Check:} $1.24\times10^{36}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Conservation laws (\S1.3)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:cm}
+Masses $m_1=1\unit{kg}$ at $(0,0,0)$ and $m_2=3\unit{kg}$ at $(4,0,0)\unit m$ have velocities
+$(2,0,0)$ and $(-2,4,0)\unit{m/s}$. Find $\vb R$, the total momentum and $\dot{\vb R}$.
+\end{warmup}
+\begin{warmup}\label{wu:pot}
+Find $\vb F=-\grad V$ for $V=\tfrac12k(x^2+y^2)$, for $V=mgz$, and for $V=-\alpha/r$ with
+$r=\abs{\vb r}$.
+\end{warmup}
+\begin{warmup}\label{wu:curl}
+Compute $\grad\times\vb F$ for $\vb F=(y,x,0)$ and for $\vb F=(-y,x,0)$. Give a potential for the
+first. For the second, compute the work $W$ of (1.13) round the unit circle, anticlockwise.
+\end{warmup}
+\begin{warmup}\label{wu:energy}
+A stone is thrown straight up at $20\unit{m/s}$; take $g=10\unit{m\,s^{-2}}$. Use (1.11) to find the
+greatest height and the speed at half that height.
+\end{warmup}
+\begin{warmup}\label{wu:angmom}
+For $\vb r=(1,2,0)$ and $\vb p=(3,-1,0)$ find $\vb L$. Find the force moment of $\vb F=(0,5,0)$
+applied at $\vb r$.
+\end{warmup}
+\end{warmups}
+
+\begin{remark}
+The book's motivation: the second law is a differential equation, and a conservation law is an
+integral of it. Conserved quantities in physics are exactly measurable and exactly conserved, as
+consequences of the equations; they are not metaphors (the book contrasts the weatherman's
+``energy in the atmosphere'' and the Phillips machine of flowing water as a model of money). Some
+conservation laws do not come from mechanics: charge (equation of continuity) and, classically,
+mass.
+\end{remark}
+
+\subsection{Conservation of momentum (\S1.3.1)}\label{sec:momentum}
+
+\begin{result}{Equation (1.4) (momentum of a free body)}
+If no external force acts on a body,
+\[
+\frac{\dd\vb p}{\dd t}=0,\tag{1.4}
+\]
+so its momentum is conserved.
+\end{result}
+
+\begin{defn}{Definition (centre of gravity), equation (1.5)}
+For two bodies with masses $m_1,m_2$ at $\vb r_1,\vb r_2$ the \emph{centre of gravity} is
+\[
+\vb R=\frac{m_1\vb r_1+m_2\vb r_2}{m_1+m_2}.\tag{1.5}
+\]
+\end{defn}
+
+\begin{result}{Equations (1.6)--(1.8) (motion of the centre of gravity)}
+Let the two bodies obey
+\[
+m_1\vb a_1=\vb F_1,\qquad m_2\vb a_2=\vb F_2,\tag{1.6}
+\]
+and let there be no external forces, so that $\vb F_1$ and $\vb F_2$ are the forces the bodies
+exert on each other. Then
+\begin{gather*}
+m_1\vb a_1+m_2\vb a_2=0,\tag{1.7}\\
+\ddot{\vb R}=0\quad\text{or}\quad\dot{\vb R}=\text{constant}.\tag{1.8}
+\end{gather*}
+The same holds for a system of many bodies: with no external forces the centre of gravity persists
+in its motion. Moreover $\dot{\vb R}$ is the total momentum divided by the total mass.
+\end{result}
+
+\begin{outline}
+Add the two equations (1.6); by the third law the right-hand sides cancel, giving (1.7).
+Differentiate (1.5) twice and multiply by $m_1+m_2$ to get (1.8). The extension to many bodies is
+called easy \gapref{gap:cm}. The law is a vector law: three conserved quantities. The book then
+revisits the point mass: a solid body is a collection of interacting point masses, and its motion
+as a whole is that of one mass at the centre of gravity \gapref{gap:cm}.
+\end{outline}
+
+\begin{gap}[Centre of gravity of $N$ bodies]\label{gap:cm}
+Let bodies $i=1,\dots,N$ have masses $m_i$, positions $\vb r_i$, and let
+$\vb F_i=\vb F_i^{\mathrm{ext}}+\sum_{j\ne i}\vb F_{ij}$ with $\vb F_{ij}=-\vb F_{ji}$. Put
+$M=\sum_im_i$, $\vb R=\frac1M\sum_im_i\vb r_i$, $\vb P=\sum_im_i\vb v_i$.
+\begin{enumerate}[(a)]
+\item Show that $\sum_i\sum_{j\ne i}\vb F_{ij}=0$.
+\item Show that $M\dot{\vb R}=\vb P$ and $M\ddot{\vb R}=\dot{\vb P}=\sum_i\vb F_i^{\mathrm{ext}}$.
+So the centre of gravity moves like a point mass $M$ acted on by the total external force, and
+(1.8) holds when there are no external forces.
+\item Show that $\vb R$ transforms like a position under a Galileo transformation and under a shift
+of origin: if $\vb r_i\mapsto\vb r_i+\vb c$ for all $i$, then $\vb R\mapsto\vb R+\vb c$.
+\item In a constant gravity field the external forces are $m_i\vb g$. Show that their total force
+moment about the origin is $\vb R\times M\vb g$. This is why $\vb R$ is called the centre of
+\emph{gravity}.
+\end{enumerate}
+\end{gap}
+
+\subsection{Conservation of energy (\S1.3.2)}
+
+\begin{defn}{Definition (kinetic energy, potential energy), equation (1.9)}
+Taking the inner product of the second law with the velocity gives the scalar equation
+\[
+\vb F\cdot\dot{\vb r}=m\,\ddot{\vb r}\cdot\dot{\vb r}.\tag{1.9}
+\]
+The right-hand side is $\dd(\tfrac12mv^2)/\dd t$. The quantity $T=\tfrac12mv^2$ is the
+\emph{kinetic energy}. If the force can be written $\vb F=-\grad V$ for a scalar $V(\vb r)$, then
+$V$ is the \emph{potential energy}. The minus sign is a convention.
+\end{defn}
+
+\begin{result}{Equations (1.10), (1.11) (conservation of energy)}
+If $\vb F=-\grad V$, then
+\begin{gather*}
+\vb F\cdot\dot{\vb r}=-\frac{\dd V}{\dd t},\tag{1.10}\\
+\frac{\dd(T+V)}{\dd t}=0\quad\text{or}\quad T+V=\text{constant}.\tag{1.11}
+\end{gather*}
+\end{result}
+
+\begin{outline}
+(1.9) is the second law dotted with $\dot{\vb r}$. Its right side is a total derivative; to make
+the left side one, assume $\vb F=-\grad V$ and use the chain rule \gapref{gap:energy}. The book
+remarks that this requires the force to depend on position only. That is necessary but not
+sufficient \gapref{gap:conservative}.
+\end{outline}
+
+\begin{defn}{Definition (work, conservative force), equations (1.12)--(1.14)}
+For a slow (``quasi-static'') displacement $\delta\vb r$ in a force field $\vb F$ the increment of
+\emph{work} is
+\[
+\delta W=\vb F\cdot\delta\vb r.\tag{1.12}
+\]
+Round a closed contour $s$ the work is
+\[
+W=\oint_s\vb F\cdot\delta\vb r\tag{1.13}
+\]
+and, by Stokes' theorem, for a surface $S$ spanning $s$ with unit normal $\vb n$,
+\[
+W=\iint_S(\grad\times\vb F)\cdot\vb n\,\dd S.\tag{1.14}
+\]
+If $\vb F=-\grad V$ then $\grad\times\grad V=0$ and $W=0$: no work is done round a closed orbit.
+Such a force is called \emph{conservative}.
+\end{defn}
+
+\begin{outline}
+(1.12)--(1.13) are definitions. (1.14) is Stokes' theorem, and the vanishing of the curl of a
+gradient is quoted \gapref{gap:conservative}. The book adds that mechanical work is one form of
+energy and heat another: the first law of thermodynamics for a closed system introduces the
+internal energy $U$, changed by an increment of work $\delta W$ or of heat $\delta Q$. This is
+taken up with statistical mechanics (book Chapter~7).
+\end{outline}
+
+\begin{gap}[The energy integral]\label{gap:energy}
+\begin{enumerate}[(a)]
+\item Show that $m\,\ddot{\vb r}\cdot\dot{\vb r}=\frac{\dd}{\dd t}\bigl(\tfrac12m\,\dot{\vb
+r}\cdot\dot{\vb r}\bigr)$ for constant $m$.
+\item Show by the chain rule that $\frac{\dd}{\dd t}V(\vb r(t))=\grad V\cdot\dot{\vb r}$, and
+deduce (1.10) and (1.11).
+\item If the potential depends explicitly on time, $V=V(\vb r,t)$ and $\vb F=-\grad V$, show that
+$\frac{\dd}{\dd t}(T+V)=\partial V/\partial t$. So (1.11) fails in general.
+\item For motion in one dimension with $F=F(x)$, show that a potential always exists, and that
+(1.11) reduces the second law to the first-order equation
+$\dot x=\pm\sqrt{2(E-V(x))/m}$. Deduce that the time to go from $x_1$ to $x_2$, with no turning
+point between, is $\int_{x_1}^{x_2}\dd x\big/\sqrt{2(E-V(x))/m}$.
+\item Integrate (1.9) over time to obtain the \emph{work--energy theorem}: for any force, the
+change of $T$ along the orbit equals $\int\vb F\cdot\dd\vb r$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Conservative forces]\label{gap:conservative}
+\begin{enumerate}[(a)]
+\item Verify $\grad\times\grad V=0$ in components, for $V$ twice continuously differentiable.
+\item Show that the following are equivalent for a field $\vb F$ on all of $\R^3$:
+(i) $\vb F=-\grad V$ for some $V$; (ii) $W=0$ for every closed contour; (iii) the work
+$\int\vb F\cdot\dd\vb r$ between two points does not depend on the path. For (iii)$\Rightarrow$(i)
+define $V(\vb r)=-\int_{\vb r_0}^{\vb r}\vb F\cdot\dd\vb r$.
+\item A force that depends on position only need not be conservative: for $\vb F=(-y,x,0)$ compute
+the curl and the work round the circle of radius $a$ about the origin.
+\emph{Check:} $(0,0,2)$; $2\pi a^2$.
+\item Zero curl is not enough on a region with a hole. For
+$\vb F=(-y,x,0)/(x^2+y^2)$, defined away from the $z$-axis, show that $\grad\times\vb F=0$ and
+that the work round the unit circle is $2\pi$. Why does (1.14) not apply?
+\item Show that every central force of the form $\vb F=f(r)\,\vb r/r$ is conservative, with
+$V(r)=-\int f\,\dd r$. For gravity, (1.3), find $V$. \emph{Check:} $V=-Gm_1m_2/r$.
+\item Near the Earth's surface put $r=R+z$. Expand the potential of (e) for $z\ll R$ and recover
+$V\approx\text{const}+mgz$ with $g=GM/R^2$. Show that the relative size of the first neglected
+term is $z/R$. This quantifies ``objects that do not stray too far from the surface'' in
+\S\ref{sec:fall}.
+\item A velocity-dependent force $\vb F=-\gamma\dot{\vb r}$ with $\gamma>0$ is not conservative:
+show that $\frac{\dd}{\dd t}T=-\gamma v^2\le0$ when it acts alone.
+\end{enumerate}
+\end{gap}
+
+\subsection{Angular momentum (\S1.3.3)}
+
+\begin{defn}{Definition (angular momentum, force moment)}
+The \emph{angular momentum} of a point mass is $\vb L=\vb r\times\vb p$. The quantity
+$\vb r\times\vb F$ is the \emph{force moment}.
+\end{defn}
+
+\begin{result}{Equations (1.15), (1.16) (rate of change of angular momentum)}
+\begin{gather*}
+\frac{\dd\vb L}{\dd t}=\dot{\vb r}\times\vb p+\vb r\times\dot{\vb p},\tag{1.15}\\
+\frac{\dd\vb L}{\dd t}=\vb r\times\vb F.\tag{1.16}
+\end{gather*}
+If the force is always directed along the position vector, the angular momentum is conserved.
+Such a force emanates from a single point and is called a \emph{central force}. Gravity makes the
+motion of the planets round the Sun a central-force problem.
+\end{result}
+
+\begin{outline}
+(1.15) is the product rule. For a single body $\vb p$ and $\dot{\vb r}$ are parallel, so the first
+product vanishes, and the second law (1.2) turns the second into $\vb r\times\vb F$
+\gapref{gap:angular}. For bodies at rest the rules of statics apply: the sum of forces and the sum
+of force moments vanish. The book returns to momentum and angular momentum when mechanics is
+reformulated (Chapter~2).
+\end{outline}
+
+\begin{gap}[Angular momentum]\label{gap:angular}
+\begin{enumerate}[(a)]
+\item Prove the product rule $\frac{\dd}{\dd t}(\vb a\times\vb b)=\dot{\vb a}\times\vb b+\vb
+a\times\dot{\vb b}$ in components, and derive (1.15) and (1.16).
+\item If the origin is moved to $\vb c$ (a fixed point), show that the angular momentum about the
+new origin is $\vb L-\vb c\times\vb p$. So ``conserved angular momentum'' depends on the choice of
+origin unless $\vb p=0$; for a central force the origin must be the force centre.
+\item Let $\vb L\ne0$ be conserved. Show that $\vb r\cdot\vb L=0$ at all times, so the motion stays
+in the plane through the origin perpendicular to $\vb L$.
+\item In that plane use polar coordinates $(r,\varphi)$. Show that $\abs{\vb L}=mr^2\dot\varphi$
+and that the area swept by $\vb r$ per unit time is $\abs{\vb L}/2m$ (Kepler's second law).
+\item For $N$ bodies as in Ex.~\ref{gap:cm}, with $\vb L=\sum_i\vb r_i\times\vb p_i$, show that
+$\dot{\vb L}=\sum_i\vb r_i\times\vb F_i^{\mathrm{ext}}$ provided each internal force $\vb F_{ij}$
+is directed along $\vb r_i-\vb r_j$. (The third law alone is not enough.)
+\item Statics. A uniform beam of weight $w$ and length $\ell$ rests horizontally on supports at
+its two ends, and carries a load $w'$ at distance $d$ from the left end. Find the two support
+forces from the vanishing of the total force and total force moment.
+\emph{Check:} left $\tfrac12w+w'(1-d/\ell)$, right $\tfrac12w+w'd/\ell$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Examples of motion in one dimension (\S1.4)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:fall}
+A ball is shot up from the ground at $10\unit{m/s}$; $g=10\unit{m\,s^{-2}}$, $c_r=\tfrac12$. Find the
+greatest height, the time of the first impact, the greatest height after the first bounce, and
+the total time until the ball is at rest.
+\end{warmup}
+\begin{warmup}\label{wu:rocket}
+For the book's rocket ($g=10\unit{m\,s^{-2}}$, $m_0=3000\unit{kg}$, $F=40000\unit N$) find the
+acceleration at launch. For $\alpha=50\unit{kg\,s^{-1}}$ find the mass and, from the velocity
+formula in \S\ref{sec:rocket}, the velocity at $t=40\unit s$.
+\end{warmup}
+\begin{warmup}\label{wu:sho}
+A mass of $0.5\unit{kg}$ hangs on a spring with $k=200\unit{N/m}$. Find $\omega$, $f$ and the
+period. It is released from rest at $x_0=0.1\unit m$: find the energy and the greatest speed.
+\end{warmup}
+\begin{warmup}\label{wu:prob}
+For the density (1.27), find the probability that $\abs x<A/2$, and the mean of $x^2$.
+\end{warmup}
+\begin{warmup}\label{wu:damped}
+For $m=1\unit{kg}$, $k=4\unit{N/m}$: for which $\gamma$ does the oscillator stop oscillating? For
+$\gamma=1\unit{kg/s}$ give the angular frequency of the damped oscillation and the decay rate of
+the energy envelope.
+\end{warmup}
+\begin{warmup}\label{wu:resonance}
+With $m=1$, $k=4$, $\gamma=1$, $A=1$ (SI units) compute the amplitude $x_0$ of (1.37) for
+$\omega_0=0$, $\omega_0=2$ and $\omega_0=\sqrt{3.5}$, and the phase lag $\phi$ for $\omega_0=1,2,3$.
+\end{warmup}
+\begin{warmup}\label{wu:friction}
+Two surfaces have $\tan\varphi_\mu=0.5$ and are pressed together with $F_n=100\unit N$. At what
+tangential force does sliding start, and what is the friction angle?
+\end{warmup}
+\begin{warmup}\label{wu:collision}
+Head-on in one dimension: $m_1=2$, $m_2=1$, $v_1=3$, $v_2=-1$. Using the formulas of
+Ex.~\ref{gap:restitution}(a), find $u_1,u_2$ for $e=1$, $e=\tfrac12$ and $e=0$, and the kinetic
+energy lost when $e=\tfrac12$.
+\end{warmup}
+\begin{warmup}\label{wu:eject}
+A body moving at $v=100\unit{m/s}$ ejects matter backwards with $u_e=-400\unit{m/s}$ (measured in
+the same frame), with no sideways spread. Find $m\,\Delta v/\Delta m$ from (1.44) and the energy
+$Q$ needed per kilogram ejected.
+\end{warmup}
+\end{warmups}
+
+\subsection{Object in a constant gravity field (\S1.4.1)}\label{sec:fall}
+
+\begin{result}{Equations (1.17), (1.18) (free fall)}
+In a constant gravity field the force on a mass $m$ is $gm$, directed downwards. With $z$ the
+height, the second law and its solution are
+\begin{gather*}
+m\ddot z=-gm,\tag{1.17}\\
+z(t)=z_0+\dot z_0t-\tfrac12gt^2.\tag{1.18}
+\end{gather*}
+The mass drops out, because inertial and gravitational mass are indistinguishable.
+\end{result}
+
+\begin{defn}{Definition (restitution coefficient, phase space)}
+When the object hits the ground it bounces: the velocity is suddenly reversed to a fraction $-c_r$
+of the impact velocity. The \emph{restitution coefficient} $c_r$ is a material constant of the
+object and the ground. \emph{Phase space} is the plane in which the velocity is plotted against
+the position, so that time is eliminated.
+\end{defn}
+
+\begin{result}{Bouncing ball in phase space (corrected)}
+An object shot up from $z_0=0$ with velocity $\dot z_0>0$ reaches its highest point at
+$z=\tfrac12\dot z_0^2/g$ and falls back. During each flight the energy function
+$\tfrac12m\dot z^2+mgz$ is constant, with value $\tfrac12m\dot z_0^2$ on the first flight, and the
+orbit in phase space is the parabola
+\[
+\dot z=\pm\sqrt{\dot z_0^2-2gz}.
+\]
+At each impact the velocity jumps from $-w$ to $c_rw$, so successive flights are smaller and
+smaller (book Fig.~1.2, which starts at $10\unit{m/s}$ and reaches $z=5\unit m$, so it uses
+$g=10\unit{m\,s^{-2}}$).
+\end{result}
+
+\begin{outline}
+(1.18) is (1.17) integrated twice. The highest point and the orbit both follow from the energy
+function \gapref{gap:bounce}. The book prints the orbit in a garbled form (see Text notes). What
+the infinitely many bounces add up to is not discussed \gapref{gap:bounce}.
+\end{outline}
+
+\begin{gap}[The bouncing ball]\label{gap:bounce}
+\begin{enumerate}[(a)]
+\item Derive the highest point and the phase-space orbit from conservation of
+$\tfrac12m\dot z^2+mgz$. Check the orbit against (1.18) by eliminating $t$.
+\item Show that the $n$th flight ($n=0,1,2,\dots$) starts with velocity $c_r^n\dot z_0$, lasts
+$2c_r^n\dot z_0/g$ and reaches height $c_r^{2n}\dot z_0^2/2g$.
+\item For $0\le c_r<1$ show that the ball makes infinitely many bounces in the finite time
+$\dfrac{2\dot z_0}{g(1-c_r)}$ and travels the total distance $\dfrac{\dot z_0^2}{g(1-c_r^2)}$.
+\item Show that the energy after $n$ impacts is $c_r^{2n}$ times the initial energy. Compare with
+the coefficient $e$ of (1.41) for a ball hitting an immovable ground.
+\end{enumerate}
+\end{gap}
+
+\subsection{A rocket that expels mass (\S1.4.2)}\label{sec:rocket}
+
+\begin{result}{Equations (1.19), (1.20) (rocket with constant thrust)}
+A rocket of initial mass $m_0$ is launched vertically in a gravity field $g$. The engine exerts a
+constant force $F$ and the rocket loses mass at the constant rate $\alpha$, so $m=m_0-\alpha t$.
+The second law in the form (1.2) reads
+\[
+\frac{\dd p}{\dd t}=\frac{\dd\,[(m_0-\alpha t)\dot z]}{\dd t}=-(m_0-\alpha t)g+F.\tag{1.19}
+\]
+With $z_0=0$, $\dot z_0=0$ the solution is
+\[
+z(t)=-\frac14gt^2-\frac t{2\alpha}(2F-gm_0)-\frac{m_0}{2\alpha^2}(2F-gm_0)
+\ln\Bigl(\frac{m_0-\alpha t}{m_0}\Bigr),\tag{1.20}
+\]
+valid for $0\le t<m_0/\alpha$. Its velocity is
+\[
+\dot z(t)=\frac{t\,(2F-2gm_0+g\alpha t)}{2(m_0-\alpha t)}.
+\]
+\end{result}
+
+\begin{outline}
+(1.19) is (1.2) with $p=m\dot z$. The solution (1.20) is stated without derivation
+\gapref{gap:rocket}; the velocity formula is not in the book and comes out on the way. The thrust
+must exceed the launch weight, $F>m_0g$, for the rocket to rise; after that it keeps accelerating
+because the mass decreases, until the fuel is spent. Book Fig.~1.3 plots $z(t)$ and the phase
+orbit for $g=10\unit{m\,s^{-2}}$, $m_0=3000\unit{kg}$, $F=40000\unit N$ and
+$\alpha=0,10,50\unit{kg\,s^{-1}}$.
+\end{outline}
+
+\begin{remark}[these notes: what $F$ stands for]
+Compare (1.19) with the momentum balance of \S\ref{sec:disint}. If the expelled gas leaves with
+velocity $u_e$, measured in the inertial frame, then (1.44) with gravity added gives
+$\frac{\dd}{\dd t}(m\dot z)=-mg-\alpha u_e$. So (1.19) is this balance with $F=-\alpha u_e$: a
+constant $F$ in (1.19) means that the gas is left behind with a constant velocity $-F/\alpha$
+\emph{in the inertial frame}. The force that accelerates the rocket, the one in $m\ddot z=\dots$,
+is then $F+\alpha\dot z$, and it grows with the speed. An engine whose gas leaves at a constant
+speed $w$ \emph{relative to the rocket} obeys $m\ddot z=-mg+\alpha w$ instead, which leads to
+Tsiolkovsky's formula. Ex.~\ref{gap:rocket}(e),(f) work this out.
+\end{remark}
+
+\begin{gap}[The rocket]\label{gap:rocket}
+\begin{enumerate}[(a)]
+\item Integrate (1.19) once, with $\dot z_0=0$, to get
+$(m_0-\alpha t)\dot z=(F-gm_0)t+\tfrac12g\alpha t^2$, and hence the velocity formula above.
+\item Integrate again to obtain (1.20). (Divide the quadratic by $m_0-\alpha t$ first.)
+\item Show that for $\alpha\to0$ (1.20) tends to $z=\tfrac12(F/m_0-g)t^2$, and that the first
+correction is $\alpha\,t^3(2F-gm_0)/(6m_0^2)$.
+\item With the book's numbers and $\alpha=50\unit{kg\,s^{-1}}$ compute $z$ and $\dot z$ at
+$t=10,30,50\unit s$. \emph{Check:} $z=220,\ 3544,\ 22503\unit m$;
+$\dot z=50,\ 350,\ 2250\unit{m/s}$.
+\item Show that (1.19) is equivalent to $m\ddot z=-mg+F+\alpha\dot z$, and that it follows from
+(1.44) with gravity added when $u_e=-F/\alpha$. With the book's numbers and
+$\alpha=50\unit{kg\,s^{-1}}$, what is $u_e$, and what is the acceleration at $t=40\unit s$?
+\emph{Check:} $-800\unit{m/s}$; $70\unit{m\,s^{-2}}$.
+\item For gas leaving at constant relative speed $w$, so $u_e=\dot z-w$, show that
+$m\ddot z=-mg+\alpha w$ and
+$\dot z(t)=w\ln\dfrac{m_0}{m_0-\alpha t}-gt$ (Tsiolkovsky's formula with gravity).
+\end{enumerate}
+\end{gap}
+
+\subsection{The harmonic oscillator (\S1.4.3)}
+
+The harmonic oscillator is an object in a quadratic potential: an ideal spring with spring
+constant $k$, an atom in a crystal lattice to lowest order for small oscillations, a pendulum for
+small deflections.
+
+\subsubsection*{The undamped harmonic oscillator (\S1.4.3.1)}
+
+\begin{result}{Equations (1.21), (1.22) (undamped oscillator; (1.22) corrected)}
+With $V=\tfrac12kx^2$ the energy function is $E=\tfrac12m\dot x^2+\tfrac12kx^2$, the force is
+$F=-\partial V/\partial x=-kx$, and
+\begin{gather*}
+m\ddot x=-kx,\tag{1.21}\\
+x(t)=x_0\cos(\omega t)+\frac{\dot x_0}\omega\sin(\omega t),\qquad\omega=\sqrt{k/m}.\tag{1.22}
+\end{gather*}
+$\omega$ is the \emph{circular frequency}, $f=\omega/2\pi$ the \emph{frequency} and $T=1/f$ the
+\emph{period}. The orbit in phase space is an ellipse (book Fig.~1.4).
+\end{result}
+
+\begin{outline}
+The solution is stated; the book prints the second term of (1.22) without the factor $1/\omega$,
+which does not satisfy $\dot x(0)=\dot x_0$ \gapref{gap:sho}. The ellipse is the level set of $E$.
+\end{outline}
+
+\begin{result}{Equations (1.23)--(1.27) (where the oscillator spends its time)}
+The probability $P(x)\,\dd x$ of finding the object in $\dd x$ at $x$ is proportional to the time
+spent there:
+\begin{gather*}
+P(x)\,\dd x\propto\dd t,\tag{1.23}\\
+P(x)\propto\frac{\dd t}{\dd x}=\frac1v.\tag{1.24}
+\end{gather*}
+For $x(t)=A\sin\omega t$ one has $v(x)=A\omega\sqrt{1-x^2/A^2}$, so
+\begin{equation*}
+P(x)\propto\frac1{A\omega\sqrt{1-x^2/A^2}},\tag{1.25}
+\end{equation*}
+and the normalisation
+\begin{equation*}
+\int_{-A}^AP(x)\,\dd x=1\tag{1.26}
+\end{equation*}
+gives
+\begin{equation*}
+P(x)=\frac1{\pi\sqrt{A^2-x^2}}.\tag{1.27}
+\end{equation*}
+$P$ is infinite at the turning points, where the velocity is zero (book Fig.~1.5).
+\end{result}
+
+\begin{outline}
+(1.23)--(1.24) are the definition. $v(x)$ comes from $\sin^2+\cos^2=1$, and the constant from the
+integral (1.26) \gapref{gap:sho}.
+\end{outline}
+
+\begin{gap}[The undamped oscillator]\label{gap:sho}
+\begin{enumerate}[(a)]
+\item Show that $x=C_1\cos\omega t+C_2\sin\omega t$ is the general solution of (1.21) and fit the
+initial conditions to get the corrected (1.22). Check that the printed form fails.
+\item Write (1.22) as $x=A\sin(\omega t+\delta)$ and find $A$ and $\tan\delta$. Show that
+$E=\tfrac12kA^2=\tfrac12m\omega^2A^2$.
+\item Show that the phase orbit is the ellipse $x^2/a^2+\dot x^2/b^2=1$ with $a=\sqrt{2E/k}$,
+$b=\sqrt{2E/m}$, traversed clockwise, and that its area is $2\pi E/\omega$.
+\item Derive $v(x)=A\omega\sqrt{1-x^2/A^2}$ and carry out the integral (1.26) to obtain (1.27).
+\item Show that $P$ has mean $0$ and variance $A^2/2$, and that the time averages of kinetic and
+potential energy over a period are both $E/2$.
+\item A pendulum of length $\ell$ has $V=mg\ell(1-\cos\theta)$ and kinetic energy
+$\tfrac12m\ell^2\dot\theta^2$. Expand for small $\theta$ and identify $\omega$.
+\emph{Check:} $\omega=\sqrt{g/\ell}$.
+\end{enumerate}
+\end{gap}
+
+\subsubsection*{The damped harmonic oscillator (\S1.4.3.2)}
+
+\begin{result}{Equation (1.28) (energy of the damped oscillator)}
+Add a velocity-dependent force: $F=-kx-\gamma\dot x$, $\gamma>0$. Multiplying the second law by
+$\dot x$,
+\[
+m\dot x\ddot x+k\dot xx=-\gamma\dot x^2\quad\longrightarrow\quad
+\frac{\dd}{\dd t}\Bigl(\tfrac12m\dot x^2+\tfrac12kx^2\Bigr)=-\gamma\dot x^2.\tag{1.28}
+\]
+So $E=\tfrac12m\dot x^2+\tfrac12kx^2$ never increases, and the phase point ends up at the origin.
+\end{result}
+
+\begin{defn}{Definition (function of Lyapunov)}
+Plotted over the phase plane, $E(x,\dot x)$ is a parabolic bowl, and the phase point moves down
+it towards the origin (book Fig.~1.6). Such a bowl is a \emph{function of Lyapunov}: a function on
+phase space that does not increase along orbits and has its minimum at the attraction point. It
+shows that the system ends up at that point whatever the starting point, so it says something
+about the stability of the system.
+\end{defn}
+
+\begin{outline}
+(1.28) is one line. The book says the right-hand side is always negative and concludes that the
+energy goes down until the phase point reaches the origin, spiralling. The right-hand side
+vanishes whenever $\dot x=0$, so the conclusion needs the explicit solution or a better Lyapunov
+function, and the orbit is a spiral only for weak damping \gapref{gap:damped},
+\gapref{gap:lyapunov}.
+\end{outline}
+
+\begin{gap}[Solving the damped oscillator]\label{gap:damped}
+Write $b=\gamma/2m$ and $\omega^2=k/m$, so the equation is $\ddot x+2b\dot x+\omega^2x=0$. (The
+book's $\bar\gamma=\gamma/m$ is $2b$.)
+\begin{enumerate}[(a)]
+\item Try $x=e^{\lambda t}$ and find $\lambda=-b\pm\sqrt{b^2-\omega^2}$.
+\item \emph{Underdamped}, $b<\omega$: with $\Omega=\sqrt{\omega^2-b^2}$ show that
+$x=e^{-bt}\bigl(x_0\cos\Omega t+\frac{\dot x_0+bx_0}\Omega\sin\Omega t\bigr)$.
+\item \emph{Critically damped}, $b=\omega$: show that $x=e^{-bt}\bigl(x_0+(\dot x_0+bx_0)t\bigr)$.
+\item \emph{Overdamped}, $b>\omega$: with $\kappa=\sqrt{b^2-\omega^2}$ show that
+$x=e^{-bt}\bigl(x_0\cosh\kappa t+\frac{\dot x_0+bx_0}\kappa\sinh\kappa t\bigr)$, and that $x$ and
+$\dot x$ tend to zero because $\kappa<b$.
+\item Show that in cases (c) and (d) the solution passes through $x=0$ at most once. So the phase
+point spirals round the origin only in the underdamped case.
+\item In the underdamped case show that successive maxima of $x$ are a time $2\pi/\Omega$ apart
+and decrease by the factor $e^{-2\pi b/\Omega}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Lyapunov function]\label{gap:lyapunov}
+\begin{enumerate}[(a)]
+\item Derive (1.28). Show that $E\ge0$ with equality only at $x=\dot x=0$, and that $\dot E\le0$
+with equality exactly when $\dot x=0$.
+\item Show that the only orbit that stays on the line $\dot x=0$ is the origin. Conclude, using
+Ex.~\ref{gap:damped}, that $E(t)\to0$ for every orbit, although $\dot E$ is not strictly negative.
+\item A strict Lyapunov function (beyond the book). Put
+$W=E+\eps\,(mx\dot x+\tfrac12\gamma x^2)$. Show that along orbits
+$\dot W=-(\gamma-\eps m)\dot x^2-\eps kx^2$.
+\item For $\eps=\gamma/2m$ show that
+$W=\tfrac12m\bigl(\dot x+\frac\gamma{2m}x\bigr)^2+\bigl(\tfrac12k+\frac{\gamma^2}{8m}\bigr)x^2$,
+which is positive except at the origin, and
+$\dot W=-\tfrac12\gamma\dot x^2-\frac{\gamma k}{2m}x^2$, which is negative except at the origin.
+\item Deduce that there is a constant $c>0$ with $\dot W\le-cW$, hence $W(t)\le W(0)e^{-ct}$:
+the decay is exponential, with no need to solve the equation.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equations (1.29)--(1.34) (Green's function; (1.30), (1.31) corrected)}
+The response $G$ to a pulse at time $t'$ satisfies
+\begin{equation*}
+m\ddot G+\gamma\dot G+kG=\delta(t-t').\tag{1.29}
+\end{equation*}
+Seek it as a Fourier integral, and write the delta function the same way:
+\begin{gather*}
+G(t,t')=\frac1{2\pi}\int_{-\infty}^\infty\hat G\,e^{i\omega t}\,\dd\omega,\tag{1.30}\\
+\delta(t-t')=\frac1{2\pi}\int_{-\infty}^\infty e^{i\omega(t-t')}\,\dd\omega.\tag{1.31}
+\end{gather*}
+Substitution gives
+\begin{gather*}
+(-m\omega^2+i\gamma\omega+k)\,\hat G=e^{-i\omega t'},\tag{1.32}\\
+\hat G=\frac{e^{-i\omega t'}}{-m\omega^2+i\gamma\omega+k},\tag{1.33}\\
+G(t-t')=\frac1{2\pi}\int_{-\infty}^\infty\frac{e^{i\omega(t-t')}}{-m\omega^2+i\gamma\omega+k}\,
+\dd\omega.\tag{1.34}
+\end{gather*}
+This solution is called a \emph{Green's function}. In (1.30)--(1.34) $\omega$ is the integration
+variable, not $\sqrt{k/m}$.
+\end{result}
+
+\begin{result}{Equations (1.35), (1.36) (response to an arbitrary force)}
+For an agitating force $f(t)$, since
+\begin{equation*}
+f(t)=\int_{-\infty}^\infty f(t')\,\delta(t-t')\,\dd t',\tag{1.35}
+\end{equation*}
+the displacement is
+\begin{equation*}
+x(t)=\int_{-\infty}^\infty f(t')\,G(t-t')\,\dd t'.\tag{1.36}
+\end{equation*}
+\end{result}
+
+\begin{outline}
+Differentiating under the integral replaces $\dd/\dd t$ by $i\omega$, which gives (1.32) and then
+(1.34). The integral (1.34) is not evaluated in the book; in closed form, for the underdamped case
+and with $\tau=t-t'$,
+\[
+G(\tau)=\begin{cases}\dfrac{e^{-b\tau}\sin\Omega\tau}{m\Omega},&\tau>0,\\[6pt] 0,&\tau<0,\end{cases}
+\qquad b=\frac\gamma{2m},\quad\Omega=\sqrt{\frac km-b^2}
+\]
+\gapref{gap:green}. (1.36) is linearity: the force is a superposition of pulses (1.35), and the
+response is the same superposition of pulse responses \gapref{gap:green}.
+\end{outline}
+
+\begin{gap}[Green's function of the damped oscillator]\label{gap:green}
+\begin{enumerate}[(a)]
+\item Verify (1.32) by substituting (1.30) and (1.31) into (1.29).
+\item Show that the denominator in (1.34) vanishes at $\omega_\pm=ib\pm\Omega$, both in the upper
+half plane when $\gamma>0$ and $b<\sqrt{k/m}$.
+\item Evaluate (1.34) by residues: for $\tau>0$ close the contour in the upper half plane, for
+$\tau<0$ in the lower. Obtain the closed form in the outline. The vanishing for $\tau<0$ is
+\emph{causality}: no response before the pulse.
+\item Without residues: for $\tau\ne0$, $G$ solves the homogeneous equation. Integrate (1.29)
+over a short interval round $t'$ to show that $G$ is continuous and $m\dot G$ jumps by $1$. With
+$G=0$ for $\tau<0$, use Ex.~\ref{gap:damped}(b) to get the same closed form. Physically: a unit
+impulse gives the mass at rest the velocity $1/m$.
+\item Verify (1.36): apply $m\,\dd^2/\dd t^2+\gamma\,\dd/\dd t+k$ under the integral and use
+(1.29) and (1.35).
+\item (1.36) is one particular solution. Which one? Show that it is the solution that was at rest
+before the force began, if $f(t)=0$ for $t<t_0$.
+\item Let $\gamma\to0$ in the closed form. \emph{Check:} $G(\tau)=\sin(\omega\tau)/(m\omega)$ for
+$\tau>0$, with $\omega=\sqrt{k/m}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Equations (1.37), (1.38) (periodic agitation)}
+For $f(t')=A\cos(\omega_0t')$, with $\bar\gamma=\gamma/m$ and $\omega^2=k/m$,
+\begin{equation*}
+x(t)=x_0\cos(\omega_0t-\phi)=\frac{A\cos(\omega_0t-\phi)}
+{m\sqrt{(\omega^2-\omega_0^2)^2+\omega_0^2\bar\gamma^2}},\tag{1.37}
+\end{equation*}
+where
+\begin{equation*}
+\tan\phi=\frac{\bar\gamma\omega_0}{\omega^2-\omega_0^2},\qquad0\le\phi\le\pi.\tag{1.38}
+\end{equation*}
+The amplitude $x_0$ is largest for $\omega_0$ near the natural frequency $\omega$ and decays away
+from it. More precisely (corrected): for $\bar\gamma^2<2\omega^2$ the maximum of $x_0$ is at
+$\omega_0^2=\omega^2-\tfrac12\bar\gamma^2$ and equals
+$A\big/\bigl(m\bar\gamma\sqrt{\omega^2-\bar\gamma^2/4}\bigr)$. With zero damping the response at
+the natural frequency is infinite.
+\end{result}
+
+\begin{outline}
+``By doing the integral it is easily shown'': insert the cosine in (1.36) and use (1.34), or
+solve directly with a complex exponential \gapref{gap:resonance}. The range of $\phi$ is not
+stated in the book; it is needed because $\tan\phi$ changes sign at $\omega_0=\omega$. The book
+says the amplitude is maximal at $\omega_0=\omega$; see Text notes and \gapref{gap:resonance}.
+The \emph{frequency characteristic} (book Fig.~1.7) is the ratio between the agitation amplitude
+and the response amplitude, as a function of frequency, for several dampings. The same ideas
+return in analog electronics.
+\end{outline}
+
+\begin{gap}[Forced oscillations and resonance]\label{gap:resonance}
+\begin{enumerate}[(a)]
+\item Show that $x=\operatorname{Re}\bigl[A\,e^{i\omega_0t}/(-m\omega_0^2+i\gamma\omega_0+k)\bigr]$
+solves $m\ddot x+\gamma\dot x+kx=A\cos\omega_0t$, and bring it to the form (1.37), (1.38).
+\item Obtain the same from (1.36), using (1.34) and (1.31), or using the closed form of $G$.
+\item Why does (1.37) contain no trace of initial conditions? Write the general solution as (1.37)
+plus a solution of the homogeneous equation, and use Ex.~\ref{gap:damped}.
+\item Show that $\phi$ rises from $0$ at $\omega_0=0$ through $\pi/2$ at $\omega_0=\omega$ to $\pi$
+as $\omega_0\to\infty$. Show that $x_0\to A/k$ as $\omega_0\to0$ and $x_0\approx A/(m\omega_0^2)$
+for large $\omega_0$.
+\item Minimise $(\omega^2-\omega_0^2)^2+\omega_0^2\bar\gamma^2$ over $\omega_0^2$ to find the
+position and height of the amplitude maximum stated above. Show that for $\bar\gamma^2\ge2\omega^2$
+there is no peak: $x_0$ decreases for all $\omega_0>0$.
+\item Show that the velocity amplitude $\omega_0x_0$ is maximal exactly at $\omega_0=\omega$, with
+value $A/\gamma$, and that the mean power $\langle f\dot x\rangle$ delivered by the force equals
+the mean dissipation $\gamma\langle\dot x^2\rangle=\tfrac12\gamma\,\omega_0^2x_0^2$.
+\item For $\gamma=0$ and $\omega_0=\omega$ solve $m\ddot x+kx=A\cos\omega t$ with $x(0)=\dot
+x(0)=0$. \emph{Check:} $x=\dfrac{A}{2m\omega}\,t\sin\omega t$, growing without bound. This is the
+meaning of ``the response is infinite''.
+\end{enumerate}
+\end{gap}
+
+\subsection{Friction (\S1.4.4)}
+
+\begin{result}{Equation (1.39) (Coulomb's criterion)}
+Two solid surfaces are pressed together with a normal force $F_n$, and a tangential force $F_t$ is
+slowly increased from zero. At first the surfaces resist; at a critical value the resistance
+ceases suddenly. The critical value is given by the \emph{friction angle} $\varphi_\mu$:
+\[
+\frac{F_t}{F_n}=\tan\varphi_\mu.\tag{1.39}
+\]
+\end{result}
+
+\begin{outline}
+This is an empirical law, with no derivation. The book notes that friction resists a description
+in terms of displacements or velocities, and that a usable description is an incremental
+force--displacement one. The name ``angle'' is explained by \gapref{gap:friction}.
+\end{outline}
+
+\begin{gap}[The friction angle]\label{gap:friction}
+\begin{enumerate}[(a)]
+\item A block of weight $w$ rests on a plane inclined at angle $\theta$. Resolve the weight into
+normal and tangential parts and show that the block starts to slide when $\theta$ reaches
+$\varphi_\mu$, whatever its weight.
+\item A horizontal force $H$ pushes a block of weight $w$ on a horizontal table. Show that sliding
+starts at $H=w\tan\varphi_\mu$, and that the total force the table exerts on the block then makes
+the angle $\varphi_\mu$ with the vertical.
+\end{enumerate}
+\end{gap}
+
+\subsection{Collisions and disintegrating objects (\S1.4.5)}
+
+\subsubsection*{Collisions (\S1.4.5.1)}
+
+\begin{result}{Equation (1.40) (momentum in a collision)}
+Two point masses $m_1,m_2$ arrive with velocities $\vb v_1,\vb v_2$ and leave with $\vb u_1,\vb
+u_2$. The collision is so quick that external force fields can be ignored during it, so
+\[
+m_1\vb v_1+m_2\vb v_2=m_1\vb u_1+m_2\vb u_2.\tag{1.40}
+\]
+\end{result}
+
+\begin{defn}{Definition (elastic, inelastic, coefficient of restitution), equation (1.41)}
+A collision is \emph{elastic} if the kinetic energy is conserved, and \emph{inelastic} otherwise.
+In an inelastic collision mechanical energy is not destroyed but converted, for instance into
+internal energy of the bodies. For point masses the \emph{coefficient of restitution} can be
+defined by
+\[
+e=\sqrt{\frac{\tfrac12m_1u_1^2+\tfrac12m_2u_2^2}{\tfrac12m_1v_1^2+\tfrac12m_2v_2^2}}.\tag{1.41}
+\]
+Another definition is the ratio of the normal outgoing to incoming relative velocities. $e=1$ is
+elastic, $e<1$ inelastic, and a collision after which the bodies stick together is \emph{totally
+inelastic}. Like $c_r$ in \S\ref{sec:fall}, $e$ is a phenomenological material parameter.
+\end{defn}
+
+\begin{outline}
+The book counts as follows. (1.40) is three equations for six unknowns. Choosing the
+$(x,y)$-plane as the plane of the incoming velocities, it argues from conservation of angular
+momentum that the outgoing velocities lie in the same plane, leaving four unknowns; two momentum
+components and one angular momentum component give three equations; the fourth is the energy
+statement, through $e$.
+
+This count does not survive a check \gapref{gap:count}. Point masses collide at one point, and at
+that instant the total angular momentum about any origin is $\vb r_c\times\vb P$, where $\vb r_c$
+is the collision point and $\vb P$ the total momentum. Its conservation therefore follows from
+(1.40) and is not a new equation, and it does not confine the outgoing velocities to a plane. The
+correct count is: six unknowns, three momentum equations and one energy equation, so two numbers
+remain free (the direction of the outgoing relative velocity). Only in one dimension do (1.40)
+and $e$ determine the outcome. In more dimensions extra physical input fixes the direction: for
+smooth spheres the impulse acts along the line of centres \gapref{gap:restitution}.
+
+The book also says that the two definitions of $e$ coincide for head-on collisions in one
+dimension, and that $e=0$ means the bodies stick together. Both statements hold in the
+centre-of-mass frame; (1.41) is not Galileo invariant \gapref{gap:restitution}. For bodies of
+finite size the collision also involves surface properties such as Coulomb friction, and
+rotation; the book calls this a field still in development.
+\end{outline}
+
+\begin{gap}[Counting equations in a collision]\label{gap:count}
+\begin{enumerate}[(a)]
+\item Let both point masses be at $\vb r_c$ at the instant of collision. Show that the total
+angular momentum about the origin is $\vb r_c\times(m_1\vb v_1+m_2\vb v_2)$ just before and
+$\vb r_c\times(m_1\vb u_1+m_2\vb u_2)$ just after. Conclude that conservation of angular momentum
+follows from (1.40).
+\item Pass to the centre-of-mass frame, where $m_1\vb v_1+m_2\vb v_2=0$. With the reduced mass
+$\mu=m_1m_2/(m_1+m_2)$ and $\vb w=\vb v_1-\vb v_2$, show that the momenta are $\pm\mu\vb w$ before
+and $\pm\mu\vb w'$ after, $\vb w'=\vb u_1-\vb u_2$, and that the kinetic energy is
+$\tfrac12\mu w^2$ before and $\tfrac12\mu w'^2$ after.
+\item Deduce that (1.40) and the energy statement fix $\abs{\vb w'}$ and nothing else: the
+direction of $\vb w'$ is free. Count: two free numbers in three dimensions, one in a plane, none
+on a line.
+\item Check the example $m_1=m_2$, $\vb v_1=(1,1,0)$, $\vb v_2=(-1,1,0)$, $\vb u_1=(0,1,1)$,
+$\vb u_2=(0,1,-1)$: momentum and kinetic energy are conserved, and the outgoing velocities are not
+in the plane of the incoming ones.
+\item Return to a general frame. Show that the total kinetic energy is
+$\tfrac12M\dot{\vb R}^2+\tfrac12\mu w^2$, with $M=m_1+m_2$. So only the part $\tfrac12\mu w^2$ can
+be lost in a collision.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The coefficient of restitution]\label{gap:restitution}
+\begin{enumerate}[(a)]
+\item One dimension. Define $e$ by the velocity ratio, $u_2-u_1=e\,(v_1-v_2)$. Solve this with
+(1.40):
+\[
+u_1=\frac{m_1v_1+m_2v_2-e\,m_2(v_1-v_2)}{m_1+m_2},\qquad
+u_2=\frac{m_1v_1+m_2v_2+e\,m_1(v_1-v_2)}{m_1+m_2}.
+\]
+\item Show that the kinetic energy lost is $\tfrac12\mu(1-e^2)(v_1-v_2)^2$.
+\item Special cases: for $e=1$ and $m_1=m_2$ the bodies exchange velocities; for $e=0$ they leave
+together with the velocity of the centre of gravity; for $m_2\to\infty$, $v_2=0$ one gets
+$u_1=-e\,v_1$, the bouncing ball with $c_r=e$.
+\item Compare with (1.41). Show that the ratio under the root in (1.41) equals $e^2$ of (a) when
+$m_1v_1+m_2v_2=0$, and not otherwise. \emph{Check:} for $m_1=m_2$, $v_2=0$, $e=\tfrac12$ in (a),
+the ratio is $\tfrac58$, not $\tfrac14$.
+\item Show that for $v_2=0$ and a totally inelastic collision the ratio in (1.41) is
+$m_1/(m_1+m_2)$, not $0$. So with definition (1.41), ``$e=0$'' would require all kinetic energy to
+vanish, which (1.40) forbids unless the total momentum is zero.
+\item Smooth spheres (beyond the book). Let $\vb n$ be the unit vector along the line of centres
+at contact, and let the impulse act along $\vb n$, with $(\vb u_1-\vb u_2)\cdot\vb n=-e\,(\vb
+v_1-\vb v_2)\cdot\vb n$. Show that
+\[
+\vb u_1=\vb v_1-(1+e)\frac\mu{m_1}(\vb w\cdot\vb n)\,\vb n,\qquad
+\vb u_2=\vb v_2+(1+e)\frac\mu{m_2}(\vb w\cdot\vb n)\,\vb n,
+\]
+that (1.40) holds, and that the energy lost is $\tfrac12\mu(1-e^2)(\vb w\cdot\vb n)^2$. The free
+direction of Ex.~\ref{gap:count}(c) is now fixed by $\vb n$.
+\end{enumerate}
+\end{gap}
+
+\subsubsection*{Disintegrating bodies (\S1.4.5.2)}\label{sec:disint}
+
+Disintegration is the opposite of an inelastic collision. The book treats progressive
+disintegration: small amounts of matter are expelled more or less continuously (an asteroid
+breaking up near a planet, grains leaking from a moving object, rocket propulsion).
+
+\begin{result}{Equations (1.42)--(1.44) (momentum balance of an ejection)}
+A body of mass $m(t)$ has velocity $v$. In a time $\Delta t$ it expels an amount $\Delta m>0$ with
+velocity $\vb v_e$, whose mean component along the motion of the body is $u_e$ (book Fig.~1.8;
+both $v$ and $u_e$ are measured in the inertial frame). Then
+\begin{gather*}
+m(t)\,v=(m(t)-\Delta m)\,v(t+\Delta t)+\Delta m\,u_e,\tag{1.42}\\
+-v(t)+m(t)\frac{\Delta v}{\Delta m}+u_e=0,\tag{1.43}\\
+\frac{\Delta v}{\Delta m}=\frac{v(t)-u_e}m.\tag{1.44}
+\end{gather*}
+\end{result}
+
+\begin{result}{Equations (1.45)--(1.47) (energy needed for an ejection; (1.47) corrected)}
+Let $Q$ be the energy supplied per unit ejected mass, and let $D$ be the mean square velocity
+component of the ejected matter normal to the motion, so that the sideways motion carries kinetic
+energy $\tfrac12\Delta m\,D$. Then
+\begin{gather*}
+\tfrac12mv(t)^2+Q\,\Delta m=\tfrac12(m-\Delta m)(v(t)+\Delta v)^2
++\tfrac12\Delta m\,(u_e^2+D),\tag{1.45}\\
+Q=\tfrac12v^2-vu_e+\tfrac12(u_e^2+D),\tag{1.46}\\
+Q=\tfrac12(v-u_e)^2+\tfrac12D.\tag{1.47}
+\end{gather*}
+So energy must be supplied to expel mass, and the more is supplied, the greater the difference in
+velocity between the ejected matter and the body. If the matter is released with no relative
+velocity ($u_e=v$, $D=0$), then $Q=0$.
+\end{result}
+
+\begin{outline}
+(1.42) is conservation of momentum before and after one ejection; expanding to first order in the
+small quantities and dividing by $\Delta m$ gives (1.43), (1.44). (1.45) is the energy balance;
+first order again, with (1.44) to eliminate $\Delta v$, gives (1.46), which is the square (1.47)
+\gapref{gap:ejection}. In (1.45) the forward kinetic energy of the ejected matter is written with
+$u_e^2$, the square of the mean; the spread about the mean in the forward direction is not
+represented separately. The book's examples of the energy source: chemical energy of rocket fuel,
+elastic energy of the wall of a toy balloon.
+\end{outline}
+
+\begin{gap}[Ejection of mass]\label{gap:ejection}
+\begin{enumerate}[(a)]
+\item Derive (1.43) and (1.44) from (1.42), keeping terms of first order in $\Delta m$ and
+$\Delta v$.
+\item Derive (1.46) from (1.45) and (1.44), and complete the square to get (1.47).
+\item Pass to the limit: with $\dot m=-\Delta m/\Delta t<0$ the rate of change of the mass of the
+body, show that $m\dot v=-\dot m\,(v-u_e)$ and $\frac{\dd}{\dd t}(mv)=\dot m\,u_e$. Add an
+external force $F^{\mathrm{ext}}$ to get
+$\frac{\dd}{\dd t}(mv)=F^{\mathrm{ext}}+\dot m\,u_e$. This is the correct reading of (1.2) for a
+body that loses mass, and it resolves Ex.~\ref{gap:momentumform}(b).
+\item Show that the quantity $v-u_e$, and hence $Q$, is the same in all inertial frames.
+\item Show that the kinetic energy of the body alone changes by
+$\Delta m\,(\tfrac12v^2-vu_e)$ in one ejection. In particular, if matter is simply released
+($u_e=v$), the body loses kinetic energy $\tfrac12\Delta m\,v^2$ although its velocity does not
+change and $Q=0$.
+\item Rocket in free space with gas leaving at constant relative speed $w$ (so $u_e=v-w$, $D=0$):
+integrate (c) to get $v-v_0=w\ln(m_0/m)$, and find the power the fuel must supply at burn rate
+$\alpha$. \emph{Check:} $\tfrac12\alpha w^2$.
+\end{enumerate}
+\end{gap}
+
+\subsubsection*{The harmonic oscillator with mass loss (\S1.4.5.3)}\label{sec:massloss}
+
+The energy stored in an oscillator can be used to eject matter. The book's realisation: a plastic
+water bottle with a small hole, hung from a string and swinging as a pendulum.
+
+\begin{result}{Equations (1.48)--(1.53) (damping caused by mass loss)}
+Let matter be expelled at right angles to the motion, so that only $D$ matters. The energy of the
+oscillator is
+\begin{equation*}
+E=\tfrac12m(t)\dot x^2+\tfrac12kx^2.\tag{1.48}
+\end{equation*}
+Since energy is lost, a damping term $\gamma\dot x$ is put into the equation of motion,
+$\frac{\dd}{\dd t}(m\dot x)+\gamma\dot x+kx=0$, and the rate of energy loss is set to
+$\dot E=\tfrac12\dot mD$ (from (1.47), per unit time). Now
+\begin{gather*}
+\dot E=\tfrac12\dot m\dot x^2+\tfrac12m(t)\frac{\dd}{\dd t}(\dot x)^2
++\tfrac12\frac{\dd}{\dd t}(kx^2),\tag{1.49}\\
+\gamma(\dot x)^2+\dot m(\dot x)^2+m(t)\dot x\ddot x+k\dot xx=0,\tag{1.50}\\
+\gamma(\dot x)^2+\dot m(\dot x)^2+m(t)\tfrac12\frac{\dd}{\dd t}(\dot x)^2
++\tfrac12\frac{\dd}{\dd t}(kx^2)=0,\tag{1.51}\\
+\dot E=-\tfrac12\dot m(\dot x)^2-\gamma(\dot x)^2=\tfrac12\dot mD,\tag{1.52}\\
+\gamma=-\dot m\Bigl(\frac12+\frac12\frac D{(\dot x)^2}\Bigr).\tag{1.53}
+\end{gather*}
+\end{result}
+
+\begin{result}{Equations (1.54)--(1.58) (solution by Bessel functions)}
+Assume $D/(\dot x)^2=\zeta$, a constant measuring how much energy the ejected mass carries away,
+and $\dot m=-\beta m$, so $m(t)=m_0e^{-\beta t}$. Then
+\begin{gather*}
+\tfrac12\dot m\dot x-\tfrac12\dot m\zeta\dot x+m\ddot x+kx=0,\tag{1.54}\\
+-\frac\beta2(1-\zeta)\dot x+\ddot x+\frac k{m_0}e^{\beta t}x=0.\tag{1.55}
+\end{gather*}
+Setting $x(t)=u(t)\,e^{\beta(1-\zeta)t/4}$ removes the first derivative:
+\begin{equation*}
+\ddot u-\Bigl(\frac{\beta^2}{16}(1-\zeta)^2-\frac k{m_0}e^{\beta t}\Bigr)u=0,\tag{1.56}
+\end{equation*}
+with general solution, where $s(t)=\dfrac2\beta\sqrt{\dfrac k{m_0}}\,e^{\beta t/2}$ and
+$\nu=\tfrac12\abs{1-\zeta}$,
+\begin{gather*}
+u(t)=A_1J_\nu(s(t))+A_2Y_\nu(s(t)),\tag{1.57}\\
+x(t)=e^{\beta(1-\zeta)t/4}\bigl[A_1J_\nu(s(t))+A_2Y_\nu(s(t))\bigr].\tag{1.58}
+\end{gather*}
+$J_\nu$, $Y_\nu$ are the Bessel functions of the first and second kind, and $A_1,A_2$ fit the
+initial conditions.
+\end{result}
+
+\begin{result}{Equations (1.59)--(1.61) (long-time behaviour; (1.61) corrected)}
+For large argument
+\begin{gather*}
+J_\nu(z)\to\sqrt{\frac2{\pi z}}\Bigl[\cos\Bigl(z-\frac{\nu\pi}2-\frac\pi4\Bigr)
++O(\abs z^{-1})\Bigr],\tag{1.59}\\
+Y_\nu(z)\to\sqrt{\frac2{\pi z}}\Bigl[\sin\Bigl(z-\frac{\nu\pi}2-\frac\pi4\Bigr)
++O(\abs z^{-1})\Bigr],\tag{1.60}
+\end{gather*}
+so for $t\to\infty$
+\begin{equation*}
+x(t)\to e^{-\beta\zeta t/4}\bigl[\tilde A_1\cos s(t)+\tilde A_2\sin s(t)\bigr].\tag{1.61}
+\end{equation*}
+This is an oscillation of ever-increasing frequency whose amplitude decays as
+$e^{-\beta\zeta t/4}=(m(t)/m_0)^{\zeta/4}$: mass loss leads to damping. For $\zeta=0$ the amplitude
+does not decay.
+\end{result}
+
+\begin{outline}
+(1.49) differentiates (1.48). The equation of motion times $\dot x$ is (1.50), rewritten as
+(1.51); eliminating $m\dot x\ddot x+k\dot xx$ between (1.49) and (1.51) gives (1.52), and (1.53)
+solves it for $\gamma$. With $D=\zeta\dot x^2$ the equation of motion becomes (1.54), and with
+exponential mass loss (1.55). The substitution and the reduction to Bessel's equation are stated
+without the computation \gapref{gap:massloss}. The asymptotic forms are quoted from the Appendix;
+the factor $\sqrt{2/\pi s}\propto e^{-\beta t/4}$ combines with $e^{\beta(1-\zeta)t/4}$ to give
+the decay \gapref{gap:massloss}. The book prints the exponent as $-\zeta t/4$. It also says that
+for $\zeta=0$ no mass is ejected and $\beta$ must be zero; nothing in the model forces that, since
+$\zeta$ and $\beta$ are independent parameters. The analysis is a purely mechanical balance; heat
+losses would add damping.
+\end{outline}
+
+\begin{remark}[these notes: relation to the momentum balance (1.44)]
+The model above chooses $\gamma$ from an energy argument. Compare it with the momentum balance of
+Ex.~\ref{gap:ejection}(c) with the spring as external force:
+$m\ddot x+\dot m(\dot x-u_e)+kx=0$. Equation (1.54) is this balance with
+$u_e=\tfrac12(1+\zeta)\dot x$. Matter expelled exactly at right angles keeps the forward velocity
+of the body, $u_e=\dot x$, which is the case $\zeta=1$: then (1.55) is
+$\ddot x+(k/m_0)e^{\beta t}x=0$, the oscillator simply gets lighter, and the amplitude falls as
+$m^{1/4}$. For that case the book's rate $\dot E=\tfrac12\dot mD=\tfrac12\dot m\dot x^2$ agrees
+with Ex.~\ref{gap:ejection}(e). For $\zeta\ne1$ the two descriptions correspond to different
+assumptions about the forward velocity of the ejected matter. Ex.~\ref{gap:massloss}(g),(h) work
+this out.
+\end{remark}
+
+\begin{gap}[The oscillator that loses mass]\label{gap:massloss}
+\begin{enumerate}[(a)]
+\item From $\frac{\dd}{\dd t}(m\dot x)+\gamma\dot x+kx=0$ derive (1.50)--(1.53), and then (1.54)
+and (1.55).
+\item Put $x=u\,e^{ct}$ in (1.55) and choose $c$ to remove the $\dot u$ term.
+\emph{Check:} $c=\beta(1-\zeta)/4$, giving (1.56).
+\item With $K=k/m_0$ change the independent variable to $s=(2\sqrt K/\beta)\,e^{\beta t/2}$. Show
+that $\dot u=\tfrac12\beta s\,u'$ and $\ddot u=\tfrac14\beta^2(s^2u''+su')$, and that (1.56)
+becomes Bessel's equation of order $\nu=2c/\beta$. Since only $\nu^2$ enters, the order may be
+taken as $\tfrac12\abs{1-\zeta}$.
+\item Use (1.59), (1.60) to derive the corrected (1.61), with decay rate $\beta\zeta/4$.
+\item Show that $s(t)=\int^t\sqrt{k/m(t')}\,\dd t'$ up to a constant. So the phase of the
+oscillation is the integral of the instantaneous frequency $\sqrt{k/m(t)}$.
+\item Numerical check (optional). Integrate (1.55) with $\beta=0.3$, $k/m_0=2$, $x(0)=1$,
+$\dot x(0)=0$ for $\zeta=0,\ 0.4,\ 1,\ 2$ and measure the decay rate of the envelope between
+$t=10$ and $t=25$. \emph{Check:} $0$, $0.0295$, $0.0737$, $0.147$, close to
+$\beta\zeta/4=0,\ 0.03,\ 0.075,\ 0.15$, and far from $\zeta/4$.
+\item Show that (1.54) is the momentum balance $m\ddot x+\dot m(\dot x-u_e)+kx=0$ with
+$u_e=\tfrac12(1+\zeta)\dot x$.
+\item For $\zeta=1$ rederive the amplitude law without Bessel functions: if the mass changes
+slowly, averaging $\dot E=\tfrac12\dot m\dot x^2$ over a period with
+$\langle\tfrac12m\dot x^2\rangle=E/2$ gives $\dot E/E=\dot m/2m$, so $E\propto m^{1/2}$ and the
+amplitude is proportional to $m^{1/4}=m_0^{1/4}e^{-\beta t/4}$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+All answers below, all \emph{Check} values in the gap exercises and all corrections listed in the
+Text notes were verified with Python: sympy for the identities and exact values (among them: (1.20)
+solves (1.19) with the stated initial data; (1.27); the three damped solutions; the Lyapunov
+function $W$; (1.37)--(1.38) and the position of the amplitude maximum; (1.46)--(1.47); the
+collision formulas), mpmath for the Fourier integral (1.34) and for (1.57) as a solution of
+(1.56), and a numerical integration of (1.55) for the decay rate in (1.61).
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S1]
+\begin{itemize}
+\item[\ref{wu:kin}.] $\vb v=(3,\,4-10t,\,0)\unit{m/s}$, $\vb a=(0,-10,0)\unit{m\,s^{-2}}$, speed
+at $t=0$: $5\unit{m/s}$.
+\item[\ref{wu:circ}.] $\vb v=R\omega(-\sin\omega t,\cos\omega t,0)$,
+$\vb a=-\omega^2\vb r$, $\abs{\vb v}=R\omega$, $\abs{\vb a}=R\omega^2$.
+\item[\ref{wu:validity}.] (a) the speed condition (special relativity); (b) the size condition
+(quantum mechanics); (c) the curvature condition (general relativity).
+\end{itemize}
+\item[\S2]
+\begin{itemize}
+\item[\ref{wu:galileo}.] $\vb x'=(100-80,5,0)=(20,5,0)\unit m$, $t'=4\unit s$,
+$\vb v'=(10,2,0)\unit{m/s}$.
+\item[\ref{wu:second}.] Total force $(4,-8,0)\unit N$, so $\vb a=(2,-4,0)\unit{m\,s^{-2}}$ and
+$\abs{\vb a}=2\sqrt5\approx4.47\unit{m\,s^{-2}}$.
+\item[\ref{wu:impulse}.] $\Delta p/\Delta t=0.2\cdot(-25)/0.05=-100\unit N$.
+\item[\ref{wu:grav}.] $6.67\times10^{-11}\unit N$. At distance $2R$ from the centre the
+acceleration is $g/4\approx2.46\unit{m\,s^{-2}}$.
+\end{itemize}
+\item[\S3]
+\begin{itemize}
+\item[\ref{wu:cm}.] $\vb R=(3,0,0)\unit m$; $\vb P=(2,0,0)+(-6,12,0)=(-4,12,0)\unit{kg\,m/s}$;
+$\dot{\vb R}=\vb P/4=(-1,3,0)\unit{m/s}$.
+\item[\ref{wu:pot}.] $-k(x,y,0)$; \ $(0,0,-mg)$; \ $-\alpha\,\vb r/r^3$ (attractive for
+$\alpha>0$).
+\item[\ref{wu:curl}.] $(0,0,0)$ with $V=-xy$; \ $(0,0,2)$ with $W=2\pi$, in agreement with (1.14):
+curl $2$ times area $\pi$.
+\item[\ref{wu:energy}.] $\tfrac12v_0^2=gh$ gives $h=20\unit m$. At $10\unit m$:
+$v^2=400-200$, $v=10\sqrt2\approx14.1\unit{m/s}$.
+\item[\ref{wu:angmom}.] $\vb L=(0,0,1\cdot(-1)-2\cdot3)=(0,0,-7)$. Force moment
+$(0,0,1\cdot5-2\cdot0)=(0,0,5)$.
+\end{itemize}
+\item[\S4]
+\begin{itemize}
+\item[\ref{wu:fall}.] Height $5\unit m$; first impact at $2\unit s$; next height
+$c_r^2\cdot5=1.25\unit m$; total time $2\dot z_0/(g(1-c_r))=4\unit s$.
+\item[\ref{wu:rocket}.] $F/m_0-g=3.33\unit{m\,s^{-2}}$. At $t=40\unit s$: $m=1000\unit{kg}$ and
+$\dot z=40\,(80000-60000+20000)/(2\cdot1000)=800\unit{m/s}$.
+\item[\ref{wu:sho}.] $\omega=20\unit{s^{-1}}$, $f=3.18\unit{Hz}$, $T=0.314\unit s$.
+$E=\tfrac12kx_0^2=1\unit J$; greatest speed $A\omega=2\unit{m/s}$.
+\item[\ref{wu:prob}.] $\frac1\pi\bigl[\arcsin(x/A)\bigr]_{-A/2}^{A/2}=\tfrac13$. Mean of $x^2$:
+$A^2/2$.
+\item[\ref{wu:damped}.] No oscillation for $\gamma\ge2\sqrt{km}=4\unit{kg/s}$. For $\gamma=1$:
+$b=0.5$, $\Omega=\sqrt{4-0.25}\approx1.94\unit{s^{-1}}$; the energy envelope decays as
+$e^{-2bt}=e^{-t}$.
+\item[\ref{wu:resonance}.] $x_0=0.25$ (the static value $A/k$), $0.5$, and
+$1/\sqrt{3.75}\approx0.516$ (the maximum, at $\omega_0^2=\omega^2-\bar\gamma^2/2=3.5$).
+$\phi=\arctan\tfrac13\approx18.4^\circ$, $90^\circ$, and
+$180^\circ-\arctan\tfrac35\approx149.0^\circ$.
+\item[\ref{wu:friction}.] $F_t=50\unit N$; $\varphi_\mu=\arctan0.5\approx26.6^\circ$.
+\item[\ref{wu:collision}.] Total momentum $5$, $v_1-v_2=4$. $e=1$: $u_1=\tfrac13$,
+$u_2=\tfrac{13}3$. $e=\tfrac12$: $u_1=1$, $u_2=3$. $e=0$: $u_1=u_2=\tfrac53$. Energy lost for
+$e=\tfrac12$: $\tfrac12\cdot\tfrac23\cdot\tfrac34\cdot16=4$ (from $9.5$ to $5.5$).
+\item[\ref{wu:eject}.] $m\,\Delta v/\Delta m=v-u_e=500\unit{m/s}$;
+$Q=\tfrac12\cdot500^2=1.25\times10^5\unit{J/kg}$.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but treated elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The classical limits of special relativity and of quantum mechanics (the correspondence
+principle) are asserted in \S1.1; they belong to the book's Chapters~6 and 8.
+\item The choice of coordinate frame is postponed ``until the basic concepts of the theory have
+been elucidated'': rotating frames in Chapter~2, inertial frames again in Chapter~6.
+\item That a body attracts as if its mass were at its centre, used for $g$ in \S1.2, is not shown
+here; gravity is the subject of Chapter~4 (the text points to Sect.~4.1 for the measurement of
+$G$).
+\item The motion of the planets as a central-force problem (\S1.3.3) is Chapter~3.
+\item Momentum and angular momentum are to be studied ``in more detail later as a reformulation
+of classical mechanics is undertaken'' (Chapter~2).
+\item The first law of thermodynamics and the internal energy $U$ (\S1.3.2) return with
+statistical mechanics, Chapter~7.
+\item An incremental force--displacement description of friction (\S1.4.4) is referred to
+Koenders (2020), \emph{The Physics of the Deformation of Densely Packed Granular Materials}.
+\item Mathematical tools are quoted from the Appendix: vectors and inner product (A.1), Stokes'
+theorem (A.3), the delta function (A.6), Bessel functions and their asymptotics (A.8.3).
+\item The collision of finite-sized bodies, with friction and rotation, is only mentioned.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book equations}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Gap exercise} & \textbf{Book equations} & \textbf{Topic} \\ \hline
+\ref{gap:kinematics} & \S1.1 & velocity, acceleration \\
+\ref{gap:galileo} & \S1.2, Fig.~1.1 & Galileo transformation, invariance of (1.1) \\
+\ref{gap:momentumform} & (1.1), (1.2) & momentum form of the second law \\
+\ref{gap:gravity} & (1.3) & gravitation, values of $g$ \\
+\ref{gap:cm} & (1.4)--(1.8) & centre of gravity of $N$ bodies \\
+\ref{gap:energy} & (1.9)--(1.11) & energy integral \\
+\ref{gap:conservative} & (1.12)--(1.14) & work, conservative forces \\
+\ref{gap:angular} & (1.15), (1.16) & angular momentum, central forces, statics \\
+\ref{gap:bounce} & (1.17), (1.18), Fig.~1.2 & free fall, bouncing, phase space \\
+\ref{gap:rocket} & (1.19), (1.20), Fig.~1.3 & rocket \\
+\ref{gap:sho} & (1.21)--(1.27), Figs.~1.4, 1.5 & undamped oscillator, $P(x)$ \\
+\ref{gap:damped} & \S1.4.3.2 & damped oscillator, three regimes \\
+\ref{gap:lyapunov} & (1.28), Fig.~1.6 & Lyapunov function \\
+\ref{gap:green} & (1.29)--(1.36) & Green's function \\
+\ref{gap:resonance} & (1.37), (1.38), Fig.~1.7 & forced oscillation, resonance \\
+\ref{gap:friction} & (1.39) & Coulomb friction \\
+\ref{gap:count} & (1.40) & collisions: counting, centre-of-mass frame \\
+\ref{gap:restitution} & (1.41) & coefficient of restitution \\
+\ref{gap:ejection} & (1.42)--(1.47), Fig.~1.8 & ejection of mass \\
+\ref{gap:massloss} & (1.48)--(1.61) & oscillator with mass loss \\
+\end{tabular}
+\end{center}
+
+Parts that go beyond the book: Ex.~\ref{gap:galileo}(d),(e), \ref{gap:cm}(c),(d),
+\ref{gap:energy}(c)--(e), \ref{gap:conservative}(b)--(g), \ref{gap:angular}(b)--(f),
+\ref{gap:bounce}(c),(d), \ref{gap:rocket}(e),(f), \ref{gap:sho}(e),(f), \ref{gap:damped} (all of
+it; the book does not solve the damped equation), \ref{gap:lyapunov}(c)--(e),
+\ref{gap:green}(c),(d),(f),(g), \ref{gap:resonance}(e)--(g), \ref{gap:friction},
+\ref{gap:count}, \ref{gap:restitution}(c)--(f), \ref{gap:ejection}(c)--(f) and
+\ref{gap:massloss}(e)--(h). Every other part is a step the text states without proof or calls
+easy.
+
+\end{document}
