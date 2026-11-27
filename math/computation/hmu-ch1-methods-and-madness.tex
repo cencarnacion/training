@@ -1,0 +1,1294 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\eps}{\epsilon}
+\newcommand{\card}[1]{\lVert #1\rVert}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\bmodop}{\mathbin{\mathrm{mod}}}
+\newcommand{\str}[1]{\texttt{#1}}
+\newcommand{\st}[1]{\textsf{#1}}
+\newcommand{\rev}[1]{#1^{R}}
+\newcommand{\nz}[2]{\#_{#1}(#2)}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\tikzset{every state/.style={minimum size=7mm,inner sep=1pt,font=\small},
+  >={Stealth[round]},auto,node distance=16mm}
+
+\title{Hopcroft, Motwani \& Ullman, \emph{Introduction to Automata Theory, Languages, and
+Computation} (3rd ed.), Chapter 1\\[2pt]
+\large Automata: The Methods and the Madness\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition and result of Chapter~1 is stated with the book's label. HMU number theorems and
+examples in one sequence, so the numbered items are Examples 1.1, 1.2, 1.6, 1.9, 1.11, 1.12,
+1.17--1.20, 1.23--1.26, Theorems 1.3--1.5, 1.7, 1.8, 1.10, 1.15, 1.16, 1.21, 1.22, and Alleged
+Theorems 1.13, 1.14. Equation numbers (1.1)--(1.12) and Figures 1.1--1.8 are the book's too.
+Definitions are unnumbered in the book and get a descriptive tag. Section $k$ here is HMU's
+\S1.$k$ for $k=1,\dots,5$; Section~6 covers \S1.6--1.8. Gap exercises are numbered by section, so
+Exercise~4.3 belongs to \S1.4.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+left to the reader is marked \gapref{gap:thm13} and points to a numbered \emph{gap exercise}. Doing
+every gap exercise in a section gives complete proofs of that section's results, using only earlier
+material and the facts under ``Standing assumptions''.
+
+Chapter~1 is a chapter about \emph{proof technique}, so the gap exercises go further than in a
+chapter of theorems: each technique the book names (deductive proof, reduction to definitions,
+if-and-only-if, set equality, contrapositive, contradiction, counterexample, simple, strong,
+structural and mutual induction) gets drills of its own. They are set on strings, languages and
+small automata, the objects that the rest of the book proves things about. Proving what an
+automaton does by mutual induction on the input length (Ex.~\ref{gap:mutual},
+\ref{gap:automata}) is the core skill for Chapter~2.
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's definitions
+(Warm-up~4.2 belongs to \S1.4). They need nothing beyond the section's statements. Answers are
+collected in ``Answers to the warm-ups'' at the end.
+
+\emph{Book exercises.} In this edition Chapter~1 has no end-of-section exercises. Its only problems
+are the six ``Gradiance problems'' of \S1.7, multiple-choice items whose answer lists (and, for
+Problems 1.4--1.6, whose data) live on a web site. All six appear here, with the data supplied for
+1.4--1.6; each is marked ``(= Gradiance 1.$n$)''. The index at the end says where.
+
+\subsection*{Standing assumptions}
+The chapter takes the following as known and uses them without comment.
+\begin{itemize}
+\item The arithmetic and order of $\Z$ and $\R$ (``properties of arithmetic'' in Figs.~1.3--1.6):
+for example, $y\ge1\Rightarrow y^2\ge1$, and $a\le b$, $c\ge0$ give $ac\le bc$. Even and odd
+integers, and the division of integers with remainder.
+\item The Archimedean property of $\R$: for real $x$ there is a unique integer $n$ with
+$n\le x<n+1$. This makes $\floor x$ and $\ceil x$ (\S1.2.3) well defined.
+\item Naive set theory: union, intersection, complement, subsets, ordered pairs, functions, and
+the number of elements $\card S$ of a finite set. The book never defines ``has exactly $n$
+elements''; read it as ``is in bijection with $\{1,\dots,n\}$''.
+\item Propositional logic at the level of truth tables: AND, OR, NOT, if-then.
+\item The well-ordering of the nonnegative integers. The book takes the induction principle as an
+axiom instead (\S1.4.1); Ex.~\ref{gap:induction} shows that the two are interchangeable.
+\item Sines and cosines and the Pythagorean theorem, only for Theorem~1.8. UNIX-style regular
+expressions, only as an informal example in \S1.1.2.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops many symbols ($\ge$, $\cup$,
+$\cap$, $\Sigma$, $\eps$, brackets, the sum sign). Statements were restored from the page images.
+The PDF page is the book page $+16$. The book has a few slips, each confirmed on the page image or
+forced by the mathematics. They are corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~10, box ``Statements with quantifiers'': ``set $S$ is infinite if and only if for all
+integers $n$, there exists a subset $T$ of $S$ with exactly $n$ members''. No set has a subset with
+$-1$ members; read ``for all integers $n\ge0$'' (Ex.~\ref{gap:quant}). For $n=0$ the witness
+$T=\{1,\dots,n\}$ is $\emptyset$.
+\item p.~14: the proof of Theorem~1.10 calls ``$x\in E\Rightarrow x\in F$'' the ``if'' part. The
+book has just written $E=F$ as ``$x$ is in $E$ if and only if $x$ is in $F$'', and by its own
+convention of \S1.2.3 (``$A$ if $B$'' means ``if $B$ then $A$'') that direction is the
+\emph{only-if} part. The two labels are swapped; nothing else is affected (Ex.~\ref{gap:setlaws}(d)).
+\item p.~18--19: $a\bmodop b$ is defined only for positive integers $a$, $b$, but Alleged
+Theorem~1.14 speaks of ``integers $a$ and $b$'' and the text uses ``$x\bmodop x=0$ for any
+integer~$x$''. Read ``positive integers'' throughout; Theorem~1.15 is stated that way here.
+\item p.~31: the list $\{\eps,01,10,0011,0101,1001,\dots\}$ of strings with equally many $0$'s and
+$1$'s skips $0110$, which comes between $0101$ and $1001$ in the order the list follows
+(Warm-up~\ref{wu:langs}).
+\item p.~35, Summary: ``An alphabet is any finite set of symbols'' drops the word ``nonempty'' of
+the definition in \S1.5.1. The definition in \S1.5.1 is the one used here (Ex.~\ref{gap:alph}).
+\end{itemize}
+
+%======================================================================
+\section{Why study automata theory? (\S1.1)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:switch}
+In the switch of Example~1.1 (Fig.~1.1), which state is the automaton in after $0$, $1$, $7$ and
+$100$ pushes? Draw a finite automaton for a lamp with a single button that cycles
+off $\to$ low $\to$ high $\to$ off. Which state is it in after $10$ pushes?
+\end{warmup}
+\begin{warmup}\label{wu:then}
+Run the automaton of Fig.~1.2 on the inputs $\str{the}$, $\str{then}$, $\str{thenx}$ and
+$\str{tthen}$. The figure gives each state a transition only on the next letter of $\str{then}$;
+treat a missing transition as ``the automaton halts and rejects''. Which inputs end in the
+accepting state? What exactly is the set of accepted inputs?
+\end{warmup}
+\begin{warmup}\label{wu:regex}
+Let
+\[
+R_1=\str{[A-Z][a-z]*[ ][A-Z][A-Z]},\qquad R_2=\str{[A-Z][a-z]*([ ][A-Z][a-z]*)*[ ][A-Z][A-Z]}.
+\]
+For each string, say whether $R_1$, $R_2$
+match the \emph{whole} string: \str{Ithaca NY}, \str{Palo Alto CA}, \str{A NY}, \str{ithaca NY},
+\str{Ithaca N}, \str{Ithaca\textvisiblespace\textvisiblespace NY} (two blanks), \str{NewYork NY},
+\str{San Luis Obispo CA}, \str{Ithaca NYC}. A text search reports the substrings that match. Which
+substring does a search with $R_1$ report in \str{Palo Alto CA}, \str{NewYork NY} and
+\str{Ithaca NYC}?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (finite automaton, informal)}
+A \emph{finite automaton} is at all times in one of finitely many \emph{states}. A state records the
+relevant part of the system's history. Arcs between states are labeled by \emph{inputs}; an arc
+labeled $a$ from $p$ to $q$ means that in state $p$ the input $a$ moves the system to state $q$.
+One state is the \emph{start state} (marked by an arrow labeled Start). Some states may be
+\emph{final} or \emph{accepting} (drawn with a double circle): entering one after a sequence of
+inputs signals that the sequence is ``good''. The precise definition comes in Chapter~2.
+\end{defn}
+
+The book lists four uses: design and checking of digital circuits; the lexical analyzer of a
+compiler; scanning large bodies of text for words or patterns; verifying systems with finitely
+many states, such as communication or security protocols.
+
+\begin{defn}{Example 1.1 (on/off switch)}
+Two states, \st{off} (start) and \st{on}; the input \st{Push} moves each state to the other
+(Fig.~1.1). One could make \st{on} accepting, since in that state the controlled device runs; the
+figure marks no accepting state.
+\begin{center}
+\begin{tikzpicture}
+\node[state,initial,initial text=Start] (off) {\st{off}};
+\node[state,right=of off] (on) {\st{on}};
+\path[->] (off) edge[bend left] node {\st{Push}} (on)
+          (on) edge[bend left] node {\st{Push}} (off);
+\end{tikzpicture}
+\end{center}
+\end{defn}
+
+\begin{defn}{Example 1.2 (recognizing \str{then})}
+Five states, named by the prefix of $\str{then}$ read so far: $\eps$ (start), $\str t$,
+$\str{th}$, $\str{the}$, $\str{then}$ (accepting). Each state has a transition on the next letter of
+$\str{then}$ to the state of the next longer prefix (Fig.~1.2).
+\begin{center}
+\begin{tikzpicture}[node distance=13mm]
+\node[state,initial,initial text=Start] (0) {};
+\node[state,right=of 0] (1) {\str t};
+\node[state,right=of 1] (2) {\str{th}};
+\node[state,right=of 2] (3) {\str{the}};
+\node[state,accepting,right=of 3] (4) {\str{then}};
+\path[->] (0) edge node {\str t} (1) (1) edge node {\str h} (2) (2) edge node {\str e} (3)
+  (3) edge node {\str n} (4);
+\end{tikzpicture}
+\end{center}
+\end{defn}
+
+\begin{gap}[Completing Fig.~1.2]\label{gap:then}
+Let the input alphabet be the $26$ lower-case letters.
+\begin{enumerate}[(a)]
+\item Add one \emph{dead} state so that every state has exactly one transition on every letter and
+the accepted inputs are unchanged. How many arcs does the completed automaton have? Prove that the
+completed automaton accepts exactly $\str{then}$. \emph{Hint:} first show that after reading $w$
+the automaton is in the state named $w$ if $w$ is a prefix of $\str{then}$, and in the dead state
+otherwise.
+\item A lexical analyzer scanning a stream wants to know when the input read so far \emph{ends}
+with $\str{then}$. Use the same five states, with $\str{then}$ accepting, and the rule: after
+reading $w$, be in the state named by the longest prefix of $\str{then}$ that is a suffix of $w$.
+Fill in all transitions. (Every arc goes to $\eps$ or $\str t$ unless it is one of the four arcs of
+Fig.~1.2. Why? Where do you use that the four letters of $\str{then}$ are distinct?)
+\item Prove that your automaton in (b) obeys the rule, by induction on $|w|$ (\S1.4). The step: if
+$p$ is the longest prefix of $\str{then}$ that is a suffix of $w$, then the longest one that is a
+suffix of $wa$ is a suffix of $pa$.
+\item Why would the same construction for the word $\str{tat}$ need an arc that goes to a state
+other than $\eps$ or the first state? (Find the transition from $\str{tat}$ on $\str a$.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (grammars, regular expressions, informal)}
+\emph{Grammars} describe data with recursive structure; a rule like $E\Rightarrow E+E$ says an
+expression may be two expressions joined by $+$. Context-free grammars are Chapter~5.
+\emph{Regular expressions} describe patterns of strings; in UNIX style, \str{[A-Z]} is any
+capital letter, \str{[ ]} the blank, \str{*} ``any number of'' the preceding item, and parentheses
+group. They describe exactly the patterns finite automata describe (Chapter~3).
+\end{defn}
+
+The book's example: $R_1$ of Warm-up~\ref{wu:regex} describes a capitalized word, a blank and two
+capitals (a city and state, like \str{Ithaca NY}); it misses multiword cities like
+\str{Palo Alto CA}, which $R_2$ captures.
+
+\begin{gap}[Regular expressions as sets]\label{gap:regex}
+Write $L(R)$ for the set of strings that $R$ matches in full.
+\begin{enumerate}[(a)]
+\item Prove $L(R_1)\subseteq L(R_2)$, and give a string in $L(R_2)\setminus L(R_1)$. (Take zero
+repetitions of the starred group.)
+\item Write a UNIX-style expression for a city name of one or more capitalized words, then a comma,
+a blank, and two capitals (\str{Palo Alto, CA}).
+\item Describe in words the strings of $L(R_2)$ by the number of blanks they contain. Prove: a
+string in $L(R_2)$ with $k$ blanks contains exactly $k+1$ capitalized words, the last of which is
+two capitals.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (decidable, tractable, informal)}
+\emph{Decidability} asks what a computer can do at all; problems a computer can solve are
+\emph{decidable} (Chapter~9). \emph{Intractability} asks what it can do efficiently; problems
+solvable in time bounded by a slowly growing function of the input size, usually a polynomial,
+are \emph{tractable} (Chapter~10).
+\end{defn}
+
+%======================================================================
+\section{Introduction to formal proof (\S1.2)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:hc}
+Let $H$ be ``$x\ge4$'' and $C$ be ``$2^x\ge x^2$'' (Theorem~1.3). For each integer
+$x\in\{-1,0,1,2,3,4,5,6\}$, give the truth values of $H$, $C$ and ``if $H$ then $C$''. For which
+integers $x\ge0$ is $C$ false?
+\end{warmup}
+\begin{warmup}\label{wu:forms}
+Write Theorem~1.5 in each of the four forms of \S1.2.3 (``implies'', ``only if'', ``if'',
+``whenever''). In ``an integer $n$ is even if and only if $n^2$ is even'', which implication is the
+\emph{if} part and which the \emph{only-if} part?
+\end{warmup}
+\begin{warmup}\label{wu:floor}
+Compute $\floor x$ and $\ceil x$ for $x=2.5$, $-2.5$, $3$, $-0.1$, $\pi$. For which of them is
+$\floor x=\ceil x$?
+\end{warmup}
+\begin{warmup}\label{wu:quant}
+Play the game of the quantifier box: who moves first, who wins? Variables range over $\Z$ in (a)--(d)
+and over $\{0,1\}^*$ (\S1.5) in (e)--(g).
+(a) $\forall n\,\exists m\colon m>n$. (b) $\exists m\,\forall n\colon m>n$.
+(c) $\forall n\,\exists m\colon m^2=n$. (d) $\exists n\,\forall m\colon n\le m^2$.
+(e) $\forall x\,\exists y\colon xy=yx$. (f) $\exists y\,\forall x\colon |xy|$ is even.
+(g) $\forall x\,\exists y\colon |xy|$ is even.
+\end{warmup}
+\begin{warmup}\label{wu:table}
+In the two-column style of Fig.~1.3, prove: if $x$ and $y$ are odd integers, then $x+y$ is even.
+Name the quantities first ($x=2a+1$, \dots).
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (deductive proof, hypothesis, conclusion, modus ponens)}
+A \emph{deductive proof} is a sequence of statements leading from a \emph{hypothesis} (the
+\emph{given} statements) to a \emph{conclusion}; each statement is given, or follows by an accepted
+logical principle from earlier statements. Going from $H$ to $C$ proves the theorem ``if $H$ then
+$C$'', and $C$ is \emph{deduced} from $H$. The basic rule is \emph{modus ponens}: from $H$ and
+``if $H$ then $C$'', conclude $C$. One may also combine earlier statements $A$, $B$ into ``$A$ and
+$B$''. A hypothesis with parameters is neither true nor false until values are given.
+\end{defn}
+
+\begin{result}{Theorem 1.3}
+If $x\ge4$, then $2^x\ge x^2$.
+\end{result}
+
+\begin{outline}
+(Informal; the formal proof is Example~1.17.) At $x=4$ both sides are $16$. When $x$ increases by
+$1$, the left side doubles and the right side is multiplied by $\bigl((x+1)/x\bigr)^2$. For
+$x\ge4$, $(x+1)/x\le1.25$, so the factor is at most $1.5625<2$. Hence the left side keeps growing
+faster, and the inequality, true at $x=4$, stays true \gapref{gap:thm13}. The argument steps $x$
+by $1$, so it covers only integers $x$.
+\end{outline}
+
+\begin{gap}[Theorem 1.3 made precise]\label{gap:thm13}
+\begin{enumerate}[(a)]
+\item Let $a_x=2^x/x^2$ for integers $x\ge1$. Show $a_{x+1}/a_x=2\bigl(x/(x+1)\bigr)^2$, and that
+this is $\ge 2/1.5625>1$ for $x\ge4$. Conclude that $(a_x)_{x\ge4}$ is increasing, so
+$a_x\ge a_4=1$. Which property of $\R$ turns ``$a_{x+1}>a_x$ for each $x\ge4$'' into
+``$a_x\ge a_4$ for all $x\ge4$''? (It is induction in disguise: compare Example~1.17.)
+\item Theorem~1.3 also holds for real $x\ge4$. Prove it with $f(x)=x\ln2-2\ln x$: $f(4)=0$ and
+$f'(x)>0$ for $x>2/\ln 2\approx2.885$. So a formal proof does not ``require induction'', as the
+book says; it requires some tool that passes from one point to a whole ray.
+\item Show that the integer argument does not prove the real case: knowing $2^x\ge x^2$ at
+$x=4,5,6,\dots$ says nothing about $x=4.5$.
+\item Find all real solutions of $2^x=x^2$. \emph{Check:} $x=2$, $x=4$, and one negative solution
+$x\approx-0.7667$. Use (b) and the sign of $f$ to show there are no others with $x>0$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.4}
+If $x$ is the sum of the squares of four positive integers, then $2^x\ge x^2$.
+\end{result}
+
+\begin{outline}
+(Fig.~1.3.) (1) $x=a^2+b^2+c^2+d^2$: given, with the four integers named. (2) $a,b,c,d\ge1$: given.
+(3) $a^2,b^2,c^2,d^2\ge1$: from (2) and arithmetic \gapref{gap:thm14}. (4) $x\ge4$: from (1), (3)
+and arithmetic. (5) $2^x\ge x^2$: from (4) and Theorem~1.3, by modus ponens.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.4]\label{gap:thm14}
+\begin{enumerate}[(a)]
+\item Step (3): prove $y\ge1\Rightarrow y^2\ge1$ from the order axioms ($a\le b$ and $c\ge0$ give
+$ac\le bc$). Step (4): which law adds four inequalities?
+\item Replace ``positive'' by ``nonnegative''. Show the theorem becomes false, by a counterexample.
+Is it still false with ``four integers, not all zero''? With ``three positive integers''?
+\item Theorem~1.4 uses Theorem~1.3 only for integers. Check that $x$ in Theorem~1.4 is an integer,
+so the informal (integer) proof of Theorem~1.3 suffices.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (finite, infinite, complement)}
+A set $S$ is \emph{finite} if there is an integer $n$ such that $S$ has exactly $n$ elements;
+then $\card S=n$. Otherwise $S$ is \emph{infinite}. If $S,T\subseteq U$, then $T$ is the
+\emph{complement} of $S$ with respect to $U$ if $S\cup T=U$ and $S\cap T=\emptyset$, that is,
+$T=U\setminus S$.
+\end{defn}
+
+\emph{Reduction to definitions}, the book's first piece of advice: if you are not sure how to start
+a proof, convert all terms in the hypothesis to their definitions (Fig.~1.4).
+
+\begin{result}{Theorem 1.5}
+Let $S$ be a finite subset of an infinite set $U$, and let $T$ be the complement of $S$ with respect
+to $U$. Then $T$ is infinite.
+\end{result}
+
+\begin{outline}
+Restate the givens: $\card S=n$ for an integer $n$; for no integer $p$ is $\card U=p$;
+$S\cup T=U$ and $S\cap T=\emptyset$. Argue by contradiction: suppose $T$ is finite, $\card T=m$.
+Since $S$ and $T$ are disjoint with union $U$, $\card U=\card S+\card T=n+m$
+\gapref{gap:thm15}, an integer. That contradicts the infinitude of $U$.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.5]\label{gap:thm15}
+Take ``$\card S=n$'' to mean that there is a bijection $\{1,\dots,n\}\to S$.
+\begin{enumerate}[(a)]
+\item Prove: if $S$, $T$ are finite and disjoint, then $S\cup T$ is finite and
+$\card{S\cup T}=\card S+\card T$. \emph{Hint:} glue bijections
+$f\colon\{1,\dots,n\}\to S$ and $g\colon\{1,\dots,m\}\to T$ into $h(i)=f(i)$ for $i\le n$,
+$h(i)=g(i-n)$ for $i>n$. Where is disjointness used?
+\item Show that the converse of Theorem~1.5 fails: find $U$ infinite, $S\subseteq U$ with
+$U\setminus S$ infinite and $S$ infinite.
+\item Corollary: if $U$ is infinite and $S\subseteq U$ is finite, then $U\setminus S$ is nonempty.
+Ex.~\ref{gap:quant} uses this.
+\item Prove that a subset of a finite set is finite. (Induction on $\card S$: remove one element.)
+Deduce Theorem~1.5 again, this time by contrapositive: if $T$ is finite, so is $U$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (quantifiers as a game)}
+A statement with quantifiers is a game between \emph{for-all} and \emph{there-exists}, who choose
+values in the order of the quantifiers. For-all's choices must be handled in general; there-exists
+picks one value, which may depend on earlier choices. The statement is true if the last player can
+always make an allowable choice. Order matters: ``$S$ is infinite iff for every integer $n\ge0$
+there is $T\subseteq S$ with $\card T=n$'' (the book omits ``$\ge0$'') is an alternative definition
+of infinite; ``there is $T\subseteq S$ such that for all $n$, $\card T=n$'' is false for every $S$.
+\end{defn}
+
+\begin{gap}[Quantifiers and the alternative definition of infinite]\label{gap:quant}
+\begin{enumerate}[(a)]
+\item Prove: $S$ is infinite iff for every integer $n\ge0$ there is $T\subseteq S$ with
+$\card T=n$. Only-if: induction on $n$; to go from $n$ to $n+1$, pick an element of $S\setminus T$
+(Ex.~\ref{gap:thm15}(c)). If: contrapositive. If $\card S=m$, then no subset has $m+1$ elements
+(Ex.~\ref{gap:thm15}(a),(d)).
+\item The book quantifies over ``all integers $n$''. Show that with that reading the condition is
+false for every set, so the ``alternative definition'' would make no set infinite.
+\item Write out the negation of ``$\forall n\ge0\;\exists T\,(T\subseteq S\wedge\card T=n)$'' with
+every NOT pushed inside the quantifiers. What does there-exists now have to do in the game, and
+who moves first?
+\item Prove the reversed statement ``$\exists T\subseteq S\;\forall n\ge0\colon\card T=n$'' false
+for every $S$, by showing for-all has a winning reply.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (forms of if-then; if and only if)}
+``If $H$ then $C$'' is also written: $H$ implies $C$; $H$ only if $C$; $C$ if $H$; whenever $H$
+holds, $C$ follows; $H\to C$. ``$A$ if and only if $B$'' (``$A$ iff $B$'', ``$A$ is equivalent to
+$B$'', ``$A$ exactly when $B$'', $A\leftrightarrow B$, $A\equiv B$) is two statements: the \emph{if
+part} ``if $B$ then $A$'' and the \emph{only-if part} ``if $A$ then $B$''. Both must be proved, in
+either order. A chain $A\iff C$, $C\iff B$ proves $A\iff B$ provided every link is proved in both
+directions.
+\end{defn}
+
+\begin{defn}{Example 1.6}
+Theorem~1.3 as: $x\ge4$ implies $2^x\ge x^2$; $x\ge4$ only if $2^x\ge x^2$; $2^x\ge x^2$ if
+$x\ge4$; whenever $x\ge4$, $2^x\ge x^2$ follows.
+\end{defn}
+
+The box ``How formal do proofs have to be?'' gives the standard: a proof must convince its reader.
+How much arithmetic may be assumed depends on the reader, but some things are always required:
+every step justified by givens or earlier steps, both directions of an iff, basis and inductive
+step of an induction.
+
+\begin{defn}{Definition (floor, ceiling)}
+For real $x$, $\floor x$ is the greatest integer $\le x$ and $\ceil x$ the least integer $\ge x$.
+\end{defn}
+
+\begin{result}{Theorem 1.7}
+Let $x$ be real. Then $\floor x=\ceil x$ if and only if $x$ is an integer.
+\end{result}
+
+\begin{outline}
+Only-if: by definition $\floor x\le x$ and $\ceil x\ge x$. Substituting $\ceil x$ for $\floor x$ in
+the first gives $\ceil x\le x$. So $\ceil x=x$, and $\ceil x$ is an integer. If: when $x$ is an
+integer, $x$ itself is the greatest integer $\le x$ and the least integer $\ge x$
+\gapref{gap:floor}.
+\end{outline}
+
+\begin{gap}[Floor and ceiling]\label{gap:floor}
+\begin{enumerate}[(a)]
+\item Show that $\floor x$ is the unique integer $n$ with $n\le x<n+1$ and $\ceil x$ the unique
+integer $m$ with $m-1<x\le m$. (This is where the Archimedean property is used.)
+\item Prove $\ceil x=-\floor{-x}$.
+\item Prove that $\ceil x-\floor x\in\{0,1\}$, with $0$ exactly when $x\in\Z$. This reproves
+Theorem~1.7 as a chain of equivalences; check each link in both directions.
+\item For $n\in\Z$, prove $\floor{x+n}=\floor x+n$ and $\floor{n/2}+\ceil{n/2}=n$.
+\item For positive integers $a$, $b$, prove $\ceil{a/b}=\floor{(a+b-1)/b}$. (Write $a=qb+r$ with
+$0\le r<b$ and split into $r=0$ and $r>0$.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.8}
+$\sin^2\theta+\cos^2\theta=1$.
+\end{result}
+
+\begin{outline}
+The theorem has a hidden hypothesis: everything needed to interpret it, here ``$\theta$ is an
+angle, and sine and cosine have their usual meaning''. In if-then form: if $\theta$ is an angle,
+then $\sin^2\theta+\cos^2\theta=1$. It follows from the definitions and the Pythagorean theorem.
+\end{outline}
+
+\begin{gap}[Hidden hypotheses and chains of equivalences]\label{gap:hidden}
+\begin{enumerate}[(a)]
+\item State the hidden hypotheses of: $\Sigma^0=\{\eps\}$ (Example~1.24); ``$|xy|=|x|+|y|$''
+(Ex.~\ref{gap:strings}); Theorem~1.21; Theorem~1.22.
+\item For integers $n$, prove that ``$n$ is even'', ``$n^2$ is even'' and ``$n^3$ is even'' are
+equivalent, by proving a \emph{cycle} of three implications. Explain why a cycle
+$A\Rightarrow B\Rightarrow C\Rightarrow A$ proves all six implications, while a chain
+$A\Rightarrow B\Rightarrow C$ does not.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Additional forms of proof (\S1.3)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:converse}
+Give the contrapositive and the converse of each statement, and say which of the three are true.
+(a) If $x\ge4$, then $2^x\ge x^2$ ($x$ an integer).
+(b) If a binary string has odd length, then it does not have equally many $0$'s and $1$'s.
+(c) If $n$ is prime, then $n$ is odd.
+\end{warmup}
+\begin{warmup}\label{wu:truth}
+Fill in the four rows (cases (1)--(4) of \S1.3.2) of a truth table with columns $H$, $C$,
+``if $H$ then $C$'', ``if not $C$ then not $H$'', ``if $C$ then $H$'' and ``$H$ and not $C$''.
+\end{warmup}
+\begin{warmup}\label{wu:mod}
+Compute $a\bmodop b$ for $(a,b)=(8,3)$, $(3,8)$, $(9,3)$, $(5,5)$, $(17,4)$, $(4,17)$.
+\end{warmup}
+\begin{warmup}\label{wu:counter}
+Give a counterexample to each:
+(a) every binary string of even length has equally many $0$'s and $1$'s;
+(b) for strings $x$, $y$, if $xy=yx$ then $x=y$;
+(c) $n^2+n+41$ is prime for every integer $n\ge0$;
+(d) for all sets, $R\cup(S\cap T)=(R\cup S)\cap T$.
+\end{warmup}
+\begin{warmup}[= Gradiance 1.1, 1.2]\label{wu:gradiance12}
+Let $P$ be the statement $A\wedge\neg B\to C\vee\neg D$. Write its contrapositive, pushing NOTs down
+to the atoms $A,\dots,D$. To prove $P$ by contradiction, what do we assume, and what must we derive?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (set equality)}
+For set expressions $E$ and $F$, $E=F$ means: $x$ is in $E$ if and only if $x$ is in $F$. It is
+proved by proving ``if $x\in E$ then $x\in F$'' and ``if $x\in F$ then $x\in E$''. Other phrasing:
+the elements of $E$ are \emph{all and only} the elements of $F$.
+\end{defn}
+
+\begin{defn}{Example 1.9}
+The commutative law of union, $R\cup S=S\cup R$, is a set equality with $E=R\cup S$ and
+$F=S\cup R$.
+\end{defn}
+
+\begin{result}{Theorem 1.10 (Distributive law of union over intersection)}
+$R\cup(S\cap T)=(R\cup S)\cap(R\cup T)$.
+\end{result}
+
+\begin{outline}
+Let $E$, $F$ be the left and right sides. $E\subseteq F$ (Fig.~1.5; the book calls this the
+``if'' part, see Text notes): $x\in R$ or $x\in S\cap T$; so $x\in R$ or ($x\in S$ and $x\in T$);
+in either case $x\in R\cup S$ and $x\in R\cup T$; so $x\in F$. $F\subseteq E$ (Fig.~1.6): $x\in
+R\cup S$ and $x\in R\cup T$; ``by reasoning about unions'' $x\in R$ or $x$ is in both $S$ and $T$
+\gapref{gap:setlaws}; so $x\in R\cup(S\cap T)$.
+\end{outline}
+
+\begin{gap}[Set equalities in two-column form]\label{gap:setlaws}
+Use the format of Figs.~1.5 and 1.6: numbered statements, each with its justification.
+\begin{enumerate}[(a)]
+\item Expand step (4) of Fig.~1.6 into a case analysis: case $x\in R$; case $x\notin R$, where
+(2) and (3) force $x\in S$ and $x\in T$.
+\item Prove $R\cap(S\cup T)=(R\cap S)\cup(R\cap T)$.
+\item (De Morgan) For $S,T\subseteq U$ and complements taken in $U$, prove
+$U\setminus(S\cup T)=(U\setminus S)\cap(U\setminus T)$, proving one inclusion directly and the other
+in the contrapositive form of \S1.3.2: if $x\notin E$ then $x\notin F$.
+\item Theorem~1.10 is ``$x\in E$ if and only if $x\in F$''. By the convention of \S1.2.3, which
+inclusion is the \emph{if} part? Compare with the labels of Figs.~1.5 and 1.6.
+\item Prove or disprove: $R\setminus(S\cup T)=(R\setminus S)\setminus T$;
+$R\setminus(S\cap T)=(R\setminus S)\cap(R\setminus T)$. Repair the false one.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (contrapositive, converse)}
+The \emph{contrapositive} of ``if $H$ then $C$'' is ``if not $C$ then not $H$''; it is logically
+equivalent to the original: both are false only in the case $H$ true, $C$ false. The
+\emph{converse} is ``if $C$ then $H$''; it is not equivalent. The two parts of an iff are a
+statement and its converse. For $E=F$, one may prove ``if $x\in E$ then $x\in F$, and if $x\notin E$
+then $x\notin F$''.
+\end{defn}
+
+\begin{defn}{Example 1.11}
+The contrapositive of Theorem~1.3 is ``if not $2^x\ge x^2$, then not $x\ge4$'', that is, ``if
+$2^x<x^2$ then $x<4$''.
+\end{defn}
+
+\begin{defn}{Definition (proof by contradiction)}
+To prove ``if $H$ then $C$'', prove ``$H$ and not $C$ implies falsehood'': assume $H$ and the
+negation of $C$, and derive something known to be false. This rules out the only case, $H$ true and
+$C$ false, in which ``if $H$ then $C$'' is false.
+\end{defn}
+
+\begin{defn}{Example 1.12}
+Theorem~1.5 was proved this way: from $H$ (``$U$ infinite, $S\subseteq U$ finite, $T$ its
+complement'') and not $C$ (``$T$ finite'') the proof derived ``$U$ is finite'', and with ``$U$ is
+infinite'' from $H$ that is $p$ and not $p$, which is false.
+\end{defn}
+
+\begin{gap}[Contrapositive and contradiction in practice]\label{gap:contra}
+\begin{enumerate}[(a)]
+\item Prove by contrapositive: if $n^2$ is odd, then $n$ is odd. Then: if $n^2$ is even, then $n$
+is even. Which of these is the converse of ``if $n$ is even, then $n^2$ is even''?
+\item Prove by contrapositive (b) of Warm-up~\ref{wu:converse}, using $|w|=\nz0w+\nz1w$, where
+$\nz aw$ is the number of $a$'s in $w$.
+\item Prove by contradiction that $\{0,1\}^*$ (\S1.5) is infinite: if it had $n$ elements, consider
+$\str0^{n}$ and the strings $\eps,\str0,\dots,\str0^{n}$.
+\item (Preview of the pumping lemma.) An automaton with $k$ states reads a string of length $k$ and
+so passes through $k+1$ states, counting the start. Prove by contradiction that some state occurs
+twice. Which fact about finite sets is the contradiction?
+\item (Gradiance 1.2 as a theorem.) Check by truth table that $A\wedge\neg B\to C\vee\neg D$ is
+equivalent to its contrapositive, and to ``$A\wedge\neg B\wedge\neg C\wedge D$ implies false''.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (counterexample; observation)}
+A theorem is a statement with infinitely many cases; a statement without parameters, or with
+finitely many cases, is an \emph{observation}. One case in which an alleged theorem fails, a
+\emph{counterexample}, shows it is not a theorem.
+\end{defn}
+
+\begin{result}{Alleged Theorem 1.13}
+All primes are odd.
+\end{result}
+
+\begin{outline}
+Disproof: $2$ is prime and even.
+\end{outline}
+
+\begin{defn}{Definition ($a\bmodop b$)}
+For positive integers $a$, $b$, $a\bmodop b$ is the remainder of $a$ divided by $b$: the unique
+integer $r$ with $0\le r\le b-1$ and $a=qb+r$ for some integer $q$. For example $8\bmodop3=2$ and
+$9\bmodop3=0$.
+\end{defn}
+
+\begin{result}{Alleged Theorem 1.14}
+There is no pair of positive integers $a$, $b$ with $a\bmodop b=b\bmodop a$.
+\end{result}
+
+\begin{outline}
+By symmetry it suffices to treat $a<b$, but the case $a=b$ must not be forgotten. If $a<b$, then
+$a\bmodop b=a$ ($q=0$, $r=a$) and $b\bmodop a<a$, so the two differ; by symmetry also when $b<a$.
+But $x\bmodop x=0$, so $a=b=2$ gives $a\bmodop b=b\bmodop a=0$: a disproof.
+\end{outline}
+
+\begin{result}{Theorem 1.15}
+For positive integers $a$, $b$: $a\bmodop b=b\bmodop a$ if and only if $a=b$.
+\end{result}
+
+\begin{outline}
+If: $x\bmodop x=0$. Only-if, by contradiction: assume $a\bmodop b=b\bmodop a$ and $a\ne b$. If
+$a<b$, then $a\bmodop b=a>b\bmodop a$, a contradiction; the case $b<a$ is symmetric
+\gapref{gap:mod}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.15; counterexample and repair]\label{gap:mod}
+\begin{enumerate}[(a)]
+\item ``By symmetry'': state the exact statement obtained from ``if $a<b$ then
+$a\bmodop b\ne b\bmodop a$'' by exchanging the names $a$, $b$, and explain why it covers $b<a$.
+\item Prove $a\bmodop b=a$ iff $a<b$, and $a\bmodop b<b$ always. Which of these does the proof of
+Theorem~1.15 use?
+\item Prove $(a\bmodop n+b\bmodop n)\bmodop n=(a+b)\bmodop n$ for positive $a,b,n$.
+\item (Repairing an alleged theorem, as with 1.14 $\to$ 1.15.) ``For every positive integer $n$,
+$2^n>n^2$.'' Find every counterexample (\emph{Check:} $n=2,3,4$), state the correct theorem, and
+prove it by induction (\S1.4; compare Example~1.17).
+\item Alleged: ``if $n$ is odd and $n\ge3$, then $n$ is prime.'' Find the smallest counterexample.
+Is ``$n^2+n+41$ is prime for $0\le n\le39$'' a theorem or an observation in the book's sense?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Inductive proofs (\S1.4)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:sum}
+Expand $(n+1)(n+2)\bigl(2(n+1)+1\bigr)$ and check (1.4). Check (1.6) by expanding its left side.
+Compute $\sum_{i=1}^{10}i^2$ both directly and by (1.1).
+\end{warmup}
+\begin{warmup}[= Gradiance 1.3]\label{wu:gradiance13}
+$S(n)$: if $n\ge2$, then $2+3+\dots+n=(n+2)(n-1)/2$. Using
+$2+3+\dots+(n+1)=(2+\dots+n)+(n+1)$, write the equality that must be verified in the inductive step,
+and verify it. Check the basis.
+\end{warmup}
+\begin{warmup}\label{wu:35}
+Follow the inductive step of Example~1.18 to write each of $11,\dots,20$ as a sum of $3$'s and
+$5$'s, starting from the three bases. Which positive integers are \emph{not} sums of $3$'s and
+$5$'s? Of $4$'s and $7$'s?
+\end{warmup}
+\begin{warmup}\label{wu:expr}
+Using Example~1.20, give a sequence of expressions, each from earlier ones by one rule, ending in
+$2*(x+2)+y$. Which of these are expressions: $((x))$, $x+*2$, $()$, $(x+2$? Count left and right
+parentheses in each expression of your sequence.
+\end{warmup}
+\begin{warmup}\label{wu:tree}
+Build a tree by the rule of Example~1.19 from a root and three subtrees: a single node; a root with
+two single-node subtrees; a root with one subtree that is a root with one single node. Count its
+nodes and edges, and check against Theorem~1.21.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (induction on integers)}
+To prove $S(n)$ for all $n\ge i$: prove the \emph{basis} $S(i)$, and the \emph{inductive step}: for
+$n\ge i$, $S(n)$ implies $S(n+1)$. The \emph{induction principle} (taken as an axiom): if $S(i)$
+holds and for all $n\ge i$ $S(n)$ implies $S(n+1)$, then $S(n)$ holds for all $n\ge i$.
+\end{defn}
+
+The book's justification: if $S$ failed somewhere, take the least $j\ge i$ with $S(j)$ false; $j\ne
+i$ by the basis, so $S(j-1)$ holds, and the inductive step gives $S(j)$. The book points out the
+circle: the existence of a least $j$ is itself proved by induction. Ex.~\ref{gap:induction} makes
+this precise. A sum whose upper limit is below its lower limit is empty and equals $0$.
+
+\begin{result}{Theorem 1.16}
+For all $n\ge0$,
+\[
+\sum_{i=1}^{n}i^2=\frac{n(n+1)(2n+1)}{6}.\tag{1.1}
+\]
+\end{result}
+
+\begin{outline}
+Basis $n=0$: both sides are $0$ (empty sum). Induction: assume (1.1) for $n\ge0$; prove
+\[
+\sum_{i=1}^{[n+1]}i^2=\frac{[n+1]([n+1]+1)(2[n+1]+1)}{6}.\tag{1.2}
+\]
+Expanded, (1.1) and (1.2) read
+\begin{gather}
+\textstyle\sum_{i=1}^{n}i^2=(2n^3+3n^2+n)/6,\tag{1.3}\\
+\textstyle\sum_{i=1}^{n+1}i^2=(2n^3+9n^2+13n+6)/6.\tag{1.4}
+\end{gather}
+Split off the last term,
+\begin{gather}
+\textstyle\bigl(\sum_{i=1}^{n}i^2\bigr)+(n+1)^2=(2n^3+9n^2+13n+6)/6,\tag{1.5}\\
+(2n^3+3n^2+n)/6+(n^2+2n+1)=(2n^3+9n^2+13n+6)/6,\tag{1.6}
+\end{gather}
+using (1.3), and (1.6) is polynomial algebra \gapref{gap:sums}.
+\end{outline}
+
+\begin{defn}{Example 1.17 (Theorem 1.3 by induction)}
+$S(x)$: $2^x\ge x^2$, for integers $x\ge4$. Basis: $2^4=4^2=16$. Induction: assume $2^x\ge x^2$ with
+$x\ge4$. Then $2^{x+1}=2\cdot2^x\ge2x^2$, and it suffices to show
+\[
+2x^2\ge(x+1)^2,\tag{1.7}
+\]
+which simplifies to
+\[
+x^2\ge2x+1,\tag{1.8}
+\]
+and, dividing by $x$,
+\[
+x\ge2+\tfrac1x.\tag{1.9}
+\]
+For $x\ge4$ the left side is $\ge4$ and the right side $\le2.25$. So (1.9), (1.8), (1.7) hold, and
+$2^{x+1}\ge2x^2\ge(x+1)^2$ by transitivity of $\ge$. The statement is false for $x=3$.
+\end{defn}
+
+\begin{gap}[Sums and inequalities by induction]\label{gap:sums}
+\begin{enumerate}[(a)]
+\item Do the algebra of (1.6). Example~1.17 passes from (1.7) to (1.9) by simplifying and dividing:
+check that each step is reversible for $x\ge4$, which is what the proof needs. (The proof uses
+(1.9) $\Rightarrow$ (1.7), the opposite of the direction in which it is written.)
+\item Prove $\sum_{i=1}^n i=n(n+1)/2$ and $\sum_{i=1}^n i^3=\bigl(n(n+1)/2\bigr)^2$.
+\item Prove $\sum_{i=0}^{n}2^i=2^{n+1}-1$ and $\sum_{i=1}^n i\,2^i=(n-1)2^{n+1}+2$.
+\item Prove $2^n\ge n^3$ for $n\ge10$. Show that $10$ is the least basis that works, and find the
+largest $n$ with $2^n<n^3$. \emph{Check:} it fails for $n=2,\dots,9$. (The ratio
+$((n+1)/n)^3\le1.331<2$ for $n\ge10$.)
+\item Prove $n!\ge2^n$ for $n\ge4$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The induction principle and least counterexamples]\label{gap:induction}
+\begin{enumerate}[(a)]
+\item The book's argument shows: the well-ordering principle (every nonempty set of integers $\ge i$
+has a least element) implies the induction principle. Write it out as a proof by contradiction.
+\item Conversely, prove well-ordering from induction. Let $A$ be a set of integers $\ge i$ with no
+least element; prove by induction on $n$ the statement $T(n)$: ``none of $i,i+1,\dots,n$ is in
+$A$''. Conclude $A=\emptyset$. So the ``subtle flaw'' is not a flaw but an equivalence of axioms.
+\item Spot the error. ``Claim: all binary strings of the same length are equal. Induction on the
+length $n$. Basis $n=0$: only $\eps$. Step: let $u$, $v$ have length $n+1$. Write $u=ax$, $v=by$
+and also $u=x'a'$, $v=y'b'$ with symbols $a,b,a',b'$. By hypothesis $x=y$ and $x'=y'$, so \dots''
+Find the first value of $n$ for which the step fails, and the false sentence.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (more general integer inductions)}
+Two generalizations: several basis cases $S(i),S(i+1),\dots,S(j)$; and an inductive step that
+proves $S(n+1)$ from all of $S(i),\dots,S(n)$, where with bases up to $S(j)$ one may assume $n\ge j$.
+The conclusion is again $S(n)$ for all $n\ge i$. (This is \emph{strong} or \emph{complete}
+induction.) The nonnegative integers are themselves recursively defined: $0$ is an integer, and if
+$n$ is one, so is $n+1$.
+\end{defn}
+
+\begin{defn}{Example 1.18}
+$S(n)$: if $n\ge8$, then $n$ is a sum of $3$'s and $5$'s. ($7$ is not.) Bases: $8=3+5$,
+$9=3+3+3$, $10=5+5$. Step: let $n\ge10$ and assume $S(8),\dots,S(n)$. Then $n-2\ge8$, so
+$n-2=3a+5b$ and $n+1=3(a+1)+5b$.
+\end{defn}
+
+\begin{gap}[Strong induction]\label{gap:strong}
+\begin{enumerate}[(a)]
+\item Derive the general scheme from the induction principle: apply the principle with basis $j$ to
+$T(n)$: ``$S(i),S(i+1),\dots,S(n)$ all hold''.
+\item In Example~1.18, the step uses only $S(n-2)$. Why are three bases needed, and why must the
+step assume $n\ge10$ rather than $n\ge8$?
+\item Prove that every $n\ge12$ is a sum of $4$'s and $5$'s. Which positive integers are not?
+\item Prove $7$ is not a sum of $3$'s and $5$'s, by checking cases. Then prove: if $a$, $b\ge1$ and
+$n$ is a sum of $a$'s and $b$'s in which both occur, $n\ge a+b$.
+\item Every integer $n\ge2$ is a product of primes. Which form of induction does the usual proof
+need, and why does the simple form not suffice?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (recursive definition; structural induction)}
+A recursive definition has a basis (elementary structures) and an inductive step (structures built
+from previously defined ones). \emph{Structural induction} proves $S(X)$ for every defined structure
+$X$: prove $S(X)$ for the basis structures; and for $X$ built from $Y_1,\dots,Y_k$, prove $S(X)$
+assuming $S(Y_1),\dots,S(Y_k)$. Like the induction principle, its validity is taken as an axiom;
+informally it is a strong induction along the order in which the definition produces structures
+(box ``Intuition behind structural induction'', Ex.~\ref{gap:structural}(e)).
+\end{defn}
+
+\begin{defn}{Example 1.19 (trees)}
+Basis: a single node is a tree, and it is the root. Induction: if $T_1,\dots,T_k$ are trees, form a
+new tree from a new node $N$ (its root), copies of $T_1,\dots,T_k$, and edges from $N$ to the roots
+of $T_1,\dots,T_k$ (Fig.~1.7).
+\end{defn}
+
+\begin{defn}{Example 1.20 (expressions)}
+Basis: any number or letter (variable) is an expression. Induction: if $E$, $F$ are expressions,
+so are $E+F$, $E*F$ and $(E)$. For example $2$, $x$, $x+2$, $(x+2)$, $2*(x+2)$.
+\end{defn}
+
+\begin{result}{Theorem 1.21}
+Every tree has one more node than it has edges.
+\end{result}
+
+\begin{outline}
+$S(T)$: if $T$ has $n$ nodes and $e$ edges, then $n=e+1$. Basis: one node, no edges. Induction: let
+$T$ be built from $N$ and $T_1,\dots,T_k$, where $T_i$ has $n_i=e_i+1$ nodes. $T$ has
+$1+n_1+\dots+n_k$ nodes and
+\[
+k+e_1+e_2+\dots+e_k\tag{1.10}
+\]
+edges. Substituting $n_i=e_i+1$, the number of nodes is
+\[
+1+[e_1+1]+[e_2+1]+\dots+[e_k+1]\tag{1.11}
+\]
+\[
+=k+1+e_1+e_2+\dots+e_k,\tag{1.12}
+\]
+one more than (1.10) \gapref{gap:structural}.
+\end{outline}
+
+\begin{result}{Theorem 1.22}
+Every expression has an equal number of left and right parentheses.
+\end{result}
+
+\begin{outline}
+Basis: a number or variable has $0$ of each. Induction: let $E$ have $n$ of each and $F$ have $m$ of
+each. Then $E+F$ and $E*F$ have $n+m$ of each, and $(E)$ has $n+1$ of each.
+\end{outline}
+
+\begin{gap}[Structural induction on trees and expressions]\label{gap:structural}
+\begin{enumerate}[(a)]
+\item In Example~1.19, what does the inductive step give when $k=0$? Check that Theorem~1.21's
+inductive step still works then, so the basis is a special case of the step. Where does the proof
+use that the copies of $T_1,\dots,T_k$ share no nodes?
+\item Call a node with no children a \emph{leaf}. A tree is \emph{full binary} if every non-leaf has
+exactly two children; define such trees recursively (basis: one node; step: $k=2$). Prove: a full
+binary tree with $\ell$ leaves has $\ell-1$ non-leaves.
+\item Define the height $h$ of a tree recursively ($0$ for a single node; $1+\max h(T_i)$). Prove
+that a tree in which every node has at most $2$ children, of height $h$, has at most $2^{h+1}-1$
+nodes.
+\item For expressions (Example~1.20), count each number or variable as one symbol. Prove by
+structural induction: (i) every expression has odd length; (ii) the number of operands is one more
+than the number of operators $+$, $*$; (iii) every prefix of an expression has at least as many
+left as right parentheses. Use (iii) to show that $x+)($ is not an expression, though it has
+equally many of each.
+\item (The box ``Intuition behind structural induction''.) Define the \emph{rank} of an expression
+as the least number of rule applications (basis or inductive) needed to produce it. Show that the
+rank of $E$ and of $F$ is less than that of $E+F$, $E*F$, $(E)$, and deduce structural induction for
+expressions from strong induction on the rank.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (mutual induction)}
+To prove statements $S_1(n),\dots,S_k(n)$ together, prove each one separately in the basis and in
+the inductive step, where the step for $S_j(n+1)$ may use all of $S_1(n),\dots,S_k(n)$. If the
+statements are iffs, prove both directions of each in the basis and in the step. (Formally this is
+ordinary induction on $S_1(n)\wedge\dots\wedge S_k(n)$.)
+\end{defn}
+
+\begin{defn}{Example 1.23 (the switch, by mutual induction)}
+For the automaton of Fig.~1.8 (= Fig.~1.1):
+\begin{itemize}
+\item[$S_1(n)$:] the automaton is in state \st{off} after $n$ pushes iff $n$ is even;
+\item[$S_2(n)$:] the automaton is in state \st{on} after $n$ pushes iff $n$ is odd.
+\end{itemize}
+Neither follows from the other unless one knows that the automaton is in exactly one state, and
+that must itself be proved. The proof uses: $n\pm1$ is odd for even $n$ and even for odd $n$.
+Basis $n=0$, four cases. $S_1$ if: $0$ is even and the automaton starts in \st{off}. $S_1$ only-if:
+$0$ is even. $S_2$ if: the hypothesis ``$0$ is odd'' is false, so the implication holds. $S_2$
+only-if: being in \st{on} after $0$ pushes is false, since reaching \st{on} needs an arc labeled
+\st{Push}. Induction, four cases. $S_1(n+1)$ if: $n+1$ even, so $n$ odd, so by $S_2(n)$ (if) the
+automaton is in \st{on} after $n$ pushes, and the arc \st{on} $\to$ \st{off} gives \st{off} after
+$n+1$. $S_1(n+1)$ only-if: the only arc into \st{off} comes from \st{on}, so after $n$ pushes the
+automaton was in \st{on}; by $S_2(n)$ (only-if) $n$ is odd, so $n+1$ is even. $S_2(n+1)$, both
+directions: the same with $S_1$, $S_2$ and odd, even exchanged \gapref{gap:mutual}.
+\end{defn}
+
+\begin{gap}[Filling in Example 1.23]\label{gap:mutual}
+\begin{enumerate}[(a)]
+\item Write out the two cases of $S_2(n+1)$ that the book leaves to the reader.
+\item Deduce from $S_1(n)$ and $S_2(n)$ that after $n$ pushes the automaton is in exactly one of
+\st{off}, \st{on}. (The book says this ``must be proved as part of the mutual induction'' but never
+states the step. Is it a consequence, or does it need its own induction?)
+\item The only-if cases use the phrase ``the only way to get to \st{off} after one or more moves
+is to be in \st{on} and receive \st{Push}''. That is a statement about the transition rule. State
+the transition rule as a function $\delta\colon\{\st{off},\st{on}\}\to\{\st{off},\st{on}\}$, define
+``the state after $n$ pushes'' recursively by $q_0=\st{off}$, $q_{n+1}=\delta(q_n)$, and redo the
+proof of $S_1$, $S_2$ in these terms. Which cases become shorter? (With a function, the automaton is
+in exactly one state by definition. Chapter~2 makes this the definition of a DFA.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proving what an automaton does]\label{gap:automata}
+In each part, define the state after reading $w$ recursively by $q(\eps)=$ start state and
+$q(wa)=\delta(q(w),a)$, and prove one statement per state by mutual induction on $|w|$ (the step
+goes from $w$ to $wa$). Use $\nz aw$ for the number of $a$'s in $w$.
+\begin{enumerate}[(a)]
+\item The lamp of Warm-up~\ref{wu:switch}: states \st{off}, \st{low}, \st{high}. Prove: after $n$
+pushes the lamp is in \st{off}, \st{low}, \st{high} iff $n\bmodop3$ (with $0\bmodop3=0$) is $0$,
+$1$, $2$ respectively.
+\item Over $\{0,1\}$: states $E$ (start) and $O$, with $\delta(E,0)=E$, $\delta(E,1)=O$,
+$\delta(O,0)=O$, $\delta(O,1)=E$. Prove: $q(w)=E$ iff $\nz1w$ is even, and $q(w)=O$ iff $\nz1w$ is
+odd.
+\item Over $\{0,1\}$: states $A$ (start), $B$, $D$ with $\delta(A,0)=A$, $\delta(A,1)=B$,
+$\delta(B,0)=A$, $\delta(B,1)=D$, $\delta(D,0)=\delta(D,1)=D$. Find and prove the three statements:
+$q(w)=A$ iff $w$ contains no $\str{11}$ and does not end in $\str1$; $q(w)=B$ iff \dots; $q(w)=D$ iff
+\dots. Which language does the automaton accept if $A$ and $B$ are accepting?
+\item Design an automaton over $\{0,1\}$ whose state after $w$ is the value of $w$ as a binary
+number modulo $3$ ($\eps$ has value $0$). \emph{Hint:} the value of $wa$ is twice the value of $w$
+plus $a$. Prove the claim by induction on $|w|$. Is $\str{10110}$ accepted if state $0$ is
+accepting?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The central concepts of automata theory (\S1.5)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:sigmak}
+For $\Sigma=\{a,b,c\}$, list $\Sigma^2$ and give $|\Sigma^3|$. List the strings of $\{0,1\}^*$ of
+length at most $2$. How many strings of length at most $5$ does $\{0,1\}^*$ have?
+\end{warmup}
+\begin{warmup}[includes Gradiance 1.4, 1.5]\label{wu:concat}
+Let $x=\str{01101}$, $y=\str{110}$. Compute $|x|$, $|y|$, $xy$, $yx$, $|xyx|$, $x\eps y$, and
+the reversal $\rev x$ ($x$ written backwards). Is $xy=yx$?
+\end{warmup}
+\begin{warmup}[includes Gradiance 1.6]\label{wu:lp}
+Read binary strings as base-$2$ integers. For each of $\str{11101}$, $\str{0011101}$, $\str{1001}$,
+$\str{10111}$, $\str{1}$, $\str{10110}$, $\str{1111111}$, decide membership in: $L_p$ (binary
+representations of primes, Example~1.26), the even numbers, the powers of $2$, the multiples of
+$11$, and the palindromes (strings equal to their reversal, regardless of value).
+\end{warmup}
+\begin{warmup}\label{wu:langs}
+List the strings of length at most $4$ with equally many $0$'s and $1$'s, in order of length and
+then alphabetically, and compare with the book's list. List the strings of length at most $3$ in
+$\{0^i1^j\mid0\le i\le j\}$. Give a set-former for $\{\eps,\str{01},\str{0011},\str{000111},\dots\}$.
+\end{warmup}
+\begin{warmup}\label{wu:empty}
+How many strings do $\emptyset$, $\{\eps\}$ and $\{\eps,\str{0}\}$ contain? Over $\Sigma=\{0,1\}$,
+which are languages: $\emptyset$, $\{\eps\}$, $\{0,1,2\}$, $\{0,00,000,\dots\}$, $\Sigma^*$,
+$\Sigma$ (read as a set of strings of length $1$)?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (alphabet, string, empty string, length)}
+An \emph{alphabet} is a finite, nonempty set of \emph{symbols}, usually written $\Sigma$; e.g.\
+$\{0,1\}$ (binary), $\{a,\dots,z\}$, the ASCII characters. A \emph{string} (or \emph{word}) is a
+finite sequence of symbols from an alphabet. The \emph{empty string} $\eps$ has no symbols and is a
+string over every alphabet. The \emph{length} $|w|$ is the number of positions in $w$:
+$|\str{011}|=3$, $|\eps|=0$. ($\str{01101}$ has two symbols but length $5$.) Convention: $a,b,c$ or
+digits denote symbols; $w,x,y,z$ denote strings.
+\end{defn}
+
+\begin{defn}{Definition (powers of an alphabet; $\Sigma^*$, $\Sigma^+$)}
+$\Sigma^k$ is the set of strings of length $k$ over $\Sigma$. $\Sigma^*=\Sigma^0\cup\Sigma^1\cup
+\Sigma^2\cup\cdots$ is the set of all strings over $\Sigma$, and $\Sigma^+=\Sigma^1\cup\Sigma^2\cup
+\cdots$ the set of nonempty strings. So $\Sigma^*=\Sigma^+\cup\{\eps\}$.
+\end{defn}
+
+\begin{defn}{Example 1.24}
+$\Sigma^0=\{\eps\}$ for every $\Sigma$. For $\Sigma=\{0,1\}$: $\Sigma^1=\{0,1\}$,
+$\Sigma^2=\{00,01,10,11\}$, $\Sigma^3=\{000,\dots,111\}$. The alphabet $\Sigma$ (a set of symbols)
+and $\Sigma^1$ (a set of strings of length $1$) are different objects written the same way; context
+decides.
+\end{defn}
+
+\begin{defn}{Definition (concatenation)}
+For $x=a_1\cdots a_i$ and $y=b_1\cdots b_j$, the \emph{concatenation} is
+$xy=a_1\cdots a_ib_1\cdots b_j$, of length $i+j$.
+\end{defn}
+
+\begin{defn}{Example 1.25}
+$x=\str{01101}$, $y=\str{110}$: $xy=\str{01101110}$, $yx=\str{11001101}$. For every $w$,
+$\eps w=w\eps=w$: $\eps$ is the identity for concatenation.
+\end{defn}
+
+\begin{gap}[Strings defined recursively]\label{gap:strings}
+To prove things about strings by structural induction, define $\Sigma^*$ recursively. Basis:
+$\eps\in\Sigma^*$. Induction: if $w\in\Sigma^*$ and $a\in\Sigma$, then $wa\in\Sigma^*$. Define
+$|\eps|=0$, $|wa|=|w|+1$; and concatenation by recursion on the second argument: $x\eps=x$,
+$x(ya)=(xy)a$.
+\begin{enumerate}[(a)]
+\item Prove $|xy|=|x|+|y|$ (induction on $y$).
+\item Prove $(xy)z=x(yz)$ (induction on $z$).
+\item $x\eps=x$ holds by definition. Prove $\eps x=x$; it needs an induction.
+\item Prove right cancellation, $xz=yz\Rightarrow x=y$, and left cancellation,
+$zx=zy\Rightarrow x=y$. (For the second, use that $wa=w'a'$ implies $w=w'$ and $a=a'$, which is
+part of what ``recursively defined'' means: each nonempty string arises in exactly one way.)
+\item Prove: if $xy=x$ then $y=\eps$. (Use (a).)
+\item Prove $|\Sigma^k|=|\Sigma|^k$, by induction on $k$, using the bijection
+$\Sigma^k\times\Sigma\to\Sigma^{k+1}$, $(w,a)\mapsto wa$. Deduce that $\{0,1\}^*$ has $2^{n+1}-1$
+strings of length at most $n$ (Ex.~\ref{gap:sums}(c)), and $(m^{n+1}-1)/(m-1)$ for $|\Sigma|=m\ge2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Reversal and palindromes]\label{gap:rev}
+Define $\rev\eps=\eps$ and $\rev{(wa)}=a\rev w$.
+\begin{enumerate}[(a)]
+\item Prove $\rev{(xy)}=\rev y\rev x$ and $\rev{(\rev w)}=w$. (Induction on $y$, resp.\ $w$; the
+second uses the first.)
+\item Define palindromes recursively: $\eps$ and each symbol $a$ are palindromes; if $w$ is one, so
+is $awa$. Prove $w$ is a palindrome iff $w=\rev w$. Only-if: structural induction. If: strong
+induction on $|w|$; a string of length $\ge2$ with $w=\rev w$ begins and ends with the same symbol.
+\item How many palindromes of length $n$ are there over an alphabet of $m$ symbols?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Commuting strings: counterexample and repair]\label{gap:commute}
+Warm-up~\ref{wu:counter}(b) refutes ``$xy=yx\Rightarrow x=y$''. Here is the corrected theorem: $xy=yx$
+if and only if $x=z^i$ and $y=z^j$ for some string $z$ and integers $i,j\ge0$.
+\begin{enumerate}[(a)]
+\item Prove the if part (use Ex.~\ref{gap:strings}(b)).
+\item Prove the only-if part by strong induction on $|x|+|y|$. If $x=\eps$ or $y=\eps$ it is
+clear. If $|x|\le|y|$, then $xy=yx$ forces $y=xy'$ for some $y'$ (compare prefixes of length $|x|$);
+show that $xy'=y'x$ and apply the hypothesis to $x,y'$.
+\item Deduce: if $x^2=y^3$ then $x$ and $y$ are powers of a common $z$; and $x=z^3$, $y=z^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (language)}
+A \emph{language} over $\Sigma$ is a subset $L\subseteq\Sigma^*$. A language over $\Sigma$ is also a
+language over any alphabet containing $\Sigma$. The only constraint is that the alphabet be finite;
+a language may be infinite. Examples: English words over the letters; legal C programs over ASCII.
+Abstract examples (p.~31):
+(1) $\{\eps,01,0011,000111,\dots\}$, $n$ $0$'s followed by $n$ $1$'s, $n\ge0$;
+(2) the binary strings with equally many $0$'s and $1$'s (the book lists
+$\{\eps,01,10,0011,0101,1001,\dots\}$ and skips $0110$; see Text notes);
+(3) binary representations of primes, $\{10,11,101,111,1011,\dots\}$;
+(4) $\Sigma^*$; (5) the empty language $\emptyset$; (6) $\{\eps\}$. Note $\emptyset\ne\{\eps\}$: the
+first has no strings, the second one string.
+\end{defn}
+
+\begin{defn}{Definition (set-former)}
+$\{w\mid\text{something about }w\}$ is the set of words $w$ with the property; e.g.\
+$\{w\mid w\text{ has equally many 0's and 1's}\}$. One may use parameters: $\{0^n1^n\mid n\ge1\}=
+\{01,0011,\dots\}$, where $0^n$ is $n$ copies of the symbol $0$; $\{0^i1^j\mid0\le i\le j\}$, some
+$0$'s (possibly none) followed by at least as many $1$'s.
+\end{defn}
+
+\begin{gap}[Proofs about languages]\label{gap:lang}
+Write $\nz aw$ for the number of $a$'s in $w$ and $L_{=}=\{w\in\{0,1\}^*\mid\nz0w=\nz1w\}$.
+\begin{enumerate}[(a)]
+\item Prove $\{0^n1^n\mid n\ge0\}\subseteq L_{=}$, and that the inclusion is strict.
+\item Prove that $L_{=}$ has exactly $\binom{2n}{n}$ strings of length $2n$ and none of odd length.
+Use this to see that the book's list (2) is incomplete: $\binom42=6$ strings of length $4$, but
+three are listed before ``\dots''.
+\item Prove the set equality $\{0^i1^j\mid0\le i\le j\}=\{w\mid w=0^i1^j\text{ for some }i,j\ge0
+\text{ and }\nz0w\le\nz1w\}$, in two parts. Which part needs that $0^i1^j=0^{i'}1^{j'}$ implies
+$i=i'$, $j=j'$? Prove that fact.
+\item Prove $\Sigma^j\Sigma^k=\Sigma^{j+k}$, where for languages $LM=\{xy\mid x\in L,y\in M\}$
+(Chapter~3), and $\Sigma^+=\Sigma\Sigma^*$.
+\item (Countability of $\Sigma^*$.) List $\{0,1\}^*$ in order of length, then alphabetically:
+$\eps,0,1,00,01,\dots$, numbering from $0$. Prove that $w$ is in position $v(\str1w)-1$, where
+$v(u)$ is the value of $u$ in binary. (Induction on $|w|$, or count strings of smaller length.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Alphabets]\label{gap:alph}
+\begin{enumerate}[(a)]
+\item For a language $L$, let $\mathrm{alph}(L)$ be the set of symbols that occur in some string
+of $L$. Show that if $L$ is a language over $\Sigma$, then $\mathrm{alph}(L)\subseteq\Sigma$ is
+finite and $L\subseteq\mathrm{alph}(L)^*$. Show that $\mathrm{alph}(L)$ is an alphabet unless
+$L\subseteq\{\eps\}$. Why does the book need $\emptyset$ and $\{\eps\}$ to be languages ``over any
+alphabet''?
+\item Why does the definition of language require one finite alphabet? Give an infinite set of
+strings, each over some finite alphabet, that is a language over no alphabet. (Take
+$\{a_1,a_1a_2,a_1a_2a_3,\dots\}$ with distinct symbols $a_i$.)
+\item If $L_1$ is a language over $\Sigma_1$ and $L_2$ over $\Sigma_2$, show that $L_1\cup L_2$ is
+a language over $\Sigma_1\cup\Sigma_2$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (problem)}
+For an alphabet $\Sigma$ and a language $L$ over $\Sigma$, the \emph{problem} $L$ is: given $w\in
+\Sigma^*$, decide whether $w\in L$. Languages and problems are the same thing; one says
+``problem'' when the strings encode something else (graphs, formulas, integers) and one cares about
+what they encode (box ``Is it a language or a problem?'').
+\end{defn}
+
+\begin{defn}{Example 1.26}
+Primality is the problem $L_p$ of binary strings whose value is a prime. Some instances are easy:
+$\str{0011101}$ is not in $L_p$, since the binary representation of an integer other than $0$ begins
+with $1$. Whether $\str{11101}$ is in $L_p$ is less obvious and takes computation.
+\end{defn}
+
+\emph{Decision versus computation.} A parser or compiler does more than say yes or no, but the
+yes/no version is no harder for lower bounds. If membership in $L_X$, the valid programs in language
+$X$, is hard to decide, then compiling $X$ is hard: a fast compiler would decide membership
+quickly, by running it and checking whether object code came out. Using a supposedly efficient
+algorithm for one problem to solve another problem known to be hard is a \emph{reduction} of the
+second problem to the first.
+
+\begin{gap}[Problems and reductions]\label{gap:reduce}
+\begin{enumerate}[(a)]
+\item The reduction argument is a proof of ``if testing membership in $L_X$ is hard, then compiling
+$X$ is hard''. Identify $H$ and $C$, rewrite it as the contrapositive, and say which of the two
+forms the book actually proves.
+\item Describe an encoding of a finite directed graph with nodes $1,\dots,n$ as a string over
+$\{0,1,\#\}$, so that ``is there a path from node $1$ to node $n$?'' becomes a language. Which
+strings over $\{0,1,\#\}$ encode no graph, and how should the language treat them?
+\item In Example~1.26, $\str{0011101}$ has value $29$, a prime. Explain why it is still not in
+$L_p$ as the book defines it. Give two other reasonable conventions and the language each gives.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Summary, Gradiance problems, references (\S1.6--1.8)}
+%======================================================================
+No new results. \S1.6 lists the chapter's topics: finite automata, regular expressions,
+context-free grammars and Turing machines (decidability; tractable, that is polynomial-time,
+versus intractable problems), and the proof methods: deductive proof, if-then and if-and-only-if
+statements, set equality by double inclusion, contrapositive, contradiction, counterexamples,
+induction and structural induction; alphabets, strings, languages and problems. (Its definition of
+alphabet drops ``nonempty''; see Text notes.) \S1.7 lists six Gradiance problems, all placed here:
+1.1 and 1.2 in Warm-up~\ref{wu:gradiance12} and Ex.~\ref{gap:contra}(e), 1.3 in
+Warm-up~\ref{wu:gradiance13}, and 1.4--1.6, whose strings are generated on line, in
+Warm-ups~\ref{wu:concat} and \ref{wu:lp} with fixed strings. \S1.8 recommends Aho and Ullman,
+\emph{Foundations of Computer Science} (1994), for the background mathematics.
+
+\begin{gap}[A mastery check for the chapter]\label{gap:mastery}
+Do these cold, without looking back.
+\begin{enumerate}[(a)]
+\item Prove $(A\cap B)\cup(A\setminus B)=A$ by double inclusion in two-column form.
+\item Prove $\sum_{i=1}^n(2i-1)=n^2$ by induction, then prove it again without induction.
+\item Prove by structural induction that every expression of Example~1.20 begins with a number, a
+variable or a left parenthesis, and ends with a number, a variable or a right parenthesis. Then
+decide, with proof or counterexample: ``no proper prefix of an expression is an expression''.
+\item Prove by mutual induction what the automaton with states $P$ (start), $Q$ over $\{a,b\}$,
+$\delta(P,a)=Q$, $\delta(Q,a)=P$, $\delta(P,b)=P$, $\delta(Q,b)=Q$ computes.
+\item Prove $\rev{(w^n)}=(\rev w)^n$ for all $n\ge0$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+Numerical and string answers were checked with Python (\texttt{re}, \texttt{sympy}).
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S1.1]
+\begin{itemize}
+\item[\ref{wu:switch}.] \st{off}, \st{on}, \st{on}, \st{off} (the parity of $n$). Lamp: three
+states \st{off} (start) $\to$ \st{low} $\to$ \st{high} $\to$ \st{off}, every arc labeled \st{Push};
+after $10$ pushes it is in \st{low} ($10\bmodop3=1$).
+\item[\ref{wu:then}.] $\str{the}$ ends in state $\str{the}$ (not accepting); $\str{then}$ is
+accepted; $\str{thenx}$ halts (no transition from $\str{then}$ on $\str x$) and is rejected;
+$\str{tthen}$ halts at the second $\str t$ (state $\str t$ has only an $\str h$-arc). The set of
+accepted inputs is exactly $\{\str{then}\}$.
+\item[\ref{wu:regex}.] Whole-string matches, $(R_1,R_2)$: \str{Ithaca NY} (yes, yes);
+\str{Palo Alto CA} (no, yes); \str{A NY} (yes, yes; \str{[a-z]*} may be empty); \str{ithaca NY}
+(no, no); \str{Ithaca N} (no, no); two blanks (no, no); \str{NewYork NY} (no, no: \str{[a-z]*}
+cannot read \str Y); \str{San Luis Obispo CA} (no, yes); \str{Ithaca NYC} (no, no). A search with
+$R_1$ reports \str{Alto CA}, \str{York NY} and \str{Ithaca NY}, the last inside \str{Ithaca NYC}.
+\end{itemize}
+\item[\S1.2]
+\begin{itemize}
+\item[\ref{wu:hc}.] $H$ is true exactly for $x=4,5,6$. $C$: $x=-1$ false ($1/2<1$); $0$ true
+($1\ge0$); $1$ true; $2$ true ($4\ge4$); $3$ false ($8<9$); $4,5,6$ true. ``If $H$ then $C$'' is true
+for all eight values (false would need $H$ true and $C$ false). Among $x\ge0$, $C$ fails only at
+$x=3$.
+\item[\ref{wu:forms}.] ``$S$ finite, $U$ infinite, $S\subseteq U$, $T=U\setminus S$'' implies
+``$T$ infinite''; \dots\ only if $T$ is infinite; $T$ is infinite if \dots; whenever \dots\ holds,
+$T$ is infinite. If part: if $n^2$ is even then $n$ is even. Only-if part: if $n$ is even then $n^2$
+is even.
+\item[\ref{wu:floor}.] $(2,3)$, $(-3,-2)$, $(3,3)$, $(-1,0)$, $(3,4)$. Equal only for $x=3$.
+\item[\ref{wu:quant}.] First mover is the first quantifier. (a) True: $m=n+1$. (b) False: for-all
+replies $n=m$. (c) False: $n=2$ (or $n=-1$). (d) True: $n=0$. (e) True: $y=\eps$ (or $y=x$).
+(f) False: for-all answers $y$ with $x=\str0$ or $x=\eps$, whichever makes $|xy|$ odd. (g) True:
+$y=x$, or $y=\eps$ or $\str0$ according to the parity of $|x|$.
+\item[\ref{wu:table}.] 1.~$x=2a+1$, $y=2b+1$ for integers $a,b$ (given, definition of odd). 2.~$x+y
+=2a+2b+2$ (1, arithmetic). 3.~$x+y=2(a+b+1)$ (2, distributive law). 4.~$a+b+1$ is an integer (closure
+of $\Z$). 5.~$x+y$ is even (3, 4, definition of even).
+\end{itemize}
+\item[\S1.3]
+\begin{itemize}
+\item[\ref{wu:converse}.] (a) Contrapositive: if $2^x<x^2$ then $x<4$ (true). Converse: if $2^x\ge
+x^2$ then $x\ge4$ (false: $x=2$). (b) Contrapositive: if $w$ has equally many $0$'s and $1$'s then
+$|w|$ is even (true). Converse: if $w$ has unequally many then $|w|$ is odd (false: $\str{00}$).
+(c) Original false ($2$); contrapositive ``if $n$ is even then $n$ is not prime'' false ($2$);
+converse ``if $n$ is odd then $n$ is prime'' false ($9$; also $1$).
+\item[\ref{wu:truth}.] Rows $(H,C)$: $(T,T)$: T, T, T, F. $(T,F)$: F, F, T, T. $(F,T)$: T, T, F, F.
+$(F,F)$: T, T, T, F. The first two implication columns agree; the last column is the negation of the
+first.
+\item[\ref{wu:mod}.] $2$, $3$, $0$, $0$, $1$, $4$.
+\item[\ref{wu:counter}.] (a) $\str{00}$. (b) $x=\str0$, $y=\str{00}$ (or $x=\eps$, $y=\str0$).
+(c) $n=40$: $1681=41^2$. (d) $R=\{1\}$, $S=T=\emptyset$: left side $\{1\}$, right side $\emptyset$.
+\item[\ref{wu:gradiance12}.] Contrapositive: $\neg(C\vee\neg D)\to\neg(A\wedge\neg B)$, that is,
+$\neg C\wedge D\to\neg A\vee B$. By contradiction: assume $A\wedge\neg B\wedge\neg C\wedge D$ and
+derive falsehood.
+\end{itemize}
+\item[\S1.4]
+\begin{itemize}
+\item[\ref{wu:sum}.] $(n^2+3n+2)(2n+3)=2n^3+9n^2+13n+6$. Left side of (1.6):
+$(2n^3+3n^2+n+6n^2+12n+6)/6=(2n^3+9n^2+13n+6)/6$. $\sum_{i=1}^{10}i^2=385=10\cdot11\cdot21/6$.
+\item[\ref{wu:gradiance13}.] Show $(n+2)(n-1)/2+(n+1)=(n+3)n/2$: both sides are $(n^2+3n)/2$. Basis
+$n=2$: $2=4\cdot1/2$.
+\item[\ref{wu:35}.] $11=3+3+5$, $12=3+3+3+3$, $13=3+5+5$, $14=3+3+3+5$, $15=3+3+3+3+3$,
+$16=3+3+5+5$, $17=3\cdot4+5$, $18=3\cdot6$, $19=3\cdot3+5\cdot2$, $20=3\cdot5+5$ (each is $3+{}$the
+representation of $n-3$). Not sums of $3$'s and $5$'s: $1,2,4,7$. Of $4$'s and $7$'s:
+$1,2,3,5,6,9,10,13,17$.
+\item[\ref{wu:expr}.] $2$, $x$, $y$ (basis); $x+2$; $(x+2)$; $2*(x+2)$; $2*(x+2)+y$. (The rules do
+not fix how the last expression is grouped; this sequence is one of several.) $((x))$ yes; $x+*2$,
+$()$, $(x+2$ no. Parentheses: $0,0,0,0,1,1,1$ of each.
+\item[\ref{wu:tree}.] Subtrees have $1$, $3$, $3$ nodes and $0$, $2$, $2$ edges. The tree has
+$1+1+3+3=8$ nodes and $3+0+2+2=7$ edges.
+\end{itemize}
+\item[\S1.5]
+\begin{itemize}
+\item[\ref{wu:sigmak}.] $aa,ab,ac,ba,bb,bc,ca,cb,cc$; $|\Sigma^3|=27$. $\eps,0,1,00,01,10,11$.
+$2^6-1=63$.
+\item[\ref{wu:concat}.] $|x|=5$, $|y|=3$, $xy=\str{01101110}$, $yx=\str{11001101}$, $|xyx|=13$,
+$x\eps y=xy$, $\rev x=\str{10110}$. $xy\ne yx$.
+\item[\ref{wu:lp}.] Values $29$, $29$, $9$, $23$, $1$, $22$, $127$. $L_p$: $\str{11101}$,
+$\str{10111}$, $\str{1111111}$ ($\str{0011101}$ is excluded by the leading $0$; $1$ is not prime).
+Even: $\str{10110}$. Powers of $2$: $\str1$ ($=2^0$). Multiples of $11$: $\str{10110}$ ($22$).
+Palindromes: $\str{1001}$, $\str1$, $\str{1111111}$.
+\item[\ref{wu:langs}.] $\eps$, $01$, $10$, $0011$, $0101$, $0110$, $1001$, $1010$, $1100$: nine
+strings. The book lists $0011$, $0101$, $1001$ and skips $0110$. $\{0^i1^j\mid i\le j\}$, length
+$\le3$: $\eps$, $1$, $01$, $11$, $011$, $111$. $\{0^n1^n\mid n\ge0\}$.
+\item[\ref{wu:empty}.] $0$, $1$, $2$. All are languages over $\{0,1\}$ except $\{0,1,2\}$ ($2\notin
+\Sigma$); $\Sigma$ read as $\Sigma^1$ is the language $\{0,1\}$.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions'', in particular the induction principle and the
+validity of structural induction, which the book takes as axioms (\S1.4.1, box on p.~24);
+Ex.~\ref{gap:induction} and \ref{gap:structural}(e) relate them to well-ordering.
+\item Theorem~1.8 from the definitions of sine and cosine and the Pythagorean theorem.
+\item The precise definition of finite automata (Chapter~2); that regular expressions describe
+exactly the languages of finite automata (Chapter~3); context-free grammars and parsers
+(Chapter~5); Turing machines and decidability (Chapter~9); tractability, NP-hardness and the
+claim that hardware speed-ups will not make intractable problems solvable (Chapter~10).
+\item The meaning of UNIX-style regular expressions in \S1.1.2 is described only informally;
+Chapter~3 treats them.
+\item The reduction argument of \S1.5.4 is informal; reductions are made precise in Chapters~9
+and 10. That every ``problem'' can be expressed as membership in a language is claimed, not proved.
+\item Ex.~\ref{gap:then}(b)--(d) is the idea behind the Knuth--Morris--Pratt string-matching
+automaton, which the book does not treat in this chapter. The commutation theorem of
+Ex.~\ref{gap:commute} is a classical result (Lyndon and Sch\"utzenberger) and is not in the book.
+\end{itemize}
+
+%======================================================================
+\section*{Index: book results, Gradiance problems and exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}\small
+\begin{tabular}{p{0.33\textwidth}p{0.32\textwidth}p{0.26\textwidth}}
+\textbf{Book item} & \textbf{Here} & \textbf{Technique drilled} \\ \hline
+Examples 1.1, 1.2 & \ref{gap:then}, Warm-ups \ref{wu:switch}, \ref{wu:then} & automata, invariants \\
+Regex example, \S1.1.2 & \ref{gap:regex}, Warm-up \ref{wu:regex} & sets of strings \\
+Theorem 1.3, Example 1.17 & \ref{gap:thm13}, \ref{gap:sums}(a),(d) & induction, inequalities \\
+Theorem 1.4 & \ref{gap:thm14} & deductive proof \\
+Theorem 1.5, Example 1.12 & \ref{gap:thm15} & reduction to definitions, contradiction \\
+Quantifier box & \ref{gap:quant}, Warm-up \ref{wu:quant} & quantifiers \\
+Theorem 1.7 & \ref{gap:floor} & if and only if \\
+Theorem 1.8 & \ref{gap:hidden} & hidden hypotheses \\
+Theorem 1.10, Example 1.9 & \ref{gap:setlaws} & set equality \\
+Example 1.11 & \ref{gap:contra}, Warm-up \ref{wu:converse} & contrapositive \\
+Alleged 1.13, 1.14, Theorem 1.15 & \ref{gap:mod}, Warm-up \ref{wu:counter} & counterexamples \\
+Theorem 1.16 & \ref{gap:sums} & induction \\
+Induction principle & \ref{gap:induction} & well-ordering \\
+Example 1.18 & \ref{gap:strong}, Warm-up \ref{wu:35} & strong induction \\
+Examples 1.19, 1.20, Theorems 1.21, 1.22 & \ref{gap:structural} & structural induction \\
+Example 1.23 & \ref{gap:mutual}, \ref{gap:automata} & mutual induction \\
+Examples 1.24, 1.25 & \ref{gap:strings}, \ref{gap:rev}, \ref{gap:commute} & induction on strings \\
+Languages, set-formers & \ref{gap:lang}, \ref{gap:alph}, Warm-up \ref{wu:langs} & set equality on languages \\
+Example 1.26, reductions & \ref{gap:reduce}, Warm-up \ref{wu:lp} & problems as languages \\
+Gradiance 1.1, 1.2 & Warm-up \ref{wu:gradiance12}, \ref{gap:contra}(e) & contrapositive, contradiction \\
+Gradiance 1.3 & Warm-up \ref{wu:gradiance13} & induction \\
+Gradiance 1.4, 1.5 & Warm-up \ref{wu:concat} & length, concatenation \\
+Gradiance 1.6 & Warm-up \ref{wu:lp} & problems as languages \\
+\end{tabular}
+\end{center}
+
+Exercises that go beyond the book: \ref{gap:then}(b)--(d), \ref{gap:regex}(c),
+\ref{gap:thm13}(b)--(d), \ref{gap:floor}(d),(e), \ref{gap:setlaws}(e), \ref{gap:contra}(c),(d),
+\ref{gap:mod}(c)--(e), \ref{gap:sums}(b)--(e), \ref{gap:induction}(c), \ref{gap:strong}(c)--(e),
+\ref{gap:structural}(b)--(d), \ref{gap:automata}, \ref{gap:strings}(f), \ref{gap:rev},
+\ref{gap:commute}, \ref{gap:lang}(b)--(e), \ref{gap:alph}(b),(c), \ref{gap:reduce}(b),
+\ref{gap:mastery}. Every other exercise is a step the text calls obvious, omits, or leaves to the
+reader.
+
+\end{document}
