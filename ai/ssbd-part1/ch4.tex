@@ -1,0 +1,987 @@
+% ======================================================================
+\section{Learning via Uniform Convergence (Chapter 4)}
+\label{sec:ch4}
+% ======================================================================
+
+% chapter-local macros (prefix ChFour to avoid collisions)
+\providecommand{\ChFourDm}{\cD^m}
+\providecommand{\ChFourhS}{h_S}
+\providecommand{\ChFourgap}[1]{\bigl|\LS(#1)-\LD(#1)\bigr|}
+\providecommand{\ChFouravg}{\frac{1}{m}\sum_{i=1}^{m}}
+\providecommand{\ChFourXbar}{\bar{X}}
+\providecommand{\ChFourh}[1]{h_{#1}}
+
+Chapter~2 showed that, under the realizability assumption, every finite
+hypothesis class is PAC learnable by empirical risk minimisation. Chapter~3
+then widened the model: no realizability (agnostic PAC learning) and general
+loss functions. This chapter supplies the first general tool for proving
+learnability in the wider model. The tool is \emph{uniform convergence}: a
+class has it when a large enough sample makes the empirical risk of
+\emph{every} hypothesis in the class close to its true risk, simultaneously
+and whatever the distribution. Two facts are proved. First, uniform
+convergence is sufficient for agnostic PAC learnability, and the learner can
+be taken to be any ERM rule (\cref{cor:ch4-uc-implies-pac}). Second, every
+finite class has the uniform convergence property for every loss function
+with bounded range (\cref{cor:ch4-finite}); hence finite classes are
+agnostic PAC learnable. The second fact is proved by the same two-step
+pattern as in Chapter~2 --- a union bound over the class, then a bound for
+one fixed hypothesis --- but the one-hypothesis bound now comes from a
+measure concentration inequality, Hoeffding's inequality, whose proof
+(from the book's Appendix~B) is included here in full.
+
+Throughout, $\cZ$ is the examples domain (the book writes $Z$), $\cH$ a
+hypothesis class, $\ell:\cH\times\cZ\to\R_+$ a loss function, $\cD$ a
+distribution over $\cZ$, and for a sample $S=(z_1,\dots,z_m)\in\cZ^m$
+\[
+  \LD(h)=\Exp_{z\sim\cD}\bigl[\ell(h,z)\bigr],
+  \qquad
+  \LS(h)=\ChFouravg\ell(h,z_i).
+\]
+We recall from Chapter~3 the definition this chapter aims at: $\cH$ is
+\emph{agnostic PAC learnable} with respect to $\cZ$ and $\ell$ if there are
+a function $\mH:(0,1)^2\to\N$ and a learning algorithm $A$ such that for
+every $\eps,\delta\in(0,1)$ and every distribution $\cD$ over $\cZ$,
+running $A$ on $m\ge\mH(\eps,\delta)$ i.i.d.\ examples drawn from $\cD$
+returns, with probability at least $1-\delta$ over the choice of the
+sample, a hypothesis with
+$\LD(A(S))\le\min_{h'\in\cH}\LD(h')+\eps$ (book Definition~3.4). The
+sample complexity $\mH$ is understood as the least such function.
+
+% ----------------------------------------------------------------------
+\subsection{Uniform convergence is sufficient for learnability}
+\label{sec:ch4-uc-sufficient}
+
+The ERM paradigm receives a sample $S$, evaluates the empirical risk of each
+$h\in\cH$ on $S$, and returns a minimiser. What one actually wants is a
+hypothesis whose \emph{true} risk is (close to) minimal over $\cH$. The
+empirical minimiser will do, provided the empirical risk is a faithful proxy
+for the true risk for all members of $\cH$ at once: not only for the
+hypothesis that ERM ends up choosing, and not only for the best hypothesis
+in the class, but uniformly. That requirement on the sample is isolated
+first.
+
+\begin{definition}[$\eps$-representative sample; book Definition~4.1]
+\label{def:ch4-eps-rep}
+A training set $S$ is called \emph{$\eps$-representative} (with respect to
+the domain $\cZ$, the hypothesis class $\cH$, the loss function $\ell$ and
+the distribution $\cD$) if
+\begin{equation}\label{eq:ch4-eps-rep}
+  \forall h\in\cH,\qquad \ChFourgap{h}\le\eps .
+\end{equation}
+\end{definition}
+
+Being $\eps$-representative is a property of one fixed sample, relative to
+a fixed $\cD$; no probability is involved yet. The property is monotone: an
+$\eps$-representative sample is $\eps'$-representative for every
+$\eps'\ge\eps$, and a sample that is $\eps$-representative for $\cH$ is so
+for every subclass $\cH'\subseteq\cH$.
+
+\begin{lemma}[book Lemma~4.2]\label{lem:ch4-erm-good}
+Assume that a training set $S$ is $\tfrac{\eps}{2}$-representative (with
+respect to domain $\cZ$, hypothesis class $\cH$, loss function $\ell$ and
+distribution $\cD$). Then any output of $\ERM_\cH(S)$, namely any
+$\ChFourhS\in\argmin_{h\in\cH}\LS(h)$, satisfies
+\begin{equation}\label{eq:ch4-erm-good}
+  \LD(\ChFourhS)\le\min_{h\in\cH}\LD(h)+\eps .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix an arbitrary $h\in\cH$. Then
+\begin{align*}
+  \LD(\ChFourhS)
+  &\le \LS(\ChFourhS)+\tfrac{\eps}{2}
+     && \text{($S$ is $\tfrac\eps2$-representative, applied to $\ChFourhS\in\cH$)}\\
+  &\le \LS(h)+\tfrac{\eps}{2}
+     && \text{($\ChFourhS$ minimises $\LS$ over $\cH$)}\\
+  &\le \LD(h)+\tfrac{\eps}{2}+\tfrac{\eps}{2}
+     && \text{($S$ is $\tfrac\eps2$-representative, applied to $h$)}\\
+  &= \LD(h)+\eps .
+\end{align*}
+Since $h\in\cH$ was arbitrary, $\LD(\ChFourhS)\le\LD(h)+\eps$ for every
+$h\in\cH$, and taking the minimum over $h$ on the right-hand side gives
+\eqref{eq:ch4-erm-good}.
+\end{proof}
+
+\begin{remark}
+Three points about the proof, none of which the book spells out.
+(i) Representativeness is used twice, in opposite directions and for two
+different hypotheses: an upper bound $\LD\le\LS+\eps/2$ at the ERM output,
+and a lower bound $\LD\ge\LS-\eps/2$ at the competitor $h$. That is where
+the factor $2$ between $\eps/2$ and $\eps$ comes from, and it is the reason
+the first inequality needs a statement about \emph{all} of $\cH$: the
+hypothesis $\ChFourhS$ depends on $S$ and is not known in advance.
+(ii) The proof shows $\LD(\ChFourhS)\le\LD(h)+\eps$ for every $h\in\cH$, so
+if $\cH$ is infinite and the minimum of $\LD$ over $\cH$ is not attained,
+the conclusion still holds with $\inf_{h\in\cH}\LD(h)$ in place of the
+minimum. (iii) The lemma presupposes that an empirical minimiser exists;
+for finite $\cH$ it always does.
+\end{remark}
+
+\begin{example}[A sample that is $0.2$-representative]\label{ex:ch4-toy}
+Let $\cX=\{1,2\}$, $\cY=\zo$, $\cZ=\cX\times\cY$, with the 0--1 loss
+$\ell(h,(x,y))=\ind{h(x)\ne y}$, and let $\cD$ be
+\[
+  \cD(1,0)=0.4,\qquad \cD(1,1)=0.1,\qquad \cD(2,0)=0.1,\qquad \cD(2,1)=0.4 .
+\]
+Let $\cH=\{\ChFourh{00},\ChFourh{01},\ChFourh{10},\ChFourh{11}\}$ be all four
+functions $\cX\to\zo$, where $\ChFourh{ab}(1)=a$ and $\ChFourh{ab}(2)=b$. The
+true risk of each hypothesis is the total mass of the examples it
+mislabels:
+\begin{align*}
+  \LD(\ChFourh{00})&=0.1+0.4=0.5, & \LD(\ChFourh{01})&=0.1+0.1=0.2,\\
+  \LD(\ChFourh{10})&=0.4+0.4=0.8, & \LD(\ChFourh{11})&=0.4+0.1=0.5 ,
+\end{align*}
+so $\min_{h\in\cH}\LD(h)=0.2$, attained by $\ChFourh{01}$. Take the sample
+of size $m=5$
+\[
+  S=\bigl((1,0),\,(2,1),\,(2,1),\,(1,1),\,(2,0)\bigr).
+\]
+Counting mistakes: $\ChFourh{00}$ errs on the three examples with label $1$;
+$\ChFourh{01}$ errs on $(1,1)$ and $(2,0)$; $\ChFourh{10}$ errs on $(1,0)$ and
+both copies of $(2,1)$; $\ChFourh{11}$ errs on the two examples with label
+$0$.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $\ChFourh{00}$ & $\ChFourh{01}$ & $\ChFourh{10}$ & $\ChFourh{11}$ \\
+\midrule
+$\LD(h)$ & $0.5$ & $0.2$ & $0.8$ & $0.5$ \\
+$\LS(h)$ & $0.6$ & $0.4$ & $0.6$ & $0.4$ \\
+$\abs{\LS(h)-\LD(h)}$ & $0.1$ & $0.2$ & $0.2$ & $0.1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The largest gap is $0.2$, so $S$ is $\eps'$-representative exactly for
+$\eps'\ge0.2$. The empirical minimisers are $\ChFourh{01}$ and $\ChFourh{11}$
+(both with $\LS=0.4$). \Cref{lem:ch4-erm-good} with $\eps/2=0.2$ promises
+$\LD(\ChFourhS)\le0.2+0.4=0.6$ for either choice; indeed
+$\LD(\ChFourh{01})=0.2$ and $\LD(\ChFourh{11})=0.5$. The second minimiser has
+excess risk $0.3$: the tie-breaking of ERM matters, and the lemma covers the
+worst tie-break.
+\end{example}
+
+By \cref{lem:ch4-erm-good}, to make ERM an agnostic PAC learner it is enough
+to guarantee that, with probability at least $1-\delta$ over the random
+draw of the training set, the training set is $\eps$-representative. The
+following definition turns this into a property of the class.
+
+\begin{definition}[Uniform convergence; book Definition~4.3]
+\label{def:ch4-uc}
+A hypothesis class $\cH$ has the \emph{uniform convergence property} (with
+respect to a domain $\cZ$ and a loss function $\ell$) if there exists a
+function $\mUC:(0,1)^2\to\N$ such that for every $\eps,\delta\in(0,1)$ and
+for every probability distribution $\cD$ over $\cZ$, if $S$ is a sample of
+$m\ge\mUC(\eps,\delta)$ examples drawn i.i.d.\ according to $\cD$, then,
+with probability at least $1-\delta$, $S$ is $\eps$-representative. In
+symbols: for all $\eps,\delta\in(0,1)$, all $\cD$, and all
+$m\ge\mUC(\eps,\delta)$,
+\begin{equation}\label{eq:ch4-uc}
+  \ChFourDm\Bigl(\bigl\{S\in\cZ^m:\ \forall h\in\cH,\ \ChFourgap{h}\le\eps\bigr\}\Bigr)
+  \ \ge\ 1-\delta .
+\end{equation}
+\end{definition}
+
+As with the sample complexity of PAC learning, $\mUC$ denotes the
+\emph{minimal} function with this property: $\mUC(\eps,\delta)$ is the
+least number of examples that makes the sample $\eps$-representative with
+probability at least $1-\delta$. The word \emph{uniform} refers to two
+things at once. One sample size works for all members of $\cH$
+simultaneously (the quantifier ``$\forall h\in\cH$'' sits \emph{inside} the
+probability in \eqref{eq:ch4-uc}), and the same sample size works for all
+distributions $\cD$ over the domain ($\mUC$ does not depend on $\cD$).
+
+\begin{corollary}[book Corollary~4.4]\label{cor:ch4-uc-implies-pac}
+If a class $\cH$ has the uniform convergence property with a function
+$\mUC$, then the class is agnostically PAC learnable with sample complexity
+\begin{equation}\label{eq:ch4-uc-implies-pac}
+  \mH(\eps,\delta)\le\mUC(\eps/2,\delta).
+\end{equation}
+Furthermore, in that case, the $\ERM_\cH$ paradigm is a successful agnostic
+PAC learner for $\cH$.
+\end{corollary}
+
+\begin{proof}
+(Proof supplied; the book says only that the corollary follows directly
+from Lemma~4.2 and the definition of uniform convergence.) Fix
+$\eps,\delta\in(0,1)$ and a distribution $\cD$ over $\cZ$, and let
+$m\ge\mUC(\eps/2,\delta)$. By \cref{def:ch4-uc}, applied with accuracy
+$\eps/2\in(0,1)$, the event
+\[
+  G=\bigl\{S\in\cZ^m:\ S\text{ is }\tfrac{\eps}{2}\text{-representative}\bigr\}
+\]
+has $\ChFourDm(G)\ge1-\delta$. By \cref{lem:ch4-erm-good}, for every
+$S\in G$ every output $\ChFourhS$ of $\ERM_\cH(S)$ satisfies
+$\LD(\ChFourhS)\le\min_{h\in\cH}\LD(h)+\eps$. Hence
+\[
+  \ChFourDm\Bigl(\bigl\{S:\ \LD(\ChFourhS)\le\min_{h\in\cH}\LD(h)+\eps\bigr\}\Bigr)
+  \ \ge\ \ChFourDm(G)\ \ge\ 1-\delta .
+\]
+This is the agnostic PAC guarantee for the algorithm $A=\ERM_\cH$ with the
+sample-size function $(\eps,\delta)\mapsto\mUC(\eps/2,\delta)$. Since
+$\mH$ is the least sample-size function for which some algorithm succeeds,
+\eqref{eq:ch4-uc-implies-pac} follows.
+\end{proof}
+
+\begin{remark}
+The converse direction is not addressed in this chapter. For binary
+classification with the 0--1 loss, uniform convergence turns out to be
+also \emph{necessary} for learnability (the fundamental theorem of
+Chapter~6); for more general learning problems it is not (see the
+bibliographic remarks in \cref{sec:ch4-summary}).
+\end{remark}
+
+\begin{example}[A class without uniform convergence]\label{ex:ch4-no-uc}
+(Our illustration, not in the book; it shows that \cref{def:ch4-uc} is a
+real restriction.) Let $\cX=[0,1]$, $\cY=\zo$, 0--1 loss, and let $\cH$ be
+the class of \emph{all} functions $[0,1]\to\zo$ that take the value $0$ at
+only finitely many points or at all points. Let $\cD$ draw $x$ uniformly
+from $[0,1]$ and always label it $y=0$. Given any sample
+$S=((x_1,0),\dots,(x_m,0))$, let $h$ be $0$ on $\{x_1,\dots,x_m\}$ and $1$
+elsewhere. Then $h\in\cH$, $\LS(h)=0$, and $\LD(h)=1$ because the finite set
+$\{x_1,\dots,x_m\}$ has probability $0$. So $\abs{\LS(h)-\LD(h)}=1$: no
+sample of any size is $\eps$-representative for any $\eps<1$, and $\cH$
+does not have the uniform convergence property. Note that this $h$ is also
+an empirical risk minimiser with $\LD(h)=1$, while
+$\min_{h'\in\cH}\LD(h')=0$ (the all-zero function): ERM can fail badly
+here, in line with the overfitting discussion of Chapter~2.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Finite classes are agnostic PAC learnable}
+\label{sec:ch4-finite}
+
+In view of \cref{cor:ch4-uc-implies-pac}, to show that every finite class is
+agnostic PAC learnable it suffices to show that every finite class has the
+uniform convergence property. The argument has two steps, parallel to the
+realizable-case derivation of Chapter~2: a union bound over $\cH$ reduces the
+uniform statement to a statement about a single fixed hypothesis, and a
+measure concentration inequality handles the single hypothesis.
+
+\subsubsection{Step 1: the union bound}
+
+Fix $\eps,\delta\in(0,1)$. We look for a sample size $m$ such that for
+every distribution $\cD$, with probability at least $1-\delta$ over
+$S=(z_1,\dots,z_m)\sim\ChFourDm$, every $h\in\cH$ has
+$\ChFourgap{h}\le\eps$; that is,
+\[
+  \ChFourDm\bigl(\{S:\ \forall h\in\cH,\ \ChFourgap{h}\le\eps\}\bigr)\ge1-\delta .
+\]
+Passing to the complementary event, this is the same as
+\begin{equation}\label{eq:ch4-goal}
+  \ChFourDm\bigl(\{S:\ \exists h\in\cH,\ \ChFourgap{h}>\eps\}\bigr)\le\delta .
+\end{equation}
+
+\begin{remark}
+Slip in the book: on p.~56 the complementary form is written with a strict
+inequality, ``$<\delta$''. The complement of an event of probability at
+least $1-\delta$ has probability at most $\delta$, so the equivalent
+statement is \eqref{eq:ch4-goal} with ``$\le\delta$'' --- which is also
+what the book's derivation ends with on p.~57. The slip is harmless.
+\end{remark}
+
+\begin{lemma}[Union bound; book Lemma~2.2]\label{lem:ch4-union}
+For any two sets $A,B$ and a distribution $\cD$,
+$\cD(A\cup B)\le\cD(A)+\cD(B)$. Consequently, for finitely many events
+$A_1,\dots,A_k$, $\cD\bigl(\bigcup_{j=1}^kA_j\bigr)\le\sum_{j=1}^k\cD(A_j)$.
+\end{lemma}
+
+\begin{proof}
+(Proof supplied; the book states this without proof.)
+$A\cup B$ is the disjoint union of $A$ and $B\setminus A$, so
+$\cD(A\cup B)=\cD(A)+\cD(B\setminus A)\le\cD(A)+\cD(B)$ by additivity and
+monotonicity. The $k$-set version follows by induction on $k$.
+\end{proof}
+
+The bad event in \eqref{eq:ch4-goal} is a union over the class,
+\[
+  \{S:\ \exists h\in\cH,\ \ChFourgap{h}>\eps\}
+  =\bigcup_{h\in\cH}\{S:\ \ChFourgap{h}>\eps\},
+\]
+and since $\cH$ is finite, \cref{lem:ch4-union} applied to the distribution
+$\ChFourDm$ gives (book (4.1))
+\begin{equation}\label{eq:ch4-union}
+  \ChFourDm\bigl(\{S:\ \exists h\in\cH,\ \ChFourgap{h}>\eps\}\bigr)
+  \ \le\ \sum_{h\in\cH}\ChFourDm\bigl(\{S:\ \ChFourgap{h}>\eps\}\bigr).
+\end{equation}
+
+\subsubsection{Step 2: concentration for one fixed hypothesis}
+
+It remains to show that each summand on the right of \eqref{eq:ch4-union}
+is small once $m$ is large. Each summand concerns one hypothesis $h$,
+\emph{fixed in advance, before the training set is sampled}. For such $h$,
+the numbers $\ell(h,z_1),\dots,\ell(h,z_m)$ are i.i.d.\ random variables
+(functions of the i.i.d.\ $z_i$), each with expectation
+$\Exp_{z\sim\cD}[\ell(h,z)]=\LD(h)$. By linearity of expectation,
+\[
+  \Exp_{S\sim\ChFourDm}\bigl[\LS(h)\bigr]
+  =\ChFouravg\Exp_{z_i\sim\cD}\bigl[\ell(h,z_i)\bigr]=\LD(h),
+\]
+so $\ChFourgap{h}$ is the deviation of the random variable $\LS(h)$ from its
+own expectation. What is needed is that the law of $\LS(h)$ is
+\emph{concentrated} around its mean.
+
+The law of large numbers says that the empirical average of $m$ i.i.d.\
+random variables converges to their expectation as $m\to\infty$; this
+applies to $\LS(h)$. But it is an asymptotic statement, and gives no
+information about the size of the gap at any given finite $m$ --- which is
+exactly what a sample complexity bound requires. A quantitative,
+finite-sample substitute is Hoeffding's inequality.
+
+\begin{lemma}[Hoeffding's inequality; book Lemma~4.5 and Lemma~B.6]
+\label{lem:ch4-hoeffding}
+Let $\theta_1,\dots,\theta_m$ be a sequence of i.i.d.\ random variables and
+assume that for all $i$, $\E[\theta_i]=\mu$ and
+$\Prob[a\le\theta_i\le b]=1$. Then, for any $\eps>0$,
+\begin{equation}\label{eq:ch4-hoeffding}
+  \Prob\biggl[\,\biggl|\ChFouravg\theta_i-\mu\biggr|>\eps\biggr]
+  \ \le\ 2\exp\bigl(-2m\eps^2/(b-a)^2\bigr).
+\end{equation}
+\end{lemma}
+
+Chapter~4 defers the proof to Appendix~B. It is reproduced here, with the
+steps filled in, because the proof technique (exponentiate, apply Markov,
+factorise by independence, optimise the free parameter) is the standard
+\emph{Chernoff bounding method} and is worth being able to carry out. It
+needs two ingredients from Appendix~B.
+
+\begin{lemma}[Markov's inequality; book (B.3)]\label{lem:ch4-markov}
+Let $Z$ be a nonnegative random variable. Then for every $a>0$,
+\[
+  \Prob[Z\ge a]\le\frac{\E[Z]}{a}.
+\]
+\end{lemma}
+
+\begin{proof}
+Following Appendix~B.1: for a nonnegative random variable,
+$\E[Z]=\int_0^\infty\Prob[Z\ge x]\dd x$ (book (B.1)). Since
+$x\mapsto\Prob[Z\ge x]$ is nonincreasing,
+\[
+  \E[Z]\ \ge\ \int_0^a\Prob[Z\ge x]\dd x\ \ge\ \int_0^a\Prob[Z\ge a]\dd x
+  \ =\ a\,\Prob[Z\ge a]
+\]
+(book (B.2)); divide by $a$. (Equivalently, take expectations in the
+pointwise inequality $Z\ge a\,\ind{Z\ge a}$.)
+\end{proof}
+
+\begin{lemma}[Hoeffding's lemma; book Lemma~B.7]\label{lem:ch4-hoeffding-lemma}
+Let $X$ be a random variable that takes values in the interval $[a,b]$ and
+such that $\E[X]=0$. Then, for every $\lambda>0$,
+\begin{equation}\label{eq:ch4-hoeffding-lemma}
+  \E\bigl[e^{\lambda X}\bigr]\le e^{\lambda^2(b-a)^2/8}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Following Appendix~B.4. If $a=b$ then $X=0$ almost surely and both sides
+equal $1$; assume $a<b$. Because $\E[X]=0$ and $a\le X\le b$, necessarily
+$a\le0\le b$.
+
+\emph{Convexity.} The function $f(x)=e^{\lambda x}$ is convex, so for
+$x\in[a,b]$ and $\alpha\in[0,1]$, $f(\alpha a+(1-\alpha)b)\le\alpha
+f(a)+(1-\alpha)f(b)$. With $\alpha=\frac{b-x}{b-a}\in[0,1]$ one has
+$\alpha a+(1-\alpha)b=x$, hence
+\[
+  e^{\lambda x}\le\frac{b-x}{b-a}\,e^{\lambda a}+\frac{x-a}{b-a}\,e^{\lambda b}
+  \qquad\text{for all }x\in[a,b].
+\]
+Substituting $x=X$ and taking expectations, using $\E[X]=0$,
+\begin{equation}\label{eq:ch4-hl-chord}
+  \E\bigl[e^{\lambda X}\bigr]
+  \le\frac{b-\E[X]}{b-a}\,e^{\lambda a}+\frac{\E[X]-a}{b-a}\,e^{\lambda b}
+  =\frac{b}{b-a}\,e^{\lambda a}-\frac{a}{b-a}\,e^{\lambda b}.
+\end{equation}
+
+\emph{Reparameterisation.} Put $h=\lambda(b-a)$, $p=\frac{-a}{b-a}$ (so
+$p\in[0,1]$ and $1-p=\frac{b}{b-a}$), and
+\[
+  L(h)=-hp+\log\bigl(1-p+pe^{h}\bigr).
+\]
+Since $-hp=\lambda a$ and $\lambda a+h=\lambda b$,
+\[
+  e^{L(h)}=e^{\lambda a}\bigl(1-p+pe^{h}\bigr)
+  =\frac{b}{b-a}\,e^{\lambda a}-\frac{a}{b-a}\,e^{\lambda b},
+\]
+which is the right-hand side of \eqref{eq:ch4-hl-chord}. So it suffices to
+prove $L(h)\le h^2/8$, because $h^2/8=\lambda^2(b-a)^2/8$.
+
+\emph{Taylor.} The argument $1-p+pe^h$ of the logarithm is positive. We
+have $L(0)=\log1=0$,
+\[
+  L'(h)=-p+\frac{pe^{h}}{1-p+pe^{h}},\qquad L'(0)=-p+p=0,
+\]
+and, writing $t=\frac{pe^{h}}{1-p+pe^{h}}\in[0,1]$,
+\[
+  L''(h)=\frac{pe^{h}(1-p+pe^{h})-(pe^{h})^2}{(1-p+pe^{h})^2}
+        =\frac{pe^{h}}{1-p+pe^{h}}\cdot\frac{1-p}{1-p+pe^{h}}
+        =t(1-t)\le\frac14 .
+\]
+By Taylor's theorem with Lagrange remainder there is $\xi$ between $0$ and
+$h$ with $L(h)=L(0)+L'(0)h+\tfrac12L''(\xi)h^2\le\tfrac12\cdot\tfrac14h^2
+=h^2/8$.
+\end{proof}
+
+\begin{remark}
+Slip in the book: in the display of the proof of Lemma~B.7 (p.~426) the
+second numerator is printed as ``$\E[x]-a$'' with a lower-case $x$; it
+should be $\E[X]-a$, as in \eqref{eq:ch4-hl-chord}. Also note that the
+proof never uses $\lambda>0$: \eqref{eq:ch4-hoeffding-lemma} holds for
+every real $\lambda$.
+\end{remark}
+
+\begin{proof}[Proof of \cref{lem:ch4-hoeffding} (Hoeffding's inequality)]
+Following the proof of Lemma~B.6 in Appendix~B.4. Put
+$X_i=\theta_i-\mu$ and $\ChFourXbar=\ChFouravg X_i=\ChFouravg\theta_i-\mu$.
+Each $X_i$ has $\E[X_i]=0$ and takes values in $[a-\mu,\,b-\mu]$, an
+interval of length $b-a$.
+
+\emph{Upper tail.} Fix $\lambda>0$. Since $x\mapsto e^{\lambda x}$ is
+increasing, and by Markov's inequality (\cref{lem:ch4-markov}) for the
+nonnegative variable $e^{\lambda\ChFourXbar}$,
+\begin{equation}\label{eq:ch4-chernoff}
+  \Prob[\ChFourXbar\ge\eps]
+  =\Prob\bigl[e^{\lambda\ChFourXbar}\ge e^{\lambda\eps}\bigr]
+  \le e^{-\lambda\eps}\,\E\bigl[e^{\lambda\ChFourXbar}\bigr].
+\end{equation}
+By independence of the $X_i$ the expectation of the product factorises,
+\[
+  \E\bigl[e^{\lambda\ChFourXbar}\bigr]
+  =\E\Bigl[\,\prod_{i=1}^m e^{\lambda X_i/m}\Bigr]
+  =\prod_{i=1}^m\E\bigl[e^{\lambda X_i/m}\bigr].
+\]
+By Hoeffding's lemma (\cref{lem:ch4-hoeffding-lemma}) applied to $X_i$ with
+parameter $\lambda/m$ and interval length $b-a$,
+\[
+  \E\bigl[e^{\lambda X_i/m}\bigr]\le e^{\lambda^2(b-a)^2/(8m^2)}
+  \qquad\text{for every }i.
+\]
+Multiplying the $m$ factors and inserting in \eqref{eq:ch4-chernoff},
+\[
+  \Prob[\ChFourXbar\ge\eps]\le
+  \exp\Bigl(-\lambda\eps+\frac{\lambda^2(b-a)^2}{8m}\Bigr).
+\]
+This holds for every $\lambda>0$; the exponent is a quadratic in $\lambda$
+minimised at $\lambda=4m\eps/(b-a)^2$, where its value is
+\[
+  -\frac{4m\eps^2}{(b-a)^2}+\frac{16m^2\eps^2}{(b-a)^4}\cdot\frac{(b-a)^2}{8m}
+  =-\frac{4m\eps^2}{(b-a)^2}+\frac{2m\eps^2}{(b-a)^2}
+  =-\frac{2m\eps^2}{(b-a)^2}.
+\]
+Hence $\Prob[\ChFourXbar\ge\eps]\le e^{-2m\eps^2/(b-a)^2}$.
+
+\emph{Lower tail.} The variables $-X_i$ are independent, have mean zero and
+take values in $[\mu-b,\,\mu-a]$, again of length $b-a$. The same argument
+applied to $-\ChFourXbar$ gives
+$\Prob[\ChFourXbar\le-\eps]\le e^{-2m\eps^2/(b-a)^2}$.
+
+\emph{Both tails.} Finally
+$\{\abs{\ChFourXbar}>\eps\}\subseteq\{\ChFourXbar\ge\eps\}\cup\{\ChFourXbar\le-\eps\}$,
+and the union bound (\cref{lem:ch4-union}) gives
+\eqref{eq:ch4-hoeffding}.
+\end{proof}
+
+\begin{remark}
+The proof uses only that the $\theta_i$ are independent, have common mean
+$\mu$ and lie in $[a,b]$; identical distribution is not needed. It also
+yields the one-sided bounds
+$\Prob\bigl[\ChFouravg\theta_i-\mu\ge\eps\bigr]\le e^{-2m\eps^2/(b-a)^2}$
+and the same for the lower tail, each without the factor $2$. The bound
+decays \emph{exponentially} in $m$; the Chebyshev bound of Appendix~B.2,
+$\Prob\bigl[\abs{\ChFouravg\theta_i-\mu}\ge\eps\bigr]\le\Var[\theta_1]/(m\eps^2)$,
+decays only like $1/m$ (\cref{ex:ch4-cheb}).
+\end{remark}
+
+\begin{example}[Hoeffding for a single fixed hypothesis]\label{ex:ch4-single}
+Let $h$ be a classifier fixed before seeing the data, evaluated with the
+0--1 loss on $m=1000$ fresh i.i.d.\ examples. Then
+$\theta_i=\ell(h,z_i)\in\zo\subset[0,1]$, so $b-a=1$, and
+\[
+  \Prob\bigl[\abs{\LS(h)-\LD(h)}>0.05\bigr]\le2\exp(-2\cdot1000\cdot0.05^2)
+  =2e^{-5}\approx0.0135 .
+\]
+Conversely, to have $\abs{\LS(h)-\LD(h)}\le0.05$ with probability at least
+$0.99$ it suffices that $2e^{-2m(0.05)^2}\le0.01$, i.e.\
+$m\ge\log(200)/(2\cdot0.0025)\approx1059.7$, so $m=1060$ examples. No
+assumption on $\cD$ is used: the bound is distribution-free, which is what
+\cref{def:ch4-uc} demands.
+\end{example}
+
+\begin{example}[Hoeffding versus Chebyshev]\label{ex:ch4-cheb}
+A random variable with values in $[0,1]$ has variance at most $\tfrac14$,
+so Chebyshev's inequality (book (B.4), applied to the average) gives
+$\Prob[\abs{\LS(h)-\LD(h)}\ge\eps]\le1/(4m\eps^2)$. For this to be at
+most $\delta=0.01$ at $\eps=0.05$ one needs
+$m\ge1/(4\cdot0.01\cdot0.0025)=10\,000$, against the $1060$ of
+\cref{ex:ch4-single}. More to the point, the dependence on the confidence
+is $1/\delta$ for Chebyshev and $\log(1/\delta)$ for Hoeffding. In the
+union bound below, each hypothesis gets a share $\delta/\abs{\cH}$ of the
+failure probability, so Chebyshev would cost a factor $\abs{\cH}$ in the
+sample size where Hoeffding costs $\log\abs{\cH}$.
+\end{example}
+
+\subsubsection{Combining the two steps}
+
+Return to a fixed $h\in\cH$ and set $\theta_i=\ell(h,z_i)$. As $h$ is fixed
+and $z_1,\dots,z_m$ are i.i.d., the $\theta_i$ are i.i.d., with
+$\LS(h)=\ChFouravg\theta_i$ and $\LD(h)=\mu$. Assume further that the range
+of $\ell$ is $[0,1]$, so $\theta_i\in[0,1]$ and $(b-a)^2=1$. Then
+\cref{lem:ch4-hoeffding} gives (book (4.2))
+\begin{equation}\label{eq:ch4-single-h}
+  \ChFourDm\bigl(\{S:\ \ChFourgap{h}>\eps\}\bigr)
+  =\Prob\biggl[\,\biggl|\ChFouravg\theta_i-\mu\biggr|>\eps\biggr]
+  \le2\exp(-2m\eps^2).
+\end{equation}
+Inserting \eqref{eq:ch4-single-h} into \eqref{eq:ch4-union},
+\begin{equation}\label{eq:ch4-uc-bound}
+  \ChFourDm\bigl(\{S:\ \exists h\in\cH,\ \ChFourgap{h}>\eps\}\bigr)
+  \le\sum_{h\in\cH}2\exp(-2m\eps^2)=2\abs{\cH}\exp(-2m\eps^2).
+\end{equation}
+The right-hand side is at most $\delta$ exactly when
+$\exp(2m\eps^2)\ge2\abs{\cH}/\delta$, i.e.\ when
+\begin{equation}\label{eq:ch4-m-choice}
+  m\ \ge\ \frac{\log(2\abs{\cH}/\delta)}{2\eps^2}.
+\end{equation}
+
+\begin{corollary}[Finite classes; book Corollary~4.6]\label{cor:ch4-finite}
+Let $\cH$ be a finite hypothesis class, let $\cZ$ be a domain, and let
+$\ell:\cH\times\cZ\to[0,1]$ be a loss function. Then $\cH$ enjoys the
+uniform convergence property with sample complexity
+\begin{equation}\label{eq:ch4-muc-finite}
+  \mUC(\eps,\delta)\le\left\lceil\frac{\log(2\abs{\cH}/\delta)}{2\eps^2}\right\rceil .
+\end{equation}
+Furthermore, the class is agnostically PAC learnable using the ERM
+algorithm with sample complexity
+\begin{equation}\label{eq:ch4-mh-finite}
+  \mH(\eps,\delta)\le\mUC(\eps/2,\delta)
+  \le\left\lceil\frac{2\log(2\abs{\cH}/\delta)}{\eps^2}\right\rceil .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Fix $\eps,\delta\in(0,1)$ and a distribution $\cD$ over $\cZ$. Let
+$m_0=\bigl\lceil\log(2\abs{\cH}/\delta)/(2\eps^2)\bigr\rceil$ and let $m\ge
+m_0$ be an integer. Then $m$ satisfies \eqref{eq:ch4-m-choice}, so by
+\eqref{eq:ch4-uc-bound}
+\[
+  \ChFourDm\bigl(\{S:\ \exists h\in\cH,\ \ChFourgap{h}>\eps\}\bigr)
+  \le2\abs{\cH}\exp(-2m\eps^2)\le\delta ,
+\]
+which is \eqref{eq:ch4-goal}; equivalently $S$ is $\eps$-representative
+with probability at least $1-\delta$. The derivation of
+\eqref{eq:ch4-uc-bound} used nothing about $\cD$ (the union bound holds for
+any distribution, and Hoeffding's inequality only needs
+$\ell(h,z)\in[0,1]$), so $m_0$ works for every $\cD$: this is
+\cref{def:ch4-uc} with the function $(\eps,\delta)\mapsto m_0$, and the
+minimal function $\mUC$ is no larger, which is \eqref{eq:ch4-muc-finite}.
+
+For the second claim, \cref{cor:ch4-uc-implies-pac} gives agnostic PAC
+learnability by ERM with $\mH(\eps,\delta)\le\mUC(\eps/2,\delta)$ (an
+empirical minimiser exists because $\cH$ is finite), and
+\eqref{eq:ch4-muc-finite} at accuracy $\eps/2$ reads
+\[
+  \mUC(\eps/2,\delta)\le
+  \left\lceil\frac{\log(2\abs{\cH}/\delta)}{2(\eps/2)^2}\right\rceil
+  =\left\lceil\frac{2\log(2\abs{\cH}/\delta)}{\eps^2}\right\rceil .
+  \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Where the fixed-in-advance requirement bites: \eqref{eq:ch4-single-h}
+cannot be applied to the ERM output $\ChFourhS$ directly, because
+$\ChFourhS$ is a function of $S$ and the variables $\ell(\ChFourhS,z_i)$ are
+neither independent nor of mean $\LD(\ChFourhS)$ (in \cref{ex:ch4-no-uc}
+they are all $0$ while $\LD(\ChFourhS)=1$). The union bound is the device
+that pays for this: it bounds the deviation for all $\abs{\cH}$ candidates
+at once, at the price of the factor $\abs{\cH}$ in
+\eqref{eq:ch4-uc-bound}, which becomes the additive $\log\abs{\cH}$ in the
+sample size.
+\end{remark}
+
+The corollary can be read with $m$ given and $\eps$ solved for, which is the
+form in which such results are usually quoted as ``generalisation bounds''.
+
+\begin{corollary}[Generalisation-bound form of \cref{cor:ch4-finite}]
+\label{cor:ch4-genbound}
+(Our restatement; not a numbered result of the book.) Let $\cH$ be finite
+and $\ell:\cH\times\cZ\to[0,1]$. For every distribution $\cD$ over $\cZ$,
+every integer $m\ge1$ and every $\delta\in(0,1)$, with probability at least
+$1-\delta$ over $S\sim\ChFourDm$,
+\begin{gather}
+  \forall h\in\cH:\quad \ChFourgap{h}\le\sqrt{\frac{\log(2\abs{\cH}/\delta)}{2m}},
+  \qquad\text{and hence}\label{eq:ch4-genbound}\\
+  \LD(\ChFourhS)\le\min_{h\in\cH}\LD(h)+\sqrt{\frac{2\log(2\abs{\cH}/\delta)}{m}}
+  \notag
+\end{gather}
+for every ERM output $\ChFourhS$.
+\end{corollary}
+
+\begin{proof}
+Let $\eps_0=\sqrt{\log(2\abs{\cH}/\delta)/(2m)}>0$, so that
+$2\abs{\cH}\exp(-2m\eps_0^2)=\delta$. The bound \eqref{eq:ch4-uc-bound} was
+derived for arbitrary $\eps>0$ and $m$; with $\eps=\eps_0$ it says that the
+probability that some $h$ has $\ChFourgap{h}>\eps_0$ is at most $\delta$.
+On the complementary event $S$ is $\eps_0$-representative, and
+\cref{lem:ch4-erm-good} with $\eps/2=\eps_0$ gives the second inequality,
+since $2\eps_0=\sqrt{2\log(2\abs{\cH}/\delta)/m}$.
+\end{proof}
+
+The learner whose guarantee has been established is summarised as a
+procedure.
+
+\begin{algorithm}[ht]
+\caption{Agnostic PAC learning of a finite class by \fn{ERM}}
+\label{alg:ch4-erm}
+\begin{algorithmic}[1]
+\Require finite class $\cH$; loss $\ell:\cH\times\cZ\to[0,1]$; accuracy
+  $\eps$ and confidence $\delta$ in $(0,1)$; access to i.i.d.\ examples
+  from an unknown $\cD$
+\Ensure $\ChFourhS\in\cH$ with $\LD(\ChFourhS)\le\min_{h\in\cH}\LD(h)+\eps$
+  with probability at least $1-\delta$
+\State $m\gets\bigl\lceil 2\log(2\abs{\cH}/\delta)/\eps^2\bigr\rceil$
+\State draw $S=(z_1,\dots,z_m)$ i.i.d.\ from $\cD$
+\For{each $h\in\cH$}
+  \State $\LS(h)\gets\frac1m\sum_{i=1}^m\ell(h,z_i)$
+\EndFor
+\State \Return any $\ChFourhS\in\argmin_{h\in\cH}\LS(h)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{example}[Sample sizes from \cref{cor:ch4-finite}]\label{ex:ch4-numbers}
+Take $\abs{\cH}=1000$, $\eps=0.1$, $\delta=0.05$. Then
+$\log(2\abs{\cH}/\delta)=\log(40\,000)\approx10.597$, and
+\begin{align*}
+  \mUC(0.1,0.05)&\le\left\lceil\frac{10.597}{2\cdot0.01}\right\rceil
+  =\lceil529.83\rceil=530,\\
+  \mH(0.1,0.05)&\le\left\lceil\frac{2\cdot10.597}{0.01}\right\rceil
+  =\lceil2119.33\rceil=2120 .
+\end{align*}
+The table lists further values of the two bounds, together with the
+realizable-case bound $\lceil\log(\abs{\cH}/\delta)/\eps\rceil$ of
+Chapter~2 (book Corollary~2.3) for comparison.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\abs{\cH}$ & $\eps$ & $\delta$ & UC bound \eqref{eq:ch4-muc-finite}
+  & agnostic bound \eqref{eq:ch4-mh-finite} & realizable bound \\
+\midrule
+$2$      & $0.1$  & $0.05$  & $220$     & $877$      & $37$ \\
+$10^3$   & $0.1$  & $0.05$  & $530$     & $2120$     & $100$ \\
+$10^3$   & $0.05$ & $0.05$  & $2120$    & $8478$     & $199$ \\
+$10^3$   & $0.01$ & $0.05$  & $52\,984$ & $211\,933$ & $991$ \\
+$10^3$   & $0.1$  & $0.001$ & $726$     & $2902$     & $139$ \\
+$10^6$   & $0.1$  & $0.05$  & $876$     & $3501$     & $169$ \\
+$10^6$   & $0.01$ & $0.05$  & $87\,522$ & $350\,088$ & $1682$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Three patterns are worth reading off. Multiplying $\abs{\cH}$ by $1000$
+adds only $\log(1000)/(2\eps^2)\approx345$ examples at $\eps=0.1$
+(logarithmic dependence on the class size, and likewise on $1/\delta$).
+Halving $\eps$ multiplies the agnostic bounds by $4$ but the realizable
+bound only by $2$: the rate is $1/\eps^2$ without realizability against
+$1/\eps$ with it. And the agnostic bound is four times the uniform
+convergence bound at the same $\eps$ (up to rounding), the cost of the
+$\eps/2$ in \cref{cor:ch4-uc-implies-pac}.
+\end{example}
+
+\begin{example}[Reading the bound as an error bar]\label{ex:ch4-errorbar}
+Let $\abs{\cH}=10^6$, $m=10\,000$, $\delta=0.01$, loss in $[0,1]$. By
+\cref{cor:ch4-genbound}, with probability at least $0.99$ every $h\in\cH$
+has
+\[
+  \abs{\LS(h)-\LD(h)}\le\sqrt{\frac{\log(2\cdot10^{8})}{20\,000}}\approx0.0309,
+\]
+and the ERM output is within $2\cdot0.0309\approx0.0618$ of the best risk
+in the class. With $m=1000$ the two numbers become $0.0978$ and $0.1955$;
+with $m=100\,000$, $0.0098$ and $0.0196$: a tenfold increase in $m$
+shrinks the error bar by $\sqrt{10}\approx3.16$.
+\end{example}
+
+\begin{example}[How loose is the bound? An exact computation]
+\label{ex:ch4-exact}
+In the setting of \cref{ex:ch4-toy} ($\abs{\cH}=4$, four possible examples)
+the probability that $S\sim\ChFourDm$ is $0.2$-representative can be
+computed exactly by summing the multinomial probabilities of all count
+vectors of the four example types. The results, next to the bound
+$2\abs{\cH}e^{-2m\eps^2}=8e^{-0.08m}$ from \eqref{eq:ch4-uc-bound}:
+\begin{center}
+\begin{tabular}{@{}rcc@{}}
+\toprule
+$m$ & exact $\Prob[S\text{ not }0.2\text{-representative}]$
+    & bound $8e^{-0.08m}$ \\
+\midrule
+$5$  & $0.4112$ & $5.36$ \\
+$20$ & $0.0510$ & $1.62$ \\
+$64$ & $0.0017$ & $0.0478$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For $\delta=0.05$, \cref{cor:ch4-finite} prescribes
+$m=\lceil\log(160)/0.08\rceil=\lceil63.44\rceil=64$, whereas $m\approx20$
+already almost suffices for this particular $\cD$. The slack has
+identifiable sources: Hoeffding's inequality is a worst case over all
+distributions on $[0,1]$; the union bound ignores overlap between the bad
+events (here $\LS(\ChFourh{11})=1-\LS(\ChFourh{00})$ and
+$\LD(\ChFourh{11})=1-\LD(\ChFourh{00})$, so the bad events of $\ChFourh{00}$
+and $\ChFourh{11}$ coincide, and likewise for $\ChFourh{01}$ and
+$\ChFourh{10}$: there are really two events, not four); and for small $m$
+the bound exceeds $1$ and says nothing. The guarantee is a
+sufficient sample size valid for every $\cD$, not an estimate of the
+sample size needed for a given one.
+\end{example}
+
+\subsubsection{The discretization trick}
+
+\Cref{cor:ch4-finite} is about finite classes, but it yields a serviceable
+estimate of the practical sample complexity of many infinite classes.
+
+\begin{remark}
+(The ``discretization trick''; book Remark~4.1.) Consider a hypothesis
+class parameterised by $d$ real parameters. The book's example is $d=1$:
+$\cX=\R$, $\cY=\{\pm1\}$, and $\cH$ the set of functions
+$h_\theta(x)=\sign(x-\theta)$, $\theta\in\R$, each of which outputs $1$ on
+instances larger than $\theta$ and $-1$ on instances smaller than
+$\theta$. This class is infinite. When it is learned on a computer,
+however, real numbers are stored in a floating point representation of,
+say, $64$ bits, and so the class actually in use is parameterised by the
+scalars representable in $64$ bits; there are at most $2^{64}$ of them, so
+the effective class has size at most $2^{64}$. In general, a class
+parameterised by $d$ numbers is, in practice, a class of size at most
+$2^{64d}$. Applying \cref{cor:ch4-finite} with $\abs{\cH}\le2^{64d}$, the
+sample complexity of such classes is bounded by
+\begin{equation}\label{eq:ch4-discretization}
+  \frac{2\log(2\cdot2^{64d}/\delta)}{\eps^2}
+  =\frac{128\,d\log2+2\log(2/\delta)}{\eps^2}
+  \ \le\ \frac{128\,d+2\log(2/\delta)}{\eps^2},
+\end{equation}
+the last expression being the one the book states. This bound has the
+defect of depending on the particular machine representation of real
+numbers. Chapter~6 gives a rigorous way to analyse the sample complexity of
+infinite classes (the VC-dimension); the discretization trick nevertheless
+gives a rough estimate in many practical situations.
+\end{remark}
+
+\begin{example}[Discretization trick, numerically]\label{ex:ch4-discretization}
+The book quotes only the right-most expression of
+\eqref{eq:ch4-discretization}, which uses $\log2\le1$; with the natural
+logarithm of Hoeffding's inequality the middle expression is what
+\cref{cor:ch4-finite} gives, and $128\log2\approx88.72$. For
+$\eps=0.1$, $\delta=0.05$ (so $2\log(2/\delta)=2\log40\approx7.378$):
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$d$ & bits $B$ & $\bigl\lceil(2Bd\log2+2\log(2/\delta))/\eps^2\bigr\rceil$
+  & $\bigl\lceil(2Bd+2\log(2/\delta))/\eps^2\bigr\rceil$ \\
+\midrule
+$1$   & $64$ & $9611$     & $13\,538$ \\
+$10$  & $64$ & $89\,461$  & $128\,738$ \\
+$100$ & $64$ & $887\,967$ & $1\,280\,738$ \\
+$1$   & $32$ & $5174$     & $7138$ \\
+$100$ & $32$ & $444\,352$ & $640\,738$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+(Here $B$ is the number of bits per parameter; the last column is the
+book's form, with $\log2$ replaced by $1$.) The estimate grows linearly in the number of parameters $d$ and in the
+number of bits, and changing the floating point format from $64$ to $32$
+bits roughly halves it although the learning problem is the same --- the
+representation dependence the book warns about. For the threshold class
+($d=1$) nearly $10^4$ examples for $\eps=0.1$ is very pessimistic; the
+analysis of Chapter~6 shows the true dependence on the class is through a
+combinatorial quantity equal to $1$ for thresholds, not through $64$ bits.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+\label{sec:ch4-summary}
+
+If a hypothesis class $\cH$ has the uniform convergence property, then for
+a large enough sample the empirical risks of all hypotheses in $\cH$ are,
+with high probability, faithful to their true risks (the sample is
+$\eps$-representative, \cref{def:ch4-eps-rep,def:ch4-uc}). Uniform
+convergence suffices for agnostic PAC learnability, with any ERM rule as
+the learner and $\mH(\eps,\delta)\le\mUC(\eps/2,\delta)$
+(\cref{lem:ch4-erm-good,cor:ch4-uc-implies-pac}). Finite classes have the
+uniform convergence property for every loss with range $[0,1]$, by a union
+bound over the class combined with Hoeffding's inequality for each fixed
+hypothesis, with
+$\mUC(\eps,\delta)\le\lceil\log(2\abs{\cH}/\delta)/(2\eps^2)\rceil$; hence
+finite classes are agnostic PAC learnable with
+$\mH(\eps,\delta)\le\lceil2\log(2\abs{\cH}/\delta)/\eps^2\rceil$
+(\cref{cor:ch4-finite}). Compared with the realizable case of Chapter~2,
+the dependence on the class size is still logarithmic, but the dependence
+on the accuracy worsens from $1/\eps$ to $1/\eps^2$.
+
+\emph{Bibliographic remarks (book Section~4.4).} Classes of functions for
+which the uniform convergence property holds are also called
+\emph{Glivenko--Cantelli classes}, after V.~I.~Glivenko and F.~P.~Cantelli,
+who proved the first uniform convergence result in the 1930s; see Dudley,
+Gin\'e and Zinn (1991). The relation between uniform convergence and
+learnability was studied thoroughly by Vapnik (1992, 1995, 1998). The
+fundamental theorem of learning theory (Chapter~6) states that in binary
+classification problems uniform convergence is not only sufficient but also
+necessary for learnability. This is not the case for more general learning
+problems; see Shalev-Shwartz, Shamir, Srebro and Sridharan (2010).
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+The first two exercises are the book's (Section~4.5). Exercises marked (H)
+are intended to be worked by hand (with a calculator for logarithms).
+
+\begin{exercise}[Book 4.1]\label{exr:ch4-book1}
+In this exercise we show that the $(\eps,\delta)$ requirement on the
+convergence of errors in our definitions of PAC learning is, in fact, quite
+close to a simpler looking requirement about averages (or expectations).
+Prove that the following two statements are equivalent (for any learning
+algorithm $A$, any probability distribution $\cD$, and any loss function
+whose range is $[0,1]$):
+\begin{enumerate}[label=\arabic*.]
+  \item For every $\eps,\delta>0$, there exists $m(\eps,\delta)$ such that
+        for all $m\ge m(\eps,\delta)$,
+        \[
+          \Prob_{S\sim\ChFourDm}\bigl[\LD(A(S))>\eps\bigr]<\delta .
+        \]
+  \item
+        \[
+          \lim_{m\to\infty}\ \Exp_{S\sim\ChFourDm}\bigl[\LD(A(S))\bigr]=0
+        \]
+        (where $\Exp_{S\sim\ChFourDm}$ denotes the expectation over samples
+        $S$ of size $m$).
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Book 4.2]\label{exr:ch4-book2}
+\emph{Bounded loss functions.} In \cref{cor:ch4-finite} (book
+Corollary~4.6) we assumed that the range of the loss function is $[0,1]$.
+Prove that if the range of the loss function is $[a,b]$ then the sample
+complexity satisfies
+\[
+  \mH(\eps,\delta)\le\mUC(\eps/2,\delta)
+  \le\left\lceil\frac{2\log(2\abs{\cH}/\delta)\,(b-a)^2}{\eps^2}\right\rceil .
+\]
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch4-sizes}
+Let $\ell$ have range $[0,1]$.
+\begin{enumerate}[label=(\alph*)]
+  \item For $\abs{\cH}=500$, $\eps=0.05$, $\delta=0.01$, compute the bounds
+        \eqref{eq:ch4-muc-finite} on $\mUC(\eps,\delta)$ and
+        \eqref{eq:ch4-mh-finite} on $\mH(\eps,\delta)$.
+  \item You have $m=5000$ examples and want the ERM output to be within
+        $\eps=0.1$ of the best risk in the class with probability at least
+        $0.95$. What is the largest class size $\abs{\cH}$ for which
+        \cref{cor:ch4-finite} gives this guarantee?
+  \item With $\abs{\cH}=2^{20}$ and $m=20\,000$, find the smallest $\delta$
+        for which \cref{cor:ch4-genbound} guarantees
+        $\abs{\LS(h)-\LD(h)}\le0.03$ for all $h\in\cH$ simultaneously.
+  \item A model has $d=50$ parameters stored as $32$-bit floats. Use the
+        discretization trick, keeping the factor $\log2$, to bound the
+        number of examples sufficient for $\eps=0.05$, $\delta=0.01$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch4-toy}
+In the setting of \cref{ex:ch4-toy} (same $\cX$, $\cD$, $\cH$ and loss), let
+\[
+  S'=\bigl((1,0),(1,0),(2,1),(1,1),(2,1),(2,0),(1,0),(2,1)\bigr).
+\]
+\begin{enumerate}[label=(\alph*)]
+  \item Compute $\LS(h)$ for the four hypotheses (with $S=S'$) and the
+        smallest $\eps'$ for which $S'$ is $\eps'$-representative.
+  \item List the outputs of $\ERM_\cH(S')$ and check the conclusion of
+        \cref{lem:ch4-erm-good} for each.
+  \item Exhibit a sample of size $2$ that is not $0.45$-representative, and
+        compute the probability under $\cD^2$ of drawing a sample of size
+        $2$ on which $\ChFourh{10}$ (the worst hypothesis) is an empirical
+        risk minimiser.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch4-tight}
+Show that the factor $2$ in \cref{lem:ch4-erm-good} cannot be improved:
+for every $\eps\in(0,1)$
+construct a domain, a distribution $\cD$, a two-element class $\cH$ and a
+sample $S$ that is $\tfrac\eps2$-representative, such that some output
+$\ChFourhS$ of $\ERM_\cH(S)$ has $\LD(\ChFourhS)=\min_{h\in\cH}\LD(h)+\eps$
+exactly. Then show that if ties in ERM are excluded (the empirical
+minimiser is unique) the excess risk is strictly smaller than $\eps$.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch4-onesided}
+\emph{One-sided uniform convergence suffices for ERM.} Let $\cH$ be finite,
+$\ell$ with range $[0,1]$, and fix $h^\star\in\argmin_{h\in\cH}\LD(h)$.
+\begin{enumerate}[label=(\alph*)]
+  \item Re-read the proof of \cref{lem:ch4-erm-good} and show that its
+        conclusion holds as soon as $\LD(h)\le\LS(h)+\tfrac\eps2$ for all
+        $h\in\cH$ and $\LS(h^\star)\le\LD(h^\star)+\tfrac\eps2$.
+  \item Using the one-sided form of Hoeffding's inequality (see the remark
+        after the proof of \cref{lem:ch4-hoeffding}) and a union bound over
+        $\abs{\cH}+1$ events, deduce
+        \[
+          \mH(\eps,\delta)\le
+          \left\lceil\frac{2\log\bigl((\abs{\cH}+1)/\delta\bigr)}{\eps^2}\right\rceil .
+        \]
+  \item Compare numerically with \eqref{eq:ch4-mh-finite} for
+        $\abs{\cH}=1000$, $\eps=0.1$, $\delta=0.05$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch4-rademacher}
+\emph{Running the Chernoff method.} Let $\sigma_1,\dots,\sigma_m$ be
+independent with $\Prob[\sigma_i=1]=\Prob[\sigma_i=-1]=\tfrac12$.
+\begin{enumerate}[label=(\alph*)]
+  \item Compute $\E[e^{\lambda\sigma_i}]$ exactly and prove
+        $\E[e^{\lambda\sigma_i}]\le e^{\lambda^2/2}$ by comparing power
+        series term by term. Check that this is
+        \eqref{eq:ch4-hoeffding-lemma} for $[a,b]=[-1,1]$.
+  \item Without quoting \cref{lem:ch4-hoeffding}, carry out the steps of
+        its proof (exponentiate, Markov, independence, optimise $\lambda$)
+        to show
+        $\Prob\bigl[\frac1m\sum_i\sigma_i\ge\eps\bigr]\le e^{-m\eps^2/2}$.
+  \item For the function $L$ in the proof of
+        \cref{lem:ch4-hoeffding-lemma}, verify the formulas for $L'$ and
+        $L''$ and determine for which $h$ (as a function of $p$) the bound
+        $L''(h)\le\tfrac14$ holds with equality.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch4-unbounded}
+\emph{Boundedness of the loss cannot be dropped.} Let $\cH=\{h\}$ consist
+of a single hypothesis and let $\cZ=\{0,1,2,\dots\}$. Define an unbounded loss
+$\ell:\cH\times\cZ\to\R_+$ and, for each $m$, a distribution $\cD_m$ over
+$\cZ$ such that $L_{\cD_m}(h)=1$ while
+$\Prob_{S\sim\cD_m^m}[\LS(h)=0]\ge\tfrac12$. Conclude that this
+one-element class does not have the uniform convergence property with
+respect to $\ell$, and identify the step in the derivation of
+\cref{cor:ch4-finite} that fails.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch4-expectation}
+\emph{From high probability to expectation.} Let $\cH$ be finite, $\ell$
+with range $[0,1]$, and let $\ChFourhS$ be an ERM output.
+\begin{enumerate}[label=(\alph*)]
+  \item Using \cref{cor:ch4-genbound}, show that for every
+        $\delta\in(0,1)$ and every $m$,
+        \[
+          \Exp_{S\sim\ChFourDm}\bigl[\LD(\ChFourhS)\bigr]
+          \le\min_{h\in\cH}\LD(h)+\sqrt{\frac{2\log(2\abs{\cH}/\delta)}{m}}+\delta .
+        \]
+  \item Choose $\delta$ as a function of $m$ to conclude that the expected
+        excess risk of ERM is
+        $\Oh\bigl(\sqrt{\log(\abs{\cH}\,m)/m}\bigr)$.
+  \item Evaluate the bound of (a) for $\abs{\cH}=1000$, $m=10\,000$ and
+        $\delta=1/m$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch4-chebyshev}
+Redo the two-step argument of \cref{sec:ch4-finite} with Chebyshev's
+inequality $\Prob[\abs{\LS(h)-\LD(h)}\ge\eps]\le1/(4m\eps^2)$ (valid for
+losses in $[0,1]$) in place of Hoeffding's inequality, and obtain
+$\mUC(\eps,\delta)\le\lceil\abs{\cH}/(4\delta\eps^2)\rceil$. Evaluate both
+this bound and \eqref{eq:ch4-muc-finite} for $\abs{\cH}=1000$, $\eps=0.05$,
+$\delta=0.01$, and find the class sizes $\abs{\cH}\in\{1,2,3,\dots\}$, if
+any, for which the Chebyshev-based bound is the smaller of the two at
+these $\eps,\delta$.
+\end{exercise}

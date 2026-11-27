@@ -1,0 +1,1623 @@
+% ======================================================================
+\section{The VC-Dimension (Chapter 6)}
+\label{sec:ch6}
+% ======================================================================
+
+% chapter-local macros (prefix ChSix to avoid collisions)
+\providecommand{\ChSixHp}{\cH'}                        % the paired subclass in Sauer's proof
+\providecommand{\ChSixsig}{\boldsymbol{\sigma}}        % vector of random signs
+\providecommand{\ChSixU}{U_{\pm}}                      % uniform distribution on {-1,+1}
+\providecommand{\ChSixastar}{a^{\star}}                % true threshold
+\providecommand{\ChSixshat}[2]{\mathrm{sh}(#1,#2)}     % family of subsets of #2 shattered by #1
+\providecommand{\ChSixPOS}{\mathrm{POS}}               % Dudley's POS operator
+
+Chapter~5 split the error of $\ERM_\cH$ into an approximation error, which
+measures how well the prior knowledge encoded in $\cH$ fits the unknown
+distribution, and an estimation error, which PAC learnability requires to be
+small \emph{uniformly over all distributions}. This chapter answers the
+question left open so far: which classes $\cH$ are PAC learnable, and what
+is their sample complexity? Finite classes are learnable (Chapters~2--4);
+the class of all functions on an infinite domain is not (the No-Free-Lunch
+theorem of Chapter~5). The dividing line is not the cardinality of $\cH$.
+For binary classification with the 0--1 loss it is a combinatorial quantity,
+the \emph{Vapnik--Chervonenkis dimension}, discovered by Vapnik and
+Chervonenkis around 1970.
+
+The chapter has four movements. First, an infinite class (thresholds on the
+line) is shown to be PAC learnable, so finiteness is not necessary. Second,
+the proof of the No-Free-Lunch theorem is re-read with a hypothesis class in
+place: what the adversary needs is a finite set on which $\cH$ realises
+every labelling, which leads to \emph{restriction}, \emph{shattering} and
+the VC-dimension, and to the fact that infinite VC-dimension rules out
+learnability. Third, the VC-dimension of several classes is computed.
+Fourth, the \emph{fundamental theorem of statistical learning} is stated in
+a qualitative and a quantitative form, and the hard implication (finite
+VC-dimension implies uniform convergence) is proved through the growth
+function, the Sauer--Shelah--Perles lemma and a symmetrisation argument.
+
+Throughout, hypotheses are functions $h:\cX\to\zo$, the loss is the 0--1
+loss $\ell(h,(x,y))=\ind{h(x)\neq y}$, and $\log$ is the natural logarithm.
+
+% ----------------------------------------------------------------------
+\subsection{Infinite-size classes can be learnable}
+
+Chapter~4 bounded the sample complexity of a finite class by a multiple of
+$\log\abs{\cH}$. The following example shows that $\log\abs{\cH}$ is not
+the right measure: the class is infinite, yet a few dozen examples suffice.
+
+\begin{definition}[Threshold functions; book Example 6.1]\label{def:ch6-thresholds}
+The class of \emph{threshold functions} over the real line is
+\[
+  \cH=\{h_a : a\in\R\},\qquad h_a:\R\to\zo,\qquad h_a(x)=\ind{x<a},
+\]
+so $h_a$ labels the open half-line to the left of $a$ by $1$ and everything
+else, including $a$ itself, by $0$. Distinct $a$ give distinct functions, so
+$\cH$ is infinite (indeed uncountable).
+\end{definition}
+
+The proof of learnability uses nothing beyond the union bound and the
+elementary inequality $1-\eps\le e^{-\eps}$.
+
+\begin{lemma}[Union bound; book Lemma 2.2]\label{lem:ch6-union}
+For any two events $A,B$ of a probability space,
+$\Prob[A\cup B]\le\Prob[A]+\Prob[B]$; consequently
+$\Prob[\bigcup_{i=1}^{n}A_i]\le\sum_{i=1}^{n}\Prob[A_i]$ for any finite
+family of events.
+\end{lemma}
+
+\begin{lemma}[Thresholds are PAC learnable; book Lemma 6.1]\label{lem:ch6-thresholds}
+Let $\cH$ be the class of thresholds of \cref{def:ch6-thresholds}. Then
+$\cH$ is PAC learnable, using the ERM rule, with sample complexity
+\[
+  \mH(\eps,\delta)\le\left\lceil\frac{\log(2/\delta)}{\eps}\right\rceil .
+\]
+That is: for every $\eps,\delta\in(0,1)$, every distribution $\cD_x$ over
+$\R$ and every target $h^\star=h_{\ChSixastar}\in\cH$, if
+$m\ge\log(2/\delta)/\eps$ and $S$ consists of $m$ i.i.d.\ instances drawn
+from $\cD_x$ and labelled by $h^\star$, then with probability at least
+$1-\delta$ every ERM hypothesis $h_S\in\ERM_\cH(S)$ satisfies
+$L_{(\cD_x,h^\star)}(h_S)\le\eps$.
+\end{lemma}
+
+\begin{proof}
+Write $L(h)=L_{(\cD_x,h^\star)}(h)$. The labels are $y_i=\ind{x_i<\ChSixastar}$.
+Given $S$, let
+\[
+  b_0=\max\{x:(x,1)\in S\},\qquad b_1=\min\{x:(x,0)\in S\},
+\]
+with $b_0=-\infty$ if $S$ has no positive example and $b_1=+\infty$ if it
+has no negative example; thus $b_0<\ChSixastar\le b_1$. A threshold $h_b$ has
+$\LS(h_b)=0$ exactly when every positive instance is $<b$ and every negative
+instance is $\ge b$, i.e.\ when $b_0<b\le b_1$. Since $h^\star$ has zero
+empirical error, every ERM output is $h_S=h_{b_S}$ with
+$b_S\in(b_0,b_1]$. The hypothesis $h_b$ errs exactly on the instances
+between $b$ and $\ChSixastar$:
+\[
+  L(h_b)=\cD_x\bigl([b,\ChSixastar)\bigr)\ \text{ if } b\le\ChSixastar,
+  \qquad
+  L(h_b)=\cD_x\bigl([\ChSixastar,b)\bigr)\ \text{ if } b>\ChSixastar .
+\]
+
+\emph{Left side.} Put $g(a)=\cD_x([a,\ChSixastar))$ for $a\le\ChSixastar$; $g$ is
+non-increasing, and left-continuous because $[a,\ChSixastar)$ decreases to
+$[a_0,\ChSixastar)$ as $a\uparrow a_0$. Let
+$a_0=\inf\{a\le\ChSixastar: g(a)\le\eps\}\in[-\infty,\ChSixastar]$. Suppose
+$b_S\le\ChSixastar$ and $L(h_S)=g(b_S)>\eps$. The set $\{a:g(a)\le\eps\}$ is
+upward closed, so $b_S\le a_0$; in particular $a_0>-\infty$, and
+$g(a)>\eps$ for all $a<a_0$, whence $g(a_0)\ge\eps$ by left-continuity.
+Moreover $b_0<b_S\le a_0$, so no instance of $S$ lies in $[a_0,\ChSixastar)$
+(such an instance would be positive and $\ge a_0>b_0$). Hence
+\[
+  \Prob_{S}\bigl[b_S\le\ChSixastar,\ L(h_S)>\eps\bigr]
+  \le\Prob_{S}\bigl[\forall i,\ x_i\notin[a_0,\ChSixastar)\bigr]
+  =\bigl(1-g(a_0)\bigr)^m\le(1-\eps)^m\le e^{-\eps m}.
+\]
+
+\emph{Right side.} Put $r(b)=\cD_x([\ChSixastar,b))$ for $b\ge\ChSixastar$; $r$
+is non-decreasing and left-continuous. Let
+$a_1=\sup\{b\ge\ChSixastar:r(b)\le\eps\}\in[\ChSixastar,+\infty]$. Suppose
+$b_S>\ChSixastar$ and $L(h_S)=r(b_S)>\eps$. Then $a_1<\infty$, and
+$r(a_1)\le\eps$ by left-continuity (or because $r(\ChSixastar)=0$ if
+$a_1=\ChSixastar$), so $b_S>a_1$. Since $b_1\ge b_S>a_1$, no instance of $S$
+lies in $[\ChSixastar,a_1]$ (it would be negative and $<b_1$). Finally
+$\cD_x([\ChSixastar,a_1])=\lim_{b\downarrow a_1}r(b)\ge\eps$, because
+$r(b)>\eps$ for every $b>a_1$. Hence
+\[
+  \Prob_{S}\bigl[b_S>\ChSixastar,\ L(h_S)>\eps\bigr]
+  \le\bigl(1-\cD_x([\ChSixastar,a_1])\bigr)^m\le(1-\eps)^m\le e^{-\eps m}.
+\]
+
+\emph{Union bound.} By \cref{lem:ch6-union} (this is the book's (6.1), with
+the events $\{b_0<a_0\}$ and $\{b_1>a_1\}$),
+\[
+  \Prob_{S}[L(h_S)>\eps]\le 2e^{-\eps m}\le\delta
+  \qquad\text{whenever } m\ge\frac{\log(2/\delta)}{\eps}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Slip in the book: the proof on p.~68 chooses $a_0<\ChSixastar<a_1$ with
+$\Prob_{x\sim\cD_x}[x\in(a_0,\ChSixastar)]=\Prob_{x\sim\cD_x}[x\in(\ChSixastar,a_1)]=\eps$
+exactly. Such points exist when $\cD_x$ has no atoms, but not in general
+(take $\cD_x$ supported on finitely many points), and the right-hand
+interval must include $\ChSixastar$ itself, since $h_b$ with $b>\ChSixastar$
+errs on the instance $\ChSixastar$. The proof above replaces the two intervals
+by $[a_0,\ChSixastar)$ and $[\ChSixastar,a_1]$, of mass \emph{at least} $\eps$,
+which is all the argument needs; the statement of the lemma is unaffected.
+The book's picture is the right mental image: an interval of mass $\eps$ on
+each side of $\ChSixastar$, and the ERM threshold is $\eps$-good as soon as the
+sample hits both.
+\end{remark}
+
+\begin{algorithm}[htbp]
+\caption{An ERM rule for thresholds in the realizable case (proof of book Lemma 6.1)}
+\label{alg:ch6-erm-thresholds}
+\begin{algorithmic}[1]
+\Require training sequence $S=((x_1,y_1),\dots,(x_m,y_m))$ with $y_i=\ind{x_i<\ChSixastar}$
+\Ensure a threshold $b_S$ with $\LS(h_{b_S})=0$
+\State $b_0\gets\max\{x_i:y_i=1\}$ \Comment{$-\infty$ if there is no positive example}
+\State $b_1\gets\min\{x_i:y_i=0\}$ \Comment{$+\infty$ if there is no negative example}
+\State \Return any $b_S\in(b_0,b_1]$ \Comment{e.g.\ $b_1$ if finite, else $b_0+1$, else $0$}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{example}[Sample sizes for thresholds]\label{ex:ch6-threshold-numbers}
+For $\eps=0.1$ and $\delta=0.05$ the bound of \cref{lem:ch6-thresholds} is
+$\lceil\log(40)/0.1\rceil=\lceil 36.89\rceil=37$ examples; for
+$\eps=\delta=0.01$ it is $\lceil\log(200)/0.01\rceil=\lceil 529.83\rceil=530$.
+No quantity depending on the (infinite) size of $\cH$ appears. Compare the
+finite-class bound $\lceil\log(\abs{\cH}/\delta)/\eps\rceil$ of Chapter~2:
+the threshold bound is what that formula would give for a class of just two
+hypotheses.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{The VC-dimension}
+
+Finiteness of $\cH$ is therefore sufficient but not necessary for
+learnability. To find the right condition, recall how the No-Free-Lunch
+theorem (book Theorem~5.1) was proved. With no restriction on the
+hypotheses, the adversary took a finite set $C\subset\cX$ of size $2m$ and
+considered the distributions that are uniform on $C$ and labelled by a
+target $f:C\to\zo$; averaging over \emph{all} $2^{2m}$ targets showed that
+every learner fails on one of them. When a class $\cH$ is given and PAC
+learnability of $\cH$ is at stake, the adversary is restricted to
+distributions for which some $h\in\cH$ has zero risk. For distributions
+concentrated on $C$ this means: the target must be the restriction to $C$ of
+a member of $\cH$. So what matters is how $\cH$ behaves on $C$.
+
+\begin{definition}[Restriction of $\cH$ to $C$; book Definition 6.2]\label{def:ch6-restriction}
+Let $\cH$ be a class of functions from $\cX$ to $\zo$ and let
+$C=\{c_1,\dots,c_m\}\subset\cX$. The \emph{restriction of $\cH$ to $C$} is
+the set of functions from $C$ to $\zo$ that can be derived from $\cH$,
+\[
+  \cH_C=\bigl\{(h(c_1),\dots,h(c_m)) : h\in\cH\bigr\},
+\]
+where each function from $C$ to $\zo$ is represented as a vector in
+$\zo^{\abs{C}}$. Thus $1\le\abs{\cH_C}\le 2^{\abs{C}}$ for nonempty $\cH$,
+however large $\cH$ is.
+\end{definition}
+
+\begin{definition}[Shattering; book Definition 6.3]\label{def:ch6-shatter}
+A hypothesis class $\cH$ \emph{shatters} a finite set $C\subset\cX$ if the
+restriction of $\cH$ to $C$ is the set of all functions from $C$ to $\zo$,
+that is, if $\abs{\cH_C}=2^{\abs{C}}$. By convention every nonempty class
+shatters the empty set ($\abs{\cH_\emptyset}=1=2^0$).
+\end{definition}
+
+\begin{lemma}[Subsets of shattered sets are shattered]\label{lem:ch6-subset}
+If $\cH$ shatters $C$ and $B\subseteq C$, then $\cH$ shatters $B$.
+(Proof supplied; the book uses this without proof.)
+\end{lemma}
+
+\begin{proof}
+Let $g:B\to\zo$ be arbitrary and extend it to $\tilde g:C\to\zo$ by setting
+$\tilde g=0$ on $C\setminus B$. Since $\cH$ shatters $C$ there is $h\in\cH$
+with $h|_C=\tilde g$, hence $h|_B=g$.
+\end{proof}
+
+\begin{example}[Thresholds shatter one point but no two; book Example 6.2]\label{ex:ch6-thr-shatter}
+Let $\cH$ be the class of thresholds over $\R$. For $C=\{c_1\}$, the choice
+$a=c_1+1$ gives $h_a(c_1)=1$ and $a=c_1-1$ gives $h_a(c_1)=0$, so
+$\cH_C=\{(0),(1)\}$ and $\cH$ shatters $C$. For $C=\{c_1,c_2\}$ with
+$c_1< c_2$, the labelling $(0,1)$ is not in $\cH_C$: $h_a(c_1)=0$ means
+$c_1\ge a$, hence $c_2>a$ and $h_a(c_2)=0$. In fact
+$\cH_C=\{(0,0),(1,0),(1,1)\}$, so $\abs{\cH_C}=3<4$ and $C$ is not
+shattered.
+\end{example}
+
+Whenever $\cH$ shatters $C$, the restriction to hypotheses of $\cH$ costs
+the adversary nothing on $C$: every target $f:C\to\zo$ is realised by some
+$h\in\cH$, so the realizability assumption holds for each of the
+distributions used in the No-Free-Lunch proof.
+
+\begin{theorem}[No-Free-Lunch; book Theorem 5.1, recalled]\label{thm:ch6-nfl}
+Let $A$ be any learning algorithm for binary classification with the 0--1
+loss over a domain $\cX$, and let $m<\abs{\cX}/2$. Then there is a
+distribution $\cD$ over $\cX\times\zo$ such that (i) some
+$f:\cX\to\zo$ has $\LD(f)=0$, and (ii) with probability at least $1/7$
+over $S\sim\cD^m$, $\LD(A(S))\ge1/8$. Moreover (from its proof), for any
+prescribed $C\subset\cX$ with $\abs{C}=2m$ the distribution can be taken
+with marginal uniform on $C$ and labels given by a function $f:C\to\zo$.
+\end{theorem}
+
+\begin{corollary}[book Corollary 6.4]\label{cor:ch6-nfl-shatter}
+Let $\cH$ be a hypothesis class of functions from $\cX$ to $\zo$ and let
+$m$ be a training set size. Assume that there exists a set $C\subset\cX$
+of size $2m$ that is shattered by $\cH$. Then, for any learning algorithm
+$A$, there exist a distribution $\cD$ over $\cX\times\zo$ and a predictor
+$h\in\cH$ such that $\LD(h)=0$, but with probability at least $1/7$ over
+the choice of $S\sim\cD^m$ we have $\LD(A(S))\ge1/8$.
+\end{corollary}
+
+\begin{proof}
+Apply \cref{thm:ch6-nfl} with the shattered set $C$: there are a function
+$f:C\to\zo$ and a distribution $\cD$, uniform on $C$ with labels $f$, on
+which $A$ fails in the stated sense. Because $\cH$ shatters $C$, some
+$h\in\cH$ satisfies $h(c)=f(c)$ for all $c\in C$; as $\cD$ is supported on
+$\{(c,f(c)):c\in C\}$, $\LD(h)=0$. (The book says only that the corollary
+``immediately'' follows from the No-Free-Lunch proof; this is the
+argument.)
+\end{proof}
+
+In words: if $\cH$ shatters a set of size $2m$, then $\cH$ cannot be
+learned from $m$ examples. Seeing the labels of half of a shattered set
+tells the learner nothing about the other half, since every completion of
+the labelling is explained by some member of $\cH$. The book's aphorism:
+\emph{if someone can explain every phenomenon, his explanations are
+worthless}.
+
+\begin{definition}[VC-dimension; book Definition 6.5]\label{def:ch6-vcdim}
+The \emph{VC-dimension} of a hypothesis class $\cH$, denoted
+$\VCdim(\cH)$, is the maximal size of a set $C\subset\cX$ that can be
+shattered by $\cH$. If $\cH$ can shatter sets of arbitrarily large size we
+say that $\cH$ has \emph{infinite VC-dimension}, $\VCdim(\cH)=\infty$.
+\end{definition}
+
+\begin{theorem}[Infinite VC-dimension precludes learning; book Theorem 6.6]\label{thm:ch6-infinite-vc}
+Let $\cH$ be a class of infinite VC-dimension. Then $\cH$ is not PAC
+learnable.
+\end{theorem}
+
+\begin{proof}
+Suppose $\cH$ were PAC learnable by an algorithm $A$ with sample complexity
+$\mH$. Fix $\eps<1/8$ and $\delta<1/7$ and let $m=\mH(\eps,\delta)$. Since
+$\VCdim(\cH)=\infty$ there is a shattered set of size at least $2m$, and by
+\cref{lem:ch6-subset} a shattered set $C$ of size exactly $2m$.
+\Cref{cor:ch6-nfl-shatter} gives a distribution $\cD$, realizable by
+$\cH$, with $\Prob_{S\sim\cD^m}[\LD(A(S))\ge1/8]\ge1/7$. But the PAC
+guarantee requires $\Prob_{S\sim\cD^m}[\LD(A(S))>\eps]\le\delta<1/7$, and
+$\LD(A(S))\ge1/8$ implies $\LD(A(S))>\eps$: a contradiction.
+\end{proof}
+
+The converse, that finite VC-dimension guarantees learnability, is the hard
+half of the fundamental theorem (\cref{thm:ch6-fundamental}). Together they
+say that the VC-dimension \emph{characterises} PAC learnability.
+
+% ----------------------------------------------------------------------
+\subsection{Examples}
+
+To show that $\VCdim(\cH)=d$ one must show two things:
+\begin{enumerate}[label=(\arabic*)]
+  \item (\emph{lower bound}) there \emph{exists} a set $C$ of size $d$ that
+        is shattered by $\cH$;
+  \item (\emph{upper bound}) \emph{every} set $C$ of size $d+1$ is not
+        shattered by $\cH$.
+\end{enumerate}
+By \cref{lem:ch6-subset}, (2) implies that no set of size larger than $d$
+is shattered. The two halves have opposite quantifiers: one well-chosen
+configuration for the lower bound, but an argument covering all
+configurations for the upper bound, usually by exhibiting, for an arbitrary
+$C$ of size $d+1$, one labelling that $\cH$ cannot produce.
+
+\subsubsection{Threshold functions}
+
+\begin{example}[Thresholds: $\VCdim=1$; book Section 6.3.1]\label{ex:ch6-thresholds-vc}
+Let $\cH=\{h_a:a\in\R\}$, $h_a(x)=\ind{x<a}$.
+\emph{Lower bound:} by \cref{ex:ch6-thr-shatter} any singleton $\{c_1\}$ is
+shattered, so $\VCdim(\cH)\ge1$.
+\emph{Upper bound:} let $C=\{c_1,c_2\}$ with $c_1<c_2$. The labelling
+$(0,1)$ is unattainable, because $h_a(c_1)=0$ forces $a\le c_1<c_2$ and so
+$h_a(c_2)=0$. Hence no two-point set is shattered and $\VCdim(\cH)=1$.
+\end{example}
+
+\subsubsection{Intervals}
+
+\begin{example}[Intervals: $\VCdim=2$; book Section 6.3.2]\label{ex:ch6-intervals-vc}
+Let $\cH=\{h_{a,b}:a,b\in\R,\ a<b\}$ with $h_{a,b}(x)=\ind{x\in(a,b)}$.
+\emph{Lower bound:} take $C=\{1,2\}$. The four labellings of $(1,2)$ are
+realised by
+\[
+  (0,0):\ h_{3,4},\qquad (1,0):\ h_{0,1.5},\qquad
+  (0,1):\ h_{1.5,3},\qquad (1,1):\ h_{0,3},
+\]
+so $C$ is shattered and $\VCdim(\cH)\ge2$.
+\emph{Upper bound:} let $C=\{c_1,c_2,c_3\}$ with $c_1<c_2<c_3$. If
+$h_{a,b}(c_1)=h_{a,b}(c_3)=1$ then $a<c_1<c_2<c_3<b$, so
+$h_{a,b}(c_2)=1$: the labelling $(1,0,1)$ cannot be obtained, because an
+interval is convex. Thus no three-point set is shattered and
+$\VCdim(\cH)=2$.
+\end{example}
+
+\subsubsection{Axis-aligned rectangles}
+
+\begin{example}[Axis-aligned rectangles in the plane: $\VCdim=4$; book Section 6.3.3]\label{ex:ch6-rectangles-vc}
+Let
+\[
+  \cH=\{h_{(a_1,a_2,b_1,b_2)} : a_1\le a_2 \text{ and } b_1\le b_2\},
+\]
+where
+\[
+  h_{(a_1,a_2,b_1,b_2)}(x_1,x_2)=
+  \begin{cases}
+    1 & \text{if } a_1\le x_1\le a_2 \text{ and } b_1\le x_2\le b_2,\\
+    0 & \text{otherwise}
+  \end{cases}
+\]
+(book (6.2)).
+
+\emph{Lower bound.} Take the ``diamond''
+$C=\{c_1,c_2,c_3,c_4\}=\{(0,1),(1,0),(0,-1),(-1,0)\}$ (top, right, bottom,
+left; this is the left panel of the book's Figure~6.1). Given any
+$B\subseteq C$, set
+\[
+  a_1=\begin{cases}-1 & c_4\in B\\ -\tfrac12 & c_4\notin B\end{cases},\quad
+  a_2=\begin{cases}1 & c_2\in B\\ \tfrac12 & c_2\notin B\end{cases},\quad
+  b_1=\begin{cases}-1 & c_3\in B\\ -\tfrac12 & c_3\notin B\end{cases},\quad
+  b_2=\begin{cases}1 & c_1\in B\\ \tfrac12 & c_1\notin B\end{cases}.
+\]
+The rectangle always contains the square $[-\tfrac12,\tfrac12]^2$; the top
+point $(0,1)$ has first coordinate $0\in[a_1,a_2]$ and lies in the
+rectangle iff $b_2=1$, i.e.\ iff $c_1\in B$, and symmetrically for the
+other three points. So the rectangle labels exactly the points of $B$ by
+$1$; all $2^4=16$ labellings are obtained and $\VCdim(\cH)\ge4$.
+
+\emph{Upper bound.} Let $C\subset\R^2$ be any set of $5$ points. Choose in
+$C$ a leftmost point (smallest first coordinate), a rightmost point, a
+lowest point (smallest second coordinate) and a highest point; these are at
+most four points (some may coincide), so some point of $C$ was not chosen.
+Name the points so that $c_5$ is not chosen and the chosen ones are among
+$c_1,\dots,c_4$. Any axis-aligned rectangle containing $c_1,\dots,c_4$
+contains, in each coordinate, the whole range of values spanned by $C$, so
+it contains $c_5$. Hence the labelling $(1,1,1,1,0)$ is unattainable (right
+panel of the book's Figure~6.1: $c_5$ sits inside the bounding box of the
+four extreme points), no $5$-point set is shattered, and $\VCdim(\cH)=4$.
+\end{example}
+
+\begin{remark}
+The lower bound is an existence statement: not every $4$-point set is
+shattered by rectangles. Four collinear points, or three points with a
+fourth inside their bounding box, are not. Only one shattered set of size
+$d$ is needed.
+\end{remark}
+
+\subsubsection{Finite classes}
+
+\begin{proposition}[VC-dimension of a finite class; book Section 6.3.4]\label{prop:ch6-finite-vc}
+For a finite class $\cH$,
+$\VCdim(\cH)\le\lfloor\log_2\abs{\cH}\rfloor$.
+\end{proposition}
+
+\begin{proof}
+For every finite $C$ the map $h\mapsto h|_C$ sends $\cH$ onto $\cH_C$, so
+$\abs{\cH_C}\le\abs{\cH}$. If $C$ is shattered then
+$2^{\abs{C}}=\abs{\cH_C}\le\abs{\cH}$, i.e.\
+$\abs{C}\le\log_2\abs{\cH}$; and $\abs{C}$ is an integer.
+\end{proof}
+
+So PAC learnability of finite classes is a special case of the
+learnability of classes of finite VC-dimension. The bound can be very far
+from tight:
+
+\begin{example}[A finite class with small VC-dimension]\label{ex:ch6-finite-thresholds}
+Let $\cX=\{1,\dots,k\}$ with $k\ge2$ and let $\cH$ be the thresholds
+$x\mapsto\ind{x<a}$ restricted to $\cX$. \emph{Lower bound:} $\{1\}$ is
+shattered ($a=2$ gives label $1$, $a=1$ gives label $0$).
+\emph{Upper bound:} exactly as in \cref{ex:ch6-thresholds-vc}, for
+$c_1<c_2$ in $\cX$ the labelling $(0,1)$ is impossible. So
+$\VCdim(\cH)=1$, while $\log_2\abs{\cH}$ grows without bound with $k$: the
+gap between $\log_2\abs{\cH}$ and $\VCdim(\cH)$ can be arbitrarily large.
+\end{example}
+
+\begin{remark}
+Slip in the book: p.~72 says that this class has $\abs{\cH}=k$. Counting
+distinct functions on $\{1,\dots,k\}$, the number of points labelled $1$
+by $h_a$ can be any of $0,1,\dots,k$, so $\abs{\cH}=k+1$ when $a$ ranges
+over $\R$ (it is $k$ if $a$ is restricted to $\cX$). The conclusion is
+unaffected.
+\end{remark}
+
+\subsubsection{VC-dimension and the number of parameters}
+
+In the previous examples the VC-dimension equals the number of real
+parameters describing a hypothesis ($1$ for thresholds, $2$ for intervals,
+$4$ for rectangles). This is frequent but not a law.
+
+\begin{example}[One parameter, infinite VC-dimension; book Section 6.3.5]\label{ex:ch6-sine}
+Let $\cX=\R$ and $\cH=\{h_\theta:\theta\in\R\}$ with
+$h_\theta(x)=\lceil 0.5\sin(\theta x)\rceil$. Since
+$0.5\sin(\theta x)\in[-\tfrac12,\tfrac12]$, this is
+$h_\theta(x)=\ind{\sin(\theta x)>0}$. Then $\VCdim(\cH)=\infty$: for every
+$d$ there are $d$ points shattered by $\cH$. (The book states this and
+defers the proof to its Exercise~6.8; the following argument, along the
+lines of the hint given there, is supplied.)
+
+Fix $d$ and let $C=\{c_1,\dots,c_d\}$ with $c_j=2^{j}\pi$. Given a
+labelling $(y_1,\dots,y_d)\in\zo^d$, set
+\[
+  \theta=\sum_{i=1}^{d}(1-y_i)\,2^{-i}+2^{-(d+1)}\in(0,1),
+\]
+i.e.\ the number whose binary expansion is
+$0.(1-y_1)(1-y_2)\dots(1-y_d)1$. For each $j\le d$,
+\[
+  \theta c_j=\pi\,2^{j}\theta=\pi\bigl(N_j+(1-y_j)+f_j\bigr),
+  \quad
+  N_j=\sum_{i<j}(1-y_i)2^{j-i},\quad
+  f_j=\sum_{i=j+1}^{d}(1-y_i)2^{j-i}+2^{j-d-1}.
+\]
+Here $N_j$ is an even integer and
+$0<2^{j-d-1}\le f_j\le(1-2^{j-d})+2^{j-d-1}<1$, so $\sin(\pi f_j)>0$ and
+\[
+  \sin(\theta c_j)=\sin\bigl(\pi(1-y_j)+\pi f_j\bigr)=(-1)^{1-y_j}\sin(\pi f_j),
+\]
+which is positive iff $y_j=1$. Thus $h_\theta(c_j)=y_j$ for all $j$, the
+set $C$ is shattered, and since $d$ was arbitrary $\VCdim(\cH)=\infty$.
+There is no upper-bound half: by \cref{thm:ch6-infinite-vc} this
+one-parameter class is not PAC learnable.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{The fundamental theorem of PAC learning}
+
+A class of infinite VC-dimension is not learnable
+(\cref{thm:ch6-infinite-vc}). The converse also holds, and with it a
+circle of equivalences linking learnability, the ERM rule, uniform
+convergence and the VC-dimension. Recall from Chapter~4 that $\cH$ has the
+\emph{uniform convergence property} if there is
+$\mUC:(0,1)^2\to\N$ such that for all $\eps,\delta\in(0,1)$ and every
+distribution $\cD$ over $\cZ=\cX\times\zo$, if $m\ge\mUC(\eps,\delta)$ then
+with probability at least $1-\delta$ over $S\sim\cD^m$ the sample is
+$\eps$-representative: $\abs{\LS(h)-\LD(h)}\le\eps$ for all $h\in\cH$.
+
+\begin{theorem}[The fundamental theorem of statistical learning; book Theorem 6.7]\label{thm:ch6-fundamental}
+Let $\cH$ be a hypothesis class of functions from a domain $\cX$ to $\zo$
+and let the loss function be the 0--1 loss. Then the following are
+equivalent:
+\begin{enumerate}[label=\arabic*.]
+  \item $\cH$ has the uniform convergence property.
+  \item Any ERM rule is a successful agnostic PAC learner for $\cH$.
+  \item $\cH$ is agnostic PAC learnable.
+  \item $\cH$ is PAC learnable.
+  \item Any ERM rule is a successful PAC learner for $\cH$.
+  \item $\cH$ has a finite VC-dimension.
+\end{enumerate}
+\end{theorem}
+
+The proof occupies \cref{sec:ch6-proof}. The VC-dimension does more than
+decide learnability: it determines the sample complexity up to constants.
+
+\begin{theorem}[The fundamental theorem of statistical learning, quantitative version; book Theorem 6.8]\label{thm:ch6-fundamental-quant}
+Let $\cH$ be a hypothesis class of functions from a domain $\cX$ to $\zo$
+and let the loss function be the 0--1 loss. Assume that
+$\VCdim(\cH)=d<\infty$. Then there are absolute constants $C_1,C_2$ such
+that:
+\begin{enumerate}[label=\arabic*.]
+  \item $\cH$ has the uniform convergence property with sample complexity
+  \[
+    C_1\,\frac{d+\log(1/\delta)}{\eps^2}\;\le\;\mUC(\eps,\delta)\;\le\;
+    C_2\,\frac{d+\log(1/\delta)}{\eps^2};
+  \]
+  \item $\cH$ is agnostic PAC learnable with sample complexity
+  \[
+    C_1\,\frac{d+\log(1/\delta)}{\eps^2}\;\le\;\mH(\eps,\delta)\;\le\;
+    C_2\,\frac{d+\log(1/\delta)}{\eps^2};
+  \]
+  \item $\cH$ is PAC learnable with sample complexity
+  \[
+    C_1\,\frac{d+\log(1/\delta)}{\eps}\;\le\;\mH(\eps,\delta)\;\le\;
+    C_2\,\frac{d\log(1/\eps)+\log(1/\delta)}{\eps}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+The book proves \cref{thm:ch6-fundamental-quant} in its Chapter~28; no
+proof is given here. What this chapter proves is the weaker upper bound of
+\cref{cor:ch6-uc-vc}, which has the right dependence on $d$ up to a
+logarithm but a much worse dependence on $\delta$.
+
+\begin{example}[Reading the rates]\label{ex:ch6-rates}
+The constants $C_1,C_2$ are not specified, so only the scaling can be read
+off. For $d=10$, $\eps=0.1$, $\delta=0.05$:
+\[
+  \frac{d+\log(1/\delta)}{\eps^2}\approx 1299.6,\qquad
+  \frac{d+\log(1/\delta)}{\eps}\approx 129.96,\qquad
+  \frac{d\log(1/\eps)+\log(1/\delta)}{\eps}\approx 260.2 .
+\]
+Three things to notice. (i) Agnostic learning and uniform convergence cost
+$1/\eps^2$, realizable learning only $1/\eps$ (up to a
+$\log(1/\eps)$ factor in the upper bound): halving $\eps$ quadruples the
+first and roughly doubles the second. (ii) The confidence enters only
+through the additive $\log(1/\delta)$. (iii) In items 1 and 2 upper and
+lower bound match up to the constants; in item 3 they differ by the factor
+$\log(1/\eps)$ on the $d$ term. For thresholds ($d=1$) \cref{lem:ch6-thresholds}
+gives $\log(2/\delta)/\eps$, which fits item~3 without the extra
+logarithm.
+\end{example}
+
+\begin{remark}[book Remark 6.3]
+The fundamental theorem is stated for binary classification. A similar
+result holds for some other learning problems, such as regression with the
+absolute loss or the squared loss, but not for all learning tasks:
+learnability is sometimes possible although the uniform convergence
+property fails (the book gives an example in its Chapter~13, Exercise~2),
+and in some situations the ERM rule fails while other learning rules
+succeed.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Proof of the fundamental theorem}
+\label{sec:ch6-proof}
+
+Most of the implications of \cref{thm:ch6-fundamental} are already
+available:
+\begin{itemize}
+  \item $1\Rightarrow2$ is the result of Chapter~4 (book Corollary~4.4): if
+        $\cH$ has the uniform convergence property with function $\mUC$,
+        then every ERM rule agnostically PAC learns $\cH$ with
+        $\mH(\eps,\delta)\le\mUC(\eps/2,\delta)$.
+  \item $2\Rightarrow3$ holds by definition; $3\Rightarrow4$ and
+        $2\Rightarrow5$ hold because a realizable distribution is a special
+        distribution, for which $\min_{h\in\cH}\LD(h)=0$, so the agnostic
+        guarantee $\LD(A(S))\le\min_{h}\LD(h)+\eps$ is the PAC guarantee.
+  \item $4\Rightarrow6$ is the contrapositive of
+        \cref{thm:ch6-infinite-vc}, and $5\Rightarrow6$ follows because
+        $5\Rightarrow4$ trivially.
+\end{itemize}
+The chain $1\Rightarrow2\Rightarrow3\Rightarrow4\Rightarrow6$ and
+$2\Rightarrow5\Rightarrow6$ leaves only $6\Rightarrow1$: \emph{finite
+VC-dimension implies uniform convergence}. Its proof rests on two claims.
+\begin{itemize}
+  \item If $\VCdim(\cH)=d$ then, although $\cH$ may be infinite, its
+        ``effective size'' on a finite set $C\subset\cX$, namely
+        $\abs{\cH_C}$, is only $O(\abs{C}^d)$: polynomial, not exponential,
+        in $\abs{C}$. This is \emph{Sauer's lemma}, also proved
+        independently by Shelah and by Perles (\cref{lem:ch6-sauer}).
+  \item Finite classes have the uniform convergence property (Chapter~4).
+        This extends to every class of ``small effective size'', meaning
+        that $\abs{\cH_C}$ grows polynomially with $\abs{C}$
+        (\cref{thm:ch6-growth-uc}).
+\end{itemize}
+
+\subsubsection{Sauer's lemma and the growth function}
+
+Shattering looks at the restriction of $\cH$ to one finite set. The growth
+function records the largest restriction for each size.
+
+\begin{definition}[Growth function; book Definition 6.9]\label{def:ch6-growth}
+Let $\cH$ be a hypothesis class. The \emph{growth function} of $\cH$,
+denoted $\growth:\N\to\N$, is defined as
+\[
+  \growth(m)=\max_{C\subset\cX:\,\abs{C}=m}\abs{\cH_C}.
+\]
+In words, $\growth(m)$ is the largest number of different functions from a
+set $C$ of size $m$ to $\zo$ that can be obtained by restricting $\cH$ to
+$C$.
+\end{definition}
+
+\begin{remark}
+Two immediate facts. (i) $\cH$ shatters some set of size $m$ iff
+$\growth(m)=2^m$; hence
+$\VCdim(\cH)=\sup\{m:\growth(m)=2^m\}$, and if $\VCdim(\cH)=d$ then
+$\growth(m)=2^m$ for every $m\le d$ (by \cref{lem:ch6-subset}) and
+$\growth(m)<2^m$ for $m>d$. (ii) If $C\subseteq C'$ then
+$\abs{\cH_C}\le\abs{\cH_{C'}}$, since restriction maps $\cH_{C'}$ onto
+$\cH_C$; so $\growth$ is non-decreasing on $\{m:m\le\abs{\cX}\}$, and
+$\abs{\cH_C}\le\growth(m)$ for every $C$ with $\abs{C}\le m\le\abs{\cX}$.
+When $\abs{\cX}<m$ we read $\growth(m)$ as $\growth(\abs{\cX})=\abs{\cH}$.
+\end{remark}
+
+\begin{lemma}[Sauer--Shelah--Perles; book Lemma 6.10]\label{lem:ch6-sauer}
+Let $\cH$ be a hypothesis class with $\VCdim(\cH)\le d<\infty$. Then, for
+all $m$,
+\begin{equation}\label{eq:ch6-sauer}
+  \growth(m)\le\sum_{i=0}^{d}\binom{m}{i}.
+\end{equation}
+In particular, if $m>d+1$ then $\growth(m)\le(em/d)^d$.
+\end{lemma}
+
+So once $m$ exceeds the VC-dimension the growth function switches from
+$2^m$ to at most a polynomial of degree $d$ in $m$. The second statement
+comes from a binomial estimate.
+
+\begin{lemma}[book Lemma A.5]\label{lem:ch6-binomial}
+Let $m,d$ be two positive integers such that $d\le m-2$. Then
+\[
+  \sum_{k=0}^{d}\binom{m}{k}\le\Bigl(\frac{em}{d}\Bigr)^{d}.
+\]
+The inequality in fact holds whenever $1\le d\le m$.
+\end{lemma}
+
+\begin{proof}
+(The book argues by induction on $d$ using Stirling's approximation, which
+is where its hypothesis $d\le m-2$ is used; the following standard argument
+is shorter and covers $1\le d\le m$.) Since $0<d/m\le1$, each factor
+$(d/m)^{k-d}$ with $k\le d$ is at least $1$, so
+\[
+  \sum_{k=0}^{d}\binom{m}{k}
+  \le\sum_{k=0}^{d}\binom{m}{k}\Bigl(\frac{d}{m}\Bigr)^{k-d}
+  \le\Bigl(\frac{m}{d}\Bigr)^{d}\sum_{k=0}^{m}\binom{m}{k}\Bigl(\frac{d}{m}\Bigr)^{k}
+  =\Bigl(\frac{m}{d}\Bigr)^{d}\Bigl(1+\frac{d}{m}\Bigr)^{m}
+  \le\Bigl(\frac{m}{d}\Bigr)^{d}e^{d},
+\]
+using the binomial theorem and $1+x\le e^x$.
+\end{proof}
+
+\paragraph{Proof of Sauer's lemma (starred in the book).}
+For a class $\cH$ and a finite set $C$ write
+\[
+  \ChSixshat{\cH}{C}=\{B\subseteq C:\cH\text{ shatters }B\}
+\]
+for the family of shattered subsets of $C$. The lemma follows from a
+stronger and cleaner statement that does not mention $d$ at all.
+
+\begin{proposition}[Counting shattered subsets; book (6.3)]\label{prop:ch6-shatter-count}
+For every finite set $C=\{c_1,\dots,c_m\}$ and every hypothesis class
+$\cH$,
+\begin{equation}\label{eq:ch6-shatter-count}
+  \abs{\cH_C}\le\abs{\ChSixshat{\cH}{C}}
+  =\bigl|\{B\subseteq C:\cH\text{ shatters }B\}\bigr| .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If $\cH=\emptyset$ both sides are $0$ (an empty class shatters nothing, not
+even $\emptyset$), so assume classes are nonempty where needed. The proof
+is by induction on $m$, the statement at each stage being quantified over
+\emph{all} classes $\cH$; this matters because the induction hypothesis
+will be applied to a class different from $\cH$.
+
+\emph{Base case $m=1$.} Here $\abs{\cH_C}\in\{1,2\}$. The empty set is
+shattered, and $\{c_1\}$ is shattered iff both labels occur, i.e.\ iff
+$\abs{\cH_C}=2$. So both sides of \eqref{eq:ch6-shatter-count} equal $1$,
+or both equal $2$.
+
+\emph{Inductive step.} Assume \eqref{eq:ch6-shatter-count} holds for all
+sets of size $k<m$ and all classes. Fix $\cH$ and $C=\{c_1,\dots,c_m\}$,
+let $C'=\{c_2,\dots,c_m\}$, and define
+\begin{align*}
+  Y_0&=\bigl\{(y_2,\dots,y_m):(0,y_2,\dots,y_m)\in\cH_C\ \lor\ (1,y_2,\dots,y_m)\in\cH_C\bigr\},\\
+  Y_1&=\bigl\{(y_2,\dots,y_m):(0,y_2,\dots,y_m)\in\cH_C\ \land\ (1,y_2,\dots,y_m)\in\cH_C\bigr\}.
+\end{align*}
+
+\emph{Step 1: $\abs{\cH_C}=\abs{Y_0}+\abs{Y_1}$.} Dropping the first
+coordinate maps $\cH_C$ onto $Y_0$. A vector $(y_2,\dots,y_m)\in Y_0$ has
+two preimages if it lies in $Y_1$ and one otherwise. Hence
+$\abs{\cH_C}=\abs{Y_0\setminus Y_1}+2\abs{Y_1}=\abs{Y_0}+\abs{Y_1}$.
+
+\emph{Step 2: bounding $\abs{Y_0}$.} By definition $Y_0=\cH_{C'}$. The
+induction hypothesis applied to $\cH$ and $C'$ gives
+\begin{equation}\label{eq:ch6-y0}
+  \abs{Y_0}=\abs{\cH_{C'}}\le\bigl|\{B\subseteq C':\cH\text{ shatters }B\}\bigr|
+  =\bigl|\{B\subseteq C:c_1\notin B\ \land\ \cH\text{ shatters }B\}\bigr| .
+\end{equation}
+
+\emph{Step 3: bounding $\abs{Y_1}$.} Define the subclass
+\[
+  \ChSixHp=\bigl\{h\in\cH:\exists h'\in\cH\text{ s.t. }
+  (1-h'(c_1),h'(c_2),\dots,h'(c_m))=(h(c_1),h(c_2),\dots,h(c_m))\bigr\},
+\]
+the hypotheses that have a ``partner'' in $\cH$ agreeing with them on $C'$
+and differing at $c_1$. The relation is symmetric, so the partner $h'$ of
+$h\in\ChSixHp$ also belongs to $\ChSixHp$. Two observations:
+\begin{enumerate}[label=(\alph*)]
+  \item $Y_1=\ChSixHp_{C'}$. If $(y_2,\dots,y_m)\in Y_1$ there are
+        $h,h'\in\cH$ agreeing with it on $C'$ with $h(c_1)=0$,
+        $h'(c_1)=1$; they are partners, so $h\in\ChSixHp$ and
+        $(y_2,\dots,y_m)\in\ChSixHp_{C'}$. Conversely, if $h\in\ChSixHp$
+        with partner $h'$, then $h|_{C'}=h'|_{C'}$ extends to both
+        $(0,\cdot)$ and $(1,\cdot)$ in $\cH_C$, so it lies in $Y_1$.
+  \item For $B\subseteq C'$: $\ChSixHp$ shatters $B$ iff $\ChSixHp$
+        shatters $B\cup\{c_1\}$. The ``if'' is \cref{lem:ch6-subset}. For
+        ``only if'', let $g:B\cup\{c_1\}\to\zo$. Pick $h\in\ChSixHp$ with
+        $h|_B=g|_B$, and let $h'\in\ChSixHp$ be its partner. Both agree
+        with $g$ on $B\subseteq C'$, and $h(c_1)\ne h'(c_1)$, so one of
+        them takes the value $g(c_1)$ at $c_1$ and realises $g$.
+\end{enumerate}
+Applying the induction hypothesis to the class $\ChSixHp$ and the set
+$C'$, then (b), then the bijection $B\mapsto B\cup\{c_1\}$, and finally
+$\ChSixHp\subseteq\cH$ (a set shattered by a subclass is shattered by the
+class):
+\begin{align}
+  \abs{Y_1}=\abs{\ChSixHp_{C'}}
+  &\le\bigl|\{B\subseteq C':\ChSixHp\text{ shatters }B\}\bigr|
+   =\bigl|\{B\subseteq C':\ChSixHp\text{ shatters }B\cup\{c_1\}\}\bigr|\notag\\
+  &=\bigl|\{B\subseteq C:c_1\in B\ \land\ \ChSixHp\text{ shatters }B\}\bigr|
+   \le\bigl|\{B\subseteq C:c_1\in B\ \land\ \cH\text{ shatters }B\}\bigr| .
+  \label{eq:ch6-y1}
+\end{align}
+(If $\ChSixHp=\emptyset$ then $Y_1=\emptyset$ and \eqref{eq:ch6-y1} is
+trivial.)
+
+\emph{Step 4: conclusion.} Adding \eqref{eq:ch6-y0} and \eqref{eq:ch6-y1},
+\begin{align*}
+  \abs{\cH_C}=\abs{Y_0}+\abs{Y_1}
+  &\le\bigl|\{B\subseteq C:c_1\notin B\land\cH\text{ shatters }B\}\bigr|
+   +\bigl|\{B\subseteq C:c_1\in B\land\cH\text{ shatters }B\}\bigr|\\
+  &=\bigl|\{B\subseteq C:\cH\text{ shatters }B\}\bigr| . \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of \cref{lem:ch6-sauer}]
+Let $\VCdim(\cH)\le d$ and let $C$ be any set of size $m$. No set of size
+larger than $d$ is shattered by $\cH$, so $\ChSixshat{\cH}{C}$ is contained
+in the family of subsets of $C$ of size at most $d$, which has
+$\sum_{i=0}^{d}\binom{m}{i}$ members. By \cref{prop:ch6-shatter-count},
+\[
+  \abs{\cH_C}\le\abs{\ChSixshat{\cH}{C}}\le\sum_{i=0}^{d}\binom{m}{i}.
+\]
+Taking the maximum over $C$ gives \eqref{eq:ch6-sauer}. When $m>d+1$ (and
+$d\ge1$) the right-hand side is at most $(em/d)^d$ by
+\cref{lem:ch6-binomial}.
+\end{proof}
+
+\begin{remark}
+The form $(em/d)^d$ requires $d\ge1$. If $\VCdim(\cH)=0$ then
+\eqref{eq:ch6-sauer} gives $\growth(m)\le1$: the class induces a single
+labelling on every finite set, i.e.\ it is a single function. Also, by
+\cref{lem:ch6-binomial}, $\growth(m)\le(em/d)^d$ already holds for all
+$m\ge d\ge1$, not only for $m>d+1$.
+\end{remark}
+
+\begin{example}[Sauer's bound is attained]\label{ex:ch6-growth-examples}
+\emph{Thresholds} ($d=1$). On $m$ distinct points
+$c_1<\dots<c_m$ the labellings produced by $h_a$ are the $m+1$ vectors
+$(1,\dots,1,0,\dots,0)$ with $j\in\{0,\dots,m\}$ leading ones. So
+$\growth(m)=m+1=\binom m0+\binom m1$: equality in \eqref{eq:ch6-sauer}.
+
+\emph{Intervals} ($d=2$). An interval labels by $1$ a block of consecutive
+points $c_i,\dots,c_j$ ($i\le j$), or no point at all, giving
+$\binom m2+m+1=\binom m0+\binom m1+\binom m2$ labellings: equality again.
+For $m=5$ this is $16$, against $2^5=32$ possible labellings and against
+the cruder bound $(em/d)^d=(5e/2)^2\approx46.2$.
+
+\emph{Rectangles} ($d=4$). Sauer gives $\growth(10)\le
+1+10+45+120+210=386$, against $2^{10}=1024$; the cruder bound is
+$(10e/4)^4\approx2132.7$, worse than trivial at this $m$. At $m=20$:
+$\sum_{i\le4}\binom{20}{i}=6196$ and $(20e/4)^4\approx34{,}124$, against
+$2^{20}=1{,}048{,}576$. The polynomial bound wins only once $m$ is a
+moderate multiple of $d$.
+\end{example}
+
+\subsubsection{Uniform convergence for classes of small effective size}
+
+The second claim is that a class whose growth function is small enjoys
+uniform convergence. The book states it as follows.
+
+\begin{theorem}[book Theorem 6.11]\label{thm:ch6-growth-uc}
+Let $\cH$ be a class and let $\growth$ be its growth function. Then, for
+every distribution $\cD$ over $\cX\times\zo$ and every $\delta\in(0,1)$,
+with probability of at least $1-\delta$ over the choice of $S\sim\cD^m$ we
+have, for all $h\in\cH$,
+\begin{equation}\label{eq:ch6-thm611}
+  \abs{\LD(h)-\LS(h)}\le\frac{4+\sqrt{\log(\growth(2m))}}{\delta\sqrt{2m}} .
+\end{equation}
+\end{theorem}
+
+\begin{remark}
+Slip in the book: the proof on p.~77 applies Hoeffding's inequality to an
+average $\theta_h$ of $m$ independent variables with values in $[-1,1]$
+and writes $\Prob[\abs{\theta_h}>\rho]\le2\exp(-2m\rho^2)$. The range has
+length $b-a=2$, so Hoeffding's inequality (\cref{lem:ch6-hoeffding}) gives
+$2\exp(-2m\rho^2/(b-a)^2)=2\exp(-m\rho^2/2)$. With the correct tail, the
+book's argument (carried out in full below) yields
+\begin{equation}\label{eq:ch6-thm611-corrected}
+  \abs{\LD(h)-\LS(h)}\le\frac{4+2\sqrt{\log(\growth(2m))}}{\delta\sqrt{2m}},
+\end{equation}
+with a factor $2$ on the square root. (Even with the tail as printed, the
+book's Lemma~A.4 would give $2+\sqrt{\log}$ rather than $4+\sqrt{\log}$ in
+the numerator, so the printed constant is not what either computation
+produces.) We prove \eqref{eq:ch6-thm611-corrected}, stated as
+\cref{prop:ch6-growth-uc-proved}; whether \eqref{eq:ch6-thm611} itself
+holds is not settled by the argument. Nothing downstream is affected
+beyond constants.
+\end{remark}
+
+\begin{proposition}[Theorem 6.11 with the constant its proof gives]\label{prop:ch6-growth-uc-proved}
+Let $\cH$ be a class of functions from $\cX$ to $\zo$ with growth function
+$\growth$, and let the loss be the 0--1 loss. For every distribution $\cD$
+over $\cX\times\zo$ and every $m\ge1$,
+\begin{equation}\label{eq:ch6-expected-sup}
+  \Exp_{S\sim\cD^m}\Bigl[\sup_{h\in\cH}\abs{\LD(h)-\LS(h)}\Bigr]
+  \le\frac{4+2\sqrt{\log(\growth(2m))}}{\sqrt{2m}}
+\end{equation}
+(the corrected form of book (6.4)). Consequently, for every
+$\delta\in(0,1)$, with probability at least $1-\delta$ over $S\sim\cD^m$,
+\eqref{eq:ch6-thm611-corrected} holds simultaneously for all $h\in\cH$.
+\end{proposition}
+
+The proof uses four tools, stated first.
+
+\begin{lemma}[Markov's inequality; book Section B.1, (B.3)]\label{lem:ch6-markov}
+Let $Z$ be a nonnegative random variable. Then for all $a>0$,
+$\Prob[Z\ge a]\le\E[Z]/a$.
+\end{lemma}
+
+\begin{proof}
+$\E[Z]\ge\E[Z\,\ind{Z\ge a}]\ge a\,\Prob[Z\ge a]$.
+\end{proof}
+
+\begin{lemma}[Hoeffding's inequality; book Lemma B.6 and Lemma 4.5]\label{lem:ch6-hoeffding}
+Let $Z_1,\dots,Z_m$ be independent random variables with
+$\Prob[a\le Z_i\le b]=1$ for every $i$, let
+$\bar Z=\frac1m\sum_{i=1}^mZ_i$ and $\mu=\E[\bar Z]$. Then for any
+$\eps>0$,
+\[
+  \Prob\Bigl[\Bigl|\frac1m\sum_{i=1}^{m}Z_i-\mu\Bigr|>\eps\Bigr]
+  \le2\exp\bigl(-2m\eps^2/(b-a)^2\bigr).
+\]
+(The book states the lemma for i.i.d.\ variables. Its proof, which bounds
+each factor $\E[e^{\lambda(Z_i-\E Z_i)/m}]$ separately by Hoeffding's lemma,
+book Lemma~B.7, uses independence only; the version for independent, not
+necessarily identically distributed variables is the one needed below. The
+proof is in the book's Appendix~B.4 and is not repeated.)
+\end{lemma}
+
+\begin{lemma}[Jensen's inequality, in the two forms used]\label{lem:ch6-jensen}
+For an integrable random variable $X$, $\abs{\E[X]}\le\E[\abs{X}]$. For a
+family of random variables $(X_h)_{h\in\cH}$,
+$\sup_{h}\E[X_h]\le\E[\sup_{h}X_h]$.
+\end{lemma}
+
+\begin{proof}
+The first is convexity of $\abs{\cdot}$ (or: $\pm X\le\abs X$). For the
+second, $X_{h_0}\le\sup_hX_h$ pointwise for each $h_0$; take expectations
+and then the supremum over $h_0$.
+\end{proof}
+
+\begin{lemma}[From a sub-Gaussian tail to a bound on the mean; book Lemma A.4]\label{lem:ch6-a4}
+Let $X$ be a random variable and $x'\in\R$ a scalar, and assume that there
+exist $a>0$ and $b\ge e$ such that for all $t\ge0$ we have
+$\Prob[\abs{X-x'}>t]\le2b\,e^{-t^2/a^2}$. Then
+$\E[\abs{X-x'}]\le a\bigl(2+\sqrt{\log(b)}\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Let $Y=\abs{X-x'}\ge0$ and $t_0=a\sqrt{\log b}\ge a$. Using
+$\E[Y]=\int_0^\infty\Prob[Y>t]\dd t$ (book (B.1)), bounding the
+probability by $1$ on $[0,t_0]$ and by the hypothesis beyond, and inserting
+the factor $t/t_0\ge1$:
+\[
+  \E[Y]\le t_0+\int_{t_0}^{\infty}2b\,e^{-t^2/a^2}\dd t
+  \le t_0+\frac{2b}{t_0}\int_{t_0}^{\infty}t\,e^{-t^2/a^2}\dd t
+  =t_0+\frac{2b}{t_0}\cdot\frac{a^2}{2}e^{-t_0^2/a^2}
+  =t_0+\frac{a^2}{t_0},
+\]
+since $e^{-t_0^2/a^2}=1/b$. As $t_0\ge a$, this is at most
+$a\sqrt{\log b}+a\le a(2+\sqrt{\log b})$.
+\end{proof}
+
+\begin{remark}
+Slip in the book: the proof of Lemma~A.4 on p.~420 discretises with
+$t_i=a(i+\sqrt{\log b})$ and then bounds
+$\sum_{i\ge1}(i+\sqrt{\log b})\,e^{-(i-1+\sqrt{\log b})^2}$ by
+$\int_{1+\sqrt{\log b}}^{\infty}x\,e^{-(x-1)^2}\dd x$. For a decreasing
+integrand a sum over the points $\sqrt{\log b}+i$, $i\ge1$, is \emph{at
+least} the integral from $\sqrt{\log b}+1$, so the inequality goes the
+wrong way: for $b=e$ the sum is $\approx0.791$ and the integral
+$\approx0.323$. The statement of the lemma is nevertheless true, as the
+proof above shows (it even gives $a(1+\sqrt{\log b})$).
+\end{remark}
+
+\begin{proof}[Proof of \cref{prop:ch6-growth-uc-proved} (starred in the book)]
+Write $S=(z_1,\dots,z_m)$ with $z_i=(x_i,y_i)$, and
+$\ell(h,z)=\ind{h(x)\ne y}\in\zo$.
+
+\emph{Step 0: reduction to the expectation.} The random variable
+$Z=\sup_{h\in\cH}\abs{\LD(h)-\LS(h)}$ is nonnegative. Given
+\eqref{eq:ch6-expected-sup}, \cref{lem:ch6-markov} with
+$a=\E[Z]/\delta$ gives $\Prob[Z\ge\E[Z]/\delta]\le\delta$, so with
+probability at least $1-\delta$,
+$Z<\E[Z]/\delta\le(4+2\sqrt{\log\growth(2m)})/(\delta\sqrt{2m})$, which is
+\eqref{eq:ch6-thm611-corrected} for all $h$ at once. It remains to prove
+\eqref{eq:ch6-expected-sup}.
+
+\emph{Step 1: a ghost sample.} Let $S'=(z_1',\dots,z_m')\sim\cD^m$ be an
+additional i.i.d.\ sample, independent of $S$. For every $h$,
+$\LD(h)=\Exp_{S'\sim\cD^m}[L_{S'}(h)]$, since each $\ell(h,z_i')$ has mean
+$\LD(h)$. Therefore
+\[
+  \Exp_{S\sim\cD^m}\Bigl[\sup_{h\in\cH}\abs{\LD(h)-\LS(h)}\Bigr]
+  =\Exp_{S\sim\cD^m}\Bigl[\sup_{h\in\cH}
+     \Bigl|\Exp_{S'\sim\cD^m}\bigl[L_{S'}(h)-\LS(h)\bigr]\Bigr|\Bigr].
+\]
+By the first part of \cref{lem:ch6-jensen} (a generalised triangle
+inequality), for fixed $S$ and $h$,
+\[
+  \Bigl|\Exp_{S'\sim\cD^m}\bigl[L_{S'}(h)-\LS(h)\bigr]\Bigr|
+  \le\Exp_{S'\sim\cD^m}\abs{L_{S'}(h)-\LS(h)},
+\]
+and by the second part (the supremum of expectations is at most the
+expectation of the supremum),
+\[
+  \sup_{h\in\cH}\Exp_{S'\sim\cD^m}\abs{L_{S'}(h)-\LS(h)}
+  \le\Exp_{S'\sim\cD^m}\Bigl[\sup_{h\in\cH}\abs{L_{S'}(h)-\LS(h)}\Bigr].
+\]
+Combining (this is book (6.5)),
+\begin{align}
+  \Exp_{S\sim\cD^m}\Bigl[\sup_{h\in\cH}\abs{\LD(h)-\LS(h)}\Bigr]
+  &\le\Exp_{S,S'\sim\cD^m}\Bigl[\sup_{h\in\cH}\abs{L_{S'}(h)-\LS(h)}\Bigr]\notag\\
+  &=\Exp_{S,S'\sim\cD^m}\Bigl[\sup_{h\in\cH}\frac1m
+     \Bigl|\sum_{i=1}^{m}\bigl(\ell(h,z_i')-\ell(h,z_i)\bigr)\Bigr|\Bigr].
+  \label{eq:ch6-ghost}
+\end{align}
+The unknown quantity $\LD(h)$ has been replaced by an empirical average
+over a second sample: the right-hand side depends on $\cH$ only through
+its behaviour on the $2m$ sampled instances.
+
+\emph{Step 2: symmetrisation by random signs.} The $2m$ examples
+$z_1,\dots,z_m,z_1',\dots,z_m'$ are i.i.d., so the joint distribution of
+$(S,S')$ is unchanged if, for any fixed set of indices $i$, the names
+$z_i$ and $z_i'$ are exchanged. Exchanging them at index $i$ replaces the
+term $\ell(h,z_i')-\ell(h,z_i)$ by its negative. Hence, for every fixed
+sign vector $\ChSixsig=(\sigma_1,\dots,\sigma_m)\in\{\pm1\}^m$ (exchange
+exactly at the indices with $\sigma_i=-1$), the right-hand side of
+\eqref{eq:ch6-ghost} equals
+\[
+  \Exp_{S,S'\sim\cD^m}\Bigl[\sup_{h\in\cH}\frac1m
+     \Bigl|\sum_{i=1}^{m}\sigma_i\bigl(\ell(h,z_i')-\ell(h,z_i)\bigr)\Bigr|\Bigr].
+\]
+Since this holds for every $\ChSixsig$, it also holds on average when the
+$\sigma_i$ are drawn independently from the uniform distribution
+$\ChSixU$ on $\{\pm1\}$, and the two expectations may be interchanged
+(Fubini; the integrand is bounded by $1$):
+\begin{equation}\label{eq:ch6-symm}
+  \text{RHS of \eqref{eq:ch6-ghost}}
+  =\Exp_{S,S'\sim\cD^m}\ \Exp_{\ChSixsig\sim\ChSixU^m}\Bigl[\sup_{h\in\cH}\frac1m
+     \Bigl|\sum_{i=1}^{m}\sigma_i\bigl(\ell(h,z_i')-\ell(h,z_i)\bigr)\Bigr|\Bigr].
+\end{equation}
+The gain is that the inner expectation is over the signs only, with the
+data frozen.
+
+\emph{Step 3: conditioning on the data makes the class finite.} Fix $S$
+and $S'$ and let $C$ be the set of instances appearing in $S$ and $S'$, so
+$\abs{C}\le2m$. Each $\ell(h,z_i)$ and $\ell(h,z_i')$ depends on $h$ only
+through the restriction of $h$ to $C$. So the supremum over $\cH$ is a
+maximum over the finite set $\cH_C$ (identifying an element of $\cH_C$
+with any $h\in\cH$ that induces it):
+\[
+  \Exp_{\ChSixsig\sim\ChSixU^m}\Bigl[\sup_{h\in\cH}\frac1m
+     \Bigl|\sum_{i=1}^{m}\sigma_i\bigl(\ell(h,z_i')-\ell(h,z_i)\bigr)\Bigr|\Bigr]
+  =\Exp_{\ChSixsig\sim\ChSixU^m}\Bigl[\max_{h\in\cH_C}\frac1m
+     \Bigl|\sum_{i=1}^{m}\sigma_i\bigl(\ell(h,z_i')-\ell(h,z_i)\bigr)\Bigr|\Bigr],
+\]
+and $\abs{\cH_C}\le\growth(2m)$ by the remark after
+\cref{def:ch6-growth}.
+
+\emph{Step 4: Hoeffding and the union bound.} Fix $h\in\cH_C$ and put
+\[
+  \theta_h=\frac1m\sum_{i=1}^{m}\sigma_i\bigl(\ell(h,z_i')-\ell(h,z_i)\bigr).
+\]
+With the data fixed, the numbers
+$\ell(h,z_i')-\ell(h,z_i)\in\{-1,0,1\}$ are constants, so $\theta_h$ is an
+average of $m$ independent random variables, each of mean $0$ and with
+values in $[-1,1]$. By \cref{lem:ch6-hoeffding} with $b-a=2$, for every
+$\rho>0$,
+\[
+  \Prob_{\ChSixsig}\bigl[\abs{\theta_h}>\rho\bigr]
+  \le2\exp\Bigl(-\frac{2m\rho^2}{4}\Bigr)=2\exp\Bigl(-\frac{m\rho^2}{2}\Bigr),
+\]
+and by the union bound (\cref{lem:ch6-union}) over the at most
+$\abs{\cH_C}$ values of $h$,
+\[
+  \Prob_{\ChSixsig}\Bigl[\max_{h\in\cH_C}\abs{\theta_h}>\rho\Bigr]
+  \le2\abs{\cH_C}\exp\Bigl(-\frac{m\rho^2}{2}\Bigr).
+\]
+
+\emph{Step 5: from the tail to the mean.} Suppose first that
+$\abs{\cH_C}\ge3>e$. Apply \cref{lem:ch6-a4} to
+$X=\max_{h\in\cH_C}\abs{\theta_h}$ with $x'=0$, $b=\abs{\cH_C}$ and
+$a=\sqrt{2/m}=2/\sqrt{2m}$ (so that $e^{-t^2/a^2}=e^{-mt^2/2}$):
+\[
+  \Exp_{\ChSixsig}\Bigl[\max_{h\in\cH_C}\abs{\theta_h}\Bigr]
+  \le\sqrt{\frac2m}\Bigl(2+\sqrt{\log\abs{\cH_C}}\Bigr)
+  =\frac{4+2\sqrt{\log\abs{\cH_C}}}{\sqrt{2m}} .
+\]
+If $\abs{\cH_C}\le2$ (a case in which the hypothesis $b\ge e$ of
+\cref{lem:ch6-a4} fails and which the book does not treat), bound the
+maximum by the sum: $\E\abs{\theta_h}\le\sqrt{\E[\theta_h^2]}\le1/\sqrt m$
+because $\theta_h$ has mean zero and variance at most $1/m$, so the
+expected maximum is at most $2/\sqrt m=2\sqrt2/\sqrt{2m}\le4/\sqrt{2m}$,
+and the same bound holds.
+
+\emph{Step 6: conclusion.} Since $\abs{\cH_C}\le\growth(2m)$ for every
+realisation of $(S,S')$, inserting Step~5 into \eqref{eq:ch6-symm} and
+then into \eqref{eq:ch6-ghost} gives
+\[
+  \Exp_{S\sim\cD^m}\Bigl[\sup_{h\in\cH}\abs{\LD(h)-\LS(h)}\Bigr]
+  \le\frac{4+2\sqrt{\log(\growth(2m))}}{\sqrt{2m}},
+\]
+which is \eqref{eq:ch6-expected-sup}.
+\end{proof}
+
+\begin{remark}
+Three comments on the proof. (i) The structure is the finite-class
+argument of Chapter~4 (Hoeffding for each hypothesis, union bound over
+hypotheses), made applicable to an infinite class by the ghost sample: on
+the $2m$ points of $S\cup S'$ there are at most $\growth(2m)$ distinct
+hypotheses. (ii) The quantity
+$\Exp_{\ChSixsig}\sup_h\frac1m\sum_i\sigma_i\ell(h,z_i)$ is the
+\emph{Rademacher complexity} of the loss class on the sample; the book
+develops this viewpoint in its Chapter~26. (iii) The final Markov step is
+wasteful: it produces a factor $1/\delta$ where a concentration argument
+would give $\sqrt{\log(1/\delta)}$. This is why the resulting sample
+complexity has $1/\delta^2$ in place of the $\log(1/\delta)$ of
+\cref{thm:ch6-fundamental-quant}. As in the book, measurability of the
+supremum over an uncountable $\cH$ is taken for granted.
+\end{remark}
+
+\begin{example}[The bound for thresholds]\label{ex:ch6-uc-thresholds}
+For thresholds $\growth(2m)=2m+1$ (\cref{ex:ch6-growth-examples}). With
+$m=10^4$ and $\delta=0.1$, $\log(20001)\approx9.90$ and
+\eqref{eq:ch6-thm611-corrected} reads
+$(4+2\sqrt{9.90})/(0.1\sqrt{20000})\approx0.728$; the book's form
+\eqref{eq:ch6-thm611} would give $\approx0.505$. With $m=10^6$,
+$\log(2{,}000{,}001)\approx14.51$ and the two values are $\approx0.082$
+and $\approx0.055$. A million examples for accuracy $0.08$ on a class of
+VC-dimension $1$: the bound proves uniform convergence but is far from the
+truth, the culprit being the factor $1/\delta$.
+\end{example}
+
+\subsubsection{Conclusion of the proof: finite VC-dimension implies uniform convergence}
+
+Two algebraic lemmas turn an implicit inequality of the form
+$m\ge a\log m+b$ into an explicit sample size.
+
+\begin{lemma}[book Lemmas A.1 and A.2]\label{lem:ch6-a2}
+\begin{enumerate}[label=(\roman*)]
+  \item (A.1) Let $a>0$. Then $x\ge2a\log(a)\ \Rightarrow\ x\ge a\log(x)$.
+  \item (A.2) Let $a\ge1$ and $b>0$. Then
+        $x\ge4a\log(2a)+2b\ \Rightarrow\ x\ge a\log(x)+b$.
+  \item (Extension.) Let $a\ge1$ and $b\le0$. Then
+        $x\ge4a\log(2a)\ \Rightarrow\ x\ge a\log(x)+b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $f(x)=x-a\log x$ for $x>0$; $f$ decreases on $(0,a)$ and increases
+on $(a,\infty)$, with minimum $f(a)=a(1-\log a)$. If $a\le\sqrt e$ (indeed
+if $a\le e$) the minimum is nonnegative and $x\ge a\log x$ for all $x>0$.
+If $a>\sqrt e$ then $2a\log a>a$, so $f$ is increasing on
+$[2a\log a,\infty)$ and it suffices to check
+\[
+  f(2a\log a)=2a\log a-a\log a-a\log(2\log a)=a\log\frac{a}{2\log a}\ge0,
+\]
+which holds because $a-2\log a>0$ for all $a>0$ (its minimum, at $a=2$, is
+$2-2\log2>0$).
+
+(ii) From $x\ge4a\log(2a)=2(2a)\log(2a)$ and (i) applied to $2a$ we get
+$x\ge2a\log x$. Since $a\ge1$, $4a\log(2a)\ge0$ and so $x\ge2b$. Adding,
+$2x\ge2a\log x+2b$.
+
+(iii) As in (ii), $x\ge2a\log x$; and $x\ge4\log2>1$ gives $\log x>0$, so
+$a\log x+b\le a\log x\le2a\log x\le x$. (Proof of (iii) supplied; it is
+needed below because the constant $b$ can be negative.)
+\end{proof}
+
+\begin{corollary}[Finite VC-dimension implies uniform convergence; the implication $6\Rightarrow1$ of book Theorem 6.7]\label{cor:ch6-uc-vc}
+Let $\cH$ be a class of functions from $\cX$ to $\zo$ with
+$\VCdim(\cH)=d$, $1\le d<\infty$, and let the loss be the 0--1 loss. Then
+$\cH$ has the uniform convergence property, with
+\begin{equation}\label{eq:ch6-muc}
+  \mUC(\eps,\delta)\le
+  \left\lceil\frac{16d}{(\delta\eps)^2}\log\Bigl(\frac{8d}{(\delta\eps)^2}\Bigr)
+  +\max\Bigl\{0,\ \frac{32+8d\log(2e/d)}{(\delta\eps)^2}\Bigr\}\right\rceil .
+\end{equation}
+In particular the bound announced in the book,
+\begin{equation}\label{eq:ch6-muc-book}
+  \mUC(\eps,\delta)\le4\,\frac{16d}{(\delta\eps)^2}
+  \log\Bigl(\frac{16d}{(\delta\eps)^2}\Bigr)+\frac{16\,d\log(2e/d)}{(\delta\eps)^2},
+\end{equation}
+is valid. If $\VCdim(\cH)=0$ then $\mUC(\eps,\delta)\le\lceil8/(\delta\eps)^2\rceil$.
+Consequently (by $1\Rightarrow2$) every ERM rule agnostically PAC learns
+$\cH$ with $\mH(\eps,\delta)\le\mUC(\eps/2,\delta)$.
+\end{corollary}
+
+\begin{proof}
+Fix $\eps,\delta\in(0,1)$, a distribution $\cD$, and write
+$u=1/(\delta\eps)^2>1$. By \cref{prop:ch6-growth-uc-proved}, with
+probability at least $1-\delta$ over $S\sim\cD^m$,
+\[
+  \sup_{h\in\cH}\abs{\LS(h)-\LD(h)}\le\frac{4+2s}{\delta\sqrt{2m}},
+  \qquad s=\sqrt{\log\growth(2m)} .
+\]
+\emph{Case $d\ge1$.} For $2m\ge d$, Sauer's lemma
+(\cref{lem:ch6-sauer,lem:ch6-binomial}) gives
+$\growth(2m)\le(2em/d)^d$, so $s^2\le d\log(2em/d)$. Using
+$(4+2s)^2\le2\cdot16+2\cdot4s^2$,
+\[
+  \Bigl(\frac{4+2s}{\delta\sqrt{2m}}\Bigr)^2
+  \le\frac{16+4s^2}{\delta^2m}
+  \le\frac{16+4d\log(2em/d)}{\delta^2m}.
+\]
+This is at most $\eps^2$ as soon as
+\[
+  m\ \ge\ \frac{4d}{(\delta\eps)^2}\log(m)+\frac{16+4d\log(2e/d)}{(\delta\eps)^2}
+  \ =\ a\log(m)+b,
+  \qquad a=4du,\quad b=u\bigl(16+4d\log(2e/d)\bigr).
+\]
+Here $a\ge1$, while $b$ may have either sign ($\log(2e/d)<0$ for
+$d\ge6$). By \cref{lem:ch6-a2}(ii),(iii) the condition holds for every
+\[
+  m\ \ge\ 4a\log(2a)+2\max\{b,0\}
+  =16du\log(8du)+\max\bigl\{0,\ 32u+8du\log(2e/d)\bigr\}=:M ,
+\]
+and such $m$ also satisfies $2m\ge d$. This proves \eqref{eq:ch6-muc}.
+
+To compare with \eqref{eq:ch6-muc-book}, whose right-hand side is
+$B=64du\log(16du)+16du\log(2e/d)$: if the maximum in $M$ is positive,
+\[
+  B-M\ge48du\log(16du)+8du\log(2e/d)-32u
+  =8du\bigl[5\log(16du)+\log(32eu)\bigr]-32u>0,
+\]
+using $6\log(16du)+\log(2e/d)=5\log(16du)+\log(32eu)$ and
+$40\log16>32$; if the maximum is $0$,
+\[
+  B-M\ge16du\bigl[3\log(16du)+\log(2e/d)\bigr]
+  =16du\bigl[2\log(16du)+\log(32eu)\bigr]>0 .
+\]
+So $B\ge M$ and \eqref{eq:ch6-muc-book} follows.
+
+\emph{Case $d=0$.} Then $\growth\equiv1$, $s=0$, and
+$4/(\delta\sqrt{2m})\le\eps$ iff $m\ge8/(\delta\eps)^2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:ch6-fundamental}]
+The implications $1\Rightarrow2\Rightarrow3\Rightarrow4\Rightarrow6$ and
+$2\Rightarrow5\Rightarrow6$ were justified at the start of this
+subsection, and $6\Rightarrow1$ is \cref{cor:ch6-uc-vc}.
+\end{proof}
+
+\begin{remark}
+Slip in the book: the proof of Theorem~6.7 on pp.~75--76 is internally
+inconsistent. It announces \eqref{eq:ch6-muc-book} (constants $16d$), but
+the derivation ends on p.~76 with the different sufficient condition
+$m\ge4\frac{2d}{(\delta\eps)^2}\log\bigl(\frac{2d}{(\delta\eps)^2}\bigr)
++\frac{4d\log(2e/d)}{(\delta\eps)^2}$. That final display (a) rests on
+the uncorrected constant of \eqref{eq:ch6-thm611}; (b) misquotes
+Lemma~A.2, which with $a=2d/(\delta\eps)^2$ gives $4a\log(2a)$, i.e.\
+$\log\bigl(4d/(\delta\eps)^2\bigr)$ inside the logarithm; (c) invokes
+Lemma~A.2 with $b=a\log(2e/d)$, which is not positive when $d\ge6$; and
+(d) depends on the unverified simplification
+``assume $\sqrt{d\log(2em/d)}\ge4$''. The derivation above avoids all four
+points and shows that the announced bound \eqref{eq:ch6-muc-book} is
+nevertheless correct.
+\end{remark}
+
+\begin{remark}[book Remark 6.4]
+The upper bound on $\mUC$ derived here is not the tightest possible. A
+tighter analysis, yielding the bounds of \cref{thm:ch6-fundamental-quant},
+is given in the book's Chapter~28.
+\end{remark}
+
+\begin{example}[The derived sample complexity in numbers]\label{ex:ch6-muc-numbers}
+Take $\eps=\delta=0.1$, so $(\delta\eps)^{-2}=10^4$.
+
+\emph{Thresholds, $d=1$.} In \eqref{eq:ch6-muc} the first term is
+$16\cdot10^4\log(8\cdot10^4)\approx1{,}806{,}365$ and the second
+$10^4(32+8\log(2e))\approx455{,}452$, so
+$\mUC(0.1,0.1)\le2{,}261{,}817$. The book's formula
+\eqref{eq:ch6-muc-book} gives $\approx7.94\cdot10^6$.
+
+\emph{Rectangles, $d=4$.} The two terms are $\approx8{,}112{,}689$ and
+$\approx418{,}193$, so $\mUC(0.1,0.1)\le8{,}530{,}882$;
+\eqref{eq:ch6-muc-book} gives $\approx3.44\cdot10^7$.
+
+For comparison, the rate of \cref{thm:ch6-fundamental-quant} is
+$(d+\log(1/\delta))/\eps^2\approx330$ for $d=1$ and $\approx630$ for
+$d=4$, times an unspecified constant; and a \emph{finite} class of
+$1001$ thresholds on a grid has, by the Chapter~4 bound
+$\lceil\log(2\abs{\cH}/\delta)/(2\eps^2)\rceil$, uniform-convergence sample
+complexity at most $496$. The gap of several orders of magnitude is the
+price of the Markov step ($1/\delta^2$ instead of $\log(1/\delta)$) and of
+the loose constants; the dependence on $d$ and $\eps$ is right up to the
+logarithm.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+The fundamental theorem of learning theory characterises PAC learnability
+of classes of binary classifiers, under the 0--1 loss, by the
+VC-dimension: the maximal size of a set that the class shatters, a purely
+combinatorial quantity. A class is PAC learnable if and only if its
+VC-dimension is finite (\cref{thm:ch6-fundamental}), and the VC-dimension
+determines the sample complexity up to constants
+(\cref{thm:ch6-fundamental-quant}): of order $(d+\log(1/\delta))/\eps^2$
+in the agnostic case and between $(d+\log(1/\delta))/\eps$ and
+$(d\log(1/\eps)+\log(1/\delta))/\eps$ in the realizable case. The theorem
+also shows that if a binary classification problem is learnable at all,
+then uniform convergence holds and the problem is learnable by the ERM
+rule. The lower-bound half comes from the No-Free-Lunch construction on a
+shattered set (\cref{cor:ch6-nfl-shatter,thm:ch6-infinite-vc}); the
+upper-bound half from Sauer's lemma (\cref{lem:ch6-sauer}), which makes
+the class effectively of polynomial size on any sample, and from the
+symmetrisation argument (\cref{prop:ch6-growth-uc-proved}), which reduces
+uniform convergence over $\cH$ to a union bound over the restriction of
+$\cH$ to a double sample.
+
+\paragraph{Bibliographic remarks.}
+The definition of the VC-dimension and its relation to learnability and
+uniform convergence are due to Vapnik and Chervonenkis (1971); the
+relation to PAC learnability is due to Blumer, Ehrenfeucht, Haussler and
+Warmuth (1989). Among the generalisations, the fat-shattering dimension
+characterises learnability of some regression problems (Kearns, Schapire
+and Sellie 1994; Alon, Ben-David, Cesa-Bianchi and Haussler 1997;
+Bartlett, Long and Williamson 1994; Anthony and Bartlett 1999) and the
+Natarajan dimension that of some multiclass problems (Natarajan 1989); in
+general, however, learnability and uniform convergence are not equivalent
+(Shalev-Shwartz, Shamir, Srebro and Sridharan 2010; Daniely, Sabato,
+Ben-David and Shalev-Shwartz 2011). Sauer's lemma was proved by Sauer
+(1972) in answer to a problem of Erd\H{o}s, by Shelah with Perles (1972)
+as a lemma in Shelah's theory of stable models, by Perles a second time
+(having forgotten his first proof, as Gil Kalai relates) in answer to a
+question of Benjy Weiss in ergodic theory, and by Vapnik and Chervonenkis
+in the context of statistical learning.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+The first twelve exercises are the book's (Section~6.8), in order; stars
+are the book's difficulty marks. Exercises marked (H) are intended to be
+worked by hand.
+
+\begin{exercise}[Book 6.1]\label{exr:ch6-b1}
+Show the following monotonicity property of the VC-dimension: for every
+two hypothesis classes, if $\cH'\subseteq\cH$ then
+$\VCdim(\cH')\le\VCdim(\cH)$.
+\end{exercise}
+
+\begin{exercise}[Book 6.2]\label{exr:ch6-b2}
+Given some finite domain set $\cX$ and a number $k\le\abs{\cX}$, figure
+out the VC-dimension of each of the following classes (and prove your
+claims):
+\begin{enumerate}[label=\arabic*.]
+  \item $\cH^{\cX}_{=k}=\{h\in\zo^{\cX}:\abs{\{x:h(x)=1\}}=k\}$; that is,
+        the set of all functions that assign the value $1$ to exactly $k$
+        elements of $\cX$.
+  \item $\cH_{\text{at-most-}k}=\{h\in\zo^{\cX}:\abs{\{x:h(x)=1\}}\le k
+        \text{ or }\abs{\{x:h(x)=0\}}\le k\}$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Book 6.3]\label{exr:ch6-b3}
+Let $\cX$ be the Boolean hypercube $\zo^n$. For a set
+$I\subseteq\{1,2,\dots,n\}$ define a \emph{parity function} $h_I$ as
+follows: on a binary vector $\mathbf{x}=(x_1,x_2,\dots,x_n)\in\zo^n$,
+\[
+  h_I(\mathbf{x})=\Bigl(\sum_{i\in I}x_i\Bigr)\bmod 2 .
+\]
+(That is, $h_I$ computes the parity of the bits in $I$.) What is the
+VC-dimension of the class of all such parity functions,
+$\cH_{n\text{-parity}}=\{h_I:I\subseteq\{1,2,\dots,n\}\}$?
+\end{exercise}
+
+\begin{exercise}[Book 6.4]\label{exr:ch6-b4}
+We proved Sauer's lemma by proving that for every class $\cH$ of finite
+VC-dimension $d$, and every subset $A$ of the domain,
+\[
+  \abs{\cH_A}\le\bigl|\{B\subseteq A:\cH\text{ shatters }B\}\bigr|
+  \le\sum_{i=0}^{d}\binom{\abs{A}}{i}.
+\]
+Show that there are cases in which the previous two inequalities are
+strict (namely, the $\le$ can be replaced by $<$) and cases in which they
+can be replaced by equalities. Demonstrate all four combinations of $=$
+and $<$.
+\end{exercise}
+
+\begin{exercise}[Book 6.5]\label{exr:ch6-b5}
+\emph{VC-dimension of axis-aligned rectangles in $\R^d$.} Let
+$\cH^d_{\mathrm{rec}}$ be the class of axis-aligned rectangles in $\R^d$.
+We have already seen that $\VCdim(\cH^2_{\mathrm{rec}})=4$. Prove that in
+general $\VCdim(\cH^d_{\mathrm{rec}})=2d$.
+\end{exercise}
+
+\begin{exercise}[Book 6.6]\label{exr:ch6-b6}
+\emph{VC-dimension of Boolean conjunctions.} Let $\cH^d_{\mathrm{con}}$
+be the class of Boolean conjunctions over the variables $x_1,\dots,x_d$
+($d\ge2$). We already know that this class is finite and thus (agnostic)
+PAC learnable. In this question we calculate
+$\VCdim(\cH^d_{\mathrm{con}})$.
+\begin{enumerate}[label=\arabic*.]
+  \item Show that $\abs{\cH^d_{\mathrm{con}}}\le3^d+1$.
+  \item Conclude that $\VCdim(\cH)\le d\log3$.
+  \item Show that $\cH^d_{\mathrm{con}}$ shatters the set of unit vectors
+        $\{\mathbf{e}_i:i\le d\}$.
+  \item (**) Show that $\VCdim(\cH^d_{\mathrm{con}})\le d$.
+
+        Hint: Assume by contradiction that there exists a set
+        $C=\{c_1,\dots,c_{d+1}\}$ that is shattered by
+        $\cH^d_{\mathrm{con}}$. Let $h_1,\dots,h_{d+1}$ be hypotheses in
+        $\cH^d_{\mathrm{con}}$ that satisfy
+        \[
+          \forall i,j\in[d+1],\qquad
+          h_i(c_j)=\begin{cases}0 & i=j\\ 1 & \text{otherwise.}\end{cases}
+        \]
+        For each $i\in[d+1]$, $h_i$ (or more accurately, the conjunction
+        that corresponds to $h_i$) contains some literal $\ell_i$ which is
+        false on $c_i$ and true on $c_j$ for each $j\ne i$. Use the
+        pigeonhole principle to show that there must be a pair
+        $i<j\le d+1$ such that $\ell_i$ and $\ell_j$ use the same $x_k$,
+        and use that fact to derive a contradiction to the requirements
+        from the conjunctions $h_i,h_j$.
+  \item Consider the class $\cH^d_{\mathrm{mcon}}$ of \emph{monotone}
+        Boolean conjunctions over $\zo^d$. Monotonicity here means that
+        the conjunctions do not contain negations. As in
+        $\cH^d_{\mathrm{con}}$, the empty conjunction is interpreted as
+        the all-positive hypothesis. We augment $\cH^d_{\mathrm{mcon}}$
+        with the all-negative hypothesis $h^-$. Show that
+        $\VCdim(\cH^d_{\mathrm{mcon}})=d$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Book 6.7]\label{exr:ch6-b7}
+We have shown that for a finite hypothesis class $\cH$,
+$\VCdim(\cH)\le\lfloor\log(\abs{\cH})\rfloor$. However, this is just an
+upper bound. The VC-dimension of a class can be much lower than that:
+\begin{enumerate}[label=\arabic*.]
+  \item Find an example of a class $\cH$ of functions over the real
+        interval $\cX=[0,1]$ such that $\cH$ is infinite while
+        $\VCdim(\cH)=1$.
+  \item Give an example of a finite hypothesis class $\cH$ over the domain
+        $\cX=[0,1]$, where $\VCdim(\cH)=\lfloor\log_2(\abs{\cH})\rfloor$.
+\end{enumerate}
+\end{exercise}
+
+\begin{remark}
+Slip in the book: in Exercises~6.6(2) and~6.7 (pp.~79--80) the logarithms
+written $\log$ must be $\log_2$, as in \cref{prop:ch6-finite-vc}: the
+bounds intended are $\VCdim(\cH^d_{\mathrm{con}})\le d\log_23$ (which is
+what part~1 yields, since $\lfloor\log_2(3^d+1)\rfloor=\lfloor d\log_23\rfloor$
+for $d\ge2$) and $\VCdim(\cH)\le\lfloor\log_2\abs{\cH}\rfloor$. With the
+natural logarithm the latter is false: a class of two hypotheses that
+differ at a point has VC-dimension $1>\lfloor\log2\rfloor=0$. In 6.6(2),
+$\cH$ stands for $\cH^d_{\mathrm{con}}$.
+\end{remark}
+
+\begin{exercise}[Book 6.8]\label{exr:ch6-b8}
+(*) It is often the case that the VC-dimension of a hypothesis class
+equals (or can be bounded above by) the number of parameters one needs to
+set in order to define each hypothesis in the class. For instance, if
+$\cH$ is the class of axis-aligned rectangles in $\R^d$, then
+$\VCdim(\cH)=2d$, which is equal to the number of parameters used to
+define a rectangle in $\R^d$. Here is an example that shows that this is
+not always the case. We will see that a hypothesis class might be very
+complex and even not learnable, although it has a small number of
+parameters.
+
+Consider the domain $\cX=\R$ and the hypothesis class
+\[
+  \cH=\{x\mapsto\lceil\sin(\theta x)\rceil:\theta\in\R\}
+\]
+(here, we take $\lceil-1\rceil=0$). Prove that $\VCdim(\cH)=\infty$.
+
+Hint: There is more than one way to prove the required result. One option
+is by applying the following lemma: if $0.x_1x_2x_3\ldots$ is the binary
+expansion of $x\in(0,1)$, then for any natural number $m$,
+$\lceil\sin(2^m\pi x)\rceil=(1-x_m)$, provided that
+$\exists k\ge m$ s.t.\ $x_k=1$. (A proof along these lines is written out
+in \cref{ex:ch6-sine}; attempt the exercise before reading it, and prove
+the lemma of the hint.)
+\end{exercise}
+
+\begin{exercise}[Book 6.9]\label{exr:ch6-b9}
+Let $\cH$ be the class of signed intervals, that is,
+$\cH=\{h_{a,b,s}:a\le b,\ s\in\{-1,1\}\}$ where
+\[
+  h_{a,b,s}(x)=\begin{cases}s & \text{if }x\in[a,b]\\ -s & \text{if }x\notin[a,b].\end{cases}
+\]
+Calculate $\VCdim(\cH)$.
+\end{exercise}
+
+\begin{exercise}[Book 6.10]\label{exr:ch6-b10}
+Let $\cH$ be a class of functions from $\cX$ to $\zo$.
+\begin{enumerate}[label=\arabic*.]
+  \item Prove that if $\VCdim(\cH)\ge d$, for any $d$, then for some
+        probability distribution $\cD$ over $\cX\times\zo$, for every
+        sample size $m$,
+        \[
+          \Exp_{S\sim\cD^m}[\LD(A(S))]\ge\min_{h\in\cH}\LD(h)+\frac{d-m}{2d}.
+        \]
+        Hint: Use Exercise~3 in Chapter~5. (Here $A$ is an arbitrary
+        learning algorithm, as in that exercise; read the statement as:
+        for every $A$ and every $m$ there is such a $\cD$.)
+  \item Prove that for every $\cH$ that is PAC learnable,
+        $\VCdim(\cH)<\infty$. (Note that this is the implication
+        $3\to6$ in Theorem~6.7.)
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Book 6.11]\label{exr:ch6-b11}
+\emph{VC of union.} Let $\cH_1,\dots,\cH_r$ be hypothesis classes over
+some fixed domain set $\cX$. Let $d=\max_i\VCdim(\cH_i)$ and assume for
+simplicity that $d\ge3$.
+\begin{enumerate}[label=\arabic*.]
+  \item Prove that
+        \[
+          \VCdim\Bigl(\bigcup_{i=1}^{r}\cH_i\Bigr)\le4d\log(2d)+2\log(r).
+        \]
+        Hint: Take a set of $k$ examples and assume that they are
+        shattered by the union class. Therefore, the union class can
+        produce all $2^k$ possible labellings on these examples. Use
+        Sauer's lemma to show that the union class cannot produce more
+        than $rk^d$ labellings. Therefore, $2^k<rk^d$. Now use Lemma~A.2
+        (\cref{lem:ch6-a2}).
+  \item (*) Prove that for $r=2$ it holds that
+        \[
+          \VCdim(\cH_1\cup\cH_2)\le2d+1.
+        \]
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Book 6.12]\label{exr:ch6-b12}
+\emph{Dudley classes.} In this question we discuss an algebraic framework
+for defining concept classes over $\R^n$ and show a connection between
+the VC-dimension of such classes and their algebraic properties. Given a
+function $f:\R^n\to\R$ we define the corresponding function
+$\ChSixPOS(f)(x)=\ind{f(x)>0}$. For a class $\cF$ of real-valued
+functions we define a corresponding class of functions
+$\ChSixPOS(\cF)=\{\ChSixPOS(f):f\in\cF\}$. We say that a family $\cF$ of
+real-valued functions is \emph{linearly closed} if for all $f,g\in\cF$
+and $r\in\R$, $(f+rg)\in\cF$ (where addition and scalar multiplication of
+functions are defined pointwise, namely, for all $x\in\R^n$,
+$(f+rg)(x)=f(x)+rg(x)$). Note that if a family of functions is linearly
+closed then we can view it as a vector space over the reals. For a
+function $g:\R^n\to\R$ and a family of functions $\cF$, let
+$\cF+g\stackrel{\mathrm{def}}{=}\{f+g:f\in\cF\}$. Hypothesis classes that
+have a representation as $\ChSixPOS(\cF+g)$ for some vector space of
+functions $\cF$ and some function $g$ are called \emph{Dudley classes}.
+\begin{enumerate}[label=\arabic*.]
+  \item Show that for every $g:\R^n\to\R$ and every vector space of
+        functions $\cF$ as defined earlier,
+        $\VCdim(\ChSixPOS(\cF+g))=\VCdim(\ChSixPOS(\cF))$.
+  \item (**) For every linearly closed family of real-valued functions
+        $\cF$, the VC-dimension of the corresponding class
+        $\ChSixPOS(\cF)$ equals the linear dimension of $\cF$ (as a
+        vector space). Hint: Let $f_1,\dots,f_d$ be a basis for the vector
+        space $\cF$. Consider the mapping
+        $x\mapsto(f_1(x),\dots,f_d(x))$ (from $\R^n$ to $\R^d$). Note
+        that this mapping induces a matching between functions over
+        $\R^n$ of the form $\ChSixPOS(f)$ and homogeneous linear
+        halfspaces in $\R^d$ (the VC-dimension of the class of
+        homogeneous linear halfspaces is analysed in the book's
+        Chapter~9).
+  \item Show that each of the following classes can be represented as a
+        Dudley class:
+        \begin{enumerate}[label=\arabic*.]
+          \item The class $HS_n$ of halfspaces over $\R^n$ (see the
+                book's Chapter~9).
+          \item The class $HHS_n$ of all homogeneous halfspaces over
+                $\R^n$ (see the book's Chapter~9).
+          \item The class $B_d$ of all functions defined by (open) balls
+                in $\R^d$. Use the Dudley representation to figure out
+                the VC-dimension of this class.
+          \item Let $P^d_n$ denote the class of functions defined by
+                polynomial inequalities of degree $\le d$, namely,
+                \[
+                  P^d_n=\{h_p:p\text{ is a polynomial of degree}\le d
+                  \text{ in the variables }x_1,\dots,x_n\},
+                \]
+                where, for $\mathbf{x}=(x_1,\dots,x_n)$,
+                $h_p(\mathbf{x})=\ind{p(\mathbf{x})\ge0}$ (the degree of a
+                multivariable polynomial is the maximal sum of variable
+                exponents over all of its terms; for example, the degree
+                of $p(\mathbf{x})=3x_1^3x_2^2+4x_3x_7^2$ is $5$).
+                \begin{enumerate}[label=\arabic*.]
+                  \item Use the Dudley representation to figure out the
+                        VC-dimension of the class $P^d_1$, the class of
+                        all $d$-degree polynomials over $\R$.
+                  \item Prove that the class of all polynomial
+                        classifiers over $\R$ has infinite VC-dimension.
+                  \item Use the Dudley representation to figure out the
+                        VC-dimension of the class $P^d_n$ (as a function
+                        of $d$ and $n$).
+                \end{enumerate}
+        \end{enumerate}
+\end{enumerate}
+\end{exercise}
+
+\paragraph{Additional exercises.}
+
+\begin{exercise}[H]\label{exr:ch6-a1}
+Let $C=\{c_1,c_2,c_3\}$ and let $\cH$ be a class with
+$\cH_C=\{000,\,001,\,011,\,111,\,100\}$ (labels of $c_1,c_2,c_3$ in
+order). Run one step of the induction in the proof of
+\cref{prop:ch6-shatter-count} by hand: write down $Y_0$, $Y_1$ and
+$\ChSixHp_{C}$, check $\abs{\cH_C}=\abs{Y_0}+\abs{Y_1}$, list all subsets
+of $C$ shattered by $\cH$ and all subsets shattered by $\ChSixHp$, and
+verify \eqref{eq:ch6-y0}, \eqref{eq:ch6-y1} and
+\eqref{eq:ch6-shatter-count} with the actual numbers. What is the
+VC-dimension of $\cH$ restricted to the domain $C$, and is the second
+inequality of \cref{exr:ch6-b4} tight for it?
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch6-a2}
+For each of the following classes over $\cX=\R$ compute the VC-dimension
+(shattered set and impossibility argument) and the growth function
+$\growth(m)$ exactly for all $m$, and compare $\growth(m)$ with
+$\sum_{i=0}^{d}\binom mi$ at $m=6$:
+(a) two-sided thresholds $\{x\mapsto\ind{x<a}:a\in\R\}\cup\{x\mapsto\ind{x>a}:a\in\R\}$;
+(b) unions of two open intervals,
+$\{x\mapsto\ind{x\in(a_1,b_1)\cup(a_2,b_2)}\}$;
+(c) the class of indicators of finite subsets of $\R$.
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch6-a3}
+(a) Using \cref{lem:ch6-thresholds}, find the smallest sample size that
+guarantees error at most $0.02$ with confidence $0.99$ for thresholds
+under realizability. (b) Using \eqref{eq:ch6-muc}, compute a sample size
+guaranteeing that a sample is $0.05$-representative with probability
+$0.9$ for the class of intervals; then compute the resulting bound on the
+agnostic sample complexity $\mH(0.1,0.1)$ of ERM over intervals. (c) Give
+the scaling predicted by \cref{thm:ch6-fundamental-quant} for the same
+three quantities and state by what factor each bound changes when
+$\delta$ is replaced by $\delta/10$.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch6-a4}
+Show that the growth function is submultiplicative:
+$\growth(m+n)\le\growth(m)\,\growth(n)$ for all $m,n$ with
+$m+n\le\abs{\cX}$. Deduce that if $\growth(m_0)<2^{m_0}$ for some $m_0$
+then $\growth(m)\le c^{\,m}$ for some $c<2$ and all multiples $m$ of
+$m_0$, and compare this elementary consequence with what Sauer's lemma
+gives.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch6-a5}
+Carry out the symmetrisation argument of
+\cref{prop:ch6-growth-uc-proved} for a \emph{finite} class $\cH$ without
+using the growth function: show that
+$\Exp_{S\sim\cD^m}[\max_{h\in\cH}\abs{\LD(h)-\LS(h)}]\le
+(4+2\sqrt{\log\abs{\cH}})/\sqrt{2m}$ for $\abs{\cH}\ge3$. Then obtain a
+bound of the same order directly, without a ghost sample, by applying
+\cref{lem:ch6-hoeffding} to each $\LS(h)$, the union bound, and
+\cref{lem:ch6-a4}; which constant do you get, and where exactly was the
+ghost sample needed in the infinite case?
+\end{exercise}
+
+\begin{exercise}\label{exr:ch6-a6}
+The Markov step in \cref{prop:ch6-growth-uc-proved} costs a factor
+$1/\delta$. Let $Z(S)=\sup_{h\in\cH}\abs{\LD(h)-\LS(h)}$. (a) Show that
+replacing one example of $S$ changes $Z$ by at most $1/m$. (b)
+McDiarmid's inequality states that if $Z$ has this bounded-differences
+property with constants $1/m$, then
+$\Prob[Z-\E Z>t]\le\exp(-2mt^2)$. Use it together with
+\eqref{eq:ch6-expected-sup} to prove that with probability at least
+$1-\delta$,
+$\sup_h\abs{\LD(h)-\LS(h)}\le(4+2\sqrt{\log\growth(2m)})/\sqrt{2m}
++\sqrt{\log(1/\delta)/(2m)}$. (c) Redo the derivation of
+\cref{cor:ch6-uc-vc} from this bound and check that the dependence on
+$\delta$ becomes $\log(1/\delta)/\eps^2$, as in
+\cref{thm:ch6-fundamental-quant}.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch6-a7}
+Let $\cH$ be the class of indicators of closed discs in the plane centred
+at the origin, $h_r(x)=\ind{\norm{x}\le r}$, $r\ge0$. (a) Compute
+$\VCdim(\cH)$ and $\growth(m)$. (b) Adapt the proof of
+\cref{lem:ch6-thresholds} to show that in the realizable case every ERM
+rule has $\mH(\eps,\delta)\le\lceil\log(2/\delta)/\eps\rceil$, taking
+care of distributions with atoms as in that proof. (c) Explain, by
+exhibiting a map $\R^2\to\R$, why (a) and (b) are literally the threshold
+results in disguise, and state the general principle: if
+$\cH=\{h\circ\phi:h\in\cH_0\}$ for a map $\phi:\cX\to\cX_0$, how do
+$\VCdim(\cH)$ and $\VCdim(\cH_0)$ compare, and when are they equal?
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch6-a8}
+In \cref{ex:ch6-sine} take $d=3$, so $C=\{2\pi,4\pi,8\pi\}$. For each of
+the labellings $(1,0,1)$ and $(0,0,0)$ compute the value of $\theta$
+given by the construction, as a fraction, and verify by evaluating
+$\sin(\theta c_j)$ for $j=1,2,3$ that the signs are as required. Then
+explain why the same $\theta$-construction fails to shatter the set
+$\{\pi,2\pi,3\pi\}$, and whether that set is shattered by the class at
+all.
+\end{exercise}
