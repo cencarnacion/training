@@ -1,0 +1,866 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\operatorname{N}}
+\newcommand{\Zi}{\Z[i]}
+\newcommand{\Zw}{\Z[\omega]}
+\newcommand{\Qw}{\Q[\omega]}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\cj}[1]{\overline{#1}}
+\newcommand{\rt}{\sqrt{-5}}
+\DeclareMathOperator{\lcm}{lcm}
+
+% The book has almost no numbered results; claims get descriptive tags.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Marcus, \emph{Number Fields} (2nd ed., 2018), Chapter 1\\[2pt]
+\large A Special Case of Fermat's Conjecture\\[2pt]
+\normalsize Every definition and claim, with warm-up drills and exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~1 of Marcus is eight pages of motivation followed by 32 exercises. The text has no
+numbered theorems. It has two numbered equations, (1.1) and (1.2), a third, (1$'$), inside Book
+Ex.~19, one Definition (regular primes) and one Lemma (Kummer's lemma on units, stated before
+Book Ex.~26). Most of the mathematics is in the exercises, so here the chapter is split into five
+sections by topic. Each claim the text makes is stated as a tagged \emph{Claim} with its page,
+for example Claim~1.A, and definitions get descriptive tags.
+
+After each claim you get the book's argument as an outline. Every step that is terse, skipped, or
+left to an exercise is marked \gapref{gap:pyth} and points to a numbered \emph{gap exercise}.
+Doing every gap exercise in a section gives complete proofs of that section's claims. The proofs
+use only earlier material, the facts listed under ``Standing assumptions'', and the results the
+book explicitly defers to later chapters (listed at the end).
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's definitions
+(Warm-up~4.2 belongs to Section~4). Answers are collected in ``Answers to the warm-ups'' at the
+end.
+
+Where a gap exercise or warm-up is one of the book's exercises, that is noted as
+``(= Book Ex.~$n$)''. All 32 book exercises appear somewhere, and the index at the end says
+where. The book has no solutions section. The numerical facts quoted here (Book Ex.~29, the
+irregular primes below $100$, the warm-up answers) were checked by machine. Parts marked
+\emph{(beyond the book)} are not in Marcus.
+
+\subsection*{Standing assumptions}
+Chapter~1 assumes an algebra course. It uses the following without comment; the ring-theoretic
+facts are in Marcus's Appendix~A.
+\begin{itemize}
+\item Integral domains, ideals, principal ideals, units, divisibility; Bezout's identity in $\Z$
+($\gcd(a,b)=1\Rightarrow am+bn=1$ for some $m,n\in\Z$); unique factorization in $\Z$.
+\item In an integral domain: a PID is a UFD; in a UFD every irreducible element is prime ($\pi\mid
+\beta\gamma\Rightarrow\pi\mid\beta$ or $\pi\mid\gamma$), so ``Gaussian prime'' and ``irreducible
+Gaussian integer'' mean the same thing. In a UFD write $v_\pi(\beta)$ for the number of times the
+prime $\pi$ divides $\beta\neq0$; then $v_\pi(\beta\gamma)=v_\pi(\beta)+v_\pi(\gamma)$.
+\item Eisenstein's criterion and Gauss's lemma (irreducible over $\Z$ $\Rightarrow$ over $\Q$);
+the minimal polynomial of an algebraic number; $\Q[\alpha]\cong\Q[t]/(m_\alpha)$.
+\item $(\Z/p\Z)^{\times}$ is cyclic of order $p-1$; Fermat's little theorem $a^p\equiv a\pmod p$;
+$p\mid\binom pk$ for $0<k<p$.
+\item Lagrange's theorem for finite groups; complex numbers, $e^{2\pi i/n}$, $|z|^2=z\cj z$,
+elementary plane geometry.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops $\nmid$, $\neq$, primes and
+overlines. Statements were restored from the page images. The PDF page is the book page $+17$. The
+book has a few slips, each confirmed on the page image or forced by the mathematics. They are
+corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~3: ``not all members of $\Zw$ factor uniquely \dots\ (see exercise 20)'' should be
+exercise~29; Book Ex.~20 is about ideals.
+\item p.~3: the relation ``$A\sim B$ iff $\alpha A=\beta B$ for some $\alpha,\beta\in\Zw$'' needs
+$\alpha,\beta\neq0$; with $\alpha=\beta=0$ allowed, any two ideals are equivalent. The ideals are
+nonzero throughout (the zero ideal would be a class of its own with no inverse). The same applies
+to Book Ex.~30--32 (Ex.~\ref{gap:classes}).
+\item p.~4: ``showing that $y^p+y^p=z^p$ has no case~1 solutions'' should be $x^p+y^p=z^p$.
+\item p.~5, Book Ex.~7: ``consider the multiplies $\gamma\alpha$'' should be multiples.
+\end{itemize}
+
+%======================================================================
+\section{Gaussian integers and Pythagorean triples (pp.~1--2; Book Ex.~1--9)}
+%======================================================================
+
+\begin{defn}{Definition (number field; $\Q[i]$, $\Zi$)}
+A \emph{number field} is a finite field extension of $\Q$. Examples: $\Q[i]=\{a+bi:a,b\in\Q\}$;
+the ring of \emph{Gaussian integers} is $\Zi=\{a+bi:a,b\in\Z\}$.
+\end{defn}
+
+\begin{defn}{Definition (units, irreducibles, UFD)}
+Let $R$ be an integral domain. A \emph{unit} is an element with a multiplicative inverse in $R$.
+$\alpha,\beta$ are \emph{associates} if $\alpha=u\beta$ with $u$ a unit. $\alpha$ is
+\emph{irreducible} if it is nonzero, not a unit, and $\alpha=\beta\gamma$ forces $\beta$ or
+$\gamma$ to be a unit. $R$ is a \emph{unique factorization domain} (UFD) if every nonzero non-unit
+is a product of irreducibles, uniquely up to order and unit factors. In $\Zi$ an irreducible
+element is called a \emph{Gaussian prime}.
+\end{defn}
+
+\begin{defn}{Definition (norm on $\Zi$; used in Book Ex.~1--9)}
+$\N:\Zi\to\Z$, $\N(a+bi)=a^2+b^2=(a+bi)(a-bi)=|a+bi|^2$.
+\end{defn}
+
+\begin{defn}{Definition (primitive Pythagorean triple)}
+An integer solution of $x^2+y^2=z^2$ with no common factor of $x,y,z$.
+\end{defn}
+
+\begin{result}{Claim 1.A (primitive Pythagorean triples, pp.~1--2)}
+If $(x,y,z)$ is a primitive Pythagorean triple then
+\[
+\{x,y\}=\{\pm(m^2-n^2),\ \pm2mn\},\qquad z=\pm(m^2+n^2)
+\]
+for some relatively prime $m,n\in\Z$, not both odd. Conversely every such $m,n$ (and choice of
+signs) gives a primitive triple, and nothing is lost by taking $m,n>0$. In particular the
+positive primitive triples are $(m^2-n^2,\,2mn,\,m^2+n^2)$ up to swapping $x,y$, with $m>n>0$,
+$\gcd(m,n)=1$, $m\not\equiv n\pmod 2$.
+\end{result}
+
+\begin{outline}
+(1) Mod~$4$, $z$ is odd \gapref{gap:pyth}(a). (2) Factor $(x+yi)(x-yi)=z^2$ in $\Zi$, which is a
+UFD \gapref{gap:pid}. (3) It suffices to show $x+yi=u\alpha^2$ with $u$ a unit and
+$\alpha\in\Zi$, and for that it suffices that every Gaussian prime $\pi$ divides $x+yi$ an even
+number of times \gapref{gap:pyth}(c). (4) $\pi$ divides $z^2$ twice as many times as it divides $z$,
+so it suffices that $\pi\nmid x-yi$ whenever $\pi\mid x+yi$. (5) If $\pi$ divides both, then
+$\pi\mid 2x$ and $\pi\mid z$; but $2x,z$ are relatively prime integers, so $2xm+zn=1$ and $\pi\mid1$,
+which is impossible \gapref{gap:pyth}(b). (6) Write $\alpha=m+ni$; the units are $\pm1,\pm i$
+\gapref{gap:norm}(b), which gives the formulas \gapref{gap:pyth}(d). (7) The conditions on $m,n$ are
+necessary, and sufficient for a primitive triple \gapref{gap:pyth}(e).
+\end{outline}
+
+\begin{warmups}
+\begin{warmup}\label{wu:norm}
+Compute $\N(3+2i)$, $\N(1-4i)$ and $(3+2i)(1-4i)$, and check $\N$ of the product.
+\end{warmup}
+\begin{warmup}\label{wu:gdiv}
+Divide $27+23i$ by $8+i$ with remainder: take $q$ to be the Gaussian integer nearest to
+$(27+23i)/(8+i)$ and $r=27+23i-q(8+i)$; check $\N(r)<\N(8+i)$. Continue the Euclidean algorithm
+to find $\gcd(27+23i,8+i)$. Then find $\gcd(11+3i,\,1+8i)$.
+\end{warmup}
+\begin{warmup}\label{wu:gfactor}
+Factor into Gaussian primes: $2$, $10$, $65$, $1+3i$, $4+7i$, $7+i$, $11+7i$. (Factor the norm
+first.)
+\end{warmup}
+\begin{warmup}\label{wu:triples}
+List the triples $(m^2-n^2,2mn,m^2+n^2)$ for $(m,n)=(2,1)$, $(3,2)$, $(4,1)$, $(4,3)$, $(5,2)$, $(6,1)$. What
+goes wrong for $(3,1)$ and for $(5,3)$?
+\end{warmup}
+\begin{warmup}\label{wu:squares}
+Write each as $u\alpha^2$ with $u\in\{\pm1,\pm i\}$: $21+20i$, $119+120i$, $-7+24i$, $15+8i$.
+Which triples do they come from?
+\end{warmup}
+\begin{warmup}[method of Book Ex.~8]\label{wu:twosq}
+For $p=13,29,37,41,97$: find $n$ with $n^2\equiv-1\pmod p$, compute $\gcd(p,n+i)$ in $\Zi$ by the
+Euclidean algorithm, and read off $p=a^2+b^2$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[The norm on $\Zi$ (= Book Ex.~1, 2, 3, 4, 5)]\label{gap:norm}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~1) Show $\N(\alpha\beta)=\N(\alpha)\N(\beta)$, once by expanding
+$(ac-bd)^2+(ad+bc)^2$ and once using $\N(\alpha)=\alpha\cj\alpha$ and $\cj{\alpha\beta}=\cj\alpha\,
+\cj\beta$. Conclude that $\alpha\mid\gamma$ in $\Zi$ implies $\N(\alpha)\mid\N(\gamma)$ in $\Z$.
+\item (Book Ex.~2) Show $\alpha$ is a unit iff $\N(\alpha)=1$. (If $\alpha\beta=1$, take norms; if
+$\N(\alpha)=1$, then $\alpha^{-1}=\cj\alpha$.) Conclude that the units are $\pm1,\pm i$.
+\item (Book Ex.~3) Show that if $\N(\alpha)$ is a prime of $\Z$ then $\alpha$ is irreducible.
+Show the same if $\N(\alpha)=p^2$ with $p\equiv3\pmod4$ prime. (A factorization into non-units
+would give a factor of norm $p$; squares are $0,1\bmod 4$.)
+\item (Book Ex.~4) Show $1-i$ is irreducible and $2=u(1-i)^2$; find $u$.
+\item (Book Ex.~5) $(2+i)(2-i)=5=(1+2i)(1-2i)$. Show that all four factors are irreducible, and
+explain why this does not contradict unique factorization by matching up associates.
+\item \emph{(beyond the book)} Show that $2+i$ and $2-i$ have the same norm but are not
+associates. So the norm does not determine an irreducible up to units.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\Zi$ is a PID (= Book Ex.~6, 7)]\label{gap:pid}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~6) Show by induction on $\N(\alpha)$ that every nonzero non-unit
+$\alpha\in\Zi$ is a product of irreducibles. (If $\alpha$ is not irreducible, $\alpha=\beta\gamma$
+with $1<\N(\beta),\N(\gamma)<\N(\alpha)$.)
+\item (Book Ex.~7) Let $I\neq0$ be an ideal and $\alpha\in I-\{0\}$ with $\N(\alpha)$ minimal.
+Show that the multiples $\gamma\alpha$, $\gamma\in\Zi$, are the vertices of a tiling of $\C$ by
+squares: one has vertices $0,\alpha,i\alpha,(1+i)\alpha$, and the others are its translates by
+the multiples of $\alpha$.
+\item Show that every point of a square of side $s$ is within distance $s/\sqrt2$ of some vertex.
+Deduce that every $\beta\in\C$ satisfies $|\beta-\gamma\alpha|\le|\alpha|/\sqrt2<|\alpha|$ for
+some $\gamma\in\Zi$.
+\item Conclude that $I=(\alpha)$: if $\beta\in I$, then $\beta-\gamma\alpha\in I$ has smaller norm
+than $\alpha$, so it is $0$. (If $I=0$ it is principal.)
+\item Restate (c) algebraically: for $\alpha\neq0$ and any $\beta$ there are $q,r\in\Zi$ with
+$\beta=q\alpha+r$ and $\N(r)\le\N(\alpha)/2$; take $q$ the Gaussian integer nearest to
+$\beta/\alpha$. This is the division used in Warm-up~\ref{wu:gdiv}.
+\item By Appendix~A, $\Zi$ is a UFD and its irreducibles are prime.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Claim 1.A]\label{gap:pyth}
+Let $(x,y,z)$ be a primitive Pythagorean triple.
+\begin{enumerate}[(a)]
+\item Show that squares are $\equiv0$ or $1\pmod4$. Deduce that $x,y$ are not both odd, not
+both even, and that $z$ is odd. Show further that $x,y,z$ are pairwise relatively prime.
+\item Let $\pi$ be a Gaussian prime dividing $x+yi$ and $x-yi$. Show $\pi\mid2x$ and, since $\pi$
+is prime and $\pi\mid z^2$, $\pi\mid z$. Show $\gcd(2x,z)=1$ in $\Z$ and derive $\pi\mid1$, a
+contradiction. Deduce: if $\pi\mid x+yi$ then $v_\pi(x+yi)=v_\pi(z^2)=2v_\pi(z)$.
+\item Let $\beta\neq0$ in a UFD with $v_\pi(\beta)$ even for every prime $\pi$. Show
+$\beta=u\alpha^2$ with $u$ a unit. (Write $\beta=u\prod_j\pi_j^{e_j}$ with the $\pi_j$ pairwise
+non-associate.) Apply this to $\beta=x+yi$.
+\item Write $\alpha=m+ni$ and compute $\alpha^2$. Using $u\in\{\pm1,\pm i\}$, show
+$\{x,y\}=\{\pm(m^2-n^2),\pm2mn\}$. Take norms in $x+yi=u\alpha^2$ to get $z=\pm(m^2+n^2)$.
+\item Show that a common prime factor of $m,n$, or $m,n$ both odd, would give $x,y,z$ a common
+factor. Conversely, if $\gcd(m,n)=1$ and $m\not\equiv n\pmod2$, show that
+$(m^2-n^2,2mn,m^2+n^2)$ is a primitive triple. Explain why replacing $m,n$ by $\pm m,\pm n$
+(or swapping them) loses nothing, and why $m>n>0$ gives every positive primitive triple.
+\item \emph{(beyond the book)} Show that the positive triple determines $m>n>0$ uniquely. (From
+$z$ and the even leg, $m^2+n^2$ and $mn$ are known.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Sums of two squares (= Book Ex.~8)]\label{gap:twosq}
+Let $p\equiv1\pmod4$ be prime.
+\begin{enumerate}[(a)]
+\item (Book Ex.~8(a)) Let $g$ generate $(\Z/p\Z)^\times$. Show $n=g^{(p-1)/4}$ satisfies
+$n^2\equiv-1\pmod p$.
+\item (Book Ex.~8(b)) Show that $p$ is not irreducible in $\Zi$: $p\mid n^2+1=(n+i)(n-i)$, but
+$p\nmid n\pm i$. (Use that irreducibles are prime.)
+\item (Book Ex.~8(c)) Write $p=(a+bi)(c+di)$ with neither factor a unit; take norms to get
+$p^2=\N(a+bi)\N(c+di)$, so $p=a^2+b^2$.
+\item \emph{(beyond the book)} Show the representation $p=a^2+b^2$ is unique up to order and
+signs. (Each representation gives a factor $a+bi$ of $p$ of norm $p$; use unique factorization.)
+\item \emph{(beyond the book)} Show that $\gcd(p,n+i)$ in $\Zi$ has norm $p$. This is the method
+of Warm-up~\ref{wu:twosq}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Gaussian primes (= Book Ex.~9)]\label{gap:gprimes}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that every Gaussian prime $\pi$ divides exactly one rational prime $p$. (Factor
+$\N(\pi)=\pi\cj\pi$ into rational primes. If $\pi$ divided two primes $p\neq q$, it would divide
+$1=pa+qb$.)
+\item $p=2$: show the Gaussian primes dividing $2$ are the associates of $1+i$.
+\item $p\equiv3\pmod4$: show $p$ itself is a Gaussian prime (Ex.~\ref{gap:norm}(c)).
+\item $p\equiv1\pmod4$: show $p=\pi\cj\pi$ with $\pi=a+bi$, $\N(\pi)=p$, and that $\pi$ and
+$\cj\pi$ are not associates.
+\item (Book Ex.~9) Conclude: up to units the Gaussian primes are $1+i$, the rational primes
+$p\equiv3\pmod4$, and the $a\pm bi$ with $a^2+b^2=p\equiv1\pmod4$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The Eisenstein integers (Book Ex.~10--14)}
+%======================================================================
+This section is only in the exercises. It is $\Zw$ for $p=3$, the ring used later for $n=3$ and
+the model for the general $\Zw$.
+
+\begin{defn}{Definition (Eisenstein integers; used in Book Ex.~10--14)}
+$\omega=e^{2\pi i/3}=-\tfrac12+\tfrac{\sqrt3}2i$, so $\omega^2+\omega+1=0$ and
+$\cj\omega=\omega^2=-1-\omega$. $\Zw=\{a+b\omega:a,b\in\Z\}$ (a ring, since $\omega^2=-1-\omega$).
+$\N:\Zw\to\Z$, $\N(a+b\omega)=a^2-ab+b^2$.
+\end{defn}
+
+\begin{warmups}
+\begin{warmup}\label{wu:enorm}
+Compute $\N(2+\omega)$, $\N(3-\omega)$, $\N(4+5\omega)$, $\N(1-\omega)$, $\N(2)$. Write
+$\omega^2$, $\omega^3$, $\omega^4$ and $\cj{a+b\omega}$ in the form $c+d\omega$.
+\end{warmup}
+\begin{warmup}\label{wu:eunits}
+Find all $a+b\omega$ with $\N=1$, as pairs $(a,b)$. Compute $(1-\omega)^2$ and find the unit $u$
+with $3=u(1-\omega)^2$.
+\end{warmup}
+\begin{warmup}\label{wu:eprimes}
+Find elements of norm $7$, $13$, $19$, $31$. Check that $(3+\omega)(2-\omega)=7$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Norm and units in $\Zw$, $p=3$ (= Book Ex.~10, 11, 12, 13)]\label{gap:eis}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~10) Writing $a+b\omega=u+vi$ with $u,v$ real, show $\N(a+b\omega)=u^2+v^2$. So
+$\N(\alpha)=|\alpha|^2=\alpha\cj\alpha$.
+\item (Book Ex.~11) Show $\N(\alpha\beta)=\N(\alpha)\N(\beta)$, and $\alpha\mid\gamma\Rightarrow
+\N(\alpha)\mid\N(\gamma)$.
+\item (Book Ex.~12) Show $\alpha$ is a unit iff $\N(\alpha)=1$, and find the six units. (Solve
+$(2a-b)^2+3b^2=4$.)
+\item (Book Ex.~13) Show $1-\omega$ is irreducible and $3=u(1-\omega)^2$ for a unit $u$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\Zw$ is a PID, $p=3$ (= Book Ex.~14)]\label{gap:eispid}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $I\neq0$ and $\alpha\in I-\{0\}$ with $\N(\alpha)$ minimal. Show the multiples of
+$\alpha$ tile $\C$ by translates of the parallelogram $0,\alpha,\omega\alpha,(\omega+1)\alpha$.
+\item Show $|(\omega+1)\alpha|=|\alpha|$, so the diagonal from $0$ to $(\omega+1)\alpha$ cuts the
+parallelogram into two equilateral triangles of side $|\alpha|$.
+\item Show every point of an equilateral triangle of side $s$ is within $s/\sqrt3$ of a vertex.
+Using (a) of Ex.~\ref{gap:eis}, conclude that every $\beta$ has some $\gamma$ with
+$\N(\beta-\gamma\alpha)\le\N(\alpha)/3$, and that $I=(\alpha)$. Hence $\Zw$ is a UFD.
+\item \emph{(beyond the book)} Imitate Ex.~\ref{gap:gprimes}. Up to units the irreducibles of
+$\Zw$ are $1-\omega$, the rational primes $q\equiv2\pmod3$, and the elements of norm $q$ for each
+prime $q\equiv1\pmod3$. (For $q\equiv1\pmod3$ use an element of order $3$ in $(\Z/q\Z)^\times$:
+a root of $t^2+t+1$ mod $q$. For $q\equiv2\pmod 3$ note $\N(a+b\omega)=(a+b)^2-3ab\equiv0$ or
+$1\pmod 3$, so no element has norm $q$.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Fermat's conjecture: reductions, $n=4$ and $n=3$ (p.~2; Book Ex.~15)}
+%======================================================================
+
+\begin{defn}{Definition (case 1, case 2)}
+Let $p$ be an odd prime and $x,y,z\in\Z-\{0\}$ with $x^p+y^p=z^p$ and no common factor. It is a
+\emph{case~1} solution if $p\nmid xyz$, and a \emph{case~2} solution if $p$ divides exactly one of
+$x,y,z$.
+\end{defn}
+
+\begin{result}{Claim 3.A (Fermat for $n=4$, p.~2 and Book Ex.~15)}
+$x^4+y^4=z^4$ has no solution in nonzero integers. Hence $x^n+y^n=z^n$ has none for $4\mid n$.
+\end{result}
+
+\begin{outline}
+(Book Ex.~15) If $x^4+y^4=z^4$ has a positive solution, then so does $x^4+y^4=w^2$; take one with
+$w$ minimal. Then $x^2,y^2,w$ is a primitive triple \gapref{gap:fermat4}(a); say $x$ odd, so
+$x^2=m^2-n^2$, $y^2=2mn$, $w=m^2+n^2$ (Claim~1.A). Then $x=r^2-s^2$, $n=2rs$, $m=r^2+s^2$
+\gapref{gap:fermat4}(b); $r,s,m$ are pairwise prime and $y^2=4rsm$, so they are squares
+$a^2,b^2,c^2$ \gapref{gap:fermat4}(c); and $a^4+b^4=c^2$ with $c<w$
+\gapref{gap:fermat4}(d).
+\end{outline}
+
+\begin{result}{Claim 3.B (reduction to odd primes, p.~2)}
+If $x^p+y^p=z^p$ has no solution in nonzero integers for every odd prime $p$, then (with
+Claim~3.A) $x^n+y^n=z^n$ has none for every $n>2$. For a solution with $p$ an odd prime we may
+assume $x,y,z$ have no common factor, and then $p$ divides at most one of them, so every solution
+is case~1 or case~2.
+\end{result}
+
+\begin{outline}
+Each $n>2$ is a multiple of $4$ or of an odd prime, and a solution for $n=kp$ gives one for $p$
+\gapref{gap:reduce}(a),(b). Divide out a common factor; if $p$ divided two of $x,y,z$ it would
+divide the third \gapref{gap:reduce}(c).
+\end{outline}
+
+\begin{result}{Claim 3.C (case 1 for $p=3$, p.~2)}
+$x^3+y^3=z^3$ has no case~1 solutions.
+\end{result}
+
+\begin{outline}
+If $3\nmid xyz$, each cube is $\equiv\pm1\pmod9$, so $x^3+y^3\not\equiv z^3\pmod 9$
+\gapref{gap:reduce}(d).
+\end{outline}
+
+\begin{result}{Claim 3.D (equations (1.1), (1.2), p.~2)}
+Let $p$ be an odd prime and $\omega=e^{2\pi i/p}$. Then
+\begin{gather*}
+t^p-1=(t-1)(t-\omega)(t-\omega^2)\cdots(t-\omega^{p-1}),\tag{1.2}\\
+x^p+y^p=(x+y)(x+y\omega)(x+y\omega^2)\cdots(x+y\omega^{p-1}).
+\end{gather*}
+So $x^p+y^p=z^p$ becomes (1.1): $(x+y)(x+y\omega)\cdots(x+y\omega^{p-1})=z^p$.
+\end{result}
+
+\begin{outline}
+$1,\omega,\dots,\omega^{p-1}$ are the $p$ roots of $t^p-1$, which gives (1.2); substitute $t=-x/y$
+\gapref{gap:reduce}(e).
+\end{outline}
+
+\begin{warmups}
+\begin{warmup}\label{wu:mod9}
+List the cubes mod $9$ of the integers prime to $3$, and the fourth powers mod $16$ of all
+integers. Which sums $a+b$ of two cubes $\not\equiv0\pmod 3$ are cubes mod $9$?
+\end{warmup}
+\begin{warmup}\label{wu:p3}
+For $p=3$, multiply out $(x+y\omega)(x+y\omega^2)$ and then $(x+y)(x+y\omega)(x+y\omega^2)$.
+\end{warmup}
+\begin{warmup}[(beyond the book)]\label{wu:modp2}
+List the $p$th powers mod $p^2$ of the integers prime to $p$, for $p=5$ and $p=7$. For which of
+these $p$ does the mod-$p^2$ argument of Claim~3.C rule out case~1?
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Reductions]\label{gap:reduce}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that every integer $n>2$ is divisible by $4$ or by an odd prime.
+\item Show that if $x^{kd}+y^{kd}=z^{kd}$ with $xyz\neq0$, then $(x^k,y^k,z^k)$ solves the
+equation for exponent $d$. Combine with (a) and Claim~3.A to prove the first sentence of
+Claim~3.B.
+\item Show that a common factor of $x,y,z$ can be divided out. Show that if a prime $q$ divides
+two of $x,y,z$ then $q$ divides the third. So in a solution with no common factor, $x,y,z$ are
+pairwise relatively prime, and $p$ divides at most one of them.
+\item Prove Claim~3.C: show $a^3\equiv\pm1\pmod 9$ if $3\nmid a$ (enough to check
+$a=1,2,4,5,7,8$), and that $\pm1\pm1\not\equiv\pm1\pmod 9$.
+\item Prove (1.2): both sides are monic of degree $p$ with the same $p$ distinct roots. Then
+substitute $t=-x/y$ ($y\neq0$) and multiply by $-y^p$. Check carefully where $p$ odd is used.
+\item \emph{(beyond the book)} Using Warm-up~\ref{wu:modp2}, show that case~1 is impossible for
+$p=5$ by working mod $25$, but that mod $49$ gives no contradiction for $p=7$ ($1+18\equiv19$, all
+three seventh powers). So the congruence trick of Claim~3.C does not generalize, which is why the
+chapter turns to $\Zw$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Fermat for $n=4$ (= Book Ex.~15)]\label{gap:fermat4}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that a positive solution of $x^4+y^4=z^4$ gives one of $x^4+y^4=w^2$. Let $(x,y,w)$
+be a positive solution of the latter with $w$ minimal. Show that $\gcd(x,y)=1$ (otherwise divide
+by $d^4$ and $d^2$), so $(x^2,y^2,w)$ is a primitive Pythagorean triple. Show that exactly one of
+$x,y$ is odd; say $x$.
+\item (Book Ex.~15(a)) By Claim~1.A and parity, $x^2=m^2-n^2$, $y^2=2mn$, $w=m^2+n^2$ with
+$\gcd(m,n)=1$, $m\not\equiv n\pmod2$, $m,n>0$. Show $n$ is even and $m$ odd (look at $x^2+n^2=m^2$
+mod $4$). Apply Claim~1.A to the primitive triple $(x,n,m)$ to get $x=r^2-s^2$, $n=2rs$,
+$m=r^2+s^2$ with $\gcd(r,s)=1$, $r\not\equiv s\pmod2$, $r,s>0$.
+\item (Book Ex.~15(b)) Show $r,s,m$ are pairwise relatively prime. From $y^2=4rsm$ show $y$ is
+even and $(y/2)^2=rsm$. Conclude by unique factorization in $\Z$ that $r=a^2$, $s=b^2$, $m=c^2$
+with $a,b,c>0$.
+\item (Book Ex.~15(c)) Show $a^4+b^4=c^2$ and $0<c\le c^2=m<m^2+n^2=w$, contradicting minimality.
+\item Conclude Claim~3.A. Note that the proof shows more: $x^4+y^4=w^2$ has no positive
+solutions.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Case 1 when $\Zw$ is a UFD (p.~3; Book Ex.~16--18, 21--28)}
+%======================================================================
+From here on $p$ is an odd prime and $\omega=e^{2\pi i/p}$.
+
+\begin{defn}{Definition ($\Qw$ and $\Zw$, footnote 2 on p.~3)}
+$\Qw=\{a_0+a_1\omega+\dots+a_{p-2}\omega^{p-2}:a_i\in\Q\}$ and
+$\Zw=\{a_0+a_1\omega+\dots+a_{p-2}\omega^{p-2}:a_i\in\Z\}$. (That these are the field and the
+ring generated by $\omega$ is Ex.~\ref{gap:qw}.)
+\end{defn}
+
+\begin{defn}{Definition (congruence mod $p$, Book Ex.~22)}
+For $\beta,\gamma\in\Zw$: $\beta\equiv\gamma\pmod p$ iff $\beta-\gamma=\delta p$ for some
+$\delta\in\Zw$. Equivalently, congruence modulo the principal ideal $p\Zw$.
+\end{defn}
+
+\begin{result}{Lemma (Kummer, stated before Book Ex.~26; proved in Chapter 2, Ex.~12)}
+If $u$ is a unit of $\Zw$, then $u/\cj u$ is a power of $\omega$.
+\end{result}
+
+\begin{result}{Claim 4.A (case 1 when $\Zw$ is a UFD, p.~3)}
+Let $p\ge5$. If $x^p+y^p=z^p$ with $p\nmid xyz$ and $\gcd(x,y,z)=1$, and $\Zw$ is a UFD, then
+$x+y\omega=u\alpha^p$ with $u$ a unit and $\alpha\in\Zw$ \textup{(Book Ex.~16--18)}. If
+$x+y\omega\equiv u\alpha^p\pmod p$ with $u$ a unit, $\alpha\in\Zw$ and $p\nmid xy$, then
+$x\equiv y\pmod p$ \textup{(Book Ex.~21--28)}. Consequently, case~1 of Fermat's conjecture holds
+for every prime $p$ for which $\Zw$ is a UFD; by p.~3 these include all $p<23$.
+\end{result}
+
+\begin{outline}
+(1) By (1.1), $(x+y)(x+y\omega)\cdots(x+y\omega^{p-1})=z^p$ in $\Zw$. (2) A prime $\pi$ dividing
+$x+y\omega$ divides no other factor \gapref{gap:ufdcase}(b),(c), so it divides $x+y\omega$ a multiple
+of $p$ times, and $x+y\omega=u\alpha^p$ \gapref{gap:ufdcase}(d). (3) From $x+y\omega=u\alpha^p$ and
+$p\nmid xy$: $\alpha^p$ is congruent to an integer \gapref{gap:frob}, Kummer's lemma relates
+$x+y\omega$ to its conjugate \gapref{gap:kummer}(a), and comparing coefficients gives $x\equiv
+y\pmod p$ \gapref{gap:kummer}(b),(c). (4) Applying the same to $x^p+(-z)^p=(-y)^p$ gives $x\equiv
+-z$. Then $2x^p\equiv x^p+y^p=z^p\equiv-x^p\pmod p$, so $p\mid3x^p$, impossible since $p\nmid x$
+and $p\neq3$ \gapref{gap:finish}.
+\end{outline}
+
+\begin{warmups}
+\begin{warmup}\label{wu:basis}
+Let $p=5$. Write $\omega^4$, $\omega^5$, $\omega^7$, $\omega^9$, $\omega^{-1}$ in the basis
+$1,\omega,\omega^2,\omega^3$.
+\end{warmup}
+\begin{warmup}\label{wu:conj}
+Let $p=5$. Write $\cj{2+3\omega-\omega^3}$ in the basis $1,\omega,\omega^2,\omega^3$.
+\end{warmup}
+\begin{warmup}[method of Book Ex.~25]\label{wu:frob}
+Let $p=5$. Find the integer $a\in\{0,\dots,4\}$ with $\alpha^5\equiv a\pmod 5$ for $\alpha=1+\omega$,
+$1+2\omega$, $2+\omega+\omega^3$, without expanding.
+\end{warmup}
+\begin{warmup}[Book Ex.~16 for $p=3$]\label{wu:prod3}
+For $p=3$, compute $(1-\omega)(1-\omega^2)$ directly.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[The field $\Qw$ (= Book Ex.~21, 22)]\label{gap:qw}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~21) Show that $\omega$ is a root of $f(t)=t^{p-1}+\dots+t+1=(t^p-1)/(t-1)$. Show
+$f(t+1)=((t+1)^p-1)/t=\sum_{k=1}^{p}\binom pk t^{k-1}$ and that it is Eisenstein at $p$. Conclude
+$f$ is irreducible over $\Q$, hence it is the minimal polynomial of $\omega$.
+\item Deduce that $1,\omega,\dots,\omega^{p-2}$ are linearly independent over $\Q$. Since
+$\omega^{p-1}=-(1+\omega+\dots+\omega^{p-2})$, every power of $\omega$ and so every element of
+the ring $\Q[\omega]$ is a unique $\Q$-combination of them. Show the same set with $\Z$
+coefficients is the ring generated by $\omega$ (footnote~2).
+\item \emph{(beyond the book)} Show $\Qw\cong\Q[t]/(f)$ is a field.
+\item (Book Ex.~22) Show that if $\alpha=a_0+\dots+a_{p-2}\omega^{p-2}\in\Zw$ and $p\mid\alpha$
+in $\Zw$, then $p\mid a_i$ for all $i$. (Write $\alpha=p\delta$ and use uniqueness in (b).)
+\item Show congruence mod $p$ is an equivalence relation compatible with $+$ and $\times$. Show
+that for $a,b\in\Z$, $a\equiv b\pmod p$ in $\Zw$ iff in $\Z$. So the conclusion $x\equiv y$ of
+Claim~4.A is unambiguous.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[From UFD to $x+y\omega=u\alpha^p$ (= Book Ex.~16, 17, 18)]\label{gap:ufdcase}
+Assume $x,y,z$ is a case~1 solution with no common factor.
+\begin{enumerate}[(a)]
+\item (Book Ex.~16) Show $(1-\omega)(1-\omega^2)\cdots(1-\omega^{p-1})=p$. (Divide (1.2) by
+$t-1$ and set $t=1$.) Conclude that $1-\omega^k\mid p$ in $\Zw$ for $p\nmid k$.
+\item (Book Ex.~17) Suppose $\Zw$ is a UFD and $\pi$ is a prime dividing $x+y\omega^j$ and
+$x+y\omega^k$ with $j\not\equiv k\pmod p$. Show $\pi\mid y\omega^j(1-\omega^{k-j})$, hence
+$\pi\mid yp$, and $\pi\mid z$ (since $\pi\mid z^p$).
+\item Show $\gcd(z,yp)=1$ in $\Z$ (case~1 and no common factor), so $zm+ypn=1$ for some
+$m,n\in\Z$. Conclude $\pi\mid1$: the contradiction asked for in Book Ex.~17.
+\item (Book Ex.~18) Deduce: for every prime $\pi\mid x+y\omega$,
+$v_\pi(x+y\omega)=v_\pi(z^p)=p\,v_\pi(z)$. Conclude $x+y\omega=u\alpha^p$ with $u$ a unit. (As in
+Ex.~\ref{gap:pyth}(c).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Congruences mod $p$ (= Book Ex.~23, 24, 25)]\label{gap:frob}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that complex conjugation maps $\Zw$ to itself ($\cj\omega=\omega^{-1}=\omega^{p-1}$)
+and is a ring automorphism.
+\item (Book Ex.~23) Show $\beta\equiv\gamma\Rightarrow\cj\beta\equiv\cj\gamma\pmod p$.
+\item (Book Ex.~24) Show $(\beta+\gamma)^p\equiv\beta^p+\gamma^p\pmod p$, and by induction
+$(\beta_1+\dots+\beta_k)^p\equiv\beta_1^p+\dots+\beta_k^p$.
+\item (Book Ex.~25) For $\alpha=\sum a_i\omega^i$, show $\alpha^p\equiv\sum a_i^p\omega^{ip}=
+\sum a_i^p\pmod p$, an integer. Using Fermat's little theorem, $\alpha^p\equiv a_0+a_1+\dots+
+a_{p-2}\pmod p$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Kummer's argument (= Book Ex.~26, 27, 28)]\label{gap:kummer}
+Let $p\ge5$, $x,y\in\Z$ with $p\nmid xy$, $u$ a unit, $\alpha\in\Zw$, and
+$x+y\omega\equiv u\alpha^p\pmod p$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~26) By Ex.~\ref{gap:frob}(d), $\alpha^p\equiv a\in\Z$. Conjugate with
+Ex.~\ref{gap:frob}(b) to get $x+y\omega^{-1}\equiv\cj u a$. Using Kummer's lemma $u=\omega^k\cj u$,
+show $x+y\omega\equiv(x+y\omega^{-1})\omega^k\pmod p$ for some $k\in\Z$.
+\item (Book Ex.~27) Take $0\le k\le p-1$. So $x+y\omega-x\omega^k-y\omega^{k-1}\equiv0\pmod p$.
+Using Ex.~\ref{gap:qw}(d), write this in the basis $1,\dots,\omega^{p-2}$ (replace
+$\omega^{p-1}$ by $-\sum_{i<p-1}\omega^i$ where it occurs, and $\omega^{-1}=\omega^{p-1}$ when
+$k=0$). Treat $k=0$, $k=2$, $k=p-1$, and $3\le k\le p-2$ separately, and show each forces $p\mid x$
+or $p\mid y$. Where is $p\ge5$ used?
+\item (Book Ex.~28) For $k=1$ show $(x-y)(1-\omega)\equiv0$, hence $x\equiv y\pmod p$.
+\item \emph{(beyond the book)} Redo (b) for $p=3$, where $k=2=p-1$. Show the conclusion
+$x\equiv y\pmod 3$ still holds. So $p\ge5$ matters only at the last step of Claim~4.A, and
+$p=3$ is handled by Claim~3.C.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Finishing Claim 4.A]\label{gap:finish}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $(x,-z,-y)$ is again a case~1 solution with no common factor ($p$ odd).
+\item Apply Ex.~\ref{gap:ufdcase} and \ref{gap:kummer} to both $(x,y,z)$ and $(x,-z,-y)$ to get
+$x\equiv y$ and $x\equiv-z\pmod p$, and derive $p\mid3x^p$.
+\item Explain why $p\mid3x^p$ is a contradiction for $p\ge5$. Combined with Claim~3.C, case~1 holds
+for every odd $p$ with $\Zw$ a UFD.
+\item Point out the single step of the whole argument that uses unique factorization in $\Zw$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Ideals, ideal classes and regular primes (pp.~3--4; Book Ex.~19, 20, 29--32)}
+%======================================================================
+
+\begin{defn}{Definition (product and divisibility of ideals)}
+For ideals $A,B$ of a commutative ring $R$, $AB$ is the ideal generated by all products $ab$,
+$a\in A$, $b\in B$. $A\mid B$ means $B=AC$ for some ideal $C$. For principal ideals,
+$(\alpha)(\beta)=(\alpha\beta)$.
+\end{defn}
+
+\begin{result}{Fact (Dedekind; proved in Chapter 3)}
+Every nonzero ideal of $\Zw$ is a product of prime ideals, uniquely up to order.
+\end{result}
+
+\begin{defn}{Definition (ideal classes, class number, p.~3--4; corrected)}
+For nonzero ideals $A,B$ of $\Zw$: $A\sim B$ iff $\alpha A=\beta B$ for some nonzero
+$\alpha,\beta\in\Zw$. The classes are \emph{ideal classes}. There are finitely many (Chapter~5);
+their number $h$ is the \emph{class number} of $\Zw$. $C_0$ denotes the class of principal ideals.
+The classes multiply by $[A][B]=[AB]$. They form a finite abelian group with identity $C_0$
+(inverses: Chapter~3), the \emph{ideal class group}.
+\end{defn}
+
+\begin{defn}{Definition (regular prime, p.~4)}
+A prime $p$ is \emph{regular} iff $p\nmid h$.
+\end{defn}
+
+\begin{result}{Claim 5.A ($(x+y\omega)$ is a $p$th power, p.~3; Book Ex.~19, 20)}
+For a case~1 solution with no common factor, the principal ideal $(x+y\omega)$ has no prime
+ideal factor in common with any other factor on the left of
+\[
+(x+y)(x+y\omega)\cdots(x+y\omega^{p-1})=(z)^p,\tag{1$'$}
+\]
+and $(x+y\omega)=I^p$ for some ideal $I$.
+\end{result}
+
+\begin{result}{Claim 5.B (p.~4)}
+If $p$ is regular and $I^p$ is principal, then $I$ is principal.
+\end{result}
+
+\begin{result}{Claim 5.C (case 1 for regular primes, pp.~3--4)}
+If $p\ge5$ is regular, $x^p+y^p=z^p$ has no case~1 solutions.
+\end{result}
+
+\begin{outline}
+Claim~5.A comes from Book Ex.~17 with ideals in place of elements \gapref{gap:ideal}. For
+Claim~5.B, let $C=[I]$. Then $C^p=[I^p]=C_0$, and $C$ cannot have order $p$ since $p\nmid h$, so
+$C=C_0$ \gapref{gap:regular}(a),(b). For Claim~5.C, $(x+y\omega)=I^p=(\alpha)^p=(\alpha^p)$, so
+$x+y\omega=u\alpha^p$ \gapref{gap:regular}(c), and the argument of Claim~4.A finishes.
+\end{outline}
+
+\begin{result}{Claim 5.D (p.~3; Book Ex.~29)}
+For $p=23$, $\Zw$ is not a UFD.
+\end{result}
+
+\begin{outline}
+A product of two elements is divisible by $2$ though neither factor is
+\gapref{gap:p23}(a),(b); $2$ is irreducible in $\Zw$ (Chapter~3, Ex.~17), and in a UFD
+irreducibles are prime \gapref{gap:p23}(c).
+\end{outline}
+
+\begin{remark}
+Further facts quoted on p.~4 and not proved in the book are listed under ``Deferred claims''. They
+are: the irregular primes $37,59,67$; infinitely many irregular primes; case~2 for regular primes.
+For $p=23$ the class number is $h=3$, so $23$ is regular even though $\Zw$ is not a UFD. This is
+the book's ``yes for certain values of $p$, including $p=23$''.
+\end{remark}
+
+\begin{warmups}
+\begin{warmup}[(beyond the book)]\label{wu:sqrt5}
+In $\Z[\rt]$ let $A=(2,1+\rt)$. Compute the four products of generators that generate $A^2$, and
+show $A^2=(2)$. Check $6=2\cdot3=(1+\rt)(1-\rt)$.
+\end{warmup}
+\begin{warmup}\label{wu:order}
+In a group of order $3$, let $C^{23}=1$. Compute $C^{23}$ in terms of $C$ and conclude $C=1$. Do
+the same for $C^{37}=1$ in a group of order $37$: what goes wrong?
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[The ideal version (= Book Ex.~19, 20)]\label{gap:ideal}
+Assume a case~1 solution with no common factor, and the Fact (Dedekind).
+\begin{enumerate}[(a)]
+\item Show that $A\mid B$ implies $A\supset B$.
+\item Show (1$'$) follows from (1.1), as $(\alpha)(\beta)=(\alpha\beta)$.
+\item (Book Ex.~19) Let $P$ be a prime ideal dividing $(x+y\omega)$ and $(x+y\omega^k)$, $k\not
+\equiv1$. Show $P$ contains $y(\omega-\omega^k)$, hence $yp$ (Ex.~\ref{gap:ufdcase}(a)), and
+contains $z$ (since $P\supset(z)^p$ and $P$ is prime). Conclude $1\in P$, a contradiction.
+\item (Book Ex.~20) For each prime ideal $P$, compare the exponents of $P$ on both sides of
+(1$'$). Show $(x+y\omega)=\prod P^{pe_P}=I^p$ with $I=\prod P^{e_P}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\Zw$ is not a UFD for $p=23$ (= Book Ex.~29)]\label{gap:p23}
+Let $\omega=e^{2\pi i/23}$, $\beta=1+\omega^2+\omega^4+\omega^5+\omega^6+\omega^{10}+\omega^{11}$,
+$\gamma=1+\omega+\omega^5+\omega^6+\omega^7+\omega^9+\omega^{11}$.
+\begin{enumerate}[(a)]
+\item Multiply $\beta\gamma$ as polynomials in $\omega$ (degree $\le22$) and reduce using
+$\omega^{22}=-(1+\omega+\dots+\omega^{21})$. Show every coefficient is even.
+\emph{Check:} $\beta\gamma=2(\omega^5+\omega^6+\omega^7+\omega^9+\omega^{10}+3\omega^{11}+
+\omega^{12}+\omega^{13}+\omega^{15}+\omega^{16}+\omega^{17})$.
+\item Using Ex.~\ref{gap:qw}(d), show $2\nmid\beta$ and $2\nmid\gamma$. (Ex.~\ref{gap:qw}(d) works
+with $2$ in place of $p$: the argument only uses uniqueness of coordinates.)
+\item Given that $2$ is irreducible (Chapter~3, Ex.~17), conclude $\Zw$ is not a UFD.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Ideal classes in an integral domain (= Book Ex.~30, 31, 32)]\label{gap:classes}
+Let $R$ be an integral domain, $K$ its field of fractions. Ideals are nonzero, and $A\sim B$ iff
+$\alpha A=\beta B$ for some nonzero $\alpha,\beta\in R$.
+\begin{enumerate}[(a)]
+\item (p.~3: ``Verify that this is an equivalence relation.'') Prove it. Where is
+$\alpha,\beta\neq0$ used? Show that if zero were allowed, all ideals would be equivalent.
+\item (p.~4: ``prove this'') Show that $A\sim A'$ and $B\sim B'$ imply $AB\sim A'B'$. Show the
+product of classes is associative and commutative.
+\item (Book Ex.~31) Show that if $\alpha A$ is principal for some $\alpha\neq0$, then $A$ is
+principal. (If $\alpha A=(\gamma)$, then $\gamma=\alpha a_0$ with $a_0\in A$; show $A=(a_0)$.)
+Conclude that the principal ideals form one class $C_0$, and $C_0$ is an identity.
+\item (Book Ex.~30) Show that $A\cong B$ as $R$-modules iff $A\sim B$. (If $\varphi:A\to B$ is
+$R$-linear, then $a'\varphi(a)=\varphi(aa')=a\varphi(a')$, so $\varphi(a)/a\in K$ does not depend
+on $a$. Conversely $\alpha A=\beta B$ gives $A\to B$, $a\mapsto\alpha a/\beta$.)
+\item (Book Ex.~32) Show the classes form a group iff for every $A$ there is $B$ with $AB$
+principal.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Regular primes and Claim 5.C]\label{gap:regular}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that a finite group of order $h$ with $p\nmid h$ has no element of order $p$
+(Lagrange).
+\item Show that if $C^p=C_0$ then the order of $C$ divides $p$; deduce Claim~5.B. Show the
+converse fails in general: for a group of order $h$ with $p\mid h$, there is $C\neq C_0$ with
+$C^p=C_0$ (Cauchy).
+\item Show that if $(\beta)=(\gamma)$ in an integral domain then $\beta=u\gamma$ with $u$ a unit.
+Use this to get $x+y\omega=u\alpha^p$ from $(x+y\omega)=(\alpha^p)$, and finish Claim~5.C with
+Ex.~\ref{gap:kummer} and \ref{gap:finish}.
+\item Explain why the book's final claim needs case~2 as well. The claim is that Fermat holds
+for every $n$ with a regular prime factor. Which $n\le 100$, $n>2$, are not covered by
+Claim~3.A and regular primes (given that $37,59,67$ are the only irregular primes below
+$100$)? \emph{Check:} $37$, $59$, $67$, $74$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) A class of order $2$]\label{gap:sqrt5}
+In $R=\Z[\rt]$, with $\N(a+b\rt)=a^2+5b^2$ (multiplicative), let $A=(2,1+\rt)$.
+\begin{enumerate}[(a)]
+\item Show that the units of $R$ are $\pm1$ and that $2,3,1\pm\rt$ are irreducible (no elements
+of norm $2$ or $3$).
+\item Show $A$ is not principal: a generator would have norm dividing $\N(2)=4$ and
+$\N(1+\rt)=6$, and $A\neq R$.
+\item Show $A^2=(2)$ (Warm-up~\ref{wu:sqrt5}). So $[A]$ has order $2$ in the class group, and
+$A^2$ principal does not force $A$ principal: $2$ is ``irregular'' for $R$.
+\item Compare with $6=2\cdot3=(1+\rt)(1-\rt)$: show $(2)=A^2$, $(3)=BB'$ with
+$B=(3,1+\rt)$, $B'=(3,1-\rt)$, $(1+\rt)=AB$, $(1-\rt)=AB'$, so both factorizations of $6$ are
+regroupings of $A^2BB'$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}
+\item[Section 1]
+\begin{itemize}
+\item[\ref{wu:norm}.] $13$, $17$; $(3+2i)(1-4i)=11-10i$, $\N=221=13\cdot17$.
+\item[\ref{wu:gdiv}.] $(27+23i)/(8+i)=(239+157i)/65\approx3.68+2.42i$, $q=4+2i$, $r=-3+3i$,
+$\N(r)=18<65$. Then $8+i=(-1-i)(-3+3i)+(2+i)$, $-3+3i=(-1+2i)(2+i)+1$: the gcd is $1$. Next,
+$11+3i=(1-i)(1+8i)+(2-4i)$, $1+8i=(-1+i)(2-4i)+(-1+2i)$, $2-4i=-2(-1+2i)$: the gcd is
+$-1+2i=i(2+i)$.
+\item[\ref{wu:gfactor}.] $2=-i(1+i)^2$; $10=-i(1+i)^2(2+i)(2-i)$; $65=(2+i)(2-i)(3+2i)(3-2i)$;
+$1+3i=(1+i)(2+i)$; $4+7i=(2+i)(3+2i)$; $7+i=-i(1+i)(2+i)^2$; $11+7i=(1+i)(2-i)(4+i)$.
+\item[\ref{wu:triples}.] $(3,4,5)$, $(5,12,13)$, $(15,8,17)$, $(7,24,25)$, $(21,20,29)$,
+$(35,12,37)$. $(3,1)$ gives $(8,6,10)$: both odd. $(5,3)$ gives $(16,30,34)$: both odd.
+\item[\ref{wu:squares}.] $21+20i=(5+2i)^2$, $119+120i=(12+5i)^2$, $-7+24i=(3+4i)^2$,
+$15+8i=(4+i)^2$ (all with $u=1$). Triples $(21,20,29)$, $(119,120,169)$, $(7,24,25)$,
+$(15,8,17)$.
+\item[\ref{wu:twosq}.] $n=5,12,6,9,22$. $13=2^2+3^2$, $29=5^2+2^2$, $37=6^2+1^2$, $41=4^2+5^2$,
+$97=9^2+4^2$ (e.g.\ $\gcd(13,5+i)=-2-3i$, $\gcd(37,6+i)=6+i$).
+\end{itemize}
+\item[Section 2]
+\begin{itemize}
+\item[\ref{wu:enorm}.] $3$, $13$, $21$, $3$, $4$. $\omega^2=-1-\omega$, $\omega^3=1$,
+$\omega^4=\omega$, $\cj{a+b\omega}=a+b\omega^2=(a-b)-b\omega$.
+\item[\ref{wu:eunits}.] $(\pm1,0)$, $(0,\pm1)$, $\pm(1,1)$: the units $\pm1,\pm\omega,
+\pm(1+\omega)=\mp\omega^2$. $(1-\omega)^2=-3\omega$, so $3=-\omega^2(1-\omega)^2$, $u=-\omega^2=
+1+\omega$.
+\item[\ref{wu:eprimes}.] For example $3+\omega$ ($7$), $4+\omega$ ($13$), $5+2\omega$ ($19$),
+$6+\omega$ ($31$). $(3+\omega)(2-\omega)=6-\omega-\omega^2=7$.
+\end{itemize}
+\item[Section 3]
+\begin{itemize}
+\item[\ref{wu:mod9}.] Cubes: $\{1,8\}=\{\pm1\}$. Fourth powers mod $16$: $\{0,1\}$. Sums of two
+units' cubes: $2,0,-2$; none is $\pm1$.
+\item[\ref{wu:p3}.] $x^2-xy+y^2$; $x^3+y^3$.
+\item[\ref{wu:modp2}.] $p=5$: $\{1,7,18,24\}=\{\pm1,\pm7\}$, and no two sum to a third mod $25$.
+$p=7$: $\{\pm1,\pm18,\pm19\}$, and $1+18=19$: no obstruction. (For $p=11$ the mod-$121$ test
+again gives no solutions, so the trick works sporadically.)
+\end{itemize}
+\item[Section 4]
+\begin{itemize}
+\item[\ref{wu:basis}.] $\omega^4=\omega^{-1}=\omega^9=-1-\omega-\omega^2-\omega^3$; $\omega^5=1$;
+$\omega^7=\omega^2$.
+\item[\ref{wu:conj}.] $2+3\omega^4-\omega^2=-1-3\omega-4\omega^2-3\omega^3$.
+\item[\ref{wu:frob}.] $2$, $3$, $4$ (sum of coefficients mod $5$).
+\item[\ref{wu:prod3}.] $1-\omega-\omega^2+\omega^3=2-(\omega+\omega^2)=3$.
+\end{itemize}
+\item[Section 5]
+\begin{itemize}
+\item[\ref{wu:sqrt5}.] $A^2=(4,\,2+2\rt,\,(1+\rt)^2)=(4,\,2+2\rt,\,-4+2\rt)$. All are divisible by
+$2$, and $2=(2+2\rt)-(-4+2\rt)-4$, so $A^2=(2)$.
+\item[\ref{wu:order}.] $C^{23}=C^{2}$ (as $C^3=1$), so $C^2=1$ and $C=C^3C^{-2}=1$. In a group of
+order $37$, $C^{37}=1$ for every $C$, so nothing follows.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions'', in particular PID $\Rightarrow$ UFD and
+Eisenstein's criterion (Appendix~A).
+\item Kummer's lemma on units: $u/\cj u$ is a power of $\omega$ (Chapter~2, Ex.~12).
+\item Unique factorization of nonzero ideals of $\Zw$ into prime ideals (Chapter~3). (The
+editor's footnote~3 credits the discovery to Kummer.)
+\item The ideal classes form a group: existence of inverses (Chapter~3).
+\item Finiteness of the class number (Chapter~5).
+\item $2$ is irreducible in $\Zw$ for $p=23$ (Chapter~3, Ex.~17).
+\item $\Zw$ is a UFD for all $p<23$ (stated on p.~3, not proved in the book; it is part of the
+Montgomery--Uchida and Masley--Montgomery determination of the cyclotomic fields with class
+number $1$). $h=3$ for $p=23$ (not in Chapter~1).
+\item Case~2 for regular primes (Borevich--Shafarevich, \emph{Number Theory}, pp.~378--381).
+\item $37,59,67$ are irregular (checked here by Kummer's criterion: $p$ is irregular iff $p$
+divides the numerator of some Bernoulli number $B_k$, $k=2,4,\dots,p-3$; the criterion is not in
+Chapter~1). There are infinitely many irregular primes (Jensen, 1915). Whether there are
+infinitely many regular primes is open.
+\item Fermat's last theorem in full: Wiles (1993--94, with Taylor), footnote~1.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:norm}(a) & 1 & norm on $\Zi$ \\
+\ref{gap:norm}(b) & 2 & Claim 1.A (units) \\
+\ref{gap:norm}(c), (d), (e) & 3, 4, 5 & Gaussian primes \\
+\ref{gap:pid}(a) & 6 & factorization exists \\
+\ref{gap:pid}(b)--(d) & 7 & Claim 1.A ($\Zi$ a UFD) \\
+\ref{gap:twosq}, Warm-up \ref{wu:twosq} & 8 & sums of two squares \\
+\ref{gap:gprimes} & 9 & Gaussian primes \\
+\ref{gap:eis}(a)--(d) & 10, 11, 12, 13 & Eisenstein integers \\
+\ref{gap:eispid} & 14 & $\Zw$ a UFD, $p=3$ \\
+\ref{gap:fermat4} & 15 & Claim 3.A \\
+\ref{gap:ufdcase}(a), Warm-up \ref{wu:prod3} & 16 & Claims 4.A, 5.A \\
+\ref{gap:ufdcase}(b),(c) & 17 & Claim 4.A \\
+\ref{gap:ufdcase}(d) & 18 & Claim 4.A \\
+\ref{gap:ideal}(c) & 19 & Claim 5.A \\
+\ref{gap:ideal}(d) & 20 & Claim 5.A \\
+\ref{gap:qw}(a),(b) & 21 & Claim 4.A \\
+\ref{gap:qw}(d),(e) & 22 & Claim 4.A \\
+\ref{gap:frob}(b) & 23 & Claim 4.A \\
+\ref{gap:frob}(c) & 24 & Claim 4.A \\
+\ref{gap:frob}(d), Warm-up \ref{wu:frob} & 25 & Claim 4.A \\
+\ref{gap:kummer}(a) & 26 & Claim 4.A \\
+\ref{gap:kummer}(b) & 27 & Claim 4.A \\
+\ref{gap:kummer}(c) & 28 & Claim 4.A \\
+\ref{gap:p23} & 29 & Claim 5.D \\
+\ref{gap:classes}(d) & 30 & ideal classes \\
+\ref{gap:classes}(c) & 31 & Claim 5.B ($C_0$) \\
+\ref{gap:classes}(e) & 32 & ideal class group \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text calls clear, easy or obvious, asks the reader to
+verify (``verify'', ``prove this''), or omits. The parts marked \emph{(beyond the book)} go
+beyond Marcus: \ref{gap:norm}(f), \ref{gap:pyth}(f), \ref{gap:twosq}(d),(e),
+\ref{gap:eispid}(d), \ref{gap:reduce}(f), \ref{gap:qw}(c), \ref{gap:kummer}(d), \ref{gap:sqrt5},
+and Warm-ups~\ref{wu:modp2}, \ref{wu:sqrt5}.
+
+\end{document}
