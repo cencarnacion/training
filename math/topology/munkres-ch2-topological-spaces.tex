@@ -1,0 +1,3270 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\eps}{\epsilon}
+% Chapter 2 additions
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\Zp}{\Z_{+}}
+\newcommand{\Rl}{\R_{\ell}}
+\newcommand{\RK}{\R_{K}}
+\newcommand{\Rw}{\R^{\omega}}
+\newcommand{\Rinf}{\R^{\infty}}
+\newcommand{\Io}{I_o^2}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\dbar}{\bar d}
+\newcommand{\rhobar}{\bar\rho}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\Bd}{Bd}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\GL}{GL}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Munkres, \emph{Topology} (2nd ed.), Chapter 2\\[2pt]
+\large Topological Spaces and Continuous Functions\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~2 of Munkres consists of \S12--\S22. Section~\S22 (the quotient topology) is starred as
+optional in Part~I, and it is followed by the starred \emph{Supplementary Exercises: Topological
+Groups}. \textbf{Numbering convention:} the sections here are numbered $12$--$22$, so Section~$k$ here
+\emph{is} Munkres's \S$k$ (Section~17 is \S17). The topological-group exercises form the last
+subsection of Section~22.
+
+Every result keeps the book's label (Lemma~13.3, Theorem~18.2, Corollary~22.3, \dots). Definitions
+are unnumbered in the book and get a descriptive tag. Examples keep the book's number within the
+section (``Example~3 of \S16''). Gap exercises and warm-ups are numbered by section: Exercise~17.4
+is the fourth gap exercise of \S17, Warm-up~20.2 belongs to \S20.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+left to the reader is marked \gapref{gap:fc} and points to a numbered \emph{gap exercise}. Doing every
+gap exercise in a section gives complete proofs of that section's results, using only earlier
+material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short computations (is this set open? what is this
+closure?) that drill the section's definitions. They need nothing beyond the section's statements.
+Answers are collected in ``Answers to the warm-ups'' at the end.
+
+Where a gap exercise or warm-up is one of the book's end-of-section exercises, that is noted as
+``(= Book Ex.~$n$, \S$k$)''. The book prints the exercises for \S12 and \S13 together after \S13
+and has no exercises after \S14 and \S15; Book Ex.~2 and~3 of \S13 are about \S12's examples and are
+placed in Section~12 here. The counts are
+\[
+\underbrace{8}_{\S13}+\underbrace{10}_{\S16}+\underbrace{21}_{\S17}+\underbrace{13}_{\S18}
++\underbrace{10}_{\S19}+\underbrace{11}_{\S20}+\underbrace{12}_{\S21}+\underbrace{6}_{\S22}
++\underbrace{7}_{\text{top.\ groups}}=98
+\]
+book exercises, and every one appears somewhere; the index at the end says where. The book stars
+Book Ex.~21 of \S17 and Book Ex.~11 of \S20, besides \S22 and the topological-group exercises. Munkres
+has no solutions section. Wherever an exercise has a concrete answer (which topology is finer, the
+closure of a given set, where a sequence converges) a short \emph{Check} value is given. Comparisons
+among finite topologies were checked by machine; the rest were checked by hand. The last two sections
+list claims proved elsewhere and cross-reference gap exercises with book exercises.
+
+\subsection*{Standing assumptions}
+Chapter~2 uses Chapter~1 (\S1--\S11) freely. Specifically:
+\begin{itemize}
+\item \emph{Sets and logic} (\S1): unions and intersections of arbitrary (indexed) families,
+DeMorgan's laws $X-\bigcup A_\alpha=\bigcap(X-A_\alpha)$ and $X-\bigcap A_\alpha=\bigcup(X-A_\alpha)$,
+contrapositives. The union of the empty family is $\varnothing$.
+\item \emph{Functions} (\S2): images and preimages. Preimages commute with unions, intersections and
+complements: $f^{-1}(\bigcup B_\alpha)=\bigcup f^{-1}(B_\alpha)$,
+$f^{-1}(\bigcap B_\alpha)=\bigcap f^{-1}(B_\alpha)$, $f^{-1}(Y-B)=X-f^{-1}(B)$; images commute only with
+unions. Always $f(f^{-1}(B))\subset B$, with equality if $f$ is surjective, and $A\subset f^{-1}(f(A))$.
+Restrictions $f|A$, composites, inverse functions of bijections. The notations $\Zp$, $\R_+$ and
+$\cl{\R}_+=\R_+\cup\{0\}$.
+\item \emph{Relations} (\S3): equivalence relations and partitions (an equivalence relation is the
+same thing as a partition into its classes; used in \S22); order relations, simple orders, the
+dictionary order on $A\times B$, intervals, immediate successors and predecessors, order types,
+and Example~9 of \S3: $F(x)=x/(1-x^2)$ is an order-preserving bijection $(-1,1)\to\R$.
+\item \emph{The real numbers} (\S4): $\R$ is an ordered field with the least upper bound property;
+$\Zp$ is inductive and well-ordered; the Archimedean property; $\Q$ and $\R-\Q$ are dense in $\R$.
+\item \emph{Products} (\S5): finite and countable cartesian products, $\R^n$, $\Rw$ (sequences of
+reals). \S19 extends this to arbitrary index sets.
+\item \emph{Countability} (\S7): $\Q$, $\Q^n$ and $\Zp\times\Zp$ are countable; a countable union of
+countable (in particular finite) sets is countable; $\R$ is uncountable. Used in \S13 Book Ex.~8, in
+\S16 Book Ex.~6 and in Example~2 of \S21.
+\item \emph{The axiom of choice} (\S9): used silently, for instance to choose $y_\alpha\in U_\alpha\cap
+A_\alpha$ for every $\alpha$ (Theorem~19.5) or $x_n\in B(x,1/n)\cap A$ for every $n$ (Lemma~21.2).
+Book Ex.~9 of \S19 shows that choice is equivalent to the nonemptiness of products.
+\item \emph{Well-ordering} (\S10) is not needed in Chapter~2.
+\item \emph{Calculus and algebra}: continuity of polynomials, rational functions, $\sqrt{\ }$,
+$\sin$, $\cos$ (Examples 4--7 and~9 of \S18); limits of real sequences; the mean value theorem
+(Book Ex.~11 of \S20); basic facts about series (proved in Book Ex.~11 of \S21); complex numbers of
+modulus~$1$; matrices and determinants; groups, subgroups, cosets and normal subgroups (the
+topological-group exercises).
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops primes, overlines (so every
+closure $\cl A$), subscripts like $\ell$ and $K$, $\neq$, $\times$, $\subset$, $\prod$ and $\bigcup$.
+Every result statement and every exercise was restored from the page images. Page numbers below are
+the book's own (the running heads of the 2nd edition); in the scanned PDF, PDF page $=$ book page
+$+1$, and the reprint's footer number is the book page $-2$. Notation follows the book: points of a
+product are written $x\times y$, the closure of $A$ is $\cl A$, the set of limit points is $A'$, and
+$K=\{1/n\mid n\in\Zp\}$.
+
+The book has a few slips, each confirmed on the page image. They are corrected here and flagged where
+they occur:
+\begin{itemize}
+\item p.~96: ``in the spaces $\R$ and $\R^2$, each one-point set $\{x_0\}$ closed'' is missing
+``is''; in the definition of Hausdorff space, ``neighborhoods $U_1$, and $U_2$'' has a stray comma.
+\item p.~106--107, Example~6 of \S18: the map is introduced as $F:[0,1)\to S^1$ and then called $f$
+throughout (``defined by $f(t)=\dots$''). Read $f$ everywhere.
+\item p.~108, proof of Theorem~18.2(f): ``Since $f|U$ is continuous'' should be $f|U_\alpha$.
+\item p.~114, Theorem~19.4: ``If each space $X_\alpha$ is Hausdorff space'' is missing ``a''.
+\item p.~118, Book Ex.~9 of \S19: ``with $J\ne0$'' should read $J\ne\varnothing$.
+\item p.~127, Theorem~21.1: the displayed condition reads ``$d_X(x,y)\Longrightarrow
+d_Y(f(x),f(y))<\eps$''; the hypothesis $d_X(x,y)<\delta$ is missing its ``$<\delta$''.
+\item p.~129--130: uniform convergence is defined with ``for all $n>N$'' and the proof of
+Theorem~21.6 uses ``for all $n\ge N$''. Harmless (replace $N$ by $N+1$), see Ex.~\ref{gap:ult}(a).
+\item p.~135: the equation justifying the closed-set form of a quotient map is written
+``$f^{-1}(Y-B)=X-f^{-1}(B)$'' with $f$ for the map $p$; and ``neither open or closed'' should be
+``nor''.
+\item p.~137, Example~4 of \S22: ``$S^1=\{x\times y\}\mid x^2+y^2=1\}$'' has a stray brace.
+\item p.~143, proof of Corollary~22.3: ``their composite $q$ is a quotient map'' should be $g$
+(the composite $f\circ p$ is $g$; $q$ is not defined there).
+\end{itemize}
+
+%======================================================================
+\setcounter{section}{11}
+\section{Topological spaces (\S12)}
+%======================================================================
+The chapter opens (p.~75) with a paragraph of motivation: open and closed sets, limit points and
+continuous functions are generalizations of the same notions on $\R$ and $\R^n$. No results.
+
+\begin{warmups}
+\begin{warmup}\label{wu:istop}
+Which of the following collections are topologies on $X=\{a,b,c\}$?
+(i) $\{\varnothing,X,\{a\},\{b\}\}$; (ii) $\{\varnothing,X,\{a\},\{a,b\},\{a,c\}\}$;
+(iii) $\{\varnothing,X,\{b\},\{a,b\},\{b,c\}\}$; (iv) $\{\varnothing,X,\{c\},\{a,c\},\{b\}\}$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~2, \S13]\label{wu:nine}
+Number the nine topologies of Figure~12.1 row by row (see the definition below):
+$\T_1,\T_2,\T_3$ in the top row, $\T_4,\T_5,\T_6$ in the middle row, $\T_7,\T_8,\T_9$ in the bottom
+row. For each pair, decide whether they are comparable and, if so, which is finer.
+\end{warmup}
+\begin{warmup}\label{wu:fc}
+Give $\Z$ the finite complement topology. Which of these are open: $\{0\}$, $\Z-\{0\}$, $2\Z$,
+$\Z-\{1,2,3\}$, $\{n\in\Z\mid n\ge0\}$? Which are closed (complement open)?
+\end{warmup}
+\begin{warmup}\label{wu:cc}
+Give $\R$ the countable complement topology $\T_c$ of Example~4. Which of these are open:
+$\R-\Q$, $(0,1)$, $\R-K$, $\Q$, $\varnothing$?
+\end{warmup}
+\begin{warmup}\label{wu:twopoint}
+List all topologies on the two-point set $\{a,b\}$ and arrange them by fineness.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (topology, topological space, open set)}
+A \emph{topology} on a set $X$ is a collection $\T$ of subsets of $X$ such that
+\begin{enumerate}[(1)]
+\item $\varnothing$ and $X$ are in $\T$;
+\item the union of the elements of any subcollection of $\T$ is in $\T$;
+\item the intersection of the elements of any finite subcollection of $\T$ is in $\T$.
+\end{enumerate}
+A \emph{topological space} is a pair $(X,\T)$ (usually just $X$). A subset $U$ of $X$ is an
+\emph{open set} of $X$ if $U\in\T$. So: $\varnothing$ and $X$ are open, and arbitrary unions and
+finite intersections of open sets are open.
+\end{defn}
+
+\textbf{Example 1 of \S12} (Figure~12.1). Topologies on $X=\{a,b,c\}$, drawn as nested curves around
+the open sets. Reading the figure row by row (top, middle, bottom; left to right), the nine
+topologies are
+\begin{align*}
+\T_1&=\{\varnothing,X\}, & \T_2&=\{\varnothing,\{a\},\{a,b\},X\}, &
+\T_3&=\{\varnothing,\{b\},\{a,b\},\{b,c\},X\},\\
+\T_4&=\{\varnothing,\{b\},X\}, & \T_5&=\{\varnothing,\{a\},\{b,c\},X\}, &
+\T_6&=\{\varnothing,\{b\},\{c\},\{a,b\},\{b,c\},X\},\\
+\T_7&=\{\varnothing,\{a,b\},X\}, & \T_8&=\{\varnothing,\{a\},\{b\},\{a,b\},X\}, &
+\T_9&=\mathcal P(X).
+\end{align*}
+The text describes $\T_3$ (upper right), $\T_1$ (upper left) and $\T_9$ (lower right) explicitly.
+Permuting $a,b,c$ gives others (there are $29$ topologies on a three-point set in all).
+Figure~12.2 shows two collections that are not topologies: $\{\varnothing,\{a\},\{b\},X\}$ and
+$\{\varnothing,\{a,b\},\{b,c\},X\}$ \gapref{gap:figs}.
+
+\textbf{Example 2 of \S12.} The collection of all subsets of $X$ is the \emph{discrete topology};
+$\{\varnothing,X\}$ is the \emph{indiscrete} (or \emph{trivial}) topology.
+
+\textbf{Example 3 of \S12.} The \emph{finite complement topology} $\T_f$: all $U\subset X$ with
+$X-U$ finite or equal to $X$.
+
+\begin{outline}
+$\varnothing,X\in\T_f$ since $X-X=\varnothing$ is finite and $X-\varnothing=X$. For a family of
+\emph{nonempty} $U_\alpha\in\T_f$: $X-\bigcup U_\alpha=\bigcap(X-U_\alpha)$ is finite since each
+$X-U_\alpha$ is. For nonempty $U_1,\dots,U_n$: $X-\bigcap U_i=\bigcup(X-U_i)$ is a finite union of
+finite sets. The restriction to nonempty sets needs a word \gapref{gap:fc}.
+\end{outline}
+
+\textbf{Example 4 of \S12.} The \emph{countable complement topology} $\T_c$: all $U\subset X$ with
+$X-U$ countable or equal to $X$. ``As you can check'' \gapref{gap:Tc}.
+
+\begin{defn}{Definition (finer, coarser, comparable)}
+Let $\T$, $\T'$ be topologies on $X$. If $\T'\supset\T$, then $\T'$ is \emph{finer} than $\T$ and
+$\T$ is \emph{coarser} than $\T'$; if the inclusion is proper, \emph{strictly} finer / coarser.
+$\T$ and $\T'$ are \emph{comparable} if $\T'\supset\T$ or $\T\supset\T'$.
+\end{defn}
+
+The book's picture: the open sets are pebbles and their unions; smashing pebbles makes the topology
+finer. In Figure~12.1, $\T_3$ is strictly finer than $\T_1,\T_4,\T_7$ (first column), strictly coarser
+than $\T_6,\T_9$ (rest of the third column), and not comparable with $\T_2,\T_5,\T_8$ (second column)
+\gapref{gap:figs}. Other words: \emph{larger}/\emph{smaller} for finer/coarser; \emph{stronger} and
+\emph{weaker} are used with both meanings in the literature, so the book avoids them.
+
+\begin{gap}[Figures 12.1 and 12.2]\label{gap:figs}
+\begin{enumerate}[(a)]
+\item Check that $\T_1,\dots,\T_9$ are topologies. (Only finitely many unions and intersections to
+test; for a finite $X$, closure under pairwise unions and intersections suffices. Why?)
+\item Show that neither collection of Figure~12.2 is a topology: name the missing union in the first
+and the missing intersection in the second.
+\item Verify the book's claims about $\T_3$: it is strictly finer than $\T_1,\T_4,\T_7$, strictly
+coarser than $\T_6,\T_9$, and incomparable with $\T_2,\T_5,\T_8$. For each incomparable pair, exhibit
+a set in each topology that is not in the other.
+\item Show that the discrete topology is the finest topology on $X$ and the indiscrete topology the
+coarsest, and that any two topologies have a common refinement (anticipating Ex.~\ref{gap:lattice}).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Example 3]\label{gap:fc}
+\begin{enumerate}[(a)]
+\item The book proves closure under unions only for families of \emph{nonempty} elements of $\T_f$.
+Explain why this suffices: dropping the empty sets from a family does not change its union, and a
+family consisting only of empty sets has union $\varnothing\in\T_f$. Do the same for finite
+intersections (if some $U_i=\varnothing$, the intersection is $\varnothing$).
+\item Why does the argument need $U_\alpha\ne\varnothing$ at all? (For $U=\varnothing$, $X-U=X$ may
+be infinite, so ``$X-U_\alpha$ is finite'' fails.)
+\item Show that $\T_f$ is the discrete topology if $X$ is finite, and that $\T_f$ is coarser than
+$\T_c$ of Example~4.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The countable complement topology (= Book Ex.~3, \S13)]\label{gap:Tc}
+\begin{enumerate}[(a)]
+\item Show that $\T_c$ of Example~4 is a topology on $X$, following the pattern of Example~3: a
+countable union of countable sets is countable for the finite intersections, and a subset of a
+countable set is countable for the unions.
+\item Is $\T_\infty=\{U\mid X-U\text{ is infinite or empty or all of }X\}$ a topology on $X$?
+\emph{Check:} not if $X$ is infinite. In $X=\R$, the sets $U_1=(-\infty,0)$ and $U_2=(0,\infty)$ are
+in $\T_\infty$, but $X-(U_1\cup U_2)=\{0\}$ is finite, nonempty and not $X$. If $X$ is finite,
+$\T_\infty=\{\varnothing,X\}$ is the indiscrete topology.
+\item Which axiom of a topology fails in (b), and which hold?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}\label{gap:topbasics}
+\begin{enumerate}[(a)]
+\item Show that axiom (1) follows from (2) and (3) if one allows the empty subcollection: its union
+is $\varnothing$ and (by the usual convention) its intersection is $X$. Munkres states (1) separately
+to avoid the convention.
+\item Show by induction that (3) is equivalent to: the intersection of any two elements of $\T$ is in
+$\T$ (given that $X\in\T$).
+\item Give an example of a collection closed under arbitrary unions and finite intersections that
+contains $\varnothing$ but is not a topology on $X$. (Any collection on $X$ omitting $X$, e.g.\
+$\{\varnothing,\{a\}\}$ on $\{a,b\}$.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Basis for a topology (\S13)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:isbasis}
+Which of these collections are bases for a topology on $\R$? For those that are, which topology do
+they generate? (i) All $(a,b)$ with $0<b-a<1$. (ii) All rays $(a,+\infty)$. (iii) All closed
+intervals $[a,b]$ with $a<b$. (iv) All closed intervals $[a,b]$ with $a\le b$.
+\end{warmup}
+\begin{warmup}\label{wu:threelines}
+For each set, decide whether it is open in $\R$, in $\Rl$, in $\RK$:
+$[0,1)$, $(0,1]$, $\R-K$, $(-1,1)-K$, $[0,1)-K$, $\{0\}$.
+\end{warmup}
+\begin{warmup}\label{wu:subbasis}
+Find the topology on $X=\{a,b,c,d\}$ generated by the subbasis
+$\cS=\{\{a,b\},\{b,c\},\{c,d\}\}$. How many open sets does it have?
+\end{warmup}
+\begin{warmup}[= Book Ex.~4(c), \S13]\label{wu:lattice}
+If $X=\{a,b,c\}$, $\T_1=\{\varnothing,X,\{a\},\{a,b\}\}$ and $\T_2=\{\varnothing,X,\{a\},\{b,c\}\}$,
+find the smallest topology containing $\T_1$ and $\T_2$ and the largest topology contained in both.
+\end{warmup}
+\begin{warmup}[= Book Ex.~7, \S13]\label{wu:fivetops}
+Consider the topologies on $\R$: $\T_1$ standard; $\T_2$ the topology of $\RK$; $\T_3$ the finite
+complement topology; $\T_4$ the upper limit topology, with basis all $(a,b]$; $\T_5$ the topology
+with basis all rays $(-\infty,a)$. Determine for each of these topologies which of the others it
+contains. (Proofs in Ex.~\ref{gap:fivetops}.)
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (basis, topology generated by a basis)}
+If $X$ is a set, a \emph{basis} for a topology on $X$ is a collection $\cB$ of subsets of $X$
+(\emph{basis elements}) such that
+\begin{enumerate}[(1)]
+\item for each $x\in X$ there is at least one $B\in\cB$ containing $x$;
+\item if $x\in B_1\cap B_2$ with $B_1,B_2\in\cB$, there is $B_3\in\cB$ with $x\in B_3\subset
+B_1\cap B_2$.
+\end{enumerate}
+The \emph{topology $\T$ generated by $\cB$}: $U\subset X$ is open (in $\T$) if for each $x\in U$
+there is $B\in\cB$ with $x\in B\subset U$. Each basis element is itself in $\T$.
+\end{defn}
+
+\textbf{Examples 1--3 of \S13.} (1) The circular regions (interiors of circles) in the plane form a
+basis (Figure~13.1 shows condition (2)). (2) The rectangular regions with sides parallel to the axes
+form a basis; here the intersection of two basis elements is a basis element or empty (Figure~13.2).
+(3) The one-point subsets of any $X$ form a basis for the discrete topology. \gapref{gap:basistop}
+
+\begin{result}{Claim (p.~79--80): the collection generated by a basis is a topology}
+If $\cB$ is a basis, the collection $\T$ it generates is a topology on $X$.
+\end{result}
+\begin{outline}
+$\varnothing\in\T$ vacuously; $X\in\T$ by condition~(1). For $U=\bigcup_{\alpha\in J}U_\alpha$ with
+$U_\alpha\in\T$: given $x\in U$, pick $\alpha$ with $x\in U_\alpha$ and $B$ with $x\in B\subset
+U_\alpha\subset U$. For $U_1\cap U_2$: given $x$, choose $B_1\ni x$ in $U_1$, $B_2\ni x$ in $U_2$, then
+$B_3$ from condition~(2) (Figure~13.3); $x\in B_3\subset U_1\cap U_2$. Finite intersections by
+induction: $U_1\cap\dots\cap U_n=(U_1\cap\dots\cap U_{n-1})\cap U_n$ \gapref{gap:basistop}.
+\end{outline}
+
+\begin{result}{Lemma 13.1}
+Let $X$ be a set; let $\cB$ be a basis for a topology $\T$ on $X$. Then $\T$ equals the collection of
+all unions of elements of $\cB$.
+\end{result}
+\begin{outline}
+Elements of $\cB$ are in $\T$, and $\T$ is a topology, so their unions are in $\T$. Conversely, for
+$U\in\T$ choose for each $x\in U$ some $B_x\in\cB$ with $x\in B_x\subset U$; then
+$U=\bigcup_{x\in U}B_x$ \gapref{gap:lem131}.
+\end{outline}
+The expression of $U$ as a union of basis elements is not unique, unlike a linear combination of
+basis vectors in linear algebra.
+
+\begin{result}{Lemma 13.2}
+Let $X$ be a topological space. Suppose that $\cC$ is a collection of open sets of $X$ such that for
+each open set $U$ of $X$ and each $x$ in $U$, there is an element $C$ of $\cC$ such that $x\in C\subset
+U$. Then $\cC$ is a basis for the topology of $X$.
+\end{result}
+\begin{outline}
+Condition~(1): apply the hypothesis to the open set $X$. Condition~(2): $C_1\cap C_2$ is open, so
+some $C_3\in\cC$ has $x\in C_3\subset C_1\cap C_2$. Let $\T$ be the topology of $X$ and $\T'$ the one
+generated by $\cC$. If $U\in\T$, the hypothesis says exactly that $U\in\T'$. If $W\in\T'$, then $W$ is a
+union of elements of $\cC$ (Lemma~13.1), which are open, so $W\in\T$ \gapref{gap:lem132}.
+\end{outline}
+
+\begin{result}{Lemma 13.3}
+Let $\cB$ and $\cB'$ be bases for the topologies $\T$ and $\T'$, respectively, on $X$. Then the
+following are equivalent:
+\begin{enumerate}[(1)]
+\item $\T'$ is finer than $\T$.
+\item For each $x\in X$ and each basis element $B\in\cB$ containing $x$, there is a basis element
+$B'\in\cB'$ such that $x\in B'\subset B$.
+\end{enumerate}
+\end{result}
+\begin{outline}
+(2)$\Rightarrow$(1): given $U\in\T$ and $x\in U$, pick $B\in\cB$ with $x\in B\subset U$, then
+$B'\in\cB'$ with $x\in B'\subset B\subset U$; so $U\in\T'$. (1)$\Rightarrow$(2): $B\in\T\subset\T'$
+and $\T'$ is generated by $\cB'$, so some $B'\in\cB'$ has $x\in B'\subset B$ \gapref{gap:lem133}.
+\end{outline}
+Mnemonic (``which way does the inclusion go?''): the new basis elements are dust particles, each
+inside a pebble.
+
+\textbf{Example 4 of \S13.} The circular regions and the rectangular regions generate the same topology
+on the plane (Figure~13.4: a small circle about $x$ inside a rectangle, and a small rectangle about
+$x$ inside a circle) \gapref{gap:lem133}.
+
+\begin{defn}{Definition (standard, lower limit and $K$-topologies on $\R$)}
+The \emph{standard topology} on $\R$ is generated by the open intervals $(a,b)=\{x\mid a<x<b\}$;
+$\R$ always carries it unless stated otherwise. The \emph{lower limit topology} is generated by the
+half-open intervals $[a,b)=\{x\mid a\le x<b\}$, $a<b$; $\R$ with this topology is $\Rl$. Let
+$K=\{1/n\mid n\in\Zp\}$; the \emph{$K$-topology} is generated by all $(a,b)$ together with all
+$(a,b)-K$; $\R$ with this topology is $\RK$.
+\end{defn}
+All three are bases: the intersection of two basis elements is a basis element or empty
+\gapref{gap:lem134}.
+
+\begin{result}{Lemma 13.4}
+The topologies of $\Rl$ and $\RK$ are strictly finer than the standard topology on $\R$, but are not
+comparable with one another.
+\end{result}
+\begin{outline}
+Let $\T,\T',\T''$ be the topologies of $\R,\Rl,\RK$. Given $(a,b)$ and $x\in(a,b)$, the basis element
+$[x,b)$ of $\T'$ contains $x$ and lies in $(a,b)$; so $\T'\supset\T$ by Lemma~13.3. No open interval
+containing $x$ lies in $[x,d)$, so $\T'\ne\T$. For $\RK$: each $(a,b)$ is itself a basis element of
+$\T''$; and no open interval containing $0$ lies in $B=(-1,1)-K$. Incomparability of $\T'$ and $\T''$
+is left to the reader \gapref{gap:lem134}.
+\end{outline}
+
+\begin{defn}{Definition (subbasis)}
+A \emph{subbasis} $\cS$ for a topology on $X$ is a collection of subsets of $X$ whose union equals
+$X$. The \emph{topology generated by the subbasis $\cS$} is the collection $\T$ of all unions of
+finite intersections of elements of $\cS$.
+\end{defn}
+\begin{outline}
+(That $\T$ is a topology.) It suffices that the collection $\cB$ of finite intersections of elements of $\cS$ is a basis (then
+Lemma~13.1 applies). Condition~(1): $x$ lies in some $S\in\cS$, and $S\in\cB$. Condition~(2): if
+$B_1=S_1\cap\dots\cap S_m$ and $B_2=S_1'\cap\dots\cap S_n'$, then $B_1\cap B_2$ is again a finite
+intersection of elements of $\cS$, so it is in $\cB$ \gapref{gap:subbasis}.
+\end{outline}
+
+\begin{gap}[Openness is local (= Book Ex.~1, \S13)]\label{gap:local}
+Let $X$ be a topological space and $A\subset X$. Suppose that for each $x\in A$ there is an open set
+$U$ containing $x$ with $U\subset A$. Show that $A$ is open. \emph{Hint:} $A=\bigcup_{x\in A}U_x$.
+(The choice of $U_x$ can be avoided: $A$ is the union of \emph{all} open sets contained in $A$.) This
+is the pattern of every ``open since it is a union of neighborhoods'' argument in the chapter.
+\end{gap}
+
+\begin{gap}[Filling in the basis claim and Examples 1--3]\label{gap:basistop}
+\begin{enumerate}[(a)]
+\item Why does $\varnothing$ satisfy the defining condition ``vacuously''? Why does condition~(1) give
+$X\in\T$?
+\item Show that every $B\in\cB$ is in $\T$ (take $B$ itself as the basis element for every $x\in B$).
+\item Write out the induction for finite intersections. What is the base case, and where is the
+two-set case used?
+\item (Example~1) If $x$ lies in the open disks $B_1$ (center $c_1$, radius $r_1$) and $B_2$ (center
+$c_2$, radius $r_2$), show that the disk of radius $r=\min(r_1-|x-c_1|,\,r_2-|x-c_2|)$ about $x$ lies
+in $B_1\cap B_2$. (Triangle inequality in $\R^2$, Book Ex.~9 of \S20.)
+\item (Example~2) Show that the intersection of two open rectangles with sides parallel to the axes is
+such a rectangle or empty. (Example~3) Show the one-point sets form a basis of the discrete topology.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 13.1]\label{gap:lem131}
+\begin{enumerate}[(a)]
+\item In ``Given a collection of elements of $\cB$, they are also elements of $\T$'', which part of
+Ex.~\ref{gap:basistop} is used? Why is the empty union fine?
+\item Check $U=\bigcup_{x\in U}B_x$: each $B_x\subset U$ gives $\supset$\dots which inclusion does
+$x\in B_x$ give?
+\item Give a basis $\cB$ and an open set with two different expressions as a union of basis elements.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 13.2]\label{gap:lem132}
+\begin{enumerate}[(a)]
+\item The hypothesis that the elements of $\cC$ are \emph{open} is used twice. Where? Give an example
+where the other hypothesis holds but $\cC$ contains a non-open set and generates a strictly finer
+topology. (Take $\cC=\{[a,b)\}$ on $\R$.)
+\item Prove the converse: every basis of the topology of $X$ satisfies the hypothesis of the lemma.
+\item Deduce: a collection $\cC$ of open sets is a basis for the topology iff every open set is a union
+of elements of $\cC$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 13.3 and Example 4]\label{gap:lem133}
+\begin{enumerate}[(a)]
+\item Deduce: two bases generate the same topology iff condition~(2) holds in both directions.
+\item (Example~4) Given a rectangle $B'$ and $x\in B'$, let $r$ be the distance from $x$ to the nearest
+side; the disk of radius $r$ about $x$ lies in $B'$. Given a disk $B$ with center $c$, radius $r$, and
+$x\in B$, the square centered at $x$ with half-side $(r-|x-c|)/\sqrt2$ lies in $B$. Conclude with (a).
+\item Is condition~(2) symmetric in $\cB,\cB'$? Write the version for ``$\T'$ is strictly finer''.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 13.4 (includes Book Ex.~6, \S13)]\label{gap:lem134}
+\begin{enumerate}[(a)]
+\item Show that the collections $\cB'$ (half-open intervals) and $\cB''$ (open intervals and sets
+$(a,b)-K$) are bases: $[a,b)\cap[c,d)=[\max(a,c),\min(b,d))$ or $\varnothing$, and
+$((a,b)-K)\cap(c,d)=(a,b)\cap(c,d)-K$.
+\item Why does no open interval containing $x$ lie in $[x,d)$? Why does no open interval containing $0$
+lie in $(-1,1)-K$? (The Archimedean property: if $b>0$, then $1/n<b$ for some $n$.)
+\item (= Book Ex.~6, \S13) Show that the topologies of $\Rl$ and $\RK$ are not comparable.
+\emph{Hint:} $[0,1)$ is open in $\Rl$ but not in $\RK$ (every basis element of $\RK$ containing $0$
+contains negative numbers); $(-1,1)-K$ is open in $\RK$ but not in $\Rl$ (every $[0,\eps)$ contains
+some $1/n$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in the subbasis claim]\label{gap:subbasis}
+\begin{enumerate}[(a)]
+\item Why must the union of $\cS$ be $X$? (Condition~(1) for $\cB$.) What would go wrong with the
+convention that the empty intersection is $X$?
+\item Show that the topology generated by $\cS$ is the coarsest topology containing $\cS$ (it is
+contained in every topology containing $\cS$).
+\item Show that the rays $(-\infty,a)$ and $(b,+\infty)$, $a,b\in\R$, form a subbasis for the standard
+topology of $\R$ (this is the case $X=\R$ of the subbasis claim in \S14).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lattices of topologies (= Book Ex.~4(a), (b), \S13)]\label{gap:lattice}
+\begin{enumerate}[(a)]
+\item If $\{\T_\alpha\}$ is a family of topologies on $X$, show that $\bigcap\T_\alpha$ is a
+topology. Is $\bigcup\T_\alpha$? \emph{Check:} not in general; in Warm-up~\ref{wu:lattice},
+$\T_1\cup\T_2$ contains $\{a,b\}$ and $\{b,c\}$ but not $\{b\}$.
+\item Show that there is a unique smallest topology containing all $\T_\alpha$ (generated by the
+subbasis $\bigcup\T_\alpha$, or equivalently the intersection of all topologies containing every
+$\T_\alpha$), and a unique largest topology contained in all $\T_\alpha$ (namely
+$\bigcap\T_\alpha$). For a family with no members, interpret the answers.
+\end{enumerate}
+Warm-up~\ref{wu:lattice} is Book Ex.~4(c).
+\end{gap}
+
+\begin{gap}[Generated topology as an intersection (= Book Ex.~5, \S13)]\label{gap:genint}
+Show that if $\cA$ is a basis for a topology on $X$, then the topology generated by $\cA$ equals the
+intersection of all topologies on $X$ that contain $\cA$. Prove the same if $\cA$ is a subbasis.
+\emph{Hint:} the generated topology contains $\cA$; any topology containing $\cA$ contains all unions
+(of finite intersections) of elements of $\cA$, by Lemma~13.1.
+\end{gap}
+
+\begin{gap}[Countable bases on $\R$ (= Book Ex.~8, \S13)]\label{gap:ratbasis}
+\begin{enumerate}[(a)]
+\item Apply Lemma~13.2 to show that $\cB=\{(a,b)\mid a<b,\ a,b\in\Q\}$ is a countable basis for the
+standard topology. (Density of $\Q$; countability of $\Q\times\Q$.)
+\item Show that $\cC=\{[a,b)\mid a<b,\ a,b\in\Q\}$ is a basis that generates a topology different
+from the lower limit topology. \emph{Check:} $[\sqrt2,3)$ is open in $\Rl$ but not in the
+$\cC$-topology, because every element of $\cC$ containing $\sqrt2$ has a rational left end point
+$a<\sqrt2$. The $\cC$-topology is strictly between the standard topology and that of $\Rl$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Five topologies on $\R$ (= Book Ex.~7, \S13)]\label{gap:fivetops}
+Prove the answer to Warm-up~\ref{wu:fivetops}:
+\begin{enumerate}[(a)]
+\item $\T_1\supset\T_3$ and $\T_1\supset\T_5$ (finite sets are closed in the standard topology, so
+cofinite sets are open; rays are unions of intervals).
+\item $\T_2\supset\T_1$ (Lemma~13.4) and $\T_4\supset\T_1$ ($(a,b)=\bigcup_{a<x<b}(a,x]$).
+\item $\T_4\supset\T_2$: show that $(a,b)-K$ is open in the upper limit topology. For $x\le0$ use
+$(x-\delta,x]$ with $\delta$ small; for $x>0$, $x\notin K$, there is an interval $(x-\delta,x]$
+missing $K$ because $K$ has no limit points other than~$0$. Note the asymmetry with Book Ex.~6: the
+lower limit topology does \emph{not} contain the $K$-topology.
+\item None of the remaining inclusions holds: $\T_3$ and $\T_5$ are incomparable, $(0,1]\in\T_4-\T_2$,
+$(-1,1)-K\in\T_2-\T_1$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The order topology (\S14)}
+%======================================================================
+The book has no exercises for \S14.
+
+\begin{warmups}
+\begin{warmup}\label{wu:finiteorder}
+Let $X=\{1,2,3,4\}$ with the usual order. List the basis elements of the order topology of each of
+the three types, and show that the order topology is discrete.
+\end{warmup}
+\begin{warmup}\label{wu:twocopies}
+In $X=\{1,2\}\times\Zp$ with the dictionary order, written $a_1,a_2,\dots;b_1,b_2,\dots$
+(Example~4), which of $\{a_1\}$, $\{a_5\}$, $\{b_1\}$, $\{b_2\}$, $\{a_n\mid n\ge3\}\cup\{b_1\}$ are
+open?
+\end{warmup}
+\begin{warmup}\label{wu:dictint}
+In $\R\times\R$ with the dictionary order, describe the open intervals $(1\times2,\,1\times5)$ and
+$(1\times5,\,2\times0)$ as subsets of the plane. Which one is of the ``second type'' of Example~2?
+\end{warmup}
+\begin{warmup}\label{wu:rays}
+In the ordered set $X=[0,1]$, write each of these as a basis element of the order topology, or say it
+is empty: $(\tfrac12,+\infty)$, $(-\infty,\tfrac12)$, $(-\infty,0)$, $(1,+\infty)$, $(0,+\infty)$.
+\end{warmup}
+\begin{warmup}\label{wu:omegaplus}
+Let $X=\Zp\cup\{\infty\}$ with $n<\infty$ for all $n$. Which subsets containing $\infty$ are open in
+the order topology? Is $\{\infty\}$ open? Is $\{2,4,6,\dots\}\cup\{\infty\}$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (intervals)}
+In a simply ordered set $X$, for $a<b$: the \emph{open interval} $(a,b)=\{x\mid a<x<b\}$, the
+\emph{half-open intervals} $(a,b]=\{x\mid a<x\le b\}$ and $[a,b)=\{x\mid a\le x<b\}$, and the
+\emph{closed interval} $[a,b]=\{x\mid a\le x\le b\}$.
+\end{defn}
+
+\begin{defn}{Definition (order topology)}
+Let $X$ be a simply ordered set with more than one element. Let $\cB$ consist of
+\begin{enumerate}[(1)]
+\item all open intervals $(a,b)$ in $X$;
+\item all intervals $[a_0,b)$, where $a_0$ is the smallest element (if any) of $X$;
+\item all intervals $(a,b_0]$, where $b_0$ is the largest element (if any) of $X$.
+\end{enumerate}
+$\cB$ is a basis for a topology on $X$, the \emph{order topology}.
+\end{defn}
+\begin{outline}
+(That $\cB$ is a basis.) The smallest element lies in every set of type~(2), the largest in every set
+of type~(3), every other element in some set of type~(1). The intersection of two sets of these types
+is a set of one of these types or empty: ``several cases need to be checked; we leave it to you''
+\gapref{gap:orderbasis}.
+\end{outline}
+
+\textbf{Examples 1--4 of \S14.}
+(1) The standard topology on $\R$ is the order topology of the usual order.
+(2) $\R\times\R$ in the dictionary order (points written $x\times y$) has no largest or smallest
+element, so its order topology has basis the intervals $(a\times b,\,c\times d)$ for $a<c$, and for
+$a=c$, $b<d$ (Figure~14.1: the first kind is a band of vertical lines with a downward-open half-line
+at $a$ and an upward-open half-line at $c$; the second kind is a vertical segment). The intervals of
+the second type alone are also a basis \gapref{gap:orderex}.
+(3) The order topology on $\Zp$ is discrete: $\{n\}=(n-1,n+1)$ for $n>1$ and $\{1\}=[1,2)$.
+(4) $X=\{1,2\}\times\Zp$ in the dictionary order, written $a_1,a_2,\dots;b_1,b_2,\dots$ with
+$a_n=1\times n$ and $b_n=2\times n$, has a smallest element. Its order topology is not discrete:
+$\{b_1\}$ is not open, since every basis element containing $b_1$ contains points $a_i$
+\gapref{gap:orderex}.
+
+\begin{defn}{Definition (rays)}
+For $a\in X$ the \emph{rays} determined by $a$ are $(a,+\infty)=\{x\mid x>a\}$,
+$(-\infty,a)=\{x\mid x<a\}$ (the \emph{open rays}), and $[a,+\infty)=\{x\mid x\ge a\}$,
+$(-\infty,a]=\{x\mid x\le a\}$ (the \emph{closed rays}).
+\end{defn}
+
+\begin{result}{Claim (p.~86): open rays are open, and they form a subbasis}
+In the order topology, open rays are open sets, and the open rays form a subbasis for the order
+topology.
+\end{result}
+\begin{outline}
+If $X$ has a largest element $b_0$, then $(a,+\infty)=(a,b_0]$ is a basis element; otherwise
+$(a,+\infty)=\bigcup_{x>a}(a,x)$. Similarly for $(-\infty,a)$ \gapref{gap:rays}. So the topology
+generated by the open rays is contained in the order topology. Conversely $(a,b)=(-\infty,b)\cap
+(a,+\infty)$, and $[a_0,b)=(-\infty,b)$, $(a,b_0]=(a,+\infty)$ are themselves open rays, so every basis
+element is a finite intersection of open rays \gapref{gap:rays}.
+\end{outline}
+
+\begin{gap}[The order topology is well defined]\label{gap:orderbasis}
+\begin{enumerate}[(a)]
+\item Check the cases: $(a,b)\cap(c,d)=(\max(a,c),\min(b,d))$ (possibly empty);
+$[a_0,b)\cap[a_0,d)=[a_0,\min(b,d))$; $[a_0,b)\cap(c,d)=(c,\min(b,d))$ (as $a_0\le c$; possibly
+empty); $[a_0,b)\cap(c,b_0]=(c,b)$ (possibly empty); the remaining cases are symmetric. In each case
+say which type the answer has.
+\item Where is ``more than one element'' used? (If $X=\{x\}$ there are no intervals at all, and
+condition~(1) fails.) What is the order topology on a two-element set?
+\item Condition~(1) for the ``other'' elements: if $x$ is neither smallest nor largest, there are
+$a<x<b$. Why?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 1--4]\label{gap:orderex}
+\begin{enumerate}[(a)]
+\item (Example~1) $\R$ has no smallest or largest element, so the order basis is the set of open
+intervals, which is the basis of \S13.
+\item (Example~2) Given $x\times y\in(a\times b,\,c\times d)$, find $\eps>0$ with
+$\{x\}\times(y-\eps,y+\eps)\subset(a\times b,\,c\times d)$ (treat $x=a$, $a<x<c$, $x=c$ separately).
+Conclude with Lemma~13.2 (the vertical intervals are open, being basis elements) that the vertical
+intervals are a basis. Describe the resulting topology in words (anticipating Book Ex.~9 of \S16).
+\item (Example~3) Why is $\{1\}=[1,2)$ a basis element and not an open interval?
+\item (Example~4) Show $\{a_n\}$ is open for all $n$, $\{b_n\}$ is open for $n\ge2$, and $\{b_1\}$ is
+not: a basis element containing $b_1$ is $(x,y)$ with $x<b_1<y$, so $x=a_i$ for some $i$ and then
+$a_{i+1}\in(x,y)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Open rays]\label{gap:rays}
+\begin{enumerate}[(a)]
+\item If $X$ has no largest element, why is $(a,+\infty)=\bigcup_{x>a}(a,x)$? (Each $y>a$ lies in
+$(a,x)$ for some $x>y$.) If $a$ is itself the largest element, $(a,+\infty)=\varnothing$: the book's
+formula $(a,b_0]$ does not apply, but the ray is still open. Handle $(-\infty,a)$.
+\item Show the open rays cover $X$ (needed for a subbasis); this again uses $|X|\ge2$.
+\item Show the closed rays $[a,+\infty)$ need not be open (in $\R$), but can be (in $\Zp$).
+\item Conclude: a topology on $X$ contains the order topology iff it contains every open ray.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Two more ordered sets]\label{gap:ordermore}
+\begin{enumerate}[(a)]
+\item (Warm-up~\ref{wu:omegaplus}) In $X=\Zp\cup\{\infty\}$, show that $U\ni\infty$ is open iff $U$
+contains $(n,\infty]$ for some $n$, i.e.\ all but finitely many positive integers.
+\item Show that the order topology on $\Z$ is discrete and that the order topology on $\Q$ is the
+topology $\Q$ would get from the standard basis of $\R$ restricted to rational end points
+(compare Theorem~16.4 below).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The product topology on $X\times Y$ (\S15)}
+%======================================================================
+The book has no exercises for \S15; Book Ex.~4 and~5 of \S16 continue it.
+
+\begin{warmups}
+\begin{warmup}\label{wu:rect}
+In $\R\times\R$, is $(0,1)\times(0,1)\cup(2,3)\times(0,1)$ a basis element of the product topology? Is
+it open? Is $(0,3)\times(0,1)$ a basis element? Is $\{x\times y\mid x+y>0\}$ open?
+\end{warmup}
+\begin{warmup}\label{wu:proj}
+In $\R\times\R$, compute $\pi_1^{-1}((0,1))$, $\pi_2^{-1}([0,1))$ and
+$\pi_1^{-1}((0,1))\cap\pi_2^{-1}((2,3))$. Which are open?
+\end{warmup}
+\begin{warmup}\label{wu:finiteprod}
+Let $X=\{a,b\}$ with topology $\{\varnothing,\{a\},X\}$ and $Y=\{0,1\}$ discrete. List the basis
+$\cB$ of the product topology on $X\times Y$ and all the open sets. How many are there?
+\end{warmup}
+\begin{warmup}\label{wu:prodclosed}
+Write the complement of the closed first quadrant $\{x\times y\mid x\ge0,\ y\ge0\}$ as a union of
+two sets of the form $U\times V$ (this is Example~2 of \S17).
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (product topology on $X\times Y$)}
+Let $X$, $Y$ be topological spaces. The \emph{product topology} on $X\times Y$ is the topology with
+basis the collection $\cB$ of all sets $U\times V$ with $U$ open in $X$ and $V$ open in $Y$.
+\end{defn}
+$\cB$ is a basis: $X\times Y\in\cB$, and $(U_1\times V_1)\cap(U_2\times V_2)=(U_1\cap U_2)\times
+(V_1\cap V_2)$ (Figure~15.1: two overlapping rectangles). $\cB$ is not itself a topology: the union
+of the two rectangles of Figure~15.1 is open but not a product \gapref{gap:prodbasis}.
+
+\begin{result}{Theorem 15.1}
+If $\cB$ is a basis for the topology of $X$ and $\cC$ is a basis for the topology of $Y$, then the
+collection $\cD=\{B\times C\mid B\in\cB\text{ and }C\in\cC\}$ is a basis for the topology of
+$X\times Y$.
+\end{result}
+\begin{outline}
+Apply Lemma~13.2. Given $W$ open in $X\times Y$ and $x\times y\in W$, there is a basis element with
+$x\times y\in U\times V\subset W$; choose $B\in\cB$ with $x\in B\subset U$ and $C\in\cC$ with $y\in
+C\subset V$. Then $x\times y\in B\times C\subset W$ \gapref{gap:thm151}.
+\end{outline}
+
+\textbf{Example 1 of \S15.} The product of the standard (order) topology of $\R$ with itself is the
+\emph{standard topology} on $\R\times\R=\R^2$. By Theorem~15.1 the products $(a,b)\times(c,d)$ of open
+intervals form a basis: the rectangular regions of Example~2 of \S13.
+
+\begin{defn}{Definition (projections)}
+$\pi_1:X\times Y\to X$, $\pi_1(x,y)=x$ and $\pi_2:X\times Y\to Y$, $\pi_2(x,y)=y$ are the
+\emph{projections} onto the first and second factors. They are surjective unless one factor (hence
+the product) is empty.
+\end{defn}
+If $U$ is open in $X$, then $\pi_1^{-1}(U)=U\times Y$ is open; if $V$ is open in $Y$, then
+$\pi_2^{-1}(V)=X\times V$ is open, and their intersection is $U\times V$ (Figure~15.2: a vertical band
+and a horizontal band crossing in a rectangle).
+
+\begin{result}{Theorem 15.2}
+The collection
+$\cS=\{\pi_1^{-1}(U)\mid U\text{ open in }X\}\cup\{\pi_2^{-1}(V)\mid V\text{ open in }Y\}$ is a
+subbasis for the product topology on $X\times Y$.
+\end{result}
+\begin{outline}
+Let $\T$ be the product topology and $\T'$ the topology generated by $\cS$. Every element of $\cS$ is
+in $\T$, hence so are unions of finite intersections; $\T'\subset\T$. Every basis element of $\T$ is
+$U\times V=\pi_1^{-1}(U)\cap\pi_2^{-1}(V)\in\T'$; so $\T\subset\T'$ \gapref{gap:thm152}.
+\end{outline}
+
+\begin{gap}[The product basis]\label{gap:prodbasis}
+\begin{enumerate}[(a)]
+\item Prove $(U_1\times V_1)\cap(U_2\times V_2)=(U_1\cap U_2)\times(V_1\cap V_2)$. Is the analogous
+statement true for unions?
+\item Show that $W=(0,2)\times(0,2)\cup(1,3)\times(1,3)\subset\R^2$ is not of the form $U\times V$:
+if it were, $\pi_1(W)=(0,3)$ and $\pi_2(W)=(0,3)$ would force $W=(0,3)\times(0,3)\ni\tfrac12\times
+\tfrac52$. In general, $U\times V\ne\varnothing$ determines $U$ and $V$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 15.1]\label{gap:thm151}
+\begin{enumerate}[(a)]
+\item Lemma~13.2 needs the elements of $\cD$ to be \emph{open} in $X\times Y$. Why are they?
+\item Prove Theorem~15.1 directly from the definition of a basis, without Lemma~13.2, and check that
+the topology $\cD$ generates is the product topology.
+\item Show that the product of discrete spaces is discrete and the product of indiscrete spaces is
+indiscrete. Describe $\Rl\times\Rl$ by a basis.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 15.2]\label{gap:thm152}
+\begin{enumerate}[(a)]
+\item Check $\pi_1^{-1}(U)=U\times Y$ and $U\times V=\pi_1^{-1}(U)\cap\pi_2^{-1}(V)$.
+\item Why is the union of $\cS$ equal to $X\times Y$?
+\item Deduce: the product topology is the coarsest topology on $X\times Y$ in which both projections
+are continuous (in the sense of \S18: preimages of open sets are open).
+\item Show that the ``swap'' $x\times y\mapsto y\times x$ carries basis elements of $X\times Y$ to
+basis elements of $Y\times X$, hence open sets to open sets.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The subspace topology (\S16)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~3, \S16]\label{wu:sub11}
+Let $Y=[-1,1]\subset\R$. Which of the following are open in $Y$? Which are open in $\R$?
+$A=\{x\mid\tfrac12<|x|<1\}$, $B=\{x\mid\tfrac12<|x|\le1\}$, $C=\{x\mid\tfrac12\le|x|<1\}$,
+$D=\{x\mid\tfrac12\le|x|\le1\}$, $E=\{x\mid0<|x|<1\text{ and }1/x\notin\Zp\}$.
+\end{warmup}
+\begin{warmup}\label{wu:sub0123}
+Let $Y=[0,1]\cup(2,3)\subset\R$. Which are open in $Y$: $[0,1]$, $(\tfrac12,1]$, $\{1\}$,
+$(2,\tfrac52]$, $(2,3)$?
+\end{warmup}
+\begin{warmup}\label{wu:subdiscrete}
+Describe the subspace topology on $\Z\subset\R$, on $K\subset\R$ and on $K\cup\{0\}\subset\R$. In
+which of these is every one-point set open?
+\end{warmup}
+\begin{warmup}\label{wu:suborder}
+Let $Y=[0,1)\cup\{2\}\subset\R$ (Example~2). Is $\{2\}$ open in the subspace topology? In the order
+topology of $Y$? Is $[\tfrac12,1)$ open in either?
+\end{warmup}
+\begin{warmup}\label{wu:lines}
+In $\R\times\R$ with the dictionary order topology, what topology does the vertical line
+$\{0\}\times\R$ inherit? The horizontal line $\R\times\{0\}$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (subspace topology)}
+Let $X$ be a space with topology $\T$ and $Y\subset X$. Then $\T_Y=\{Y\cap U\mid U\in\T\}$ is a
+topology on $Y$, the \emph{subspace topology}; $Y$ with it is a \emph{subspace} of $X$.
+\end{defn}
+It is a topology: $\varnothing=Y\cap\varnothing$, $Y=Y\cap X$,
+$(U_1\cap Y)\cap\dots\cap(U_n\cap Y)=(U_1\cap\dots\cap U_n)\cap Y$ and
+$\bigcup(U_\alpha\cap Y)=(\bigcup U_\alpha)\cap Y$ \gapref{gap:subtop}.
+
+\begin{result}{Lemma 16.1}
+If $\cB$ is a basis for the topology of $X$, then $\cB_Y=\{B\cap Y\mid B\in\cB\}$ is a basis for the
+subspace topology on $Y$.
+\end{result}
+\begin{outline}
+Given $U$ open in $X$ and $y\in U\cap Y$, choose $B\in\cB$ with $y\in B\subset U$; then $y\in B\cap
+Y\subset U\cap Y$. Lemma~13.2 applies \gapref{gap:subtop}.
+\end{outline}
+
+\begin{defn}{Definition (open in $Y$, open in $X$)}
+If $Y$ is a subspace of $X$, a set $U$ is \emph{open in $Y$} (open relative to $Y$) if it belongs to
+the topology of $Y$ (in particular $U\subset Y$), and \emph{open in $X$} if it belongs to the
+topology of $X$.
+\end{defn}
+
+\begin{result}{Lemma 16.2}
+Let $Y$ be a subspace of $X$. If $U$ is open in $Y$ and $Y$ is open in $X$, then $U$ is open in $X$.
+\end{result}
+\begin{outline}
+$U=Y\cap V$ with $V$ open in $X$, and $Y$, $V$ are open in $X$ \gapref{gap:lem162}.
+\end{outline}
+
+\begin{result}{Theorem 16.3}
+If $A$ is a subspace of $X$ and $B$ is a subspace of $Y$, then the product topology on $A\times B$ is
+the same as the topology $A\times B$ inherits as a subspace of $X\times Y$.
+\end{result}
+\begin{outline}
+The general basis element of $X\times Y$ is $U\times V$, so the general basis element of the subspace
+$A\times B$ is $(U\times V)\cap(A\times B)=(U\cap A)\times(V\cap B)$ (Lemma~16.1). Since $U\cap A$ and
+$V\cap B$ are the general open sets of $A$ and $B$, this is also the general basis element of the
+product topology on $A\times B$. Same bases, same topologies \gapref{gap:thm163}.
+\end{outline}
+
+For order topologies the analogue fails: if $X$ is ordered and $Y\subset X$, the restricted order makes
+$Y$ an ordered set, but \emph{the order topology on $Y$ need not be the topology $Y$ inherits from
+$X$}.
+
+\textbf{Example 1 of \S16.} $Y=[0,1]\subset\R$. The subspace basis elements are
+\[
+(a,b)\cap Y=\begin{cases}(a,b)&\text{if $a$ and $b$ are in $Y$},\\ [0,b)&\text{if only $b$ is in
+$Y$},\\ (a,1]&\text{if only $a$ is in $Y$},\\ Y\text{ or }\varnothing&\text{if neither $a$ nor $b$ is
+in $Y$}.\end{cases}
+\]
+The second and third types are open in $Y$ but not in $\R$. These sets form a basis for the order
+topology on $Y$, so here subspace and order topologies agree \gapref{gap:subex}.
+
+\textbf{Example 2 of \S16.} $Y=[0,1)\cup\{2\}$. In the subspace topology $\{2\}=(\tfrac32,\tfrac52)\cap
+Y$ is open. In the order topology on $Y$ it is not: a basis element containing $2$ is
+$\{x\in Y\mid a<x\le2\}$ with $a\in Y$, which contains points of $Y$ less than~$2$.
+
+\textbf{Example 3 of \S16.} $I=[0,1]$. The dictionary order on $I\times I$ is the restriction of the
+dictionary order of $\R\times\R$, but the dictionary order topology on $I\times I$ differs from the
+subspace topology inherited from $\R\times\R$ (dictionary order topology): $\{1/2\}\times(1/2,1]$ is open
+in the subspace topology but not in the order topology (Figure~16.1: in the subspace picture a vertical
+interval through the top edge point $\tfrac12\times1$ is open; in the order picture every neighborhood
+of $\tfrac12\times1$ spills over into the vertical lines to the right) \gapref{gap:subex}.
+$I\times I$ in the dictionary order topology is the \emph{ordered square}, denoted $\Io$.
+
+\begin{defn}{Definition (convex)}
+A subset $Y$ of an ordered set $X$ is \emph{convex in $X$} if for each pair of points $a<b$ of $Y$,
+the entire interval $(a,b)$ of points of $X$ lies in $Y$. Intervals and rays are convex.
+\end{defn}
+
+\begin{result}{Theorem 16.4}
+Let $X$ be an ordered set in the order topology; let $Y$ be a subset of $X$ that is convex in $X$.
+Then the order topology on $Y$ is the same as the topology $Y$ inherits as a subspace of $X$.
+\end{result}
+\begin{outline}
+Consider $(a,+\infty)\cap Y$. If $a\in Y$, it is $\{x\in Y\mid x>a\}$, an open ray of $Y$. If
+$a\notin Y$, convexity makes $a$ a lower bound or an upper bound of $Y$, so the intersection is $Y$ or
+$\varnothing$. Similarly for $(-\infty,a)\cap Y$. These intersections form a subbasis of the subspace
+topology and are open in the order topology of $Y$; so the order topology contains the subspace
+topology. Conversely, every open ray of $Y$ is the intersection of an open ray of $X$ with $Y$, so is
+open in the subspace topology; and the open rays of $Y$ are a subbasis of its order topology
+\gapref{gap:thm164}.
+\end{outline}
+\textbf{Convention.} If $X$ is ordered (order topology) and $Y\subset X$, then $Y$ gets the subspace
+topology unless stated otherwise; if $Y$ is convex this is also its order topology.
+
+\begin{gap}[The subspace topology and Lemma 16.1]\label{gap:subtop}
+\begin{enumerate}[(a)]
+\item Prove the two displayed set identities, and that $\T_Y$ is a topology.
+\item In Lemma~16.1, why are the sets $B\cap Y$ open in $Y$ (needed for Lemma~13.2)?
+\item If $\cS$ is a subbasis for $X$, show that $\{S\cap Y\mid S\in\cS\}$ is a subbasis for the
+subspace $Y$. (Used in Theorem~16.4.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 16.2 and relative openness]\label{gap:lem162}
+\begin{enumerate}[(a)]
+\item Show the hypothesis ``$Y$ open in $X$'' cannot be dropped: $Y=[0,1]$ and $U=Y$.
+\item Prove the converse-type statement: $Y$ is open in $X$ iff every set open in $Y$ is open in $X$.
+\item (= Book Ex.~1, \S16) If $Y$ is a subspace of $X$ and $A\subset Y$, show that the topology $A$
+inherits as a subspace of $Y$ equals the topology it inherits as a subspace of $X$:
+$A\cap(Y\cap U)=A\cap U$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 16.3]\label{gap:thm163}
+\begin{enumerate}[(a)]
+\item Prove $(U\times V)\cap(A\times B)=(U\cap A)\times(V\cap B)$.
+\item ``Same bases, hence same topologies'': spell out why $\{(U\times V)\cap(A\times B)\}$ is a basis
+for the subspace topology (Lemma~16.1) and $\{(U\cap A)\times(V\cap B)\}$ for the product topology
+(the definition, or Theorem~15.1).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 1--3]\label{gap:subex}
+\begin{enumerate}[(a)]
+\item (Example~1) Check the four cases of $(a,b)\cap[0,1]$ (with $a<b$; which $(a,b)$ give $Y$ and
+which give $\varnothing$?) and that they are a basis of the order topology of $[0,1]$.
+\item (Example~2) Why must $a$ belong to $Y$, and why does $\{x\in Y\mid a<x\le2\}$ contain points
+less than $2$? Is the order topology on $Y$ homeomorphic to $[0,1]$ (anticipating \S18)?
+\item (Example~3) Show $\{\tfrac12\}\times(\tfrac12,1]=(\tfrac12\times\tfrac12,\ \tfrac12\times2)\cap
+(I\times I)$, so it is open in the subspace topology. Show that every basis element of $\Io$ containing
+$\tfrac12\times1$ is an interval $(p,q)$ with $q>\tfrac12\times1$, so $q=x\times y$ with $x>\tfrac12$,
+and then contains points $x'\times0$ with $\tfrac12<x'<x$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 16.4]\label{gap:thm164}
+\begin{enumerate}[(a)]
+\item If $a\notin Y$ and $Y$ is convex, show that $a$ is a lower bound or an upper bound of $Y$: if
+$y_1<a<y_2$ with $y_i\in Y$, convexity gives $a\in Y$.
+\item Show that $\{(a,+\infty)\cap Y,\ (-\infty,a)\cap Y\mid a\in X\}$ is a subbasis for the subspace
+topology on $Y$ (Ex.~\ref{gap:subtop}(c) and the subbasis claim of \S14).
+\item The second half does not use convexity: for any $Y\subset X$, the order topology of $Y$ is
+coarser than the subspace topology. Give the example of Example~2 as a case where it is strictly
+coarser.
+\item The order topology is defined only when $Y$ has more than one element. What happens if
+$|Y|=1$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Finer topologies on subspaces (= Book Ex.~2, \S16)]\label{gap:subfiner}
+If $\T\subset\T'$ are topologies on $X$ and $\T'$ is strictly finer, what can you say about the
+subspace topologies on $Y\subset X$? \emph{Check:} $\T'_Y\supset\T_Y$ always, but the inclusion need
+not be strict: for $Y=\Z$, both the standard topology and the lower limit topology induce the discrete
+topology ($\{n\}=(n-\tfrac12,n+\tfrac12)\cap\Z=[n,n+1)\cap\Z$).
+\end{gap}
+
+\begin{gap}[Projections are open maps (= Book Ex.~4, \S16)]\label{gap:projopen}
+A map $f:X\to Y$ is an \emph{open map} if $f(U)$ is open in $Y$ for every open $U$ of $X$. Show that
+$\pi_1:X\times Y\to X$ and $\pi_2:X\times Y\to Y$ are open maps. \emph{Hint:} images commute with
+unions, so it suffices to treat basis elements; $\pi_1(U\times V)=U$ if $V\ne\varnothing$ and
+$\varnothing$ otherwise.
+\end{gap}
+
+\begin{gap}[Comparing product topologies (= Book Ex.~5, \S16)]\label{gap:prodcompare}
+Let $X$, $X'$ be one nonempty set with topologies $\T$, $\T'$, and $Y$, $Y'$ one nonempty set with
+topologies $\cU$, $\cU'$.
+\begin{enumerate}[(a)]
+\item Show that if $\T'\supset\T$ and $\cU'\supset\cU$, then the product topology on $X'\times Y'$ is
+finer than that on $X\times Y$.
+\item Does the converse hold? \emph{Check:} yes. If $U\in\T$, then $U\times Y$ is open in $X\times Y$,
+hence in $X'\times Y'$, and $U=\pi_1(U\times Y)$ is open in $X'$ by Ex.~\ref{gap:projopen}. This is
+where $Y\ne\varnothing$ is used.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A countable basis for $\R^2$ (= Book Ex.~6, \S16)]\label{gap:Q4}
+Show that $\{(a,b)\times(c,d)\mid a<b,\ c<d,\ a,b,c,d\in\Q\}$ is a countable basis for $\R^2$.
+(Theorem~15.1 and Book Ex.~8(a) of \S13.)
+\end{gap}
+
+\begin{gap}[Convex sets (= Book Ex.~7, \S16)]\label{gap:convex}
+Let $X$ be ordered. If $Y$ is a proper subset of $X$ that is convex in $X$, must $Y$ be an interval or a
+ray? \emph{Check:} no. In $X=\Q$, $Y=\{q\in\Q\mid q<\sqrt2\}$ is convex but is not $(-\infty,a)$ or
+$(-\infty,a]$ for any $a\in\Q$. In $X=\R$ the answer is yes (for nonempty $Y$): use the least upper
+bound property to show $Y$ is an interval or ray with end points $\inf Y$, $\sup Y$ when these exist.
+\end{gap}
+
+\begin{gap}[Lines in $\Rl\times\R$ and $\Rl\times\Rl$ (= Book Ex.~8, \S16)]\label{gap:sorglines}
+If $L$ is a straight line in the plane, describe the topology $L$ inherits as a subspace of $\Rl\times
+\R$ and as a subspace of $\Rl\times\Rl$. \emph{Check:} in $\Rl\times\R$, a vertical line is a copy of
+$\R$ and every other line is a copy of $\Rl$ (parametrize by $x$). In $\Rl\times\Rl$, a line of
+negative slope is discrete (for $y=mx+c$ with $m<0$, $([x_0,x_0+1)\times[y_0,y_0+1))\cap L$ is the
+single point $x_0\times y_0$ when $y_0=mx_0+c$); every other line is a copy of $\Rl$.
+\end{gap}
+
+\begin{gap}[The dictionary order on $\R\times\R$ (= Book Ex.~9, \S16)]\label{gap:dict}
+Show that the dictionary order topology on $\R\times\R$ equals the product topology $\R_d\times\R$,
+where $\R_d$ is $\R$ in the discrete topology. Compare it with the standard topology on $\R^2$.
+\emph{Hint:} the vertical intervals of Example~2 of \S14 are the sets $\{x\}\times(c,d)$, which form a
+basis for $\R_d\times\R$ by Theorem~15.1. \emph{Check:} strictly finer than the standard topology.
+\end{gap}
+
+\begin{gap}[Three topologies on $I\times I$ (= Book Ex.~10, \S16)]\label{gap:IxI}
+Let $I=[0,1]$. Compare the product topology on $I\times I$, the dictionary order topology ($\Io$), and
+the subspace topology from $\R\times\R$ in the dictionary order topology. \emph{Check:} the
+subspace topology is $I_d\times I$ (by Ex.~\ref{gap:dict} and Theorem~16.3) and is strictly finer than
+the other two. The product topology and $\Io$ are \emph{not} comparable: $I\times[0,\tfrac12)$ is open
+in the product topology but not in $\Io$ (every neighborhood of $\tfrac12\times0$ in $\Io$ contains
+points $x\times\tfrac9{10}$ with $x<\tfrac12$ close to $\tfrac12$), and
+$\{\tfrac12\}\times(\tfrac14,\tfrac34)$ is open in $\Io$ but not in the product topology.
+\end{gap}
+
+%======================================================================
+\section{Closed sets and limit points (\S17)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:openclosed}
+In $\R$, classify each set as open, closed, both, or neither: $[0,1)$, $\Z$, $K$, $K\cup\{0\}$,
+$\Q$, $(0,+\infty)$, $\varnothing$, $\R$.
+\end{warmup}
+\begin{warmup}\label{wu:closR}
+In $\R$, find the closure, interior and set of limit points of $(0,1)\cup\{2\}$, of $K$, of
+$\Q\cap(0,1)$ and of $\Z$.
+\end{warmup}
+\begin{warmup}\label{wu:sierp}
+In $X=\{a,b,c\}$ with the topology $\T_3=\{\varnothing,\{b\},\{a,b\},\{b,c\},X\}$ of Figure~17.3,
+list the closed sets; find $\cl{\{a\}}$, $\cl{\{b\}}$, $\cl{\{c\}}$; find the limit points of $\{b\}$.
+To which points does the constant sequence $x_n=b$ converge?
+\end{warmup}
+\begin{warmup}[= Book Ex.~14, \S17]\label{wu:cofseq}
+In the finite complement topology on $\R$, to what point or points does $x_n=1/n$ converge?
+\end{warmup}
+\begin{warmup}[= Book Ex.~16, \S17]\label{wu:Kclosure}
+For the five topologies $\T_1,\dots,\T_5$ on $\R$ of Warm-up~\ref{wu:fivetops} (Book Ex.~7 of \S13):
+(a) determine the closure of $K=\{1/n\mid n\in\Zp\}$ in each; (b) which are Hausdorff? which
+satisfy the $T_1$ axiom?
+\end{warmup}
+\begin{warmup}[= Book Ex.~17, \S17]\label{wu:sqrt2}
+In $\Rl$ and in the topology generated by $\cC=\{[a,b)\mid a<b\text{ rational}\}$ (Book Ex.~8 of
+\S13), find the closures of $A=(0,\sqrt2)$ and $B=(\sqrt2,3)$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~18, \S17]\label{wu:sqclos}
+In the ordered square $\Io$, find the closures of $A=\{(1/n)\times0\mid n\in\Zp\}$,
+$B=\{(1-1/n)\times\tfrac12\mid n\in\Zp\}$, $C=\{x\times0\mid0<x<1\}$, $D=\{x\times\tfrac12\mid
+0<x<1\}$, $E=\{\tfrac12\times y\mid0<y<1\}$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~20, \S17]\label{wu:bdR2}
+Find the boundary and the interior of each subset of $\R^2$ (boundary as in Book Ex.~19:
+$\Bd A=\cl A\cap\cl{X-A}$): (a) $A=\{x\times y\mid y=0\}$; (b) $B=\{x\times y\mid x>0\text{ and
+}y\ne0\}$; (c) $C=A\cup B$; (d) $D=\{x\times y\mid x\text{ rational}\}$; (e) $E=\{x\times y\mid
+0<x^2-y^2\le1\}$; (f) $F=\{x\times y\mid x\ne0\text{ and }y\le1/x\}$.
+\end{warmup}
+\end{warmups}
+
+\subsection*{Closed sets}
+\begin{defn}{Definition (closed set)}
+A subset $A$ of a topological space $X$ is \emph{closed} if $X-A$ is open.
+\end{defn}
+
+\textbf{Examples 1--5 of \S17.} (1) $[a,b]\subset\R$ is closed: $\R-[a,b]=(-\infty,a)\cup(b,+\infty)$.
+Likewise $[a,+\infty)$. Hence ``closed interval'', ``closed ray''. $[a,b)$ is neither open nor closed.
+(2) $\{x\times y\mid x\ge0,\ y\ge0\}$ is closed in $\R^2$: its complement is
+$(-\infty,0)\times\R\cup\R\times(-\infty,0)$. (3) In the finite complement topology the closed sets are
+$X$ and the finite sets. (4) In the discrete topology every set is closed. (5) In
+$Y=[0,1]\cup(2,3)\subset\R$, both $[0,1]=(-\tfrac12,\tfrac32)\cap Y$ and $(2,3)$ are open in $Y$; being
+complements of each other in $Y$, both are also closed in $Y$ \gapref{gap:closedex}. (``A set can be
+open, or closed, or both, or neither.'')
+
+\begin{result}{Theorem 17.1}
+Let $X$ be a topological space. Then the following conditions hold:
+\begin{enumerate}[(1)]
+\item $\varnothing$ and $X$ are closed.
+\item Arbitrary intersections of closed sets are closed.
+\item Finite unions of closed sets are closed.
+\end{enumerate}
+\end{result}
+\begin{outline}
+(1) complements of $X$ and $\varnothing$. (2) $X-\bigcap A_\alpha=\bigcup(X-A_\alpha)$ is a union
+of open sets. (3) $X-\bigcup_{i=1}^nA_i=\bigcap_{i=1}^n(X-A_i)$ is a finite intersection of open
+sets. Conversely one could define a topology by giving closed sets satisfying (1)--(3)
+\gapref{gap:closedaxioms}.
+\end{outline}
+
+\begin{defn}{Definition (closed in $Y$)}
+If $Y$ is a subspace of $X$, a set $A$ is \emph{closed in $Y$} if $A\subset Y$ and $A$ is closed in
+the subspace topology of $Y$ (that is, $Y-A$ is open in $Y$).
+\end{defn}
+
+\begin{result}{Theorem 17.2}
+Let $Y$ be a subspace of $X$. Then a set $A$ is closed in $Y$ if and only if it equals the
+intersection of a closed set of $X$ with $Y$.
+\end{result}
+\begin{outline}
+If $A=C\cap Y$ with $C$ closed in $X$ (Figure~17.1), then $X-C$ is open in $X$, so $(X-C)\cap Y=Y-A$ is
+open in $Y$. Conversely (Figure~17.2), if $Y-A=U\cap Y$ with $U$ open in $X$, then $X-U$ is closed in
+$X$ and $A=Y\cap(X-U)$ \gapref{gap:thm172}.
+\end{outline}
+
+\begin{result}{Theorem 17.3}
+Let $Y$ be a subspace of $X$. If $A$ is closed in $Y$ and $Y$ is closed in $X$, then $A$ is closed in
+$X$.
+\end{result}
+The proof is left to the reader \gapref{gap:thm173}.
+
+\subsection*{Closure and interior of a set}
+\begin{defn}{Definition (interior, closure)}
+The \emph{interior} $\Int A$ of $A\subset X$ is the union of all open sets contained in $A$; the
+\emph{closure} $\cl A$ (or $\operatorname{Cl}A$) is the intersection of all closed sets containing
+$A$. Then $\Int A$ is open, $\cl A$ is closed, $\Int A\subset A\subset\cl A$; if $A$ is open,
+$A=\Int A$, and if $A$ is closed, $A=\cl A$. If $A\subset Y\subset X$, $\cl A$ always means the closure
+in $X$.
+\end{defn}
+\gapref{gap:intcl}
+
+\begin{result}{Theorem 17.4}
+Let $Y$ be a subspace of $X$; let $A$ be a subset of $Y$; let $\cl A$ denote the closure of $A$ in
+$X$. Then the closure of $A$ in $Y$ equals $\cl A\cap Y$.
+\end{result}
+\begin{outline}
+Let $B$ be the closure of $A$ in $Y$. $\cl A\cap Y$ is closed in $Y$ (Theorem~17.2) and contains
+$A$, so $B\subset\cl A\cap Y$. Conversely, $B=C\cap Y$ with $C$ closed in $X$ (Theorem~17.2); $C\supset
+A$, so $C\supset\cl A$ and $\cl A\cap Y\subset C\cap Y=B$ \gapref{gap:thm174}.
+\end{outline}
+
+\begin{defn}{Definition (intersects)}
+A set $A$ \emph{intersects} a set $B$ if $A\cap B\ne\varnothing$.
+\end{defn}
+
+\begin{result}{Theorem 17.5}
+Let $A$ be a subset of the topological space $X$.
+\begin{enumerate}[(a)]
+\item Then $x\in\cl A$ if and only if every open set $U$ containing $x$ intersects $A$.
+\item Supposing the topology of $X$ is given by a basis, then $x\in\cl A$ if and only if every basis
+element $B$ containing $x$ intersects $A$.
+\end{enumerate}
+\end{result}
+\begin{outline}
+(a) Prove the contrapositive form: $x\notin\cl A$ iff some open $U\ni x$ misses $A$. If $x\notin\cl
+A$, take $U=X-\cl A$. If $U\ni x$ is open and misses $A$, then $X-U$ is a closed set containing $A$,
+so $\cl A\subset X-U$ and $x\notin\cl A$. (b) Basis elements are open; every open $U\ni x$ contains a
+basis element containing $x$ \gapref{gap:thm175}.
+\end{outline}
+
+\begin{defn}{Definition (neighborhood)}
+``$U$ is a \emph{neighborhood} of $x$'' means ``$U$ is an open set containing $x$''. So $x\in\cl A$ iff
+every neighborhood of $x$ intersects $A$. (Some authors call any set containing such a $U$ a
+neighborhood; Munkres does not.)
+\end{defn}
+
+\textbf{Example 6 of \S17.} In $\R$: $\cl{(0,1]}=[0,1]$; $\cl K=\{0\}\cup K$; for $C=\{0\}\cup(1,2)$,
+$\cl C=\{0\}\cup[1,2]$; $\cl\Q=\R$; $\cl{\Zp}=\Zp$; $\cl{\R_+}=\R_+\cup\{0\}$ (whence the notation
+$\cl{\R}_+$ of \S2) \gapref{gap:ex68}.
+
+\textbf{Example 7 of \S17.} In $Y=(0,1]$, $A=(0,\tfrac12)$ has closure $[0,\tfrac12]$ in $\R$ and
+closure $[0,\tfrac12]\cap Y=(0,\tfrac12]$ in $Y$.
+
+\subsection*{Limit points}
+\begin{defn}{Definition (limit point)}
+$x\in X$ is a \emph{limit point} (cluster point, point of accumulation) of $A\subset X$ if every
+neighborhood of $x$ intersects $A$ in some point other than $x$ itself; equivalently, $x\in\cl{A-\{x\}}$.
+Whether $x\in A$ does not matter.
+\end{defn}
+
+\textbf{Example 8 of \S17.} In $\R$: the limit points of $(0,1]$ are the points of $[0,1]$; $0$ is the
+only limit point of $K$; the limit points of $\{0\}\cup(1,2)$ form $[1,2]$; every real is a limit
+point of $\Q$; $\Zp$ has none; the limit points of $\R_+$ form $\{0\}\cup\R_+$ \gapref{gap:ex68}.
+
+\begin{result}{Theorem 17.6}
+Let $A$ be a subset of the topological space $X$; let $A'$ be the set of all limit points of $A$.
+Then $\cl A=A\cup A'$.
+\end{result}
+\begin{outline}
+If $x\in A'$, every neighborhood of $x$ intersects $A$, so $x\in\cl A$ (Theorem~17.5); with
+$A\subset\cl A$ this gives $A\cup A'\subset\cl A$. Conversely let $x\in\cl A$, $x\notin A$; every
+neighborhood $U$ of $x$ intersects $A$, necessarily in a point $\ne x$, so $x\in A'$
+\gapref{gap:thm176}.
+\end{outline}
+
+\begin{result}{Corollary 17.7}
+A subset of a topological space is closed if and only if it contains all its limit points.
+\end{result}
+\begin{outline}
+$A$ is closed iff $A=\cl A$ iff $A'\subset A$ \gapref{gap:thm176}.
+\end{outline}
+
+\subsection*{Hausdorff spaces}
+In $\R$ and $\R^2$ each one-point set $\{x_0\}$ is closed (every other point has a neighborhood
+missing $x_0$). (The book omits ``is'' here, p.~96.) Not so in general: in the three-point space of
+Figure~17.3, the topology $\T_3=\{\varnothing,\{b\},\{a,b\},\{b,c\},X\}$ of \S12, $\{b\}$ is not
+closed.
+
+\begin{defn}{Definition (convergence)}
+A sequence $x_1,x_2,\dots$ in $X$ \emph{converges} to $x\in X$ if for each neighborhood $U$ of $x$
+there is $N\in\Zp$ with $x_n\in U$ for all $n\ge N$.
+\end{defn}
+In Figure~17.3 the constant sequence $x_n=b$ converges to $a$, to $b$ and to $c$
+(Warm-up~\ref{wu:sierp}).
+
+\begin{defn}{Definition (Hausdorff space)}
+$X$ is a \emph{Hausdorff space} if for each pair $x_1,x_2$ of distinct points there exist neighborhoods
+$U_1$ of $x_1$ and $U_2$ of $x_2$ that are disjoint.
+\end{defn}
+
+\begin{result}{Theorem 17.8}
+Every finite point set in a Hausdorff space $X$ is closed.
+\end{result}
+\begin{outline}
+It suffices to treat one-point sets (finite unions of closed sets are closed). If $x\ne x_0$, take
+disjoint neighborhoods $U\ni x$, $V\ni x_0$; $U$ misses $\{x_0\}$, so $x\notin\cl{\{x_0\}}$. Hence
+$\cl{\{x_0\}}=\{x_0\}$ \gapref{gap:hausd}.
+\end{outline}
+
+\begin{defn}{Definition ($T_1$ axiom)}
+$X$ satisfies the \emph{$T_1$ axiom} if finite point sets in $X$ are closed. This is weaker than
+Hausdorff: $\R$ with the finite complement topology is $T_1$ but not Hausdorff \gapref{gap:hausd}.
+(The name is explained in Chapter~4.)
+\end{defn}
+
+\begin{result}{Theorem 17.9}
+Let $X$ be a space satisfying the $T_1$ axiom; let $A$ be a subset of $X$. Then the point $x$ is a
+limit point of $A$ if and only if every neighborhood of $x$ contains infinitely many points of $A$.
+\end{result}
+\begin{outline}
+``If'' is clear. Conversely, suppose $x\in A'$ but some neighborhood $U$ of $x$ meets $A$ in finitely
+many points; let $\{x_1,\dots,x_m\}=U\cap(A-\{x\})$. Since this finite set is closed,
+$U\cap(X-\{x_1,\dots,x_m\})$ is a neighborhood of $x$ missing $A-\{x\}$, a contradiction
+\gapref{gap:hausd}.
+\end{outline}
+
+\begin{result}{Theorem 17.10}
+If $X$ is a Hausdorff space, then a sequence of points of $X$ converges to at most one point of $X$.
+\end{result}
+\begin{outline}
+If $x_n\to x$ and $y\ne x$, take disjoint neighborhoods $U\ni x$, $V\ni y$. $U$ contains $x_n$ for all
+but finitely many $n$, so $V$ cannot; $x_n\not\to y$ \gapref{gap:hausd}.
+\end{outline}
+If $x_n\to x$ in a Hausdorff space we write $x_n\to x$ and call $x$ \emph{the limit} of $(x_n)$.
+
+\begin{result}{Theorem 17.11}
+Every simply ordered set is a Hausdorff space in the order topology. The product of two Hausdorff
+spaces is a Hausdorff space. A subspace of a Hausdorff space is a Hausdorff space.
+\end{result}
+The proof is left to the exercises \gapref{gap:thm1711}. The Hausdorff condition is a mild extra
+condition, one of the \emph{separation axioms}; the \emph{countability axioms} and the compactness and
+connectedness conditions of Chapters 3--4 are others.
+
+\begin{gap}[Examples 1--5]\label{gap:closedex}
+\begin{enumerate}[(a)]
+\item Why is $[a,b)$ neither open nor closed in $\R$? (Which point spoils each?)
+\item Verify the complement in Example~2 and why $(-\infty,0)\times\R$ is open.
+\item (Example~3) Show that the closed sets of the finite complement topology are $X$ and the finite
+sets. (Example~5) Why is $(2,3)$ closed in $Y$ but not in $\R$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Closed-set axioms (= Book Ex.~1, \S17)]\label{gap:closedaxioms}
+Let $\cC$ be a collection of subsets of $X$ containing $\varnothing$ and $X$ and closed under finite
+unions and arbitrary intersections. Show that $\T=\{X-C\mid C\in\cC\}$ is a topology on $X$ whose
+closed sets are exactly the elements of $\cC$ (DeMorgan).
+\end{gap}
+
+\begin{gap}[Filling in Theorem 17.2]\label{gap:thm172}
+\begin{enumerate}[(a)]
+\item Prove $(X-C)\cap Y=Y-(C\cap Y)$, and $Y\cap(X-U)=Y-(U\cap Y)$.
+\item Why does ``$A$ closed in $Y$'' include $A\subset Y$, and where is it used?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 17.3 (= Book Ex.~2, \S17)]\label{gap:thm173}
+Show that if $A$ is closed in $Y$ and $Y$ is closed in $X$, then $A$ is closed in $X$. \emph{Hint:}
+$A=C\cap Y$ with $C$ closed in $X$ (Theorem~17.2), an intersection of two closed sets of $X$. Show the
+hypothesis on $Y$ is needed ($A=Y=(0,1)$).
+\end{gap}
+
+\begin{gap}[Products and differences (= Book Ex.~3, 4, \S17)]\label{gap:prodclosed}
+\begin{enumerate}[(a)]
+\item (Book Ex.~3) If $A$ is closed in $X$ and $B$ is closed in $Y$, then $A\times B$ is closed in
+$X\times Y$: $(X\times Y)-(A\times B)=((X-A)\times Y)\cup(X\times(Y-B))$.
+\item (Book Ex.~4) If $U$ is open and $A$ closed in $X$, then $U-A=U\cap(X-A)$ is open and
+$A-U=A\cap(X-U)$ is closed.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Interior and closure]\label{gap:intcl}
+\begin{enumerate}[(a)]
+\item Prove the claims of the definition: $\Int A$ open, $\cl A$ closed (Theorem~17.1),
+$\Int A\subset A\subset\cl A$, $A$ open $\iff A=\Int A$, $A$ closed $\iff A=\cl A$.
+\item Show $\Int A$ is the largest open set contained in $A$, $\cl A$ the smallest closed set
+containing $A$, and $X-\cl A=\Int(X-A)$.
+\item Show $\cl{\cl A}=\cl A$ and $\Int\Int A=\Int A$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 17.4]\label{gap:thm174}
+\begin{enumerate}[(a)]
+\item In ``$B\subset\cl A\cap Y$'', which description of $B$ is used? In ``$C\supset\cl A$''?
+\item Show the analogue for interiors fails: with $Y=A=[0,1]\subset\R$, $\Int_YA=[0,1]$ but
+$\Int A\cap Y=(0,1)$. Which inclusion between $\Int_YA$ and $\Int A\cap Y$ always holds?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 17.5]\label{gap:thm175}
+\begin{enumerate}[(a)]
+\item Write out the contrapositive reformulation of (a) carefully (both directions).
+\item In (b), where is it used that every open set containing $x$ contains a basis element containing
+$x$? Give the analogous statement for a subbasis. Is it true? (No: in $\R$ with the subbasis of open
+rays, $x=0$, $A=\{-2,2\}$: every ray containing $0$ meets $A$, but $(-1,1)$ does not.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 6 and 8]\label{gap:ex68}
+Prove each claim of Examples~6 and~8 with Theorem~17.5(b) and the definition of limit point. For
+instance, for $x\notin\{0\}\cup K$ find an interval about $x$ missing $K\cup\{0\}$, and for $x=1/n$
+find an interval meeting $K$ only in $1/n$. Why is $0$ a limit point of $\R_+$ but not of $\Zp$?
+\end{gap}
+
+\begin{gap}[Filling in Theorem 17.6 and Corollary 17.7]\label{gap:thm176}
+\begin{enumerate}[(a)]
+\item Show $x\in A'$ iff $x\in\cl{A-\{x\}}$ (Theorem~17.5).
+\item In Corollary~17.7, prove ``$A=\cl A$ iff $A'\subset A$'' from Theorem~17.6.
+\item Show that $A'$ need not be closed: in $X=\{a,b\}$ indiscrete, $A=\{a\}$ has $A'=\{b\}$. Show
+that $A'$ is closed if $X$ is $T_1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Hausdorff and $T_1$]\label{gap:hausd}
+\begin{enumerate}[(a)]
+\item (Theorem~17.8) Why does it suffice to treat one-point sets?
+\item Show $\R$ in the finite complement topology is $T_1$ but not Hausdorff: two nonempty open sets
+have finite complements, so they intersect because $\R$ is infinite.
+\item (Theorem~17.9) Check that $U\cap(X-\{x_1,\dots,x_m\})$ is open, contains $x$ (why is
+$x\ne x_i$?), and misses $A-\{x\}$. Show the theorem fails without $T_1$ (Figure~17.3, $A=\{b\}$,
+$x=a$).
+\item (Theorem~17.10) Make ``$U$ contains $x_n$ for all but finitely many $n$, so $V$ cannot''
+precise.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 17.11 (= Book Ex.~10, 11, 12, \S17)]\label{gap:thm1711}
+\begin{enumerate}[(a)]
+\item (Book Ex.~10) Show every order topology is Hausdorff. \emph{Hint:} for $a<b$: if some $c$ lies
+between them use $(-\infty,c)$ and $(c,+\infty)$; otherwise use $(-\infty,b)$ and $(a,+\infty)$.
+\item (Book Ex.~11) The product of two Hausdorff spaces is Hausdorff: if $x_1\times y_1\ne x_2\times
+y_2$, separate in the coordinate where they differ and take products with the whole other factor.
+\item (Book Ex.~12) A subspace of a Hausdorff space is Hausdorff: intersect separating neighborhoods
+with $Y$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The diagonal (= Book Ex.~13, \S17)]\label{gap:diagonal}
+Show that $X$ is Hausdorff iff the diagonal $\Delta=\{x\times x\mid x\in X\}$ is closed in $X\times X$.
+\emph{Hint:} $U\times V$ misses $\Delta$ iff $U\cap V=\varnothing$.
+\end{gap}
+
+\begin{gap}[$T_1$ by neighborhoods (= Book Ex.~15, \S17)]\label{gap:T1}
+Show the $T_1$ axiom is equivalent to: for each pair of distinct points of $X$, each has a
+neighborhood not containing the other. \emph{Hint:} $X-\{y\}$ is a neighborhood of $x$ not containing
+$y$; conversely $X-\{y\}$ is a union of such neighborhoods.
+\end{gap}
+
+\begin{gap}[Closure of an interval (= Book Ex.~5, \S17)]\label{gap:closint}
+Let $X$ be ordered, in the order topology. Show $\cl{(a,b)}\subset[a,b]$ ($[a,b]$ is closed: its
+complement is a union of two open rays). When does equality hold? \emph{Check:} iff $a$ has no
+immediate successor and $b$ has no immediate predecessor. (If $c$ is the immediate successor of $a$,
+then $(-\infty,c)$ is a neighborhood of $a$ missing $(a,b)$; conversely, if neither exists, every
+neighborhood of $a$ contains some $(a,c)$, $c\le b$, which is nonempty.) In $\Z$, $\cl{(0,3)}=\{1,2\}$.
+\end{gap}
+
+\begin{gap}[Closure algebra (= Book Ex.~6, 7, 8, \S17)]\label{gap:closalg}
+\begin{enumerate}[(a)]
+\item (Book Ex.~6) Prove: if $A\subset B$, then $\cl A\subset\cl B$; $\cl{A\cup B}=\cl A\cup\cl B$;
+$\cl{\bigcup A_\alpha}\supset\bigcup\cl{A_\alpha}$. Give an example where equality fails in the last.
+\emph{Check:} $A_n=\{1/n\}$ in $\R$: $\cl{\bigcup A_n}=K\cup\{0\}$, $\bigcup\cl{A_n}=K$.
+\item (Book Ex.~7) Criticize the ``proof'' that $\cl{\bigcup A_\alpha}\subset\bigcup\cl{A_\alpha}$:
+``if $x\in\cl{\bigcup A_\alpha}$, every neighborhood $U$ of $x$ intersects $\bigcup A_\alpha$, so $U$
+intersects some $A_\alpha$, so $x$ is in the closure of some $A_\alpha$.'' \emph{Check:} the index
+$\alpha$ depends on $U$; to get $x\in\cl{A_\alpha}$ one needs a single $\alpha$ that works for every
+$U$. (With finitely many $A_\alpha$ the argument can be repaired by intersecting neighborhoods.)
+\item (Book Ex.~8) Decide whether $\cl{A\cap B}=\cl A\cap\cl B$, $\cl{\bigcap A_\alpha}=\bigcap\cl
+{A_\alpha}$, $\cl{A-B}=\cl A-\cl B$; when equality fails, decide whether $\supset$ or $\subset$ holds.
+\emph{Check:} $\cl{A\cap B}\subset\cl A\cap\cl B$, equality fails for $A=(0,1)$, $B=(1,2)$;
+$\cl{\bigcap A_\alpha}\subset\bigcap\cl{A_\alpha}$, same example; $\cl{A-B}\supset\cl A-\cl B$
+(if $x\in\cl A-\cl B$ and $U\ni x$, then $U-\cl B$ is a neighborhood of $x$, so it meets $A$, at a
+point of $A-B$), equality fails for $A=\R$, $B=\Q$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Closure of a product (= Book Ex.~9, \S17)]\label{gap:closprod}
+Let $A\subset X$, $B\subset Y$. Show $\cl{A\times B}=\cl A\times\cl B$ in $X\times Y$. \emph{Hint:}
+$\cl A\times\cl B$ is closed (Ex.~\ref{gap:prodclosed}) and contains $A\times B$; for the other
+inclusion use Theorem~17.5(b) with basis elements $U\times V$. (Theorem~19.5 generalizes this.)
+\end{gap}
+
+\begin{gap}[Boundary (= Book Ex.~19, \S17)]\label{gap:boundary}
+Define $\Bd A=\cl A\cap\cl{X-A}$.
+\begin{enumerate}[(a)]
+\item Show $\Int A$ and $\Bd A$ are disjoint and $\cl A=\Int A\cup\Bd A$. (Use $\cl{X-A}=X-\Int A$.)
+\item Show $\Bd A=\varnothing\iff A$ is both open and closed.
+\item Show $U$ is open $\iff\Bd U=\cl U-U$.
+\item If $U$ is open, is $U=\Int(\cl U)$? \emph{Check:} no; $U=\R-\{0\}$ has $\Int(\cl U)=\R$.
+\end{enumerate}
+Warm-up~\ref{wu:bdR2} is Book Ex.~20.
+\end{gap}
+
+\begin{gap}[Kuratowski's 14-set problem (= Book Ex.~21, \S17)]\label{gap:kuratowski}
+Let $k(A)=\cl A$ and $c(A)=X-A$.
+\begin{enumerate}[(a)]
+\item Show that starting from $A$ one can form at most $14$ distinct sets with $k$ and $c$.
+\emph{Hint:} $kk=k$ and $cc=\mathrm{id}$, so only alternating words $\dots kckc\dots$ matter. Let
+$i=ckc$ (interior). Show $kiki=ki$: $iA\subset kiA$, and $i$ is monotone with $ii=i$, so
+$iA\subset ikiA$ and then $kiA\subset kikiA$; also $ikiA\subset kiA$, so $kikiA\subset kkiA=kiA$.
+Since $ki=kckc$, this says $kckckckc=kckc$, i.e.\ $kckckck=kck$ (apply to $cA$). So the distinct
+words are among
+$A$, $kA$, $ckA$, $kckA$, $ckckA$, $kckckA$, $ckckckA$ and the same seven applied to $cA$.
+\item Find $A\subset\R$ attaining $14$. \emph{Check:} $A=(0,1)\cup(1,2)\cup\{3\}\cup(\Q\cap[4,5])$.
+Its closure is $[0,2]\cup\{3\}\cup[4,5]$; the interior of that is $(0,2)\cup(4,5)$, whose closure
+$[0,2]\cup[4,5]$ differs from $\cl A$; $\Int A=(0,1)\cup(1,2)$ has closure $[0,2]$ and $\Int\cl{\Int
+A}=(0,2)$. Together with complements this gives $14$ distinct sets.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Continuous functions (\S18)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:finitecont}
+Let $X=\{a,b,c\}$ with $\T_3=\{\varnothing,\{b\},\{a,b\},\{b,c\},X\}$ and $Y=\{0,1\}$ with
+topology $\{\varnothing,\{1\},Y\}$. A map $f:X\to Y$ is determined by $f^{-1}(1)$. For which of
+$f^{-1}(1)=\{b\},\{a\},\{a,b\},\{a,c\},\{b,c\},\{c\}$ is $f$ continuous?
+\end{warmup}
+\begin{warmup}\label{wu:ids}
+Which identity maps are continuous: $\R\to\Rl$, $\Rl\to\R$, $\RK\to\R$, $\R\to\RK$, $\Rl\to\RK$,
+$\R_d\to X$ for any space $X$ on the set $\R$ ($\R_d$ discrete)?
+\end{warmup}
+\begin{warmup}[= Book Ex.~12(b), \S18]\label{wu:Fxx}
+For $F(x\times y)=xy/(x^2+y^2)$ ($x\times y\ne0\times0$), $F(0\times0)=0$, compute $g(x)=F(x\times
+x)$. Also compute $F(x\times0)$ and $F(0\times y)$.
+\end{warmup}
+\begin{warmup}\label{wu:paste}
+Which of these define continuous functions $\R\to\R$? (i) $h(x)=x^2$ for $x\le1$, $2x-1$ for $x\ge1$.
+(ii) $k(x)=x$ for $x\le0$, $x+1$ for $x\ge0$. (iii) $l(x)=0$ for $x<0$, $x$ for $x\ge0$. (iv)
+$m(x)=0$ for $x\le0$, $1$ for $x>0$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~5, \S18]\label{wu:homeoint}
+Write down explicit homeomorphisms $(a,b)\to(0,1)$ and $[a,b]\to[0,1]$ (for $a<b$), with inverses.
+For $F(x)=x/(1-x^2)$ and $G(y)=2y/(1+(1+4y^2)^{1/2})$ of Example~5, compute $F(\tfrac12)$ and
+$G(F(\tfrac12))$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~2, \S18]\label{wu:limpt}
+Suppose $f:X\to Y$ is continuous. If $x$ is a limit point of $A\subset X$, must $f(x)$ be a limit point
+of $f(A)$?
+\end{warmup}
+\end{warmups}
+
+\subsection*{Continuity of a function}
+\begin{defn}{Definition (continuous)}
+Let $X$, $Y$ be topological spaces. A function $f:X\to Y$ is \emph{continuous} if for each open subset
+$V$ of $Y$, the set $f^{-1}(V)$ is open in $X$. (Continuity depends on the topologies: $f$ is
+continuous \emph{relative to} given topologies.)
+\end{defn}
+If the topology of $Y$ is given by a basis $\cB$, it suffices that $f^{-1}(B)$ is open for every
+$B\in\cB$: write $V=\bigcup B_\alpha$, so $f^{-1}(V)=\bigcup f^{-1}(B_\alpha)$. If it is given by a
+subbasis $\cS$, it suffices that $f^{-1}(S)$ is open for every $S\in\cS$: $f^{-1}(S_1\cap\dots\cap
+S_n)=f^{-1}(S_1)\cap\dots\cap f^{-1}(S_n)$ \gapref{gap:contbasis}.
+
+\textbf{Example 1 of \S18.} For $f:\R\to\R$, the open-set definition implies the $\eps$-$\delta$
+definition: given $x_0$, $\eps$, the set $f^{-1}((f(x_0)-\eps,f(x_0)+\eps))$ is open and contains
+$x_0$, so it contains some $(a,b)\ni x_0$; let $\delta=\min(x_0-a,b-x_0)$. The converse is Book
+Ex.~1 \gapref{gap:epsdelta}.
+
+\textbf{Example 2 of \S18.} Curves $\R\to\R^2,\R^3$, functions $\R^2\to\R$, $\R^3\to\R$, vector fields
+$\R^2\to\R^2$: all special cases, via the theorems on products and metric spaces below.
+
+\textbf{Example 3 of \S18.} The identity $f:\R\to\Rl$ is not continuous: $f^{-1}([a,b))=[a,b)$ is not
+open in $\R$. The identity $g:\Rl\to\R$ is continuous: $g^{-1}((a,b))=(a,b)$ is open in $\Rl$.
+
+\begin{result}{Theorem 18.1}
+Let $X$ and $Y$ be topological spaces; let $f:X\to Y$. Then the following are equivalent:
+\begin{enumerate}[(1)]
+\item $f$ is continuous.
+\item For every subset $A$ of $X$, one has $f(\cl A)\subset\cl{f(A)}$.
+\item For every closed set $B$ of $Y$, the set $f^{-1}(B)$ is closed in $X$.
+\item For each $x\in X$ and each neighborhood $V$ of $f(x)$, there is a neighborhood $U$ of $x$ such
+that $f(U)\subset V$.
+\end{enumerate}
+If (4) holds for the point $x$, $f$ is \emph{continuous at the point $x$}.
+\end{result}
+\begin{outline}
+(1)$\Rightarrow$(2): let $x\in\cl A$ and $V$ a neighborhood of $f(x)$; $f^{-1}(V)$ is a neighborhood
+of $x$, so it meets $A$ in some $y$, and $f(y)\in V\cap f(A)$; so $f(x)\in\cl{f(A)}$.
+(2)$\Rightarrow$(3): let $A=f^{-1}(B)$; then $f(A)\subset B$, so for $x\in\cl A$,
+$f(x)\in f(\cl A)\subset\cl{f(A)}\subset\cl B=B$, i.e.\ $x\in A$; so $\cl A=A$.
+(3)$\Rightarrow$(1): $f^{-1}(Y-V)=X-f^{-1}(V)$.
+(1)$\Rightarrow$(4): take $U=f^{-1}(V)$.
+(4)$\Rightarrow$(1): for $x\in f^{-1}(V)$ choose $U_x$ with $f(U_x)\subset V$; then $f^{-1}(V)=
+\bigcup U_x$ \gapref{gap:thm181}.
+\end{outline}
+
+\subsection*{Homeomorphisms}
+\begin{defn}{Definition (homeomorphism, topological property)}
+Let $f:X\to Y$ be a bijection. If both $f$ and $f^{-1}:Y\to X$ are continuous, $f$ is a
+\emph{homeomorphism}. Equivalently, $f$ is a bijection with $f(U)$ open iff $U$ open (the preimage
+of $U$ under $f^{-1}$ is $f(U)$; Figure~18.1). A homeomorphism induces a bijection between the open sets
+of $X$ and of $Y$; a property of $X$ expressed in terms of its open sets is a \emph{topological
+property}. Homeomorphisms are the isomorphisms of topology.
+\end{defn}
+
+\begin{defn}{Definition (imbedding)}
+If $f:X\to Y$ is continuous and injective and $Z=f(X)$ is given the subspace topology, the map
+$f':X\to Z$ obtained by restricting the range is bijective. If $f'$ is a homeomorphism, $f$ is a
+\emph{(topological) imbedding} of $X$ in $Y$.
+\end{defn}
+
+\textbf{Example 4 of \S18.} $f(x)=3x+1$ is a homeomorphism $\R\to\R$ with inverse $g(y)=\tfrac13(y-1)$
+(Figure~18.2, a line).
+
+\textbf{Example 5 of \S18.} $F:(-1,1)\to\R$, $F(x)=x/(1-x^2)$, is a homeomorphism with inverse
+$G(y)=2y/(1+(1+4y^2)^{1/2})$ (Figure~18.3, an increasing graph with vertical asymptotes at $\pm1$).
+First proof: $F$ is an order-preserving bijection (Example~9 of \S3), so it carries basis elements of
+the order topology to basis elements; and the order topology on $(-1,1)$ is its subspace topology
+(Theorem~16.4). Second proof: $F$ and $G$ are continuous by calculus \gapref{gap:homeoex}.
+
+\textbf{Example 6 of \S18.} A continuous bijection need not be a homeomorphism: the identity
+$g:\Rl\to\R$ of Example~3; and $f:[0,1)\to S^1$, $f(t)=(\cos2\pi t,\sin2\pi t)$, where
+$S^1=\{x\times y\mid x^2+y^2=1\}\subset\R^2$. (The book first names this map $F$, then calls it $f$.)
+$f$ is a continuous bijection, but $f([0,\tfrac14))$ is not open in $S^1$: the point $p=f(0)$ lies in no
+open $V\subset\R^2$ with $V\cap S^1\subset f([0,\tfrac14))$ (Figure~18.4: $U=[0,\tfrac14)$ maps to an
+arc starting at $p=(1,0)$, and points of $S^1$ just below $p$ are images of $t$ near $1$)
+\gapref{gap:homeoex}.
+
+\textbf{Example 7 of \S18.} $g:[0,1)\to\R^2$, the map $f$ of Example~6 with range expanded, is a
+continuous injective map that is not an imbedding.
+
+\subsection*{Constructing continuous functions}
+\begin{result}{Theorem 18.2 (Rules for constructing continuous functions)}
+Let $X$, $Y$ and $Z$ be topological spaces.
+\begin{enumerate}[(a)]
+\item (Constant function) If $f:X\to Y$ maps all of $X$ into the single point $y_0$ of $Y$, then $f$ is
+continuous.
+\item (Inclusion) If $A$ is a subspace of $X$, the inclusion function $j:A\to X$ is continuous.
+\item (Composites) If $f:X\to Y$ and $g:Y\to Z$ are continuous, then $g\circ f:X\to Z$ is continuous.
+\item (Restricting the domain) If $f:X\to Y$ is continuous and $A$ is a subspace of $X$, then the
+restricted function $f|A:A\to Y$ is continuous.
+\item (Restricting or expanding the range) Let $f:X\to Y$ be continuous. If $Z$ is a subspace of $Y$
+containing the image set $f(X)$, then the function $g:X\to Z$ obtained by restricting the range of $f$
+is continuous. If $Z$ is a space having $Y$ as a subspace, then the function $h:X\to Z$ obtained by
+expanding the range of $f$ is continuous.
+\item (Local formulation of continuity) The map $f:X\to Y$ is continuous if $X$ can be written as the
+union of open sets $U_\alpha$ such that $f|U_\alpha$ is continuous for each $\alpha$.
+\end{enumerate}
+\end{result}
+\begin{outline}
+(a) $f^{-1}(V)$ is $X$ or $\varnothing$. (b) $j^{-1}(U)=U\cap A$. (c) $(g\circ f)^{-1}(U)=
+f^{-1}(g^{-1}(U))$. (d) $f|A=f\circ j$. (e) For $B=Z\cap U$ open in $Z$: $g^{-1}(B)=f^{-1}(U)$ since
+$f(X)\subset Z$; and $h=j\circ f$ with $j:Y\to Z$ the inclusion. (f) For $V$ open in $Y$,
+$f^{-1}(V)\cap U_\alpha=(f|U_\alpha)^{-1}(V)$ is open in $U_\alpha$ (the book writes $f|U$), hence open
+in $X$; and $f^{-1}(V)=\bigcup_\alpha(f^{-1}(V)\cap U_\alpha)$ \gapref{gap:thm182}.
+\end{outline}
+
+\begin{result}{Theorem 18.3 (The pasting lemma)}
+Let $X=A\cup B$, where $A$ and $B$ are closed in $X$. Let $f:A\to Y$ and $g:B\to Y$ be continuous. If
+$f(x)=g(x)$ for every $x\in A\cap B$, then $f$ and $g$ combine to give a continuous function
+$h:X\to Y$, defined by setting $h(x)=f(x)$ if $x\in A$, and $h(x)=g(x)$ if $x\in B$.
+\end{result}
+\begin{outline}
+For $C$ closed in $Y$, $h^{-1}(C)=f^{-1}(C)\cup g^{-1}(C)$. $f^{-1}(C)$ is closed in $A$, hence in $X$
+(Theorem~17.3); likewise $g^{-1}(C)$; so the union is closed. The same holds with $A$, $B$ open, as a
+case of Theorem~18.2(f) \gapref{gap:pasting}.
+\end{outline}
+
+\textbf{Example 8 of \S18} (Figure~18.5). $h(x)=x$ for $x\le0$, $x/2$ for $x\ge0$ is continuous by
+pasting. $k(x)=x-2$ for $x\le0$, $x+2$ for $x\ge0$ is not a function (two values at $0$).
+$l(x)=x-2$ for $x<0$, $x+2$ for $x\ge0$ is a function with continuous pieces, but
+$l^{-1}((1,3))=[0,1)$ is not open: the pieces' domains are not both closed (or both open).
+
+\begin{result}{Theorem 18.4 (Maps into products)}
+Let $f:A\to X\times Y$ be given by the equation $f(a)=(f_1(a),f_2(a))$. Then $f$ is continuous if and
+only if the functions $f_1:A\to X$ and $f_2:A\to Y$ are continuous. ($f_1,f_2$ are the
+\emph{coordinate functions} of $f$.)
+\end{result}
+\begin{outline}
+$\pi_1,\pi_2$ are continuous ($\pi_1^{-1}(U)=U\times Y$, $\pi_2^{-1}(V)=X\times V$), and
+$f_i=\pi_i\circ f$; so $f$ continuous implies $f_1,f_2$ continuous. Conversely, for a basis element,
+$f^{-1}(U\times V)=f_1^{-1}(U)\cap f_2^{-1}(V)$ \gapref{gap:thm184}.
+\end{outline}
+There is no useful criterion for continuity of maps \emph{out of} a product: continuity in each variable
+separately is not enough (Book Ex.~12).
+
+\textbf{Example 9 of \S18.} A parametrized curve $f(t)=(x(t),y(t))$, $f:[a,b]\to\R^2$, is continuous iff
+$x$ and $y$ are; a vector field $v(x,y)=(P(x,y),Q(x,y))$ is continuous iff $P$ and $Q$ are. Both are
+Theorem~18.4.
+
+Sums, differences, products and quotients of continuous real-valued functions are treated in \S21
+(Theorem~21.5), and so is the uniform limit theorem (Theorem~21.6).
+
+\begin{gap}[Bases and subbases suffice]\label{gap:contbasis}
+\begin{enumerate}[(a)]
+\item Prove $f^{-1}(\bigcup B_\alpha)=\bigcup f^{-1}(B_\alpha)$ and $f^{-1}(S_1\cap\dots\cap S_n)=
+\bigcap f^{-1}(S_i)$, and conclude both criteria.
+\item Show that a map $f:X\to Y$ into an ordered set (order topology) is continuous iff
+$f^{-1}((a,+\infty))$ and $f^{-1}((-\infty,a))$ are open for all $a$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\eps$-$\delta$ (= Book Ex.~1, \S18)]\label{gap:epsdelta}
+\begin{enumerate}[(a)]
+\item Prove that for $f:\R\to\R$ the $\eps$-$\delta$ definition implies the open-set definition.
+\emph{Hint:} for $V$ open and $x_0\in f^{-1}(V)$, choose $\eps$ with $(f(x_0)-\eps,f(x_0)+\eps)\subset
+V$; then $(x_0-\delta,x_0+\delta)\subset f^{-1}(V)$.
+\item In Example~1, why does $|x-x_0|<\delta$ put $x$ in $(a,b)$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 18.1]\label{gap:thm181}
+\begin{enumerate}[(a)]
+\item In (1)$\Rightarrow$(2), which characterization of closure is used, and where?
+\item In (2)$\Rightarrow$(3), justify $f(f^{-1}(B))\subset B$ and $\cl{f(A)}\subset\cl B$ (monotonicity
+of closure).
+\item In (4)$\Rightarrow$(1), why is $U_x\subset f^{-1}(V)$, and why is $f^{-1}(V)=\bigcup U_x$?
+\item Show that $f$ is continuous at $x$ iff for every $A\subset X$ with $x\in\cl A$,
+$f(x)\in\cl{f(A)}$.
+\item Show that inclusion (2) can be strict: the identity $\R_d\to\R$ and $A=\Q$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 4--7]\label{gap:homeoex}
+\begin{enumerate}[(a)]
+\item Show that a bijection $f$ is a homeomorphism iff ($f(U)$ open $\iff U$ open). Show that
+composites and inverses of homeomorphisms are homeomorphisms.
+\item (Example~5) If $F:X\to Y$ is an order-preserving bijection of ordered sets, show $F$ is a
+homeomorphism of the order topologies (it maps open intervals onto open intervals, and smallest or
+largest elements to smallest or largest). Verify $G\circ F=\mathrm{id}$ and $F\circ G=\mathrm{id}$.
+\item (Example~6) Show that every open set of $\R^2$ containing $p=(1,0)$ meets $f((\tfrac34,1))$,
+which is disjoint from $f([0,\tfrac14))$. Conclude $f^{-1}$ is not continuous at $p$.
+\item (Example~7) Why is $g$ not an imbedding? (Its image is $S^1$, and $g'$ is the $f$ of Example~6.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 18.2]\label{gap:thm182}
+\begin{enumerate}[(a)]
+\item In (e), show $g^{-1}(Z\cap U)=f^{-1}(U)$ uses $f(X)\subset Z$. Give an example where restricting the
+range to a set $Z\not\supset f(X)$ makes no sense.
+\item In (f), why is $(f|U_\alpha)^{-1}(V)$ open in $X$ (Lemma~16.2)? Why is the union over $\alpha$
+equal to $f^{-1}(V)$?
+\item Show (f) fails if the $U_\alpha$ are not open: $X=\R$, $U_x=\{x\}$, $f$ any discontinuous
+function.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The pasting lemma]\label{gap:pasting}
+\begin{enumerate}[(a)]
+\item Why is $h$ well defined, and why is $h^{-1}(C)=f^{-1}(C)\cup g^{-1}(C)$?
+\item Prove the open version from Theorem~18.2(f).
+\item (Example~8) Check $l^{-1}((1,3))=[0,1)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 18.4]\label{gap:thm184}
+\begin{enumerate}[(a)]
+\item Prove $f^{-1}(U\times V)=f_1^{-1}(U)\cap f_2^{-1}(V)$, and explain why basis elements suffice.
+\item Deduce that $x\mapsto(x,x)$ is continuous $X\to X\times X$, and that $\R\to\R^2$,
+$t\mapsto(t,t^2)$, is continuous.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Comparing topologies by the identity (= Book Ex.~3, \S18)]\label{gap:identity}
+Let $X$ and $X'$ be one set with topologies $\T$, $\T'$, and $i:X'\to X$ the identity. Show:
+(a) $i$ is continuous $\iff\T'$ is finer than $\T$; (b) $i$ is a homeomorphism $\iff\T'=\T$.
+\end{gap}
+
+\begin{gap}[Slices are imbeddings (= Book Ex.~4, \S18)]\label{gap:slices}
+Given $x_0\in X$ and $y_0\in Y$, show that $f:X\to X\times Y$, $f(x)=x\times y_0$, and $g:Y\to
+X\times Y$, $g(y)=x_0\times y$, are imbeddings. \emph{Hint:} $f$ is continuous by Theorem~18.4; its
+inverse on $X\times\{y_0\}$ is the restriction of $\pi_1$.
+\end{gap}
+
+\begin{gap}[Continuous at exactly one point (= Book Ex.~6, \S18)]\label{gap:onepoint}
+Find $f:\R\to\R$ continuous at precisely one point. \emph{Check:} $f(x)=x$ for $x\in\Q$, $f(x)=0$ for
+$x\notin\Q$. At $0$: $|f(x)|\le|x|$. At $x_0\ne0$: rationals near $x_0$ have values near $x_0\ne0$,
+irrationals have value $0$.
+\end{gap}
+
+\begin{gap}[Right continuity (= Book Ex.~7, \S18)]\label{gap:rightcont}
+\begin{enumerate}[(a)]
+\item Suppose $f:\R\to\R$ is continuous from the right: $\lim_{x\to a^+}f(x)=f(a)$ for all $a$. Show
+$f$ is continuous as a map $\Rl\to\R$. (For $V\ni f(a)$, there is $\delta$ with $f([a,a+\delta))
+\subset V$.)
+\item Conjecture which $f:\R\to\R$ are continuous as maps $\R\to\Rl$, and as maps $\Rl\to\Rl$.
+\emph{Check:} $\R\to\Rl$: only the constant maps (proved in Chapter~3: $\R$ is connected, $\Rl$ is
+not). $\Rl\to\Rl$: exactly those $f$ such that for every $a$ and $\eps>0$ there is $\delta>0$ with
+$f(a)\le f(x)<f(a)+\eps$ for $a\le x<a+\delta$ (right continuous and ``locally nondecreasing to the
+right''), e.g.\ nondecreasing right-continuous functions.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Comparing two maps into an ordered set (= Book Ex.~8, \S18)]\label{gap:fleg}
+Let $Y$ be ordered (order topology) and $f,g:X\to Y$ continuous.
+\begin{enumerate}[(a)]
+\item Show $\{x\mid f(x)\le g(x)\}$ is closed in $X$. \emph{Hint:} its complement $\{x\mid
+f(x)>g(x)\}$ is open: if $f(x)>g(x)$, separate $f(x)$ and $g(x)$ by disjoint open rays (as in
+Ex.~\ref{gap:thm1711}(a)) and pull back.
+\item Show $h(x)=\min\{f(x),g(x)\}$ is continuous, by the pasting lemma applied to the closed sets
+$\{f\le g\}$ and $\{g\le f\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Pasting many pieces (= Book Ex.~9, \S18)]\label{gap:locfin}
+Let $X=\bigcup A_\alpha$ and $f:X\to Y$ with each $f|A_\alpha$ continuous.
+\begin{enumerate}[(a)]
+\item If the collection is finite and each $A_\alpha$ closed, $f$ is continuous (induction from
+Theorem~18.3).
+\item Find a countable collection of closed $A_\alpha$ for which $f$ is not continuous.
+\emph{Check:} $A_0=(-\infty,0]$, $A_n=[\tfrac1{n+1},\tfrac1n]$ for $n\ge1$, $A_\infty=[1,\infty)$;
+$f=0$ on $A_0$, $f=1$ elsewhere. (Or the one-point sets $\{q\}$, $q\in\Q$, in $X=\Q$.)
+\item The family is \emph{locally finite} if each $x$ has a neighborhood meeting only finitely many
+$A_\alpha$. Show $f$ is continuous if $\{A_\alpha\}$ is locally finite and each $A_\alpha$ is closed.
+(On a neighborhood $W$ of $x$ meeting $A_{\alpha_1},\dots,A_{\alpha_k}$ only, apply (a) to $f|W$; then
+Theorem~18.2(f).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Products of maps (= Book Ex.~10, \S18)]\label{gap:fxg}
+For continuous $f:A\to B$ and $g:C\to D$, show $f\times g:A\times C\to B\times D$, $(f\times g)(a\times
+c)=f(a)\times g(c)$, is continuous. (Theorem~18.4: the coordinates are $f\circ\pi_1$ and
+$g\circ\pi_2$.)
+\end{gap}
+
+\begin{gap}[Separate continuity (= Book Ex.~11, 12, \S18)]\label{gap:separate}
+\begin{enumerate}[(a)]
+\item (Book Ex.~11) $F:X\times Y\to Z$ is \emph{continuous in each variable separately} if
+$h(x)=F(x\times y_0)$ and $k(y)=F(x_0\times y)$ are continuous for all $y_0$, $x_0$. Show a
+continuous $F$ is continuous in each variable separately (Ex.~\ref{gap:slices}).
+\item (Book Ex.~12) For the $F$ of Warm-up~\ref{wu:Fxx}: show $F$ is continuous in each variable
+separately ($F(x\times y_0)$ is a rational function of $x$ if $y_0\ne0$ and identically $0$ if
+$y_0=0$), compute $g(x)=F(x\times x)$, and show $F$ is not continuous ($g$ is not continuous at $0$, but
+$g=F\circ(x\mapsto x\times x)$ would be).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Unique extension (= Book Ex.~13, \S18)]\label{gap:extension}
+Let $A\subset X$, $f:A\to Y$ continuous, $Y$ Hausdorff. Show that if $f$ extends to a continuous
+$g:\cl A\to Y$, then $g$ is uniquely determined by $f$. \emph{Hint:} if $g,g'$ are two extensions and
+$g(x)\ne g'(x)$, take disjoint neighborhoods $V$, $V'$ of $g(x)$, $g'(x)$; $g^{-1}(V)\cap g'^{-1}(V')$
+is a neighborhood of $x$ in $\cl A$, so it meets $A$, where $g=g'=f$. Alternatively, $\{g=g'\}$ is
+closed by Ex.~\ref{gap:diagonal}.
+\end{gap}
+
+%======================================================================
+\section{The product topology (\S19)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:boxbasis}
+In $\Rw$, which of the following are basis elements for the product topology? for the box topology?
+(i) $\prod_n(-1,1)$; (ii) $(0,1)\times(0,1)\times\R\times\R\times\cdots$; (iii)
+$\prod_n(-\tfrac1n,\tfrac1n)$; (iv) $(0,1)^5\times\R\times\R\times\cdots$; (v)
+$\prod_n(-n,n)$.
+\end{warmup}
+\begin{warmup}\label{wu:Jtuples}
+Describe the set $X^J$ when $J=\{1,2\}$, when $J=\Zp$, and when $J=\varnothing$. How many elements
+does $\{0,1\}^J$ have if $J=\{1,2,3\}$?
+\end{warmup}
+\begin{warmup}\label{wu:diagmap}
+Which maps $\R\to\Rw$ are continuous in the product topology, which in the box topology?
+(i) $t\mapsto(t,t,t,\dots)$; (ii) $t\mapsto(t,0,0,\dots)$; (iii) $t\mapsto(t,t^2,t^3,\dots)$;
+(iv) $t\mapsto(\sin t,\sin t,0,0,\dots)$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~5, \S19]\label{wu:boxhalf}
+One of the two implications in Theorem~19.6 holds for the box topology. Which one?
+\end{warmup}
+\begin{warmup}\label{wu:prodclos}
+In $\Rw$ with the product topology, what is the closure of $\prod_n(0,1)$? Of $\prod_n\Q$? Of
+$\{0\}\times\R\times\R\times\cdots$?
+\end{warmup}
+\end{warmups}
+
+Two candidate topologies on $X_1\times\dots\times X_n$ and $X_1\times X_2\times\cdots$: the
+\emph{box topology}, with basis all $U_1\times\dots\times U_n$ (resp.\ $U_1\times U_2\times\cdots$),
+$U_i$ open in $X_i$; and the \emph{product topology}, with subbasis all $\pi_i^{-1}(U_i)$ as in \S15.
+A basis element of the latter, $\pi_{i_1}^{-1}(U_{i_1})\cap\dots\cap\pi_{i_k}^{-1}(U_{i_k})$, restricts
+only finitely many coordinates. They agree for finite products and differ for infinite ones.
+
+\begin{defn}{Definition ($J$-tuple)}
+Let $J$ be an index set. A \emph{$J$-tuple} of elements of $X$ is a function $x:J\to X$; its value
+$x_\alpha=x(\alpha)$ is the \emph{$\alpha$th coordinate}, and $x$ is written $(x_\alpha)_{\alpha\in J}$.
+$X^J$ is the set of all $J$-tuples of elements of $X$.
+\end{defn}
+
+\begin{defn}{Definition (cartesian product)}
+Let $\{A_\alpha\}_{\alpha\in J}$ be an indexed family of sets and $X=\bigcup_{\alpha\in J}A_\alpha$. The
+\emph{cartesian product} $\prod_{\alpha\in J}A_\alpha$ is the set of all $J$-tuples $(x_\alpha)$ of
+elements of $X$ with $x_\alpha\in A_\alpha$ for each $\alpha$, i.e.\ all functions
+$x:J\to\bigcup A_\alpha$ with $x(\alpha)\in A_\alpha$. If all $A_\alpha=X$, the product is $X^J$.
+\end{defn}
+
+\begin{defn}{Definition (box topology)}
+For an indexed family $\{X_\alpha\}_{\alpha\in J}$ of spaces, the \emph{box topology} on
+$\prod_{\alpha\in J}X_\alpha$ is generated by the basis of all sets $\prod_{\alpha\in J}U_\alpha$ with
+$U_\alpha$ open in $X_\alpha$ for each $\alpha$. (A basis: $\prod X_\alpha$ is one, and
+$(\prod U_\alpha)\cap(\prod V_\alpha)=\prod(U_\alpha\cap V_\alpha)$.)
+\end{defn}
+
+\begin{defn}{Definition (projection, product topology, product space)}
+$\pi_\beta:\prod X_\alpha\to X_\beta$, $\pi_\beta((x_\alpha)_{\alpha\in J})=x_\beta$, is the
+\emph{projection} associated with $\beta$. Let $\cS_\beta=\{\pi_\beta^{-1}(U_\beta)\mid U_\beta\text{
+open in }X_\beta\}$ and $\cS=\bigcup_{\beta\in J}\cS_\beta$. The topology generated by the subbasis
+$\cS$ is the \emph{product topology}; $\prod X_\alpha$ with it is a \emph{product space}.
+\end{defn}
+Intersecting elements of one $\cS_\beta$ gives nothing new:
+$\pi_\beta^{-1}(U_\beta)\cap\pi_\beta^{-1}(V_\beta)=\pi_\beta^{-1}(U_\beta\cap V_\beta)$. So the typical
+basis element is $B=\pi_{\beta_1}^{-1}(U_{\beta_1})\cap\dots\cap\pi_{\beta_n}^{-1}(U_{\beta_n})$ with
+distinct $\beta_i$, that is, $B=\prod U_\alpha$ with $U_\alpha=X_\alpha$ for $\alpha\ne\beta_1,\dots,
+\beta_n$ \gapref{gap:boxprodbasis}.
+
+\begin{result}{Theorem 19.1 (Comparison of the box and product topologies)}
+The box topology on $\prod X_\alpha$ has as basis all sets of the form $\prod U_\alpha$, where
+$U_\alpha$ is open in $X_\alpha$ for each $\alpha$. The product topology on $\prod X_\alpha$ has as
+basis all sets of the form $\prod U_\alpha$, where $U_\alpha$ is open in $X_\alpha$ for each $\alpha$
+and $U_\alpha$ equals $X_\alpha$ except for finitely many values of $\alpha$.
+\end{result}
+Consequences: for finite products the two topologies coincide; in general the box topology is finer
+\gapref{gap:boxprodbasis}. \textbf{Convention:} $\prod X_\alpha$ has the product topology unless stated
+otherwise. The box topology is used mainly for counterexamples.
+
+\begin{result}{Theorem 19.2}
+Suppose the topology on each space $X_\alpha$ is given by a basis $\cB_\alpha$. The collection of all
+sets of the form $\prod_{\alpha\in J}B_\alpha$, where $B_\alpha\in\cB_\alpha$ for each $\alpha$, will
+serve as a basis for the box topology on $\prod_{\alpha\in J}X_\alpha$. The collection of all sets of
+the same form, where $B_\alpha\in\cB_\alpha$ for finitely many indices $\alpha$ and $B_\alpha=X_\alpha$
+for all the remaining indices, will serve as a basis for the product topology $\prod_{\alpha\in J}
+X_\alpha$.
+\end{result}
+Proof left to the reader \gapref{gap:thm192}.
+
+\textbf{Example 1 of \S19.} A basis for $\R^n$ is the products $(a_1,b_1)\times\dots\times(a_n,b_n)$;
+box and product topologies agree. $\R^n$ always carries this topology.
+
+\begin{result}{Theorem 19.3}
+Let $A_\alpha$ be a subspace of $X_\alpha$, for each $\alpha\in J$. Then $\prod A_\alpha$ is a
+subspace of $\prod X_\alpha$ if both products are given the box topology, or if both products are
+given the product topology.
+\end{result}
+Proof left to the reader \gapref{gap:thm193}.
+
+\begin{result}{Theorem 19.4}
+If each space $X_\alpha$ is a Hausdorff space, then $\prod X_\alpha$ is a Hausdorff space in both the
+box and product topologies.
+\end{result}
+Proof left to the reader \gapref{gap:thm194}. (The book omits ``a''.)
+
+\begin{result}{Theorem 19.5}
+Let $\{X_\alpha\}$ be an indexed family of spaces; let $A_\alpha\subset X_\alpha$ for each $\alpha$. If
+$\prod X_\alpha$ is given either the product or the box topology, then
+$\prod\cl{A_\alpha}=\cl{\prod A_\alpha}$.
+\end{result}
+\begin{outline}
+Let $\bx=(x_\alpha)\in\prod\cl{A_\alpha}$ and $U=\prod U_\alpha$ a basis element (either topology)
+containing $\bx$. Since $x_\alpha\in\cl{A_\alpha}$, choose $y_\alpha\in U_\alpha\cap A_\alpha$ for each
+$\alpha$; then $\by=(y_\alpha)\in U\cap\prod A_\alpha$. So $\bx\in\cl{\prod A_\alpha}$. Conversely, let
+$\bx\in\cl{\prod A_\alpha}$, $\beta\in J$, $V_\beta$ open with $x_\beta\in V_\beta$. Then
+$\pi_\beta^{-1}(V_\beta)$ is open in either topology, so it contains some $\by\in\prod A_\alpha$, and
+$y_\beta\in V_\beta\cap A_\beta$. So $x_\beta\in\cl{A_\beta}$ \gapref{gap:thm195}.
+\end{outline}
+
+\begin{result}{Theorem 19.6}
+Let $f:A\to\prod_{\alpha\in J}X_\alpha$ be given by the equation $f(a)=(f_\alpha(a))_{\alpha\in J}$,
+where $f_\alpha:A\to X_\alpha$ for each $\alpha$. Let $\prod X_\alpha$ have the product topology. Then
+the function $f$ is continuous if and only if each function $f_\alpha$ is continuous.
+\end{result}
+\begin{outline}
+$\pi_\beta$ is continuous since $\pi_\beta^{-1}(U_\beta)$ is a subbasis element; so if $f$ is
+continuous, $f_\beta=\pi_\beta\circ f$ is. Conversely it suffices to check subbasis elements:
+$f^{-1}(\pi_\beta^{-1}(U_\beta))=f_\beta^{-1}(U_\beta)$, which is open \gapref{gap:thm196}.
+\end{outline}
+
+\textbf{Example 2 of \S19.} $\Rw=\prod_{n\in\Zp}X_n$ with $X_n=\R$. $f:\R\to\Rw$, $f(t)=(t,t,t,\dots)$,
+has continuous coordinates $f_n(t)=t$, so it is continuous in the product topology. It is not continuous
+in the box topology: for $B=(-1,1)\times(-\tfrac12,\tfrac12)\times(-\tfrac13,\tfrac13)\times\cdots$, if
+$f^{-1}(B)$ were open it would contain some $(-\delta,\delta)$, and then $(-\delta,\delta)=
+f_n((-\delta,\delta))\subset(-\tfrac1n,\tfrac1n)$ for all $n$, which is impossible
+\gapref{gap:thm196}.
+
+\begin{gap}[Bases of the box and product topologies]\label{gap:boxprodbasis}
+\begin{enumerate}[(a)]
+\item Show $\pi_\beta^{-1}(U_\beta)\cap\pi_\beta^{-1}(V_\beta)=\pi_\beta^{-1}(U_\beta\cap V_\beta)$
+and $\pi_{\beta_1}^{-1}(U_{\beta_1})\cap\dots\cap\pi_{\beta_n}^{-1}(U_{\beta_n})=\prod U_\alpha$ with
+$U_\alpha=X_\alpha$ off $\{\beta_1,\dots,\beta_n\}$. What happens for $n=0$?
+\item Deduce the two consequences of Theorem~19.1: equality for finite $J$, and box $\supset$ product
+in general. Show the inclusion is strict for $\Rw$ (Example~2 gives a box-open set that is not
+product-open).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 19.2 (= Book Ex.~1, \S19)]\label{gap:thm192}
+Prove Theorem~19.2 using Lemma~13.2. \emph{Hint:} the sets are open (in the respective topology);
+given $\bx\in\prod U_\alpha$ (basis element), choose $B_\alpha\in\cB_\alpha$ with $x_\alpha\in
+B_\alpha\subset U_\alpha$ for the relevant $\alpha$ and $B_\alpha=X_\alpha$ where $U_\alpha=X_\alpha$
+(product case). Why is it important in the product case not to choose $B_\alpha$ when
+$U_\alpha=X_\alpha$?
+\end{gap}
+
+\begin{gap}[Theorem 19.3 (= Book Ex.~2, \S19)]\label{gap:thm193}
+Prove Theorem~19.3. \emph{Hint:} as in Theorem~16.3, $(\prod U_\alpha)\cap(\prod A_\alpha)=
+\prod(U_\alpha\cap A_\alpha)$, and in the product case $U_\alpha\cap A_\alpha=A_\alpha$ whenever
+$U_\alpha=X_\alpha$.
+\end{gap}
+
+\begin{gap}[Theorem 19.4 (= Book Ex.~3, \S19)]\label{gap:thm194}
+Prove Theorem~19.4. \emph{Hint:} if $\bx\ne\by$, then $x_\beta\ne y_\beta$ for some $\beta$; separate
+them in $X_\beta$ by $U$, $V$; then $\pi_\beta^{-1}(U)$, $\pi_\beta^{-1}(V)$ are disjoint and open in
+both topologies.
+\end{gap}
+
+\begin{gap}[Filling in Theorem 19.5]\label{gap:thm195}
+\begin{enumerate}[(a)]
+\item Where is the axiom of choice used? (Choosing $y_\alpha$ for every $\alpha$ at once.) Where is
+Theorem~17.5(b) used?
+\item If some $A_\alpha=\varnothing$, both sides are empty. Check this edge case.
+\item Deduce: a product of closed sets is closed in either topology.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 19.6 and Example 2]\label{gap:thm196}
+\begin{enumerate}[(a)]
+\item In the converse, why do subbasis elements suffice (Ex.~\ref{gap:contbasis})?
+\item In Example~2, show that $f^{-1}(B)=\{0\}$. Why does $f_n((-\delta,\delta))=(-\delta,\delta)$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Associativity (= Book Ex.~4, \S19)]\label{gap:assoc}
+Show that $(X_1\times\dots\times X_{n-1})\times X_n$ is homeomorphic with $X_1\times\dots\times X_n$.
+\emph{Hint:} the obvious bijection carries $(U_1\times\dots\times U_{n-1})\times U_n$ to
+$U_1\times\dots\times U_n$; use bases (or Theorem~19.6 in both directions).
+\end{gap}
+
+\begin{gap}[Convergence in products (= Book Ex.~6, \S19)]\label{gap:prodseq}
+Let $\bx_1,\bx_2,\dots$ be a sequence in $\prod X_\alpha$. Show $\bx_n\to\bx$ iff $\pi_\alpha(\bx_n)
+\to\pi_\alpha(\bx)$ for each $\alpha$. Is this true in the box topology? \emph{Check:} no. In $\Rw$,
+$\bx_n=(\tfrac1n,\tfrac1n,\dots)$ converges coordinatewise to $\mathbf 0$, but no $\bx_n$ lies in the
+box neighborhood $\prod_k(-\tfrac1k,\tfrac1k)$ of $\mathbf0$.
+\end{gap}
+
+\begin{gap}[Closure of $\Rinf$ (= Book Ex.~7, \S19)]\label{gap:Rinf}
+Let $\Rinf\subset\Rw$ be the sequences that are ``eventually zero'' ($x_i\ne0$ for only finitely many
+$i$). What is its closure in $\Rw$ in the box and product topologies? \emph{Check:} product: all of
+$\Rw$ (a basis element restricts finitely many coordinates; set the rest to $0$). Box: $\Rinf$ itself.
+If $\bx$ has infinitely many $x_i\ne0$, the box neighborhood $\prod U_i$ with $U_i=(\tfrac12x_i,
+\tfrac32x_i)$ (or the reversed interval) for $x_i\ne0$ and $U_i=\R$ otherwise misses $\Rinf$.
+\end{gap}
+
+\begin{gap}[Affine maps of $\Rw$ (= Book Ex.~8, \S19)]\label{gap:affine}
+Given $(a_i)$, $(b_i)$ with $a_i>0$, define $h(\bx)=(a_1x_1+b_1,a_2x_2+b_2,\dots)$. Show that $h$ is a
+homeomorphism of $\Rw$ (product topology). What happens for the box topology? \emph{Check:} also a
+homeomorphism: each coordinate map $x\mapsto a_ix+b_i$ is a homeomorphism of $\R$, and $h$ carries
+$\prod U_i$ to $\prod(a_iU_i+b_i)$; the inverse has the same form with $1/a_i$, $-b_i/a_i$.
+(Contrast Book Ex.~7 of \S20.)
+\end{gap}
+
+\begin{gap}[Choice and products (= Book Ex.~9, \S19)]\label{gap:choice}
+Show that the axiom of choice is equivalent to: for every indexed family $\{A_\alpha\}_{\alpha\in J}$ of
+nonempty sets with $J\ne\varnothing$, the product $\prod_{\alpha\in J}A_\alpha$ is nonempty. (The book
+prints ``$J\ne0$''.) \emph{Hint:} an element of the product \emph{is} a choice function
+$J\to\bigcup A_\alpha$. Conversely, given a collection $\cA$ of disjoint nonempty sets, index it by
+itself.
+\end{gap}
+
+\begin{gap}[The initial topology (= Book Ex.~10, \S19)]\label{gap:initial}
+Let $A$ be a set and $f_\alpha:A\to X_\alpha$ functions into spaces, $\alpha\in J$.
+\begin{enumerate}[(a)]
+\item Show there is a unique coarsest topology $\T$ on $A$ making every $f_\alpha$ continuous.
+\item Show $\cS=\bigcup_\beta\cS_\beta$, $\cS_\beta=\{f_\beta^{-1}(U_\beta)\mid U_\beta\text{ open in }
+X_\beta\}$, is a subbasis for $\T$.
+\item Show $g:Y\to A$ is continuous relative to $\T$ iff each $f_\alpha\circ g$ is continuous.
+\item Let $f:A\to\prod X_\alpha$, $f(a)=(f_\alpha(a))$, and $Z=f(A)$ as a subspace. Show $f$ maps each
+element of $\T$ to an open set of $Z$. \emph{Hint:} $f^{-1}(\pi_\beta^{-1}(U))=f_\beta^{-1}(U)$, and
+$f(f^{-1}(W))=W\cap Z$. (So if $f$ is injective, it is an imbedding of $(A,\T)$.)
+\end{enumerate}
+Theorem~19.6 and the product topology are the case $A=\prod X_\alpha$, $f_\alpha=\pi_\alpha$.
+\end{gap}
+
+%======================================================================
+\section{The metric topology (\S20)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:dists}
+In $\R^2$, compute the euclidean, square and taxicab ($d'$ of Book Ex.~1) distances between $(0,0)$
+and $(3,4)$, and check $\rho\le d\le\sqrt2\,\rho$.
+\end{warmup}
+\begin{warmup}\label{wu:discmetric}
+For the discrete metric ($d(x,y)=1$ if $x\ne y$), describe $B(x,\tfrac12)$, $B(x,1)$, $B(x,2)$.
+\end{warmup}
+\begin{warmup}\label{wu:dbar}
+With $d(x,y)=|x-y|$ on $\R$, compute $\dbar(0,0.3)$, $\dbar(0,5)$, $\diam_{\dbar}\R$,
+$\diam_{\dbar}[0,\tfrac12]$. Describe $B_{\dbar}(0,2)$.
+\end{warmup}
+\begin{warmup}\label{wu:rhobarD}
+In $\Rw$, with $\mathbf0=(0,0,\dots)$, compute $\rhobar(\mathbf0,\bx)$ and $D(\mathbf0,\bx)$ for
+$\bx=(1,1,1,\dots)$, $\bx=(1,\tfrac12,\tfrac13,\dots)$, $\bx=(n)_n=(1,2,3,\dots)$, and $\bx=5e_k$ (the
+sequence with $5$ in place $k$ and $0$ elsewhere).
+\end{warmup}
+\begin{warmup}[= Book Ex.~4, \S20]\label{wu:threetops}
+Consider the product, uniform and box topologies on $\Rw$.
+(a) In which are these maps $\R\to\Rw$ continuous: $f(t)=(t,2t,3t,\dots)$, $g(t)=(t,t,t,\dots)$,
+$h(t)=(t,\tfrac12t,\tfrac13t,\dots)$?
+(b) In which do these sequences converge?
+$\mathbf w_n$: $\mathbf w_1=(1,1,1,1,\dots)$, $\mathbf w_2=(0,2,2,2,\dots)$, $\mathbf w_3=(0,0,3,3,
+\dots)$, \dots;
+$\bx_n$: $\bx_1=(1,1,1,1,\dots)$, $\bx_2=(0,\tfrac12,\tfrac12,\tfrac12,\dots)$,
+$\bx_3=(0,0,\tfrac13,\tfrac13,\dots)$, \dots;
+$\by_n$: $\by_1=(1,0,0,0,\dots)$, $\by_2=(\tfrac12,\tfrac12,0,0,\dots)$,
+$\by_3=(\tfrac13,\tfrac13,\tfrac13,0,\dots)$, \dots;
+$\bz_n$: $\bz_1=(1,1,0,0,\dots)$, $\bz_2=(\tfrac12,\tfrac12,0,0,\dots)$,
+$\bz_3=(\tfrac13,\tfrac13,0,0,\dots)$, \dots.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (metric, $\eps$-ball)}
+A \emph{metric} on $X$ is a function $d:X\times X\to\R$ with
+\begin{enumerate}[(1)]
+\item $d(x,y)\ge0$ for all $x,y$, with equality iff $x=y$;
+\item $d(x,y)=d(y,x)$;
+\item (triangle inequality) $d(x,y)+d(y,z)\ge d(x,z)$.
+\end{enumerate}
+$d(x,y)$ is the \emph{distance} from $x$ to $y$. For $\eps>0$, $B_d(x,\eps)=\{y\mid d(x,y)<\eps\}$ is
+the \emph{$\eps$-ball centered at $x$} (written $B(x,\eps)$ when $d$ is understood).
+\end{defn}
+
+\begin{defn}{Definition (metric topology)}
+The $\eps$-balls $B_d(x,\eps)$, $x\in X$, $\eps>0$, form a basis for a topology on $X$, the
+\emph{metric topology induced by $d$}.
+\end{defn}
+\begin{outline}
+Condition~(1): $x\in B(x,\eps)$. Recentering: if $y\in B(x,\eps)$, let $\delta=\eps-d(x,y)>0$; then
+$B(y,\delta)\subset B(x,\eps)$, because $d(y,z)<\delta$ gives $d(x,z)\le d(x,y)+d(y,z)<\eps$
+(Figure~20.1). Condition~(2): for $y\in B_1\cap B_2$, recenter in each and take the smaller radius.
+Consequently: \emph{$U$ is open in the metric topology iff for each $y\in U$ there is $\delta>0$ with
+$B_d(y,\delta)\subset U$} \gapref{gap:metricbasis}.
+\end{outline}
+
+\textbf{Example 1 of \S20.} $d(x,y)=1$ for $x\ne y$, $d(x,x)=0$ is a metric inducing the discrete
+topology ($B(x,1)=\{x\}$).
+
+\textbf{Example 2 of \S20.} The standard metric $d(x,y)=|x-y|$ on $\R$ induces the order topology:
+$(a,b)=B(x,\eps)$ with $x=(a+b)/2$, $\eps=(b-a)/2$, and $B(x,\eps)=(x-\eps,x+\eps)$.
+
+\begin{defn}{Definition (metrizable, metric space)}
+A space $X$ is \emph{metrizable} if some metric $d$ on $X$ induces its topology. A \emph{metric space}
+is a metrizable space with a specific such metric.
+\end{defn}
+Metrizability is highly desirable; conditions for it are found in Chapter~4 (Urysohn metrization
+theorem) and Chapter~6. Here: $\R^n$ and $\Rw$ are metrizable. Properties that depend on the metric
+are not topological, e.g.:
+
+\begin{defn}{Definition (bounded, diameter)}
+In a metric space $(X,d)$, $A\subset X$ is \emph{bounded} if there is $M$ with $d(a_1,a_2)\le M$ for all
+$a_1,a_2\in A$. If $A$ is bounded and nonempty, $\diam A=\sup\{d(a_1,a_2)\mid a_1,a_2\in A\}$.
+\end{defn}
+
+\begin{result}{Theorem 20.1}
+Let $X$ be a metric space with metric $d$. Define $\dbar:X\times X\to\R$ by
+$\dbar(x,y)=\min\{d(x,y),1\}$. Then $\dbar$ is a metric that induces the same topology as $d$.
+\end{result}
+$\dbar$ is the \emph{standard bounded metric} corresponding to $d$; every set is bounded in it.
+\begin{outline}
+Conditions (1), (2) are trivial. Triangle inequality: if $d(x,y)\ge1$ or $d(y,z)\ge1$, the right side
+of $\dbar(x,z)\le\dbar(x,y)+\dbar(y,z)$ is $\ge1\ge$ the left side; otherwise $d(x,z)\le d(x,y)+
+d(y,z)=\dbar(x,y)+\dbar(y,z)$ and $\dbar(x,z)\le d(x,z)$. In any metric space the $\eps$-balls with
+$\eps<1$ form a basis, and these are the same for $d$ and $\dbar$ \gapref{gap:thm201}.
+\end{outline}
+
+\begin{defn}{Definition (norm, euclidean metric, square metric)}
+For $\bx=(x_1,\dots,x_n)\in\R^n$, the \emph{norm} is $\|\bx\|=(x_1^2+\dots+x_n^2)^{1/2}$, the
+\emph{euclidean metric} is $d(\bx,\by)=\|\bx-\by\|=[(x_1-y_1)^2+\dots+(x_n-y_n)^2]^{1/2}$, and the
+\emph{square metric} is $\rho(\bx,\by)=\max\{|x_1-y_1|,\dots,|x_n-y_n|\}$.
+\end{defn}
+That $d$ is a metric is Book Ex.~9 (Ex.~\ref{gap:euclid}). For $\rho$: $|x_i-z_i|\le|x_i-y_i|+
+|y_i-z_i|\le\rho(\bx,\by)+\rho(\by,\bz)$ for each $i$, then take the max. On $\R=\R^1$ both are the
+standard metric; in $\R^2$ their balls are disks and squares.
+
+\begin{result}{Lemma 20.2}
+Let $d$ and $d'$ be two metrics on the set $X$; let $\T$ and $\T'$ be the topologies they induce,
+respectively. Then $\T'$ is finer than $\T$ if and only if for each $x$ in $X$ and each $\eps>0$, there
+exists a $\delta>0$ such that $B_{d'}(x,\delta)\subset B_d(x,\eps)$.
+\end{result}
+\begin{outline}
+If $\T'\supset\T$: Lemma~13.3 gives a basis element $B'$ of $\T'$ with $x\in B'\subset B_d(x,\eps)$,
+and $B'$ contains a $d'$-ball centered at $x$ (recentering). Conversely, given a basis element $B$ of
+$\T$ containing $x$, find $B_d(x,\eps)\subset B$ and then $B_{d'}(x,\delta)\subset B_d(x,\eps)$; apply
+Lemma~13.3 \gapref{gap:lem202}.
+\end{outline}
+
+\begin{result}{Theorem 20.3}
+The topologies on $\R^n$ induced by the euclidean metric $d$ and the square metric $\rho$ are the same
+as the product topology on $\R^n$.
+\end{result}
+\begin{outline}
+$\rho(\bx,\by)\le d(\bx,\by)\le\sqrt n\,\rho(\bx,\by)$, so $B_d(\bx,\eps)\subset B_\rho(\bx,\eps)$ and
+$B_\rho(\bx,\eps/\sqrt n)\subset B_d(\bx,\eps)$; by Lemma~20.2 the two metric topologies agree. Given a
+product basis element $B=\prod(a_i,b_i)\ni\bx$, choose $\eps_i$ with $(x_i-\eps_i,x_i+\eps_i)\subset
+(a_i,b_i)$ and $\eps=\min\eps_i$; then $B_\rho(\bx,\eps)\subset B$: the $\rho$-topology is finer.
+Conversely $B_\rho(\bx,\eps)=\prod(x_i-\eps,x_i+\eps)$ is a product basis element
+\gapref{gap:thm203}.
+\end{outline}
+
+For $\Rw$, $[\sum(x_i-y_i)^2]^{1/2}$ and $\sup|x_n-y_n|$ need not be finite; replacing $|x-y|$ by
+$\dbar$ fixes the second.
+
+\begin{defn}{Definition (uniform metric, uniform topology)}
+For an index set $J$ and $\bx=(x_\alpha)$, $\by=(y_\alpha)$ in $\R^J$, let
+$\rhobar(\bx,\by)=\sup\{\dbar(x_\alpha,y_\alpha)\mid\alpha\in J\}$, $\dbar$ the standard bounded
+metric on $\R$. $\rhobar$ is a metric, the \emph{uniform metric} on $\R^J$; it induces the
+\emph{uniform topology}.
+\end{defn}
+
+\begin{result}{Theorem 20.4}
+The uniform topology on $\R^J$ is finer than the product topology and coarser than the box topology;
+these three topologies are all different if $J$ is infinite.
+\end{result}
+\begin{outline}
+Given $\bx$ and a product basis element $\prod U_\alpha\ni\bx$ with $U_\alpha\ne\R$ only for
+$\alpha_1,\dots,\alpha_n$, choose $\eps_i$ so that the $\eps_i$-ball about $x_{\alpha_i}$ in the
+$\dbar$ metric lies in $U_{\alpha_i}$, and $\eps=\min\eps_i$; then $B_{\rhobar}(\bx,\eps)\subset\prod
+U_\alpha$. On the other hand, the box neighborhood $U=\prod(x_\alpha-\tfrac12\eps,x_\alpha+\tfrac12
+\eps)$ lies in $B=B_{\rhobar}(\bx,\eps)$, since $\rhobar(\bx,\by)\le\tfrac12\eps$ for $\by\in U$. That
+the three topologies differ is left to the exercises \gapref{gap:thm204}.
+\end{outline}
+For infinite $J$, $\R^J$ is metrizable (box or product) only when $J$ is countable and $\R^J$ has the
+product topology (``as we shall see'': Theorem~20.5 and Examples 1--2 of \S21).
+
+\begin{result}{Theorem 20.5}
+Let $\dbar(a,b)=\min\{|a-b|,1\}$ be the standard bounded metric on $\R$. If $\bx$ and $\by$ are two
+points of $\Rw$, define $D(\bx,\by)=\sup\{\dbar(x_i,y_i)/i\}$. Then $D$ is a metric that induces the
+product topology on $\Rw$.
+\end{result}
+\begin{outline}
+Triangle inequality: $\dbar(x_i,z_i)/i\le\dbar(x_i,y_i)/i+\dbar(y_i,z_i)/i\le D(\bx,\by)+D(\by,\bz)$ for
+all $i$; take the sup. Metric-open $\Rightarrow$ product-open: given $B_D(\bx,\eps)\subset U$, choose
+$N$ with $1/N<\eps$ and $V=(x_1-\eps,x_1+\eps)\times\dots\times(x_N-\eps,x_N+\eps)\times\R\times\cdots$.
+Since $\dbar(x_i,y_i)/i\le1/N$ for $i\ge N$, $D(\bx,\by)\le\max\{\dbar(x_1,y_1)/1,\dots,
+\dbar(x_N,y_N)/N,1/N\}<\eps$ for $\by\in V$. Product-open $\Rightarrow$ metric-open: for a basis
+element $\prod U_i$ with $U_i\ne\R$ only for $i=\alpha_1,\dots,\alpha_n$, choose $\eps_i\le1$ with
+$(x_i-\eps_i,x_i+\eps_i)\subset U_i$ and $\eps=\min\{\eps_i/i\}$; if $D(\bx,\by)<\eps$ then
+$\dbar(x_i,y_i)<\eps_i\le1$, so $|x_i-y_i|<\eps_i$ \gapref{gap:thm205}.
+\end{outline}
+
+\begin{gap}[The metric topology]\label{gap:metricbasis}
+\begin{enumerate}[(a)]
+\item Prove the recentering claim and condition~(2) carefully.
+\item Prove the boxed characterization of open sets, both directions.
+\item (Examples 1, 2) Check that the discrete metric is a metric and induces the discrete topology,
+and that $(a,b)=B((a+b)/2,(b-a)/2)$.
+\item Show that a closed ball $\{y\mid d(x,y)\le\eps\}$ is closed, and that the closure of $B(x,\eps)$
+can be strictly smaller than the closed ball (discrete metric, $\eps=1$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 20.1]\label{gap:thm201}
+\begin{enumerate}[(a)]
+\item Why are conditions (1) and (2) for $\dbar$ trivial?
+\item Prove that in any metric space the balls of radius $<1$ form a basis (Lemma~13.2 with
+recentering), and that $B_d(x,\eps)=B_{\dbar}(x,\eps)$ for $\eps\le1$.
+\item Show boundedness is not a topological property: $\R$ is unbounded in $d$ and bounded in
+$\dbar$, with the same topology.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 20.2]\label{gap:lem202}
+\begin{enumerate}[(a)]
+\item Where is recentering used in the first half?
+\item Show that two metrics induce the same topology iff the $\delta$-$\eps$ condition holds both ways.
+Deduce that $d$ and $2d$, or $d$ and $\dbar$, are topologically equivalent.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 20.3]\label{gap:thm203}
+\begin{enumerate}[(a)]
+\item Prove $\rho\le d\le\sqrt n\,\rho$ (``simple algebra''): $\max|u_i|^2\le\sum u_i^2\le n\max
+|u_i|^2$.
+\item Check $B_\rho(\bx,\eps)\subset\prod(a_i,b_i)$ for $\eps=\min\eps_i$ (``as you can readily
+check''), and $B_\rho(\bx,\eps)=\prod(x_i-\eps,x_i+\eps)$.
+\item Why does showing that $B_\rho(\bx,\eps)$ is itself a product basis element prove that the
+product topology is finer than the $\rho$-topology?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 20.4 (includes Book Ex.~6, \S20)]\label{gap:thm204}
+\begin{enumerate}[(a)]
+\item Check that $\rhobar$ is a metric.
+\item In the first half, why can we choose $\eps_i$, and why does $\rhobar(\bx,\bz)<\eps$ put $\bz$ in
+$\prod U_\alpha$? In the second half, the book only shows the ball centered at $\bx$ contains a box
+neighborhood of $\bx$. Why is that enough (recentering)?
+\item (Three different topologies for infinite $J$.) Use a countably infinite subset
+$\{\alpha_1,\alpha_2,\dots\}\subset J$. Product $\ne$ uniform: $B_{\rhobar}(\mathbf0,\tfrac12)$
+contains no product basis element about $\mathbf0$. Uniform $\ne$ box: the box set $\prod U_\alpha$
+with $U_{\alpha_n}=(-\tfrac1n,\tfrac1n)$ and $U_\alpha=\R$ otherwise contains no $\rhobar$-ball about
+$\mathbf0$.
+\item (= Book Ex.~6, \S20) In $\Rw$, for $0<\eps<1$ let $U(\bx,\eps)=\prod_n(x_n-\eps,x_n+\eps)$.
+Show: $U(\bx,\eps)\ne B_{\rhobar}(\bx,\eps)$; $U(\bx,\eps)$ is not open in the uniform topology; and
+$B_{\rhobar}(\bx,\eps)=\bigcup_{\delta<\eps}U(\bx,\delta)$. \emph{Hint:} $\by$ with
+$y_n=x_n+\eps(1-\tfrac1n)$ lies in $U(\bx,\eps)$ but $\rhobar(\bx,\by)=\eps$, and no $\rhobar$-ball about
+$\by$ lies in $U(\bx,\eps)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 20.5]\label{gap:thm205}
+\begin{enumerate}[(a)]
+\item Why is $D(\bx,\by)$ finite, and why is $D(\bx,\by)=0$ only for $\bx=\by$?
+\item In the first half, why is the maximum of the finitely many listed quantities $<\eps$ when
+$\by\in V$? Why does the bound $\dbar(x_i,y_i)/i\le1/N$ hold for $i\ge N$?
+\item In the second half, why is $\eps_i\le1$ needed? (So that $\dbar(x_i,y_i)<\eps_i$ implies
+$|x_i-y_i|<\eps_i$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Taxicab and $p$-metrics (= Book Ex.~1, \S20)]\label{gap:pmetric}
+\begin{enumerate}[(a)]
+\item In $\R^n$, show $d'(\bx,\by)=|x_1-y_1|+\dots+|x_n-y_n|$ is a metric inducing the usual topology
+($\rho\le d'\le n\rho$). Sketch its basis elements for $n=2$. \emph{Check:} diamonds (squares rotated
+by $45^\circ$).
+\item For $p\ge1$, assume $d'(\bx,\by)=[\sum|x_i-y_i|^p]^{1/p}$ is a metric; show it induces the usual
+topology ($\rho\le d'\le n^{1/p}\rho$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The dictionary order plane is metrizable (= Book Ex.~2, \S20)]\label{gap:dictmetric}
+Show $\R\times\R$ in the dictionary order topology is metrizable. \emph{Check:}
+$d(x_1\times y_1,x_2\times y_2)=1$ if $x_1\ne x_2$ and $\min\{|y_1-y_2|,1\}$ if $x_1=x_2$; its balls of
+radius $<1$ are the vertical intervals (Ex.~\ref{gap:dict}).
+\end{gap}
+
+\begin{gap}[The metric is continuous (= Book Ex.~3, \S20)]\label{gap:dcont}
+Let $(X,d)$ be a metric space.
+\begin{enumerate}[(a)]
+\item Show $d:X\times X\to\R$ is continuous. \emph{Hint:} $|d(x,y)-d(x_0,y_0)|\le d(x,x_0)+d(y,y_0)$.
+\item Let $X'$ be the same set with another topology. Show that if $d:X'\times X'\to\R$ is continuous,
+the topology of $X'$ is finer than that of $X$. \emph{Hint:} $y\mapsto d(x,y)$ is continuous on $X'$
+(Ex.~\ref{gap:separate}(a)), so $B_d(x,\eps)$ is open in $X'$.
+\end{enumerate}
+So the metric topology is the coarsest topology in which $d$ is continuous.
+\end{gap}
+
+\begin{gap}[$\Rinf$ in the uniform topology (= Book Ex.~5, \S20)]\label{gap:Rinfunif}
+What is the closure of $\Rinf$ in $\Rw$ in the uniform topology? \emph{Check:} the set $c_0$ of
+sequences converging to $0$. If $x_n\to0$, truncating after the place where $|x_n|<\eps$ forever gives a
+point of $\Rinf$ within $\eps$; if $x_n\not\to0$, there are $\eps>0$ and infinitely many $n$ with
+$|x_n|\ge\eps$, and then $\rhobar(\bx,\by)\ge\min(\eps,1)$ for all $\by\in\Rinf$.
+\end{gap}
+
+\begin{gap}[Affine maps in the uniform topology (= Book Ex.~7, \S20)]\label{gap:affineunif}
+For $h$ of Book Ex.~8 of \S19 and $\Rw$ with the uniform topology: when is $h$ continuous? a
+homeomorphism? \emph{Check:} continuous iff $(a_i)$ is bounded; a homeomorphism iff both $(a_i)$ and
+$(1/a_i)$ are bounded; $(b_i)$ is arbitrary (translations are isometries of $\rhobar$). If $a_i\le M$
+with $M\ge1$, then $\dbar(a_iu,a_iv)\le M\dbar(u,v)$; if $(a_i)$ is unbounded, $\by=(\delta,\delta,
+\dots)$ is $\delta$-close to $\mathbf0$ but $\rhobar(h(\by),h(\mathbf0))=1$.
+\end{gap}
+
+\begin{gap}[The euclidean metric (= Book Ex.~9, \S20)]\label{gap:euclid}
+For $\bx,\by\in\R^n$, $c\in\R$ define $\bx+\by$, $c\bx$ and $\bx\cdot\by=x_1y_1+\dots+x_ny_n$.
+\begin{enumerate}[(a)]
+\item Show $\bx\cdot(\by+\bz)=\bx\cdot\by+\bx\cdot\bz$.
+\item Show $|\bx\cdot\by|\le\|\bx\|\|\by\|$. \emph{Hint:} for $\bx,\by\ne0$ let $a=1/\|\bx\|$,
+$b=1/\|\by\|$ and use $\|a\bx\pm b\by\|\ge0$.
+\item Show $\|\bx+\by\|\le\|\bx\|+\|\by\|$. \emph{Hint:} expand $(\bx+\by)\cdot(\bx+\by)$ and apply (b).
+\item Verify that $d$ is a metric.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\ell^2$ (= Book Ex.~10, \S20)]\label{gap:l2}
+Let $X\subset\Rw$ be the sequences with $\sum x_i^2$ convergent (series facts: Book Ex.~11 of \S21).
+\begin{enumerate}[(a)]
+\item If $\bx,\by\in X$, $\sum|x_iy_i|$ converges (partial sums bounded by Ex.~\ref{gap:euclid}(b)).
+\item If $\bx,\by\in X$ and $c\in\R$, then $\bx+\by$, $c\bx\in X$.
+\item $d(\bx,\by)=[\sum_{i=1}^\infty(x_i-y_i)^2]^{1/2}$ is a well-defined metric on $X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Four topologies on $\ell^2$ (= Book Ex.~8, \S20)]\label{gap:l2tops}
+On $X$ of Ex.~\ref{gap:l2} consider the topologies inherited from the box, uniform and product
+topologies of $\Rw$, and the \emph{$\ell^2$-topology} of $d$.
+\begin{enumerate}[(a)]
+\item Show: box $\supset$ $\ell^2$ $\supset$ uniform. \emph{Hint:} $\dbar(x_i,y_i)\le|x_i-y_i|\le
+d(\bx,\by)$; for box $\supset\ell^2$, the box neighborhood $\prod(x_i-\eps/2^i,x_i+\eps/2^i)$ lies in
+$B_d(\bx,\eps)$.
+\item Show the four topologies on $\Rinf$ are distinct. \emph{Check:} $e_n/n\to\mathbf0$ in $\ell^2$
+but not in the box topology; $\tfrac1{\sqrt n}(e_1+\dots+e_n)$ tends to $\mathbf0$ uniformly but has
+$\ell^2$-norm $1$; $e_n\to\mathbf0$ in the product topology but not uniformly.
+\item Compare the four topologies on the Hilbert cube $H=\prod_n[0,1/n]$. \emph{Check:} on $H$ the
+product, uniform and $\ell^2$ topologies coincide and the box topology is strictly finer. (Given $\eps$,
+choose $N$ with $\sum_{n>N}1/n^2<\eps^2/2$ and control the first $N$ coordinates.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A bounded metric (= Book Ex.~11, \S20)]\label{gap:dover1d}
+Show that if $d$ is a metric for $X$, then $d'(x,y)=d(x,y)/(1+d(x,y))$ is a bounded metric giving the
+topology of $X$. \emph{Hint:} $f(x)=x/(1+x)$ is increasing and concave; show $f(a+b)-f(b)\le f(a)$ for
+$a,b\ge0$ (mean value theorem: $f'$ is decreasing), so $d'(x,z)\le f(d(x,y)+d(y,z))\le d'(x,y)+d'(y,z)$.
+For the topology, $B_{d'}(x,\eps)=B_d(x,\eps/(1-\eps))$ for $\eps<1$. (The book's hint says $x>0$;
+$a,b\ge0$ is what is used.)
+\end{gap}
+
+%======================================================================
+\section{The metric topology, continued (\S21)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:epsdelta}
+For $f(x)=3x+1$ on $\R$, find $\delta$ in terms of $\eps$ (Theorem~21.1). For $f(x)=x^2$ at $x_0=2$ and
+$\eps=0.1$, show that $\delta=\min(1,\eps/5)$ works.
+\end{warmup}
+\begin{warmup}[= Book Ex.~6, \S21]\label{wu:xn}
+Let $f_n(x)=x^n$ on $[0,1]$. Show $(f_n(x))$ converges for each $x$; find the limit function $f$; show
+$(f_n)$ does not converge uniformly.
+\end{warmup}
+\begin{warmup}[= Book Ex.~9, \S21]\label{wu:bump}
+Let $f_n(x)=1/(n^3[x-(1/n)]^2+1)$ (Figure~21.1: a bump of height $1$ at $x=1/n$, with
+$f_n(0)=1/(n+1)$) and $f=0$. Show $f_n(x)\to f(x)$ for each $x$, but not uniformly. (So the converse
+of Theorem~21.6 fails.) Compute $\sup_x|f_n(x)-f(x)|$.
+\end{warmup}
+\begin{warmup}\label{wu:seqlemma}
+Give a sequence in $\Q$ converging to $\sqrt2$, a sequence in $(0,1)$ converging to $0$, and a sequence
+in $K$ converging to $0$. Is $0$ the limit of a sequence in $\Zp$?
+\end{warmup}
+\begin{warmup}\label{wu:unif}
+Decide whether $f_n\to0$ uniformly: (i) $f_n(x)=x/n$ on $[0,1]$; (ii) $f_n(x)=x/n$ on $\R$;
+(iii) $f_n(x)=\sin(nx)/n$ on $\R$; (iv) $f_n(x)=nx(1-x)^n$ on $[0,1]$.
+\end{warmup}
+\begin{warmup}\label{wu:Mtest}
+Use the Weierstrass M-test (Book Ex.~11(d)) to show $\sum_{i\ge1}\sin(ix)/i^2$ converges uniformly on
+$\R$; give the bound $r_n$ for $|s(x)-s_n(x)|$ with $n=10$ (estimate $\sum_{i>10}1/i^2$ by an integral).
+\end{warmup}
+\end{warmups}
+
+The section opens (p.~129) with several claims:
+\emph{subspaces}: if $d$ is a metric for $X$ and $A\subset X$, then $d|A\times A$ is a metric for the
+subspace $A$ (Book Ex.~1); \emph{order topologies}: some are metrizable ($\Zp$, $\R$), some are not;
+\emph{Hausdorff}: every metric topology is Hausdorff (for $x\ne y$ let $\eps=\tfrac12d(x,y)$; then
+$B_d(x,\eps)\cap B_d(y,\eps)=\varnothing$); \emph{products}: countable products of metrizable spaces are
+metrizable (Book Ex.~3) \gapref{gap:metricintro}.
+
+\begin{result}{Theorem 21.1}
+Let $f:X\to Y$; let $X$ and $Y$ be metrizable with metrics $d_X$ and $d_Y$, respectively. Then
+continuity of $f$ is equivalent to the requirement that given $x\in X$ and given $\eps>0$, there exists
+$\delta>0$ such that
+\[
+d_X(x,y)<\delta\Longrightarrow d_Y(f(x),f(y))<\eps.
+\]
+(The book drops ``$<\delta$'' in the display.)
+\end{result}
+\begin{outline}
+If $f$ is continuous, $f^{-1}(B(f(x),\eps))$ is open and contains $x$, so it contains some $B(x,\delta)$.
+Conversely, for $V$ open in $Y$ and $x\in f^{-1}(V)$, choose $B(f(x),\eps)\subset V$ and then
+$B(x,\delta)$ with $f(B(x,\delta))\subset B(f(x),\eps)$; so $f^{-1}(V)$ is a union of balls
+\gapref{gap:thm211}.
+\end{outline}
+
+\begin{result}{Lemma 21.2 (The sequence lemma)}
+Let $X$ be a topological space; let $A\subset X$. If there is a sequence of points of $A$ converging to
+$x$, then $x\in\cl A$; the converse holds if $X$ is metrizable.
+\end{result}
+\begin{outline}
+If $x_n\to x$ with $x_n\in A$, every neighborhood of $x$ contains a point of $A$; Theorem~17.5.
+Conversely, with a metric $d$ and $x\in\cl A$, choose $x_n\in B_d(x,1/n)\cap A$. Any open $U\ni x$
+contains some $B_d(x,\eps)$; if $1/N<\eps$, then $x_i\in U$ for $i\ge N$ \gapref{gap:lem212}.
+\end{outline}
+
+\begin{result}{Theorem 21.3}
+Let $f:X\to Y$. If the function $f$ is continuous, then for every convergent sequence $x_n\to x$ in $X$,
+the sequence $f(x_n)$ converges to $f(x)$. The converse holds if $X$ is metrizable.
+\end{result}
+\begin{outline}
+If $f$ is continuous and $V\ni f(x)$ is open, $f^{-1}(V)$ is a neighborhood of $x$, so $x_n\in
+f^{-1}(V)$ for $n\ge N$. Conversely, verify Theorem~18.1(2): if $x\in\cl A$, choose $x_n\in A$ with
+$x_n\to x$ (Lemma~21.2); then $f(x_n)\to f(x)$ with $f(x_n)\in f(A)$, so $f(x)\in\cl{f(A)}$ by the easy
+half of Lemma~21.2. Metrizability of $Y$ is not needed \gapref{gap:thm213}.
+\end{outline}
+
+\begin{defn}{Definition (countable basis at a point, first countability axiom)}
+$X$ has a \emph{countable basis at the point $x$} if there is a countable collection
+$\{U_n\}_{n\in\Zp}$ of neighborhoods of $x$ such that every neighborhood of $x$ contains at least one
+$U_n$. $X$ satisfies the \emph{first countability axiom} if it has a countable basis at each point.
+\end{defn}
+Only the countable collection $B_d(x,1/n)$ was used in Lemma~21.2 and Theorem~21.3, so both hold in
+first-countable spaces: replace $B_d(x,1/n)$ by $B_n=U_1\cap\dots\cap U_n$. Metrizable spaces are first
+countable; not conversely (Chapter~4) \gapref{gap:thm213}.
+
+\begin{result}{Lemma 21.4}
+The addition, subtraction, and multiplication operations are continuous functions from $\R\times\R$
+into $\R$; and the quotient operation is a continuous function from $\R\times(\R-\{0\})$ into $\R$.
+\end{result}
+A standard $\eps$-$\delta$ argument, outlined in Book Ex.~12 (Ex.~\ref{gap:algops}).
+
+\begin{result}{Theorem 21.5}
+If $X$ is a topological space, and if $f,g:X\to\R$ are continuous functions, then $f+g$, $f-g$, and
+$f\cdot g$ are continuous. If $g(x)\ne0$ for all $x$, then $f/g$ is continuous.
+\end{result}
+\begin{outline}
+$h(x)=f(x)\times g(x)$ is continuous $X\to\R\times\R$ (Theorem~18.4), and $f+g$ is $h$ followed by
+$+:\R\times\R\to\R$. Similarly for $f-g$, $f\cdot g$, $f/g$ \gapref{gap:thm215}.
+\end{outline}
+
+\begin{defn}{Definition (uniform convergence)}
+Let $f_n:X\to Y$ be functions from a set $X$ to a metric space $(Y,d)$. $(f_n)$ \emph{converges
+uniformly} to $f:X\to Y$ if for every $\eps>0$ there is $N$ with $d(f_n(x),f(x))<\eps$ for all $n>N$
+and all $x\in X$. (This depends on the metric, not only the topology of $Y$.)
+\end{defn}
+
+\begin{result}{Theorem 21.6 (Uniform limit theorem)}
+Let $f_n:X\to Y$ be a sequence of continuous functions from the topological space $X$ to the metric
+space $Y$. If $(f_n)$ converges uniformly to $f$, then $f$ is continuous.
+\end{result}
+\begin{outline}
+Let $V$ be open, $x_0\in f^{-1}(V)$, $y_0=f(x_0)$; choose $\eps$ with $B(y_0,\eps)\subset V$. Choose $N$
+with $d(f_n(x),f(x))<\eps/3$ for all $n\ge N$ and all $x$; choose a neighborhood $U$ of $x_0$ with
+$f_N(U)\subset B(f_N(x_0),\eps/3)$. For $x\in U$:
+$d(f(x),f_N(x))<\eps/3$, $d(f_N(x),f_N(x_0))<\eps/3$, $d(f_N(x_0),f(x_0))<\eps/3$; add
+\gapref{gap:ult}.
+\end{outline}
+Remark: $f_n\to f$ uniformly iff $f_n\to f$ in the metric space $(\R^X,\rhobar)$ (Book Ex.~7).
+
+\textbf{Example 1 of \S21.} $\Rw$ in the box topology is not metrizable: the sequence lemma fails. Let
+$A=\{(x_1,x_2,\dots)\mid x_i>0\text{ for all }i\}$. Then $\mathbf0\in\cl A$: a box basis element
+$\prod(a_i,b_i)\ni\mathbf0$ contains $(\tfrac12b_1,\tfrac12b_2,\dots)\in A$. But no sequence in $A$
+converges to $\mathbf0$: if $\mathbf a_n=(x_{1n},x_{2n},\dots)\in A$, the box neighborhood
+$B'=(-x_{11},x_{11})\times(-x_{22},x_{22})\times\cdots$ of $\mathbf0$ contains no $\mathbf a_n$, since
+the $n$th coordinate $x_{nn}$ of $\mathbf a_n$ is not in $(-x_{nn},x_{nn})$ (a diagonal argument)
+\gapref{gap:nonmetr}.
+
+\textbf{Example 2 of \S21.} An uncountable product $\R^J$ (product topology) is not metrizable. Let
+$A=\{(x_\alpha)\mid x_\alpha=1\text{ for all but finitely many }\alpha\}$. $\mathbf0\in\cl A$: a basis
+element $\prod U_\alpha\ni\mathbf0$ has $U_\alpha\ne\R$ only for $\alpha_1,\dots,\alpha_n$; the point
+with $x_\alpha=0$ there and $1$ elsewhere is in $A\cap\prod U_\alpha$. But if $\mathbf a_n\in A$, let
+$J_n$ be the finite set of indices where $\mathbf a_n$ has coordinate $\ne1$; $\bigcup J_n$ is
+countable, so some $\beta\notin\bigcup J_n$; then $\pi_\beta^{-1}((-1,1))$ is a neighborhood of
+$\mathbf0$ containing no $\mathbf a_n$ \gapref{gap:nonmetr}.
+
+\begin{gap}[The opening claims of \S21 (includes Book Ex.~1, \S21)]\label{gap:metricintro}
+\begin{enumerate}[(a)]
+\item (= Book Ex.~1, \S21) If $d$ is a metric for the topology of $X$ and $A\subset X$, show
+$d|A\times A$ is a metric for the subspace topology on $A$: $B_{d|A}(a,\eps)=B_d(a,\eps)\cap A$, and use
+Lemma~16.1 with recentering.
+\item Prove that metric spaces are Hausdorff (triangle inequality with $\eps=\tfrac12d(x,y)$).
+\item Deduce that a space that is not Hausdorff (finite complement topology on $\R$, the space of
+Figure~17.3) is not metrizable.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 21.1]\label{gap:thm211}
+\begin{enumerate}[(a)]
+\item Write the $\eps$-$\delta$ condition as $f(B(x,\delta))\subset B(f(x),\eps)$, and redo both
+directions in that form.
+\item Show the condition at a single $x$ is equivalent to continuity at $x$ (Theorem~18.1(4)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 21.2]\label{gap:lem212}
+\begin{enumerate}[(a)]
+\item Why is $B_d(x,1/n)\cap A\ne\varnothing$? Which form of the axiom of choice selects the $x_n$?
+\item Why does $1/N<\eps$ give $x_i\in B_d(x,\eps)$ for $i\ge N$?
+\item Show the converse fails in general: in Example~1 or~2 above, or in $\R$ with the countable
+complement topology, where $\cl{(0,1)}=\R$ but a sequence converges only if it is eventually constant.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 21.3 and first countability]\label{gap:thm213}
+\begin{enumerate}[(a)]
+\item In the converse of Theorem~21.3, which criterion of continuity (Theorem~18.1) is verified?
+\item If $\{U_n\}$ is a countable basis at $x$, show $B_n=U_1\cap\dots\cap U_n$ is again a countable
+basis at $x$ with $B_1\supset B_2\supset\cdots$, and that $x_n\in B_n\cap A$ gives $x_n\to x$. Why is
+the nesting needed?
+\item Show a metrizable space is first countable.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 21.5]\label{gap:thm215}
+For $f/g$, $h$ maps into $\R\times(\R-\{0\})$. Which part of Theorem~18.2 lets us restrict the range of
+$h$, and why is $\R\times(\R-\{0\})$ a subspace of $\R\times\R$ with the product topology
+(Theorem~16.3)?
+\end{gap}
+
+\begin{gap}[Filling in Theorem 21.6]\label{gap:ult}
+\begin{enumerate}[(a)]
+\item The definition gives $N$ with the estimate for $n>N$, the proof wants it for $n\ge N$. Fix this
+(replace $N$ by $N+1$).
+\item Why is the $\eps/3$ estimate needed at the single index $N$ only?
+\item Show by example that pointwise convergence is not enough (Warm-up~\ref{wu:xn}).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 1 and 2]\label{gap:nonmetr}
+\begin{enumerate}[(a)]
+\item In Example~1, why does $(\tfrac12b_1,\tfrac12b_2,\dots)$ lie in $B\cap A$? (Use $a_i<0<b_i$.)
+Why does the argument show more: $\Rw$ in the box topology is not first countable?
+\item In Example~2, why is $\bigcup J_n$ countable, and where is ``$J$ uncountable'' used? Show
+similarly that $\R^J$ is not first countable for uncountable $J$.
+\item Deduce from Example~2 and Theorem~20.5 which products $\R^J$ (product topology) are metrizable.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Isometric imbeddings (= Book Ex.~2, \S21)]\label{gap:isometry}
+If $d_Y(f(x_1),f(x_2))=d_X(x_1,x_2)$ for all $x_1,x_2$, show $f:X\to Y$ is an imbedding. (Injective;
+continuous with $\delta=\eps$; and $f^{-1}:f(X)\to X$ is again distance preserving.)
+\end{gap}
+
+\begin{gap}[Products of metric spaces (= Book Ex.~3, \S21)]\label{gap:prodmetric}
+Let $(X_n,d_n)$ be metric spaces, $n\in\Zp$.
+\begin{enumerate}[(a)]
+\item Show $\rho(x,y)=\max\{d_1(x_1,y_1),\dots,d_n(x_n,y_n)\}$ is a metric for $X_1\times\dots\times
+X_n$ (as in Theorem~20.3).
+\item Let $\dbar_i=\min\{d_i,1\}$. Show $D(x,y)=\sup\{\dbar_i(x_i,y_i)/i\}$ is a metric for $\prod
+X_i$ (as in Theorem~20.5). So countable products of metrizable spaces are metrizable.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[First countability of $\Rl$ and $\Io$ (= Book Ex.~4, \S21)]\label{gap:firstcount}
+Show $\Rl$ and the ordered square satisfy the first countability axiom. \emph{Check:} in $\Rl$,
+$\{[x,x+1/n)\}$; in $\Io$, for $0<y<1$ the intervals $(x\times(y-\tfrac1n),x\times(y+\tfrac1n))$; for
+$y=0$, $x>0$: $((x-\tfrac1n)\times\tfrac12,\ x\times\tfrac1n)$ (with $x-\tfrac1n\ge0$); for $y=1$,
+$x<1$: $(x\times(1-\tfrac1n),\ (x+\tfrac1n)\times\tfrac12)$; and $[0\times0,0\times\tfrac1n)$,
+$(1\times(1-\tfrac1n),1\times1]$ at the end points. (This does not imply metrizability; neither space
+is metrizable, as shown later.)
+\end{gap}
+
+\begin{gap}[Limits of sums and products (= Book Ex.~5, \S21)]\label{gap:seqarith}
+\textbf{Theorem.} Let $x_n\to x$ and $y_n\to y$ in $\R$. Then $x_n+y_n\to x+y$, $x_n-y_n\to x-y$,
+$x_ny_n\to xy$, and, provided each $y_n\ne0$ and $y\ne0$, $x_n/y_n\to x/y$. \emph{Hint:} by
+Book Ex.~6 of \S19, $x_n\times y_n\to x\times y$ in $\R^2$; apply Lemma~21.4 and Theorem~21.3.
+\end{gap}
+
+\begin{gap}[Uniform convergence and $\rhobar$ (= Book Ex.~7, \S21)]\label{gap:unifrhobar}
+Let $f_n:X\to\R$ and $\rhobar$ the uniform metric on $\R^X$. Show $f_n\to f$ uniformly iff $f_n\to f$
+in $(\R^X,\rhobar)$. \emph{Hint:} for $\eps<1$, $\rhobar(f_n,f)<\eps$ implies $|f_n(x)-f(x)|<\eps$ for
+all $x$, and $\sup_x|f_n(x)-f(x)|\le\eps/2<1$ implies $\rhobar(f_n,f)\le\eps/2$.
+\end{gap}
+
+\begin{gap}[Uniform convergence along a sequence (= Book Ex.~8, \S21)]\label{gap:fnxn}
+Let $f_n:X\to Y$ be continuous, $Y$ metric, $x_n\to x$ in $X$, and $f_n\to f$ uniformly. Show
+$f_n(x_n)\to f(x)$. \emph{Hint:} $d(f_n(x_n),f(x))\le d(f_n(x_n),f(x_n))+d(f(x_n),f(x))$; use
+Theorem~21.6 and Theorem~21.3 for the second term.
+\end{gap}
+
+\begin{gap}[Closed sets in the plane (= Book Ex.~10, \S21)]\label{gap:closedplane}
+Using the closed-set form of continuity (Theorem~18.1(3)), show that $A=\{x\times y\mid xy=1\}$,
+$S^1=\{x\times y\mid x^2+y^2=1\}$ and $B^2=\{x\times y\mid x^2+y^2\le1\}$ (the closed \emph{unit ball})
+are closed in $\R^2$. ($xy$ and $x^2+y^2$ are continuous by Theorem~21.5; $\{1\}$ and $(-\infty,1]$ are
+closed.)
+\end{gap}
+
+\begin{gap}[Infinite series (= Book Ex.~11, \S21)]\label{gap:series}
+\begin{enumerate}[(a)]
+\item A bounded nondecreasing sequence $(s_n)$ of reals converges (to its supremum; least upper bound
+property).
+\item With $s_n=\sum_{i=1}^na_i$, say $\sum a_i$ converges to $s$ if $s_n\to s$. Show: if $\sum a_i=s$ and
+$\sum b_i=t$, then $\sum(ca_i+b_i)=cs+t$ (Book Ex.~5).
+\item (Comparison test) If $|a_i|\le b_i$ and $\sum b_i$ converges, then $\sum a_i$ converges.
+\emph{Hint:} $\sum|a_i|$ and $\sum c_i$, $c_i=|a_i|+a_i\in[0,2b_i]$, converge by (a); then
+$a_i=c_i-|a_i|$ and (b).
+\item (Weierstrass M-test) For $f_n:X\to\R$ and $s_n(x)=\sum_{i=1}^nf_i(x)$: if $|f_i(x)|\le M_i$ for
+all $x$, $i$, and $\sum M_i$ converges, then $(s_n)$ converges uniformly to a function $s$.
+\emph{Hint:} with $r_n=\sum_{i=n+1}^\infty M_i$, show $|s_k(x)-s_n(x)|\le r_n$ for $k>n$, then
+$|s(x)-s_n(x)|\le r_n$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The algebraic operations (= Book Ex.~12, \S21)]\label{gap:algops}
+Prove Lemma~21.4, using $d(a,b)=|a-b|$ on $\R$ and $\rho((x,y),(x_0,y_0))=\max\{|x-x_0|,|y-y_0|\}$ on
+$\R^2$.
+\begin{enumerate}[(a)]
+\item Addition: given $\eps$, let $\delta=\eps/2$; $d(x+y,x_0+y_0)\le|x-x_0|+|y-y_0|$.
+\item Multiplication: given $(x_0,y_0)$ and $0<\eps<1$, let $3\delta=\eps/(|x_0|+|y_0|+1)$; use
+$d(xy,x_0y_0)\le|x_0||y-y_0|+|y_0||x-x_0|+|x-x_0||y-y_0|$.
+\item Reciprocal $\R-\{0\}\to\R$: show the preimage of every $(a,b)$ is open; five cases according as
+$a$, $b$ are positive, negative or zero. \emph{Check:} e.g.\ for $0<a<b$ the preimage is $(1/b,1/a)$;
+for $a<0<b$ it is $(-\infty,1/a)\cup(1/b,\infty)$; for $a=0<b$ it is $(1/b,\infty)$.
+\item Subtraction and quotient: compose with $(x,y)\mapsto(x,-y)$ and $(x,y)\mapsto(x,1/y)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The quotient topology (\S22, starred)}
+%======================================================================
+The section is starred: it is used throughout Part~II of the book and in some exercises of Part~I.
+Motivation: cut-and-paste constructions. Figure~22.1: a rectangle with opposite edges identified
+(labels $a$, $a$ and $b$, $b$, arrows agreeing) is rolled into a cylinder and then into a torus.
+Figure~22.2: a disc with its whole boundary collapsed to a point becomes a sphere.
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, \S22]\label{wu:abc}
+Let $p:\R\to A=\{a,b,c\}$ be $p(x)=a$ for $x>0$, $b$ for $x<0$, $c$ for $x=0$ (Example~3). Find the
+quotient topology on $A$. Which subsets of $\R$ are saturated with respect to $p$: $(0,1)$,
+$(0,\infty)$, $[0,\infty)$, $(-1,1)$, $\R-\{0\}$?
+\end{warmup}
+\begin{warmup}\label{wu:openclosedmaps}
+Which of these maps are open? closed? quotient maps?
+(i) $\pi_1:\R\times\R\to\R$; (ii) the inclusion $[0,1]\to\R$; (iii) $p$ of Example~1;
+(iv) $x\mapsto x^2$, $\R\to[0,\infty)$; (v) $\exp:\R\to(0,\infty)$.
+\end{warmup}
+\begin{warmup}\label{wu:satur}
+For $g:\R^2\to\R$, $g(x\times y)=x^2+y^2$, describe the fibers $g^{-1}(\{z\})$, and the smallest
+saturated set containing $\{1\times0\}$ and containing $(0,1)\times\{0\}$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~6 of the topological-group exercises]\label{wu:RZ}
+$\Z$ is a normal subgroup of $(\R,+)$. The quotient $\R/\Z$ is a familiar topological group; what is it?
+\end{warmup}
+\begin{warmup}\label{wu:collapse}
+Let $X=[0,1]$ and $X^*$ the partition into $\{0,1\}$ and the singletons $\{t\}$, $0<t<1$. Which subsets
+of $X$ are saturated open sets containing $0$? What familiar space is $X^*$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (quotient map)}
+Let $X$, $Y$ be spaces and $p:X\to Y$ surjective. $p$ is a \emph{quotient map} if a subset $U$ of $Y$ is
+open in $Y$ if and only if $p^{-1}(U)$ is open in $X$.
+\end{defn}
+This is stronger than continuity (``strong continuity''). Equivalently, $A\subset Y$ is closed iff
+$p^{-1}(A)$ is closed, because $p^{-1}(Y-B)=X-p^{-1}(B)$ (the book writes $f$ for $p$ here).
+
+\begin{defn}{Definition (saturated)}
+$C\subset X$ is \emph{saturated} (with respect to the surjection $p$) if $C$ contains every set
+$p^{-1}(\{y\})$ that it intersects; equivalently, $C=p^{-1}(B)$ for some $B\subset Y$.
+\end{defn}
+$p$ is a quotient map iff $p$ is continuous and maps saturated open sets to open sets (or saturated
+closed sets to closed sets) \gapref{gap:quotequiv}.
+
+\begin{defn}{Definition (open map, closed map)}
+$f:X\to Y$ is an \emph{open map} if $f(U)$ is open for each open $U$, a \emph{closed map} if $f(A)$ is
+closed for each closed $A$.
+\end{defn}
+A surjective continuous map that is open or closed is a quotient map. Some quotient maps are neither
+(Book Ex.~3) \gapref{gap:quotequiv}.
+
+\textbf{Example 1 of \S22.} $X=[0,1]\cup[2,3]$, $Y=[0,2]$, $p(x)=x$ on $[0,1]$, $x-1$ on $[2,3]$:
+surjective, continuous and closed, so a quotient map; not open ($p([0,1])=[0,1]$ is not open in $Y$).
+Its restriction $q$ to $A=[0,1)\cup[2,3]$ is continuous and surjective but not a quotient map: $[2,3]$
+is open in $A$ and saturated for $q$, but $q([2,3])=[1,2]$ is not open in $Y$ \gapref{gap:quotex}.
+
+\textbf{Example 2 of \S22.} $\pi_1:\R\times\R\to\R$ is continuous, surjective and open
+($\pi_1(U\times V)=U$ for nonempty basis elements), hence a quotient map; it is not closed:
+$C=\{x\times y\mid xy=1\}$ is closed but $\pi_1(C)=\R-\{0\}$. The restriction $q$ of $\pi_1$ to
+$A=C\cup\{0\times0\}$ is continuous and surjective but not a quotient map: $\{0\times0\}$ is open in $A$
+and saturated, but $\{0\}$ is not open in $\R$ \gapref{gap:quotex}.
+
+\begin{defn}{Definition (quotient topology)}
+If $X$ is a space, $A$ a set and $p:X\to A$ surjective, there is exactly one topology $\T$ on $A$
+making $p$ a quotient map: $\T=\{U\subset A\mid p^{-1}(U)\text{ open in }X\}$, the \emph{quotient
+topology induced by $p$}. (It is a topology since $p^{-1}$ preserves $\varnothing$, the whole space,
+unions and finite intersections.)
+\end{defn}
+
+\textbf{Example 3 of \S22.} $p:\R\to\{a,b,c\}$ as in Warm-up~\ref{wu:abc}; the quotient topology is the
+one in Figure~22.3 (Book Ex.~1).
+
+\begin{defn}{Definition (quotient space)}
+Let $X$ be a space and $X^*$ a partition of $X$ into disjoint subsets whose union is $X$. Let $p:X\to
+X^*$ carry each point to the element of $X^*$ containing it. With the quotient topology induced by $p$,
+$X^*$ is a \emph{quotient space} of $X$ (also \emph{identification space}, \emph{decomposition
+space}).
+\end{defn}
+$X^*$ is the set of classes of an equivalence relation; a subset $U\subset X^*$ is a collection of
+classes, $p^{-1}(U)$ is their union, and $U$ is open iff that union is open in $X$.
+
+\textbf{Example 4 of \S22.} $X$ the closed unit ball $\{x\times y\mid x^2+y^2\le1\}$; $X^*$ consists of
+the one-point sets $\{x\times y\}$ with $x^2+y^2<1$ together with $S^1=\{x\times y\mid x^2+y^2=1\}$.
+Typical saturated open sets (Figure~22.4): a small open disk inside, and an open annulus containing the
+boundary circle. ``One can show'' $X^*$ is homeomorphic to the unit $2$-sphere
+$S^2=\{(x,y,z)\mid x^2+y^2+z^2=1\}$. (The book's display of $S^1$ has a stray brace.)
+
+\textbf{Example 5 of \S22.} $X=[0,1]\times[0,1]$; $X^*$ consists of the one-point sets $\{x\times y\}$
+with $0<x,y<1$, the pairs $\{x\times0,x\times1\}$ ($0<x<1$) and $\{0\times y,1\times y\}$ ($0<y<1$), and
+the four-point set $\{0\times0,0\times1,1\times0,1\times1\}$. Saturated open sets (Figure~22.5): a disk
+inside; two half-disks at matching points of the top and bottom edges; four quarter-disks at the four
+corners. Their images (Figure~22.6) are open sets of the torus.
+
+\begin{result}{Theorem 22.1}
+Let $p:X\to Y$ be a quotient map; let $A$ be a subspace of $X$ that is saturated with respect to $p$; let
+$q:A\to p(A)$ be the map obtained by restricting $p$.
+\begin{enumerate}[(1)]
+\item If $A$ is either open or closed in $X$, then $q$ is a quotient map.
+\item If $p$ is either an open map or a closed map, then $q$ is a quotient map.
+\end{enumerate}
+\end{result}
+\begin{outline}
+\emph{Step 1.} $q^{-1}(V)=p^{-1}(V)$ if $V\subset p(A)$ (as $A$ is saturated, $p^{-1}(V)\subset A$); and
+$p(U\cap A)=p(U)\cap p(A)$ for $U\subset X$ ($\subset$ always; if $y=p(u)=p(a)$ then $u\in
+p^{-1}(p(a))\subset A$). \emph{Step 2.} Let $V\subset p(A)$ with $q^{-1}(V)$ open in $A$. If $A$ is open,
+$q^{-1}(V)=p^{-1}(V)$ is open in $X$, so $V$ is open in $Y$, hence in $p(A)$. If $p$ is open, write
+$p^{-1}(V)=U\cap A$ with $U$ open in $X$; then $V=p(p^{-1}(V))=p(U\cap A)=p(U)\cap p(A)$ is open in
+$p(A)$. \emph{Step 3.} Replace ``open'' by ``closed'' \gapref{gap:thm221}.
+\end{outline}
+
+Composites of quotient maps are quotient maps: $p^{-1}(q^{-1}(U))=(q\circ p)^{-1}(U)$. Products of
+quotient maps need not be (Example~7); they are if both maps are open (then $p\times q$ is open), or
+under local compactness (later). Quotients of Hausdorff spaces need not be Hausdorff; $X^*$ is $T_1$ iff
+each element of the partition is closed in $X$ \gapref{gap:quotprops}.
+
+\begin{result}{Theorem 22.2}
+Let $p:X\to Y$ be a quotient map. Let $Z$ be a space and let $g:X\to Z$ be a map that is constant on
+each set $p^{-1}(\{y\})$, for $y\in Y$. Then $g$ induces a map $f:Y\to Z$ such that $f\circ p=g$. The
+induced map $f$ is continuous if and only if $g$ is continuous; $f$ is a quotient map if and only if $g$
+is a quotient map.
+\end{result}
+(Diagram: $p:X\to Y$ down, $g:X\to Z$ diagonal, $f:Y\to Z$ across.)
+\begin{outline}
+$g(p^{-1}(\{y\}))$ is a single point; call it $f(y)$; then $f(p(x))=g(x)$. If $f$ is continuous, so is
+$g=f\circ p$. If $g$ is continuous and $V$ open, $g^{-1}(V)=p^{-1}(f^{-1}(V))$ is open, so $f^{-1}(V)$
+is open ($p$ quotient). If $f$ is a quotient map, $g$ is a composite of quotient maps. If $g$ is a
+quotient map: $f$ is surjective since $g$ is; if $f^{-1}(V)$ is open, then $p^{-1}(f^{-1}(V))=g^{-1}(V)$
+is open, so $V$ is open \gapref{gap:thm222}.
+\end{outline}
+
+\begin{result}{Corollary 22.3}
+Let $g:X\to Z$ be a surjective continuous map. Let $X^*=\{g^{-1}(\{z\})\mid z\in Z\}$, with the
+quotient topology.
+\begin{enumerate}[(a)]
+\item The map $g$ induces a bijective continuous map $f:X^*\to Z$, which is a homeomorphism if and only
+if $g$ is a quotient map.
+\item If $Z$ is Hausdorff, so is $X^*$.
+\end{enumerate}
+\end{result}
+\begin{outline}
+$f$ exists and is continuous by Theorem~22.2 and is clearly bijective. If $f$ is a homeomorphism, $f$
+and $p:X\to X^*$ are quotient maps, so their composite $g$ is (the book writes $q$). If $g$ is a quotient
+map, $f$ is a quotient map (Theorem~22.2), and a bijective quotient map is a homeomorphism. (b): for
+distinct points of $X^*$, separate their images by $U$, $V$; then $f^{-1}(U)$, $f^{-1}(V)$ are disjoint
+neighborhoods \gapref{gap:thm222}.
+\end{outline}
+
+\textbf{Example 6 of \S22} (Figure~22.7). $X=\bigcup_{n\in\Zp}[0,1]\times\{n\}\subset\R^2$ (disjoint
+horizontal segments), $Z=\{x\times(x/n)\mid x\in[0,1],\ n\in\Zp\}$ (segments from the origin with slopes
+$1/n$), $g(x\times n)=x\times(x/n)$, surjective and continuous. $X^*$ is $X$ with $\{0\}\times\Zp$
+identified to a point, and $g$ induces a continuous bijection $f:X^*\to Z$ that is not a homeomorphism:
+$g$ is not a quotient map, since $A=\{x_n\}$, $x_n=(1/n)\times n$, is closed (no limit points) and
+saturated, but $g(A)=\{(1/n)\times(1/n^2)\}$ has the origin as a limit point, so it is not closed in $Z$
+\gapref{gap:quotex6}.
+
+\textbf{Example 7 of \S22.} The product of two quotient maps need not be a quotient map. Let $X=\R$, $X^*$
+the quotient identifying $\Zp$ to a point $b$, $p:X\to X^*$, and $i:\Q\to\Q$ the identity. Then $p\times
+i:X\times\Q\to X^*\times\Q$ is not a quotient map. Let $c_n=\sqrt2/n$, and let $U_n$ be the set of points
+of $X\times\Q$ with $n-\tfrac14<x<n+\tfrac14$ lying above both or below both of the lines of slopes $1$
+and $-1$ through $n\times c_n$ (i.e.\ $|y-c_n|>|x-n|$). $U_n$ is open and contains $\{n\}\times\Q$
+since $c_n\notin\Q$ (Figure~22.8). $U=\bigcup U_n$ is open and saturated. If $U'=(p\times i)(U)$ were
+open, it would contain some $W\times I_\delta\ni b\times0$ with $W$ a neighborhood of $b$ and
+$I_\delta=\{y\in\Q\mid|y|<\delta\}$; then $p^{-1}(W)\times I_\delta\subset U$. Choose $n$ with
+$c_n<\delta$ and $\eps<\tfrac14$ with $(n-\eps,n+\eps)\subset p^{-1}(W)$; then $V=(n-\eps,n+\eps)\times
+I_\delta\subset U$, but the point $x\times y$ with $x=n+\tfrac12\eps$, $y\in\Q$, $|y-c_n|<\tfrac12\eps$
+is in $V$ and not in $U$ \gapref{gap:quotex7}.
+
+\begin{gap}[Equivalent forms of quotient maps]\label{gap:quotequiv}
+\begin{enumerate}[(a)]
+\item Prove the closed-set form, using $p^{-1}(Y-B)=X-p^{-1}(B)$.
+\item Show $C$ is saturated iff $C=p^{-1}(p(C))$ iff $C=p^{-1}(B)$ for some $B$.
+\item Prove: $p$ is a quotient map iff $p$ is continuous and maps saturated open sets to open sets.
+(If $C=p^{-1}(B)$, then $p(C)=B$.)
+\item Show a surjective continuous open (or closed) map is a quotient map.
+\item Show a bijective quotient map is a homeomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 1 and 2]\label{gap:quotex}
+\begin{enumerate}[(a)]
+\item (Example~1) Show $p$ is closed: a closed set of $X$ is $C_1\cup C_2$ with $C_1\subset[0,1]$,
+$C_2\subset[2,3]$ closed, and $p(C)=C_1\cup(C_2-1)$. Why is $[0,1]$ open in $X$? Why is $[2,3]$ saturated
+for $q$ but not for $p$?
+\item (Example~2) Why is $\{0\times0\}$ open in $A$? (It is $A\cap(-1,1)^2$, since $C$ misses the square
+$|x|,|y|<1$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The quotient topology]\label{gap:quottop}
+\begin{enumerate}[(a)]
+\item Check that the quotient topology is a topology, and that it is the finest topology on $A$
+making $p$ continuous.
+\item Uniqueness: if $p$ is a quotient map for two topologies on $A$, they coincide.
+\item (Example~4) Show that the sets of Figure~22.4 are saturated and open, and describe all
+saturated open sets containing $S^1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 22.1]\label{gap:thm221}
+\begin{enumerate}[(a)]
+\item Prove both equations of Step~1. Where is ``$A$ saturated'' used, and where is it not needed?
+\item Write out Step~3 for $A$ closed and for $p$ closed. Why is $V$ closed in $p(A)$ if $V=p(U)\cap
+p(A)$ with $p(U)$ closed?
+\item Why does it suffice to show ``$q^{-1}(V)$ open $\Rightarrow V$ open''? (Continuity of $q$ is
+automatic: Theorem~18.2(d), (e).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Composites, products, separation]\label{gap:quotprops}
+\begin{enumerate}[(a)]
+\item Show the composite of quotient maps is a quotient map.
+\item Show that if $p$ and $q$ are open maps, so is $p\times q$ (images of basis elements
+$U\times V$), hence $p\times q$ is a quotient map if both are surjective, continuous and open.
+\item Show $X^*$ is $T_1$ iff every element of the partition is closed in $X$:
+$p^{-1}(\{p(x)\})$ is the class of $x$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 22.2 and Corollary 22.3]\label{gap:thm222}
+\begin{enumerate}[(a)]
+\item Why is $g(p^{-1}(\{y\}))$ nonempty? (Surjectivity of $p$.)
+\item In the last part of Theorem~22.2, the book uses that $p$ is continuous; where?
+\item In Corollary~22.3(a), why is $f$ bijective? Correct the slip: the composite $f\circ p$ is $g$.
+\item In (b), why are $f^{-1}(U)$ and $f^{-1}(V)$ disjoint and open?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 6]\label{gap:quotex6}
+\begin{enumerate}[(a)]
+\item Why is $A=\{(1/n)\times n\}$ closed in $X$ (each segment meets $A$ in one point) and saturated?
+\item Show $g(A)$ is not closed in $Z$ and conclude via Corollary~22.3 that $f$ is not a
+homeomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 7]\label{gap:quotex7}
+\begin{enumerate}[(a)]
+\item Show $U_n$ is open in $X\times\Q$ and contains $\{n\}\times\Q$: at $x=n$, $|y-c_n|>0$ for rational
+$y$.
+\item Why is $U$ saturated for $p\times i$? (The only nontrivial classes are $\Zp\times\{q\}$.)
+\item Why does $U'$ contain a set $W\times I_\delta$ (product basis), and why does it follow that
+$p^{-1}(W)\times I_\delta\subset U$?
+\item Check that the point $x\times y$ at the end lies in $V$ but not in $U$: it is within $\tfrac14$ of
+$n$ only, and $|y-c_n|<\tfrac12\eps=|x-n|$. Why can we choose such a rational $y$ with $|y|<\delta$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Sections and retractions (= Book Ex.~2, \S22)]\label{gap:retraction}
+\begin{enumerate}[(a)]
+\item Let $p:X\to Y$ be continuous. If there is a continuous $f:Y\to X$ with $p\circ f=\mathrm{id}_Y$,
+then $p$ is a quotient map. \emph{Hint:} $U=f^{-1}(p^{-1}(U))$.
+\item A \emph{retraction} of $X$ onto $A\subset X$ is a continuous $r:X\to A$ with $r(a)=a$ for $a\in
+A$. Show a retraction is a quotient map (take $f$ the inclusion).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A quotient map neither open nor closed (= Book Ex.~3, \S22)]\label{gap:neither}
+Let $A=\{x\times y\mid x\ge0\text{ or }y=0\}\subset\R\times\R$ and $q=\pi_1|A$. Show $q$ is a quotient map
+that is neither open nor closed. \emph{Hint:} $q$ has the continuous section $x\mapsto x\times0$
+(Ex.~\ref{gap:retraction}). Not open: $\{x\times y\in A\mid x<1,\ y>0\}$ is open in $A$ ($=A\cap
+\{y>0,x<1\}$) with image $[0,1)$. Not closed: $\{x\times(1/x)\mid x>0\}$ is closed in $A$ with image
+$(0,\infty)$.
+\end{gap}
+
+\begin{gap}[Identifying familiar quotients (= Book Ex.~4, \S22)]\label{gap:familiar}
+\begin{enumerate}[(a)]
+\item On $X=\R^2$ let $x_0\times y_0\sim x_1\times y_1$ if $x_0+y_0^2=x_1+y_1^2$. Identify $X^*$.
+\emph{Hint:} $g(x\times y)=x+y^2$. \emph{Check:} $X^*\cong\R$; $g$ is a quotient map since
+$t\mapsto t\times0$ is a continuous section.
+\item Same for $x_0^2+y_0^2=x_1^2+y_1^2$. \emph{Check:} $X^*\cong[0,\infty)$, via $g(x\times y)=x^2+
+y^2$ with section $t\mapsto\sqrt t\times0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Restricting open maps (= Book Ex.~5, \S22)]\label{gap:openrestrict}
+Let $p:X\to Y$ be an open map and $A$ open in $X$. Show $q=p|A:A\to p(A)$ is an open map. (Open sets of
+$A$ are open in $X$ by Lemma~16.2.)
+\end{gap}
+
+\begin{gap}[Collapsing $K$ in $\RK$ (= Book Ex.~6, \S22)]\label{gap:RKquot}
+Let $Y$ be $\RK$ with $K$ collapsed to a point, $p:\RK\to Y$ the quotient map.
+\begin{enumerate}[(a)]
+\item Show $Y$ is $T_1$ but not Hausdorff. \emph{Hint:} $K$ is closed in $\RK$, and so are points
+(Ex.~\ref{gap:quotprops}(c)). The point $p(0)$ and the point $p(K)$ cannot be separated: a saturated open
+set containing $K$ contains intervals around each $1/n$, and an open set containing $0$ contains some
+$(-\eps,\eps)-K$; these meet.
+\item Show $p\times p:\RK\times\RK\to Y\times Y$ is not a quotient map. \emph{Hint:} the diagonal of
+$Y\times Y$ is not closed (Ex.~\ref{gap:diagonal}), but its preimage $\{x\times y\mid p(x)=p(y)\}=
+\Delta_{\RK}\cup(K\times K)$ is closed in $\RK\times\RK$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Supplementary exercises: topological groups (starred)}
+The quotient topology is named after quotients of topological groups by subgroups.
+
+\begin{defn}{Definition (topological group)}
+A \emph{topological group} $G$ is a group that is also a topological space satisfying the $T_1$ axiom,
+such that the map $G\times G\to G$, $x\times y\mapsto x\cdot y$, and the map $G\to G$, $x\mapsto
+x^{-1}$, are continuous. Throughout, $G$ is a topological group.
+\end{defn}
+
+\begin{gap}[One map suffices (= Book Ex.~1, top.\ groups)]\label{gap:tg1}
+Let $H$ be a group that is a $T_1$ space. Show $H$ is a topological group iff $x\times y\mapsto x\cdot
+y^{-1}$ is continuous. \emph{Hint:} $x^{-1}=e\cdot x^{-1}$ (slice at $e$, Ex.~\ref{gap:slices}) and
+$x\cdot y=x\cdot(y^{-1})^{-1}$.
+\end{gap}
+
+\begin{gap}[Examples (= Book Ex.~2, top.\ groups)]\label{gap:tg2}
+Show that these are topological groups: (a) $(\Z,+)$; (b) $(\R,+)$; (c) $(\R_+,\cdot)$; (d)
+$(S^1,\cdot)$, $S^1=\{z\in\C\mid|z|=1\}$; (e) $\GL(n)$, the nonsingular $n\times n$ matrices under
+multiplication, as a subspace of $\R^{n^2}$. \emph{Hint:} entries of products are polynomials; entries
+of inverses are polynomials divided by the nonvanishing determinant (Theorem~21.5, Theorem~18.4).
+\end{gap}
+
+\begin{gap}[Subgroups and closures (= Book Ex.~3, top.\ groups)]\label{gap:tg3}
+Let $H$ be a subspace of $G$ that is also a subgroup. Show that $H$ and $\cl H$ are topological groups.
+\emph{Hint for $\cl H$:} it is a subgroup because $(x,y)\mapsto xy^{-1}$ is continuous and maps
+$\cl H\times\cl H=\cl{H\times H}$ into $\cl{H}$ (Theorem~18.1(2), Ex.~\ref{gap:closprod}); it is $T_1$
+as a subspace.
+\end{gap}
+
+\begin{gap}[Translations (= Book Ex.~4, top.\ groups)]\label{gap:tg4}
+For $\alpha\in G$, show $f_\alpha(x)=\alpha\cdot x$ and $g_\alpha(x)=x\cdot\alpha$ are homeomorphisms of
+$G$ (inverses $f_{\alpha^{-1}}$, $g_{\alpha^{-1}}$). Conclude $G$ is \emph{homogeneous}: for any $x$, $y$
+there is a homeomorphism of $G$ onto itself carrying $x$ to $y$.
+\end{gap}
+
+\begin{gap}[Coset spaces (= Book Ex.~5, top.\ groups)]\label{gap:tg5}
+Let $H$ be a subgroup, $xH=\{x\cdot h\mid h\in H\}$ the left cosets, $G/H$ the set of left cosets
+(a partition of $G$) with the quotient topology.
+\begin{enumerate}[(a)]
+\item Show $f_\alpha$ induces a homeomorphism of $G/H$ carrying $xH$ to $(\alpha\cdot x)H$
+(Theorem~22.2 for $f_\alpha$ and $f_{\alpha^{-1}}$). Conclude $G/H$ is homogeneous.
+\item If $H$ is closed in $G$, one-point sets are closed in $G/H$ (each coset $xH=f_x(H)$ is closed).
+\item The quotient map $p:G\to G/H$ is open: $p^{-1}(p(U))=U\cdot H=\bigcup_{h\in H}g_h(U)$.
+\item If $H$ is closed and normal, $G/H$ is a topological group. \emph{Hint:} $p\times p$ is an open
+surjection, hence a quotient map (Ex.~\ref{gap:quotprops}(b)); apply Theorem~22.2 to
+$G\times G\to G/H$, $x\times y\mapsto p(xy^{-1})$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Neighborhoods of $e$ and separation (= Book Ex.~7, top.\ groups)]\label{gap:tg7}
+For $A,B\subset G$ let $A\cdot B=\{a\cdot b\}$ and $A^{-1}=\{a^{-1}\}$.
+\begin{enumerate}[(a)]
+\item A neighborhood $V$ of $e$ is \emph{symmetric} if $V=V^{-1}$. If $U$ is a neighborhood of $e$,
+there is a symmetric neighborhood $V$ of $e$ with $V\cdot V\subset U$. \emph{Hint:} by continuity of
+multiplication at $e\times e$ there is a neighborhood $W$ of $e$ with $W\cdot W\subset U$; then
+$V=W\cap W^{-1}$ works. (The book's hint: $W\cdot W^{-1}$ is symmetric.)
+\item $G$ is Hausdorff; indeed if $x\ne y$ there is a neighborhood $V$ of $e$ with $V\cdot x$ and $V\cdot
+y$ disjoint. \emph{Hint:} $U=G-\{x\cdot y^{-1}\}$ is a neighborhood of $e$ ($T_1$); take $V$ from (a);
+if $v_1x=v_2y$ then $xy^{-1}=v_1^{-1}v_2\in V\cdot V\subset U$.
+\item $G$ is \emph{regular}: given a closed set $A$ and $x\notin A$, there are disjoint open sets
+containing $A$ and $x$. \emph{Hint:} $U=G-A\cdot x^{-1}$ is a neighborhood of $e$ ($A\cdot x^{-1}=
+g_{x^{-1}}(A)$ is closed); with $V$ as in (a), $V\cdot x$ and $V\cdot A$ are disjoint.
+\item If $H$ is a closed subgroup and $p:G\to G/H$, then $G/H$ satisfies the regularity axiom.
+\emph{Hint:} apply (c) to the saturated closed set $p^{-1}(A)$; $V\cdot p^{-1}(A)$ is saturated
+($=V\cdot p^{-1}(A)\cdot H$) and open; use that $p$ is open (Ex.~\ref{gap:tg5}(c)).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+Comparisons and lists of open sets for finite spaces (Warm-ups \ref{wu:istop}, \ref{wu:nine},
+\ref{wu:subbasis}, \ref{wu:lattice}, \ref{wu:finiteprod}, \ref{wu:sierp}, \ref{wu:finitecont}) were
+checked by machine; the rest by hand.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S12]
+\begin{itemize}
+\item[\ref{wu:istop}.] (i) No: $\{a\}\cup\{b\}$ is missing. (ii) Yes. (iii) Yes (it is $\T_3$).
+(iv) No: $\{c\}\cup\{b\}=\{b,c\}$ is missing.
+\item[\ref{wu:nine}.] $\T_1$ is coarser and $\T_9$ finer than every other. Further strict inclusions:
+$\T_2\supset\T_7$; $\T_3\supset\T_4,\T_7$; $\T_6\supset\T_3,\T_4,\T_7$; $\T_8\supset\T_2,\T_4,\T_7$.
+Incomparable pairs ($12$ of the $36$): $\T_2$--$\T_3$, $\T_2$--$\T_4$, $\T_2$--$\T_5$, $\T_2$--$\T_6$,
+$\T_3$--$\T_5$, $\T_3$--$\T_8$, $\T_4$--$\T_5$, $\T_4$--$\T_7$, $\T_5$--$\T_6$, $\T_5$--$\T_7$,
+$\T_5$--$\T_8$, $\T_6$--$\T_8$. ($\T_5$ is comparable only with $\T_1$ and $\T_9$.)
+\item[\ref{wu:fc}.] Open: $\Z-\{0\}$, $\Z-\{1,2,3\}$. Not open: $\{0\}$, $2\Z$, $\{n\ge0\}$. Closed:
+only $\{0\}$ (the closed sets are the finite sets and $\Z$).
+\item[\ref{wu:cc}.] Open: $\R-\Q$, $\R-K$, $\varnothing$. Not open: $(0,1)$, $\Q$.
+\item[\ref{wu:twopoint}.] $\{\varnothing,X\}\subset\{\varnothing,\{a\},X\},\{\varnothing,\{b\},X\}
+\subset\mathcal P(X)$; the middle two are incomparable.
+\end{itemize}
+\item[\S13]
+\begin{itemize}
+\item[\ref{wu:isbasis}.] (i) Basis; the standard topology. (ii) Basis; the topology
+$\{\varnothing,\R\}\cup\{(a,+\infty)\}$. (iii) Not a basis: $[0,1]\cap[1,2]=\{1\}$ contains no basis
+element. (iv) Basis (it contains the singletons $[a,a]$); the discrete topology.
+\item[\ref{wu:threelines}.] $[0,1)$: open only in $\Rl$. $(0,1]$: in none. $\R-K$ and $(-1,1)-K$: open
+only in $\RK$ (in $\Rl$, $[0,\eps)$ meets $K$). $[0,1)-K$: in none. $\{0\}$: in none.
+\item[\ref{wu:subbasis}.] $\varnothing$, $\{b\}$, $\{c\}$, $\{a,b\}$, $\{b,c\}$, $\{c,d\}$,
+$\{a,b,c\}$, $\{b,c,d\}$, $X$: nine open sets.
+\item[\ref{wu:lattice}.] Smallest: $\{\varnothing,\{a\},\{b\},\{a,b\},\{b,c\},X\}$. Largest:
+$\T_1\cap\T_2=\{\varnothing,\{a\},X\}$.
+\item[\ref{wu:fivetops}.] $\T_4\supsetneq\T_2\supsetneq\T_1\supsetneq\T_3$ and $\T_1\supsetneq\T_5$;
+$\T_3$, $\T_5$ incomparable. So $\T_1$ contains $\T_3,\T_5$; $\T_2$ contains $\T_1,\T_3,\T_5$; $\T_4$
+contains all the others; $\T_3$ and $\T_5$ contain none of the others.
+\end{itemize}
+\item[\S14]
+\begin{itemize}
+\item[\ref{wu:finiteorder}.] Type (1): $(1,3)=\{2\}$, $(2,4)=\{3\}$, $(1,4)=\{2,3\}$ (and empty ones like
+$(1,2)$). Type (2): $[1,2)=\{1\}$, $[1,3)=\{1,2\}$, $[1,4)=\{1,2,3\}$. Type (3): $(3,4]=\{4\}$,
+$(2,4]=\{3,4\}$, $(1,4]=\{2,3,4\}$. All four singletons are basis elements, so the topology is discrete.
+\item[\ref{wu:twocopies}.] $\{a_1\}=[a_1,a_2)$, $\{a_5\}=(a_4,a_6)$, $\{b_2\}=(b_1,b_3)$ are open;
+$\{b_1\}$ is not; $\{a_n\mid n\ge3\}\cup\{b_1\}$ is open (it is $(a_2,b_2)$).
+\item[\ref{wu:dictint}.] $(1\times2,1\times5)=\{1\}\times(2,5)$, a vertical segment: second type.
+$(1\times5,2\times0)=\{1\}\times(5,\infty)\cup(1,2)\times\R\cup\{2\}\times(-\infty,0)$: first type.
+\item[\ref{wu:rays}.] $(\tfrac12,1]$ (type 3), $[0,\tfrac12)$ (type 2), $\varnothing$, $\varnothing$,
+$(0,1]$ (type 3).
+\item[\ref{wu:omegaplus}.] Exactly the sets containing $(n,\infty]$ for some $n$. $\{\infty\}$: no.
+$\{2,4,6,\dots\}\cup\{\infty\}$: no.
+\end{itemize}
+\item[\S15]
+\begin{itemize}
+\item[\ref{wu:rect}.] Not a basis element (not a product), but open. $(0,3)\times(0,1)$ is a basis
+element. $\{x+y>0\}$ is open (a small square about each of its points lies inside).
+\item[\ref{wu:proj}.] $(0,1)\times\R$ (open); $\R\times[0,1)$ (not open); $(0,1)\times(2,3)$ (open).
+\item[\ref{wu:finiteprod}.] Basis: $\{a\}\times\{0\}$, $\{a\}\times\{1\}$, $\{a\}\times Y$,
+$X\times\{0\}$, $X\times\{1\}$, $X\times Y$ (and $\varnothing$). Open sets ($9$): $\varnothing$,
+$\{a0\}$, $\{a1\}$, $\{a0,a1\}$, $\{a0,b0\}$, $\{a1,b1\}$, $\{a0,a1,b0\}$, $\{a0,a1,b1\}$, $X\times Y$
+(writing $a0$ for $a\times0$).
+\item[\ref{wu:prodclosed}.] $(-\infty,0)\times\R\ \cup\ \R\times(-\infty,0)$.
+\end{itemize}
+\item[\S16]
+\begin{itemize}
+\item[\ref{wu:sub11}.] $A$: open in $Y$ and in $\R$. $B$: open in $Y$ ($=Y\cap((-2,-\tfrac12)\cup
+(\tfrac12,2))$), not in $\R$. $C$, $D$: open in neither. $E=(-1,0)\cup((0,1)-K)$: open in $Y$ and in
+$\R$.
+\item[\ref{wu:sub0123}.] $[0,1]$: yes. $(\tfrac12,1]$: yes. $\{1\}$: no. $(2,\tfrac52]$: no. $(2,3)$:
+yes.
+\item[\ref{wu:subdiscrete}.] $\Z$ and $K$ are discrete. In $K\cup\{0\}$ each $\{1/n\}$ is open and
+$\{0\}$ is not; the open sets containing $0$ contain all but finitely many $1/n$.
+\item[\ref{wu:suborder}.] $\{2\}$: open in the subspace topology, not in the order topology.
+$[\tfrac12,1)$: open in neither.
+\item[\ref{wu:lines}.] The vertical line is a copy of $\R$ (standard topology); the horizontal line is
+discrete.
+\end{itemize}
+\item[\S17]
+\begin{itemize}
+\item[\ref{wu:openclosed}.] $[0,1)$: neither. $\Z$: closed. $K$: neither. $K\cup\{0\}$: closed. $\Q$:
+neither. $(0,+\infty)$: open. $\varnothing$, $\R$: both.
+\item[\ref{wu:closR}.] $(0,1)\cup\{2\}$: closure $[0,1]\cup\{2\}$, interior $(0,1)$, limit points
+$[0,1]$. $K$: $K\cup\{0\}$, $\varnothing$, $\{0\}$. $\Q\cap(0,1)$: $[0,1]$, $\varnothing$, $[0,1]$.
+$\Z$: $\Z$, $\varnothing$, $\varnothing$.
+\item[\ref{wu:sierp}.] Closed sets: $X$, $\{a,c\}$, $\{c\}$, $\{a\}$, $\varnothing$.
+$\cl{\{a\}}=\{a\}$, $\cl{\{b\}}=X$, $\cl{\{c\}}=\{c\}$. Limit points of $\{b\}$: $a$ and $c$. The
+sequence converges to $a$, $b$ and $c$.
+\item[\ref{wu:cofseq}.] To every point of $\R$ (a cofinite set contains all but finitely many of the
+distinct points $1/n$).
+\item[\ref{wu:Kclosure}.] (a) $\T_1$: $K\cup\{0\}$. $\T_2$: $K$. $\T_3$: $\R$. $\T_4$: $K$ ($(-1,0]$
+misses $K$). $\T_5$: $[0,+\infty)$ (the closed sets are $\varnothing$, $\R$ and the rays
+$[a,+\infty)$). (b) Hausdorff: $\T_1,\T_2,\T_4$. $T_1$: $\T_1,\T_2,\T_3,\T_4$.
+\item[\ref{wu:sqrt2}.] In $\Rl$: $\cl A=[0,\sqrt2)$, $\cl B=[\sqrt2,3)$. In the $\cC$-topology:
+$\cl A=[0,\sqrt2]$, $\cl B=[\sqrt2,3)$.
+\item[\ref{wu:sqclos}.] $\cl A=A\cup\{0\times1\}$. $\cl B=B\cup\{1\times0\}$.
+$\cl C=C\cup\{x\times1\mid0\le x<1\}\cup\{1\times0\}$.
+$\cl D=D\cup\{x\times0\mid0<x\le1\}\cup\{x\times1\mid0\le x<1\}$. $\cl E=\{\tfrac12\}\times[0,1]$.
+\item[\ref{wu:bdR2}.] (a) $\Int A=\varnothing$, $\Bd A=A$. (b) $\Int B=B$, $\Bd B=(\{0\}\times\R)\cup
+((0,\infty)\times\{0\})$. (c) $\Int C=\{x>0\}$, $\Bd C=(\{0\}\times\R)\cup((-\infty,0)\times\{0\})$.
+(d) $\Int D=\varnothing$, $\Bd D=\R^2$. (e) $\Int E=\{0<x^2-y^2<1\}$, $\Bd E=\{x^2=y^2\}\cup
+\{x^2-y^2=1\}$. (f) $\Int F=\{x\ne0,\ y<1/x\}$, $\Bd F=\{y=1/x\}\cup(\{0\}\times\R)$.
+\end{itemize}
+\item[\S18]
+\begin{itemize}
+\item[\ref{wu:finitecont}.] Continuous for $\{b\}$, $\{a,b\}$, $\{b,c\}$; not for $\{a\}$, $\{a,c\}$,
+$\{c\}$.
+\item[\ref{wu:ids}.] $\R\to\Rl$: no. $\Rl\to\R$: yes. $\RK\to\R$: yes. $\R\to\RK$: no. $\Rl\to\RK$: no
+($(-1,1)-K$). $\R_d\to X$: yes.
+\item[\ref{wu:Fxx}.] $g(x)=\tfrac12$ for $x\ne0$, $g(0)=0$. $F(x\times0)=F(0\times y)=0$.
+\item[\ref{wu:paste}.] (i) Continuous (the pieces agree at $1$). (ii) Not a function. (iii) Continuous:
+it equals $\max(x,0)$, pasting $0$ on $(-\infty,0]$ and $x$ on $[0,\infty)$. (iv) Not continuous:
+$m^{-1}((-\tfrac12,\tfrac12))=(-\infty,0]$.
+\item[\ref{wu:homeoint}.] $x\mapsto(x-a)/(b-a)$ with inverse $t\mapsto a+(b-a)t$, on either interval
+(restrictions of a homeomorphism of $\R$). $F(\tfrac12)=\tfrac23$, $G(\tfrac23)=\tfrac{4/3}{1+5/3}=
+\tfrac12$.
+\item[\ref{wu:limpt}.] No: a constant map $\R\to\R$, $A=(0,1)$, $x=0$; $f(A)$ is one point and has no
+limit points.
+\end{itemize}
+\item[\S19]
+\begin{itemize}
+\item[\ref{wu:boxbasis}.] Box: all five. Product: (ii) and (iv) only.
+\item[\ref{wu:Jtuples}.] $X^{\{1,2\}}$ is the set of pairs ($\cong X\times X$); $X^{\Zp}=X^\omega$, the
+sequences; $X^\varnothing$ has exactly one element, the empty function. $2^3=8$.
+\item[\ref{wu:diagmap}.] (i) Product only. (ii) Both. (iii) Product only (in the box topology the
+preimage of $\prod(-1/n!,1/n!)$ is $\{0\}$). (iv) Both.
+\item[\ref{wu:boxhalf}.] ``$f$ continuous $\Rightarrow$ each $f_\alpha$ continuous'' (projections are
+continuous in the box topology too). The converse fails (Example~2).
+\item[\ref{wu:prodclos}.] $\prod[0,1]$; $\Rw$; $\{0\}\times\R\times\R\times\cdots$ itself (closed).
+\end{itemize}
+\item[\S20]
+\begin{itemize}
+\item[\ref{wu:dists}.] $d=5$, $\rho=4$, $d'=7$; $4\le5\le4\sqrt2\approx5.66$.
+\item[\ref{wu:discmetric}.] $\{x\}$, $\{x\}$, $X$.
+\item[\ref{wu:dbar}.] $0.3$; $1$; $\diam\R=1$; $\diam[0,\tfrac12]=\tfrac12$; $B_{\dbar}(0,2)=\R$.
+\item[\ref{wu:rhobarD}.] $\rhobar=1$ in all four cases. $D=1$, $1$, $1$, $1/k$.
+\item[\ref{wu:threetops}.] (a) $f$: product only. $g$, $h$: product and uniform, not box.
+(b) $\mathbf w_n\to\mathbf0$ in the product topology only. $\bx_n\to\mathbf0$ and $\by_n\to\mathbf0$ in
+the product and uniform topologies, not the box topology. $\bz_n\to\mathbf0$ in all three.
+\end{itemize}
+\item[\S21]
+\begin{itemize}
+\item[\ref{wu:epsdelta}.] $\delta=\eps/3$. For $|x-2|<\delta\le1$: $|x^2-4|=|x-2||x+2|<5\delta\le
+\eps$.
+\item[\ref{wu:xn}.] $f(x)=0$ for $0\le x<1$, $f(1)=1$. Not uniform: $\sup_{[0,1)}x^n=1$ for every $n$
+(or: $f$ is not continuous, Theorem~21.6).
+\item[\ref{wu:bump}.] For $x\le0$, $f_n(x)\le1/(n+1)$; for $x>0$, $n^3(x-1/n)^2\to\infty$. But
+$\sup_x|f_n(x)|=f_n(1/n)=1$.
+\item[\ref{wu:seqlemma}.] Decimal truncations $1,1.4,1.41,1.414,\dots$; $1/(n+1)$; $1/n$. No:
+$0\notin\cl{\Zp}$.
+\item[\ref{wu:unif}.] (i) Yes ($\sup=1/n$). (ii) No ($\sup=\infty$). (iii) Yes ($\le1/n$). (iv) No:
+$\max f_n=f_n(\tfrac1{n+1})=(\tfrac n{n+1})^{n+1}\to1/e$.
+\item[\ref{wu:Mtest}.] $M_i=1/i^2$; $r_{10}=\sum_{i>10}1/i^2<\int_{10}^\infty dx/x^2=0.1$ (in fact
+$r_{10}\approx0.0952$).
+\end{itemize}
+\item[\S22]
+\begin{itemize}
+\item[\ref{wu:abc}.] $\{\varnothing,\{a\},\{b\},\{a,b\},A\}$. Saturated: $(0,\infty)$, $[0,\infty)$,
+$\R-\{0\}$; not saturated: $(0,1)$, $(-1,1)$.
+\item[\ref{wu:openclosedmaps}.] (i) Open, not closed, quotient. (ii) Closed, not open, not a quotient map
+(not surjective). (iii) Closed, not open, quotient. (iv) Open and closed, quotient. (v) A homeomorphism.
+\item[\ref{wu:satur}.] Fibers: circles about the origin of radius $\sqrt z$ for $z>0$, the origin for
+$z=0$, empty for $z<0$. Saturations: $S^1$; the punctured open disk $\{0<x^2+y^2<1\}$.
+\item[\ref{wu:RZ}.] The circle group $S^1$, via $t\mapsto e^{2\pi it}$ (an open continuous surjective
+homomorphism with kernel $\Z$; Corollary~22.3).
+\item[\ref{wu:collapse}.] Open sets of $[0,1]$ containing both $0$ and $1$, e.g.\ $[0,a)\cup(b,1]$.
+$X^*$ is the circle $S^1$.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 2 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions'': set theory, orders and countability from Chapter~1;
+continuity of polynomials, $\sqrt{\ }$, $\sin$, $\cos$, and the mean value theorem from calculus
+(Examples 4--7 and 9 of \S18, Book Ex.~11 of \S20).
+\item ``The $T_1$ axiom'': the reason for the name, and the other separation axioms, are in Chapter~4
+(\S31). Book Ex.~7(c) of the topological-group exercises introduces regularity here.
+\item First countability is ``studied in more detail in Chapter~4'' (\S30); that a first-countable space
+need not be metrizable (e.g.\ $\Rl$ and $\Io$, Book Ex.~4 of \S21) is shown later.
+\item Metrizability: Urysohn's metrization theorem (Chapter~4, \S34) and the metrization theorems of
+Chapter~6. ``Some order topologies are not metrizable'' is shown later.
+\item ``The only case where $\R^J$ is metrizable is $J$ countable with the product topology'':
+Theorem~20.5 and Examples 1--2 of \S21 cover $\Rw$ (box) and uncountable $J$ (product); the box topology
+on an uncountable product is not treated explicitly (it contains a copy of $\Rw$ with the box topology,
+as a subspace).
+\item \S18, Book Ex.~7(b): which maps $\R\to\Rl$ and $\Rl\to\Rl$ are continuous is revisited in
+Chapter~3 (connectedness).
+\item Example~4 of \S22: ``one can show'' the disk with its boundary collapsed is homeomorphic to $S^2$;
+this needs compactness (a continuous bijection from a compact space to a Hausdorff space is a
+homeomorphism, \S26). Likewise the torus of Example~5 and Figure~22.1.
+\item Products of quotient maps under local compactness (``we shall study it later'': \S29 exercises);
+conditions for a quotient space to be Hausdorff are revisited ``several times later in the book'' (e.g.\
+\S31, \S73).
+\item The uniform limit theorem is used to justify continuity of $\sin$ and $\cos$ defined by power series;
+the series definitions themselves are from analysis.
+\item The quotient topology ``will be used throughout Part II'' (algebraic topology).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:local} & \S13: 1 & Lemma 13.1 \\
+Warm-up \ref{wu:nine} & \S13: 2 & Example 1 of \S12 \\
+\ref{gap:Tc} & \S13: 3 & Example 4 of \S12 \\
+\ref{gap:lattice}, Warm-up \ref{wu:lattice} & \S13: 4(a),(b); 4(c) & generated topologies \\
+\ref{gap:genint} & \S13: 5 & bases, subbases \\
+\ref{gap:lem134}(c) & \S13: 6 & Lemma 13.4 \\
+Warm-up \ref{wu:fivetops}, \ref{gap:fivetops} & \S13: 7 & Lemma 13.3 \\
+\ref{gap:ratbasis} & \S13: 8 & Lemma 13.2 \\
+\ref{gap:lem162}(c) & \S16: 1 & subspaces \\
+\ref{gap:subfiner} & \S16: 2 & subspaces \\
+Warm-up \ref{wu:sub11} & \S16: 3 & subspaces \\
+\ref{gap:projopen} & \S16: 4 & open maps, \S22 \\
+\ref{gap:prodcompare} & \S16: 5 & products \\
+\ref{gap:Q4} & \S16: 6 & Theorem 15.1 \\
+\ref{gap:convex} & \S16: 7 & Theorem 16.4 \\
+\ref{gap:sorglines} & \S16: 8 & Theorem 16.3 \\
+\ref{gap:dict} & \S16: 9 & Example 2 of \S14 \\
+\ref{gap:IxI} & \S16: 10 & Example 3 of \S16 \\
+\ref{gap:closedaxioms} & \S17: 1 & Theorem 17.1 \\
+\ref{gap:thm173} & \S17: 2 & Theorem 17.3 \\
+\ref{gap:prodclosed} & \S17: 3, 4 & closed sets \\
+\ref{gap:closint} & \S17: 5 & closures \\
+\ref{gap:closalg} & \S17: 6, 7, 8 & closures \\
+\ref{gap:closprod} & \S17: 9 & Theorem 19.5 \\
+\ref{gap:thm1711} & \S17: 10, 11, 12 & Theorem 17.11 \\
+\ref{gap:diagonal} & \S17: 13 & Hausdorff \\
+Warm-up \ref{wu:cofseq} & \S17: 14 & convergence \\
+\ref{gap:T1} & \S17: 15 & $T_1$ axiom \\
+Warm-ups \ref{wu:Kclosure}, \ref{wu:sqrt2}, \ref{wu:sqclos} & \S17: 16, 17, 18 & closures \\
+\ref{gap:boundary} & \S17: 19 & boundary \\
+Warm-up \ref{wu:bdR2} & \S17: 20 & boundary \\
+\ref{gap:kuratowski} & \S17: 21* & closure, interior \\
+\ref{gap:epsdelta} & \S18: 1 & Example 1 of \S18 \\
+Warm-up \ref{wu:limpt} & \S18: 2 & limit points \\
+\ref{gap:identity} & \S18: 3 & finer topologies \\
+\ref{gap:slices} & \S18: 4 & imbeddings \\
+Warm-up \ref{wu:homeoint} & \S18: 5 & homeomorphisms \\
+\ref{gap:onepoint} & \S18: 6 & continuity at a point \\
+\ref{gap:rightcont} & \S18: 7 & $\Rl$ \\
+\ref{gap:fleg} & \S18: 8 & pasting lemma \\
+\ref{gap:locfin} & \S18: 9 & pasting lemma \\
+\ref{gap:fxg} & \S18: 10 & Theorem 18.4 \\
+\ref{gap:separate}, Warm-up \ref{wu:Fxx} & \S18: 11, 12 & Theorem 18.4 \\
+\ref{gap:extension} & \S18: 13 & Hausdorff \\
+\end{tabular}
+
+\medskip
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:thm192}, \ref{gap:thm193}, \ref{gap:thm194} & \S19: 1, 2, 3 & Theorems 19.2--19.4 \\
+\ref{gap:assoc} & \S19: 4 & products \\
+Warm-up \ref{wu:boxhalf} & \S19: 5 & Theorem 19.6 \\
+\ref{gap:prodseq} & \S19: 6 & convergence \\
+\ref{gap:Rinf} & \S19: 7 & box vs.\ product \\
+\ref{gap:affine} & \S19: 8 & homeomorphisms \\
+\ref{gap:choice} & \S19: 9 & axiom of choice \\
+\ref{gap:initial} & \S19: 10 & Theorem 19.6 \\
+\ref{gap:pmetric} & \S20: 1 & Theorem 20.3 \\
+\ref{gap:dictmetric} & \S20: 2 & metrizability \\
+\ref{gap:dcont} & \S20: 3 & metric topology \\
+Warm-up \ref{wu:threetops} & \S20: 4 & Theorem 20.4 \\
+\ref{gap:Rinfunif} & \S20: 5 & uniform topology \\
+\ref{gap:thm204}(d) & \S20: 6 & Theorem 20.4 \\
+\ref{gap:affineunif} & \S20: 7 & uniform topology \\
+\ref{gap:l2tops} & \S20: 8 & $\ell^2$ \\
+\ref{gap:euclid} & \S20: 9 & euclidean metric \\
+\ref{gap:l2} & \S20: 10 & $\ell^2$ \\
+\ref{gap:dover1d} & \S20: 11* & Theorem 20.1 \\
+\ref{gap:metricintro}(a) & \S21: 1 & subspaces \\
+\ref{gap:isometry} & \S21: 2 & imbeddings \\
+\ref{gap:prodmetric} & \S21: 3 & Theorem 20.5 \\
+\ref{gap:firstcount} & \S21: 4 & first countability \\
+\ref{gap:seqarith} & \S21: 5 & Lemma 21.4 \\
+Warm-up \ref{wu:xn} & \S21: 6 & uniform convergence \\
+\ref{gap:unifrhobar} & \S21: 7 & uniform metric \\
+\ref{gap:fnxn} & \S21: 8 & Theorem 21.6 \\
+Warm-up \ref{wu:bump} & \S21: 9 & Theorem 21.6 \\
+\ref{gap:closedplane} & \S21: 10 & Theorem 18.1 \\
+\ref{gap:series} & \S21: 11 & series \\
+\ref{gap:algops} & \S21: 12 & Lemma 21.4 \\
+Warm-up \ref{wu:abc} & \S22: 1 & Example 3 of \S22 \\
+\ref{gap:retraction} & \S22: 2 & quotient maps \\
+\ref{gap:neither} & \S22: 3 & quotient maps \\
+\ref{gap:familiar} & \S22: 4 & Corollary 22.3 \\
+\ref{gap:openrestrict} & \S22: 5 & Theorem 22.1 \\
+\ref{gap:RKquot} & \S22: 6 & products of quotients \\
+\ref{gap:tg1}, \ref{gap:tg2}, \ref{gap:tg3} & top.\ groups: 1, 2, 3 & topological groups \\
+\ref{gap:tg4}, \ref{gap:tg5} & top.\ groups: 4, 5 & Theorem 22.2 \\
+Warm-up \ref{wu:RZ} & top.\ groups: 6 & Corollary 22.3 \\
+\ref{gap:tg7} & top.\ groups: 7 & regularity \\
+\end{tabular}
+\end{center}
+
+Starred book exercises are marked *. Every other gap exercise is a step the text calls easy, leaves to
+the reader (``as you can check'', ``we leave it to you''), or uses without comment.
+Ex.~\ref{gap:topbasics}, \ref{gap:ordermore}, \ref{gap:prodbasis}(b), \ref{gap:metricbasis}(d),
+\ref{gap:thm174}(b), \ref{gap:thm175}(b), \ref{gap:thm176}(c), \ref{gap:thm181}(d),(e),
+\ref{gap:nonmetr}(a),(b) and \ref{gap:lem212}(c) go beyond the book.
+
+\end{document}
+\end{document}

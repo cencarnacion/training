@@ -1,0 +1,2627 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\eps}{\epsilon}
+% Chapter 3 additions
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\Zp}{\Z_{+}}
+\newcommand{\Rl}{\R_{\ell}}
+\newcommand{\RK}{\R_{K}}
+\newcommand{\Rw}{\R^{\omega}}
+\newcommand{\SO}{S_{\Omega}}
+\newcommand{\SOb}{\cl{S}_{\Omega}}
+\newcommand{\Io}{I_o^2}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\Bd}{Bd}
+\DeclareMathOperator{\diam}{diam}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Munkres, \emph{Topology} (2nd ed.), Chapter 3\\[2pt]
+\large Connectedness and Compactness\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~3 of Munkres consists of \S23--\S29 followed by a set of starred \emph{Supplementary
+Exercises: Nets}. Section~$k$ here is Munkres's \S$k$ for $k=23,\dots,29$; the nets exercises form a
+last section labelled~N. Every result keeps the book's label (Theorem~26.7, Lemma~27.5,
+Corollary~29.3, \dots). Definitions are unnumbered in the book and get a descriptive tag. Examples
+keep the book's number within the section (``Example~7 of \S23''). Gap exercises and warm-ups are
+numbered by section: Exercise~26.4 is the fourth gap exercise of \S26, Warm-up~N.2 belongs to the
+nets section. The book stars \S25, Theorem~28.2, Book Ex.~12 of \S24, Book Ex.~11 of \S29 and the
+nets exercises as optional; they are all covered.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+left to the reader is marked \gapref{gap:tube} and points to a numbered \emph{gap exercise}. Doing
+every gap exercise in a section gives complete proofs of that section's results, using only earlier
+material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short checks that drill the section's definitions
+(Warm-up~27.2 belongs to \S27). They need nothing beyond the section's statements. Answers are
+collected in ``Answers to the warm-ups'' at the end.
+
+Where a gap exercise or warm-up is one of the book's end-of-section exercises, that is noted as
+``(= Book Ex.~$n$, \S$k$)''. The chapter has
+$12+12+10+13+6+7+11+12=83$ book exercises (\S23: 12, \S24: 12, \S25: 10, \S26: 13, \S27: 6, \S28:
+7, \S29: 11, nets: 12), and every one appears somewhere; the index at the end says where. The book
+has no solutions section. Where a book exercise has a definite answer (yes/no, a list of components,
+a counterexample), a \emph{Check} value is given. The last two sections list claims proved elsewhere
+and cross-reference gap exercises with book exercises.
+
+\emph{Mastery check for this unit:} prove the Heine--Borel theorem (Theorem~27.3) cold, together with
+its ingredients: the tube lemma (Lemma~26.8), finite products of compact spaces (Theorem~26.7) and
+compactness of closed intervals (Theorem~27.1). Exercises~\ref{gap:tube}, \ref{gap:prodcompact},
+\ref{gap:interval}, \ref{gap:hb} and \ref{gap:hbcold} are written so that the proofs can be rebuilt
+from them without the book; Exercise~\ref{gap:hbcold} is the cold run.
+
+\subsection*{Standing assumptions}
+Chapter~3 uses the following from Chapters~1 and~2 without comment. Ch.~2 numbers are the book's.
+\begin{itemize}
+\item \emph{Ordered sets (Ch.~1).} Simple orders, intervals $(a,b)$, $[a,b)$, rays, immediate
+successors and predecessors, the dictionary order, the \emph{least upper bound property}
+(\S3). $\R$ has it and is dense ($x<y\Rightarrow$ some $z$ with $x<z<y$).
+\item \emph{Well-ordering (\S10).} Every nonempty subset of a well-ordered set has a least element;
+a well-ordered set has the least upper bound property (an exercise of \S10). $\SO$ is the minimal
+uncountable well-ordered set: every countable subset of $\SO$ has an upper bound in $\SO$ (Theorem~10.3),
+and $\SOb=\SO\cup\{\Omega\}$. Countable and uncountable sets, countable unions of countable sets, and
+the axiom of choice (used freely, e.g.\ in Lemma~26.1 and Theorem~28.2).
+\item \emph{Topologies (\S\S12--16).} Bases (Lemma~13.2), comparison of topologies; the order
+topology (\S14); the product topology on $X\times Y$ with basis $U\times V$ (Theorem~15.1); subspaces,
+including Lemma~16.2 ($U$ open in $Y$, $Y$ open in $X$ $\Rightarrow$ $U$ open in $X$) and
+Theorem~16.4 (on a convex subset of an ordered set the order and subspace topologies agree). The
+special spaces $\Rl$ (lower limit), $\RK$ ($K$-topology, $K=\{1/n\}$), the ordered square $\Io$ and
+$\Rw$ with the box, product and uniform topologies.
+\item \emph{Closed sets and limit points (\S17).} Theorem~17.2 (closed sets of a subspace),
+Theorem~17.4 (closure of $A$ in $Y$ is $\cl A\cap Y$), Theorem~17.5 ($x\in\cl A$ iff every
+neighborhood of $x$ meets $A$), Theorem~17.6 ($\cl A=A\cup A'$), Corollary~17.7, Theorem~17.8
+(finite sets are closed in a Hausdorff space), Theorem~17.9 (in a $T_1$ space, $x$ is a limit
+point of $A$ iff every neighborhood contains infinitely many points of $A$), Theorem~17.11
+(order topologies, products and subspaces of Hausdorff spaces are Hausdorff).
+\item \emph{Continuity (\S18).} Theorem~18.1 (equivalent forms), Theorem~18.2 (rules: restricting
+or expanding the range, composites, restrictions), Theorem~18.3 (\emph{pasting lemma}),
+Theorem~18.4 and Theorem~19.6 (maps into products are continuous iff their coordinates are);
+homeomorphisms and imbeddings.
+\item \emph{Products (\S19).} Box versus product topology (Theorem~19.1), Theorem~19.5
+($\cl{\prod A_\alpha}=\prod\cl{A_\alpha}$), Theorem~19.4 (products of Hausdorff spaces are
+Hausdorff).
+\item \emph{Metric spaces (\S\S20--21).} Metric topology, bounded sets and diameter, the standard
+bounded metric $\bar d$ (Theorem~20.1), the euclidean metric $d$ and square metric $\rho$ on $\R^n$
+with $\rho\le d\le\sqrt n\,\rho$ (Theorem~20.3), the uniform metric $\bar\rho$ on $\R^J$ and
+Theorem~20.4, the \emph{sequence lemma} (Lemma~21.2), Theorem~21.3 (continuity via sequences in
+metrizable spaces), uniqueness of limits in Hausdorff spaces (Theorem~17.10), the
+\emph{uniform limit theorem} (Theorem~21.6).
+\item \emph{Quotients (\S22).} Quotient maps, saturated sets, Theorem~22.2; topological groups and
+$G/H$ from the exercises of \S22 (left translation is a homeomorphism, $p:G\to G/H$ is open).
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops overlines (closures!), primes,
+subscripts such as $\ell$ in $\Rl$, and symbols such as $\times$, $\ne$, $\subsetneq$. Every
+statement and every book exercise was restored from the page images. Page numbers below are the
+book's printed page numbers (the PDF page is the book page $+1$). The book has a few slips, each
+confirmed on the page image; they are corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~151, Example~6 of \S23: ``and of unbounded sequences if $\mathbf a$ if unbounded'' should
+read ``if $\mathbf a$ is unbounded''.
+\item p.~151, Example~7 of \S23: the point $\mathbf x=(a_1,\dots,a_n,0,0,\dots)$ should be
+$(a_1,\dots,a_N,0,0,\dots)$; $N$ is the index past which $U_i=\R$ (Ex.~\ref{gap:Rw}(b)).
+\item p.~157, Book Ex.~1(a) of \S24: the hint ends ``spaces?)]'': a stray parenthesis.
+\item p.~162, Book Ex.~2(c) of \S25: ``there is homeomorphism $h$'' lacks ``a''.
+\item p.~168, Example~7 of \S26: $N=\{x\times y;\ |x|<1/(y^2+1)\}$ uses a semicolon where the
+set-builder bar is meant.
+\item p.~182, Book Ex.~7(a),(b) of \S28: ``$f$ has a unique fixed point'' needs $X\ne\varnothing$.
+\item p.~187, Nets Book Ex.~6: ``Let $A\in X$'' should be $A\subset X$.
+\item p.~188, Nets Book Ex.~10, hint: the sets $B_\alpha=\{x_\beta\mid\alpha\preceq\beta\}$ need
+not be closed, so Theorem~26.9 applies to their closures $\cl{B_\alpha}$, not to the $B_\alpha$
+(Ex.~\ref{gap:netcompact}).
+\end{itemize}
+Two arguments in the text silently use a hypothesis they do not mention. They are not slips, but
+they are flagged in the gap exercises: in Step~2 of Theorem~29.1 the checks that
+$U_1\cap(Y-C_1)$ is open and that $\bigcap C_\beta$ is compact use that compact subsets of the
+Hausdorff space $X$ are closed (Ex.~\ref{gap:opc-top}); and in Example~6 of \S24 the
+uncountability of $I=[0,1]$ is used before it is proved (Corollary~27.8).
+
+%======================================================================
+\setcounter{section}{22}
+\section{Connected spaces (\S23)}
+%======================================================================
+The chapter opens (p.~147) with the three theorems of calculus it will generalize: the
+\emph{intermediate value theorem} (Theorem~24.3), the \emph{maximum value theorem}
+(Theorem~27.4) and the \emph{uniform continuity theorem} (Theorem~27.6) for continuous
+$f:[a,b]\to\R$. The first depends on the connectedness of $[a,b]$, the other two on its compactness.
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, \S23]\label{wu:finer}
+Let $\T\subset\T'$ be topologies on $X$. If $X$ is connected in one of them, is it connected in the
+other? Which direction holds, and why does the other fail? (Try $X=\{a,b\}$.)
+\end{warmup}
+\begin{warmup}\label{wu:sepcheck}
+Which of the following pairs $A,B$ are separations of $Y=A\cup B\subset\R$? Use Lemma~23.1.
+(a) $A=[0,1]$, $B=(1,2]$. (b) $A=[0,1]$, $B=(2,3)$. (c) $A=\{0\}$, $B=\{1/n\mid n\in\Zp\}$.
+(d) $A=\Q\cap(-\infty,\sqrt2)$, $B=\Q\cap(\sqrt2,\infty)$. (e) $A=(0,1)$, $B=\{1\}$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~4, \S23]\label{wu:cofinite}
+Show that an infinite set $X$ in the finite complement topology is connected. (Two nonempty open
+sets always meet.) What happens if $X$ is finite with at least two points?
+\end{warmup}
+\begin{warmup}[= Book Ex.~5, \S23]\label{wu:totdisc}
+A space is \emph{totally disconnected} if its only connected subspaces are one-point sets. Show
+that a discrete space is totally disconnected. Does the converse hold? (Look at Example~4.)
+\end{warmup}
+\begin{warmup}[= Book Ex.~7, \S23]\label{wu:Rl}
+Is $\Rl$ connected? Find a set that is open and closed in $\Rl$.
+\end{warmup}
+\begin{warmup}\label{wu:clopen}
+List all clopen subsets of: (a) $\{0\}\cup\{1/n\mid n\in\Zp\}$; (b) $\Z$; (c) a two-point space
+with the indiscrete topology; (d) $[0,1]\cup[2,3]$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (separation, connected)}
+Let $X$ be a topological space. A \emph{separation} of $X$ is a pair $U,V$ of disjoint nonempty
+open subsets of $X$ whose union is $X$. The space $X$ is \emph{connected} if there is no separation
+of $X$.
+\end{defn}
+
+Connectedness is a topological property: it is defined in terms of the open sets only, so a space
+homeomorphic to a connected space is connected. Equivalently (p.~148):
+\begin{quote}
+\emph{$X$ is connected if and only if the only subsets of $X$ that are both open and closed in $X$
+are $\varnothing$ and $X$.} \gapref{gap:clopen}
+\end{quote}
+
+\begin{result}{Lemma 23.1}
+If $Y$ is a subspace of $X$, a separation of $Y$ is a pair of disjoint nonempty sets $A$ and $B$
+whose union is $Y$, neither of which contains a limit point of the other. The space $Y$ is connected
+if there exists no separation of $Y$.
+\end{result}
+
+\begin{outline}
+($\Rightarrow$) If $A,B$ separate $Y$, then $A$ is clopen in $Y$. The closure of $A$ in $Y$ is
+$\cl A\cap Y$ (Theorem~17.4); as $A$ is closed in $Y$, $A=\cl A\cap Y$, i.e.\ $\cl A\cap B=\varnothing$.
+Since $\cl A=A\cup A'$, $B$ contains no limit point of $A$; symmetrically for $A$
+\gapref{gap:clopen}. ($\Leftarrow$) If neither contains a limit point of the other, then
+$\cl A\cap B=\varnothing=A\cap\cl B$, so $\cl A\cap Y=A$ and $\cl B\cap Y=B$: both are closed in $Y$,
+and as complements of each other in $Y$ both are open in $Y$.
+\end{outline}
+
+\noindent Examples from the text (pp.~148--149):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item A two-point space with the indiscrete topology is connected.
+\item $Y=[-1,0)\cup(0,1]\subset\R$ is not connected: $[-1,0)$ and $(0,1]$ are open in $Y$ (not in
+$\R$) and separate $Y$. Neither contains a limit point of the other; their common limit point $0$
+does not matter, since it is not in $Y$.
+\item $[-1,0]$ and $(0,1]$ do not separate $X=[-1,1]$: the first is not open in $X$, or, the first
+contains the limit point $0$ of the second. In fact $[-1,1]$ has no separation (Corollary~24.2).
+\item $\Q$ is not connected; its only connected subspaces are one-point sets. If
+$p<q$ lie in $Y\subset\Q$, pick an irrational $a$ between them; $Y\cap(-\infty,a)$ and
+$Y\cap(a,+\infty)$ separate $Y$.
+\item $X=\{x\times y\mid y=0\}\cup\{x\times y\mid x>0,\ y=1/x\}\subset\R^2$ is not connected: the
+$x$-axis and the hyperbola branch separate it, since neither contains a limit point of the other
+(Figure~23.1 shows the branch approaching the axis without touching it) \gapref{gap:clopen}.
+\end{enumerate}
+
+\begin{gap}[Clopen sets and Lemma 23.1]\label{gap:clopen}
+\begin{enumerate}[(a)]
+\item Prove the boxed criterion: if $A$ is a nonempty proper clopen subset, then $A$, $X-A$ is a
+separation; conversely if $U,V$ is a separation then $U$ is clopen, nonempty and $\ne X$.
+\item In Lemma~23.1 ($\Rightarrow$), justify ``$A=\cl A\cap Y$, or to say the same thing,
+$\cl A\cap B=\varnothing$'': use $Y=A\sqcup B$. Then justify ``$B$ contains no limit point of $A$''
+from $\cl A=A\cup A'$ and $A\cap B=\varnothing$.
+\item In ($\Leftarrow$), show $\cl A\cap Y=A$ from $\cl A\cap B=\varnothing$ and $\cl A=A\cup A'$.
+\item Note that the limit points in Lemma~23.1 are taken in $X$, not in $Y$. Show that the
+condition is the same if one takes limit points in $Y$. (A limit point of $A$ lying in $B\subset Y$
+is a limit point in $Y$ as well.)
+\item Example~5: show directly that the $x$-axis $H$ and the branch $G=\{x\times 1/x\mid x>0\}$
+are both closed in $\R^2$. (For $G$: it is the zero set of the continuous $(x,y)\mapsto xy-1$
+intersected with the closed half-plane $x\ge0$.) Deduce that neither contains a limit point of the
+other.
+\item Example~4: why can the irrational $a$ be chosen between $p$ and $q$? (Take
+$a=p+(q-p)/\sqrt2$.) Why are the two pieces open in $Y$ and nonempty?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 23.2}
+If the sets $C$ and $D$ form a separation of $X$, and if $Y$ is a connected subspace of $X$, then
+$Y$ lies entirely within either $C$ or $D$.
+\end{result}
+
+\begin{outline}
+$C\cap Y$ and $D\cap Y$ are open in $Y$, disjoint, with union $Y$. If both were nonempty they would
+separate $Y$; so one is empty.
+\end{outline}
+
+\begin{result}{Theorem 23.3}
+The union of a collection of connected subspaces of $X$ that have a point in common is connected.
+\end{result}
+
+\begin{outline}
+Let $p\in\bigcap A_\alpha$ and $Y=\bigcup A_\alpha$. If $Y=C\cup D$ is a separation, say $p\in C$.
+Each $A_\alpha$ lies in $C$ or $D$ (Lemma~23.2 applied in the space $Y$ \gapref{gap:unions}), and
+not in $D$ since $p\in A_\alpha$. So $Y=\bigcup A_\alpha\subset C$, contradicting $D\ne\varnothing$.
+\end{outline}
+
+\begin{result}{Theorem 23.4}
+Let $A$ be a connected subspace of $X$. If $A\subset B\subset\cl A$, then $B$ is also connected.
+\end{result}
+Said differently: adjoining to a connected $A$ some or all of its limit points gives a connected set.
+
+\begin{outline}
+Let $B=C\cup D$ be a separation of $B$. By Lemma~23.2, $A\subset C$, say. Then $\cl A\subset\cl C$;
+since $\cl C$ and $D$ are disjoint (Lemma~23.1) \gapref{gap:unions}, $B\subset\cl A$ cannot meet $D$,
+contradicting $D\ne\varnothing$.
+\end{outline}
+
+\begin{result}{Theorem 23.5}
+The image of a connected space under a continuous map is connected.
+\end{result}
+
+\begin{outline}
+Restricting the range of $f:X\to Y$ to $Z=f(X)$ gives a continuous surjection $g:X\to Z$ (Theorem~18.2).
+If $Z=A\cup B$ is a separation, then $g^{-1}(A)$, $g^{-1}(B)$ are disjoint, cover $X$, are open by
+continuity and nonempty by surjectivity: a separation of $X$.
+\end{outline}
+
+\begin{result}{Theorem 23.6}
+A finite cartesian product of connected spaces is connected.
+\end{result}
+
+\begin{outline}
+For $X\times Y$: fix a base point $a\times b$. The slice $X\times b$ is homeomorphic to $X$ and each
+slice $x\times Y$ to $Y$ \gapref{gap:prodconn}, so each ``T-shaped'' set
+$T_x=(X\times b)\cup(x\times Y)$ is connected by Theorem~23.3 (common point $x\times b$). The union
+$\bigcup_{x\in X}T_x$ is connected (common point $a\times b$) and equals $X\times Y$ (Figure~23.2:
+the horizontal line through $b$ with vertical lines through each $x$). For $n$ factors use induction
+and $X_1\times\dots\times X_n\cong(X_1\times\dots\times X_{n-1})\times X_n$ \gapref{gap:prodconn}.
+\end{outline}
+
+\noindent Whether this extends to infinite products depends on the topology (pp.~151--152):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=6]
+\item $\Rw$ in the box topology is not connected: the bounded sequences $A$ and the unbounded
+sequences $B$ are disjoint, and both open, since
+$U=(a_1-1,a_1+1)\times(a_2-1,a_2+1)\times\cdots$ consists of bounded sequences if $\mathbf a$ is
+bounded and of unbounded ones if $\mathbf a$ is unbounded. (The book prints ``if $\mathbf a$ if
+unbounded''.)
+\item $\Rw$ in the product topology is connected. Let $\tilde\R^n$ be the set of sequences with
+$x_i=0$ for $i>n$; it is homeomorphic to $\R^n$, hence connected. So
+$\R^\infty=\bigcup_n\tilde\R^n$ is connected (common point $\mathbf 0$). Its closure is all of
+$\Rw$: a basis element $U=\prod U_i$ containing $\mathbf a$ has $U_i=\R$ for $i>N$, and
+$\mathbf x=(a_1,\dots,a_N,0,0,\dots)\in U\cap\R^\infty$. (The book prints $a_n$ for $a_N$.) By
+Theorem~23.4, $\Rw$ is connected \gapref{gap:Rw}.
+\end{enumerate}
+The argument of Example~7 shows that arbitrary products of connected spaces are connected in the
+product topology; the book leaves this to Book Ex.~10 (Ex.~\ref{gap:arbprod}).
+
+\begin{gap}[Filling in Lemma 23.2 and Theorems 23.3, 23.4]\label{gap:unions}
+\begin{enumerate}[(a)]
+\item In Theorem~23.3 the separation $C,D$ is of $Y$, not of $X$. Explain why Lemma~23.2 may be
+applied with $Y$ as the ambient space (each $A_\alpha$ is a connected subspace of $Y$: the subspace
+topology on $A_\alpha$ from $Y$ equals the one from $X$).
+\item In Theorem~23.4, $\cl C$ denotes the closure in $X$. Prove $\cl C\cap D=\varnothing$ from
+Lemma~23.1 (applied to the separation $C,D$ of the subspace $B$). Why is $\cl A\subset\cl C$?
+\item Theorem~23.4 needs $B\subset\cl A$. Give an example of connected $A\subset B$ with $B$ not
+connected.
+\item (= Book Ex.~2, \S23) Let $(A_n)$ be connected with $A_n\cap A_{n+1}\ne\varnothing$. Show
+$\bigcup A_n$ is connected. \emph{Hint:} prove by induction that $B_n=A_1\cup\dots\cup A_n$ is
+connected (Theorem~23.3 with the two sets $B_{n-1}$, $A_n$); then the $B_n$ share every point of
+$A_1$.
+\item (= Book Ex.~3, \S23) Let $A$ and every $A_\alpha$ be connected with $A\cap A_\alpha\ne\varnothing$
+for all $\alpha$. Show $A\cup\bigcup A_\alpha$ is connected. \emph{Hint:} each $A\cup A_\alpha$ is
+connected, and they all contain $A$. Handle the case $A=\varnothing$ (then there are no $\alpha$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorems 23.5 and 23.6]\label{gap:prodconn}
+\begin{enumerate}[(a)]
+\item Why is the range-restricted map $g:X\to f(X)$ continuous? Which part of Theorem~18.2 is this?
+\item Show that $x\mapsto x\times b$ is a homeomorphism $X\to X\times b$ (a subspace of $X\times Y$).
+\emph{Hint:} it is continuous by Theorem~18.4; its inverse is the restriction of $\pi_1$.
+\item Show that $(x_1,\dots,x_n)\mapsto((x_1,\dots,x_{n-1}),x_n)$ is a homeomorphism
+$X_1\times\dots\times X_n\to(X_1\times\dots\times X_{n-1})\times X_n$ by checking that it carries
+basis elements $U_1\times\dots\times U_n$ to basis elements and back. Write out the induction.
+\item Why is $\bigcup_{x\in X}T_x=X\times Y$? (A point $x\times y$ lies in $x\times Y\subset T_x$.)
+What if $X$ or $Y$ is empty?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\Rw$ in three topologies (includes Book Ex.~8, \S23)]\label{gap:Rw}
+\begin{enumerate}[(a)]
+\item Example~6: check that $U$ is open in the box topology, and that if $\mathbf x\in U$ then
+$|x_i-a_i|<1$ for all $i$, so $\mathbf x$ is bounded iff $\mathbf a$ is.
+\item Example~7: with the corrected point $\mathbf x=(a_1,\dots,a_N,0,0,\dots)$, check
+$\mathbf x\in U$. Why does $\tilde\R^n\cong\R^n$? (Use the map $(x_1,\dots,x_n)\mapsto
+(x_1,\dots,x_n,0,0,\dots)$ and Theorem~19.6.) Why is Theorem~23.4 applicable?
+\item (= Book Ex.~8, \S23) Determine whether $\Rw$ is connected in the uniform topology.
+\emph{Hint:} in the uniform metric $\bar\rho(\mathbf x,\mathbf y)=\sup_i\min(|x_i-y_i|,1)$, a point
+within $\bar\rho$-distance $1/2$ of $\mathbf a$ differs from $\mathbf a$ by less than $1/2$ in every
+coordinate. \emph{Check:} not connected; bounded versus unbounded sequences is a separation.
+\item Explain where the argument of Example~7 breaks down in the uniform and box topologies.
+(Is $\R^\infty$ dense?)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Boundaries (= Book Ex.~6, \S23)]\label{gap:bdry}
+Let $A\subset X$, and let $C$ be a connected subspace meeting both $A$ and $X-A$. Show that $C$
+meets $\Bd A=\cl A\cap\cl{X-A}$. \emph{Hint:} if not, $C\cap\Int A$ and $C\cap(X-\cl A)$ are open
+in $C$ and disjoint; show they cover $C$ and are nonempty. (Recall
+$X=\Int A\sqcup\Bd A\sqcup(X-\cl A)$.)
+\end{gap}
+
+\begin{gap}[Products minus a box (= Book Ex.~9, \S23)]\label{gap:minusbox}
+Let $A\subsetneq X$, $B\subsetneq Y$ with $X$, $Y$ connected. Show $(X\times Y)-(A\times B)$ is
+connected. \emph{Hint:} fix $a\in X-A$, $b\in Y-B$. For $x\in X$ and $y\in Y$ consider
+$U_{x}=(x\times Y)\cup(X\times b)$ if $x\notin A$ and $V_y=(X\times y)\cup(a\times Y)$ if $y\notin B$.
+Every point $x\times y$ of the set lies in some $U_x$ (if $x\notin A$) or $V_y$ (if $y\notin B$), all
+these are connected and contain $a\times b$.
+\end{gap}
+
+\begin{gap}[Arbitrary products (= Book Ex.~10, \S23)]\label{gap:arbprod}
+Let $X=\prod_{\alpha\in J}X_\alpha$ with every $X_\alpha$ connected, in the product topology; fix
+$\mathbf a=(a_\alpha)\in X$.
+\begin{enumerate}[(a)]
+\item For finite $K\subset J$ let $X_K$ be the set of $\mathbf x$ with $x_\alpha=a_\alpha$ for
+$\alpha\notin K$. Show $X_K\cong\prod_{\alpha\in K}X_\alpha$, hence $X_K$ is connected.
+\item Show that $Y=\bigcup_KX_K$ is connected.
+\item Show $\cl Y=X$: a basis element $\prod U_\alpha$ has $U_\alpha=X_\alpha$ outside a finite
+$K$; produce a point of $X_K$ in it. Conclude that $X$ is connected.
+\item What if some $X_\alpha$ is empty?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Quotients and complements (= Book Ex.~11, 12, \S23)]\label{gap:quotconn}
+\begin{enumerate}[(a)]
+\item (Book Ex.~11) Let $p:X\to Y$ be a quotient map with every fiber $p^{-1}(\{y\})$ connected and
+$Y$ connected. Show $X$ is connected. \emph{Hint:} if $X=U\cup V$ is a separation, each fiber lies
+in $U$ or in $V$ (Lemma~23.2), so $U$ and $V$ are saturated; their images separate $Y$.
+\item (Book Ex.~12) Let $Y\subset X$ with $X$ and $Y$ connected, and let $A,B$ separate $X-Y$.
+Show $Y\cup A$ is connected. \emph{Hint:} if $Y\cup A=C\cup D$ is a separation, assume
+$Y\subset C$ (Lemma~23.2). Then $D\subset A$. Show $D$ is clopen in $X$: $D$ is closed in
+$Y\cup A$ and contains no limit point of $B$ (as $D\subset A$), and $C\cup B$ likewise; so
+$X=(C\cup B)\cup D$ would be a separation of $X$. Use Lemma~23.1 throughout.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Connected subspaces of the real line (\S24)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~5, \S24]\label{wu:linc}
+Which of the following, in the dictionary order, are linear continua? (a) $\Zp\times[0,1)$;
+(b) $[0,1)\times\Zp$; (c) $[0,1)\times[0,1]$; (d) $[0,1]\times[0,1)$. For each ``no'', say which
+condition fails and give a witness.
+\end{warmup}
+\begin{warmup}[= Book Ex.~3, \S24]\label{wu:fixed}
+Let $f:X\to X$ be continuous. Show $f$ has a fixed point if $X=[0,1]$ (apply Theorem~24.3 to
+$f(x)-x$). Give fixed-point-free continuous maps of $[0,1)$ and of $(0,1)$ to themselves.
+\end{warmup}
+\begin{warmup}\label{wu:paths}
+Write down explicit paths: (a) from $(1,0)$ to $(-1,0)$ in $\R^2-\{\mathbf 0\}$ (two segments);
+(b) from $(1,0,0)$ to $(-1,0,0)$ in $S^2$; (c) from $0\times0$ to $0\times1$ in the ordered square.
+Why does (c) not contradict Example~6?
+\end{warmup}
+\begin{warmup}[= Book Ex.~8, \S24]\label{wu:pcquestions}
+Answer yes or no, with a reason or counterexample. (a) Is a product of path-connected spaces path
+connected? (b) If $A\subset X$ is path connected, is $\cl A$? (c) Is a continuous image of a
+path-connected space path connected? (d) If the $A_\alpha$ are path connected and
+$\bigcap A_\alpha\ne\varnothing$, is $\bigcup A_\alpha$ path connected?
+\end{warmup}
+\begin{warmup}[= Book Ex.~11, \S24]\label{wu:intbd}
+If $A\subset X$ is connected, must $\Int A$ and $\Bd A$ be connected? Conversely, if $\Int A$ and
+$\Bd A$ are connected, must $A$ be? Give examples in $\R$ or $\R^2$.
+\end{warmup}
+\begin{warmup}\label{wu:convex}
+Which of these subsets of $\R$ are convex, and hence connected by Theorem~24.1:
+$[0,1)\cup(1,2]$, $\{0\}$, $\varnothing$, $(0,\infty)$, $\R-\Z$, $\{x\mid x^2<2\}$,
+$\Q\cap[0,1]$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (linear continuum)}
+A simply ordered set $L$ having more than one element is a \emph{linear continuum} if
+(1) $L$ has the least upper bound property, and (2) if $x<y$, there exists $z$ with $x<z<y$.
+\end{defn}
+
+\begin{defn}{Definition (convex)}
+A subspace $Y$ of an ordered set $L$ is \emph{convex} if for every $a<b$ in $Y$ the whole interval
+$[a,b]$ of points of $L$ lies in $Y$. (Intervals and rays are convex.)
+\end{defn}
+
+\begin{result}{Theorem 24.1}
+If $L$ is a linear continuum in the order topology, then $L$ is connected, and so are intervals and
+rays in $L$.
+\end{result}
+
+\begin{outline}
+Prove that every convex $Y\subset L$ is connected. Suppose $Y=A\cup B$ with $A,B$ disjoint, nonempty
+and open in $Y$. Pick $a\in A$, $b\in B$, say $a<b$. Then $[a,b]\subset Y$ is the disjoint union of
+$A_0=A\cap[a,b]$ and $B_0=B\cap[a,b]$, open in $[a,b]$ in the subspace topology, which equals the
+order topology (Theorem~16.4) \gapref{gap:lincont}; $a\in A_0$, $b\in B_0$. Let $c=\sup A_0$
+\gapref{gap:lincont}; $a\le c\le b$. Show $c\notin A_0\cup B_0$.
+
+\emph{Case 1:} $c\in B_0$. Then $c\ne a$, so $c=b$ or $a<c<b$. As $B_0$ is open in $[a,b]$, some
+$(d,c]\subset B_0$ with $d<c$ \gapref{gap:lincont}. If $c=b$, $d$ is a smaller upper bound for
+$A_0$. If $c<b$, $(c,b]$ misses $A_0$ ($c$ is an upper bound), so $(d,b]=(d,c]\cup(c,b]$ misses
+$A_0$ and again $d$ is a smaller upper bound (Figure~24.1).
+
+\emph{Case 2:} $c\in A_0$. Then $c\ne b$, and openness gives $[c,e)\subset A_0$ with $e>c$. By (2)
+choose $z$ with $c<z<e$; then $z\in A_0$ and $z>c$, contradicting that $c$ is an upper bound
+(Figure~24.2).
+\end{outline}
+
+\begin{result}{Corollary 24.2}
+The real line $\R$ is connected and so are intervals and rays in $\R$.
+\end{result}
+
+\begin{result}{Theorem 24.3 (Intermediate value theorem)}
+Let $f:X\to Y$ be a continuous map, where $X$ is a connected space and $Y$ is an ordered set in the
+order topology. If $a$ and $b$ are two points of $X$ and if $r$ is a point of $Y$ lying between
+$f(a)$ and $f(b)$, then there exists a point $c$ of $X$ such that $f(c)=r$.
+\end{result}
+The calculus version is $X=[a,b]\subset\R$, $Y=\R$.
+
+\begin{outline}
+$A=f(X)\cap(-\infty,r)$ and $B=f(X)\cap(r,+\infty)$ are disjoint, nonempty (one contains $f(a)$, the
+other $f(b)$), and open in $f(X)$. If $r\notin f(X)$ they separate $f(X)$, contradicting
+Theorem~23.5 \gapref{gap:ivt}.
+\end{outline}
+
+\noindent Examples from the text (p.~155):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item The ordered square $\Io=I\times I$ ($I=[0,1]$, dictionary order) is a linear continuum.
+Least upper bounds: for $A\subset I\times I$ let $b=\sup\pi_1(A)$. If $b\in\pi_1(A)$, then
+$A\cap(b\times I)$ has a least upper bound $b\times c$ (as $b\times I$ has the order type of $I$),
+and this is $\sup A$. If $b\notin\pi_1(A)$, then $\sup A=b\times0$: no $b'\times c$ with $b'<b$ is an
+upper bound, else $b'$ would bound $\pi_1(A)$. Figure~24.3 shows the two cases. Density is ``trivial
+to check'' \gapref{gap:lcexamples}.
+\item If $X$ is well-ordered, $X\times[0,1)$ in the dictionary order is a linear continuum
+(Book Ex.~6; Ex.~\ref{gap:lcexamples}): a copy of $(0,1)$ is ``fitted in'' right after each element
+of $X$.
+\end{enumerate}
+
+\begin{defn}{Definition (path, path connected)}
+Given points $x,y$ of $X$, a \emph{path} in $X$ from $x$ to $y$ is a continuous map
+$f:[a,b]\to X$ of a closed interval of $\R$ into $X$ with $f(a)=x$ and $f(b)=y$. A space $X$ is
+\emph{path connected} if every pair of points of $X$ can be joined by a path in $X$.
+\end{defn}
+
+A path-connected space is connected: if $X=A\cup B$ were a separation and $f:[a,b]\to X$ a path, then
+$f([a,b])$ is connected (Corollary~24.2, Theorem~23.5), so it lies in $A$ or in $B$ (Lemma~23.2), and
+no path joins a point of $A$ to a point of $B$. The converse fails (Examples~6 and~7).
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=3]
+\item The unit ball $B^n=\{\mathbf x\mid\|\mathbf x\|\le1\}$, with
+$\|\mathbf x\|=(x_1^2+\dots+x_n^2)^{1/2}$, is path connected: $f(t)=(1-t)\mathbf x+t\mathbf y$ stays
+in $B^n$ since $\|f(t)\|\le(1-t)\|\mathbf x\|+t\|\mathbf y\|\le1$. The same works for every open ball
+$B_d(\mathbf x,\eps)$ and closed ball $\cl B_d(\mathbf x,\eps)$ in $\R^n$.
+\item \emph{Punctured euclidean space} $\R^n-\{\mathbf 0\}$ is path connected for $n>1$: use the
+segment from $\mathbf x$ to $\mathbf y$ if it misses $\mathbf 0$; otherwise go via a point
+$\mathbf z$ off the line through $\mathbf x$ and $\mathbf y$ \gapref{gap:pathconn}.
+\item The unit sphere $S^{n-1}=\{\mathbf x\mid\|\mathbf x\|=1\}$ is path connected for $n>1$: it is
+the image of $\R^n-\{\mathbf 0\}$ under the continuous surjection
+$g(\mathbf x)=\mathbf x/\|\mathbf x\|$, and continuous images of path-connected spaces are path
+connected \gapref{gap:pathconn}.
+\item \emph{The ordered square $\Io$ is connected but not path connected.} It is connected by
+Example~1 and Theorem~24.1. Suppose $f:[a,b]\to\Io$ is a path from $p=0\times0$ to $q=1\times1$. By
+the intermediate value theorem $f([a,b])$ is all of $\Io$. So for each $x\in I$,
+$U_x=f^{-1}(x\times(0,1))$ is nonempty, and open in $[a,b]$. Choose a rational $q_x\in U_x$; the
+$U_x$ are disjoint, so $x\mapsto q_x$ is an injection $I\to\Q$, contradicting the uncountability of
+$I$ (Corollary~27.8). Figure~24.4 shows $U_x$ and the open vertical segment $x\times(0,1)$
+\gapref{gap:orderedsq}.
+\item \emph{The topologist's sine curve.} $S=\{x\times\sin(1/x)\mid0<x\le1\}$ is connected (image of
+$(0,1]$), so its closure $\cl S$ is connected (Theorem~23.4). $\cl S=S\cup(0\times[-1,1])$
+(Figure~24.5) \gapref{gap:sine}. $\cl S$ is not path connected: suppose $f:[a,c]\to\cl S$ runs
+from the origin to a point of $S$. The set of $t$ with $f(t)\in0\times[-1,1]$ is closed, so has a
+largest element $b$; $f$ maps $b$ into the vertical interval and $(b,c]$ into $S$. Reparametrize
+to $[0,1]$, $f(t)=(x(t),y(t))$: $x(0)=0$, and $x(t)>0$, $y(t)=\sin(1/x(t))$ for $t>0$. Given $n$,
+choose $u$ with $0<u<x(1/n)$ and $\sin(1/u)=(-1)^n$, then $t_n\in(0,1/n)$ with $x(t_n)=u$ (IVT).
+Then $t_n\to0$ but $y(t_n)=(-1)^n$ does not converge, contradicting continuity
+\gapref{gap:sine}.
+\end{enumerate}
+
+\begin{gap}[Filling in Theorem 24.1]\label{gap:lincont}
+\begin{enumerate}[(a)]
+\item Why is $[a,b]\subset Y$? Why are $A_0$, $B_0$ open in the subspace $[a,b]$ (of $Y$, and also
+of $L$)? Why do the subspace and order topologies on $[a,b]$ agree?
+\item Why does $c=\sup A_0$ exist, and why is $a\le c\le b$? Which hypothesis on $L$ is this?
+\item Case~1: the basis elements of the order topology on $[a,b]$ containing $c$ are $(d,e)$, or
+$(d,b]$ if $c=b$, or $[a,e)$ if $c=a$. Explain why, since $c\ne a$, $B_0$ contains some $(d,c]$ with
+$a\le d<c$. Why is $d$ an upper bound for $A_0$ in each subcase?
+\item Case~2: similarly produce $[c,e)\subset A_0$ with $e>c$. Where exactly is property~(2) used?
+Show by example that Theorem~24.1 fails without~(2): $\{0,1\}\subset\R$, or $[0,1]\cup[2,3]$ as an
+ordered set (which has the least upper bound property).
+\item Show that intervals and rays are convex, and that a convex set with at most one point is
+trivially connected.
+\item Prove the converse for subsets of $\R$: a connected $Y\subset\R$ is convex. Hence the
+connected subspaces of $\R$ are exactly the intervals, rays, points, $\varnothing$ and $\R$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Connected ordered sets (= Book Ex.~4, \S24)]\label{gap:connlc}
+Let $X$ be an ordered set (with more than one point) in the order topology. Show that if $X$ is
+connected, then $X$ is a linear continuum. \emph{Hint:} if $x<y$ with nothing between them,
+$(-\infty,y)=(-\infty,x]$ and $(x,+\infty)$ separate $X$. If a nonempty $A$ is bounded above with no
+least upper bound, let $U$ be the set of upper bounds of $A$ and show that $U$ and $X-U$ are both
+open (no least element of $U$; $X-U$ is a union of rays $(-\infty,a)$, $a\in A$, plus a check).
+\end{gap}
+
+\begin{gap}[The intermediate value theorem and applications (= Book Ex.~2, 3, \S24)]\label{gap:ivt}
+\begin{enumerate}[(a)]
+\item In Theorem~24.3, why are $A$ and $B$ open in $f(X)$? What does ``$r$ lies between $f(a)$ and
+$f(b)$'' mean in an ordered set ($f(a)<r<f(b)$ or $f(b)<r<f(a)$)? What if $r=f(a)$?
+\item (Book Ex.~3) Complete Warm-up~\ref{wu:fixed}: apply the IVT to $g(x)=f(x)-x$ on $[0,1]$
+($g(0)\ge0\ge g(1)$).
+\item (Book Ex.~2) Let $f:S^1\to\R$ be continuous. Show $f(x)=f(-x)$ for some $x$. \emph{Hint:}
+$g(x)=f(x)-f(-x)$ is continuous on the connected space $S^1$ (Example~5) and $g(-x)=-g(x)$.
+\item Deduce from (c) that $S^1$ is not homeomorphic to any subspace of $\R$. (An injective $f$
+would violate (c).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Linear continua: examples (= Book Ex.~6, \S24)]\label{gap:lcexamples}
+\begin{enumerate}[(a)]
+\item Example~1: prove density of $\Io$. Given $x\times y<x'\times y'$: if $x<x'$, use
+$x\times y<x\times 1$ or $x<\tfrac{x+x'}2$; if $x=x'$, use $y<\tfrac{y+y'}2<y'$. Treat
+$x\times1<x'\times0$ carefully.
+\item Example~1, case $b\in\pi_1(A)$: why is the least upper bound $b\times c$ of $A\cap(b\times I)$
+an upper bound for all of $A$? Why is it least? Case $b\notin\pi_1(A)$: why is $b\times0$ an
+upper bound?
+\item (Book Ex.~6) Show $X\times[0,1)$ is a linear continuum for $X$ well-ordered (with at least
+one element). \emph{Hint:} density: between $x\times t$ and the next element $x'\times0$ of a
+different column lies $x\times\frac{1+t}{2}$. Least upper bounds: for $A$ bounded above, let
+$b=\sup\pi_1(A)$, which exists in the well-ordered $X$ (it is the least element of the set of upper
+bounds). If $b\in\pi_1(A)$ and $\{t\mid b\times t\in A\}$ has supremum $s<1$, $\sup A=b\times s$; if
+that supremum is $1$, $\sup A=b^+\times0$ where $b^+$ is the immediate successor of $b$ (which
+exists since $A$ is bounded above). If $b\notin\pi_1(A)$, $\sup A=b\times0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Path connectedness]\label{gap:pathconn}
+\begin{enumerate}[(a)]
+\item Show that a continuous image of a path-connected space is path connected (compose paths).
+\item Example~3: verify $\|(1-t)\mathbf x+t\mathbf y\|\le(1-t)\|\mathbf x\|+t\|\mathbf y\|$ and do the
+analogous check for $B_d(\mathbf x,\eps)$ and $\cl B_d(\mathbf x,\eps)$.
+\item Example~4: the segment from $\mathbf x$ to $\mathbf y$ passes through $\mathbf 0$ iff
+$\mathbf y=-\lambda\mathbf x$ for some $\lambda>0$. Why does a point $\mathbf z$ off the line exist
+when $n>1$, and why do the segments $[\mathbf x,\mathbf z]$, $[\mathbf z,\mathbf y]$ miss
+$\mathbf 0$? Concatenate them with the pasting lemma. Why does $n=1$ fail?
+\item Example~5: why is $g$ continuous and surjective onto $S^{n-1}$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The ordered square (Example~6)]\label{gap:orderedsq}
+\begin{enumerate}[(a)]
+\item Why does $f([a,b])=\Io$? (Theorem~24.3 with $X=[a,b]$, $Y=\Io$, and $p\le z\le q$ for every
+$z$.)
+\item Why is $x\times(0,1)$ open in $\Io$? (It is the open interval $(x\times0,x\times1)$.) Deduce
+that $U_x$ is open in $[a,b]$.
+\item Why does a nonempty open subset of $[a,b]$ contain a rational? Why does disjointness of the
+$U_x$ make $x\mapsto q_x$ injective?
+\item The argument uses the uncountability of $I$, proved only in Corollary~27.8. Check that
+Corollary~27.8 does not depend on Example~6 (no circularity).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The topologist's sine curve (Example~7)]\label{gap:sine}
+\begin{enumerate}[(a)]
+\item Show $\cl S=S\cup V$ with $V=0\times[-1,1]$. \emph{Hint:} $S\cup V$ is closed: if
+$x_n\times\sin(1/x_n)\to x\times y$ with $x>0$ then the limit is in $S$; with $x=0$, $|y|\le1$. Every
+$0\times y$ with $|y|\le1$ is a limit of points $x_k\times y$ of $S$ with $\sin(1/x_k)=y$.
+\item Why is $\{t\mid f(t)\in V\}$ closed, and why does it have a largest element? (It is nonempty
+and bounded; use the least upper bound property and closedness.) Why is $b<c$?
+\item After reparametrizing, why is $x(t)>0$ and $y(t)=\sin(1/x(t))$ for $t>0$?
+\item Why does $u$ exist? ($1/u$ ranges over $(1/x(1/n),\infty)$, which contains points
+$\frac\pi2+2k\pi$ and $\frac{3\pi}2+2k\pi$.) Why is the IVT applicable to $x$ on $[0,1/n]$?
+\item Conclude: $y(t_n)\to y(0)$ by continuity, but $y(t_n)=(-1)^n$ does not converge.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Homeomorphism types (= Book Ex.~1, \S24)]\label{gap:nonhomeo}
+\begin{enumerate}[(a)]
+\item Show that no two of $(0,1)$, $(0,1]$, $[0,1]$ are homeomorphic. \emph{Hint:} a homeomorphism
+$X\to Y$ restricts to a homeomorphism $X-\{x\}\to Y-\{f(x)\}$. Count the points whose removal
+leaves a connected space: $0$, $1$, $2$ respectively.
+\item Give imbeddings $f:X\to Y$, $g:Y\to X$ with $X\not\cong Y$. \emph{Check:} $X=(0,1)$,
+$Y=[0,1]$, $f$ the inclusion, $g(t)=\frac14+\frac t2$.
+\item Show $\R^n\not\cong\R$ for $n>1$. (Remove a point: $\R^n-\{\mathbf x\}$ is connected by
+Example~4, $\R-\{x\}$ is not.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Order-preserving maps (= Book Ex.~7, \S24)]\label{gap:orderpres}
+\begin{enumerate}[(a)]
+\item Let $X$, $Y$ be ordered sets in the order topology and $f:X\to Y$ order preserving
+($x<x'\Rightarrow f(x)<f(x')$) and surjective. Show $f$ is a homeomorphism. \emph{Hint:} $f$ is a
+bijection whose inverse is order preserving, and $f((a,b))=(f(a),f(b))$, $f((-\infty,a))=
+(-\infty,f(a))$, etc.; so $f$ and $f^{-1}$ map basis elements to basis elements.
+\item Let $X=Y=\bar\R_+=[0,\infty)$. Show $f(x)=x^n$ is order preserving and surjective (surjective
+by the IVT on $[0,R]$ with $R^n\ge y$). Conclude that the $n$th root is continuous.
+\item Let $X=(-\infty,-1)\cup[0,\infty)\subset\R$ and $f(x)=x+1$ for $x<-1$, $f(x)=x$ for $x\ge0$.
+Show $f:X\to\R$ is order preserving and surjective. Is $f$ a homeomorphism? \emph{Check:} no ($X$
+is not connected, $\R$ is). This does not contradict (a): the subspace topology on $X$ is not its
+order topology ($[0,1)$ is open in the subspace topology but not in the order topology, where every
+neighborhood of $0$ contains points $<-1$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Two path-connectedness criteria in $\R^2$ (= Book Ex.~9, 10, \S24)]\label{gap:R2pc}
+\begin{enumerate}[(a)]
+\item (Book Ex.~9) Assume $\R$ is uncountable. Let $A\subset\R^2$ be countable. Show $\R^2-A$ is
+path connected. \emph{Hint:} through a point $\mathbf x\notin A$ there are uncountably many lines,
+only countably many of which meet $A$. Given $\mathbf x,\mathbf y\notin A$, pick a line $\ell$
+through $\mathbf x$ and a non-parallel line $\ell'$ through $\mathbf y$, both missing $A$.
+\item (Book Ex.~10) Let $U\subset\R^2$ be open and connected. Show $U$ is path connected.
+\emph{Hint:} for $\mathbf x_0\in U$, let $P$ be the set of points joined to $\mathbf x_0$ by a path in
+$U$. Using balls $B(\mathbf x,\eps)\subset U$ (path connected, Example~3) and concatenation, show
+$P$ and $U-P$ are open.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The long line (= Book Ex.~12, \S24)]\label{gap:longline}
+Let $L$ be $\SO\times[0,1)$ in the dictionary order with its smallest element deleted.
+\emph{Theorem:} $L$ is path connected and locally homeomorphic to $\R$, but cannot be imbedded in
+$\R$.
+\begin{enumerate}[(a)]
+\item For $a<b<c$ in an ordered set $X$: $[a,c)$ has the order type of $[0,1)$ iff both $[a,b)$ and
+$[b,c)$ do. (For $\Leftarrow$, paste order isomorphisms onto $[0,\frac12)$ and $[\frac12,1)$.)
+\item If $x_0<x_1<\cdots$ with $b=\sup\{x_i\}$, then $[x_0,b)$ has the order type of $[0,1)$ iff each
+$[x_i,x_{i+1})$ does. (Map $[x_i,x_{i+1})$ onto $[1-2^{-i},1-2^{-i-1})$.)
+\item Let $a_0=\min\SO$. For every $a\ne a_0$ in $\SO$, $[a_0\times0,a\times0)$ has the order type of
+$[0,1)$. \emph{Hint:} transfinite induction. If $a$ has an immediate predecessor $a'$, use (a) with
+$b=a'\times0$. Otherwise $a$ is the supremum of an increasing sequence $a_i$ (its predecessors form
+the section $S_a$ is countable with no largest element, so it contains an increasing sequence with
+supremum $a$): use (b).
+\item Show $L$ is path connected. (Two points lie in some $[a_0\times0,a\times0)$, which is
+order isomorphic, hence homeomorphic by Ex.~\ref{gap:orderpres}(a), to $[0,1)$; a convex subset gets
+the order topology by Theorem~16.4.)
+\item Show every point of $L$ has a neighborhood homeomorphic to an open interval of $\R$.
+\item Show $L$ cannot be imbedded in $\R^n$ for any $n$. \emph{Hint:} every subspace of $\R^n$ has a
+countable basis (\S30); $L$ contains uncountably many disjoint open intervals
+$(a\times\frac14,a\times\frac34)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Components and local connectedness (\S25)}
+%======================================================================
+The book stars this section and notes (footnote, p.~157) that it is assumed in Part~II.
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, \S25]\label{wu:Rlcomp}
+What are the components and path components of $\Rl$? What are the continuous maps
+$f:\R\to\Rl$?
+\end{warmup}
+\begin{warmup}\label{wu:comps}
+List the components of: (a) $[0,1]\cup(2,3)\cup\{5\}\subset\R$; (b) $\R-\Z$; (c)
+$\{0\}\cup\{1/n\mid n\in\Zp\}$; (d) $\Q$; (e) the topologist's sine curve $\cl S$. Which of these
+components are open?
+\end{warmup}
+\begin{warmup}\label{wu:locconn}
+Which are locally connected: (a) $[-1,0)\cup(0,1]$; (b) $\Z$; (c) $\{0\}\cup\{1/n\}$; (d) $\Q$;
+(e) $\R^n$; (f) $\cl S$? At which points does (c) fail?
+\end{warmup}
+\begin{warmup}\label{wu:pathcompex}
+Find the path components of $\Io$ (= part of Book Ex.~3, \S25) and of
+$\cl S-\{0\times y\mid y\in\Q\}$ (the modified space in Example~2).
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (components)}
+Define $x\sim y$ on $X$ if some connected subspace of $X$ contains both $x$ and $y$. The equivalence
+classes are the \emph{components} (``connected components'') of $X$. Symmetry and reflexivity are
+obvious; for transitivity, if $A\ni x,y$ and $B\ni y,z$ are connected, $A\cup B$ is connected
+(common point $y$, Theorem~23.3).
+\end{defn}
+
+\begin{result}{Theorem 25.1}
+The components of $X$ are connected disjoint subspaces of $X$ whose union is $X$, such that each
+nonempty connected subspace of $X$ intersects only one of them.
+\end{result}
+
+\begin{outline}
+Equivalence classes are disjoint and cover $X$. A connected $A$ meeting components $C_1\ni x_1$ and
+$C_2\ni x_2$ gives $x_1\sim x_2$, so $C_1=C_2$. For connectedness of a component $C$, fix $x_0\in C$;
+for each $x\in C$ choose a connected $A_x\ni x_0,x$. By what was just proved $A_x\subset C$, so
+$C=\bigcup_{x\in C}A_x$, connected by Theorem~23.3 \gapref{gap:comp}.
+\end{outline}
+
+\begin{defn}{Definition (path components)}
+Define $x\sim y$ if there is a path in $X$ from $x$ to $y$. The equivalence classes are the
+\emph{path components} of $X$. This is an equivalence relation: domains can be changed since any
+two closed intervals are homeomorphic; constant paths give reflexivity; $g(t)=f(1-t)$ reverses a
+path; and paths $f:[0,1]\to X$, $g:[1,2]\to X$ with $f(1)=g(1)$ paste to $h:[0,2]\to X$, continuous
+by the pasting lemma (Theorem~18.3) \gapref{gap:pathcomp}.
+\end{defn}
+
+\begin{result}{Theorem 25.2}
+The path components of $X$ are path-connected disjoint subspaces of $X$ whose union is $X$, such
+that each nonempty path-connected subspace of $X$ intersects only one of them.
+\end{result}
+The proof is ``similar'' \gapref{gap:pathcomp}.
+
+Each component of $X$ is closed in $X$, since the closure of a connected subspace is connected. If
+$X$ has finitely many components, each is also open (its complement is a finite union of closed
+sets). In general components need not be open, and path components need be neither open nor closed
+\gapref{gap:comp}:
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item The components of $\Q$ are its points; none is open in $\Q$.
+\item The topologist's sine curve $\cl S$ has one component and two path components, $S$ and
+$V=0\times[-1,1]$. $S$ is open in $\cl S$ but not closed; $V$ is closed but not open. Deleting from
+$\cl S$ the points of $V$ with rational second coordinate gives a space with one component but
+uncountably many path components \gapref{gap:compex}.
+\end{enumerate}
+
+\begin{defn}{Definition (locally connected, locally path connected)}
+$X$ is \emph{locally connected at $x$} if for every neighborhood $U$ of $x$ there is a connected
+neighborhood $V$ of $x$ contained in $U$; \emph{locally connected} if this holds at every point.
+Likewise \emph{locally path connected at $x$} (with $V$ path connected) and \emph{locally path
+connected}.
+\end{defn}
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=3]
+\item Intervals and rays in $\R$ are connected and locally connected. $[-1,0)\cup(0,1]$ is locally
+connected but not connected. The topologist's sine curve is connected but not locally connected.
+$\Q$ is neither \gapref{gap:compex}.
+\end{enumerate}
+
+\begin{result}{Theorem 25.3}
+A space $X$ is locally connected if and only if for every open set $U$ of $X$, each component of $U$
+is open in $X$.
+\end{result}
+
+\begin{outline}
+($\Rightarrow$) Let $C$ be a component of the open $U$ and $x\in C$. Choose a connected
+neighborhood $V$ of $x$ with $V\subset U$. $V$ is connected, so $V\subset C$ (Theorem~25.1 in the
+space $U$). So $C$ is open in $X$ \gapref{gap:loccomp}. ($\Leftarrow$) Given $x$ and a neighborhood
+$U$, the component $C$ of $U$ containing $x$ is connected and open in $X$, hence a connected
+neighborhood of $x$ inside $U$.
+\end{outline}
+
+\begin{result}{Theorem 25.4}
+A space $X$ is locally path connected if and only if for every open set $U$ of $X$, each path
+component of $U$ is open in $X$.
+\end{result}
+The proof is ``similar'' \gapref{gap:loccomp}.
+
+\begin{result}{Theorem 25.5}
+If $X$ is a topological space, each path component of $X$ lies in a component of $X$. If $X$ is
+locally path connected, then the components and the path components of $X$ are the same.
+\end{result}
+
+\begin{outline}
+Let $C$ be a component, $x\in C$, $P$ the path component of $x$. $P$ is connected, so $P\subset C$.
+Suppose $X$ is locally path connected and $P\subsetneq C$. Let $Q$ be the union of the path
+components different from $P$ that meet $C$; each lies in $C$, so $C=P\cup Q$ \gapref{gap:thm255}.
+By Theorem~25.4 (with $U=X$) every path component is open in $X$, so $P$ and $Q$ are open, disjoint
+and nonempty: a separation of $C$.
+\end{outline}
+
+\begin{gap}[Components (Theorem 25.1 and after)]\label{gap:comp}
+\begin{enumerate}[(a)]
+\item In Theorem~25.1, ``the result just proved'' is applied to the connected set $A_x$: say why
+$A_x\subset C$ follows.
+\item Show the component of $x$ is the union of all connected subspaces containing $x$, hence the
+largest connected subspace containing $x$.
+\item Prove: components are closed (Theorem~23.4 with $B=\cl C$ and maximality). If there are
+finitely many components, each is open.
+\item Example~1: why are the components of $\Q$ points (Example~4 of \S23), and why is no point open
+in $\Q$?
+\item Show that the components of $X\times Y$ are the products $C\times D$ of components. (Use
+Theorem~23.6 and continuity of the projections.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Path components (Theorem 25.2)]\label{gap:pathcomp}
+\begin{enumerate}[(a)]
+\item Write the homeomorphism $[a,b]\to[c,d]$ explicitly and show that a path on $[a,b]$ becomes one
+on $[c,d]$ with the same endpoints.
+\item Check that $h(t)=f(t)$ on $[0,1]$, $h(t)=g(t)$ on $[1,2]$ is well defined and continuous.
+\item Prove Theorem~25.2 by copying the proof of Theorem~25.1, with ``connected'' replaced by
+``path connected'' and Theorem~23.3 by its path version (a union of path-connected sets with a common
+point is path connected).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 2 and 3]\label{gap:compex}
+\begin{enumerate}[(a)]
+\item Example~2: show that $S$ and $V$ are path connected, and (from Example~7 of \S24) that no path
+joins a point of $V$ to a point of $S$. Show $S$ is open in $\cl S$ ($S=\cl S\cap\{x>0\}$) and not
+closed, and $V$ is closed and not open.
+\item For $T=\cl S-\{0\times y\mid y\in\Q\}$: show $S\subset T\subset\cl S$, so $T$ is connected
+(Theorem~23.4). Show that each point $0\times y$, $y\in[-1,1]-\Q$, is its own path component (a
+path in $T$ inside $V\cap T$ would have a connected image in $\{0\}\times([-1,1]-\Q)$). Count:
+uncountably many path components.
+\item Example~3: show the topologist's sine curve is not locally connected at $0\times0$:
+the neighborhood $\cl S\cap B(\mathbf 0,\frac12)$ contains no connected neighborhood of
+$0\times0$ (such a neighborhood would contain points of $S$ on several separate arcs). Show $\Q$ is
+not locally connected at any point.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Local connectedness via components (= Book Ex.~4, \S25)]\label{gap:loccomp}
+\begin{enumerate}[(a)]
+\item In Theorem~25.3 ($\Rightarrow$), why does $V\subset C$? (The component $C$ is taken in the
+subspace $U$; $V$ is a connected subspace of $U$ meeting $C$.) Conclude that $C$ is a union of open
+sets of $X$.
+\item Write out the proof of Theorem~25.4.
+\item (Book Ex.~4) Let $X$ be locally path connected. Show every connected open set $U\subset X$ is
+path connected. \emph{Hint:} $U$ is locally path connected; apply Theorem~25.5 to $U$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 25.5]\label{gap:thm255}
+\begin{enumerate}[(a)]
+\item Why does a path component meeting $C$ lie in $C$? (It is connected, so it lies in one
+component: Theorem~25.1.) Why is $C=P\cup Q$, and why is $Q\ne\varnothing$?
+\item Why are $P$ and $Q$ open in $C$ (they are open in $X$)? Why does this contradict
+Theorem~25.1?
+\item Give a space where the components and path components differ ($\cl S$) and explain which
+hypothesis fails.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\Rw$ again (= Book Ex.~2, \S25)]\label{gap:Rwcomp}
+\begin{enumerate}[(a)]
+\item What are the components and path components of $\Rw$ in the product topology?
+\emph{Check:} $\Rw$ is path connected (the path $t\mapsto(1-t)\mathbf x+t\mathbf y$ is continuous by
+Theorem~19.6), so one component and one path component.
+\item In the uniform topology, show $\mathbf x$, $\mathbf y$ lie in the same component iff
+$\mathbf x-\mathbf y$ is bounded. \emph{Hint:} translation $\mathbf z\mapsto\mathbf z-\mathbf y$
+is an isometry, so take $\mathbf y=\mathbf 0$. If $\mathbf x$ is bounded, $t\mapsto t\mathbf x$ is a
+path ($\bar\rho(t\mathbf x,s\mathbf x)\le|t-s|\sup|x_i|$). Bounded and unbounded sequences are
+separated (Ex.~\ref{gap:Rw}(c)). So components equal path components.
+\item In the box topology, show $\mathbf x\sim\mathbf y$ iff $\mathbf x-\mathbf y$ is eventually
+zero. \emph{Hint:} if $\mathbf x-\mathbf y$ is eventually zero, both lie in a copy of $\R^N$ (all
+coordinates past $N$ fixed), on which the box topology is the product topology. Otherwise, take
+$\mathbf y=\mathbf 0$ and $x_{n_k}\ne0$ for infinitely many $n_k$; the map
+$h(\mathbf z)_n=z_n\cdot c_n$ with $c_{n_k}=k/x_{n_k}$, $c_n=1$ elsewhere, is a homeomorphism of
+$\Rw$ in the box topology with $h(\mathbf 0)=\mathbf 0$ bounded and $h(\mathbf x)$ unbounded. Use
+Example~6 of \S23. (The book's hint lacks the article ``a''.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The ordered square (= Book Ex.~3, \S25)]\label{gap:orderedsqlc}
+Show that $\Io$ is locally connected but not locally path connected, and find its path components.
+\emph{Hint:} basis elements are intervals, connected by Theorem~24.1. A path between $x\times y$ and
+$x'\times y'$ with $x<x'$ is impossible by the argument of Example~6 of \S24 applied to
+$[x\times y,x'\times y']$. \emph{Check:} the path components are the vertical segments $x\times I$;
+local path connectedness fails at $x\times0$ ($x>0$) and $x\times1$ ($x<1$), where every
+neighborhood meets two columns.
+\end{gap}
+
+\begin{gap}[Combs and brooms (= Book Ex.~5, 6, 7, \S25)]\label{gap:combs}
+\begin{enumerate}[(a)]
+\item (Book Ex.~5(a)) Let $X$ be the set of rational points of $[0,1]\times0$ and $T$ the union of
+the segments from $p=0\times1$ to the points of $X$. Show $T$ is path connected, and locally
+connected only at $p$. (Near a point $q\ne p$ of $T$, nearby segments are separated by lines through
+$p$ with irrational slope.)
+\item (Book Ex.~5(b)) Find a path-connected subset of $\R^2$ that is locally connected at none of its
+points. \emph{Check:} e.g.\ $T\cup T'$ with $T'$ the image of $T$ under the point reflection
+$(x,y)\mapsto(1-x,1-y)$, i.e.\ the segments from $1\times0$ to the rational points of $[0,1]\times1$.
+It is path connected ($T$ and $T'$ share the segment from $0\times1$ to $1\times0$). At $p$ the
+segments of $T'$ ending at $r\times1$, $r$ small, crowd in; lines from $1\times0$ to $\rho\times1$
+with $\rho$ irrational separate them from $p$ inside a small ball, so $T\cup T'$ is not locally
+connected at $p$, nor (symmetrically) at $1\times0$.
+\item (Book Ex.~6) $X$ is \emph{weakly locally connected at $x$} if every neighborhood $U$ of $x$
+contains a connected subspace that contains a neighborhood of $x$. Show that weakly locally
+connected at every point implies locally connected. \emph{Hint:} let $C$ be a component of an open
+$U$ and $x\in C$; the connected subspace given by weak local connectedness lies in $C$, so $C$
+contains a neighborhood of $x$. Apply Theorem~25.3.
+\item (Book Ex.~7) Figure~25.1 shows the ``infinite broom'' $X$: a horizontal base segment from $p$
+to $a_1$, with points $a_1,a_2,\dots$ on it decreasing to $p$; at each $a_n$ a sequence of segments
+ends, reaching up and to the left with slopes decreasing to $0$, so that they accumulate on the base
+segment $[a_{n+1},a_n]$. Show $X$ is not locally connected at $p$ but is weakly locally connected
+at $p$. \emph{Hint:} any connected neighborhood of $p$ must contain all the $a_i$ (the book's
+hint), so none lies in a small ball. On the other hand, for $n$ large and $r$ small, $X\cap B(p,r)$
+lies in the connected set formed by the base piece $[p,a_n]$ and the segments ending at
+$a_n,a_{n+1},\dots$, which lies in any given neighborhood of $p$ once $n$ is large.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Quotients and groups (= Book Ex.~8, 9, \S25)]\label{gap:lcquot}
+\begin{enumerate}[(a)]
+\item (Book Ex.~8) Let $p:X\to Y$ be a quotient map with $X$ locally connected. Show $Y$ is locally
+connected. \emph{Hint:} for a component $C$ of an open $U\subset Y$, show $p^{-1}(C)$ is a union of
+components of the open set $p^{-1}(U)$ (each component $D$ of $p^{-1}(U)$ has connected image in
+$U$, so $p(D)$ lies in one component of $U$). These are open (Theorem~25.3), so $p^{-1}(C)$ is open
+and $C$ is open.
+\item (Book Ex.~9) Let $G$ be a topological group and $C$ the component of the identity $e$. Show $C$
+is a normal subgroup. \emph{Hint:} $x\mapsto gx$ is a homeomorphism, so $xC$ is the component of
+$x$; for $x\in C$, $xC\ni x$ meets $C$, so $xC=C$. Also $C^{-1}$ and $gCg^{-1}$ are connected and
+contain $e$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Quasicomponents (= Book Ex.~10, \S25)]\label{gap:quasi}
+Define $x\sim y$ if there is no separation $X=A\cup B$ into disjoint open sets with $x\in A$,
+$y\in B$.
+\begin{enumerate}[(a)]
+\item Show this is an equivalence relation; its classes are the \emph{quasicomponents}.
+(Transitivity: if $A\ni x$, $B\ni z$ separate $X$, then $y$ is in $A$ or $B$.)
+\item Show each component lies in a quasicomponent (Lemma~23.2), and that components and
+quasicomponents agree when $X$ is locally connected (components are then clopen, Theorem~25.3).
+\item Let $K=\{1/n\mid n\in\Zp\}$. Determine the components, path components and quasicomponents of
+\begin{align*}
+A&=(K\times[0,1])\cup\{0\times0\}\cup\{0\times1\},\qquad B=A\cup([0,1]\times\{0\}),\\
+C&=(K\times[0,1])\cup(-K\times[-1,0])\cup([0,1]\times-K)\cup([-1,0]\times K).
+\end{align*}
+\emph{Check:} $A$: components and path components are the segments $1/n\times[0,1]$ and the points
+$0\times0$, $0\times1$; quasicomponents are the segments and $\{0\times0,0\times1\}$. $B$: one
+component and one quasicomponent ($B$ is connected); path components $B-\{0\times1\}$ and
+$\{0\times1\}$. $C$: one component and one quasicomponent ($C$ is connected); the path components
+are the individual segments. \emph{Hint for $C$:} the four families of segments accumulate on one
+another cyclically ($1/n\times[0,1]$ on $0\times[0,1]$, which meets $C$ in the left ends
+$0\times\frac1m$ of $[-1,0]\times\frac1m$, and so on around); a clopen set containing one segment
+must contain all. For paths, each segment $L$ has one point $s$ (e.g.\ $s=\frac1n\times0$ for
+$\frac1n\times[0,1]$) where other segments accumulate and $L-\{s\}$ is open in $C$; a path leaving
+$L$ must leave through $s$, and just after that its image is a connected set inside a union of
+pairwise separated parallel pieces of the accumulating segments, all at positive distance from $s$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Compact spaces (\S26)}
+%======================================================================
+Historically the crucial property of $[a,b]$ was thought to be that every infinite subset has a
+limit point (now \emph{limit point compactness}, \S28); the open covering formulation turned out to
+be the central one (pp.~161--162).
+
+\begin{warmups}
+\begin{warmup}\label{wu:compactq}
+Which are compact? For each non-compact one, give an open covering with no finite subcovering.
+(a) $\{0\}\cup\{1/n\mid n\in\Zp\}$; (b) $\{1/n\mid n\in\Zp\}$; (c) $\Z$; (d) a finite space;
+(e) $(0,1]$; (f) $\Q\cap[0,1]$; (g) any set with the indiscrete topology.
+\end{warmup}
+\begin{warmup}[= Book Ex.~1(a), \S26]\label{wu:finercompact}
+Let $\T\subset\T'$ on $X$. If $X$ is compact in one topology, is it compact in the other? Which
+direction holds?
+\end{warmup}
+\begin{warmup}[= Book Ex.~2, \S26]\label{wu:cofinitecompact}
+(a) Show that every subspace of $\R$ in the finite complement topology is compact. (b) If $\R$ has
+the topology of sets $A$ with $\R-A$ countable or all of $\R$, is $[0,1]$ compact?
+\end{warmup}
+\begin{warmup}[= Book Ex.~3, \S26]\label{wu:finunion}
+Show a finite union of compact subspaces of $X$ is compact. Does this hold for countable unions?
+\end{warmup}
+\begin{warmup}\label{wu:notube}
+In Example~7, $N=\{x\times y\mid|x|<1/(y^2+1)\}$. Given $\eps\in(0,1)$, find $y$ with
+$(\eps/2)\times y\notin N$, showing $(-\eps,\eps)\times\R\not\subset N$.
+\end{warmup}
+\begin{warmup}\label{wu:fip}
+Which collections have the finite intersection property, and what is the intersection? (a)
+$\{[n,\infty)\mid n\in\Zp\}$ in $\R$; (b) $\{(0,1/n)\mid n\in\Zp\}$ in $\R$; (c)
+$\{[-1/n,1/n]\mid n\in\Zp\}$ in $\R$; (d) $\{[0,1]-\{q\}\mid q\in\Q\}$. Relate each to
+Theorem~26.9.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (covering, open covering, compact)}
+A collection $\cA$ of subsets of $X$ \emph{covers} $X$ (is a \emph{covering} of $X$) if the union of
+its elements is $X$; an \emph{open covering} if its elements are open. $X$ is \emph{compact} if every
+open covering $\cA$ of $X$ contains a finite subcollection that also covers $X$. If $Y\subset X$,
+a collection of subsets of $X$ \emph{covers} $Y$ if the union of its elements contains $Y$.
+\end{defn}
+
+\noindent Examples from the text (p.~162):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item $\R$ is not compact: $\{(n,n+2)\mid n\in\Z\}$ has no finite subcovering.
+\item $X=\{0\}\cup\{1/n\mid n\in\Zp\}$ is compact: an element $U$ of the covering containing $0$
+contains all but finitely many $1/n$; add one element for each of the finitely many others
+\gapref{gap:compactbasics}.
+\item A finite space is compact.
+\item $(0,1]$ is not compact: $\{(1/n,1]\mid n\in\Zp\}$ has no finite subcovering; nor is $(0,1)$.
+$[0,1]$ is compact (Corollary~27.2).
+\end{enumerate}
+
+\begin{result}{Lemma 26.1}
+Let $Y$ be a subspace of $X$. Then $Y$ is compact if and only if every covering of $Y$ by sets open in
+$X$ contains a finite subcollection covering $Y$.
+\end{result}
+
+\begin{outline}
+($\Rightarrow$) If $\cA=\{A_\alpha\}$ covers $Y$ by sets open in $X$, then $\{A_\alpha\cap Y\}$ is a
+covering of $Y$ by sets open in $Y$; take a finite subcovering $A_{\alpha_1}\cap Y,\dots,
+A_{\alpha_n}\cap Y$; then $A_{\alpha_1},\dots,A_{\alpha_n}$ cover $Y$. ($\Leftarrow$) Given a covering
+$\cA'=\{A'_\alpha\}$ of $Y$ by sets open in $Y$, choose $A_\alpha$ open in $X$ with
+$A'_\alpha=A_\alpha\cap Y$ \gapref{gap:compactbasics}; a finite subfamily of $\{A_\alpha\}$ covers
+$Y$, and the corresponding $A'_{\alpha_i}$ cover $Y$.
+\end{outline}
+
+\begin{result}{Theorem 26.2}
+Every closed subspace of a compact space is compact.
+\end{result}
+
+\begin{outline}
+Let $Y$ be closed in compact $X$ and $\cA$ a covering of $Y$ by sets open in $X$. Then
+$\cB=\cA\cup\{X-Y\}$ is an open covering of $X$; take a finite subcovering and discard $X-Y$ if
+present. The rest is a finite subcollection of $\cA$ covering $Y$ (Lemma~26.1).
+\end{outline}
+
+\begin{result}{Theorem 26.3}
+Every compact subspace of a Hausdorff space is closed.
+\end{result}
+
+\begin{outline}
+Let $Y$ be compact in the Hausdorff space $X$ and $x_0\in X-Y$; we find a neighborhood of $x_0$
+disjoint from $Y$. For each $y\in Y$ choose disjoint neighborhoods $U_y\ni x_0$ and $V_y\ni y$.
+$\{V_y\}$ covers $Y$ by sets open in $X$, so finitely many $V_{y_1},\dots,V_{y_n}$ cover $Y$
+(Lemma~26.1). $V=V_{y_1}\cup\dots\cup V_{y_n}\supset Y$ is disjoint from the open
+$U=U_{y_1}\cap\dots\cap U_{y_n}\ni x_0$: if $z\in V$, then $z\in V_{y_i}$, so $z\notin U_{y_i}$,
+so $z\notin U$ (Figure~26.1). Hence $X-Y$ is open \gapref{gap:compactclosed}.
+\end{outline}
+
+\begin{result}{Lemma 26.4}
+If $Y$ is a compact subspace of the Hausdorff space $X$ and $x_0$ is not in $Y$, then there exist
+disjoint open sets $U$ and $V$ of $X$ containing $x_0$ and $Y$, respectively.
+\end{result}
+This is what the proof of Theorem~26.3 actually shows.
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=5]
+\item Once $[a,b]$ is known to be compact, every closed subspace of $[a,b]$ is compact
+(Theorem~26.2), and $(a,b]$, $(a,b)$ are not compact, not being closed in the Hausdorff space $\R$
+(Theorem~26.3).
+\item The Hausdorff condition is needed in Theorem~26.3: in the finite complement topology on $\R$
+the only closed proper subsets are finite, but every subset is compact (Warm-up~\ref{wu:cofinitecompact}).
+\end{enumerate}
+
+\begin{result}{Theorem 26.5}
+The image of a compact space under a continuous map is compact.
+\end{result}
+
+\begin{outline}
+Let $\cA$ cover $f(X)$ by sets open in $Y$. Then $\{f^{-1}(A)\mid A\in\cA\}$ is an open covering of
+$X$; finitely many $f^{-1}(A_1),\dots,f^{-1}(A_n)$ cover $X$, so $A_1,\dots,A_n$ cover $f(X)$.
+\end{outline}
+
+\begin{result}{Theorem 26.6}
+Let $f:X\to Y$ be a bijective continuous function. If $X$ is compact and $Y$ is Hausdorff, then $f$
+is a homeomorphism.
+\end{result}
+
+\begin{outline}
+Show $f$ maps closed sets to closed sets; this is continuity of $f^{-1}$ \gapref{gap:closedmap}. If
+$A$ is closed in $X$, it is compact (Theorem~26.2), so $f(A)$ is compact (Theorem~26.5), hence closed
+in the Hausdorff space $Y$ (Theorem~26.3).
+\end{outline}
+
+\begin{result}{Theorem 26.7}
+The product of finitely many compact spaces is compact.
+\end{result}
+
+\begin{outline}
+It suffices to treat $X\times Y$; induction does the rest \gapref{gap:prodcompact}.
+
+\emph{Step 1 (the tube lemma).} Let $Y$ be compact, $x_0\in X$, and $N$ open in $X\times Y$ with
+$x_0\times Y\subset N$. \emph{There is a neighborhood $W$ of $x_0$ with $W\times Y\subset N$.}
+($W\times Y$ is a \emph{tube} about $x_0\times Y$.) Cover $x_0\times Y$ by basis elements
+$U\times V\subset N$. The slice $x_0\times Y$ is compact, being homeomorphic to $Y$, so finitely many
+$U_1\times V_1,\dots,U_n\times V_n$ cover it; discard any that miss $x_0\times Y$. Let
+$W=U_1\cap\dots\cap U_n$: open, and $x_0\in W$ since each $U_i\times V_i$ meets $x_0\times Y$. The
+$U_i\times V_i$ cover $W\times Y$: for $x\times y\in W\times Y$, the point $x_0\times y$ lies in
+some $U_i\times V_i$, so $y\in V_i$; and $x\in U_j$ for every $j$. So $x\times y\in U_i\times V_i$.
+Hence $W\times Y\subset N$ (Figure~26.2) \gapref{gap:tube}.
+
+\emph{Step 2.} Let $X$, $Y$ be compact and $\cA$ an open covering of $X\times Y$. For $x_0\in X$ the
+compact slice $x_0\times Y$ is covered by finitely many $A_1,\dots,A_m\in\cA$; $N=A_1\cup\dots\cup
+A_m$ contains a tube $W\times Y$ (Step~1), which is covered by $A_1,\dots,A_m$. So each $x\in X$ has a
+neighborhood $W_x$ with $W_x\times Y$ covered by finitely many elements of $\cA$. Finitely many
+$W_1,\dots,W_k$ cover $X$; the tubes $W_i\times Y$ cover $X\times Y$, and each is covered by finitely
+many elements of $\cA$ \gapref{gap:prodcompact}.
+\end{outline}
+
+\begin{result}{Lemma 26.8 (The tube lemma)}
+Consider the product space $X\times Y$, where $Y$ is compact. If $N$ is an open set of $X\times Y$
+containing the slice $x_0\times Y$ of $X\times Y$, then $N$ contains some tube $W\times Y$ about
+$x_0\times Y$, where $W$ is a neighborhood of $x_0$ in $X$.
+\end{result}
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=7]
+\item The tube lemma fails for non-compact $Y$: with $Y=\R$ (the $y$-axis) and
+$N=\{x\times y\mid|x|<1/(y^2+1)\}$, $N$ is open and contains $0\times\R$ but no tube about it; $N$
+pinches toward the $y$-axis as $|y|\to\infty$ (Figure~26.3). (The book writes a semicolon for the
+bar in the set-builder notation.)
+\end{enumerate}
+
+The product of infinitely many compact spaces is compact (the \emph{Tychonoff theorem}); unlike
+connectedness, there is no way to pass from finite to infinite products, and the proof is postponed
+to \S37 (p.~167).
+
+\begin{defn}{Definition (finite intersection property)}
+A collection $\cC$ of subsets of $X$ has the \emph{finite intersection property} if for every finite
+subcollection $\{C_1,\dots,C_n\}$ of $\cC$, the intersection $C_1\cap\dots\cap C_n$ is nonempty.
+\end{defn}
+
+\begin{result}{Theorem 26.9}
+Let $X$ be a topological space. Then $X$ is compact if and only if for every collection $\cC$ of
+closed sets in $X$ having the finite intersection property, the intersection $\bigcap_{C\in\cC}C$ of
+all the elements of $\cC$ is nonempty.
+\end{result}
+
+\begin{outline}
+For a collection $\cA$ of subsets let $\cC=\{X-A\mid A\in\cA\}$. Then (1) $\cA$ consists of open
+sets iff $\cC$ consists of closed sets; (2) $\cA$ covers $X$ iff $\bigcap_{C\in\cC}C=\varnothing$;
+(3) a finite subcollection $\{A_1,\dots,A_n\}$ covers $X$ iff $\bigcap(X-A_i)=\varnothing$. (2) and
+(3) are De~Morgan's law $X-\bigcup A_\alpha=\bigcap(X-A_\alpha)$. Now take the contrapositive of
+the definition, ``if no finite subcollection of the open family $\cA$ covers $X$, then $\cA$ does not
+cover $X$'', and translate by (1)--(3) \gapref{gap:fip}.
+\end{outline}
+
+\emph{Nested sequences.} If $C_1\supset C_2\supset\cdots$ are nonempty closed sets in a compact
+space, $\{C_n\}$ has the finite intersection property, so $\bigcap_nC_n\ne\varnothing$. The closed
+set criterion is used for the uncountability of $\R$ (Theorem~27.7), for the Tychonoff theorem
+(Ch.~5) and for the Baire category theorem (Ch.~8).
+
+\begin{gap}[Basics (Examples 2, 4, Lemma 26.1)]\label{gap:compactbasics}
+\begin{enumerate}[(a)]
+\item Example~2: why does an open $U\ni0$ contain all but finitely many $1/n$? (It contains some
+$(-\eps,\eps)\cap X$.)
+\item Example~4: show no finite subfamily of $\{(1/n,1]\}$ covers $(0,1]$ (the union of finitely
+many is the largest one). Adapt to $(0,1)$.
+\item In Lemma~26.1 ($\Leftarrow$), the choice of the $A_\alpha$ uses the axiom of choice. Why does
+such $A_\alpha$ exist? (Definition of the subspace topology.)
+\item Show compactness is a topological property, and that $X$ is compact iff every covering by
+\emph{basis} elements has a finite subcovering.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Compact versus closed (Theorems 26.2, 26.3; = Book Ex.~5, \S26)]\label{gap:compactclosed}
+\begin{enumerate}[(a)]
+\item In Theorem~26.2, why is $\cB$ an open covering of $X$, and why do the remaining sets cover $Y$
+after $X-Y$ is discarded?
+\item In Theorem~26.3, why is $U$ open (finite intersection), and why does that need the finite
+subcovering? What would go wrong with infinitely many $U_y$? Why does the existence of a
+neighborhood of each $x_0\in X-Y$ disjoint from $Y$ show $Y$ is closed? Where is $Y\ne\varnothing$
+needed (it is not: if $Y=\varnothing$, take $U=X$)?
+\item (Book Ex.~5) Let $A$, $B$ be disjoint compact subspaces of a Hausdorff space $X$. Show there
+are disjoint open $U\supset A$, $V\supset B$. \emph{Hint:} for each $a\in A$, Lemma~26.4 gives
+disjoint $U_a\ni a$, $V_a\supset B$. Finitely many $U_{a_i}$ cover $A$; take $U=\bigcup U_{a_i}$,
+$V=\bigcap V_{a_i}$.
+\item Example~6: show directly that in the finite complement topology every subset $Y$ is compact
+(one open set of a covering misses only finitely many points of $Y$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Continuous images and closed maps (= Book Ex.~1(b), 6, \S26)]\label{gap:closedmap}
+\begin{enumerate}[(a)]
+\item In Theorem~26.5, why do $A_1,\dots,A_n$ cover $f(X)$? Which version of compactness of $f(X)$
+is being used (Lemma~26.1)?
+\item In Theorem~26.6, show that $f^{-1}$ is continuous iff $f$ maps closed sets to closed sets.
+($(f^{-1})^{-1}(A)=f(A)$.)
+\item (Book Ex.~6) Show: if $f:X\to Y$ is continuous, $X$ compact and $Y$ Hausdorff, then $f$ is a
+closed map. (This is the proof of Theorem~26.6 without bijectivity.)
+\item (Book Ex.~1(b)) If $X$ is compact Hausdorff under both $\T$ and $\T'$, show $\T=\T'$ or they
+are incomparable. \emph{Hint:} if $\T\subset\T'$, the identity $(X,\T')\to(X,\T)$ is a continuous
+bijection from a compact space onto a Hausdorff space.
+\item Show that Theorem~26.6 fails without compactness ($[0,1)\to S^1$, $t\mapsto(\cos2\pi t,\sin
+2\pi t)$) and without Hausdorff (the identity from $[0,1]$ to $[0,1]$ with the indiscrete topology).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The tube lemma, in full (Lemma 26.8)]\label{gap:tube}
+This exercise is a complete proof of Lemma~26.8; do it until you can reproduce it without notes.
+Let $Y$ be compact, $x_0\in X$, $N$ open in $X\times Y$ with $x_0\times Y\subset N$.
+\begin{enumerate}[(a)]
+\item Show the slice $x_0\times Y$ is homeomorphic to $Y$ (Ex.~\ref{gap:prodconn}(b)), hence compact.
+\item For each $y\in Y$, $x_0\times y\in N$ and $N$ is open, so there is a basis element
+$U_y\times V_y$ of the product topology with $x_0\times y\in U_y\times V_y\subset N$. Why?
+\item The $U_y\times V_y$ cover the compact slice by sets open in $X\times Y$. Apply Lemma~26.1 to
+get $y_1,\dots,y_n$ with $x_0\times Y\subset\bigcup_i U_{y_i}\times V_{y_i}$. Observe that every
+$U_{y_i}\times V_{y_i}$ chosen this way meets the slice (it contains $x_0\times y_i$), so nothing
+needs to be discarded, and $x_0\in U_{y_i}$ for all $i$.
+\item Put $W=U_{y_1}\cap\dots\cap U_{y_n}$. Show $W$ is open and $x_0\in W$. (If $Y=\varnothing$,
+then $n=0$, $W=X$ and $W\times Y=\varnothing\subset N$.)
+\item Show $W\times Y\subset N$: for $x\times y\in W\times Y$, choose $i$ with
+$x_0\times y\in U_{y_i}\times V_{y_i}$; then $y\in V_{y_i}$ and $x\in W\subset U_{y_i}$, so
+$x\times y\in U_{y_i}\times V_{y_i}\subset N$.
+\item Identify exactly where compactness of $Y$ entered (step (c): finiteness makes $W$ open), and
+rerun the argument on Example~7 to see it fail: with $Y=\R$ the $U_y$ shrink to $\{0\}$.
+\item State the tube lemma in one sentence from memory, with all quantifiers.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Finite products of compact spaces, in full (Theorem 26.7)]\label{gap:prodcompact}
+Let $X$, $Y$ be compact and $\cA$ an open covering of $X\times Y$.
+\begin{enumerate}[(a)]
+\item Fix $x\in X$. The slice $x\times Y$ is compact; use Lemma~26.1 to cover it by finitely many
+$A_1^x,\dots,A_{m_x}^x\in\cA$. Let $N_x=A^x_1\cup\dots\cup A^x_{m_x}$, open, containing $x\times Y$.
+\item Apply the tube lemma (Ex.~\ref{gap:tube}) to get an open $W_x\ni x$ with $W_x\times Y\subset
+N_x$. So $W_x\times Y$ is covered by the finitely many $A^x_j$.
+\item $\{W_x\mid x\in X\}$ is an open covering of the compact $X$: choose $x_1,\dots,x_k$ with
+$X=W_{x_1}\cup\dots\cup W_{x_k}$. Show $X\times Y=\bigcup_iW_{x_i}\times Y$, hence
+$\{A^{x_i}_j\mid1\le i\le k,\ 1\le j\le m_{x_i}\}$ is a finite subcollection of $\cA$ covering
+$X\times Y$.
+\item Write the induction: $X_1\times\dots\times X_n\cong(X_1\times\dots\times X_{n-1})\times X_n$
+(Ex.~\ref{gap:prodconn}(c)) and compactness is a topological property.
+\item Where is compactness of $X$ used, and where compactness of $Y$? (The tube lemma uses $Y$;
+the final step uses $X$.)
+\item Deduce: $[a_1,b_1]\times\dots\times[a_n,b_n]$ is compact, given Corollary~27.2.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 26.9]\label{gap:fip}
+\begin{enumerate}[(a)]
+\item Prove statements (1)--(3) of the outline from De~Morgan's law.
+\item Write out the chain of equivalences in the proof carefully, including the step that the
+statement ``every open covering has a finite subcovering'' is equivalent to its contrapositive.
+\item Prove the nested sequence statement. Show both hypotheses are needed: $C_n=[n,\infty)$ in $\R$
+(not compact), $C_n=(0,1/n)$ in $[0,1]$ (not closed).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Metric spaces (= Book Ex.~4, \S26)]\label{gap:metriccompact}
+Show that every compact subspace of a metric space is bounded and closed. Find a metric space in
+which not every closed bounded subspace is compact. \emph{Hint:} the balls $B(x_0,n)$ cover;
+closedness is Theorem~26.3. \emph{Check:} $\R$ with the standard bounded metric
+$\bar d(x,y)=\min\{|x-y|,1\}$ (Theorem~20.1): $\R$ is closed and bounded but not compact. Or any
+infinite set with the discrete metric.
+\end{gap}
+
+\begin{gap}[Closed projections and closed graphs (= Book Ex.~7, 8, \S26)]\label{gap:graph}
+\begin{enumerate}[(a)]
+\item (Book Ex.~7) If $Y$ is compact, show $\pi_1:X\times Y\to X$ is a closed map. \emph{Hint:} if
+$C$ is closed and $x_0\notin\pi_1(C)$, then $x_0\times Y\subset N=X\times Y-C$; use the tube lemma.
+\item Show (a) fails for $Y=\R$: $C=\{x\times y\mid xy=1\}$ is closed but $\pi_1(C)=\R-\{0\}$ is not.
+\item (Book Ex.~8) \emph{Theorem.} Let $f:X\to Y$ with $Y$ compact Hausdorff. Then $f$ is continuous
+iff its graph $G_f=\{x\times f(x)\mid x\in X\}$ is closed in $X\times Y$. \emph{Hint:} ($\Rightarrow$)
+if $y_0\ne f(x_0)$, separate $y_0$ and $f(x_0)$ by disjoint $V$, $V'$, and use
+$f^{-1}(V')\times V$. ($\Leftarrow$) If $V$ is a neighborhood of $f(x_0)$, then
+$G_f\cap(X\times(Y-V))$ is closed; its projection is closed by (a) and misses $x_0$; its complement
+is a neighborhood of $x_0$ mapped into $V$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The generalized tube lemma (= Book Ex.~9, \S26)]\label{gap:gentube}
+\emph{Theorem.} Let $A\subset X$, $B\subset Y$ be compact and $N$ open in $X\times Y$ with $A\times
+B\subset N$. Then there are open $U\supset A$, $V\supset B$ with $A\times B\subset U\times V\subset
+N$. \emph{Hint:} first, for fixed $a\in A$, rerun Ex.~\ref{gap:tube} with $B$ in place of $Y$ to get
+open $U_a\ni a$ and $V_a\supset B$ with $U_a\times V_a\subset N$. Then cover $A$ by finitely many
+$U_{a_i}$ and set $U=\bigcup U_{a_i}$, $V=\bigcap V_{a_i}$.
+\end{gap}
+
+\begin{gap}[Dini's theorem (= Book Ex.~10, \S26)]\label{gap:dini}
+\begin{enumerate}[(a)]
+\item \emph{Theorem.} Let $f_n:X\to\R$ be continuous, $f_n(x)\to f(x)$ for each $x$, $f$ continuous,
+$f_n(x)\le f_{n+1}(x)$ for all $n,x$, and $X$ compact. Then $f_n\to f$ uniformly. \emph{Hint:} given
+$\eps>0$, the open sets $U_n=\{x\mid f(x)-f_n(x)<\eps\}$ increase and cover $X$; one of them is $X$.
+\item Show the theorem fails without compactness and without monotonicity. \emph{Check:}
+$f_n(x)=-x/n$ on $X=[0,\infty)$ (monotone increasing, limit $0$, not uniform); on $[0,1]$ the spikes
+$f_n(x)=\max\{0,1-|nx-1|\}$ converge pointwise to $0$ but $\sup f_n=1$.
+\item Where is continuity of $f$ used? ($f_n(x)=x^n$ on $[0,1]$, cf.\ the exercises of \S21.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Nested continua (= Book Ex.~11, \S26)]\label{gap:continua}
+\emph{Theorem.} Let $X$ be compact Hausdorff and $\cA$ a collection of closed connected subsets of $X$
+that is simply ordered by proper inclusion. Then $Y=\bigcap_{A\in\cA}A$ is connected. \emph{Hint:}
+if $C\cup D$ separates $Y$, then $C$, $D$ are closed in $X$, hence compact; choose disjoint open
+$U\supset C$, $V\supset D$ (Ex.~\ref{gap:compactclosed}(c)). The closed sets $A-(U\cup V)$ have the
+finite intersection property (they are nested, and each is nonempty: $A$ connected meets both $U$
+and $V$, so $A\not\subset U\cup V$). By Theorem~26.9 some point lies in $Y-(U\cup V)$, a
+contradiction.
+\end{gap}
+
+\begin{gap}[Perfect maps (= Book Ex.~12, \S26)]\label{gap:perfect}
+Let $p:X\to Y$ be closed, continuous and surjective with each fiber $p^{-1}(\{y\})$ compact (a
+\emph{perfect map}). Show: if $Y$ is compact, so is $X$. \emph{Hint:} first, if $U\supset
+p^{-1}(\{y\})$ is open, then $W=Y-p(X-U)$ is a neighborhood of $y$ with $p^{-1}(W)\subset U$. Given
+an open covering of $X$, cover each fiber by a finite union $U_y$, get $W_y$, and use compactness of
+$Y$.
+\end{gap}
+
+\begin{gap}[Topological groups (= Book Ex.~13, \S26)]\label{gap:topgroup}
+Let $G$ be a topological group.
+\begin{enumerate}[(a)]
+\item If $A$ is closed and $B$ compact, show $A\cdot B$ is closed. \emph{Hint:} if $c\notin A\cdot B$,
+then $c\cdot B^{-1}$ is compact and disjoint from $A$. For each $b\in B$ find a neighborhood $W_b$ of
+$c$ and $V_b$ of $b$ with $W_b\cdot V_b^{-1}$ disjoint from $A$ (continuity of $(x,y)\mapsto xy^{-1}$
+at $(c,b)$); finitely many $V_b$ cover $B$; intersect the $W_b$ to get $W$ with $W\cdot B^{-1}\cap
+A=\varnothing$, i.e.\ $W\cap A\cdot B=\varnothing$.
+\item Let $H$ be a subgroup and $p:G\to G/H$ the quotient map. If $H$ is compact, show $p$ is
+closed. ($p^{-1}(p(A))=A\cdot H$.)
+\item Let $H$ be a compact subgroup. If $G/H$ is compact, show $G$ is compact. (Use (b) and
+Ex.~\ref{gap:perfect}: the fibers $gH$ are compact.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Compact subspaces of the real line (\S27)}
+%======================================================================
+Only one order property of $\R$ is needed to make closed intervals compact: the least upper bound
+property. So the theorem applies to well-ordered sets and other ordered sets as well (p.~170).
+
+\begin{warmups}
+\begin{warmup}\label{wu:hb}
+Using Theorem~27.3, decide which subsets of $\R^2$ are compact: (a) $S^1$; (b) $\{x\times(1/x)\mid
+0<x\le1\}$; (c) $\{x\times\sin(1/x)\mid0<x\le1\}$; (d) $\{x\times y\mid x^2+y^4\le1\}$; (e)
+$\Z\times\{0\}$; (f) $(\{0\}\cup\{1/n\})\times[0,1]$; (g) $\{x\times y\mid xy=1\}$; (h) $\cl S$,
+the topologist's sine curve.
+\end{warmup}
+\begin{warmup}\label{wu:dist}
+Compute $d(x,A)$: (a) $x=(3,4)$, $A=B^2$ (closed unit disk), euclidean metric; (b) the same with the
+square metric $\rho$; (c) $x=0$, $A=\{1/n\mid n\in\Zp\}$ in $\R$; (d) $x=2.3$, $A=\Z$; (e)
+$x=(0,0)$, $A=\{x\times y\mid xy=1\}$.
+\end{warmup}
+\begin{warmup}\label{wu:lebesgue}
+Find the largest Lebesgue number of the covering $\{[0,\frac12),(\frac13,1]\}$ of $[0,1]$, and of
+$\{[0,\frac12),(\frac14,\frac34),(\frac12,1]\}$.
+\end{warmup}
+\begin{warmup}\label{wu:unifcont}
+For $f(x)=x^2$ on $[0,1]$ and $\eps>0$, give an explicit $\delta$. Show $x^2$ on $\R$ and $1/x$ on
+$(0,1]$ are not uniformly continuous. Which hypothesis of Theorem~27.6 fails?
+\end{warmup}
+\begin{warmup}\label{wu:isolated}
+Find the isolated points of: (a) $\{0\}\cup\{1/n\}$; (b) $\Z$; (c) $[0,1]\cup\{2\}$; (d) $\Q$; (e)
+$\SOb$. Which of these spaces satisfy the hypotheses of Theorem~27.7?
+\end{warmup}
+\begin{warmup}\label{wu:evt}
+Does $f$ attain a maximum and a minimum? (a) $f(x)=x/(1+x^2)$ on $\R$; (b) $f(x)=x$ on $(0,1]$; (c)
+$f(x)=\sin x$ on $\Q\cap[0,4]$; (d) $f(x,y)=x+y$ on $S^1$. Where applicable, find them.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 27.1}
+Let $X$ be a simply ordered set having the least upper bound property. In the order topology, each
+closed interval in $X$ is compact.
+\end{result}
+
+\begin{outline}
+Let $a<b$ and $\cA$ a covering of $[a,b]$ by sets open in $[a,b]$ (subspace topology = order
+topology, Theorem~16.4).
+
+\emph{Step 1.} If $x\in[a,b]$, $x\ne b$, there is $y>x$ in $[a,b]$ with $[x,y]$ covered by at most
+two elements of $\cA$. If $x$ has an immediate successor $y$, then $[x,y]=\{x,y\}$. Otherwise pick
+$A\in\cA$ containing $x$; as $x\ne b$ and $A$ is open, $A\supset[x,c)$ for some $c$ in $[a,b]$; pick
+$y\in(x,c)$; then $[x,y]\subset A$ \gapref{gap:interval}.
+
+\emph{Step 2.} Let $C$ be the set of $y>a$ in $[a,b]$ such that $[a,y]$ is covered by finitely
+many elements of $\cA$. By Step~1 with $x=a$, $C\ne\varnothing$. Let $c=\sup C$; $a<c\le b$.
+
+\emph{Step 3.} $c\in C$. Choose $A\in\cA$ containing $c$; it contains some $(d,c]$ with $d$ in
+$[a,b]$. If $c\notin C$, some $z\in C$ lies in $(d,c)$, else $d$ would be a smaller upper bound
+(Figure~27.1). $[a,z]$ is covered by $n$ elements of $\cA$, and $[z,c]\subset A$, so $[a,c]$ is
+covered by $n+1$: contradiction.
+
+\emph{Step 4.} $c=b$. If $c<b$, Step~1 at $x=c$ gives $y>c$ with $[c,y]$ covered by finitely many
+elements (Figure~27.2); with Step~3, $[a,y]=[a,c]\cup[c,y]$ is too, so $y\in C$, contradicting
+$c=\sup C$.
+\end{outline}
+
+\begin{result}{Corollary 27.2}
+Every closed interval in $\R$ is compact.
+\end{result}
+
+\begin{result}{Theorem 27.3}
+A subspace $A$ of $\R^n$ is compact if and only if it is closed and is bounded in the euclidean metric
+$d$ or the square metric $\rho$.
+\end{result}
+
+\begin{outline}
+Since $\rho(x,y)\le d(x,y)\le\sqrt n\,\rho(x,y)$, bounded under $d$ iff under $\rho$; use $\rho$.
+($\Rightarrow$) $A$ compact $\Rightarrow$ closed (Theorem~26.3). The open sets $B_\rho(\mathbf 0,m)$,
+$m\in\Zp$, cover $\R^n$, so finitely many cover $A$, so $A\subset B_\rho(\mathbf 0,M)$ and
+$\rho(x,y)\le2M$ on $A$. ($\Leftarrow$) Say $\rho(x,y)\le N$ on $A$. Pick $x_0\in A$, $b=\rho(x_0,
+\mathbf 0)$; then $\rho(x,\mathbf 0)\le N+b=P$ on $A$, so $A\subset[-P,P]^n$, which is compact
+(Corollary~27.2, Theorem~26.7). $A$ is closed in it, hence compact (Theorem~26.2)
+\gapref{gap:hb}.
+\end{outline}
+
+The book warns (p.~172): ``compact = closed and bounded'' is false in a general metric space; which
+sets are bounded depends on the metric, compactness only on the topology (Ex.~\ref{gap:metriccompact}).
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item $S^{n-1}$ and $B^n$ are compact (closed and bounded). $A=\{x\times(1/x)\mid0<x\le1\}$ is
+closed in $\R^2$ but not bounded; $S=\{x\times\sin(1/x)\mid0<x\le1\}$ is bounded but not closed.
+Neither is compact.
+\end{enumerate}
+
+\begin{result}{Theorem 27.4 (Extreme value theorem)}
+Let $f:X\to Y$ be continuous, where $Y$ is an ordered set in the order topology. If $X$ is compact,
+then there exist points $c$ and $d$ in $X$ such that $f(c)\le f(x)\le f(d)$ for every $x\in X$.
+\end{result}
+The calculus version is $X=[a,b]$, $Y=\R$.
+
+\begin{outline}
+$A=f(X)$ is compact. If $A$ had no largest element, $\{(-\infty,a)\mid a\in A\}$ would be an open
+covering of $A$; a finite subcovering $(-\infty,a_1),\dots,(-\infty,a_n)$ misses the largest $a_i$.
+So $A$ has a largest element $M=f(d)$; similarly a smallest $m=f(c)$ \gapref{gap:evt}.
+\end{outline}
+
+\begin{defn}{Definition (distance from a point to a set)}
+Let $(X,d)$ be a metric space and $A\subset X$ nonempty. For $x\in X$,
+$d(x,A)=\inf\{d(x,a)\mid a\in A\}$.
+\end{defn}
+
+For fixed $A$, $x\mapsto d(x,A)$ is continuous: $d(x,A)\le d(x,a)\le d(x,y)+d(y,a)$ for each $a\in A$,
+so $d(x,A)-d(x,y)\le\inf_ad(y,a)=d(y,A)$, i.e.\ $d(x,A)-d(y,A)\le d(x,y)$; exchange $x$ and $y$
+\gapref{gap:lebesgue}.
+
+\begin{defn}{Definition (diameter)}
+The \emph{diameter} of a bounded subset $A$ of a metric space $(X,d)$ is
+$\sup\{d(a_1,a_2)\mid a_1,a_2\in A\}$.
+\end{defn}
+
+\begin{result}{Lemma 27.5 (The Lebesgue number lemma)}
+Let $\cA$ be an open covering of the metric space $(X,d)$. If $X$ is compact, there is a $\delta>0$
+such that for each subset of $X$ having diameter less than $\delta$, there exists an element of $\cA$
+containing it.
+\end{result}
+Such a $\delta$ is a \emph{Lebesgue number} for $\cA$.
+
+\begin{outline}
+If $X\in\cA$, any $\delta>0$ works; assume $X\notin\cA$. Choose a finite subcovering
+$A_1,\dots,A_n$, let $C_i=X-A_i$ (nonempty), and $f(x)=\frac1n\sum_{i=1}^nd(x,C_i)$. Then $f>0$:
+if $x\in A_i$, some $\eps$-ball about $x$ lies in $A_i$, so $d(x,C_i)\ge\eps$ and $f(x)\ge\eps/n$.
+$f$ is continuous, so it has a minimum $\delta>0$ (Theorem~27.4). If $\diam B<\delta$, pick $x_0\in
+B$; $B$ lies in the $\delta$-neighborhood of $x_0$. With $d(x_0,C_m)$ the largest of the
+$d(x_0,C_i)$, $\delta\le f(x_0)\le d(x_0,C_m)$, so the $\delta$-neighborhood of $x_0$ lies in
+$A_m=X-C_m$ \gapref{gap:lebesgue}.
+\end{outline}
+
+\begin{defn}{Definition (uniformly continuous)}
+$f:(X,d_X)\to(Y,d_Y)$ is \emph{uniformly continuous} if for every $\eps>0$ there is $\delta>0$ such
+that for all $x_0,x_1\in X$, $d_X(x_0,x_1)<\delta\Rightarrow d_Y(f(x_0),f(x_1))<\eps$.
+\end{defn}
+
+\begin{result}{Theorem 27.6 (Uniform continuity theorem)}
+Let $f:X\to Y$ be a continuous map of the compact metric space $(X,d_X)$ to the metric space
+$(Y,d_Y)$. Then $f$ is uniformly continuous.
+\end{result}
+
+\begin{outline}
+Given $\eps>0$, cover $Y$ by balls $B(y,\eps/2)$ and let $\cA$ be the covering of $X$ by their inverse
+images. Let $\delta$ be a Lebesgue number. If $d_X(x_1,x_2)<\delta$, then $\{x_1,x_2\}$ has diameter
+$<\delta$, so $\{f(x_1),f(x_2)\}$ lies in some $B(y,\eps/2)$, and $d_Y(f(x_1),f(x_2))<\eps$
+\gapref{gap:unifcont}.
+\end{outline}
+
+\begin{defn}{Definition (isolated point)}
+A point $x$ of a space $X$ is an \emph{isolated point} of $X$ if $\{x\}$ is open in $X$.
+\end{defn}
+
+\begin{result}{Theorem 27.7}
+Let $X$ be a nonempty compact Hausdorff space. If $X$ has no isolated points, then $X$ is
+uncountable.
+\end{result}
+
+\begin{outline}
+\emph{Step 1.} Given a nonempty open $U$ and a point $x$, there is a nonempty open $V\subset U$ with
+$x\notin\cl V$. Choose $y\in U$, $y\ne x$ (possible if $x\in U$ because $x$ is not isolated, and if
+$x\notin U$ because $U\ne\varnothing$). Choose disjoint open $W_1\ni x$, $W_2\ni y$, and let
+$V=W_2\cap U$: nonempty, inside $U$, and $x\notin\cl V$ (Figure~27.3) \gapref{gap:uncountable}.
+
+\emph{Step 2.} No $f:\Zp\to X$ is surjective. Let $x_n=f(n)$. By Step~1 with $U=X$ choose a nonempty
+open $V_1$ with $x_1\notin\cl V_1$; given $V_{n-1}$, choose a nonempty open $V_n\subset V_{n-1}$ with
+$x_n\notin\cl{V_n}$. The nonempty closed sets $\cl{V_1}\supset\cl{V_2}\supset\cdots$ have a common
+point $x$ (Theorem~26.9). $x\ne x_n$ for every $n$, since $x\in\cl{V_n}\not\ni x_n$.
+\end{outline}
+
+\begin{result}{Corollary 27.8}
+Every closed interval in $\R$ is uncountable.
+\end{result}
+
+\begin{gap}[Compactness of closed intervals, in full (Theorem 27.1)]\label{gap:interval}
+This is a complete proof of Theorem~27.1 (and so of Corollary~27.2). Let $X$ have the least upper
+bound property, $a<b$ in $X$, and $\cA$ a covering of $[a,b]$ by sets open in $[a,b]$.
+\begin{enumerate}[(a)]
+\item Recall Theorem~16.4: the subspace topology on the convex set $[a,b]$ equals its order
+topology. List the basis elements of the order topology of $[a,b]$ containing a point $x$ with
+$a\le x<b$: they include sets $[x,c)$ when $x=a$ and $(e,c)$ when $x>a$; in either case $[x,c)\subset$
+the basis element for suitable $c>x$. Conclude: if $x\ne b$ lies in an open $A$, then $A\supset
+[x,c)$ for some $c\in(x,b]$.
+\item (Step~1) Prove: for $x\in[a,b)$ there is $y\in(x,b]$ with $[x,y]$ covered by at most two
+elements of $\cA$. Treat the two cases: $x$ has an immediate successor $y$ (then $y\le b$ and
+$[x,y]=\{x,y\}$); or not (then $(x,c)\ne\varnothing$, pick $y$ in it).
+\item (Step~2) Define $C=\{y\in(a,b]\mid[a,y]$ is covered by finitely many elements of $\cA\}$. Show
+$C\ne\varnothing$, $C$ is bounded above by $b$, so $c=\sup C$ exists, and $a<c\le b$.
+\item (Step~3) Show $c\in C$. Pick $A\in\cA$ with $c\in A$. Since $c>a$, $A\supset(d,c]$ for some
+$d\in[a,c)$ (mirror (a)). If $c\notin C$, every element of $C$ is $<c$; if none lay in $(d,c)$, all
+would be $\le d$ and $d$ would be an upper bound $<c$. So pick $z\in C\cap(d,c)$; cover $[a,z]$ by
+$n$ sets and add $A\supset[z,c]$.
+\item (Step~4) Show $c=b$: if $c<b$, apply (b) at $x=c$ and combine with (d).
+\item Conclude that $[a,b]$ is compact. Where was the least upper bound property used? Show the
+theorem fails in $\Q$: $[0,2]\cap\Q$ is not compact (cover by $\{x\mid x^2<2-\frac1n\}$ and
+$\{x\mid x^2>2\}$).
+\item Why was Step~1 needed at all in Step~2, and why can one not simply say ``$c$ has an
+immediate successor or not'' in Step~4? (Compare Step~1's two cases.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Heine--Borel, in full (Theorem 27.3)]\label{gap:hb}
+\begin{enumerate}[(a)]
+\item Prove $\rho(\mathbf x,\mathbf y)\le d(\mathbf x,\mathbf y)\le\sqrt n\,\rho(\mathbf x,\mathbf
+y)$, with $\rho=\max_i|x_i-y_i|$ and $d=(\sum(x_i-y_i)^2)^{1/2}$. Deduce that a set is bounded under
+$d$ iff under $\rho$.
+\item ($\Rightarrow$) $\R^n$ is Hausdorff (metric), so compact $A$ is closed. Show $B_\rho(\mathbf 0,m)$
+is open and $\bigcup_mB_\rho(\mathbf 0,m)=\R^n$. Extract $M$ with $A\subset B_\rho(\mathbf 0,M)$ (the
+balls are nested) and get $\rho(x,y)\le2M$ by the triangle inequality.
+\item ($\Leftarrow$) With $\rho\le N$ on $A$ and $x_0\in A$, show $\rho(x,\mathbf 0)\le N+b$.
+(If $A=\varnothing$, it is trivially compact.) Show
+$\{\mathbf x\mid\rho(\mathbf x,\mathbf 0)\le P\}=[-P,P]^n$.
+\item $[-P,P]$ is compact (Corollary~27.2), so $[-P,P]^n$ is compact (Theorem~26.7); the
+product topology on $\R^n$ is the metric topology of $\rho$ (and of $d$), Theorem~20.3. $A$ is
+closed in $\R^n$, so $A=A\cap[-P,P]^n$ is closed in $[-P,P]^n$; apply Theorem~26.2.
+\item Draw the dependency graph: Theorem~27.3 $\leftarrow$ \{26.2, 26.3, 26.7, 27.2\};
+26.7 $\leftarrow$ 26.8; 27.2 $\leftarrow$ 27.1 $\leftarrow$ least upper bound property of $\R$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Heine--Borel cold (mastery check)]\label{gap:hbcold}
+Without notes, on a blank page, in this order: (1) state and prove the tube lemma; (2) prove that a
+product of two compact spaces is compact, and extend to $n$ factors; (3) prove that $[a,b]$ is
+compact in any ordered set with the least upper bound property; (4) prove Theorem~26.2 and
+Theorem~26.3; (5) prove Theorem~27.3. Then check against Exercises~\ref{gap:tube},
+\ref{gap:prodcompact}, \ref{gap:interval}, \ref{gap:hb} and \ref{gap:compactclosed}, and note every
+step you skipped or got wrong. Time target: 30 minutes. As a variant, prove Corollary~27.2 directly
+by bisection plus Theorem~26.9, and compare with Theorem~27.1.
+\end{gap}
+
+\begin{gap}[Filling in Theorem 27.4]\label{gap:evt}
+\begin{enumerate}[(a)]
+\item Why is $\{(-\infty,a)\mid a\in A\}$ an open covering of $A$ when $A$ has no largest element?
+Why is $(-\infty,a)\cap A$ open in $A$?
+\item Write the ``similar argument'' for the smallest element. What if $X=\varnothing$?
+\item Show the hypothesis ``compact'' cannot be weakened to ``closed and bounded'' in a metric space
+(Warm-up~\ref{wu:evt}).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Distance to a set; Lebesgue numbers]\label{gap:lebesgue}
+\begin{enumerate}[(a)]
+\item Write out the continuity argument for $d(x,A)$; it shows $|d(x,A)-d(y,A)|\le d(x,y)$.
+\item In Lemma~27.5, why must $X\notin\cA$ be assumed (what is $d(x,\varnothing)$)? Why is each $C_i$
+nonempty? Why does a minimum $\delta$ exist and why is $\delta>0$? (If $X=\varnothing$ there is
+nothing to prove.)
+\item Why does $B$ of diameter $<\delta$ lie in the $\delta$-neighborhood of $x_0$? Why is
+$f(x_0)\le\max_id(x_0,C_i)$? Why does $d(x_0,C_m)\ge\delta$ give $B(x_0,\delta)\subset A_m$?
+\item Show Lemma~27.5 fails for non-compact $X$: $X=(0,1)$ with $\cA=\{(1/n,1)\mid n\ge2\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 27.6]\label{gap:unifcont}
+\begin{enumerate}[(a)]
+\item Why is the collection of inverse images an open covering of $X$?
+\item Why does $\{x_1,x_2\}\subset f^{-1}(B(y,\eps/2))$ give $d_Y(f(x_1),f(x_2))<\eps$?
+\item Prove Theorem~27.6 directly by contradiction using sequences, for $X\subset\R^n$ (this is
+the calculus proof; it uses Theorem~28.2 in general).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 27.7]\label{gap:uncountable}
+\begin{enumerate}[(a)]
+\item In Step~1, why is $x\notin\cl V$? ($W_1$ is a neighborhood of $x$ disjoint from $V$.)
+\item In Step~2, the construction is recursive and uses choice; state the recursion precisely.
+Why is $\cl{V_n}\subset\cl{V_{n-1}}$ and nonempty?
+\item Prove Corollary~27.8: $[a,b]$ ($a<b$) is compact Hausdorff, nonempty, and has no isolated
+points. Deduce that $\R$ is uncountable.
+\item Show the hypotheses are needed: $\Z$ (not compact), $\{0\}\cup\{1/n\}$ (isolated points),
+$\Q\cap[0,1]$ (not compact). Is Hausdorff needed? (Consider a countable set with the indiscrete
+topology.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Converse of Theorem 27.1 (= Book Ex.~1, \S27)]\label{gap:convlub}
+Prove: if $X$ is an ordered set in which every closed interval is compact, then $X$ has the least
+upper bound property. \emph{Hint:} let $A\ne\varnothing$ be bounded above by $b$, with no least upper
+bound. Pick $a\in A$ (if $a$ were an upper bound it would be the least). Cover $[a,b]$ by the open
+sets $(-\infty,x)$, $x\in A$, and $(u,+\infty)$, $u$ an upper bound of $A$: every point of $[a,b]$ is
+below some $x\in A$ or above some upper bound (no least one). A finite subcovering gives a largest
+$x$ and a smallest $u$ that leave a point uncovered.
+\end{gap}
+
+\begin{gap}[Distance and neighborhoods of sets (= Book Ex.~2, \S27)]\label{gap:epsnbhd}
+Let $(X,d)$ be a metric space and $\varnothing\ne A\subset X$.
+\begin{enumerate}[(a)]
+\item Show $d(x,A)=0$ iff $x\in\cl A$.
+\item If $A$ is compact, show $d(x,A)=d(x,a)$ for some $a\in A$ (Theorem~27.4 on $a\mapsto d(x,a)$).
+\item Define $U(A,\eps)=\{x\mid d(x,A)<\eps\}$. Show $U(A,\eps)=\bigcup_{a\in A}B_d(a,\eps)$.
+\item If $A$ is compact and $U\supset A$ is open, some $U(A,\eps)\subset U$. \emph{Hint:} if
+$U=X$ any $\eps$ works; otherwise $x\mapsto d(x,X-U)$ is continuous and positive on $A$, so has a
+positive minimum $\eps$ on $A$.
+\item Show (d) fails for closed non-compact $A$. \emph{Check:} $A$ the $x$-axis in $\R^2$ and
+$U=\{x\times y\mid|y|<1/(1+x^2)\}$ (Example~7 of \S26 rotated).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The $K$-topology (= Book Ex.~3, \S27)]\label{gap:RK}
+Recall $\RK$ is $\R$ with basis the open intervals $(a,b)$ and the sets $(a,b)-K$,
+$K=\{1/n\mid n\in\Zp\}$.
+\begin{enumerate}[(a)]
+\item Show $[0,1]$ is not compact as a subspace of $\RK$. \emph{Hint:} $(-1,1)-K$, $(\frac12,2)$ and
+$(\frac1{n+1},\frac1{n-1})$ for $n\ge2$ cover $[0,1]$; each contains at most one point of $K$.
+\item Show $\RK$ is connected. \emph{Hint:} $(-\infty,0)$ and $(0,\infty)$ inherit their usual
+topologies from $\RK$ (for $(-\infty,0)$ this is clear; for $(0,\infty)$, each point of $K$ has a
+neighborhood $(a,b)$ with $a>0$, and $(a,b)-K$ is open in the usual topology on $(0,\infty)$ since
+$K$ is closed there). So both are connected; and $\R=(-\infty,0)\cup(0,\infty)\cup\{0\}$ with $0$ a
+limit point of both.
+\item Show $\RK$ is not path connected. \emph{Hint:} a path $f:[0,1]\to\RK$ from $0$ to $1$ is
+continuous into $\R$ (coarser), so its image contains $[0,1]$; the image is compact in $\RK$ and
+$[0,1]$ is closed in $\RK$, so $[0,1]$ would be compact in $\RK$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Uncountability and Baire (= Book Ex.~4, 5, \S27)]\label{gap:baire}
+\begin{enumerate}[(a)]
+\item (Book Ex.~4) Show a connected metric space $X$ with more than one point is uncountable.
+\emph{Hint:} for $x_0\ne y$, $x\mapsto d(x_0,x)$ has connected image containing $0$ and
+$d(x_0,y)>0$, hence $[0,d(x_0,y)]$ (Ex.~\ref{gap:lincont}(f)); apply Corollary~27.8.
+\item (Book Ex.~5) Let $X$ be compact Hausdorff and $A_n$ closed with empty interior. Show
+$\bigcup A_n$ has empty interior. \emph{Hint:} imitate Theorem~27.7: given nonempty open $U$, choose
+nonempty open $V_1\subset U$ with $\cl{V_1}\cap A_1=\varnothing$ (as $U\not\subset A_1$, pick $y\in
+U-A_1$ and use regularity at $y$: Lemma~26.4 with the compact set $A_1$), and so on; a point of
+$\bigcap\cl{V_n}$ lies in $U$ but in no $A_n$. This is a special case of the Baire category theorem
+(Ch.~8).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Cantor set (= Book Ex.~6, \S27)]\label{gap:cantor}
+Let $A_0=[0,1]$ and
+\[
+A_n=A_{n-1}-\bigcup_{k=0}^{\infty}\Bigl(\frac{1+3k}{3^n},\frac{2+3k}{3^n}\Bigr),\qquad
+C=\bigcap_{n\in\Zp}A_n,
+\]
+so $A_1=[0,\frac13]\cup[\frac23,1]$ and $A_2$ also removes $(\frac19,\frac29)$ and $(\frac79,\frac89)$.
+\begin{enumerate}[(a)]
+\item Show $C$ is totally disconnected. (Two points of $C$ at distance $>3^{-n}$ lie in different
+intervals of $A_n$; a point between them is missing from $C$.)
+\item Show $C$ is compact.
+\item Show $A_n$ is a union of $2^n$ disjoint closed intervals of length $3^{-n}$, and their
+endpoints lie in $C$. (Induction: each interval of $A_{n-1}$ has the form
+$[\frac{3k}{3^n},\frac{3k+3}{3^n}]$ and loses exactly its open middle third
+$(\frac{3k+1}{3^n},\frac{3k+2}{3^n})$; the other removed intervals in the formula lie in gaps already
+removed. Endpoints are never removed later.)
+\item Show $C$ has no isolated points.
+\item Conclude that $C$ is uncountable.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Limit point compactness (\S28)}
+%======================================================================
+Historically this was ``compactness'' and the open covering notion ``bicompactness''; others call
+it Fr\'echet compactness or the Bolzano--Weierstrass property (pp.~176--177).
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, \S28]\label{wu:unifcube}
+Give $[0,1]^\omega$ the uniform topology. Find an infinite subset with no limit point.
+\end{warmup}
+\begin{warmup}[= Book Ex.~2, \S28]\label{wu:Rllpc}
+Show $[0,1]$ is not limit point compact as a subspace of $\Rl$.
+\end{warmup}
+\begin{warmup}\label{wu:subseq}
+Find a convergent subsequence and its limit: (a) $x_n=(-1)^n+1/n$; (b) $x_n=(-1)^nn/(n+1)$;
+(c) $x_n=(\cos(n\pi/2),\sin(n\pi/2))$ in $\R^2$; (d) $x_n=n\bmod 3$ in $\R$. Which of these
+sequences converge?
+\end{warmup}
+\begin{warmup}\label{wu:lpex1}
+In Example~1 ($X=\Zp\times Y$, $Y=\{a,b\}$ indiscrete), find all limit points of $\{3\times a\}$
+and of $\{n\times a\mid n\in\Zp\}$. Is $X$ Hausdorff? $T_1$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (limit point compact)}
+A space $X$ is \emph{limit point compact} if every infinite subset of $X$ has a limit point.
+\end{defn}
+
+\begin{result}{Theorem 28.1}
+Compactness implies limit point compactness, but not conversely.
+\end{result}
+
+\begin{outline}
+Let $X$ be compact and $A\subset X$ with no limit point; show $A$ is finite. $A$ contains all its
+limit points (there are none), so $A$ is closed. Each $a\in A$ has a neighborhood $U_a$ with
+$U_a\cap A=\{a\}$. $X-A$ and the $U_a$ cover $X$; finitely many do. $X-A$ misses $A$ and each $U_a$
+contains one point of $A$, so $A$ is finite \gapref{gap:lpc}. For ``not conversely'' see the
+examples.
+\end{outline}
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item Let $Y$ be a two-point indiscrete space. $X=\Zp\times Y$ is limit point compact: every
+nonempty subset has a limit point. It is not compact: $U_n=\{n\}\times Y$ is an open covering with no
+finite subcovering.
+\item $\SO$ (order topology) is not compact, having no largest element, but is limit point compact:
+an infinite $A$ contains a countably infinite $B$, which has an upper bound $b$ in $\SO$; so
+$B\subset[a_0,b]$, $a_0=\min\SO$. $[a_0,b]$ is compact ($\SO$ has the least upper bound property,
+Theorem~27.1), so $B$ has a limit point $x$ (Theorem~28.1), which is a limit point of $A$
+\gapref{gap:lpcex}.
+\end{enumerate}
+
+\begin{defn}{Definition (subsequence, sequentially compact)}
+If $(x_n)$ is a sequence in $X$ and $n_1<n_2<\cdots$ are positive integers, $(y_i)$ with
+$y_i=x_{n_i}$ is a \emph{subsequence} of $(x_n)$. $X$ is \emph{sequentially compact} if every sequence
+in $X$ has a convergent subsequence.
+\end{defn}
+
+\begin{result}{Theorem 28.2}
+(Starred.) Let $X$ be a metrizable space. Then the following are equivalent:
+(1) $X$ is compact. (2) $X$ is limit point compact. (3) $X$ is sequentially compact.
+\end{result}
+
+\begin{outline}
+(1)$\Rightarrow$(2) is Theorem~28.1.
+
+(2)$\Rightarrow$(3). Let $(x_n)$ be a sequence and $A=\{x_n\mid n\in\Zp\}$. If $A$ is finite, some
+$x$ equals $x_n$ for infinitely many $n$, giving a constant subsequence. If $A$ is infinite, it has
+a limit point $x$. Choose $n_1$ with $x_{n_1}\in B(x,1)$; given $n_{i-1}$, since $B(x,1/i)$ meets $A$
+in infinitely many points, choose $n_i>n_{i-1}$ with $x_{n_i}\in B(x,1/i)$. Then $x_{n_i}\to x$
+\gapref{gap:seqcompact}.
+
+(3)$\Rightarrow$(1). \emph{First}, the Lebesgue number lemma holds. If not, for an open covering
+$\cA$ and each $n$ there is $C_n$ of diameter $<1/n$ contained in no element of $\cA$. Pick
+$x_n\in C_n$; a subsequence $x_{n_i}\to a$. Take $A\in\cA$ with $a\in A$ and $\eps>0$ with
+$B(a,\eps)\subset A$. For $i$ large, $1/n_i<\eps/2$ (so $C_{n_i}$ lies in the $\eps/2$-neighborhood of
+$x_{n_i}$) and $d(x_{n_i},a)<\eps/2$; then $C_{n_i}\subset B(a,\eps)\subset A$: contradiction.
+\emph{Second}, for each $\eps>0$, $X$ is covered by finitely many $\eps$-balls. If not, choose $x_1$,
+and $x_{n+1}\notin B(x_1,\eps)\cup\dots\cup B(x_n,\eps)$; then $d(x_{n+1},x_i)\ge\eps$ for $i\le n$, so
+no subsequence converges (an $\eps/2$-ball contains $x_n$ for at most one $n$). \emph{Finally}, let
+$\delta$ be a Lebesgue number of an open covering $\cA$ and $\eps=\delta/3$. Cover $X$ by finitely
+many $\eps$-balls; each has diameter at most $2\delta/3<\delta$, so lies in an element of $\cA$;
+these finitely many elements cover $X$ \gapref{gap:seqcompact2}.
+\end{outline}
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=3]
+\item $\SOb=\SO\cup\{\Omega\}$ is not metrizable: it fails the sequence lemma, since $\Omega$ is a
+limit point of $\SO$ but no sequence in $\SO$ converges to $\Omega$ (every sequence in $\SO$ has an
+upper bound in $\SO$). $\SO$ does satisfy the sequence lemma, ``as you can readily check''; still,
+$\SO$ is not metrizable, being limit point compact but not compact (Theorem~28.2)
+\gapref{gap:SOmetric}.
+\end{enumerate}
+
+\begin{gap}[Filling in Theorem 28.1]\label{gap:lpc}
+\begin{enumerate}[(a)]
+\item Why is a set with no limit points closed (Corollary~17.7)? Why does each $a\in A$ have a
+neighborhood $U_a$ meeting $A$ only in $a$?
+\item Why is the finite subcovering's intersection with $A$ at most as large as the number of
+$U_a$'s in it?
+\item Show the contrapositive proves the theorem. Then note the same proof shows: in a compact space,
+every infinite set has a limit point; in fact every countably infinite set does.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 1 and 2]\label{gap:lpcex}
+\begin{enumerate}[(a)]
+\item Example~1: if $n\times a\in A$, show $n\times b$ is a limit point of $A$. Why is $\{n\}\times Y$
+open in $X$?
+\item Example~2: why is $\SO$ not compact? (The open sets $[a_0,a)$, $a\in\SO$, cover with no finite
+subcovering.) Why does a countable $B\subset\SO$ have an upper bound (Theorem~10.3)? Why does $\SO$
+have the least upper bound property? Why is a limit point of $B$ also one of $A$? Why is a limit point
+of $B$ in the subspace $[a_0,b]$ a limit point in $\SO$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in (2)$\Rightarrow$(3) of Theorem 28.2]\label{gap:seqcompact}
+\begin{enumerate}[(a)]
+\item If $A$ is finite, why is some value taken infinitely often (pigeonhole)?
+\item Why does $B(x,1/i)$ contain infinitely many points of $A$ (Theorem~17.9; a metric space is
+$T_1$)? Why does this give infinitely many indices $n$ with $x_n\in B(x,1/i)$, so an index
+$n_i>n_{i-1}$ exists?
+\item Show $x_{n_i}\to x$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in (3)$\Rightarrow$(1) of Theorem 28.2]\label{gap:seqcompact2}
+\begin{enumerate}[(a)]
+\item First part: why does $C_{n_i}$ lie in $B(x_{n_i},\eps/2)$ when $\diam C_{n_i}<1/n_i<\eps/2$,
+and then in $B(a,\eps)$?
+\item Second part: why does no subsequence converge? (A convergent sequence is Cauchy: eventually
+all terms are within $\eps/2$ of the limit, so within $\eps$ of each other.)
+\item Finally: why does an $\eps$-ball have diameter at most $2\eps$, and why is that $<\delta$?
+\item The second part says a sequentially compact metric space is \emph{totally bounded}. Show
+totally bounded $+$ Lebesgue property $\Rightarrow$ compact, as in the last paragraph, isolates the
+logic.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\SO$ and $\SOb$ (Example 3)]\label{gap:SOmetric}
+\begin{enumerate}[(a)]
+\item Show $\Omega$ is a limit point of $\SO$ in $\SOb$, and that a sequence in $\SO$ cannot converge
+to $\Omega$ (its upper bound $b$ gives the neighborhood $(b,\Omega]$ of $\Omega$ missing it).
+\item Check that $\SO$ satisfies the sequence lemma: if $x$ is a limit point of $A\subset\SO$, then
+$[a_0,x]$ is countable; build a sequence in $A$ converging to $x$ using a countable neighborhood
+basis $\{(y,x]\mid y<x\}$ (choose $y_n\uparrow x$ if $x$ has no immediate predecessor).
+\item Conclude via Theorem~28.2 that $\SO$ is not metrizable.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Limit point compactness and maps (= Book Ex.~3, \S28)]\label{gap:lpcmaps}
+Let $X$ be limit point compact.
+\begin{enumerate}[(a)]
+\item If $f:X\to Y$ is continuous, need $f(X)$ be limit point compact? \emph{Check:} no; the
+projection $\Zp\times Y\to\Zp$ of Example~1 has image the discrete $\Zp$.
+\item If $A$ is closed in $X$, is $A$ limit point compact? \emph{Check:} yes (a limit point in $X$ of a
+subset of $A$ lies in $A$).
+\item If $X$ is a subspace of a Hausdorff space $Z$, must $X$ be closed in $Z$? \emph{Check:} no;
+$\SO\subset\SOb$.
+\end{enumerate}
+The book remarks that a product of two limit point compact spaces need not be limit point compact,
+even for Hausdorff spaces, citing [S-S], Example~112.
+\end{gap}
+
+\begin{gap}[Countable compactness (= Book Ex.~4, 5, \S28)]\label{gap:countcompact}
+$X$ is \emph{countably compact} if every countable open covering has a finite subcovering.
+\begin{enumerate}[(a)]
+\item (Book Ex.~4) For a $T_1$ space, show countably compact $\iff$ limit point compact.
+\emph{Hint:} ($\Rightarrow$) as in Theorem~28.1, for a countably infinite set with no limit point.
+($\Leftarrow$) If no finite subcollection of $U_1,U_2,\dots$ covers, choose
+$x_n\notin U_1\cup\dots\cup U_n$; the set $\{x_n\}$ is infinite (why?) and has a limit point $x$,
+which lies in some $U_N$; but $U_N$ contains only $x_1,\dots,x_{N-1}$ among the $x_n$, contradicting
+Theorem~17.9.
+\item (Book Ex.~5) Show $X$ is countably compact iff every nested sequence $C_1\supset C_2\supset\cdots$
+of closed nonempty sets has nonempty intersection. (Complements, as in Theorem~26.9.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Isometries (= Book Ex.~6, \S28)]\label{gap:isometry}
+Let $(X,d)$ be compact and $f:X\to X$ an isometry ($d(f(x),f(y))=d(x,y)$). Show $f$ is bijective and
+hence a homeomorphism. \emph{Hint:} injectivity is clear. If $a\notin f(X)$, $f(X)$ is compact,
+hence closed, so some $B(a,\eps)$ misses $f(X)$. Put $x_1=a$, $x_{n+1}=f(x_n)$. For $n<m$,
+$d(x_n,x_m)=d(f^{n-1}(a),f^{m-1}(a))=d(a,x_{m-n+1})\ge\eps$ (use the isometry property $n-1$
+times; $x_{m-n+1}\in f(X)$), so $(x_n)$ has no convergent subsequence, contradicting
+Theorem~28.2. Why is $f^{-1}$ continuous (two reasons: it is an isometry; Theorem~26.6)?
+\end{gap}
+
+\begin{gap}[Shrinking maps and contractions (= Book Ex.~7, \S28)]\label{gap:shrinking}
+$f:X\to X$ is \emph{shrinking} if $d(f(x),f(y))<d(x,y)$ for $x\ne y$, a \emph{contraction} if
+$d(f(x),f(y))\le\alpha d(x,y)$ for some $\alpha<1$. A \emph{fixed point} is an $x$ with $f(x)=x$.
+Assume $X\ne\varnothing$ (the book omits this).
+\begin{enumerate}[(a)]
+\item If $f$ is a contraction and $X$ compact, $f$ has a unique fixed point. \emph{Hint:} with
+$f^1=f$, $f^{n+1}=f\circ f^n$, the compact sets $A_n=f^n(X)$ decrease with
+$\diam A_n\le\alpha^n\diam X$; $A=\bigcap A_n$ is a single point, and $f(A)\subset A$.
+\item More generally, if $f$ is shrinking and $X$ compact, $f$ has a unique fixed point.
+\emph{Hint:} let $A$ be as before. Given $x\in A$, choose $x_n$ with $x=f^{n+1}(x_n)$. If $a$ is the
+limit of a subsequence of $y_n=f^n(x_n)$, show $a\in A$ and $f(a)=x$. So $A=f(A)$. If $\diam A>0$,
+it is attained at $a_1,a_2\in A$ (compactness); write $a_i=f(b_i)$ to get a larger distance. So
+$\diam A=0$.
+\item On $X=[0,1]$, $f(x)=x-x^2/2$ maps $X$ to $X$ and is shrinking but not a contraction.
+\emph{Hint:} mean value theorem, $f'(x)=1-x\in[0,1]$, and $(f(x)-f(0))/x=1-x/2\to1$.
+\item (a) holds for complete metric spaces such as $\R$ (\S43); (b) does not. Show
+$f(x)=[x+(x^2+1)^{1/2}]/2$ on $\R$ is shrinking, not a contraction, and has no fixed point.
+\emph{Hint:} $0<f'(x)=\frac12(1+x/\sqrt{x^2+1})<1$, with $f'(x)\to1$ as $x\to\infty$; and $f(x)=x$
+would mean $\sqrt{x^2+1}=x$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Local compactness (\S29)}
+%======================================================================
+The main result is that a locally compact Hausdorff space imbeds in a compact Hausdorff space with
+one extra point, its \emph{one-point compactification}, unique up to homeomorphism.
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, \S29]\label{wu:Qlc}
+Show that $\Q$ is not locally compact. (If a compact $C\subset\Q$ contains a neighborhood of $q$, it
+contains $\Q\cap[a,b]$ for some $a<q<b$; why is that closed in $C$ but not compact?)
+\end{warmup}
+\begin{warmup}\label{wu:lcq}
+Which are locally compact Hausdorff? (a) $\R^n$; (b) $(0,1]\cup\{2\}$; (c) $\Z$; (d)
+$\{0\}\cup\{1/n\}$; (e) $\Rw$ (product topology); (f) $\SO$; (g) the open unit disk in $\R^2$
+together with the single boundary point $1\times0$; (h) $\R^2-\Z^2$.
+\end{warmup}
+\begin{warmup}\label{wu:opcopen}
+In $Y=\R\cup\{\infty\}$, which of the following are open? (a) $\{\infty\}\cup(n,\infty)$;
+(b) $\{\infty\}\cup(-\infty,-1)\cup(1,\infty)$; (c) $\{\infty\}$; (d) $\{\infty\}\cup(\R-\Z)$;
+(e) $\{\infty\}\cup(\R-[0,1])$; (f) $(0,1)$; (g) $\{\infty\}\cup(\R-\{1/n\mid n\in\Zp\})$.
+\end{warmup}
+\begin{warmup}\label{wu:opcident}
+Identify the one-point compactification, up to homeomorphism, of: (a) $(0,1)$; (b) $[0,1)$; (c)
+$\Zp$; (d) $(0,1)\cup(2,3)$; (e) $[0,1]$; (f) $\R^2$ (as stated in Example~4).
+\end{warmup}
+\begin{warmup}\label{wu:opcseq}
+A sequence in $X$ converges to $\infty$ in $Y=X\cup\{\infty\}$ iff it eventually leaves every
+compact subset of $X$ (prove this from the definition of the topology). Decide: in $\R\cup\{\infty\}$,
+does $x_n=(-1)^nn$ converge to $\infty$? Does $1,2,1,3,1,4,\dots$? In $\Zp\cup\{\infty\}$, does
+$x_n=n$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (locally compact)}
+$X$ is \emph{locally compact at $x$} if there is some compact subspace $C$ of $X$ that contains a
+neighborhood of $x$. $X$ is \emph{locally compact} if it is locally compact at each of its points.
+\end{defn}
+A compact space is locally compact ($C=X$).
+
+\noindent Examples from the text (pp.~180--181):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item $\R$ is locally compact: $x\in(a,b)\subset[a,b]$. $\Q$ is not (Warm-up~\ref{wu:Qlc}).
+\item $\R^n$ is locally compact: $x\in(a_1,b_1)\times\dots\times(a_n,b_n)\subset[a_1,b_1]\times\dots
+\times[a_n,b_n]$. $\Rw$ is not: no basis element $B=(a_1,b_1)\times\dots\times(a_n,b_n)\times\R
+\times\cdots$ lies in a compact subspace, else its closure $\cl B=[a_1,b_1]\times\dots\times
+[a_n,b_n]\times\R\times\cdots$ would be compact \gapref{gap:lcexamples2}.
+\item Every simply ordered set with the least upper bound property is locally compact: a basis
+element lies in a closed interval, which is compact (Theorem~27.1) \gapref{gap:lcexamples2}.
+\end{enumerate}
+
+Metrizable spaces and compact Hausdorff spaces are the best-behaved classes; a subspace of a
+metrizable space is metrizable, but a subspace of a compact Hausdorff space need not be compact.
+Which spaces are subspaces of compact Hausdorff spaces? One answer follows; Chapter~5 returns to the
+question.
+
+\begin{result}{Theorem 29.1}
+Let $X$ be a space. Then $X$ is locally compact Hausdorff if and only if there exists a space $Y$
+satisfying the following conditions:
+\begin{enumerate}[(1)]
+\item $X$ is a subspace of $Y$.
+\item The set $Y-X$ consists of a single point.
+\item $Y$ is a compact Hausdorff space.
+\end{enumerate}
+If $Y$ and $Y'$ are two spaces satisfying these conditions, then there is a homeomorphism of $Y$ with
+$Y'$ that equals the identity map on $X$.
+\end{result}
+
+\begin{outline}
+\emph{Step 1 (uniqueness).} Let $Y-X=\{p\}$, $Y'-X=\{q\}$; define $h:Y\to Y'$ by $h(p)=q$ and $h=\mathrm{id}$
+on $X$. Show $h(U)$ is open in $Y'$ for $U$ open in $Y$; by symmetry $h$ is a homeomorphism.
+If $p\notin U$: $h(U)=U$; $U$ is open in $Y$ and $U\subset X$, so open in $X$; $X$ is open in $Y'$
+\gapref{gap:opc-unique}, so $U$ is open in $Y'$. If $p\in U$: $C=Y-U$ is closed in $Y$, so compact;
+$C\subset X$, so $C$ is a compact subspace of $X$, hence of $Y'$; $Y'$ is Hausdorff, so $C$ is closed
+in $Y'$, and $h(U)=Y'-C$ is open.
+
+\emph{Step 2 (existence).} Let $X$ be locally compact Hausdorff. Adjoin a point $\infty\notin X$:
+$Y=X\cup\{\infty\}$. The open sets of $Y$ are
+\begin{quote}
+(1) all sets $U$ open in $X$, and (2) all sets $Y-C$ with $C$ a compact subspace of $X$.
+\end{quote}
+\emph{Topology:} $\varnothing$ is of type (1), $Y=Y-\varnothing$ of type (2). Intersections:
+$U_1\cap U_2$ is type (1); $(Y-C_1)\cap(Y-C_2)=Y-(C_1\cup C_2)$ is type (2); $U_1\cap(Y-C_1)=U_1\cap
+(X-C_1)$ is type (1) because $C_1$ is closed in $X$. Unions: $\bigcup U_\alpha=U$ is type (1);
+$\bigcup(Y-C_\beta)=Y-\bigcap C_\beta=Y-C$ is type (2); $(\bigcup U_\alpha)\cup(\bigcup(Y-C_\beta))
+=U\cup(Y-C)=Y-(C-U)$ is type (2) since $C-U$ is a closed subspace of $C$, hence compact
+\gapref{gap:opc-top}.
+\emph{$X$ is a subspace of $Y$:} $U\cap X=U$ and $(Y-C)\cap X=X-C$ are open in $X$; conversely every
+open set of $X$ is of type (1).
+\emph{$Y$ is compact:} an open covering $\cA$ of $Y$ contains a set $Y-C$ of type (2) (type (1) sets
+miss $\infty$). The other members, intersected with $X$, are open sets of $X$ covering $C$; finitely
+many cover $C$, and together with $Y-C$ the corresponding members of $\cA$ cover $Y$.
+\emph{$Y$ is Hausdorff:} two points of $X$ are separated by disjoint open sets of $X$; for $x\in X$
+and $\infty$, choose a compact $C\subset X$ containing a neighborhood $U$ of $x$: then $U$ and $Y-C$
+are disjoint neighborhoods of $x$ and $\infty$ \gapref{gap:opc-props}.
+
+\emph{Step 3 (converse).} Given $Y$ with (1)--(3), $X$ is Hausdorff as a subspace of $Y$. For
+$x\in X$ choose disjoint open $U\ni x$ and $V\ni\infty$ in $Y$. $C=Y-V$ is closed in $Y$, so compact;
+$C\subset X$, so compact as a subspace of $X$; and $C$ contains the neighborhood $U$ of $x$
+\gapref{gap:opc-conv}.
+\end{outline}
+
+If $X$ is compact, $Y$ is just $X$ plus an isolated point. If $X$ is not compact, the point of $Y-X$
+is a limit point of $X$, so $\cl X=Y$ \gapref{gap:opc-conv}.
+
+\begin{defn}{Definition (compactification, one-point compactification)}
+If $Y$ is a compact Hausdorff space and $X$ is a proper subspace of $Y$ whose closure equals $Y$,
+then $Y$ is a \emph{compactification} of $X$. If $Y-X$ is a single point, $Y$ is the
+\emph{one-point compactification} of $X$.
+\end{defn}
+
+So $X$ has a one-point compactification iff $X$ is locally compact Hausdorff and not compact, and it
+is unique up to a homeomorphism fixing $X$, which justifies ``the'' \gapref{gap:opc-conv}.
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=4]
+\item The one-point compactification of $\R$ is homeomorphic to the circle (Book Ex.~6); that of
+$\R^2$ to the sphere $S^2$. Viewing $\R^2$ as $\C$, $\C\cup\{\infty\}$ is the \emph{Riemann sphere}
+or \emph{extended complex plane} \gapref{gap:opc-ex}.
+\end{enumerate}
+
+``Locally'' usually means ``arbitrarily small neighborhoods with the property''; the definition of
+local compactness does not say that. For Hausdorff spaces the two agree:
+
+\begin{result}{Theorem 29.2}
+Let $X$ be a Hausdorff space. Then $X$ is locally compact if and only if given $x$ in $X$, and given a
+neighborhood $U$ of $x$, there is a neighborhood $V$ of $x$ such that $\cl V$ is compact and
+$\cl V\subset U$.
+\end{result}
+
+\begin{outline}
+($\Leftarrow$) $C=\cl V$ is a compact set containing a neighborhood of $x$. ($\Rightarrow$) Let $Y$ be
+the one-point compactification of $X$ (Theorem~29.1) and $C=Y-U$. $C$ is closed in $Y$, so compact.
+Lemma~26.4 gives disjoint open $V\ni x$ and $W\supset C$ in $Y$. The closure $\cl V$ of $V$ in $Y$ is
+compact and disjoint from $C$, so $\cl V\subset U$ \gapref{gap:thm292}.
+\end{outline}
+
+\begin{result}{Corollary 29.3}
+Let $X$ be locally compact Hausdorff; let $A$ be a subspace of $X$. If $A$ is closed in $X$ or open in
+$X$, then $A$ is locally compact.
+\end{result}
+
+\begin{outline}
+$A$ closed: for $x\in A$ let $C$ be compact containing a neighborhood $U$ of $x$. $C\cap A$ is closed
+in $C$, so compact, and contains the neighborhood $U\cap A$ of $x$ in $A$ (Hausdorff not used).
+$A$ open: Theorem~29.2 gives a neighborhood $V$ of $x$ with $\cl V$ compact and $\cl V\subset A$;
+$C=\cl V$ is a compact subspace of $A$ containing the neighborhood $V$ of $x$ in $A$
+\gapref{gap:cor293}.
+\end{outline}
+
+\begin{result}{Corollary 29.4}
+A space $X$ is homeomorphic to an open subspace of a compact Hausdorff space if and only if $X$ is
+locally compact Hausdorff.
+\end{result}
+
+\begin{outline}
+This follows from Theorem~29.1 and Corollary~29.3 \gapref{gap:cor293}.
+\end{outline}
+
+\begin{gap}[Examples 1--3 of \S29]\label{gap:lcexamples2}
+\begin{enumerate}[(a)]
+\item Example~2: why is $\cl B$ the product of the closures (Theorem~19.5)? Why is $\cl B$ not
+compact? (Its image under the projection onto coordinate $n+1$ is $\R$; Theorem~26.5.) Why would $B$
+lying in a compact $C$ force $\cl B$ compact (Theorem~26.2, and $C$ closed in the Hausdorff $\Rw$)?
+\item Example~3: for $x$ the smallest element $a_0$ of $X$, the basis element is $[a_0,b)$; it lies
+in $[a_0,b]$. Similarly at a largest element. If $X$ has one point, it is compact.
+\item Show $\SO$ is locally compact (Example~3), but not compact.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Uniqueness in Theorem 29.1, in full]\label{gap:opc-unique}
+\begin{enumerate}[(a)]
+\item Show $X$ is open in $Y'$. \emph{Hint:} $Y'-X=\{q\}$, and one-point sets are closed in the
+Hausdorff space $Y'$ (Theorem~17.8).
+\item Case $p\notin U$: why is $U$ open in $X$ ($U=U\cap X$ and $X$ is a subspace of $Y$), and why
+then open in $Y'$ (Lemma~16.2)?
+\item Case $p\in U$: why is $C=Y-U$ contained in $X$? Why is ``$C$ is a compact subspace of $Y$''
+the same as ``$C$ is a compact subspace of $X$'' and ``of $Y'$''? (Compactness of $C$ depends only
+on the topology of $C$, and $C$ gets the same subspace topology from $Y$, $X$ and $Y'$, since $X$ is a
+subspace of both.)
+\item Why does ``$h(U)$ is open for all open $U$'' plus symmetry show that $h$ is a homeomorphism?
+(The map $h^{-1}$ is the analogous map $Y'\to Y$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The topology of $Y=X\cup\{\infty\}$]\label{gap:opc-top}
+Let $X$ be locally compact Hausdorff and let the open sets of $Y$ be the sets of type (1) and (2).
+\begin{enumerate}[(a)]
+\item Show the compact subsets of $X$ are closed in $X$ (Theorem~26.3). This is where the
+Hausdorff hypothesis enters Step~2; the book uses it silently in ``because $C_1$ is closed in $X$''.
+\item Show $C_1\cup C_2$ is compact (Warm-up~\ref{wu:finunion}), so $Y-(C_1\cup C_2)$ is of type (2).
+\item Show $U_1\cap(Y-C_1)=U_1\cap(X-C_1)$, and that it is open in $X$ by (a).
+\item For a nonempty family $\{C_\beta\}$ of compact subsets of $X$, show $\bigcap C_\beta$ is
+compact: it is closed in $X$ by (a), and a closed subset of the compact $C_{\beta_0}$
+(Theorem~26.2). The book writes $\bigcup(Y-C_\beta)=Y-(\bigcap C_\beta)=Y-C$ without comment; this
+is the step.
+\item Show $U\cup(Y-C)=Y-(C-U)$ and that $C-U=C\cap(X-U)$ is closed in $C$, hence compact.
+\item Conclude that the type (1) and (2) sets form a topology.
+\item Show the construction breaks down without Hausdorff: on an infinite set $X$ with the finite
+complement topology (compact, so locally compact) every subset is compact, but for an infinite
+$C$ with infinite complement and $U=X$, the set $U\cap(Y-C)=X-C$ is not open in $X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$Y$ is a compact Hausdorff space containing $X$]\label{gap:opc-props}
+\begin{enumerate}[(a)]
+\item Show $X$ is a subspace of $Y$; where is (a) of Ex.~\ref{gap:opc-top} used? (For $X-C$ to be
+open in $X$.) Show $X$ is open in $Y$.
+\item Write out the compactness argument with explicit names: $\cA$, $Y-C\in\cA$,
+$\{A\cap X\mid A\in\cA,\ A\ne Y-C\}$; why is each $A\cap X$ open in $X$ (for both types)? Why do they
+cover $C$?
+\item Hausdorff: why are $U$ and $Y-C$ disjoint ($U\subset C$)? Which hypothesis on $X$ is used for
+two points of $X$, and which for $x$ and $\infty$?
+\item Describe the neighborhoods of $\infty$: exactly the sets $Y-C$ with $C$ compact in $X$, and
+their supersets $(Y-C)\cup U$. Prove Warm-up~\ref{wu:opcseq} from this.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 3 and the definition of compactification]\label{gap:opc-conv}
+\begin{enumerate}[(a)]
+\item In Step~3, why is $C=Y-V$ contained in $X$? Why is $U\subset C$, and why is $U$ open in $X$
+($U=U\cap X$)?
+\item If $X$ is compact, show $\{\infty\}=Y-X$ is open in $Y$, so $\infty$ is isolated and
+$\cl X=X$ ($X$ is closed in $Y$, Theorem~26.3).
+\item If $X$ is not compact, show every neighborhood $Y-C$ of $\infty$ meets $X$ ($C\ne X$), so
+$\infty$ is a limit point of $X$ and $\cl X=Y$.
+\item Prove: $X$ has a one-point compactification iff $X$ is locally compact Hausdorff and not
+compact. ($\Rightarrow$: Step~3 gives locally compact Hausdorff; if $X$ were compact it would be
+closed in $Y$, not dense and proper. $\Leftarrow$: Step~2 and (c).)
+\item Explain why ``the'' one-point compactification is justified (Step~1), and why the
+homeomorphism can be taken to be the identity on $X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 29.2 (includes Book Ex.~10, \S29)]\label{gap:thm292}
+\begin{enumerate}[(a)]
+\item In Munkres a neighborhood of $x$ is an open set containing $x$. Why is $U$ open in $Y$, so that
+$C=Y-U$ is closed in $Y$? Why is $x\notin C$ and $\infty\in C$?
+\item Let $\cl V^Y$ be the closure in $Y$. Show $\cl V^Y\subset Y-W$, hence $\cl V^Y\cap C=
+\varnothing$ and $\cl V^Y\subset U\subset X$. Show the closure of $V$ in $X$ equals
+$\cl V^Y\cap X=\cl V^Y$ (Theorem~17.4), so it is compact (Theorem~26.2) and inside $U$.
+\item Show that $V$ is open in $X$ and contains $x$.
+\item (Book Ex.~10) Prove the pointwise version without the one-point compactification: if $X$ is
+Hausdorff and locally compact at $x$, then for each neighborhood $U$ of $x$ there is a neighborhood
+$V$ of $x$ with $\cl V$ compact and $\cl V\subset U$. \emph{Hint:} let $C$ be compact containing a
+neighborhood $W$ of $x$. The set $C'=C-(U\cap W)$ is compact and misses $x$; Lemma~26.4 gives
+disjoint open $V_1\ni x$, $V_2\supset C'$. Put $V=V_1\cap U\cap W$. Then $\cl V\subset C$ ($C$ is
+closed), $\cl V\cap V_2=\varnothing$, so $\cl V\subset C-C'\subset U$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Corollaries 29.3 and 29.4]\label{gap:cor293}
+\begin{enumerate}[(a)]
+\item Closed case: why is $C\cap A$ closed in $C$? Why is it a compact subspace of $A$ and why does it
+contain $U\cap A$, a neighborhood of $x$ in $A$?
+\item Open case: why is $V$ open in $A$, and why is the closure of $V$ in $X$ a compact subspace of
+$A$? Where is Hausdorff used?
+\item Show that a subspace of a locally compact Hausdorff space need not be locally compact ($\Q$ in
+$\R$), and that an intersection of an open and a closed subset is locally compact.
+\item Corollary~29.4 ($\Leftarrow$): $X$ is open in its one-point compactification $Y$ (Hausdorff, so
+$\{\infty\}$ is closed). ($\Rightarrow$): a compact Hausdorff space is locally compact Hausdorff;
+apply Corollary~29.3 and transport by the homeomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Identifying one-point compactifications (= Book Ex.~6, 7, 8, \S29)]\label{gap:opc-ex}
+The uniqueness clause gives a recipe: to show the one-point compactification of $X$ is $Z$, find a
+compact Hausdorff $Z$, a point $z\in Z$ and a homeomorphism $X\cong Z-\{z\}$ (then identify $X$ with
+$Z-\{z\}$ and apply Step~1, or use Ex.~\ref{gap:opcext}).
+\begin{enumerate}[(a)]
+\item (Book Ex.~6) $\R$: stereographic projection from $N=(0,1)$, $S^1-\{N\}\to\R$,
+$(u,v)\mapsto u/(1-v)$, is a homeomorphism with inverse $x\mapsto(\frac{2x}{x^2+1},\frac{x^2-1}{x^2+1})$.
+\item $\R^2$ and $S^2$: $(u,v,w)\mapsto(u,v)/(1-w)$ on $S^2-\{(0,0,1)\}$. Write the inverse.
+\item (Book Ex.~7) $\SO$: show $\SOb$ is compact (Theorem~27.1; it is the closed interval
+$[a_0,\Omega]$ of a well-ordered set) and Hausdorff, and that $\SO=\SOb-\{\Omega\}$ has the subspace
+topology equal to its order topology (Theorem~16.4).
+\item (Book Ex.~8) $\Zp$: show $n\mapsto1/n$ is a homeomorphism of $\Zp$ onto the subspace
+$\{1/n\}$ of $\R$, and $\{0\}\cup\{1/n\}$ is compact Hausdorff (Example~2 of \S26).
+\item Check the answers to Warm-up~\ref{wu:opcident} the same way.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Extending homeomorphisms (= Book Ex.~5, \S29)]\label{gap:opcext}
+If $f:X_1\to X_2$ is a homeomorphism of locally compact Hausdorff spaces, show $f$ extends to a
+homeomorphism of their one-point compactifications ($\infty_1\mapsto\infty_2$). \emph{Hint:} the
+extension carries type (1) sets to type (1) sets and $Y_1-C$ to $Y_2-f(C)$. More generally, show a
+continuous $f:X_1\to X_2$ extends continuously with $\infty_1\mapsto\infty_2$ iff $f^{-1}(C)$ is
+compact for every compact $C\subset X_2$ (a \emph{proper} map).
+\end{gap}
+
+\begin{gap}[Products, images, $\lbrack 0,1\rbrack^\omega$ (= Book Ex.~2, 3, 4, \S29)]\label{gap:lcprod}
+\begin{enumerate}[(a)]
+\item (Book Ex.~2(a)) Let $\{X_\alpha\}$ be nonempty spaces. If $\prod X_\alpha$ is locally compact,
+show each $X_\alpha$ is locally compact and all but finitely many are compact. \emph{Hint:} a compact
+$C$ containing a basis element $\prod U_\alpha$ ($U_\alpha=X_\alpha$ for $\alpha\notin F$, $F$
+finite) has $\pi_\alpha(C)=X_\alpha$ for $\alpha\notin F$; for local compactness of $X_\alpha$ use (c).
+\item (Book Ex.~2(b)) Prove the converse, assuming the Tychonoff theorem.
+\item (Book Ex.~3) If $X$ is locally compact and $f:X\to Y$ continuous, need $f(X)$ be locally
+compact? What if $f$ is also open? \emph{Check:} no (the identity from $\Q$ with the discrete topology
+onto $\Q$); yes if $f$ is continuous and open ($f(C)$ is compact and contains the open set $f(U)$).
+\item (Book Ex.~4) Show $[0,1]^\omega$ is not locally compact in the uniform topology.
+\emph{Hint:} a compact $C$ containing $B_{\bar\rho}(\mathbf x,\eps)$ contains the points
+$\mathbf x\pm\frac\eps2\mathbf e_n$ (sign chosen to stay in $[0,1]^\omega$), pairwise at distance
+$\eps/2$: an infinite set with no limit point (Theorem~28.1).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Quotients of topological groups (= Book Ex.~9, \S29)]\label{gap:lcgroup}
+If $G$ is a locally compact topological group and $H$ a subgroup, show $G/H$ is locally compact.
+(The quotient map $p:G\to G/H$ is continuous, open and surjective (\S22 exercises); use
+Ex.~\ref{gap:lcprod}(c).)
+\end{gap}
+
+\begin{gap}[Products of quotient maps (= Book Ex.~11, \S29)]\label{gap:prodquot}
+\begin{enumerate}[(a)]
+\item \emph{Lemma.} If $p:X\to Y$ is a quotient map and $Z$ is locally compact Hausdorff, then
+$\pi=p\times i_Z:X\times Z\to Y\times Z$ is a quotient map. \emph{Hint (the book's, expanded):} let
+$\pi^{-1}(A)$ be open, containing $x\times y$. By Theorem~29.2 choose open $U_1\ni x$, $V\ni y$ with
+$\cl V$ compact and $U_1\times\cl V\subset\pi^{-1}(A)$. Given $U_i\times\cl V\subset\pi^{-1}(A)$, show
+$p^{-1}(p(U_i))\times\cl V\subset\pi^{-1}(A)$ (since $\pi^{-1}(A)$ is $\pi$-saturated), and use the
+tube lemma at each point of $p^{-1}(p(U_i))$ to get an open $U_{i+1}\supset p^{-1}(p(U_i))$ with
+$U_{i+1}\times\cl V\subset\pi^{-1}(A)$. Let $U=\bigcup U_i$; show $U$ is open and $p$-saturated, so
+$U\times V$ is a $\pi$-saturated open neighborhood of $x\times y$ in $\pi^{-1}(A)$, and $\pi(U\times
+V)=p(U)\times V$ is open and lies in $A$. So $A$ is open. (The book notes another proof in the
+exercises of \S46.)
+\item \emph{Theorem.} Let $p:A\to B$, $q:C\to D$ be quotient maps with $B$ and $C$ locally compact
+Hausdorff. Then $p\times q$ is a quotient map. \emph{Hint:}
+$p\times q=(i_B\times q)\circ(p\times i_C)$; apply (a) twice (once with the factors swapped).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\renewcommand{\thesection}{N}
+\section{Supplementary exercises: nets}
+%======================================================================
+Sequences detect limit points, continuity and compactness in metrizable spaces; \emph{nets} do the
+same in every space (pp.~185--186). The book gives only definitions and exercises; here all twelve are
+placed, with hints.
+
+\begin{defn}{Definition (partial order, directed set)}
+A relation $\preceq$ on a set is a \emph{partial order} if (1) $\alpha\preceq\alpha$; (2)
+$\alpha\preceq\beta$ and $\beta\preceq\alpha$ imply $\alpha=\beta$; (3) $\alpha\preceq\beta$ and
+$\beta\preceq\gamma$ imply $\alpha\preceq\gamma$. A \emph{directed set} $J$ is a set with a partial
+order $\preceq$ such that any $\alpha,\beta\in J$ have some $\gamma$ with $\alpha\preceq\gamma$ and
+$\beta\preceq\gamma$.
+\end{defn}
+
+\begin{defn}{Definition (cofinal)}
+$K\subset J$ is \emph{cofinal} in $J$ if for each $\alpha\in J$ there is $\beta\in K$ with
+$\alpha\preceq\beta$.
+\end{defn}
+
+\begin{defn}{Definition (net, convergence)}
+A \emph{net} in $X$ is a function $f:J\to X$ from a directed set; write $x_\alpha=f(\alpha)$ and
+$(x_\alpha)_{\alpha\in J}$. It \emph{converges} to $x$ ($x_\alpha\to x$) if for each neighborhood $U$
+of $x$ there is $\alpha\in J$ with $\alpha\preceq\beta\Rightarrow x_\beta\in U$.
+\end{defn}
+
+\begin{defn}{Definition (subnet)}
+Let $f:J\to X$ be a net. If $K$ is directed and $g:K\to J$ satisfies (i) $i\preceq j\Rightarrow
+g(i)\preceq g(j)$ and (ii) $g(K)$ is cofinal in $J$, then $f\circ g:K\to X$ is a \emph{subnet} of
+$(x_\alpha)$.
+\end{defn}
+
+\begin{defn}{Definition (accumulation point of a net)}
+$x$ is an \emph{accumulation point} of $(x_\alpha)_{\alpha\in J}$ if for each neighborhood $U$ of $x$
+the set $\{\alpha\mid x_\alpha\in U\}$ is cofinal in $J$.
+\end{defn}
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, Nets]\label{wu:directed}
+Show these are directed sets: (a) any simply ordered set under $\le$; (b) all subsets of a set $S$
+under inclusion; (c) a collection $\cA$ of subsets of $S$ closed under finite intersections, under
+reverse inclusion ($A\preceq B$ iff $A\supset B$); (d) the closed subsets of a space $X$ under
+inclusion. In each case name the $\gamma$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~2, Nets]\label{wu:cofinal}
+Show that a cofinal subset $K$ of a directed set $J$ is directed. List three cofinal subsets of
+$\Zp$ and one subset that is not cofinal.
+\end{warmup}
+\begin{warmup}[= Book Ex.~3, Nets]\label{wu:netseq}
+Show that for $J=\Zp$ a net is a sequence and net convergence is sequence convergence. Is every
+subsequence a subnet? Give a subnet of $(x_n)_{n\in\Zp}$ that is not a subsequence (e.g.\ $g:\Zp\to
+\Zp$, $g(k)=\lceil k/2\rceil$).
+\end{warmup}
+\begin{warmup}\label{wu:netex}
+Let $J$ be the set of neighborhoods of $0$ in $\R$ under reverse inclusion, and choose $x_U\in U$ for
+each $U$. Show $x_U\to0$. Do the same with $J$ the finite subsets of $\Zp$ under inclusion and
+$x_F=\sum_{n\in F}2^{-n}$: what is the limit?
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Products and uniqueness (= Book Ex.~4, 5, Nets)]\label{gap:netbasic}
+\begin{enumerate}[(a)]
+\item (Book Ex.~4) If $x_\alpha\to x$ in $X$ and $y_\alpha\to y$ in $Y$ (same $J$), show
+$x_\alpha\times y_\alpha\to x\times y$. \emph{Hint:} for a basis element $U\times V$, take $\alpha_1$,
+$\alpha_2$ for $U$, $V$ and $\gamma\succeq\alpha_1,\alpha_2$; directedness is used here.
+\item (Book Ex.~5) If $X$ is Hausdorff, a net converges to at most one point. \emph{Hint:} same trick
+with disjoint $U\ni x$, $V\ni y$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Closure via nets (= Book Ex.~6, Nets)]\label{gap:netclosure}
+\emph{Theorem.} Let $A\subset X$. (The book prints ``$A\in X$''.) Then $x\in\cl A$ iff some net of
+points of $A$ converges to $x$. \emph{Hint:} ($\Rightarrow$) index by the neighborhoods of $x$ under
+reverse inclusion (directed by Warm-up~\ref{wu:directed}(c)), and choose $x_U\in U\cap A$.
+($\Leftarrow$) every neighborhood of $x$ contains some $x_\beta\in A$. Compare with the sequence
+lemma (Lemma~21.2) and Example~3 of \S28, where sequences are not enough.
+\end{gap}
+
+\begin{gap}[Continuity via nets (= Book Ex.~7, Nets)]\label{gap:netcont}
+\emph{Theorem.} $f:X\to Y$ is continuous iff for every net $x_\alpha\to x$ in $X$, $f(x_\alpha)\to
+f(x)$. \emph{Hint:} ($\Leftarrow$) show $f(\cl A)\subset\cl{f(A)}$ (Theorem~18.1) using
+Ex.~\ref{gap:netclosure} twice.
+\end{gap}
+
+\begin{gap}[Subnets and accumulation points (= Book Ex.~8, 9, Nets)]\label{gap:subnet}
+\begin{enumerate}[(a)]
+\item (Book Ex.~8) If $x_\alpha\to x$, every subnet converges to $x$. \emph{Hint:} given $U$ and
+$\alpha$, pick $i_0$ with $\alpha\preceq g(i_0)$ (cofinality); then $i_0\preceq i$ gives
+$\alpha\preceq g(i)$ by monotonicity.
+\item (Book Ex.~9) \emph{Lemma.} $x$ is an accumulation point of $(x_\alpha)$ iff some subnet
+converges to $x$. \emph{Hint:} ($\Rightarrow$) $K=\{(\alpha,U)\mid U$ a neighborhood of $x$,
+$x_\alpha\in U\}$ with $(\alpha,U)\preceq(\beta,V)$ iff $\alpha\preceq\beta$ and $V\subset U$. To
+see $K$ is directed, given $(\alpha,U)$, $(\beta,V)$ take $\gamma\succeq\alpha,\beta$ and then, by
+cofinality of $\{\delta\mid x_\delta\in U\cap V\}$, some $\delta\succeq\gamma$ with $x_\delta\in U\cap
+V$; use $(\delta,U\cap V)$. Let $g(\alpha,U)=\alpha$. ($\Leftarrow$) If a subnet $f\circ g$ converges
+to $x$, show $\{\alpha\mid x_\alpha\in U\}$ is cofinal using (ii).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Compactness via nets (= Book Ex.~10, Nets)]\label{gap:netcompact}
+\emph{Theorem.} $X$ is compact iff every net in $X$ has a convergent subnet.
+\begin{enumerate}[(a)]
+\item ($\Rightarrow$) Let $B_\alpha=\{x_\beta\mid\alpha\preceq\beta\}$. Show $\{B_\alpha\}$ has the
+finite intersection property (directedness). The $B_\alpha$ need not be closed, so apply
+Theorem~26.9 to $\{\cl{B_\alpha}\}$, which also has the finite intersection property (the book's
+hint omits the closures). Show a point $x\in\bigcap\cl{B_\alpha}$ is an accumulation point, and
+apply Ex.~\ref{gap:subnet}(b).
+\item ($\Leftarrow$) Let $\cA$ be a collection of closed sets with the finite intersection property,
+and $\cB$ the collection of finite intersections of elements of $\cA$, under reverse inclusion
+(directed by Warm-up~\ref{wu:directed}(c)). Choose $x_B\in B$ for $B\in\cB$. A convergent subnet has a
+limit $x$ that is an accumulation point of $(x_B)$ (Ex.~\ref{gap:subnet}); show $x\in A$ for every
+$A\in\cA$ (for each neighborhood $U$ of $x$ some $x_B$ with $B\subset A$ lies in $U$, so $U$ meets
+$A$; $A$ is closed). Conclude by Theorem~26.9.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Products of sets in groups (= Book Ex.~11, Nets)]\label{gap:netgroup}
+\emph{Corollary.} Let $G$ be a topological group, $A$ closed and $B$ compact. Then $A\cdot B$ is
+closed. \emph{Hint:} first, for metrizable $G$ with sequences: if $a_nb_n\to c$, pass to a
+subsequence with $b_n\to b$ (Theorem~28.2); then $a_n=(a_nb_n)b_n^{-1}\to cb^{-1}\in A$. In general
+replace sequences by nets (Ex.~\ref{gap:netclosure}, \ref{gap:netcompact}, \ref{gap:netbasic}(a),
+\ref{gap:subnet}(a)). Compare with Ex.~\ref{gap:topgroup}(a).
+\end{gap}
+
+\begin{gap}[Directed preorders (= Book Ex.~12, Nets)]\label{gap:preorder}
+Check that Exercises~\ref{gap:netbasic}--\ref{gap:netgroup} and the warm-ups remain correct if
+condition (2) (antisymmetry) is dropped from the definition of directed set. (Find where, if anywhere,
+antisymmetry was used. \emph{Check:} nowhere; only reflexivity, transitivity and the upper bound
+property enter. In Ex.~\ref{gap:subnet}(b), if $J$ is only preordered, so is $K$, and the argument is
+unchanged.)
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+Numerical values (distances, Lebesgue numbers, extrema) were checked by hand and by direct
+computation; yes/no answers come with the reason.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S23]
+\begin{itemize}
+\item[\ref{wu:finer}.] Connected in the finer $\T'$ $\Rightarrow$ connected in the coarser $\T$ (a
+separation for $\T$ is one for $\T'$). Not conversely: $\{a,b\}$ is connected indiscrete,
+disconnected discrete.
+\item[\ref{wu:sepcheck}.] (a) No: $1\in A$ is a limit point of $B$. (b) Yes. (c) No: $0\in A$ is a
+limit point of $B$. (d) Yes: $\sqrt2\notin\Q$, so neither contains a limit point of the other.
+(e) No: $1\in B$ is a limit point of $A$.
+\item[\ref{wu:cofinite}.] Two nonempty open sets are cofinite, so they meet when $X$ is infinite.
+A finite $X$ with the finite complement topology is discrete, hence disconnected if $|X|\ge2$.
+\item[\ref{wu:totdisc}.] A subspace of a discrete space with two points has a separation. Converse
+false: $\Q$ is totally disconnected (Example~4) but not discrete.
+\item[\ref{wu:Rl}.] No. $[a,\infty)$ is open, and its complement $(-\infty,a)=\bigcup_n[a-n,a)$ is
+open.
+\item[\ref{wu:clopen}.] (a) The finite subsets of $\{1/n\mid n\in\Zp\}$ and their complements.
+(b) Every subset. (c) $\varnothing$, $X$. (d) $\varnothing$, $[0,1]$, $[2,3]$, the whole space.
+\end{itemize}
+\item[\S24]
+\begin{itemize}
+\item[\ref{wu:linc}.] (a) Yes. (b) No: nothing lies strictly between $x\times1$ and $x\times2$.
+(c) Yes. (d) No: $\{0\times(1-1/n)\}$ is bounded above (by $1\times0$) but its upper bounds are the
+$x\times y$ with $x>0$, and there is no least one.
+\item[\ref{wu:fixed}.] $f(x)=(1+x)/2$ works on both $[0,1)$ and $(0,1)$ (its only fixed point in
+$\R$ is $1$).
+\item[\ref{wu:paths}.] (a) $f(t)=(1-t,t)$ on $[0,1]$, then $f(t)=(1-t,2-t)$ on $[1,2]$
+(through $(0,1)$). (b) $t\mapsto(\cos\pi t,\sin\pi t,0)$, $t\in[0,1]$. (c) $t\mapsto0\times t$; it is
+continuous because the column $0\times I$ is the interval $[0\times0,0\times1]$, which carries the
+order topology of $I$ (Theorem~16.4). Example~6 only rules out paths between different columns.
+\item[\ref{wu:pcquestions}.] (a) Yes, in the product topology (join coordinatewise; Theorem~19.6).
+(b) No: $S\subset\cl S$ (Example~7). (c) Yes. (d) Yes (join through a common point).
+\item[\ref{wu:intbd}.] No to both: for $A=$ two closed disks in $\R^2$ tangent at a point, $\Int A$ is
+two disjoint open disks; for $A=[0,1]\subset\R$, $\Bd A=\{0,1\}$. Converse false: $A=\Q\subset\R$
+has $\Int A=\varnothing$ and $\Bd A=\R$, both connected.
+\item[\ref{wu:convex}.] Convex: $\{0\}$, $\varnothing$, $(0,\infty)$, $\{x\mid x^2<2\}=(-\sqrt2,\sqrt2)$.
+Not convex: $[0,1)\cup(1,2]$, $\R-\Z$, $\Q\cap[0,1]$.
+\end{itemize}
+\item[\S25]
+\begin{itemize}
+\item[\ref{wu:Rlcomp}.] Components and path components are the one-point sets ($a<b$ are separated by
+$[b,\infty)$). The continuous $f:\R\to\Rl$ are the constants (the image is connected).
+\item[\ref{wu:comps}.] (a) $[0,1]$, $(2,3)$, $\{5\}$, all open (finitely many). (b) The intervals
+$(n,n+1)$, all open. (c) The points; $\{1/n\}$ is open, $\{0\}$ is not. (d) The points; none open.
+(e) $\cl S$ itself, open.
+\item[\ref{wu:locconn}.] Locally connected: (a), (b), (e). Not: (c) (fails only at $0$), (d), (f)
+(fails at the points of $V$).
+\item[\ref{wu:pathcompex}.] $\Io$: the columns $x\times I$, $x\in I$. The modified space: $S$, and
+each single point $0\times y$ with $y\in[-1,1]$ irrational.
+\end{itemize}
+\item[\S26]
+\begin{itemize}
+\item[\ref{wu:compactq}.] Compact: (a), (d), (g). Not: (b) cover by disjoint intervals around each
+$1/n$; (c) $\{\{n\}\}$; (e) $\{(1/n,1]\}$; (f) $\{x\mid|x-1/\sqrt2|>1/n\}$.
+\item[\ref{wu:finercompact}.] Compact in the finer $\T'$ $\Rightarrow$ compact in $\T$ (every
+$\T$-open covering is $\T'$-open). Not conversely: $[0,1]$ standard versus discrete.
+\item[\ref{wu:cofinitecompact}.] (a) One member of a covering misses only finitely many points of
+$Y$; add one member for each. (b) No: $\{1/n\}$ is closed, and
+$U_n=\R-\{1/m\mid m\ne n\}$ is an open covering of $[0,1]$ with no finite subcovering.
+\item[\ref{wu:finunion}.] Take finite subcoverings for each piece. Countable unions fail:
+$\Z=\bigcup\{n\}$.
+\item[\ref{wu:notube}.] Need $\eps/2\ge1/(y^2+1)$, i.e.\ $y^2\ge2/\eps-1$; e.g.\
+$y=\sqrt{2/\eps}$.
+\item[\ref{wu:fip}.] All four have the finite intersection property. (a) $\bigcap=\varnothing$:
+closed sets, so $\R$ is not compact. (b) $\bigcap=\varnothing$, but the sets are not closed: no
+contradiction. (c) $\bigcap=\{0\}$. (d) $\bigcap=[0,1]-\Q\ne\varnothing$ (the sets are not closed,
+so Theorem~26.9 says nothing).
+\end{itemize}
+\item[\S27]
+\begin{itemize}
+\item[\ref{wu:hb}.] Compact: (a), (d) (closed, and $|x|,|y|\le1$), (f) (product of compacts),
+(h). Not: (b), (e), (g) (unbounded); (c) (not closed).
+\item[\ref{wu:dist}.] (a) $5-1=4$. (b) $3$, attained at $(0,1)$: $\max(|3-a|,|4-b|)\le t$ on the disk
+forces $(3-t)^2+(4-t)^2\le1$, i.e.\ $t\ge3$. (c) $0$. (d) $0.3$. (e) $\sqrt2$, at $(\pm1,\pm1)$.
+\item[\ref{wu:lebesgue}.] $1/6$: a set of diameter $<1/6$ meeting $[\frac12,1]$ lies in
+$(\frac13,1]$, and $[\frac13,\frac12]$ (diameter $1/6$) lies in neither. Second covering: $1/4$
+(witness $[\frac14,\frac12]$).
+\item[\ref{wu:unifcont}.] $|x^2-y^2|\le2|x-y|$, so $\delta=\eps/2$. $x^2$ on $\R$: $n$ and $n+1/n$
+have squares $2+1/n^2$ apart. $1/x$ on $(0,1]$: $1/n$ and $1/(n+1)$ map to points $1$ apart. In both,
+$X$ is not compact.
+\item[\ref{wu:isolated}.] (a) every $1/n$; (b) every point; (c) $2$; (d) none; (e) $a_0$ and the
+points with an immediate predecessor. None of the spaces satisfies all hypotheses of
+Theorem~27.7: (a), (c), (e) have isolated points, (b) and (d) are not compact. ($\SOb$ is
+uncountable anyway.)
+\item[\ref{wu:evt}.] (a) Yes although $\R$ is not compact: max $\frac12$ at $1$, min $-\frac12$ at
+$-1$. (b) Max $1$; no min. (c) No max ($\sup=1$ at $\pi/2\notin\Q$); min $\sin4\approx-0.757$ at
+$4$. (d) Max $\sqrt2$ at $(\frac1{\sqrt2},\frac1{\sqrt2})$, min $-\sqrt2$ at the antipode.
+\end{itemize}
+\item[\S28]
+\begin{itemize}
+\item[\ref{wu:unifcube}.] The unit vectors $\mathbf e_n$: $\bar\rho(\mathbf e_n,\mathbf e_m)=1$
+for $n\ne m$, so a ball of radius $\frac12$ contains at most one of them.
+\item[\ref{wu:Rllpc}.] $\{1-1/n\}$: the only candidate is $1$, and $[1,2)$ misses the set.
+\item[\ref{wu:subseq}.] (a) even terms $\to1$, odd $\to-1$. (b) the same. (c) $n=4k$: constant
+$(1,0)$. (d) $n=3k$: constant $0$. None of the four sequences converges.
+\item[\ref{wu:lpex1}.] $\{3\times a\}$ has the single limit point $3\times b$; $\{n\times a\}$ has
+limit points $n\times b$, $n\in\Zp$. $X$ is neither Hausdorff nor $T_1$ ($\{3\times a\}$ is not
+closed).
+\end{itemize}
+\item[\S29]
+\begin{itemize}
+\item[\ref{wu:Qlc}.] Shrink to rationals $a'<q<b'$ with $\Q\cap[a',b']\subset C$. It is closed in
+$\Q$, hence in $C$, hence compact; but it is not closed in $\R$, so not compact (Theorem~26.3).
+\item[\ref{wu:lcq}.] Yes: (a), (b), (c), (d), (f), (h) (open in $\R^2$). No: (e), (g) (no compact
+set contains a neighborhood of $1\times0$: its closure in $\R^2$ would contain nearby boundary
+points).
+\item[\ref{wu:opcopen}.] Open: (b) (complement $[-1,1]$), (e) (complement $[0,1]$), (f) (type (1)).
+Not open: (a), (c), (d), (g) (complements $(-\infty,n]$, $\R$, $\Z$, $\{1/n\}$ are not compact).
+\item[\ref{wu:opcident}.] (a) $S^1$. (b) $[0,1]$. (c) $\{0\}\cup\{1/n\}$. (d) A figure eight (two
+circles with one point in common). (e) $[0,1]$ plus an isolated point; not a compactification in the
+book's sense ($X$ is not dense). (f) $S^2$.
+\item[\ref{wu:opcseq}.] Yes ($|x_n|\to\infty$ and compact sets of $\R$ are bounded). No (infinitely
+many terms in the compact set $\{1\}$). Yes.
+\end{itemize}
+\item[Nets]
+\begin{itemize}
+\item[\ref{wu:directed}.] (a) $\gamma=\max(\alpha,\beta)$. (b) $A\cup B$. (c) $A\cap B$. (d)
+$A\cup B$, closed.
+\item[\ref{wu:cofinal}.] Given $\alpha,\beta\in K$, take $\gamma\in J$ above both, then $\gamma'\in
+K$ above $\gamma$. Cofinal in $\Zp$: the evens, the primes, $\{n\ge100\}$; not cofinal: $\{1,2,3\}$.
+\item[\ref{wu:netseq}.] Yes: $g(i)=n_i$ is monotone with cofinal image. $g(k)=\lceil k/2\rceil$ gives
+$x_1,x_1,x_2,x_2,\dots$, a subnet but not a subsequence.
+\item[\ref{wu:netex}.] For a neighborhood $V$ take $\alpha=V$: $U\subset V$ gives $x_U\in V$. The
+second net converges to $\sum_{n\ge1}2^{-n}=1$.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 3 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions'', in particular that a well-ordered set (so $\SO$,
+$\SOb$) has the least upper bound property and that countable subsets of $\SO$ are bounded above.
+\item The applications of the three calculus theorems mentioned on p.~147: inverse functions such
+as $\sqrt[3]{x}$ and $\arcsin x$, the mean value theorem, integrability of continuous functions.
+\item Uncountability of $I=[0,1]$, used in Example~6 of \S24 and proved later in the chapter as
+Corollary~27.8 (not circular, Ex.~\ref{gap:orderedsq}(d)).
+\item Example~4 of \S29: the one-point compactification of $\R^2$ is $S^2$ (stated, not proved;
+Ex.~\ref{gap:opc-ex}(b)); the Riemann sphere.
+\item The Tychonoff theorem (\S37), announced on p.~167; Book Ex.~2(b) of \S29 assumes it.
+\item Compactifications in general (Chapter~5, the Stone--\v{C}ech compactification).
+\item The Baire category theorem (Chapter~8); Book Ex.~5 of \S27 is a special case.
+\item The contraction principle on complete metric spaces (exercises of \S43); Book Ex.~7(d) of
+\S28 mentions it.
+\item Every subspace of $\R^n$ has a countable basis (\S30), used in Book Ex.~12(f) of \S24.
+\item A product of two limit point compact (even Hausdorff) spaces need not be limit point compact:
+[S-S] (Steen and Seebach, \emph{Counterexamples in Topology}), Example~112, cited after Book Ex.~3 of
+\S28.
+\item A second proof of Book Ex.~11(a) of \S29 is outlined in the exercises of \S46.
+\item Theorem~28.2 is used in Chapter~7; \S25 is assumed in Part~II.
+\item Topological group facts ($p:G\to G/H$ open, translations are homeomorphisms) come from the
+exercises of \S22.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+Warm-up \ref{wu:finer} & \S23: 1 & definition \\
+\ref{gap:unions}(d),(e) & \S23: 2, 3 & Theorem 23.3 \\
+Warm-ups \ref{wu:cofinite}, \ref{wu:totdisc} & \S23: 4, 5 & definition \\
+\ref{gap:bdry} & \S23: 6 & Lemma 23.2 \\
+Warm-up \ref{wu:Rl} & \S23: 7 & definition \\
+\ref{gap:Rw}(c) & \S23: 8 & Examples 6, 7 \\
+\ref{gap:minusbox} & \S23: 9 & Theorem 23.6 \\
+\ref{gap:arbprod} & \S23: 10 & Example 7 \\
+\ref{gap:quotconn} & \S23: 11, 12 & Lemmas 23.1, 23.2 \\
+\ref{gap:nonhomeo} & \S24: 1 & Theorem 24.1 \\
+\ref{gap:ivt}(b),(c), Warm-up \ref{wu:fixed} & \S24: 2, 3 & Theorem 24.3 \\
+\ref{gap:connlc} & \S24: 4 & Theorem 24.1 \\
+Warm-up \ref{wu:linc} & \S24: 5 & linear continua \\
+\ref{gap:lcexamples}(c) & \S24: 6 & Example 2 \\
+\ref{gap:orderpres} & \S24: 7 & order topology \\
+Warm-up \ref{wu:pcquestions} & \S24: 8 & path connectedness \\
+\ref{gap:R2pc} & \S24: 9, 10 & path connectedness \\
+Warm-up \ref{wu:intbd} & \S24: 11 & connectedness \\
+\ref{gap:longline} & \S24: 12 & Theorem 24.1 \\
+Warm-up \ref{wu:Rlcomp} & \S25: 1 & components \\
+\ref{gap:Rwcomp} & \S25: 2 & components \\
+\ref{gap:orderedsqlc}, Warm-up \ref{wu:pathcompex} & \S25: 3 & local connectedness \\
+\ref{gap:loccomp}(c) & \S25: 4 & Theorem 25.5 \\
+\ref{gap:combs} & \S25: 5, 6, 7 & Theorem 25.3 \\
+\ref{gap:lcquot} & \S25: 8, 9 & Theorems 25.1, 25.3 \\
+\ref{gap:quasi} & \S25: 10 & components \\
+\end{tabular}
+
+\medskip
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+Warm-up \ref{wu:finercompact}, \ref{gap:closedmap}(d) & \S26: 1 & Theorem 26.6 \\
+Warm-ups \ref{wu:cofinitecompact}, \ref{wu:finunion} & \S26: 2, 3 & Example 6, Theorem 29.1 \\
+\ref{gap:metriccompact} & \S26: 4 & Theorem 27.3 \\
+\ref{gap:compactclosed}(c) & \S26: 5 & Lemma 26.4 \\
+\ref{gap:closedmap}(c) & \S26: 6 & Theorem 26.6 \\
+\ref{gap:graph} & \S26: 7, 8 & tube lemma \\
+\ref{gap:gentube} & \S26: 9 & tube lemma \\
+\ref{gap:dini} & \S26: 10 & compactness \\
+\ref{gap:continua} & \S26: 11 & Theorem 26.9 \\
+\ref{gap:perfect} & \S26: 12 & compactness \\
+\ref{gap:topgroup} & \S26: 13 & compactness \\
+\ref{gap:convlub} & \S27: 1 & Theorem 27.1 \\
+\ref{gap:epsnbhd} & \S27: 2 & Lemma 27.5 \\
+\ref{gap:RK} & \S27: 3 & Theorems 24.1, 27.1 \\
+\ref{gap:baire} & \S27: 4, 5 & Theorem 27.7 \\
+\ref{gap:cantor} & \S27: 6 & Theorem 27.7 \\
+Warm-ups \ref{wu:unifcube}, \ref{wu:Rllpc} & \S28: 1, 2 & limit point compactness \\
+\ref{gap:lpcmaps} & \S28: 3 & Theorem 28.1 \\
+\ref{gap:countcompact} & \S28: 4, 5 & Theorems 28.1, 26.9 \\
+\ref{gap:isometry} & \S28: 6 & Theorem 28.2 \\
+\ref{gap:shrinking} & \S28: 7 & compactness \\
+Warm-up \ref{wu:Qlc} & \S29: 1 & local compactness \\
+\ref{gap:lcprod} & \S29: 2, 3, 4 & local compactness \\
+\ref{gap:opcext} & \S29: 5 & Theorem 29.1 \\
+\ref{gap:opc-ex} & \S29: 6, 7, 8 & Theorem 29.1 \\
+\ref{gap:lcgroup} & \S29: 9 & local compactness \\
+\ref{gap:thm292}(d) & \S29: 10 & Theorem 29.2 \\
+\ref{gap:prodquot} & \S29: 11 & tube lemma, Theorem 29.2 \\
+Warm-ups \ref{wu:directed}, \ref{wu:cofinal}, \ref{wu:netseq} & Nets: 1, 2, 3 & nets \\
+\ref{gap:netbasic} & Nets: 4, 5 & nets \\
+\ref{gap:netclosure}, \ref{gap:netcont} & Nets: 6, 7 & nets \\
+\ref{gap:subnet} & Nets: 8, 9 & nets \\
+\ref{gap:netcompact} & Nets: 10 & Theorem 26.9 \\
+\ref{gap:netgroup} & Nets: 11 & \ref{gap:topgroup} \\
+\ref{gap:preorder} & Nets: 12 & nets \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text calls obvious, leaves to the reader, or states without
+proof. The mastery-check exercises \ref{gap:tube}, \ref{gap:prodcompact}, \ref{gap:interval},
+\ref{gap:hb} and \ref{gap:hbcold} rebuild Heine--Borel from scratch. Ex.~\ref{gap:clopen}(d),
+\ref{gap:lincont}(f), \ref{gap:ivt}(d), \ref{gap:comp}(e), \ref{gap:closedmap}(e), \ref{gap:graph}(b),
+\ref{gap:lebesgue}(d), \ref{gap:unifcont}(c), \ref{gap:uncountable}(d), \ref{gap:seqcompact2}(d),
+\ref{gap:opc-top}(g), \ref{gap:opcext} (proper maps), \ref{gap:cor293}(c) and Warm-ups
+\ref{wu:sepcheck}, \ref{wu:clopen}, \ref{wu:dist}, \ref{wu:lebesgue}, \ref{wu:opcident},
+\ref{wu:netex} go beyond the book.
+
+\end{document}
