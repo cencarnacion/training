@@ -1,0 +1,1644 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\Zm}[1]{\Z/#1\Z}
+\newcommand{\Zx}[1]{(\Z/#1\Z)^{\times}}
+\newcommand{\cl}[2]{#1+#2\Z}
+\DeclareMathOperator{\lcm}{lcm}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\rad}{rad}
+% Chapter 1 additions
+\newcommand{\cf}[1]{\langle #1\rangle}
+\newcommand{\T}{\mathbb{T}}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Nathanson, \emph{Elementary Methods in Number Theory}, Chapter 1\\[2pt]
+\large Divisibility and Primes\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition and theorem of Chapter~1 is stated with the book's label: Theorems 1.1--1.17 and
+equation numbers (1.1)--(1.6). The chapter has no lemmas or corollaries, and (1.6) occurs only in
+Book Ex.~12 of \S1.6. Definitions are unnumbered in the book and get a descriptive tag. Section $k$
+here is Nathanson's \S1.$k$, and gap exercises are numbered by section, so Exercise~2.3 belongs to
+\S1.2.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+left to an exercise is marked \gapref{gap:thm11} and points to a numbered \emph{gap exercise}.
+Doing every gap exercise in a section gives complete proofs of that section's results, using only
+earlier material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's definitions
+and algorithms (Warm-up~4.2 belongs to \S1.4). They need nothing beyond the section's statements.
+Answers are collected in ``Answers to the warm-ups'' at the end.
+
+Where a gap exercise or warm-up is one of the book's end-of-section exercises, that is noted as
+``(= Book Ex.~$n$, \S1.$k$)''. The chapter has $26+31+23+37+15+12=144$ book exercises, and every one
+appears somewhere; the index at the end says where. The book has no solutions section. Where a book
+exercise has a numerical answer, a \emph{Check} value is given; these were computed by machine. The
+last two sections list claims proved elsewhere and cross-reference gap exercises with book
+exercises.
+
+\subsection*{Standing assumptions}
+Chapter~1 is the start of the book. It takes the following as known and uses them without comment.
+\begin{itemize}
+\item The arithmetic and order of $\Z$: $\Z$ is a commutative ring with $1$, $ab=0$ forces $a=0$ or
+$b=0$, $|ab|=|a||b|$, and there is no integer strictly between $n$ and $n+1$.
+\item The \emph{minimum principle}: every nonempty set of integers bounded below has a smallest
+element. The book states it in \S1.1 as the basic axiom. It also states both forms of induction;
+their equivalence with the minimum principle is Book Ex.~18 of \S1.1 (Ex.~\ref{gap:induction}).
+\item $\Q$, $\R$, $\C$ with their usual operations; $|z|$, $e^{x}$, $\log x$, $\sqrt x$,
+$e^{2\pi ik/m}$; $2\times2$ and $3\times3$ matrices and determinants (examples of groups in \S1.2);
+limits (only for $f_n\sim\alpha^n/\sqrt5$ in Book Ex.~22 of \S1.3).
+\item The integer part $[x]$, the unique integer $n$ with $n\le x<n+1$, for real $x$. It is
+defined in \S1.4 (its existence is the Archimedean property of $\R$), but Book Ex.~7 of \S1.3 uses
+it already.
+\item Finite sums and products with the empty product equal to $1$; permutations of
+$\{1,\dots,k\}$; equivalence relations.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops exponents, $\neq$, $\sqrt{\ }$
+and primes on letters. Statements were restored from the page images. The PDF page is the book page
+$+14$. The book has a few slips, each confirmed on the page image or forced by the mathematics. They
+are corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~7--8, Book Ex.~8, 9 of \S1.1 read ``Prove that $n$ is even, then\dots''; p.~14, Book Ex.~5
+of \S1.2 reads ``$(n,n+2)=1$ is $n$ is odd''. Read ``if''.
+\item p.~9, Book Ex.~22 of \S1.1: ``$m_i=0$ for all but finitely many integers $i$'' should be
+$a_i=0$.
+\item p.~9--10, Book Ex.~25 of \S1.1: property (a) is called ``reflexive'' but is antisymmetry, and
+``a relation that is reflexive and transitive is called a partial order'' omits antisymmetry
+(Ex.~\ref{gap:lex}).
+\item p.~14, Book Ex.~13 of \S1.2: $A$ must be ``not all $0$'', as in the definition of $\gcd(A)$.
+\item p.~18: ``Since $r_n<r_{n+1}$, it follows that $q_{n-1}\ge2$'' should be $r_n<r_{n-1}$, and the
+claim needs $n\ge2$ (Ex.~\ref{gap:euclidalg}(c)).
+\item p.~20: ``to represent $574/274$'' should be $574/252$.
+\item p.~24, Book Ex.~16 of \S1.3: the convergents of $\cf{1,1,\dots,1}$ are
+$p_n/q_n=f_{n+2}/f_{n+1}$, not $f_{n+1}/f_n$ (for $n=0$ the latter is $1/0$).
+\item p.~24, Book Ex.~19 of \S1.3: ``for all $k=0,1,\dots,n$'': the case $k=n$ involves the undefined
+$f_{-1}$; read $k=0,1,\dots,n-1$.
+\item p.~27, proof of Theorem~1.10: the map $\sigma$ goes from $\{1,\dots,k-1\}$ into
+$\{1,\dots,\ell\}\setminus\{j_0\}$, not $\{1,\dots,k\}\setminus\{j_0\}$.
+\item p.~31, Book Ex.~15 of \S1.4: ``$m_i=mp_i^{-k_i}$'' should be $mp_i^{-r_i}$.
+\item p.~31, Book Ex.~23 of \S1.4: ``$(d_i,d_j)=1$ for $1\le i<j\le n$'' should be $\le k$.
+\item p.~36, Book Ex.~5 of \S1.5: the claim needs $n\ge2$ ($3^1-1=2$ is prime).
+\item p.~36, Book Ex.~7 of \S1.5, hint: ``$F_5=2^{2^5}-1$'' should be $2^{2^5}+1$.
+\item p.~37, Book Ex.~14 of \S1.5: ``Hint: Exercise 14'' should be Exercise~13.
+\item p.~40, proof of Theorem~1.17: ``we saw in the proof of Theorem~1.15'' should be Theorem~1.16,
+and ``we must have $x_1\le-1$'' should be $x_2\le-1$.
+\item p.~42, Book Ex.~12 of \S1.6: ``in integers $x,m,y,n$ greater than $2$'' excludes all three
+displayed solutions ($n=2$, $n=2$, $m=2$). Read: $x,y\ge2$ and $m,n\ge2$.
+\end{itemize}
+
+%======================================================================
+\section{Division algorithm (\S1.1)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, 2, 3, \S1.1]\label{wu:divisors}
+Find all positive divisors of $20$, of $29{,}601$ and of $1$. (For $29{,}601$: try $3$, then $11$,
+$13$.) How many divisors does $29{,}601$ have?
+\end{warmup}
+\begin{warmup}[= Book Ex.~4, 5, \S1.1]\label{wu:divalg}
+Find the quotient and remainder of $a$ divided by $d$ for $(a,d)=(281,23)$, $(281,12)$,
+$(291,23)$, $(291,12)$ and $(-281,23)$. Then do the same for $10^k+1$ divided by $11$,
+$k=1,\dots,5$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~6, 7, \S1.1]\label{wu:madic}
+Compute the $m$-adic representation of $526$ for $m=2,3,7,9$ (divide repeatedly by $m$), and the
+$100$-adic representation of $783{,}614{,}955$.
+\end{warmup}
+\begin{warmup}\label{wu:symrem}
+Find $q'$, $r'$ with $a=dq'+r'$ and $-d/2<r'\le d/2$ (Book Ex.~19) for $(a,d)=(281,23)$, $(-16,7)$,
+$(30,12)$ and $(100,8)$.
+\end{warmup}
+\begin{warmup}\label{wu:radix}
+Write $100$ and $1000$ as $\sum a_kk!$ with $0\le a_k\le k$ (Book Ex.~23); write $1000$ as
+$a_0+2a_1+6a_2+30a_3+210a_4$ with $0\le a_i\le m_{i+1}/m_i-1$ (Book Ex.~22 with the primorials
+$1,2,6,30,210,2310$); and write $100$ and $50$ as $b_0+3b_1+\dots+3^{k-1}b_{k-1}+3^k$ with
+$b_i\in\{0,\pm1\}$ (Book Ex.~24).
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (divisor, multiple)}
+Let $a,d$ be integers. Then $d$ is a \emph{divisor} of $a$, and $a$ is a \emph{multiple} of $d$,
+written $d\mid a$, if $a=dq$ for some integer $q$.
+\end{defn}
+
+Examples from the text: $1001$ is divisible by $7$ and $13$; divisibility is transitive (Book
+Ex.~14).
+
+\begin{gap}[Divisibility rules (= Book Ex.~11, 12, 13, 14, \S1.1)]\label{gap:divbasics}
+\begin{enumerate}[(a)]
+\item Prove: if $a\mid b$ and $b\mid c$, then $a\mid c$. If $d\mid a$, then $d^k\mid a^k$ for every
+$k\ge1$. If $d\mid a$ and $d\mid b$, then $d\mid ax+by$ for all integers $x,y$.
+\item Prove: if $d\mid a$ and $|a|<d$, then $a=0$. \emph{Hint:} if $a=dq$ with $q\ne0$, then
+$|a|=d|q|\ge d$. This is the step that gives uniqueness in Theorems~1.1 and~1.17.
+\item Every integer divides $0$; $0$ divides only $0$; $\pm1$ divide everything. If $d\mid a$ and
+$a\ne0$, then $|d|\le|a|$. If $a\mid d$ and $d\mid a$, then $a=\pm d$. (Used in Theorems~1.3
+and~1.4.)
+\item Show $d\mid a\iff -d\mid a\iff d\mid -a$, so divisibility questions reduce to nonnegative
+integers.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (minimum principle)}
+Every nonempty set of integers that is bounded below contains a smallest element. The set $\Z$ shows
+that ``bounded below'' cannot be dropped.
+\end{defn}
+
+\begin{result}{Theorem 1.1 (Division algorithm)}
+Let $a$ and $d$ be integers with $d\ge1$. There exist unique integers $q$ and $r$ such that
+\begin{gather}
+a=dq+r\tag{1.1}\\
+0\le r\le d-1.\tag{1.2}
+\end{gather}
+$q$ is the \emph{quotient} and $r$ the \emph{remainder} in the division of $a$ by $d$.
+\end{result}
+
+\begin{outline}
+Let $S$ be the set of nonnegative integers of the form $a-dx$, $x\in\Z$. If $a\ge0$, then $a\in S$.
+If $a<0$, then $a+dy\in S$ for $y$ large \gapref{gap:thm11}. So $S$ has a least element
+$r=a-dq\ge0$. If $r\ge d$, then $0\le r-d=a-d(q+1)<r$ and $r-d\in S$, contradicting minimality. For
+uniqueness, if $a=dq_1+r_1=dq_2+r_2$ with $0\le r_1,r_2\le d-1$, then $|r_1-r_2|\le d-1$ and
+$d(q_1-q_2)=r_2-r_1$. If $q_1\ne q_2$, then $d\le d|q_1-q_2|=|r_2-r_1|\le d-1$, which is impossible.
+\end{outline}
+
+Examples from the text: $16=7\cdot2+2$ and $-16=7(-3)+5$. The book pictures this on the number
+line: the dots at multiples of $7$ are $-21,-14,\dots,21$, and $a$ sits at distance $r\in[0,6]$ to
+the right of the largest multiple of $7$ not exceeding it.
+
+\begin{gap}[Filling in Theorem 1.1]\label{gap:thm11}
+\begin{enumerate}[(a)]
+\item Give an explicit $y$ that works when $a<0$. (Try $y=-a$: then $a+dy=-a(d-1)\ge0$.) Where is
+$d\ge1$ used?
+\item The minimum principle is applied to $S$. Which of its hypotheses does ``$S$ is a nonempty set of
+nonnegative integers'' check?
+\item Rewrite the uniqueness step using Ex.~\ref{gap:divbasics}(b): $d\mid r_2-r_1$ and
+$|r_2-r_1|<d$.
+\item Show that $q=[a/d]$, the integer part of $a/d$ (\S1.4), and $r=a-d[a/d]$. Recompute
+$-16=7(-3)+5$ this way.
+\item (= Book Ex.~19, \S1.1) Prove that there are unique integers $q',r'$ with $a=dq'+r'$ and
+$-d/2<r'\le d/2$. \emph{Hint:} from (1.1) take $r'=r$ if $r\le d/2$ and $r'=r-d$ otherwise. For
+uniqueness, the allowed $r'$ fill a half-open interval of length $d$.
+\item Extend Theorem~1.1 to $d\le-1$: there are unique $q,r$ with $a=dq+r$ and $0\le r\le|d|-1$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (induction)}
+\emph{Induction:} if $S(k)$ is a statement about integers $k\ge k_0$ such that $S(k_0)$ is true and
+$S(k-1)$ implies $S(k)$, then $S(k)$ holds for all $k\ge k_0$. \emph{Second form:} if $S(k_0)$ is
+true and the truth of $S(k_0),\dots,S(k-1)$ implies $S(k)$, then $S(k)$ holds for all $k\ge k_0$.
+\end{defn}
+
+\begin{gap}[Induction and the minimum principle (= Book Ex.~15, 16, 17, 18, \S1.1)]\label{gap:induction}
+\begin{enumerate}[(a)]
+\item (Book Ex.~18) Minimum principle $\Rightarrow$ induction: if $S(k)$ fails for some $k\ge k_0$,
+take the least such $k$. Induction $\Rightarrow$ minimum principle: let $A$ be nonempty, bounded
+below by $k_0$, with no least element. Prove by the second form of induction that $k\notin A$ for
+all $k\ge k_0$ (if $k_0,\dots,k-1\notin A$ and $k\in A$, then $k$ is least).
+\item Derive the second form from the first by applying the first to
+$T(k)$: ``$S(k_0),\dots,S(k)$ all hold''.
+\item (Book Ex.~15) Prove $n\le2^{n-1}$ for all $n\ge1$.
+\item (Book Ex.~16, 17) Prove $1+2+\dots+n=n(n+1)/2$ and $1^3+2^3+\dots+n^3=(1+2+\dots+n)^2$.
+\emph{Hint for the second:} $\bigl(n(n+1)/2\bigr)^2-\bigl((n-1)n/2\bigr)^2=n^3$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Case analysis by remainders (= Book Ex.~8, 9, 10, \S1.1)]\label{gap:parity}
+\begin{enumerate}[(a)]
+\item If $n$ is even, then $4\mid n^2$.
+\item If $n$ is odd, then $8\mid n^2-1$. \emph{Hint:} $n=2m+1$ gives $n^2-1=4m(m+1)$, and one of
+$m,m+1$ is even.
+\item $6\mid n^3-n$ for every $n$. \emph{Hint:} $n^3-n=(n-1)n(n+1)$. Write $n=6q+r$ with
+$0\le r\le5$ and check the six cases. (Showing $2\mid$ and $3\mid$ separately is quicker, but
+concluding $6\mid$ from that needs Euclid's lemma, Theorem~1.7.)
+\end{enumerate}
+This ``divide and check each remainder'' method is the division algorithm at work. Chapter~2 turns
+it into congruences.
+\end{gap}
+
+\begin{result}{Theorem 1.2}
+Let $m\ge2$. Every positive integer $n$ can be represented uniquely in the form
+\[
+n=a_0+a_1m+a_2m^2+\dots+a_km^k,\tag{1.3}
+\]
+where $k$ is the nonnegative integer with $m^k\le n<m^{k+1}$, $1\le a_k\le m-1$, and $0\le a_i\le m-1$
+for $i=0,\dots,k-1$. This is the \emph{$m$-adic representation} of $n$; the $a_i$ are the
+\emph{digits} of $n$ to \emph{base} $m$. Equivalently $n=\sum_{i=0}^\infty a_im^i$ with
+$0\le a_i\le m-1$ for all $i$ and $a_i=0$ for all sufficiently large $i$.
+\end{result}
+
+\begin{outline}
+Let $S(k)$ say that every $n$ with $m^k\le n<m^{k+1}$ has a unique $m$-adic representation; use the
+second form of induction on $k$. $S(0)$: $n=a_0$. For $m^k\le n<m^{k+1}$, divide by $m^k$:
+$n=a_km^k+r$ with $0\le r<m^k$. Then $0<m^k-r\le n-r=a_km^k\le n<m^{k+1}$, so $1\le a_k\le m-1$
+\gapref{gap:thm12}. If $r\ge1$, then $m^{k'}\le r<m^{k'+1}$ for some $k'\le k-1$, and $S(k')$ gives
+the digits of $r$. Uniqueness: let $n=b_0+\dots+b_\ell m^\ell$ with $b_\ell\ge1$. If $\ell\ge k+1$,
+then $n<m^{k+1}\le b_\ell m^\ell\le n$. If $\ell\le k-1$, then
+$n\le(m-1)(1+m+\dots+m^\ell)=m^{\ell+1}-1<m^k\le n$. So $\ell=k$. If $a_k<b_k$, then
+$n\le(m^k-1)+a_km^k<(a_k+1)m^k\le b_km^k\le n$; so $b_k\le a_k$, and by symmetry $a_k=b_k$. Then
+$n-a_km^k<m^k$ has two representations, which agree by induction.
+\end{outline}
+
+Examples from the text: $100=1\cdot2^2+1\cdot2^5+1\cdot2^6$, $100=1+2\cdot3^2+1\cdot3^4$, and
+$217=7+1\cdot10^1+2\cdot10^2$.
+
+\begin{gap}[Filling in Theorem 1.2]\label{gap:thm12}
+\begin{enumerate}[(a)]
+\item Show that for every $n\ge1$ there is a unique $k\ge0$ with $m^k\le n<m^{k+1}$. \emph{Hint:} the
+set $\{j\ge0:n<m^j\}$ is nonempty since $n<2^n\le m^n$ (Ex.~\ref{gap:induction}(c)); let $j$ be its
+least element and $k=j-1$. Why is $j\ge1$? This also supplies the $k'$ used for $r$.
+\item Why is $m^k-r>0$, and why do $0<a_k<m$ and integrality give $1\le a_k\le m-1$?
+\item Prove $(m-1)(1+m+\dots+m^\ell)=m^{\ell+1}-1$. Deduce: if $0\le b_j\le m-1$ for all $j$, then
+$\sum_{j=0}^\ell b_jm^j\le m^{\ell+1}-1$.
+\item In ``by symmetry'', say exactly which roles are exchanged. The induction hypothesis covers only
+positive integers: what happens when $n-a_km^k=0$?
+\item \emph{The algorithm.} Show that $a_0$ is the remainder of $n$ divided by $m$ and that the digits
+of $(n-a_0)/m$ are $a_1,\dots,a_k$. Turn this into a second proof of Theorem~1.2 (existence and
+uniqueness) by strong induction on $n$, with no intervals $[m^k,m^{k+1})$. This is how
+Warm-up~\ref{wu:madic} is done.
+\item Explain the ``equivalently'' sentence: the finite form with $a_k\ge1$ and the infinite form
+with digits eventually $0$ describe the same representations. Why does the infinite form also cover
+$n=0$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Other number systems (= Book Ex.~22, 23, 24, \S1.1)]\label{gap:radix}
+\begin{enumerate}[(a)]
+\item (Book Ex.~22) Let $1=m_0<m_1<m_2<\cdots$ with $m_i\mid m_{i+1}$. Prove that every $n\ge1$ is
+uniquely $n=\sum_{i\ge0}a_im_i$ with $0\le a_i\le m_{i+1}/m_i-1$ and $a_i=0$ for all but finitely
+many $i$. (The book writes $m_i=0$; it means $a_i$.) \emph{Hint:} the sum telescopes,
+$\sum_{i<j}(m_{i+1}/m_i-1)m_i=m_j-1$. Prove by induction on $j$ that every $n$ with $0\le n<m_j$ has a
+unique representation with $a_i=0$ for $i\ge j$, dividing $n$ by $m_{j-1}$ at the step.
+\item With $m_i=m^i$, (a) is Theorem~1.2. (Book Ex.~23) With $m_i=(i+1)!$, deduce that every $n\ge1$
+is uniquely $\sum_{k\ge0}a_kk!$ with $0\le a_k\le k$. Why is $a_0=0$ always?
+\item (Book Ex.~24) Prove that every $n\ge1$ is uniquely
+$n=b_0+b_13+\dots+b_{k-1}3^{k-1}+3^k$ with $b_i\in\{0,1,-1\}$. \emph{Hint:} adding
+$1+3+\dots+3^{k-1}=(3^k-1)/2$ turns the digits $b_i$ into $b_i+1\in\{0,1,2\}$. Show that the
+intervals $I_k=[(3^k+1)/2,(3^{k+1}-1)/2]$, $k\ge0$, partition the positive integers, that the
+representable $n$ with top power $3^k$ are exactly those in $I_k$, and that $n\in I_k$ iff
+$n+(3^k-1)/2$ lies in $[3^k,2\cdot3^k-1]$, the integers whose $3$-adic representation has leading
+digit $1$ at position $k$. Then apply Theorem~1.2.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Binomial coefficients (= Book Ex.~20, 21, \S1.1)]\label{gap:binom}
+For $n\ge1$ and $0\le k\le n$ let $\binom nk=n(n-1)\cdots(n-k+1)/k!$, and $\binom00=1$.
+\begin{enumerate}[(a)]
+\item Prove $\binom n0=\binom nn=1$ and, for $1\le k\le n-1$,
+$\binom nk=\binom{n-1}k+\binom{n-1}{k-1}$.
+\item Deduce by induction on $n$ that every $\binom nk$ is an integer.
+\item (Book Ex.~21) Prove that the product of any $k$ consecutive integers is divisible by $k!$. Do
+three cases: all factors positive ($=k!\binom nk$ with $n$ the largest); some factor $0$; all
+negative (factor out $(-1)^k$).
+\item Show $\binom nk=n!/(k!(n-k)!)$ and $\binom nk=\binom n{n-k}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lexicographic order (= Book Ex.~25, 26, \S1.1)]\label{gap:lex}
+On $\N^k$ (tuples of positive integers) put $(a_1,\dots,a_k)\preceq(b_1,\dots,b_k)$ if $a=b$ or
+there is $j$ with $a_i=b_i$ for $i<j$ and $a_j<b_j$. The book calls its property~(a) ``reflexive'';
+it is \emph{antisymmetry}. A partial order is reflexive, antisymmetric and transitive.
+\begin{enumerate}[(a)]
+\item Prove that $\preceq$ is reflexive ($a\preceq a$), antisymmetric (the book's (a)), transitive
+(b) and total (c). For (b), compare the first indices where $a,b$ and $b,c$ differ.
+\item (Book Ex.~26) Prove that every nonempty $A\subseteq\N^k$ has a least element. \emph{Hint:}
+induction on $k$. Let $a_1^*$ be the least first coordinate in $A$, and apply the case $k-1$ to the
+tails of the elements of $A$ with first coordinate $a_1^*$.
+\item In $\N^2$, $(2,1)$ has infinitely many predecessors $(1,n)$. So ``induction along $\preceq$''
+cannot step through $\N^2$ one element at a time, but (b) still gives proof by least
+counterexample.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Greatest common divisors (\S1.2)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, 2, 3, \S1.2]\label{wu:gcd}
+Compute $(935,1122)$ and $(168,252,294)$. Find integers $x,y$ with $13x+15y=1$, and then all of
+them.
+\end{warmup}
+\begin{warmup}\label{wu:subgroups}
+Which of these subsets of $\Z$ are subgroups, and of which $d\Z$: the even integers; the
+nonnegative integers; $\{3k+1:k\in\Z\}$; $4\Z\cup6\Z$; $4\Z\cap6\Z$; $\{4x+6y\}$;
+$\{12x+18y+27z\}$?
+\end{warmup}
+\begin{warmup}[= Book Ex.~4, \S1.2]\label{wu:fourrp}
+Find four integers $a,b,c,d$ with $(a,b,c,d)=1$ but no three of them relatively prime.
+(\emph{Hint:} the book's example $6,10,15$ does this for three.)
+\end{warmup}
+\begin{warmup}[= Book Ex.~16, \S1.2]\label{wu:proj}
+Find all triples $(a_0,a_1,a_2)$ of relatively prime integers with
+$(a_0,a_1,a_2)\sim(25/6,\,-5,\,10/3)$, where $\sim$ means equal up to a nonzero rational factor.
+\end{warmup}
+\begin{warmup}\label{wu:homs}
+In $\R/\Z=[0,1)$ (Book Ex.~31) compute $0.6*0.7$, $0.25*0.75$, the inverse of $0.4$, and
+$f(-2.7)$, $f(\sqrt2)$ for $f(t)=\{t\}$. For $f(k)=e^{2\pi ik/6}$ (Book Ex.~30 with $m=6$) compute
+$f(8)$ and $f(-1)$ as $e^{2\pi ij/6}$ with $0\le j\le5$, and list the $k$ with $f(k)=1$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (binary operation, group, abelian group)}
+A \emph{binary operation} on a nonempty set $G$ is a map $G\times G\to G$, $(x,y)\mapsto x*y$. A
+\emph{group} is a set with a binary operation such that (i) $(x*y)*z=x*(y*z)$; (ii) there is
+$e\in G$ with $e*x=x*e=x$ for all $x$ (the \emph{identity}); (iii) every $x$ has a $y$ with
+$x*y=y*x=e$ (the \emph{inverse}). The group is \emph{abelian} (\emph{commutative}) if also (iv)
+$x*y=y*x$. In additive notation one writes $x+y$, $0$, $-x$ and $x-y=x+(-y)$; in multiplicative
+notation $xy$, $1$, $x^{-1}$.
+\end{defn}
+
+Examples from the text: $\Z,\Q,\R,\C$ under addition; $\Q^\times,\R^\times,\C^\times$ under
+multiplication; the $m$th roots of unity $\Gamma_m=\{e^{2\pi ik/m}:k=0,\dots,m-1\}$; the nonabelian
+group $GL_2(\C)$ of invertible complex $2\times2$ matrices.
+
+\begin{defn}{Definition (subgroup, generated subgroup)}
+A \emph{subgroup} of $G$ is a nonempty subset that is a group under the operation of $G$. It is
+closed under the operation, contains the identity of $G$, and contains the inverse of each of its
+elements. The subgroup \emph{generated} by $S\subseteq G$ is the smallest subgroup containing $S$,
+the intersection of all subgroups containing $S$.
+\end{defn}
+
+Claims in the text: a nonempty $H$ in an additive abelian group is a subgroup iff $x-y\in H$ for all
+$x,y\in H$ (Book Ex.~20); $d\Z$ and $\{a_1x_1+\dots+a_kx_k:x_i\in\Z\}$ are subgroups of $\Z$; $\Q$ is a
+subgroup of $\R$; $\R^+$ of $\R^\times$; the unit circle $\T=\{|z|=1\}$ of $\C^\times$; $\Gamma_m$ of
+$\T$; $g^n\in G$ for all $n\in\Z$ and $\{g^n\}$ is a subgroup (Book Ex.~21); intersections of
+subgroups are subgroups (Book Ex.~22); the subgroup of $\Z$ generated by $\{d\}$ is $d\Z$.
+
+\begin{gap}[Group basics (= Book Ex.~20, 21, 22, 23, \S1.2)]\label{gap:groups}
+\begin{enumerate}[(a)]
+\item Prove that the identity and inverses are unique, $(x^{-1})^{-1}=x$ and
+$(xy)^{-1}=y^{-1}x^{-1}$.
+\item The book asserts that a subgroup $H$ contains the identity $e$ of $G$. Prove it: if $e_H$ is
+the identity of $H$, then $e_He_H=e_H$ in $G$; multiply by the inverse of $e_H$ in $G$. Then show
+that inverses in $H$ are inverses in $G$.
+\item (Book Ex.~20) A nonempty $H$ in an additive abelian group is a subgroup iff $x-y\in H$ for all
+$x,y\in H$.
+\item (Book Ex.~21) Define $g^0=e$, $g^{n+1}=g^ng$ and $g^{-n}=(g^{-1})^n$ for $n\ge1$. Prove
+$g^{m+n}=g^mg^n$ for all $m,n\in\Z$, and deduce that $\{g^n:n\in\Z\}$ is a subgroup. In additive
+notation this is $ng$.
+\item (Book Ex.~22, 23) Prove that an intersection of subgroups is a subgroup, so the generated
+subgroup exists and is the intersection of all subgroups containing $S$. Show that the subgroup of
+$\Z$ generated by $a_1,\dots,a_k$ is $\{a_1x_1+\dots+a_kx_k\}$.
+\item Check the book's examples: $\Gamma_m$ is a group (reduce $k+l$ modulo $m$ by Theorem~1.1),
+$\Gamma_m\subseteq\T\subseteq\C^\times$, $\R^+\subseteq\R^\times$, and $GL_2(\C)$ is not abelian.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.3}
+Let $H$ be a subgroup of the integers under addition. There exists a unique nonnegative integer $d$
+such that $H=\{0,\pm d,\pm2d,\dots\}=d\Z$.
+\end{result}
+
+\begin{outline}
+If $H=\{0\}$, take $d=0$. Otherwise $H$ has an element $a\ne0$ and also $-a$, so $H$ has positive
+elements; let $d$ be the least. By Book Ex.~21, $d\Z\subseteq H$. For $a\in H$ write $a=dq+r$ with
+$0\le r\le d-1$; then $r=a-dq\in H$, so $r=0$ by minimality, and $H\subseteq d\Z$. If
+$d\Z=d'\Z$ with $d,d'>0$, then $d'=dq$ and $d=d'q'$, so $qq'=1$, $q=\pm1$ and $d=d'$
+\gapref{gap:thm13}.
+\end{outline}
+
+Example from the text: $H=\{35x+91y\}$ contains $7=35(-5)+91(2)$, and $H=7\Z$.
+
+\begin{gap}[Filling in Theorem 1.3]\label{gap:thm13}
+\begin{enumerate}[(a)]
+\item Which group axiom gives $-a\in H$? Why does $H$ then contain a positive integer?
+\item Where is Book Ex.~21 used, and why does it give $dq\in H$ for negative $q$ as well?
+\item Justify ``$qq'=1$ implies $q=\pm1$''. Why must $d=0$ be handled separately in the uniqueness
+part?
+\item Show that $d\Z\subseteq d'\Z$ iff $d'\mid d$. So subgroups of $\Z$ correspond to nonnegative
+integers, with containment reversing divisibility.
+\item For the book's example, explain why every $35x+91y$ is a multiple of $7$, so that
+$H=7\Z$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (common divisor, greatest common divisor)}
+Let $A$ be a nonempty set of integers, not all $0$. A \emph{common divisor} of $A$ divides every
+$a\in A$. The \emph{greatest common divisor} $\gcd(A)$ is the positive common divisor $d$ that is
+divisible by every common divisor. For finite $A=\{a_1,\dots,a_k\}$ write
+$\gcd(A)=(a_1,\dots,a_k)$.
+\end{defn}
+
+\begin{result}{Theorem 1.4}
+Let $A$ be a nonempty set of integers, not all zero. Then $A$ has a unique greatest common divisor,
+and there exist $a_1,\dots,a_k\in A$ and integers $x_1,\dots,x_k$ with
+$\gcd(A)=a_1x_1+\dots+a_kx_k$.
+\end{result}
+
+\begin{outline}
+Let $H$ be the set of all $a_1x_1+\dots+a_kx_k$ with $a_i\in A$, $x_i\in\Z$. It is a subgroup
+containing $A$, so $H=d\Z$ with $d>0$ by Theorem~1.3. Every $a\in A$ is a multiple of $d$. Since
+$d\in H$, $d=a_1x_1+\dots+a_kx_k$, so every common divisor divides $d$. If $d,d'$ are both greatest
+common divisors, then $d\mid d'$ and $d'\mid d$, so $d=d'$ \gapref{gap:thm14}.
+\end{outline}
+
+Example from the text: $(35,91)=7=35(-5)+91(2)$.
+
+\begin{gap}[Filling in Theorem 1.4 (includes Book Ex.~13, \S1.2)]\label{gap:thm14}
+\begin{enumerate}[(a)]
+\item Check that $H$ is a subgroup containing $A$ (Ex.~\ref{gap:groups}(c)). Elements of $H$ are
+\emph{finite} combinations even when $A$ is infinite.
+\item Why is $d>0$ and not $0$?
+\item ``Every common divisor of $A$ divides $d$'': which result of \S1.1 is this?
+\item Prove the uniqueness step with Ex.~\ref{gap:divbasics}(c).
+\item (= Book Ex.~13, \S1.2, with $A$ not all $0$) Prove that $\gcd(A)$ is also the \emph{largest}
+integer dividing every element of $A$. What goes wrong for $A=\{0\}$?
+\item Show $H=\gcd(A)\Z$. Deduce $(a_1,\dots,a_k)=(|a_1|,\dots,|a_k|)$, $(a,0)=|a|$ for $a\ne0$, and
+$(a,b)=(a,b+ax)$ for every $x$.
+\item Show that every $A$ (not all $0$) has a finite subset with the same greatest common divisor.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.5}
+Let $a_1,\dots,a_k$ be integers, not all zero. Then $(a_1,\dots,a_k)=1$ iff there exist integers
+$x_1,\dots,x_k$ with $a_1x_1+\dots+a_kx_k=1$.
+\end{result}
+
+\begin{outline}
+``Immediately from Theorem~1.4'' \gapref{gap:thm15}.
+\end{outline}
+
+\begin{defn}{Definition (relatively prime, pairwise relatively prime)}
+$a_1,\dots,a_k$ are \emph{relatively prime} if $(a_1,\dots,a_k)=1$, and \emph{pairwise relatively
+prime} if $(a_i,a_j)=1$ for all $i\ne j$.
+\end{defn}
+
+Example from the text: $(6,10,15)=1$, but $(6,10)=2$, $(6,15)=3$, $(10,15)=5$.
+
+\begin{gap}[Filling in Theorem 1.5]\label{gap:thm15}
+\begin{enumerate}[(a)]
+\item Prove both directions. Which uses Theorem~1.4 and which uses Ex.~\ref{gap:divbasics}(a)?
+\item Generalize: $d=(a_1,\dots,a_k)$ iff $d>0$ divides every $a_i$ and $d=\sum a_ix_i$ for some
+integers $x_i$.
+\item Find $x,y,z$ with $6x+10y+15z=1$. Pairwise relatively prime implies relatively prime ($k\ge2$);
+the example shows the converse fails.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Computing with gcds (= Book Ex.~5--12, 14, \S1.2)]\label{gap:gcdrules}
+\begin{enumerate}[(a)]
+\item (Book Ex.~5--8) Prove $(n,n+2)=1$ if $n$ is odd and $2$ if $n$ is even (\emph{hint:}
+$(n,n+2)=(n,2)$); $(2n+5,3n+7)=1$; $(3n+2,5n+3)=1$; $(n!+1,(n+1)!+1)=1$. \emph{Hints:}
+$3(2n+5)-2(3n+7)=1$, $5(3n+2)-3(5n+3)=1$, and $(n+1)(n!+1)-\bigl((n+1)!+1\bigr)=n$, so a common divisor
+divides $n$, hence $n!$, hence $1$.
+\item (Book Ex.~9, 10) If $(a,b)=1$ and $d\mid a$, then $(d,b)=1$. For positive $a,b$,
+$(a,b)=a$ iff $a\mid b$.
+\item (Book Ex.~11) $(ac,bc)=(a,b)c$ for positive $a,b,c$. \emph{Hint:} $(a,b)c$ divides both, and
+$acx+bcy=c(a,b)$ for suitable $x,y$; then use Ex.~\ref{gap:thm15}(b).
+\item (Book Ex.~12) $((a,b),c)=(a,(b,c))=(a,b,c)$. Show that each side divides the others.
+\item (Book Ex.~14) If $ad-bc=1$, $u'=au+bv$ and $v'=cu+dv$, then $(u,v)=(u',v')$. \emph{Hint:}
+$u=du'-bv'$ and $v=-cu'+av'$, so the two pairs have the same common divisors.
+\item With $\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)=
+\left(\begin{smallmatrix}1&-q\\0&1\end{smallmatrix}\right)$, (e) says $(u,v)=(u-qv,v)$: the step of
+the Euclidean algorithm in \S1.3.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Projective space (= Book Ex.~15, 17, \S1.2)]\label{gap:projective}
+Let $S=\Q^{n+1}\setminus\{0\}$ and $x\sim y$ if $tx=y$ for some nonzero $t\in\Q$. The classes form
+$\mathbf P^n(\Q)$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~15) Prove that $\sim$ is an equivalence relation.
+\item (Book Ex.~17) Prove that each class contains exactly two tuples of relatively prime integers,
+$a$ and $-a$. \emph{Hint:} existence: clear denominators, then divide by the gcd. If $a,b$ are both
+such tuples and $b=(r/s)a$ with $(r,s)=1$, then $sb=ra$; taking gcds with Ex.~\ref{gap:gcdrules}(c)
+gives $|s|=|r|$, so $r/s=\pm1$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (homomorphism, isomorphism)}
+A map $f\colon G\to H$ of groups is a \emph{homomorphism} if $f(x*y)=f(x)*f(y)$, and an
+\emph{isomorphism} if it is also one-to-one and onto; then $G\cong H$.
+\end{defn}
+
+Examples from the text: $\exp\colon\R\to\R^+$ is a homomorphism; $n\mapsto2n$ is an isomorphism
+$\Z\to2\Z$.
+
+\begin{gap}[More groups (= Book Ex.~18, 19, 24, 25, 26, 27, \S1.2)]\label{gap:examples}
+\begin{enumerate}[(a)]
+\item (Book Ex.~18) $\{a/2^k:a\in\Z,k\ge0\}$ is a subgroup of $\Q$.
+\item (Book Ex.~19) $G=\{2\Z,1+2\Z\}$ with the given addition is an abelian group. (It is $\Zm2$ of
+Chapter~2.)
+\item (Book Ex.~24) Every nonzero subgroup of $\Z$ is isomorphic to $\Z$. (Use Theorem~1.3 and
+$n\mapsto dn$.)
+\item (Book Ex.~25) The matrices $\left(\begin{smallmatrix}1&a\\0&1\end{smallmatrix}\right)$,
+$a\in\Z$, form an abelian group isomorphic to $\Z$.
+\item (Book Ex.~26) The Heisenberg group $H_3(\Z)$ of matrices
+$\left(\begin{smallmatrix}1&a&c\\0&1&b\\0&0&1\end{smallmatrix}\right)$ is a nonabelian group.
+\emph{Hint:} the product has entries $a+a'$, $b+b'$ and $c+c'+ab'$. Find the inverse and two
+elements that do not commute.
+\item (Book Ex.~27) $\exp\colon\R\to\R^+$ is an isomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Kernels and images (= Book Ex.~28, 29, 30, 31, \S1.2)]\label{gap:homs}
+\begin{enumerate}[(a)]
+\item Prove $f(e_G)=e_H$ and $f(x^{-1})=f(x)^{-1}$. (Book Ex.~28) The kernel $f^{-1}(e)$ is a
+subgroup of $G$ and the image $f(G)$ a subgroup of $H$.
+\item Show that $f$ is one-to-one iff its kernel is $\{e_G\}$.
+\item (Book Ex.~29) $f(n)=3n$ on $\Z$ is a homomorphism. Find its kernel and image.
+\item (Book Ex.~30) $f(k)=e^{2\pi ik/m}$ is a homomorphism $\Z\to\Gamma_m$. Show its kernel is $m\Z$
+and that it is onto.
+\item (Book Ex.~31) On $[0,1)$ put $x*y=x+y$ if $x+y<1$ and $x+y-1$ otherwise. Show $x*y=\{x+y\}$,
+use $\{\{s\}+t\}=\{s+t\}$ to prove associativity, and show this is an abelian group $\R/\Z$. Then
+$f(t)=\{t\}$ is a homomorphism $\R\to\R/\Z$. Find its kernel.
+\item By Theorem~1.3 the kernel of any homomorphism $f\colon\Z\to G$ is $d\Z$ for a unique $d\ge0$.
+In (d), $d=m$. (This $d$ is the order of $f(1)$, which Chapter~2 studies.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The Euclidean algorithm and continued fractions (\S1.3)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, 2, 3, \S1.3]\label{wu:euclid}
+Run the Euclidean algorithm and back-substitute to write the gcd as a combination: for $91,35$ (and
+give the continued fraction of $91/35$), for $4534,1876$ (and the continued fraction of
+$4534/1876$), and for $14280,1197$.
+\end{warmup}
+\begin{warmup}\label{wu:cf}
+Expand $355/113$, $7/30$ and $-17/5$ as finite simple continued fractions with integer partial
+quotients, and give a second expansion of $355/113$ ending in $1$. Evaluate $\cf{1,2,3,4}$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~4, \S1.3]\label{wu:econv}
+Compute $\cf{2,1,2,1,1,4}$ as a fraction and to $4$ decimal places, and compare it to
+$e=2.71828\ldots$
+\end{warmup}
+\begin{warmup}[= Book Ex.~11, 16, \S1.3]\label{wu:conv}
+With $p_0=a_0$, $p_1=a_1a_0+1$, $p_n=a_np_{n-1}+p_{n-2}$ and $q_0=1$, $q_1=a_1$,
+$q_n=a_nq_{n-1}+q_{n-2}$, compute the convergents $p_n/q_n$ of $\cf{1,2,2,2,2,2,2}$ and of
+$\cf{1,1,1,1,1,1,1}$. Give $p_6/q_6$ of the first to $5$ decimals and compare with $\sqrt2$.
+\end{warmup}
+\begin{warmup}\label{wu:convtable}
+For $574/252=\cf{2,3,1,1,2}$ tabulate $p_n,q_n$ and $p_nq_{n-1}-p_{n-1}q_n$, $n=0,\dots,4$. Read off
+$x,y$ with $574x+252y=14$ from the last two columns and compare with the book's back-substitution.
+\end{warmup}
+\begin{warmup}[includes Book Ex.~15, \S1.3]\label{wu:fib}
+List $f_0,\dots,f_{12}$ ($f_0=0$, $f_1=1$, $f_n=f_{n-1}+f_{n-2}$). Find the length of the Euclidean
+algorithm for $(89,55)$ and $(144,89)$ and compare with the bound $\log b/\log\alpha+1$ of Book
+Ex.~23, $\alpha=(1+\sqrt5)/2$.
+\end{warmup}
+\end{warmups}
+
+\noindent\textbf{The Euclidean algorithm.} Let $b\ge1$, $r_0=a$, $r_1=b$, and divide repeatedly:
+$r_{i-1}=r_iq_{i-1}+r_{i+1}$ with $0\le r_{i+1}<r_i$. A common divisor of $r_{i-1},r_i$ is a common
+divisor of $r_i,r_{i+1}$ and conversely, so $(a,b)=(r_0,r_1)=(r_1,r_2)=\cdots$. The remainders
+strictly decrease, so some $r_{n+1}=0$, and then $(a,b)=(r_n,r_{n+1})=r_n$. The $n$ equations
+\[
+r_0=r_1q_0+r_2,\quad r_1=r_2q_1+r_3,\quad\dots,\quad r_{n-2}=r_{n-1}q_{n-2}+r_n,\quad
+r_{n-1}=r_nq_{n-1}
+\]
+form the \emph{Euclidean algorithm}; $n$ is its \emph{length}, $q_0,\dots,q_{n-1}$ the
+\emph{partial quotients} (with $q_1,\dots,q_{n-1}\ge1$), and $r_2,\dots,r_n$ the \emph{remainders}.
+The book adds ``since $r_n<r_{n+1}$, $q_{n-1}\ge2$''; it should be $r_n<r_{n-1}$, and needs $n\ge2$
+\gapref{gap:euclidalg}.
+
+Example from the text: $574=252\cdot2+70$, $252=70\cdot3+42$, $70=42\cdot1+28$,
+$42=28\cdot1+14$, $28=14\cdot2$. So $(574,252)=14$, the partial quotients are $(2,3,1,1,2)$, the
+remainders $(70,42,28,14)$, the length is $5$, $574=14\cdot41$, $252=14\cdot18$ with $(41,18)=1$, and
+back-substitution gives
+\[
+14=42-28=42\cdot2-70=252\cdot2-70\cdot7=252\cdot16-574\cdot7.
+\]
+
+\begin{gap}[The Euclidean algorithm]\label{gap:euclidalg}
+\begin{enumerate}[(a)]
+\item Prove that $r_{i-1},r_i$ and $r_i,r_{i+1}$ have the same common divisors
+(Ex.~\ref{gap:divbasics}(a)), and deduce $(r_{i-1},r_i)=(r_i,r_{i+1})$. If $r_2=0$, why is
+$(a,b)=b$?
+\item ``A strictly decreasing sequence of nonnegative integers must be finite'': derive this from the
+minimum principle. Show $n\le b$.
+\item Prove $q_i\ge1$ for $1\le i\le n-1$ and, if $n\ge2$, $q_{n-1}\ge2$ (from $r_n<r_{n-1}$). Show
+by examples that $q_{n-1}\ge2$ can fail when $n=1$ ($a=b$; $a=0$).
+\item The algorithm needs only $b\ge1$. Run it for $(35,91)$ and $(-16,7)$. What happens to $q_0$
+when $0\le a<b$ or $a<0$?
+\item \emph{Extended algorithm.} Put $x_0=1,y_0=0,x_1=0,y_1=1$ and
+$x_{i+1}=x_{i-1}-q_{i-1}x_i$, $y_{i+1}=y_{i-1}-q_{i-1}y_i$. Prove $r_i=ax_i+by_i$ for all $i$, so
+$(a,b)=ax_n+by_n$. Run it on $574,252$ and check that it gives the book's $(x,y)=(-7,16)$. This is
+the effective form of Theorem~1.5 used in Chapter~2.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (finite simple continued fraction)}
+For real $a_0,a_1,\dots,a_N$ with $a_i>0$ for $i\ge1$,
+\[
+\cf{a_0,a_1,\dots,a_N}=a_0+\cfrac{1}{a_1+\cfrac{1}{a_2+\cfrac{1}{\ddots+\cfrac{1}{a_N}}}}
+=a_0+\frac{1}{a_1+}\,\frac{1}{a_2+}\cdots\frac1{a_N}.
+\]
+The $a_i$ are the \emph{partial quotients}.
+\end{defn}
+
+Examples from the text: $\cf{2,1,1,2}=13/5$; $\cf{a_0}=a_0$,
+$\cf{a_0,a_1}=(a_0a_1+1)/a_1$, $\cf{a_0,a_1,a_2}=(a_0a_1a_2+a_0+a_2)/(a_1a_2+1)$; for $N\ge1$,
+$\cf{a_0,\dots,a_N}=a_0+1/\cf{a_1,\dots,a_N}$ (Book Ex.~5). The book expands ``$574/274$''; it
+means $574/252$:
+\[
+\frac{574}{252}=2+\frac{70}{252}=2+\frac1{3+\frac{42}{70}}=\cdots=\cf{2,3,1,1,2}.
+\]
+The partial quotients of the Euclidean algorithm are those of the continued fraction.
+
+\begin{gap}[Continued fraction identities (= Book Ex.~5, 6, 7, 9, \S1.3)]\label{gap:cfbasic}
+\begin{enumerate}[(a)]
+\item (Book Ex.~5) Show by induction on $N$ that every denominator in the definition is positive, so
+the expression makes sense, and that $\cf{a_0,\dots,a_N}=a_0+1/\cf{a_1,\dots,a_N}$. (One may take
+this as the recursive definition.) Verify the book's formulas for $\cf{a_0,a_1}$ and
+$\cf{a_0,a_1,a_2}$.
+\item (Book Ex.~9) Prove $\cf{a_0,\dots,a_N,a_{N+1}}=\cf{a_0,\dots,a_{N-1},a_N+1/a_{N+1}}$ by
+induction on $N$ using (a).
+\item (Book Ex.~6) Deduce $\cf{a_0,\dots,a_{N-1},1}=\cf{a_0,\dots,a_{N-2},a_{N-1}+1}$ for $N\ge1$.
+Example: $13/5=\cf{2,1,1,2}=\cf{2,1,1,1,1}$.
+\item (Book Ex.~7) Let the $a_i$ be integers, $N\ge1$, $a_N\ge2$. Show $\cf{a_1,\dots,a_N}>1$ (by
+induction on $N$; $a_1\ge1$), and deduce $[x]=a_0$ and $\{x\}=1/\cf{a_1,\dots,a_N}$ for
+$x=\cf{a_0,\dots,a_N}$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.6}
+Let $a$ and $b$ be integers with $b\ge1$. If the Euclidean algorithm for $a$ and $b$ has length $n$
+with partial quotients $q_0,q_1,\dots,q_{n-1}$, then $a/b=\cf{q_0,q_1,\dots,q_{n-1}}$.
+\end{result}
+
+\begin{outline}
+Induction on $n$. If $n=1$, $r_0=r_1q_0$ and $a/b=q_0$. The book also does $n=2$:
+$a/b=q_0+r_2/r_1=q_0+1/(r_1/r_2)=q_0+1/q_1$. For the step, let the algorithm for $a,b$ have length
+$n+1$. The algorithm for $r_1,r_2$ consists of the last $n$ equations, with partial quotients
+$q_1,\dots,q_n$, so $r_1/r_2=\cf{q_1,\dots,q_n}$ by hypothesis and
+$a/b=q_0+1/(r_1/r_2)=\cf{q_0,\dots,q_n}$ \gapref{gap:thm16}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.6]\label{gap:thm16}
+\begin{enumerate}[(a)]
+\item The case $n=1$ is a complete base. Check that the book's $n=2$ computation is the inductive
+step from $n=1$.
+\item Why is $r_2\ge1$ when the length is $n+1\ge2$? Why is the algorithm for $r_1,r_2$ exactly the
+last $n$ equations? Where does the step use Ex.~\ref{gap:cfbasic}(a)?
+\item Show that the continued fraction algorithm $x_0=a/b$, $c_i=[x_i]$,
+$x_{i+1}=1/(x_i-c_i)$ (stop when $x_i$ is an integer) produces $x_i=r_i/r_{i+1}$ and $c_i=q_i$.
+\item Expand $-16/7$ with the Euclidean algorithm of Ex.~\ref{gap:euclidalg}(d). \emph{Check:}
+$\cf{-3,1,2,2}$.
+\end{enumerate}
+\end{gap}
+
+The book adds that the representation is ``essentially unique'' (Book Ex.~8).
+
+\begin{gap}[Uniqueness of the expansion (= Book Ex.~8, \S1.3)]\label{gap:cfunique}
+\begin{enumerate}[(a)]
+\item (Book Ex.~8) Let $a/b$ be a rational number that is not an integer. Prove that there are unique
+integers $a_0,\dots,a_N$ ($N\ge1$) with $a_i\ge1$ for $1\le i\le N-1$, $a_N\ge2$ and
+$a/b=\cf{a_0,\dots,a_N}$. \emph{Hint:} existence is Theorem~1.6 plus Ex.~\ref{gap:euclidalg}(c)
+($n\ge2$ because $a/b\notin\Z$). For uniqueness use Ex.~\ref{gap:cfbasic}(d): $a_0=[x]=b_0$, and the
+fractional parts give $\cf{a_1,\dots,a_N}=\cf{b_1,\dots,b_M}$. Induct on $N$; if $N=1$, the left side
+is an integer, so $M=1$ too.
+\item Conclude that every rational number has exactly two expansions with integer partial quotients
+($a_i\ge1$ for $i\ge1$): one with last quotient $\ge2$ (or of length one) and one ending in $1$. For an
+integer $a$ these are $\cf a$ and $\cf{a-1,1}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Convergents (= Book Ex.~10, 12, 13, 14, \S1.3)]\label{gap:convergents}
+Let $p_n,q_n$ be as in Warm-up~\ref{wu:conv}, and put $p_{-1}=1$, $q_{-1}=0$, so the recursions
+hold from $n=1$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~10) Prove $\cf{a_0,\dots,a_n}=p_n/q_n$ for $0\le n\le N$. \emph{Hint:} prove it for
+\emph{all} real sequences at once, by induction on $n$. Replacing $a_n$ by $a_n+1/a_{n+1}$
+(Ex.~\ref{gap:cfbasic}(b)) changes $p_n$ to $p_n+p_{n-1}/a_{n+1}$ and $q_n$ to
+$q_n+q_{n-1}/a_{n+1}$; clear the $a_{n+1}$. Check that $q_n>0$.
+\item Prove
+$\left(\begin{smallmatrix}p_n&p_{n-1}\\q_n&q_{n-1}\end{smallmatrix}\right)=
+\left(\begin{smallmatrix}a_0&1\\1&0\end{smallmatrix}\right)
+\left(\begin{smallmatrix}a_1&1\\1&0\end{smallmatrix}\right)\cdots
+\left(\begin{smallmatrix}a_n&1\\1&0\end{smallmatrix}\right)$. (Book Ex.~12) Take determinants:
+$p_nq_{n-1}-p_{n-1}q_n=(-1)^{n-1}$ for $n\ge1$. (The book's statement has a stray ``and''.)
+\item (Book Ex.~12) If the $a_i$ are integers, then $(p_n,q_n)=1$. (Theorem~1.5.)
+\item (Book Ex.~13) Prove $p_nq_{n-2}-p_{n-2}q_n=(-1)^na_n$ for $2\le n\le N$. \emph{Hint:}
+substitute $p_n=a_np_{n-1}+p_{n-2}$, $q_n=a_nq_{n-1}+q_{n-2}$ and use (b).
+\item (Book Ex.~14) Divide (b) and (d) by $q_nq_{n-1}$ and $q_nq_{n-2}$ to get
+$\frac{p_n}{q_n}-\frac{p_{n-1}}{q_{n-1}}=\frac{(-1)^{n-1}}{q_nq_{n-1}}$ and
+$\frac{p_n}{q_n}-\frac{p_{n-2}}{q_{n-2}}=\frac{(-1)^na_n}{q_nq_{n-2}}$. Deduce that the even
+convergents increase strictly, the odd ones decrease strictly, every even convergent is less than
+every odd one, and $x=p_N/q_N$ lies between them.
+\item \emph{Bezout from convergents.} Let $a/b=\cf{q_0,\dots,q_{n-1}}$ come from the Euclidean
+algorithm ($n\ge2$) and $d=(a,b)$. Show $a=dp_{n-1}$ and $b=dq_{n-1}$ (use (c) and $q_{n-1}>0$), and
+then $aq_{n-2}-bp_{n-2}=(-1)^nd$. Compare with Warm-up~\ref{wu:convtable}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Fibonacci numbers (= Book Ex.~15, 17--22, \S1.3)]\label{gap:fib}
+\begin{enumerate}[(a)]
+\item (Book Ex.~15) Prove $(f_n,f_{n+1})=1$. (One step of the Euclidean algorithm gives
+$(f_{n+1},f_n)=(f_n,f_{n-1})$.)
+\item (Book Ex.~17) Prove $f_1+\dots+f_n=f_{n+2}-1$.
+\item (Book Ex.~21) Prove
+$\left(\begin{smallmatrix}f_{n+1}&f_n\\f_n&f_{n-1}\end{smallmatrix}\right)=
+\left(\begin{smallmatrix}1&1\\1&0\end{smallmatrix}\right)^n$ for $n\ge1$. (Book Ex.~18) Take
+determinants: $f_{n+1}f_{n-1}-f_n^2=(-1)^n$.
+\item (Book Ex.~19) Prove $f_n=f_{k+1}f_{n-k}+f_kf_{n-k-1}$ for $0\le k\le n-1$ (the book's $k=n$
+needs $f_{-1}$). \emph{Hint:} compare top-right entries in $M^n=M^kM^{n-k}$, with $M^0=I$.
+\item (Book Ex.~20) Prove $f_n\mid f_{\ell n}$ for all $\ell\ge1$. \emph{Hint:} (d) with $\ell n+n$
+and $k=\ell n$ gives $f_{(\ell+1)n}=f_{\ell n+1}f_n+f_{\ell n}f_{n-1}$; induct on $\ell$.
+\item (Book Ex.~22) Let $\alpha,\beta=(1\pm\sqrt5)/2$, the roots of $x^2=x+1$. Prove
+$f_n=(\alpha^n-\beta^n)/\sqrt5$ (both sides satisfy the same recursion and initial values), deduce
+$f_n\sim\alpha^n/\sqrt5$ from $|\beta|<1$, and prove $f_n\ge\alpha^{n-2}$ for $n\ge1$ by induction
+using $\alpha^{n-1}+\alpha^{n-2}=\alpha^n$.
+\item (Book Ex.~16) Show that the convergents of $\cf{1,1,\dots,1}$ are $p_n/q_n=f_{n+2}/f_{n+1}$.
+(The book prints $f_{n+1}/f_n$, which is off by one.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lam\'e's theorem (= Book Ex.~23, \S1.3)]\label{gap:lame}
+Let $a>b\ge1$ and let $E(a,b)=n$ be the length of the Euclidean algorithm. Prove
+$E(a,b)\le\log b/\log\alpha+1$.
+\begin{enumerate}[(a)]
+\item Follow the book's hint. $r_n\ge1=f_2$. Why is $r_{n-1}\ge2=f_3$, including when $n=1$? Prove
+$r_{n-k}\ge f_{k+2}$ for $0\le k\le n$ by induction, using $q_i\ge1$ (where is $a>b$ used?).
+\item Conclude $b=r_1\ge f_{n+1}\ge\alpha^{n-1}$ (Ex.~\ref{gap:fib}(f)) and take logarithms.
+\item The bound is attained in shape: show $E(f_{n+2},f_{n+1})=n$ for $n\ge1$, and that $f_{n+1}$ is
+the least $b$ with $E(a,b)=n$ for some $a>b$. \emph{Check:} the least pairs for $n=1,\dots,5$ are
+$(2,1),(3,2),(5,3),(8,5),(13,8)$.
+\item Since $\log10/\log\alpha=4.785\ldots$, deduce Lam\'e's form: the number of divisions is at most
+five times the number of decimal digits of $b$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The fundamental theorem of arithmetic (\S1.4)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, 2, \S1.4]\label{wu:factor}
+Factor $51{,}948$, and factor $10^k+1$ for $k=1,\dots,5$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~3, 4, \S1.4]\label{wu:gcdlcm}
+Find the gcd and lcm of $a=2^33^87^{12}13^2$ and $b=3^65^511^213$. Compute $[1,2,\dots,15]$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~5, \S1.4]\label{wu:legendre}
+Use Theorem~1.12 to factor $15!$. Then compute $v_2(100!)$, $v_3(100!)$, $v_5(100!)$ and $v_7(1000!)$.
+How many zeros does $100!$ end in?
+\end{warmup}
+\begin{warmup}\label{wu:floor}
+Compute $[4/3]$, $[\sqrt7]$, $[-4/3]$, $\{4/3\}$, $\{-4/3\}$, $[-\pi]$, $\{-2.5\}$. List the pairs of
+conjugate divisors of $36$.
+\end{warmup}
+\begin{warmup}\label{wu:rad}
+Compute $\rad(360)$, $\rad(-1000)$, $\rad(9800)$. Find the least $k$ with $360\mid30^k$, with
+$72\mid6^k$ and with $1440\mid30^k$. Is there a $k$ with $360\mid20^k$?
+\end{warmup}
+\begin{warmup}[= Book Ex.~10, 29, \S1.4]\label{wu:findab}
+Find all primes $p$ such that $29p+1$ is a square. Find positive $a,b$ with $a+b=57$ and
+$[a,b]=680$. (\emph{Hint:} $(a,b)$ divides $57$ and $680$.)
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (prime, composite, conjugate divisor)}
+A \emph{prime} is an integer $p>1$ whose only positive divisors are $1$ and $p$. An integer $n>1$
+that is not prime is \emph{composite}; then $n=dd'$ with $1<d,d'<n$. If $d$ is a positive divisor
+of $n$, then $d'=n/d$ is the \emph{conjugate divisor}; if $n=dd'$ and $d\le d'$, then
+$d\le\sqrt n$.
+\end{defn}
+
+The book lists the $25$ primes below $100$.
+
+\begin{gap}[Primes: first facts (= Book Ex.~6, 7, 8, 9, 11, 12, \S1.4)]\label{gap:primes}
+\begin{enumerate}[(a)]
+\item Prove the claims in the definition: a composite $n$ is $dd'$ with $1<d\le d'<n$, and then
+$d\le\sqrt n$.
+\item Prove that the least divisor $d>1$ of $n\ge2$ is prime. So every $n\ge2$ has a prime divisor,
+and a composite $n$ has one $\le\sqrt n$.
+\item (Book Ex.~6, 7) For $n\ge1$: $n,n+2,n+4$ are all prime iff $n=3$, and the same for
+$n,n+4,n+8$. \emph{Hint:} one of the three is divisible by $3$.
+\item (Book Ex.~8) For $n\ge2$ and $2\le k\le n+1$, $(n+1)!+k$ is composite. So there are
+arbitrarily long runs of composite numbers.
+\item (Book Ex.~9) $30\mid n^5-n$ for all $n$. \emph{Hint:} $n^5-n=(n-1)n(n+1)(n^2+1)$; get $2$,
+$3$ and $5$ separately (for $5$, write $n=5q+r$), then combine with Theorem~1.8 or Ex.~\ref{gap:vp}.
+\item (Book Ex.~11, 12) For primes $p,q$: $pq+1$ is a square iff $|p-q|=2$. If $p,q$ are twin primes
+greater than $3$, then $12\mid p+q$. \emph{Hint:} $pq=(x-1)(x+1)$ and Theorem~1.10; for the second,
+$p\pm1$ and the remainders of $p$ modulo $6$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.7 (Euclid's lemma)}
+Let $a,b,c$ be integers. If $a$ divides $bc$ and $(a,b)=1$, then $a$ divides $c$.
+\end{result}
+
+\begin{outline}
+$bc=aq$, and $1=ax+by$ by Theorem~1.5. Multiply by $c$: $c=acx+bcy=a(cx+qy)$.
+\end{outline}
+
+\begin{result}{Theorem 1.8}
+Let $k\ge2$ and let $a,b_1,\dots,b_k$ be integers. If $(a,b_i)=1$ for all $i$, then
+$(a,b_1b_2\cdots b_k)=1$.
+\end{result}
+
+\begin{outline}
+Induction on $k$. For $k=2$ let $d=(a,b_1b_2)$. Since $d\mid a$ and $(a,b_1)=1$, $(d,b_1)=1$
+\gapref{gap:euclidlemma}. Since $d\mid b_1b_2$, Euclid's lemma gives $d\mid b_2$, so $d$ divides
+$(a,b_2)=1$. For $k\ge3$, the hypothesis gives $(a,b_1\cdots b_{k-1})=1$; apply the case $k=2$.
+\end{outline}
+
+\begin{result}{Theorem 1.9}
+If a prime number $p$ divides a product of integers, then $p$ divides one of the factors.
+\end{result}
+
+\begin{outline}
+If $p\mid b_1\cdots b_k$, then $(p,b_1\cdots b_k)=p>1$, so by Theorem~1.8 $(p,b_i)>1$ for some $i$.
+Since $p$ is prime, $p\mid b_i$ \gapref{gap:euclidlemma}.
+\end{outline}
+
+\begin{gap}[Filling in Theorems 1.7--1.9 (includes Book Ex.~16, \S1.4)]\label{gap:euclidlemma}
+\begin{enumerate}[(a)]
+\item Show that Euclid's lemma fails without $(a,b)=1$.
+\item The step ``$d\mid a$ and $(a,b_1)=1$ give $(d,b_1)=1$'' is Book Ex.~9 of \S1.2
+(Ex.~\ref{gap:gcdrules}(b)). Give a second proof of Theorem~1.8 by multiplying the relations
+$1=ax_i+b_iy_i$.
+\item Write out Theorem~1.9: why is $(p,b_i)$ either $1$ or $p$? Theorem~1.8 needs $k\ge2$; why is
+$k=1$ trivial?
+\item Converse: if $p>1$ and $p\mid bc$ always implies $p\mid b$ or $p\mid c$, then $p$ is prime.
+\item (= Book Ex.~16, \S1.4) For positive $a,b,c$: $(ab,c)=1$ iff $(a,c)=(b,c)=1$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.10 (Fundamental theorem of arithmetic)}
+Every positive integer can be written uniquely (up to order) as the product of prime numbers.
+\end{result}
+
+\begin{outline}
+Existence: $1$ is the empty product. For $n\ge2$ assume all smaller positive integers are products
+of primes. If $n$ is prime, done; otherwise $n=dd'$ with $1<d\le d'<n$, and both factors are
+products of primes. Uniqueness, by induction on $n$: let $n=p_1\cdots p_k=p_1'\cdots p_\ell'$. By
+Theorem~1.9, $p_k\mid p'_{j_0}$ for some $j_0$, so $p_k=p'_{j_0}$. Then
+$n/p_k=p_1\cdots p_{k-1}=\prod_{j\ne j_0}p_j'<n$, and by induction $k-1=\ell-1$ and there is a
+one-to-one $\sigma$ from $\{1,\dots,k-1\}$ into $\{1,\dots,\ell\}\setminus\{j_0\}$ (the book writes
+$\{1,\dots,k\}$) with $p_i=p'_{\sigma(i)}$. Put $\sigma(k)=j_0$ \gapref{gap:fta}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.10]\label{gap:fta}
+\begin{enumerate}[(a)]
+\item Which form of induction does the existence proof use, and why does the first form not
+suffice?
+\item In the uniqueness step: why are $k,\ell\ge1$? Why is $n/p_k<n$? Why is the extended $\sigma$ a
+bijection $\{1,\dots,k\}\to\{1,\dots,\ell\}$? What happens when $k=1$?
+\item Show that ``unique up to order'' is the same as: the number of indices $i$ with $p_i=p$ is the
+same in any two factorizations, for each prime $p$. This number is $v_p(n)$ below. Why does the
+greatest $r$ with $p^r\mid n$ exist ($n\ne0$)?
+\item Extend to nonzero integers: $n=\pm\prod_pp^{v_p(n)}$ uniquely.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Hilbert numbers (= Book Ex.~36, \S1.4)]\label{gap:hilbert}
+Let $H=\{1,5,9,13,\dots\}$, the positive integers of the form $4k+1$. A \emph{Hilbert prime} is an
+$x\in H$, $x\ne1$, that is not a product of two smaller elements of $H$.
+\begin{enumerate}[(a)]
+\item Show that $H$ is closed under multiplication.
+\item Compute the Hilbert primes up to $100$. \emph{Check:} there are $19$: $5$, $9$, $13$, $17$, $21$, $29$, $33$, $37$, $41$,
+$49$, $53$, $57$, $61$, $69$, $73$, $77$, $89$, $93$, $97$.
+\item Prove that every element of $H$ other than $1$ is a product of Hilbert primes.
+\item Show $441=9\cdot49=21\cdot21$ with all four factors Hilbert primes. Which step of the proof of
+Theorem~1.10 fails in $H$? (Theorem~1.9: $21\mid9\cdot49$ in $H$, yet $21\nmid9$, $21\nmid49$. The
+proof of Theorem~1.9 went through Theorem~1.5, and $H$ has no subtraction.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition ($p$-adic value, standard factorization)}
+For a nonzero integer $n$ and a prime $p$, $v_p(n)$ is the greatest $r$ with $p^r\mid n$. If
+$v_p(n)=r$, then $p^r$ \emph{exactly divides} $n$, written $p^r\,\|\,n$. The \emph{standard
+factorization} of $n\ge1$ is $n=\prod_{p\mid n}p^{v_p(n)}=\prod_pp^{v_p(n)}$, the second product over
+all primes with almost all factors $1$. $v_p$ is \emph{completely additive}:
+$v_p(mn)=v_p(m)+v_p(n)$ (Book Ex.~13). Hence $v_p(n!)=\sum_{m=1}^nv_p(m)$.
+\end{defn}
+
+The book tabulates the standard factorizations of $1,\dots,60$.
+
+\begin{gap}[The $p$-adic value (= Book Ex.~13, 14, 15, 20, \S1.4)]\label{gap:vp}
+\begin{enumerate}[(a)]
+\item (Book Ex.~13) Prove $v_p(mn)=v_p(m)+v_p(n)$ and $v_p(m^k)=kv_p(m)$. \emph{Hint:} $m=p^am'$,
+$n=p^bn'$ with $p\nmid m'n'$ by Theorem~1.9.
+\item (Book Ex.~14) For nonzero $d,m$: $d\mid m$ iff $v_p(d)\le v_p(m)$ for all primes $p$.
+\item (Book Ex.~15) Let $m=\prod_{i=1}^kp_i^{r_i}$, $k\ge2$, $r_i\ge1$, and $m_i=mp_i^{-r_i}$ (the
+book prints $p_i^{-k_i}$). Prove $(m_1,\dots,m_k)=1$.
+\item (Book Ex.~20) Let $m_1,\dots,m_k$ be pairwise relatively prime and $d\mid m_1\cdots m_k$. Prove
+that there are unique $d_i\mid m_i$ with $d=d_1\cdots d_k$ (namely $d_i=(d,m_i)$).
+\item Prove $v_p(a+b)\ge\min(v_p(a),v_p(b))$ for $a+b\ne0$, with equality if
+$v_p(a)\ne v_p(b)$. (Used in Ex.~\ref{gap:harmonic}.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (common multiple, least common multiple)}
+For nonzero $a_1,\dots,a_k$, a \emph{common multiple} is an integer divisible by every $a_i$. The
+\emph{least common multiple} $[a_1,\dots,a_k]$ is the positive common multiple that divides every
+common multiple.
+\end{defn}
+
+Example from the text: $910$ is a common multiple of $35$ and $91$, and $[35,91]=455$.
+
+\begin{result}{Theorem 1.11}
+Let $a_1,\dots,a_k$ be positive integers. Then
+\[
+(a_1,\dots,a_k)=\prod_pp^{\min\{v_p(a_1),\dots,v_p(a_k)\}}\qquad\text{and}\qquad
+[a_1,\dots,a_k]=\prod_pp^{\max\{v_p(a_1),\dots,v_p(a_k)\}}.
+\]
+\end{result}
+
+\begin{outline}
+``Immediately from the fundamental theorem of arithmetic'' \gapref{gap:thm111}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.11; lcm (= Book Ex.~24, 27, 30, \S1.4)]\label{gap:thm111}
+\begin{enumerate}[(a)]
+\item Let $g$ and $L$ be the two products. Use Ex.~\ref{gap:vp}(b) to show that $g$ is a common
+divisor that every common divisor divides, and that $L$ is a common multiple that divides every common
+multiple. This proves that the lcm exists and is unique; for nonzero integers
+$[a_1,\dots,a_k]=[|a_1|,\dots,|a_k|]$.
+\item (Book Ex.~24) $[a,b]=ab/(a,b)$, since $\min+\max=$ sum.
+\item (Book Ex.~27) $[a_1,\dots,a_k]=a_1\cdots a_k$ iff the $a_i$ are pairwise relatively prime.
+\item (Book Ex.~30) $\bigcap_{i=1}^ka_i\Z=[a_1,\dots,a_k]\Z$. (This is the definition of the lcm
+restated. What if some $a_i=0$?)
+\item The definitions say ``divides every'', not ``least''. Show that $[a_1,\dots,a_k]$ is also the
+least positive common multiple. Compare Ex.~\ref{gap:thm14}(e).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[gcd and lcm identities (= Book Ex.~19, 23, 25, 26, 28, 29, \S1.4)]\label{gap:gcdlcm}
+\begin{enumerate}[(a)]
+\item (Book Ex.~25) If $(a,b)=d$, then $[a/d,b/d]=[a,b]/d$.
+\item (Book Ex.~26) $[a,b,c]=abc\,(a,b,c)/\bigl((a,b)(b,c)(c,a)\bigr)$. \emph{Hint:} for one prime, with
+exponents $x\le y\le z$, check $z=(x+y+z)+x-(x+y+x)$.
+\item (Book Ex.~28) If a prime $p$ divides $[a,b]$ and $a+b$, then $p\mid(a,b)$.
+\item (Book Ex.~29) If $a+b=57$ and $[a,b]=680$, find $a,b$. Prove the hint: $(a,b)$ divides
+$(57,680)=1$, so $a(57-a)=ab=[a,b]$. \emph{Check:} $\{a,b\}=\{17,40\}$.
+\item (Book Ex.~19) For positive $a,b$: $(a,bc)=(a,b)(a,c)$ for every $c\ge1$ iff $(a,b)=1$.
+\emph{Hint for ``only if'':} take $c=a$.
+\item (Book Ex.~23) Let $m=[m_1,\dots,m_k]$. Prove there are $d_i\mid m_i$, pairwise relatively prime
+($1\le i<j\le k$; the book prints $\le n$), with $m=[d_1,\dots,d_k]=d_1\cdots d_k$. \emph{Hint:} for
+each $p\mid m$ pick one $i$ with $v_p(m_i)=v_p(m)$ and give $p^{v_p(m)}$ to $d_i$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Factoring $m=bc$ (= Book Ex.~17, 18, \S1.4)]\label{gap:counter}
+\begin{enumerate}[(a)]
+\item (Book Ex.~17) If $6\mid m$, then $m=bc$ with $6\nmid b$, $6\nmid c$. (Try $b=2^{v_2(m)}$.)
+\item (Book Ex.~18) Disprove: ``if $d$ is composite and $d\mid m$, then $m=bc$ with $d\nmid b$,
+$d\nmid c$''. \emph{Hint:} $d=4$, $m=8$.
+\item Show the statement holds for all $m$ iff $d$ has at least two distinct prime factors. For
+$d=p^k$, $k\ge2$, use $m=p^{2k-1}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$n$th roots (= Book Ex.~21, 22, \S1.4)]\label{gap:roots}
+\begin{enumerate}[(a)]
+\item (Book Ex.~21) For $n\ge2$, $y^n=2x^n$ has no solution in positive integers. (Compare $v_2$ of
+both sides modulo $n$.)
+\item Extend $v_p$ to nonzero rationals by $v_p(r/s)=v_p(r)-v_p(s)$; show it is well defined and
+additive.
+\item (Book Ex.~22) For $n\ge2$ and rational $x$ (with $x\ge0$ if $n$ is even), $\sqrt[n]x$ is
+rational iff $x=y^n$ for some rational $y$. \emph{Hint:} if $\sqrt[n]x=u$ is rational, then $x=u^n$;
+the content is that a rational $x$ that is not an $n$th power has irrational $n$th root, so phrase
+it as: $x>0$ is an $n$th power in $\Q$ iff $n\mid v_p(x)$ for all $p$.
+\item Deduce that $\sqrt2$, $\sqrt{12}$ and $\sqrt[3]4$ are irrational. (This is the theorem of
+Greek mathematics in \S1.7.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (integer part, fractional part)}
+For real $x$, the \emph{integer part} $[x]$ is the unique integer $n$ with $n\le x<n+1$, and the
+\emph{fractional part} is $\{x\}=x-[x]\in[0,1)$.
+\end{defn}
+
+Examples from the text: $[4/3]=1$, $[\sqrt7]=2$, $[-4/3]=-2$, $\{4/3\}=1/3$, $\{-4/3\}=2/3$.
+
+\begin{result}{Theorem 1.12}
+For every positive integer $n$ and prime $p$,
+\[
+v_p(n!)=\sum_{r=1}^{[\log n/\log p]}\left[\frac n{p^r}\right].
+\]
+\end{result}
+
+\begin{outline}
+For $1\le m\le n$, $p^r\mid m$ forces $p^r\le n$, so $r\le[\log n/\log p]$, and
+$v_p(m)=\sum_{r\le[\log n/\log p],\ p^r\mid m}1$. The number of $m\le n$ divisible by $p^r$ is
+$[n/p^r]$. So
+$v_p(n!)=\sum_{m=1}^n\sum_{r:\,p^r\mid m}1=\sum_r\sum_{m:\,p^r\mid m}1=\sum_r[n/p^r]$
+\gapref{gap:thm112}.
+\end{outline}
+
+Example from the text: $v_2(10!)=5+2+1=8$, $v_3(10!)=3+1=4$, $v_5(10!)=2$, $v_7(10!)=1$, so
+$10!=2^83^45^27$.
+
+\begin{gap}[Filling in Theorem 1.12]\label{gap:thm112}
+\begin{enumerate}[(a)]
+\item The middle equality counts the pairs $(m,r)$ with $1\le m\le n$, $1\le r\le R$ and $p^r\mid m$
+in two ways. Write this out. Why is ``$p^r\le n$ iff $r\le\log n/\log p$''?
+\item Prove that $[1,n]$ contains exactly $[n/p^r]$ multiples of $p^r$ (divide $n$ by $p^r$).
+\item Show that the upper limit can be replaced by $\infty$: the extra terms vanish.
+\item Prove $[[x]/m]=[x/m]$ for real $x$ and integer $m\ge1$. Deduce $[n/p^{r+1}]=[[n/p^r]/p]$, so
+the terms come from repeated division: for $15!$ and $p=2$, $15\to7\to3\to1$.
+\item Prove $v_p(n!)=(n-s_p(n))/(p-1)$, where $s_p(n)$ is the sum of the $p$-adic digits of $n$
+(Theorem~1.2). \emph{Check:} $v_2(100!)=100-3=97$.
+\item Why is the number of zeros at the end of $n!$ equal to $v_5(n!)$?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (radical)}
+For nonzero $m$, $\rad(m)=\prod_{p\mid m}p$, the product of the distinct primes dividing $m$.
+\end{defn}
+
+Examples from the text: $\rad(15)=\rad(-45)=\rad(225)=15$, and $\rad(p^r)=p$ for $r\ge1$.
+
+\begin{result}{Theorem 1.13}
+Let $m$ and $a$ be nonzero integers. There exists a positive integer $k$ such that $m$ divides $a^k$
+if and only if $\rad(m)$ divides $\rad(a)$.
+\end{result}
+
+\begin{outline}
+$m\mid a^k$ iff $v_p(m)\le v_p(a^k)=kv_p(a)$ for all $p$ (Book Ex.~14). If such $k$ exists, then
+$v_p(a)>0$ whenever $v_p(m)>0$, so $\rad(m)\mid\rad(a)$. Conversely, if $\rad(m)\mid\rad(a)$, then
+$v_p(a)\ge1$ wherever $v_p(m)\ge1$; only finitely many primes divide $m$, so some $k$ has
+$kv_p(a)\ge v_p(m)$ for all $p$ \gapref{gap:thm113}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.13 (includes Book Ex.~34, 35, \S1.4)]\label{gap:thm113}
+\begin{enumerate}[(a)]
+\item Which parts of Ex.~\ref{gap:vp} give the first sentence? Why does
+``$v_p(a)>0$ whenever $v_p(m)>0$'' give $\rad(m)\mid\rad(a)$?
+\item Make $k$ explicit: the least $k$ is $\max_{p\mid m}\lceil v_p(m)/v_p(a)\rceil$. In particular
+$k=\max_pv_p(m)$ always works.
+\item Show that $\rad(m)\mid\rad(a)$ iff $\rad(m)\mid a$.
+\item (Book Ex.~34) A positive $m$ is square-free iff $\rad(m)=m$.
+\item (Book Ex.~35) $\rad(mn)=\rad(m)\rad(n)$ iff $(m,n)=1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Squares, square-free and powerful numbers (= Book Ex.~31, 32, 33, \S1.4)]\label{gap:squarefree}
+A positive integer is \emph{square-free} if it is a product of distinct primes; it is
+\emph{powerful} if $p\mid n$ implies $p^2\mid n$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~31) Every positive integer is uniquely $s^2t$ with $t$ square-free. \emph{Hint:}
+$v_p(t)$ is $v_p(n)$ modulo $2$.
+\item (Book Ex.~32) The rationals $a/b$ with $b$ square-free form an additive subgroup of $\Q$.
+(\emph{Hint:} $bd$ need not be square-free, but $[b,d]$ is.)
+\item (Book Ex.~33) Every powerful number is a square times a cube (every integer $e\ge2$ is $2u+3w$
+with $u,w\ge0$). Show this is not unique: $2^6=(2^3)^2\cdot1^3=1^2\cdot(2^2)^3$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Harmonic numbers (= Book Ex.~37, \S1.4)]\label{gap:harmonic}
+Let $h_n=1+\frac12+\dots+\frac1n$. Prove $h_n\notin\Z$ for $n\ge2$. \emph{Hint (book):} let $2^a$ be the
+largest power of $2$ with $2^a\le n$ and $P$ the product of the odd numbers $\le n$. Show that
+$2^{a-1}P/k$ is an integer for every $k\le n$ except $k=2^a$ (for $k\le n$, $v_2(k)=a$ only for
+$k=2^a$, since $3\cdot2^a>n$), and that $2^{a-1}P/2^a=P/2$ is not. \emph{Check:} the denominators of
+$h_2,\dots,h_8$ are $2,6,12,60,20,140,280$, all even.
+\end{gap}
+
+%======================================================================
+\section{Euclid's theorem and the sieve of Eratosthenes (\S1.5)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:sieve100}
+Run the sieve of Eratosthenes up to $100$. Which primes do you sieve by, and how many primes remain?
+\end{warmup}
+\begin{warmup}[= Book Ex.~1, \S1.5]\label{wu:sieve210}
+Extend the sieve to $210$. Which primes must you sieve by? List the primes between $100$ and $210$
+and compute $\pi(210)$.
+\end{warmup}
+\begin{warmup}\label{wu:pi}
+Give $\pi(x)$ for $x=10,30,60,100$, and the sieving primes needed for $x=1000$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~3, 4, \S1.5]\label{wu:primecheck}
+Check that $105-2^n$ is prime whenever $2\le2^n<105$, and the same for $N=7,15,21,45,75$. Check that
+$199-2n^2$ is prime whenever $2n^2<199$.
+\end{warmup}
+\begin{warmup}[includes Book Ex.~5, 6, \S1.5]\label{wu:mersenne}
+Compute the first five Mersenne primes $2^p-1$, and factor $2^{11}-1$. List the Fermat numbers
+$F_n=2^{2^n}+1$ for $n=0,\dots,4$ (all prime). Check $641=2^4+5^4=5\cdot2^7+1$.
+\end{warmup}
+\begin{warmup}\label{wu:euclidnums}
+Compute $p_1\cdots p_n+1$ for the first $n=1,\dots,6$ primes. Which are prime? Factor $10!+1$.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 1.14 (Euclid's theorem)}
+There are infinitely many primes.
+\end{result}
+
+\begin{outline}
+Let $p_1,\dots,p_n$ be any finite set of primes and $N=p_1\cdots p_n+1$. Since $N>1$, some prime $p$
+divides $N$. If $p=p_i$, then $p$ divides $N-p_1\cdots p_n=1$, which is absurd. So $p\ne p_i$ for all
+$i$ \gapref{gap:thm114}.
+\end{outline}
+
+\begin{defn}{Definition ($\pi(x)$)}
+$\pi(x)$ is the number of primes not exceeding the real number $x$. Euclid's theorem says
+$\lim_{x\to\infty}\pi(x)=\infty$.
+\end{defn}
+
+\begin{gap}[Filling in Theorem 1.14]\label{gap:thm114}
+\begin{enumerate}[(a)]
+\item The proof cites the fundamental theorem of arithmetic but only needs Ex.~\ref{gap:primes}(b):
+every $N\ge2$ has a prime factor. Why is ``$p$ divides $1$'' absurd?
+\item The proof does not say that $N$ is prime. See Warm-up~\ref{wu:euclidnums}.
+\item Show that every prime factor of $n!+1$ exceeds $n$. So for every $n$ there is a prime in
+$(n,n!+1]$.
+\end{enumerate}
+\end{gap}
+
+\noindent\textbf{The sieve.} If $n=dd'$ with $1<d\le d'<n$, then $d\le\sqrt n$ (else $n=dd'>n$). So
+every composite $n\le x$ has a prime factor $\le\sqrt x$. To find the primes up to $x$: cross out
+$1$; repeatedly let $d$ be the least number on the list whose multiples have not been crossed out;
+if $d\le\sqrt x$, cross out the multiples of $d$ greater than $d$; if $d>\sqrt x$, stop. The numbers
+left are the primes up to $x$. The book does $x=60$, sieving by the primes less than $\sqrt{60}$,
+namely $2,3,5,7$, and is left with the $17$ primes $2,3,5,\dots,59$.
+
+\begin{gap}[Correctness of the sieve]\label{gap:sieve}
+\begin{enumerate}[(a)]
+\item Show by induction on the steps that each chosen $d$ is prime, that after the step for $d$ every
+composite whose least prime factor is $\le d$ has been crossed out, and that no prime is ever
+crossed out.
+\item Conclude that the survivors are exactly the primes $\le x$. How many steps are there? (The book
+says at most $\sqrt x$; in fact $\pi(\sqrt x)$.)
+\item Why can the crossing-out for $d$ start at $d^2$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$N=210$ (= Book Ex.~2, \S1.5)]\label{gap:goldbach}
+Let $N=210=2\cdot3\cdot5\cdot7$. Prove that $N-p$ is prime for every prime $p$ with $N/2<p<N$.
+\emph{Hint:} $N-p$ is not divisible by $2,3,5,7$, and $1\le N-p<105<11^2$; rule out $N-p=1$. Find a
+prime $q<N/2$ with $N-q$ composite. \emph{Check:} $q\in\{2,3,5,7,23,41,67,89\}$, e.g.\
+$210-23=187=11\cdot17$.
+\end{gap}
+
+\begin{gap}[Mersenne and Fermat numbers (= Book Ex.~5, 6, 7, \S1.5)]\label{gap:mersenne}
+\begin{enumerate}[(a)]
+\item (Book Ex.~5, with $n\ge2$) If $a^n-1$ is prime, then $a=2$ and $n$ is prime.
+\emph{Hint:} $a^n-1=(a-1)(a^{n-1}+\dots+1)$, and $2^{rs}-1$ is divisible by $2^r-1$. Why is $n\ge2$
+needed?
+\item (Book Ex.~6) If $2^k+1$ is prime, then $k$ is a power of $2$. \emph{Hint:} for odd $m$,
+$x^m+1=(x+1)(x^{m-1}-x^{m-2}+\dots+1)$.
+\item (Book Ex.~7) Prove $641\mid F_5$. The book's hint writes $F_5=2^{2^5}-1$; it should be
+$F_5=2^{32}+1=(2^{32}+5^4\cdot2^{28})-(5^4\cdot2^{28}-1)$. Show that $641=2^4+5^4$ divides the first
+bracket and $641=5\cdot2^7+1$ divides $(5\cdot2^7)^4-1$. \emph{Check:} $F_5=641\cdot6700417$.
+\item Prove $F_0F_1\cdots F_{n-1}=F_n-2$, deduce $(F_m,F_n)=1$ for $m\ne n$, and get another proof of
+Theorem~1.14.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Primes in progressions (= Book Ex.~8, 9, \S1.5)]\label{gap:progressions}
+\begin{enumerate}[(a)]
+\item Show that a product of integers of the form $4k+1$ has that form. Deduce that an integer of the
+form $4k+3$ has a prime factor of the form $4k+3$.
+\item (Book Ex.~8) Let $p_1,\dots,p_n$ be primes of the form $4k+3$, all $\ne3$, and
+$N=4p_1\cdots p_n+3$. Show that some prime $q$ of the form $4k+3$ divides $N$, and $q\ne3$,
+$q\ne p_i$. Why exclude $3$? Conclude there are infinitely many primes $4k+3$.
+\item (Book Ex.~9) Every prime other than $2,3$ has remainder $1$ or $5$ when divided by $6$. Prove
+there are infinitely many primes with remainder $5$ (use $N=6p_1\cdots p_n-1$).
+\item Why does the method fail for primes $4k+1$? (Consider $4\cdot5+1=21$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Upper bounds for $\pi(n)$ (= Book Ex.~10, 11, 12, \S1.5)]\label{gap:pibounds}
+\begin{enumerate}[(a)]
+\item (Book Ex.~10) Prove $\pi(n)\le n/2$ for $n\ge8$. (Count $2$ and the odd numbers $\ge3$, and drop
+$9$.)
+\item (Book Ex.~11) Prove $\pi(n)\le n/3$ for $n\ge33$ by the book's steps (i)--(iv): at most two
+primes among $6$ consecutive integers above $3$; the step $n_0\to n_0+6k$; the computation; the
+reduction to $n_0\in\{33,\dots,38\}$. \emph{Check:} $\pi(32)=11>32/3$, and
+$\pi(33),\dots,\pi(38)=11,11,11,11,12,12$.
+\item (Book Ex.~12) Let $n_0\ge6$. If $\pi(n_0)\le4n_0/15$ and $n=n_0+30k$, then $\pi(n)\le4n/15$.
+\emph{Hint:} among $30$ consecutive integers greater than $5$, only the $8$ with remainder
+$1,7,11,13,17,19,23,29$ modulo $30$ can be prime. \emph{Check:} the bound $\pi(n)\le4n/15$ holds for
+all $n\ge90$, and $\pi(89)=24>4\cdot89/15$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lower bounds from Euclid's proof (= Book Ex.~13, 14, \S1.5)]\label{gap:growth}
+Let $p_1=2<p_2<\cdots$ be the primes.
+\begin{enumerate}[(a)]
+\item Show $p_{n+1}\le p_1\cdots p_n+1$.
+\item (Book Ex.~13) Prove $p_n\le2^{2^{n-1}}$ by strong induction:
+$p_{n+1}\le2^{1+2+\dots+2^{n-1}}+1\le2^{2^n}$.
+\item (Book Ex.~14; the book's hint says Exercise~14, it means~13) Prove $\pi(x)>\log_2\log_2x$ for
+$x>1$. \emph{Hint:} for $x\ge2$ choose $n\ge1$ with $2^{2^{n-1}}\le x<2^{2^n}$; for $1<x<2$ the right
+side is negative.
+\item How weak is this? \emph{Check:} $\pi(10^6)=78498$, $\log_2\log_2 10^6=4.32\ldots$
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Smooth numbers (= Book Ex.~15, \S1.5)]\label{gap:smooth}
+Let $p_1,\dots,p_k$ be primes.
+\begin{enumerate}[(a)]
+\item Prove that at most $\prod_{i=1}^k\bigl(\frac{\log x}{\log p_i}+1\bigr)$ positive integers $n\le x$
+are of the form $p_1^{r_1}\cdots p_k^{r_k}$. Where is Theorem~1.10 used? \emph{Check:} for $\{2,3\}$
+and $x=100$ there are $20$ such $n$, against the bound $39.7$.
+\item Show the bound is less than $x$ for $x$ large, so some $n\le x$ is not of this form.
+\item Deduce Theorem~1.14 again.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{A linear Diophantine equation (\S1.6)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:lin2}
+Find all integer solutions of $35x+91y=21$. Does $12x+18y=7$ have any?
+\end{warmup}
+\begin{warmup}[= Book Ex.~2, 3, \S1.6]\label{wu:nonneg}
+Find all solutions in nonnegative integers of $2x_1+7x_2=53$ and of $28x_1+35x_2=136$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~4, 5, \S1.6]\label{wu:frob}
+List the nonnegative integers not of the form $3x_1+10x_2$ ($x_i\ge0$), and those not of the form
+$7x_1+8x_2$. Give $N(3,10)$, $G(3,10)$, $N(7,8)$, $G(7,8)$ and the ratios $N/G$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~8, \S1.6]\label{wu:ex8}
+Find all solutions in nonnegative integers of $6x_1+10x_2+15x_3=30$.
+\end{warmup}
+\begin{warmup}\label{wu:walk}
+Follow the proof of Theorem~1.16 for $(a_1,a_2)=(3,5)$: start from $3\cdot2+5\cdot(-1)=1$, scale to
+$b=13$ and to $b=7$, divide $z_1$ by $5$, and read off $x_1,x_2$. Which $b$ comes out representable?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (Diophantine equation)}
+An equation $f(x_1,\dots,x_k)=b$, usually with $f$ a polynomial with rational or integer
+coefficients, to be solved in rationals, integers or nonnegative integers. This section treats
+$a_1x_1+\dots+a_kx_k=b$.
+\end{defn}
+
+Example from the text: $3x_1+5x_2=b$ has an integer solution for every $b$, and a nonnegative one
+for $b=0,3,5,6$ and all $b\ge8$ (Book Ex.~1).
+
+\begin{result}{Theorem 1.15}
+Let $a_1,\dots,a_k$ be integers, not all zero. For any integer $b$, there exist integers
+$x_1,\dots,x_k$ with
+\[
+a_1x_1+\dots+a_kx_k=b\tag{1.4}
+\]
+iff $b$ is a multiple of $(a_1,\dots,a_k)$. In particular (1.4) has a solution for every $b$ iff
+$a_1,\dots,a_k$ are relatively prime.
+\end{result}
+
+\begin{outline}
+Let $d=(a_1,\dots,a_k)$. If (1.4) is solvable, $d\mid b$ since $d$ divides each $a_i$. Conversely, if
+$b=dq$, Theorem~1.4 gives $\sum a_iy_i=d$, and $x_i=y_iq$ solves (1.4) \gapref{gap:thm115}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.15 (includes Book Ex.~1, 9, \S1.6)]\label{gap:thm115}
+\begin{enumerate}[(a)]
+\item Which exercise of \S1.1 gives ``$d\mid b$''? Why does Theorem~1.4 (stated for a set $A$) give
+$y_i$ for \emph{all} $a_1,\dots,a_k$, including repeated or zero ones?
+\item \emph{All solutions, $k=2$.} Let $d=(a_1,a_2)$ and let $(x_1,x_2)$ solve $a_1x_1+a_2x_2=b$.
+Show the solutions are exactly $(x_1+ta_2/d,\ x_2-ta_1/d)$, $t\in\Z$. \emph{Hint:} Euclid's lemma
+with $(a_1/d,a_2/d)=1$. (Not in the book; Theorem~1.17 uses this argument.)
+\item (= Book Ex.~1, \S1.6) Prove the claim about $3x_1+5x_2=b$. \emph{Hint:} $8,9,10$ are
+representable; add $3$'s. Show $1,2,4,7$ are not.
+\item (= Book Ex.~9, \S1.6) Find all integer solutions of $3x_1+5x_2+7x_3=560$,
+$9x_1+25x_2+49x_3=2920$. \emph{Hint:} eliminate $x_1$, then apply (b) twice. \emph{Check:}
+$(x_1,x_2,x_3)=(-20+35t,\ 124-42t,\ 15t)$; the nonnegative ones are $(15,82,15)$ and $(50,40,30)$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.16}
+Let $a_1,\dots,a_k$ be positive integers with $(a_1,\dots,a_k)=1$. If
+$b\ge(a_k-1)\sum_{i=1}^{k-1}a_i$, then there exist nonnegative integers $x_1,\dots,x_k$ with
+$a_1x_1+\dots+a_kx_k=b$.
+\end{result}
+
+\begin{outline}
+Theorem~1.15 gives integers $z_i$ with $\sum a_iz_i=b$. Divide $z_1,\dots,z_{k-1}$ by $a_k$:
+$z_i=a_kq_i+x_i$, $0\le x_i\le a_k-1$. Put $x_k=z_k+\sum_{i<k}a_iq_i$. Then
+\[
+b=a_1x_1+\dots+a_{k-1}x_{k-1}+a_kx_k\le(a_k-1)\sum_{i=1}^{k-1}a_i+a_kx_k,
+\]
+so $b\ge(a_k-1)\sum_{i<k}a_i$ forces $a_kx_k\ge0$, hence $x_k\ge0$ \gapref{gap:thm116}.
+\end{outline}
+
+\begin{defn}{Definition (Frobenius problem)}
+For relatively prime positive $a_1,\dots,a_k$, $G(a_1,\dots,a_k)$ is the least integer such that
+every $b\ge G(a_1,\dots,a_k)$ is $a_1x_1+\dots+a_kx_k$ with all $x_i\ge0$. The \emph{linear
+Diophantine problem of Frobenius} is to determine $G$. The example gives $G(3,5)=8$.
+\end{defn}
+
+\begin{gap}[Filling in Theorem 1.16 (includes Book Ex.~6, \S1.6)]\label{gap:thm116}
+\begin{enumerate}[(a)]
+\item Check the displayed chain line by line. Where are $(a_1,\dots,a_k)=1$ and $a_i>0$ used? Why is
+$x_k$ an integer? (The book tacitly has $k\ge2$; what is the case $k=1$?)
+\item Show that $G(a_1,\dots,a_k)$ exists: the set of $c$ such that every $b\ge c$ is representable
+is nonempty by the theorem and bounded below (no negative $b$ is representable). Deduce
+$0\le G\le(a_k-1)\sum_{i<k}a_i$, for any choice of which $a_i$ is called $a_k$.
+\item Compare the bound with the truth: for $(3,5)$ it gives $12$, while $G=8$; for $(6,10,15)$ the
+best ordering gives $125$. \emph{Check:} $G(6,10,15)=30$.
+\item (= Book Ex.~6, \S1.6) Find all nonnegative integers not of the form $3x_1+10x_2+14x_3$, and
+$G(3,10,14)$. \emph{Hint:} $b$ is representable iff some $10x_2+14x_3\le b$ has the same remainder
+modulo $3$ as $b$. The least such values in the three remainder classes are $0$, $10$, $14$.
+\emph{Check:} $1,2,4,5,7,8,11$; $G(3,10,14)=12$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 1.17}
+Let $a_1$ and $a_2$ be relatively prime positive integers. Then $G(a_1,a_2)=(a_1-1)(a_2-1)$.
+\end{result}
+
+\begin{outline}
+For every $b$ there are integers with
+\[
+b=a_1x_1+a_2x_2\qquad\text{and}\qquad0\le x_1\le a_2-1\tag{1.5}
+\]
+(from the proof of Theorem~1.16 with $k=2$; the book says 1.15). They are unique: another such pair
+gives $a_1(x_1-x_1')=a_2(x_2'-x_2)$, so $a_2\mid x_1-x_1'$ by Euclid's lemma, and
+$|x_1-x_1'|\le a_2-1$ forces $x_1=x_1'$. If $b$ is not a nonnegative combination, then $x_2\le-1$ (the
+book writes $x_1$), so $b\le a_1(a_2-1)-a_2=(a_1-1)(a_2-1)-1$; hence
+$G(a_1,a_2)\le(a_1-1)(a_2-1)$. On the other hand, if $a_1a_2-a_1-a_2=a_1x_1+a_2x_2$ with
+$x_1,x_2\ge0$, then $x_1\le a_2-1$, so by uniqueness $x_1=a_2-1$, $x_2=-1$, a contradiction. So
+$a_1a_2-a_1-a_2$ is not representable \gapref{gap:thm117}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 1.17 (includes Book Ex.~7, \S1.6)]\label{gap:thm117}
+\begin{enumerate}[(a)]
+\item Derive (1.5) directly: take any integer solution and divide $x_1$ by $a_2$, adjusting $x_2$
+(this is the proof of Theorem~1.16 with $k=2$).
+\item Explain the correction $x_1\to x_2$: in (1.5) $x_1\ge0$ already, so failure must come from
+$x_2$.
+\item Prove the converse the book uses implicitly: if $b=a_1y_1+a_2y_2$ with $y_1,y_2\ge0$, then the
+pair in (1.5) has $x_2\ge0$. \emph{Hint:} while $y_1\ge a_2$, replace $(y_1,y_2)$ by
+$(y_1-a_2,y_2+a_1)$; then use uniqueness. So $b$ is representable iff $x_2\ge0$ in (1.5).
+\item Why does ``$a_1x_1\le a_1a_2-a_1-a_2<a_1a_2$'' give $x_1\le a_2-1$? Conclude that
+$g=a_1a_2-a_1-a_2$ is the largest non-representable integer and $G=g+1$.
+\item (= Book Ex.~7, \S1.6) Let $\mathcal M$ and $\mathcal N$ be the representable and
+non-representable integers in $[0,g]$, so $|\mathcal N|=N(a_1,a_2)$ and
+$|\mathcal M|+|\mathcal N|=(a_1-1)(a_2-1)$. Show that $f(n)=g-n=a_1(a_2-1-x_1)-a_2(x_2+1)$ is an
+involution of $[0,g]$ that swaps $\mathcal M$ and $\mathcal N$ (use (c)). Deduce
+$|\mathcal M|=|\mathcal N|=(a_1-1)(a_2-1)/2$ and $N(a_1,a_2)/G(a_1,a_2)=1/2$. Compare
+Warm-up~\ref{wu:frob}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Three famous equations (= Book Ex.~10, 11, 12, \S1.6)]\label{gap:famous}
+\begin{enumerate}[(a)]
+\item (Book Ex.~10) Find all solutions of the Ramanujan--Nagell equation $x^2+7=2^n$ with
+$0\le x\le1000$. \emph{Hint:} $n\le19$; test whether $2^n-7$ is a square. \emph{Check:}
+$x=1,3,5,11,181$ ($n=3,4,5,7,15$).
+\item (Book Ex.~11) Find all solutions of the Ljunggren equation $x^2-2y^4=-1$ with $0\le x\le1000$.
+\emph{Hint:} $y\le26$. \emph{Check:} $(x,y)=(1,1)$ and $(239,13)$.
+\item (Book Ex.~12) Check $1+3+3^2+3^3+3^4=11^2$, $1+7+7^2+7^3=20^2$ and $1+18+18^2=7^3$, solutions of
+\[
+1+x+x^2+\dots+x^m=y^n.\tag{1.6}
+\]
+The book asks for solutions with $x,m,y,n$ ``greater than $2$''; its own examples have $n=2$ or
+$m=2$, so read $x,y\ge2$ and $m,n\ge2$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Notes (\S1.7)}
+%======================================================================
+No results. The section opens with a quotation from G.~H. Hardy (the book's reference [51]): the
+infinitude of primes (Theorem~1.14) and the irrationality of $\sqrt2$ (Book Ex.~22 of \S1.4,
+Ex.~\ref{gap:roots}) are theorems ``of the highest class''. Both are in Euclid's \emph{Elements}
+(IX.20 and X.9), as is the Euclidean algorithm (VII.2). It gives a reading list, cites Nathanson's
+paper for a refinement of Theorem~1.16, and lists the $38$ Mersenne primes known in October 1999,
+the largest being $M_{6972593}$.
+
+\begin{gap}\label{gap:notes}
+The exponents $p$ in the book's list of Mersenne primes $2^p-1$ are all prime, as Book Ex.~5 of
+\S1.5 requires. Find the smallest prime $p$ not in the list and factor $2^p-1$. \emph{Check:} $p=11$,
+$2^{11}-1=2047=23\cdot89$; the next is $p=23$, $2^{23}-1=47\cdot178481$.
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+All numerical answers below were checked with Python (sympy).
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S1.1]
+\begin{itemize}
+\item[\ref{wu:divisors}.] $1,2,4,5,10,20$. $29{,}601=3^2\cdot11\cdot13\cdot23$ has $3\cdot2\cdot2\cdot2=24$
+divisors: $1$, $3$, $9$, $11$, $13$, $23$, $33$, $39$, $69$, $99$, $117$, $143$, $207$, $253$,
+$299$, $429$, $759$, $897$, $1287$, $2277$, $2691$, $3289$, $9867$, $29601$.
+The only positive divisor of $1$ is $1$.
+\item[\ref{wu:divalg}.] $281=23\cdot12+5$; $281=12\cdot23+5$; $291=23\cdot12+15$;
+$291=12\cdot24+3$; $-281=23(-13)+18$. For $10^k+1$: $(q,r)=(1,0)$, $(9,2)$, $(91,0)$, $(909,2)$,
+$(9091,0)$.
+\item[\ref{wu:madic}.] $526=2+2^2+2^3+2^9$; $526=1+3+3^2+3^3+2\cdot3^5$; $526=1+5\cdot7+3\cdot7^2+7^3$;
+$526=4+4\cdot9+6\cdot9^2$. $783{,}614{,}955=55+49\cdot100+61\cdot100^2+83\cdot100^3+7\cdot100^4$.
+\item[\ref{wu:symrem}.] $281=23\cdot12+5$; $-16=7(-2)-2$; $30=12\cdot2+6$ ($r'=d/2$ is allowed);
+$100=8\cdot12+4$.
+\item[\ref{wu:radix}.] $100=2\cdot2!+4\cdot4!$; $1000=2\cdot2!+2\cdot3!+1\cdot4!+2\cdot5!+1\cdot6!$.
+$1000=0+2\cdot2+1\cdot6+5\cdot30+4\cdot210$. $100=1+0\cdot3-3^2+3^3+3^4$;
+$50=-1-3+0\cdot3^2-3^3+3^4$.
+\end{itemize}
+\item[\S1.2]
+\begin{itemize}
+\item[\ref{wu:gcd}.] $1122=935+187$, $935=5\cdot187$: $187$. $(168,252)=84$, $(84,294)=42$.
+$13\cdot7+15\cdot(-6)=1$; all solutions $(7+15t,-6-13t)$.
+\item[\ref{wu:subgroups}.] $2\Z$: yes. Nonnegative integers: no (no inverses). $\{3k+1\}$: no
+($0\notin$). $4\Z\cup6\Z$: no ($6-4=2\notin$). $4\Z\cap6\Z=12\Z$. $\{4x+6y\}=2\Z$.
+$\{12x+18y+27z\}=3\Z$.
+\item[\ref{wu:fourrp}.] $30,42,70,105$ (products of three of $2,3,5,7$): the four have gcd $1$, any
+three share a prime.
+\item[\ref{wu:proj}.] Multiply by $6$: $(25,-30,20)$, divide by $5$: $(5,-6,4)$ and $(-5,6,-4)$.
+\item[\ref{wu:homs}.] $0.6*0.7=0.3$; $0.25*0.75=0$; inverse of $0.4$ is $0.6$; $f(-2.7)=0.3$;
+$f(\sqrt2)=0.414\ldots$ $f(8)=e^{2\pi i\cdot2/6}$, $f(-1)=e^{2\pi i\cdot5/6}$; $f(k)=1$ iff $k\in6\Z$.
+\end{itemize}
+\item[\S1.3]
+\begin{itemize}
+\item[\ref{wu:euclid}.] $91=35\cdot2+21$, $35=21+14$, $21=14+7$, $14=7\cdot2$; $7=21-14=2\cdot21-35
+=2\cdot91-5\cdot35$; $91/35=\cf{2,1,1,2}$ $(=13/5)$. $4534=1876\cdot2+782$,
+$1876=782\cdot2+312$, $782=312\cdot2+158$, $312=158+154$, $158=154+4$, $154=4\cdot38+2$, $4=2\cdot2$;
+$2=4534\cdot(-463)+1876\cdot1119$; $4534/1876=\cf{2,2,2,1,1,38,2}$. $14280=1197\cdot11+1113$,
+$1197=1113+84$, $1113=84\cdot13+21$, $84=21\cdot4$; $21=14280\cdot14-1197\cdot167$.
+\item[\ref{wu:cf}.] $355/113=\cf{3,7,16}=\cf{3,7,15,1}$; $7/30=\cf{0,4,3,2}$;
+$-17/5=\cf{-4,1,1,2}$; $\cf{1,2,3,4}=43/30$.
+\item[\ref{wu:econv}.] $87/32=2.71875$, so $2.7188$; $e=2.7183$; difference $4.7\cdot10^{-4}$.
+\item[\ref{wu:conv}.] $\cf{1,2,\dots}$: $1/1,3/2,7/5,17/12,41/29,99/70,239/169$;
+$239/169=1.41420$, $\sqrt2=1.41421$. $\cf{1,1,\dots}$: $1/1,2/1,3/2,5/3,8/5,13/8,21/13$, that is
+$f_{n+2}/f_{n+1}$.
+\item[\ref{wu:convtable}.] $p_n$: $2,7,9,16,41$; $q_n$: $1,3,4,7,18$; determinants $1,-1,1,-1$ for
+$n=1,\dots,4$. $41\cdot7-16\cdot18=-1$; times $14$: $574\cdot7-252\cdot16=-14$, so $(x,y)=(-7,16)$,
+the book's answer.
+\item[\ref{wu:fib}.] $0,1,1,2,3,5,8,13,21,34,55,89,144$. $E(89,55)=9\le9.33$; $E(144,89)=10\le10.33$.
+\end{itemize}
+\item[\S1.4]
+\begin{itemize}
+\item[\ref{wu:factor}.] $51{,}948=2^2\cdot3^3\cdot13\cdot37$. $11$; $101$; $7\cdot11\cdot13$;
+$73\cdot137$; $11\cdot9091$.
+\item[\ref{wu:gcdlcm}.] $(a,b)=3^6\cdot13$; $[a,b]=2^33^85^57^{12}11^213^2$. $[1,\dots,15]=360360
+=2^33^2\cdot5\cdot7\cdot11\cdot13$.
+\item[\ref{wu:legendre}.] $15!=2^{11}3^65^37^2\cdot11\cdot13$ ($v_2=7+3+1$, $v_3=5+1$). $v_2(100!)=97$,
+$v_3(100!)=48$, $v_5(100!)=24$, $v_7(1000!)=164$. $100!$ ends in $24$ zeros.
+\item[\ref{wu:floor}.] $1,2,-2,1/3,2/3,-4,0.5$. $(1,36),(2,18),(3,12),(4,9),(6,6)$.
+\item[\ref{wu:rad}.] $30$, $10$, $70$. $k=3$; $k=3$; $k=5$ ($1440=2^53^25$). No: $3\mid\rad(360)$ but
+$3\nmid20$.
+\item[\ref{wu:findab}.] $29p=(x-1)(x+1)$ forces $x-1=29$, $p=31$: $29\cdot31+1=900$. $\{a,b\}=\{17,40\}$.
+\end{itemize}
+\item[\S1.5]
+\begin{itemize}
+\item[\ref{wu:sieve100}.] Sieve by $2,3,5,7$; $25$ primes: $2$, $3$, $5$, $7$, $11$, $13$, $17$, $19$, $23$, $29$, $31$,
+$37$, $41$, $43$, $47$, $53$, $59$, $61$, $67$, $71$, $73$, $79$, $83$, $89$, $97$.
+\item[\ref{wu:sieve210}.] Sieve by $2,3,5,7,11,13$ ($13^2=169\le210<17^2$).
+$101$, $103$, $107$, $109$, $113$, $127$, $131$, $137$, $139$, $149$, $151$, $157$, $163$, $167$,
+$173$, $179$, $181$, $191$, $193$, $197$, $199$;
+$\pi(210)=46$.
+\item[\ref{wu:pi}.] $4,10,17,25$. For $1000$: the $11$ primes up to $31$ ($31^2=961$).
+\item[\ref{wu:primecheck}.] $105$: $103,101,97,89,73,41$. $75$: $73,71,67,59,43,11$. $45$:
+$43,41,37,29,13$. $21$: $19,17,13,5$. $15$: $13,11,7$. $7$: $5,3$. $199$:
+$197,191,181,167,149,127,101,71,37$. All prime.
+\item[\ref{wu:mersenne}.] $3,7,31,127,8191$ ($p=2,3,5,7,13$). $2^{11}-1=23\cdot89$. $3,5,17,257,65537$.
+$2^4+5^4=16+625$, $5\cdot128+1=641$.
+\item[\ref{wu:euclidnums}.] $3,7,31,211,2311$ are prime; $30031=59\cdot509$. $10!+1=11\cdot329891$.
+\end{itemize}
+\item[\S1.6]
+\begin{itemize}
+\item[\ref{wu:lin2}.] $(35,91)=7\mid21$; $35(-2)+91(1)=21$; all solutions $(-2+13t,\,1-5t)$.
+$(12,18)=6\nmid7$: none.
+\item[\ref{wu:nonneg}.] $(2,7),(9,5),(16,3),(23,1)$. None: $(28,35)=7\nmid136$.
+\item[\ref{wu:frob}.] $1$, $2$, $4$, $5$, $7$, $8$, $11$, $14$, $17$: $N(3,10)=9$, $G(3,10)=18$.
+$1$--$6$, $9$--$13$, $17$--$20$, $25$, $26$, $27$, $33$, $34$, $41$: $N(7,8)=21$, $G(7,8)=42$. Both
+ratios $1/2$.
+\item[\ref{wu:ex8}.] $(5,0,0)$, $(0,3,0)$, $(0,0,2)$.
+\item[\ref{wu:walk}.] $b=13$: $z=(26,-13)$, $26=5\cdot5+1$, $x_1=1$, $x_2=-13+3\cdot5=2$:
+$13=3+10$. $b=7$: $z=(14,-7)$, $14=5\cdot2+4$, $x_1=4$, $x_2=-7+3\cdot2=-1$: $7$ is not representable
+(Theorem~1.17).
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions'', in particular the minimum principle (an axiom here)
+and the existence of $[x]$.
+\item Infinite continued fractions. Book Ex.~4, 11 and 16 of \S1.3 only compare numerically
+$\cf{2,1,2,1,1,4}$ with $e$, $\cf{1,2,\dots,2}$ with $\sqrt2$, and (implicitly) $\cf{1,\dots,1}$
+with $\alpha$. The expansions $e=\cf{2,1,2,1,1,4,1,1,6,\dots}$ (Euler), $\sqrt2=\cf{1,2,2,\dots}$ and
+$\alpha=\cf{1,1,\dots}$ are not proved in the chapter.
+\item Book Ex.~19 of \S1.2 is the group $\Zm2$; congruence classes are Chapter~2.
+\item Primes in arithmetic progressions in general (Dirichlet's theorem) are treated later in the
+book; Book Ex.~8, 9 of \S1.5 are the special cases $4k+3$ and $6k+5$.
+\item The growth of $\pi(x)$: the bounds of Book Ex.~10--15 of \S1.5 are far from the truth
+$\pi(x)\sim x/\log x$ (prime number theorem), which is treated later in the book.
+\item From the exercises and \S1.7 (status as stated in the book, 2000):
+\begin{itemize}
+\item Whether there are infinitely many Mersenne primes, and whether $F_n$ is prime for any $n>4$,
+are unsolved.
+\item Whether $105$ (Book Ex.~3 of \S1.5) and $199$ (Book Ex.~4) are the largest integers with their
+properties is not known.
+\item The Frobenius problem for $k\ge3$ is ``a difficult open problem''; a refinement of
+Theorem~1.16 is in Nathanson's paper [101].
+\item Book Ex.~10, 11 of \S1.6 ask only for $x\le1000$; that the listed solutions are all is a
+theorem of Nagell (Ramanujan--Nagell) and of Ljunggren. For (1.6) the three examples are the only
+known solutions.
+\item In October 1999, $38$ Mersenne primes were known, the largest $M_{6972593}$. (As of 2024,
+$52$ are known, the largest $M_{136279841}$.)
+\end{itemize}
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+Warm-ups \ref{wu:divisors}, \ref{wu:divalg}, \ref{wu:madic} & \S1.1: 1--7 & Theorems 1.1, 1.2 \\
+\ref{gap:parity} & \S1.1: 8, 9, 10 & case analysis \\
+\ref{gap:divbasics} & \S1.1: 11--14 & Theorems 1.1, 1.3, 1.4 \\
+\ref{gap:induction} & \S1.1: 15--18 & induction \\
+\ref{gap:thm11}(e) & \S1.1: 19 & Theorem 1.1 \\
+\ref{gap:binom} & \S1.1: 20, 21 & binomial coefficients \\
+\ref{gap:radix} & \S1.1: 22, 23, 24 & Theorem 1.2 \\
+\ref{gap:lex} & \S1.1: 25, 26 & minimum principle \\
+Warm-ups \ref{wu:gcd}, \ref{wu:fourrp} & \S1.2: 1--4 & Theorems 1.4, 1.5 \\
+\ref{gap:gcdrules} & \S1.2: 5--12, 14 & gcd identities \\
+\ref{gap:thm14}(e) & \S1.2: 13 & Theorem 1.4 \\
+\ref{gap:projective} & \S1.2: 15, 17 & projective space \\
+Warm-up \ref{wu:proj} & \S1.2: 16 & projective space \\
+\ref{gap:examples} & \S1.2: 18, 19, 24--27 & groups \\
+\ref{gap:groups} & \S1.2: 20--23 & Theorem 1.3 \\
+\ref{gap:homs} & \S1.2: 28--31 & homomorphisms \\
+Warm-ups \ref{wu:euclid}, \ref{wu:econv} & \S1.3: 1--4 & Euclidean algorithm \\
+\ref{gap:cfbasic} & \S1.3: 5, 6, 7, 9 & Theorem 1.6 \\
+\ref{gap:cfunique} & \S1.3: 8 & Theorem 1.6 \\
+\ref{gap:convergents} & \S1.3: 10, 12, 13, 14 & convergents \\
+Warm-up \ref{wu:conv} & \S1.3: 11, 16 & convergents \\
+\ref{gap:fib}, Warm-up \ref{wu:fib} & \S1.3: 15, 17--22 & Fibonacci numbers \\
+\ref{gap:lame} & \S1.3: 23 & Lam\'e's theorem \\
+\end{tabular}
+
+\medskip
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+Warm-ups \ref{wu:factor}, \ref{wu:gcdlcm}, \ref{wu:legendre} & \S1.4: 1--5 & Theorems 1.10--1.12 \\
+\ref{gap:primes} & \S1.4: 6, 7, 8, 9, 11, 12 & primes \\
+Warm-up \ref{wu:findab}, \ref{gap:gcdlcm}(d) & \S1.4: 10, 29 & factoring \\
+\ref{gap:vp} & \S1.4: 13, 14, 15, 20 & Theorems 1.11, 1.13 \\
+\ref{gap:euclidlemma}(e) & \S1.4: 16 & Theorem 1.8 \\
+\ref{gap:counter} & \S1.4: 17, 18 & factorizations \\
+\ref{gap:gcdlcm} & \S1.4: 19, 23, 25, 26, 28, 29 & Theorem 1.11 \\
+\ref{gap:roots} & \S1.4: 21, 22 & $\sqrt2$ irrational \\
+\ref{gap:thm111} & \S1.4: 24, 27, 30 & Theorem 1.11 \\
+\ref{gap:squarefree} & \S1.4: 31, 32, 33 & square-free numbers \\
+\ref{gap:thm113}(d),(e) & \S1.4: 34, 35 & Theorem 1.13 \\
+\ref{gap:hilbert} & \S1.4: 36 & Theorem 1.10 \\
+\ref{gap:harmonic} & \S1.4: 37 & $v_2$ \\
+Warm-ups \ref{wu:sieve210}, \ref{wu:primecheck} & \S1.5: 1, 3, 4 & sieve \\
+\ref{gap:goldbach} & \S1.5: 2 & sieve \\
+\ref{gap:mersenne}, Warm-up \ref{wu:mersenne} & \S1.5: 5, 6, 7 & Mersenne, Fermat \\
+\ref{gap:progressions} & \S1.5: 8, 9 & Theorem 1.14 \\
+\ref{gap:pibounds} & \S1.5: 10, 11, 12 & $\pi(x)$ \\
+\ref{gap:growth} & \S1.5: 13, 14 & Theorem 1.14 \\
+\ref{gap:smooth} & \S1.5: 15 & Theorem 1.14 \\
+\ref{gap:thm115}(c),(d) & \S1.6: 1, 9 & Theorem 1.15 \\
+Warm-ups \ref{wu:nonneg}, \ref{wu:frob}, \ref{wu:ex8} & \S1.6: 2, 3, 4, 5, 8 & Theorems 1.16, 1.17 \\
+\ref{gap:thm116}(d) & \S1.6: 6 & Theorem 1.16 \\
+\ref{gap:thm117}(e) & \S1.6: 7 & Theorem 1.17 \\
+\ref{gap:famous} & \S1.6: 10, 11, 12 & exponential equations \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text calls immediate, omits, or states without proof.
+Ex.~\ref{gap:radix}(c)'s interval argument, \ref{gap:lex}(c), \ref{gap:thm13}(d), \ref{gap:thm14}(g),
+\ref{gap:euclidalg}(e), \ref{gap:convergents}(b),(f), \ref{gap:lame}(c),(d), \ref{gap:fta}(c),
+\ref{gap:vp}(e), \ref{gap:counter}(c), \ref{gap:thm112}(e), \ref{gap:mersenne}(d),
+\ref{gap:thm115}(b), \ref{gap:thm117}(c) and \ref{gap:notes} go beyond the book.
+
+\end{document}
