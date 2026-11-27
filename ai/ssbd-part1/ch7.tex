@@ -1,0 +1,1357 @@
+% ======================================================================
+\section{Nonuniform Learnability (Chapter 7)}
+\label{sec:ch7}
+% ======================================================================
+
+% chapter-local macros (prefix ChSeven to avoid collisions)
+\providecommand{\ChSevenmCON}{m_{\cH}^{\mathrm{CON}}}
+\providecommand{\ChSevenmUCn}[1]{m_{\cH_{#1}}^{\mathrm{UC}}}
+\providecommand{\ChSevenlen}[1]{\lvert #1\rvert}
+\providecommand{\ChSevenMem}{\fn{Memorize}}
+\providecommand{\ChSevenstr}{\boldsymbol{\sigma}}
+\providecommand{\ChSevenS}{\mathcal{S}}
+
+The PAC notions of Chapters~3--6 let the sample size depend on the accuracy
+$\eps$ and the confidence $\delta$, but demand that one sample size work
+\emph{uniformly} over all data distributions and over all hypotheses of the
+class with which the learner is compared. The fundamental theorem of
+Chapter~6 shows how restrictive this is: for binary classification a class
+is (agnostic) PAC learnable only if its VC-dimension is finite. This chapter
+relaxes the requirement in two steps and asks what is gained and what is
+lost.
+
+First, \emph{nonuniform learnability} lets the sample size depend on the
+hypothesis $h\in\cH$ the learner competes with. The classes learnable in
+this sense are exactly the countable unions of classes of finite
+VC-dimension (\cref{thm:ch7-char}), and the learning rule that achieves this
+is \emph{structural risk minimisation} (SRM): minimise the empirical risk
+plus a penalty that grows with the index of the sub-class a hypothesis sits
+in. Specialised to countable classes, with weights derived from the length
+of a description of each hypothesis, SRM becomes the \emph{minimum
+description length} (MDL) rule, which gives one formal reading of Occam's
+razor. Second, \emph{consistency} lets the sample size depend also on the
+data distribution; this is so weak that the rote learner \ChSevenMem{} is
+consistent for the class of all functions on a countable domain. The chapter
+closes by comparing what the three notions are good for and by re-reading
+the No-Free-Lunch theorem of Chapter~5 in their light.
+
+Throughout, $\cZ$ is the examples domain, $\ell$ a loss function, $\LD(h)$
+the true risk and $\LS(h)$ the empirical risk on a sample $S\sim\cD^m$, as
+in the common notation table. Wherever a concrete rate is computed the loss
+is assumed to take values in $[0,1]$ (as the 0--1 loss does).
+
+% ----------------------------------------------------------------------
+\subsection{Nonuniform learnability (Section 7.1)}
+
+\begin{definition}[$(\eps,\delta)$-competitiveness]\label{def:ch7-competitive}
+Let $h=A(S)$ be the (random) output of a learner on a sample $S\sim\cD^m$
+and let $h'$ be a fixed hypothesis. We say that $h$ is
+\emph{$(\eps,\delta)$-competitive} with $h'$ if, with probability higher
+than $1-\delta$ over the choice of $S$,
+\[
+  \LD(h)\le \LD(h')+\eps .
+\]
+\end{definition}
+
+In PAC learning competitiveness with a particular $h'$ plays no separate
+role: the learner must have low absolute risk (realizable case) or risk
+close to $\min_{h'\in\cH}\LD(h')$ (agnostic case), and one sample size
+$\mH(\eps,\delta)$ serves for all comparisons at once. Nonuniform
+learnability lets the sample size be of the form $\mNUL(\eps,\delta,h)$,
+depending on the competitor.
+
+\begin{definition}[Nonuniform learnability; book Definition 7.1]\label{def:ch7-nul}
+A hypothesis class $\cH$ is \emph{nonuniformly learnable} if there exist a
+learning algorithm $A$ and a function
+$\mNUL:(0,1)^2\times\cH\to\N$ such that, for every $\eps,\delta\in(0,1)$ and
+every $h\in\cH$, if $m\ge\mNUL(\eps,\delta,h)$ then for every distribution
+$\cD$, with probability at least $1-\delta$ over the choice of $S\sim\cD^m$,
+\[
+  \LD(A(S))\le\LD(h)+\eps .
+\]
+\end{definition}
+
+For comparison, recall agnostic PAC learnability (Chapter~3): there are $A$
+and $\mH:(0,1)^2\to\N$ such that for all $\eps,\delta\in(0,1)$ and every
+$\cD$, if $m\ge\mH(\eps,\delta)$ then with probability at least $1-\delta$
+over $S\sim\cD^m$ we have $\LD(A(S))\le\min_{h'\in\cH}\LD(h')+\eps$, and
+hence $\LD(A(S))\le\LD(h)+\eps$ for every $h\in\cH$. Both notions therefore
+ask that the output be $(\eps,\delta)$-competitive with every hypothesis in
+the class; they differ only in whether the sample size at which this happens
+may depend on the hypothesis.
+
+\begin{proposition}[Agnostic PAC implies nonuniform]\label{prop:ch7-pac-nul}
+If $\cH$ is agnostic PAC learnable with sample complexity $\mH$, then $\cH$
+is nonuniformly learnable by the same algorithm, with
+$\mNUL(\eps,\delta,h)=\mH(\eps,\delta)$ for all $h\in\cH$.
+\end{proposition}
+
+\begin{proof}
+(Proof supplied; the book states this without proof.) Take
+$\mNUL(\eps,\delta,h):=\mH(\eps,\delta)$. For $m\ge\mH(\eps,\delta)$ and any
+$\cD$, with probability at least $1-\delta$ we have
+$\LD(A(S))\le\inf_{h'\in\cH}\LD(h')+\eps\le\LD(h)+\eps$.
+\end{proof}
+
+\subsubsection{Characterising nonuniform learnability (Section 7.1.1)}
+
+For binary classification with the 0--1 loss, Chapter~6 characterised
+agnostic PAC learnability by finiteness of the VC-dimension. Nonuniform
+learnability has an equally sharp characterisation.
+
+\begin{theorem}[Characterisation; book Theorem 7.2]\label{thm:ch7-char}
+A hypothesis class $\cH$ of binary classifiers (with the 0--1 loss) is
+nonuniformly learnable if and only if it is a countable union of agnostic
+PAC learnable hypothesis classes.
+\end{theorem}
+
+One direction rests on the following result, which generalises the fact
+(Chapter~4) that uniform convergence suffices for agnostic PAC learnability.
+
+\begin{theorem}[Countable unions of uniformly convergent classes; book Theorem 7.3]\label{thm:ch7-union}
+Let $\cH$ be a hypothesis class that can be written as a countable union
+$\cH=\bigcup_{n\in\N}\cH_n$, where each $\cH_n$ has the uniform convergence
+property. Then $\cH$ is nonuniformly learnable.
+\end{theorem}
+
+\Cref{thm:ch7-union} is proved in \cref{sec:ch7-srm} (it is a consequence of
+\cref{thm:ch7-srm}); we use it now.
+
+\begin{proof}[Proof of \cref{thm:ch7-char}]
+\emph{If.} Let $\cH=\bigcup_{n\in\N}\cH_n$ with every $\cH_n$ agnostic PAC
+learnable. By the fundamental theorem of statistical learning (Chapter~6),
+each $\cH_n$ has the uniform convergence property, so \cref{thm:ch7-union}
+gives that $\cH$ is nonuniformly learnable.
+
+\emph{Only if.} Let $\cH$ be nonuniformly learnable by an algorithm $A$ with
+sample-size function $\mNUL$. Fix $\eps_0,\delta_0\in(0,1)$ with
+$\eps_0<1/8$ and $\delta_0<1/7$ (say $\eps_0=\delta_0=1/10$; see the remark
+below for the book's choice) and for $n\in\N$ put
+\[
+  \cH_n=\{h\in\cH:\ \mNUL(\eps_0,\delta_0,h)\le n\}.
+\]
+Every $h\in\cH$ has a finite value $\mNUL(\eps_0,\delta_0,h)$, so
+$\cH=\bigcup_{n\in\N}\cH_n$. We claim $\VCdim(\cH_n)\le2n$. Suppose not; then
+(a subset of a shattered set being shattered) there is a set
+$C\subset\cX$ with $\abs{C}=2n+1$ shattered by $\cH_n$. Apply the
+No-Free-Lunch theorem of Chapter~5 (which requires a sample size strictly
+smaller than half the domain) to the algorithm $A$, the domain $C$ and
+the sample size $n<\abs{C}/2$; samples drawn from $C\times\zo$ are legitimate
+inputs of $A$, and the risk of $A(S)$ under a distribution on $C\times\zo$
+depends only on the values of $A(S)$ on $C$. This gives a distribution $\cD$ over
+$C\times\zo$ and a function $f:C\to\zo$ with $\LD(f)=0$ such that
+\begin{equation}\label{eq:ch7-nfl}
+  \Prob_{S\sim\cD^n}\bigl[\LD(A(S))\ge 1/8\bigr]\ \ge\ 1/7 .
+\end{equation}
+Since $\cH_n$ shatters $C$, some $h\in\cH_n$ agrees with $f$ on $C$, and as
+$\cD$ is concentrated on $C\times\zo$ we get $\LD(h)=0$. But
+$n\ge\mNUL(\eps_0,\delta_0,h)$ by the definition of $\cH_n$, so
+\cref{def:ch7-nul} gives
+$\Prob_{S\sim\cD^n}[\LD(A(S))\le\eps_0]\ge 1-\delta_0$, that is,
+\[
+  \Prob_{S\sim\cD^n}\bigl[\LD(A(S))\ge 1/8\bigr]
+  \le\Prob_{S\sim\cD^n}\bigl[\LD(A(S))>\eps_0\bigr]\le\delta_0<1/7 ,
+\]
+contradicting \eqref{eq:ch7-nfl}. Hence $\VCdim(\cH_n)\le 2n<\infty$, and
+by the fundamental theorem $\cH_n$ is agnostic PAC learnable.
+\end{proof}
+
+\begin{remark}
+Slip in the book: on p.~85 the classes in the ``only if'' direction are
+defined with the parameters $(1/8,1/7)$, i.e.\
+$\cH_n=\{h:\mNUL(1/8,1/7,h)\le n\}$, giving ``with probability at least
+$6/7$, $\LD(A(S))\le 1/8$''. Set against the No-Free-Lunch statement
+\eqref{eq:ch7-nfl} this is not literally a contradiction: both
+$\Prob[\LD(A(S))\le 1/8]\ge 6/7$ and $\Prob[\LD(A(S))\ge 1/8]\ge 1/7$ can
+hold if the risk equals $1/8$ with positive probability. Any choice with
+$\eps_0<1/8$ and $\delta_0<1/7$ repairs the step, as above; the book itself
+uses $(0.1,0.1)$ when it revisits the construction in its Exercise~7.5. The
+conclusion of the theorem is unaffected.
+\end{remark}
+
+\begin{remark}
+The proof gives slightly more than the statement: the classes can be taken
+with $\VCdim(\cH_n)\le2n$, and they are nested,
+$\cH_1\subset\cH_2\subset\cdots$. Combined with the fundamental theorem,
+\cref{thm:ch7-char} reads: a class of binary classifiers is nonuniformly
+learnable iff it is a countable union of classes of finite VC-dimension.
+\end{remark}
+
+\begin{example}[Polynomial classifiers; book Example 7.1]\label{ex:ch7-poly}
+Let $\cX=\R$ and for $n\in\N$ let $\cH_n$ be the class of classifiers
+$x\mapsto\sign(p(x))$ with $p:\R\to\R$ a polynomial of degree $n$ (we take
+``degree at most $n$'', which makes the classes nested and does not change
+the union), and let $\cH=\bigcup_{n\in\N}\cH_n$ be the class of all
+polynomial classifiers on $\R$.
+
+\emph{$\VCdim(\cH_n)=n+1$} (the book refers to an exercise of Chapter~6).
+Sketch: given points $x_1<\dots<x_{n+1}$ and labels $y_i\in\{\pm1\}$, let
+$J$ be the set of indices $i\le n$ with $y_i\ne y_{i+1}$ and put
+$p(x)=y_{n+1}\prod_{i\in J}(x-c_i)$ with
+$c_i=(x_i+x_{i+1})/2$; then $\deg p=\abs{J}\le n$, $p(x_{n+1})$ has sign
+$y_{n+1}$ (every factor is positive there), and the sign of $p$ flips exactly when passing a $c_i$,
+$i\in J$, so $\sign(p(x_i))=y_i$ for all $i$. Hence $n+1$ points are
+shattered. Conversely $n+2$ points with alternating labels would force
+$n+1$ sign changes of $p$, hence at least $n+1$ real roots counted with
+multiplicity, which a nonzero polynomial of degree at most $n$ does not
+have.
+
+\emph{Consequences.} $\VCdim(\cH)\ge\VCdim(\cH_n)=n+1$ for every $n$, so
+$\VCdim(\cH)=\infty$ and $\cH$ is not PAC learnable (fundamental theorem).
+Each $\cH_n$ has finite VC-dimension and hence the uniform convergence
+property, so $\cH$ is nonuniformly learnable by \cref{thm:ch7-union}.
+Nonuniform learnability is therefore a \emph{strict} relaxation of agnostic
+PAC learnability.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Structural risk minimisation (Section 7.2)}
+\label{sec:ch7-srm}
+
+So far prior knowledge was expressed by the choice of a class $\cH$ believed
+to contain a good predictor. A finer way to express it is to state
+\emph{preferences within} $\cH$. In the SRM paradigm one writes
+$\cH=\bigcup_{n\in\N}\cH_n$ and specifies a weight $w(n)\in[0,1]$ for each
+$\cH_n$, a larger weight meaning a stronger preference for that sub-class.
+
+\begin{definition}[The rate $\eps_n$; book (7.1)]\label{def:ch7-epsn}
+Let $\cH=\bigcup_{n\in\N}\cH_n$ where each $\cH_n$ has the uniform
+convergence property (Chapter~4) with sample complexity
+$\ChSevenmUCn{n}(\eps,\delta)$. Define $\eps_n:\N\times(0,1)\to(0,1)$ by
+\begin{equation}\label{eq:ch7-epsn}
+  \eps_n(m,\delta)=\min\bigl\{\eps\in(0,1):\ \ChSevenmUCn{n}(\eps,\delta)\le m\bigr\}.
+\end{equation}
+In words: for a fixed sample size $m$, $\eps_n(m,\delta)$ is the smallest
+bound on the gap between empirical and true risk over $\cH_n$ that $m$
+examples guarantee with confidence $1-\delta$.
+\end{definition}
+
+From the definitions of uniform convergence and of $\eps_n$, for every
+$m$, every $\delta\in(0,1)$ and every $\cD$, with probability at least
+$1-\delta$ over $S\sim\cD^m$ (book (7.2)),
+\begin{equation}\label{eq:ch7-ucn}
+  \forall h\in\cH_n,\qquad \abs{\LD(h)-\LS(h)}\le\eps_n(m,\delta).
+\end{equation}
+
+\begin{remark}
+Two technical points the book passes over. (i) The minimum in
+\eqref{eq:ch7-epsn} need not be attained; read it as an infimum. Then
+\eqref{eq:ch7-ucn} still holds: pick $\eps^{(k)}\downarrow\eps_n(m,\delta)$
+with $\ChSevenmUCn{n}(\eps^{(k)},\delta)\le m$; the events
+$E_k=\{\forall h\in\cH_n:\abs{\LD(h)-\LS(h)}\le\eps^{(k)}\}$ each have
+probability at least $1-\delta$ and decrease to the event in
+\eqref{eq:ch7-ucn}, which therefore has probability
+$\lim_k\Prob[E_k]\ge1-\delta$. (ii) For small $m$ the set in
+\eqref{eq:ch7-epsn} may be empty; set $\eps_n(m,\delta)=1$ in that case,
+which keeps \eqref{eq:ch7-ucn} true for losses with values in $[0,1]$.
+Likewise, when $w(n)=0$ below, read $\eps_n(m,0)=1$. Finally, any upper
+bound on $\ChSevenmUCn{n}$ may be used in place of $\ChSevenmUCn{n}$ in
+\eqref{eq:ch7-epsn}; this enlarges $\eps_n$ and all statements below remain
+true.
+\end{remark}
+
+\begin{definition}[Weight function]\label{def:ch7-weight}
+A \emph{weight function} over the classes $\cH_1,\cH_2,\dots$ is a function
+$w:\N\to[0,1]$ with $\sum_{n=1}^{\infty}w(n)\le1$.
+\end{definition}
+
+A weight function may encode the importance the learner attaches to each
+sub-class, or a measure of its complexity. If $\cH$ is a union of $N$
+classes, the uniform choice $w(n)=1/N$ expresses no a priori preference. For
+a countably infinite union uniform weights are impossible, but many schemes
+work, for instance
+\[
+  w(n)=\frac{6}{\pi^2n^2}\qquad\text{or}\qquad w(n)=2^{-n},
+\]
+both of which sum to $1$ (the first by $\sum_{n\ge1}n^{-2}=\pi^2/6$).
+\Cref{sec:ch7-mdl} derives weights from description lengths.
+
+\begin{example}[Two weighting schemes compared]\label{ex:ch7-weights}
+In the bounds below a weight enters through $\log(1/w(n))$ (natural
+logarithm). For $w(n)=6/(\pi^2n^2)$ this is $\log(\pi^2n^2/6)=2\log n+0.498$;
+for $w(n)=2^{-n}$ it is $n\log 2=0.693\,n$.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$n$ & $\log\frac{\pi^2n^2}{6}$ & $n\log2$ \\
+\midrule
+1 & 0.498 & 0.693 \\
+2 & 1.884 & 1.386 \\
+3 & 2.695 & 2.079 \\
+10 & 5.103 & 6.931 \\
+100 & 9.708 & 69.31 \\
+1000 & 14.31 & 693.1 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The polynomially decaying weights charge only logarithmically for a large
+index; the geometric weights are marginally cheaper for $n=2,3$ and far more
+expensive afterwards.
+\end{example}
+
+The SRM rule follows a ``bound minimisation'' approach: it outputs a
+hypothesis minimising an upper bound on the true risk. The bound comes from
+the next theorem, which needs only the union bound.
+
+\begin{lemma}[Union bound, countable form]\label{lem:ch7-union-bound}
+For any finite or countable family of events $(B_n)$,
+$\Prob\bigl[\bigcup_nB_n\bigr]\le\sum_n\Prob[B_n]$.
+\end{lemma}
+
+\begin{theorem}[SRM bound; book Theorem 7.4]\label{thm:ch7-srm-bound}
+Let $w:\N\to[0,1]$ satisfy $\sum_{n=1}^\infty w(n)\le1$. Let
+$\cH=\bigcup_{n\in\N}\cH_n$ where each $\cH_n$ has the uniform convergence
+property with sample complexity $\ChSevenmUCn{n}$, and let $\eps_n$ be as in
+\eqref{eq:ch7-epsn}. Then for every $m$, every $\delta\in(0,1)$ and every
+distribution $\cD$, with probability at least $1-\delta$ over
+$S\sim\cD^m$, the following holds simultaneously for every $n\in\N$ and
+every $h\in\cH_n$:
+\begin{equation}\label{eq:ch7-srm-two-sided}
+  \abs{\LD(h)-\LS(h)}\le\eps_n\bigl(m,w(n)\cdot\delta\bigr).
+\end{equation}
+Consequently, for every $\delta\in(0,1)$ and $\cD$, with probability at
+least $1-\delta$ (book (7.3)),
+\begin{equation}\label{eq:ch7-srm-onesided}
+  \forall h\in\cH,\qquad
+  \LD(h)\le\LS(h)+\min_{n:\,h\in\cH_n}\eps_n\bigl(m,w(n)\cdot\delta\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For each $n$ put $\delta_n=w(n)\delta$ and let $B_n$ be the ``bad'' event
+that \eqref{eq:ch7-srm-two-sided} fails for some $h\in\cH_n$, i.e.\ that
+$\sup_{h\in\cH_n}\abs{\LD(h)-\LS(h)}>\eps_n(m,\delta_n)$. For fixed $n$,
+\eqref{eq:ch7-ucn} applied with confidence parameter $\delta_n$ gives
+$\Prob[B_n]\le\delta_n$ (trivially so if $w(n)=0$, by the convention
+$\eps_n(m,0)=1$). By \cref{lem:ch7-union-bound},
+\[
+  \Prob\Bigl[\bigcup_{n\in\N}B_n\Bigr]\le\sum_{n=1}^\infty\delta_n
+  =\delta\sum_{n=1}^\infty w(n)\le\delta ,
+\]
+so with probability at least $1-\delta$ no $B_n$ occurs, which is
+\eqref{eq:ch7-srm-two-sided} for all $n$ and all $h\in\cH_n$. On that event,
+for $h\in\cH$ and every $n$ with $h\in\cH_n$ we have
+$\LD(h)\le\LS(h)+\eps_n(m,w(n)\delta)$; taking the best such $n$ gives
+\eqref{eq:ch7-srm-onesided}.
+\end{proof}
+
+The key idea is the \emph{uneven split of the confidence budget}: class
+$\cH_n$ is allotted failure probability $w(n)\delta$, and the weights are
+exactly what makes the allotments sum to at most $\delta$.
+
+Write (book (7.4))
+\begin{equation}\label{eq:ch7-nh}
+  n(h)=\min\{n:\ h\in\cH_n\}
+\end{equation}
+for the index of the first class containing $h$. Then
+\eqref{eq:ch7-srm-onesided} implies, on the same event,
+\begin{equation}\label{eq:ch7-srm-nh}
+  \forall h\in\cH,\qquad
+  \LD(h)\le\LS(h)+\eps_{n(h)}\bigl(m,w(n(h))\cdot\delta\bigr),
+\end{equation}
+and the SRM rule searches for the $h$ minimising the right-hand side.
+
+\begin{algorithm}[htbp]
+\caption{Structural Risk Minimisation, \fn{SRM} (Section~7.2)}
+\label{alg:ch7-srm}
+\begin{algorithmic}[1]
+\Require prior knowledge: $\cH=\bigcup_n\cH_n$, each $\cH_n$ with uniform
+         convergence and rate $\ChSevenmUCn{n}$; weights $w:\N\to[0,1]$ with
+         $\sum_nw(n)\le1$
+\Require training set $S\sim\cD^m$; confidence $\delta\in(0,1)$
+\Ensure a hypothesis $h\in\cH$
+\State define $\eps_n$ by \eqref{eq:ch7-epsn} and $n(h)$ by \eqref{eq:ch7-nh}
+\State \Return
+  $h\in\argmin_{h\in\cH}\Bigl[\LS(h)+\eps_{n(h)}\bigl(m,w(n(h))\cdot\delta\bigr)\Bigr]$
+\end{algorithmic}
+\end{algorithm}
+
+Unlike ERM, SRM does not care about the empirical risk alone: it trades some
+of the bias towards low empirical risk for a bias towards sub-classes in
+which $\eps_{n(h)}(m,w(n(h))\delta)$, the bound on the estimation error, is
+small. (As in the book, the rule is stated assuming the minimum is attained;
+since the penalty depends on $h$ only through $n(h)$, one may compute an ERM
+in each $\cH_n$ and then minimise over $n$.)
+
+\begin{theorem}[SRM is a nonuniform learner; book Theorem 7.5]\label{thm:ch7-srm}
+Let $\cH=\bigcup_{n\in\N}\cH_n$ where each $\cH_n$ has the uniform
+convergence property with sample complexity $\ChSevenmUCn{n}$, and let
+$w(n)=\frac{6}{n^2\pi^2}$. Then $\cH$ is nonuniformly learnable using the
+SRM rule, with rate
+\begin{equation}\label{eq:ch7-srm-rate}
+  \mNUL(\eps,\delta,h)\ \le\
+  \ChSevenmUCn{n(h)}\!\Bigl(\eps/2\,,\ \frac{6\delta}{(\pi n(h))^2}\Bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $A$ be the SRM rule (\cref{alg:ch7-srm}) for the weights $w$; note
+$\sum_nw(n)=1$, so \cref{thm:ch7-srm-bound} applies. Fix $h\in\cH$,
+$\eps,\delta\in(0,1)$ and a distribution $\cD$, and let
+\[
+  m\ \ge\ \ChSevenmUCn{n(h)}\bigl(\eps/2,\ w(n(h))\delta\bigr).
+\]
+By the definition \eqref{eq:ch7-epsn} of $\eps_{n(h)}$ this means
+\begin{equation}\label{eq:ch7-half}
+  \eps_{n(h)}\bigl(m,w(n(h))\delta\bigr)\le\eps/2 .
+\end{equation}
+Let $E$ be the event of \cref{thm:ch7-srm-bound}, on which
+\eqref{eq:ch7-srm-two-sided} holds for all $n$ and all members of $\cH_n$;
+$\Prob[E]\ge1-\delta$. On $E$ we argue in four steps.
+\begin{align*}
+  \LD(A(S))
+  &\le\LS(A(S))+\eps_{n(A(S))}\bigl(m,w(n(A(S)))\delta\bigr)
+     && \text{by \eqref{eq:ch7-srm-nh} for $h'=A(S)$}\\
+  &=\min_{h'\in\cH}\Bigl[\LS(h')+\eps_{n(h')}\bigl(m,w(n(h'))\delta\bigr)\Bigr]
+     && \text{definition of SRM}\\
+  &\le\LS(h)+\eps_{n(h)}\bigl(m,w(n(h))\delta\bigr)
+     && \text{$h$ is a candidate}\\
+  &\le\LS(h)+\eps/2
+     && \text{by \eqref{eq:ch7-half}}.
+\end{align*}
+Finally, \eqref{eq:ch7-srm-two-sided} for $n=n(h)$ and the hypothesis $h$
+itself, together with \eqref{eq:ch7-half}, gives on $E$
+\[
+  \LS(h)\le\LD(h)+\eps_{n(h)}\bigl(m,w(n(h))\delta\bigr)\le\LD(h)+\eps/2 .
+\]
+Combining, $\LD(A(S))\le\LD(h)+\eps$ on $E$, i.e.\ with probability at least
+$1-\delta$. Since $w(n(h))\delta=6\delta/(\pi n(h))^2$, this is
+\cref{def:ch7-nul} with the rate \eqref{eq:ch7-srm-rate}.
+\end{proof}
+
+\begin{remark}
+Slip in the book: the proof on p.~88 begins ``let
+$m\ge\ChSevenmUCn{n(h)}(\eps,w(n(h))\delta)$'' but three lines later (and in
+the theorem) the requirement is
+$m\ge\ChSevenmUCn{n(h)}(\eps/2,w(n(h))\delta)$; the first occurrence should
+read $\eps/2$. Also, the book obtains $\LS(h)\le\LD(h)+\eps/2$ from ``the
+uniform convergence property of each $\cH_n$ \ldots\ with probability of
+more than $1-\delta$'' as if it were a second event; read that way one
+would need a union bound and would end with confidence $1-2\delta$. As the
+proof above shows, the inequality already holds on the single event $E$ of
+\cref{thm:ch7-srm-bound}, so the stated confidence $1-\delta$ is correct.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:ch7-union}]
+Immediate from \cref{thm:ch7-srm}: the SRM rule with
+$w(n)=6/(\pi^2n^2)$ nonuniformly learns $\cH$.
+\end{proof}
+
+The particular weights play no role in the argument beyond $\sum_nw(n)\le1$
+and $w(n(h))>0$.
+
+\begin{corollary}[General weights]\label{cor:ch7-general-w}
+In the setting of \cref{thm:ch7-srm} let $w$ be any weight function with
+$w(n)>0$ for all $n$. Then the SRM rule for $w$ nonuniformly learns $\cH$
+with
+$\mNUL(\eps,\delta,h)\le\ChSevenmUCn{n(h)}\bigl(\eps/2,\,w(n(h))\delta\bigr)$.
+\end{corollary}
+
+\begin{proof}
+(Proof supplied; the book states the theorem only for
+$w(n)=6/(\pi^2n^2)$.) The proof of \cref{thm:ch7-srm} used only
+\cref{thm:ch7-srm-bound}, valid for every weight function, and
+$w(n(h))\delta\in(0,1)$.
+\end{proof}
+
+\begin{example}[SRM over finite classes, by numbers]\label{ex:ch7-srm-table}
+Let $\cH=\bigcup_n\cH_n$ with each $\cH_n$ finite and a loss with values in
+$[0,1]$. By the finite-class uniform convergence bound of Chapter~4,
+$\ChSevenmUCn{n}(\eps,\delta)\le\bigl\lceil\log(2\abs{\cH_n}/\delta)/(2\eps^2)\bigr\rceil$,
+so we may take
+\[
+  \eps_n(m,\delta)=\sqrt{\frac{\log(2\abs{\cH_n}/\delta)}{2m}},
+  \qquad
+  \eps_n\bigl(m,w(n)\delta\bigr)
+  =\sqrt{\frac{\log(2\abs{\cH_n})+\log\frac{1}{w(n)}+\log\frac1\delta}{2m}} .
+\]
+Take $\abs{\cH_n}=10^n$, $w(n)=6/(\pi^2n^2)$, $m=2000$, $\delta=0.05$, and
+suppose the empirical risk minimisers $h_n\in\cH_n$ for $n=2,3,10$ have
+empirical risks $0.21$, $0.09$, $0.07$ (and $n(h_n)=n$):
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $\LS(h_n)$ & $\log\frac{2\abs{\cH_n}}{w(n)\delta}$ & penalty & SRM objective \\
+\midrule
+2 & 0.21 & 10.18 & 0.0504 & 0.2604 \\
+3 & 0.09 & 13.29 & 0.0576 & 0.1476 \\
+10 & 0.07 & 31.82 & 0.0892 & 0.1592 \\
+\bottomrule
+\end{tabular}
+\end{center}
+ERM over $\cH_{10}$ returns $h_{10}$ (lowest empirical risk); among these
+three candidates SRM returns $h_3$, whose guaranteed true risk $0.1476$ is
+the smallest.
+\end{example}
+
+\subsubsection{The cost of nonuniformity; No-Free-Lunch for nonuniform learning}
+
+\begin{remark}[No-Free-Lunch for nonuniform learnability; book Remark 7.2]
+Every countable union of classes of finite VC-dimension is nonuniformly
+learnable. However, for any infinite domain $\cX$ the class of \emph{all}
+binary-valued functions on $\cX$ is not a countable union of classes of
+finite VC-dimension; the book leaves this as a nontrivial exercise
+(\cref{exr:ch7-b5}). By \cref{thm:ch7-char} it follows that, whenever the
+domain is infinite, no nonuniform learner exists for the class of all
+deterministic binary classifiers---a No-Free-Lunch statement for nonuniform
+learning. (For each single classifier $h$ there is of course a trivial
+learner: ERM over the class $\{h\}$.)
+\end{remark}
+
+It is instructive to compare \cref{thm:ch7-srm} with agnostic PAC learning
+of one specific $\cH_n$. The nonuniform learner has weaker prior knowledge:
+it searches all of $\cH$ instead of the single $\cH_n$ containing the
+target. The price is extra sample complexity for competing with a given
+$h\in\cH_n$.
+
+\begin{proposition}[Cost of nonuniformity]\label{prop:ch7-cost}
+Consider binary classification with the 0--1 loss, and assume
+$\VCdim(\cH_n)=n$ and (in the notation of the quantitative fundamental
+theorem of Chapter~6, with $C$ its constant)
+$\ChSevenmUCn{n}(\eps,\delta)=C\,\frac{n+\log(1/\delta)}{\eps^2}$. Then for
+$h$ with $n(h)=n$ the bound \eqref{eq:ch7-srm-rate} exceeds the sample size
+$\ChSevenmUCn{n}(\eps/2,\delta)$ by
+\[
+  \ChSevenmUCn{n}\!\Bigl(\eps/2,\frac{6\delta}{(\pi n)^2}\Bigr)
+  -\ChSevenmUCn{n}(\eps/2,\delta)
+  =4C\,\frac{\log(\pi^2n^2/6)}{\eps^2}
+  \ \le\ 4C\,\frac{2\log(2n)}{\eps^2}.
+\]
+\end{proposition}
+
+\begin{proof}
+(The book calls this ``a straightforward calculation''; details supplied.)
+With $\eps/2$ in place of $\eps$ the factor $1/\eps^2$ becomes $4/\eps^2$,
+and $\log\bigl((\pi n)^2/(6\delta)\bigr)=\log(1/\delta)+\log(\pi^2n^2/6)$.
+Subtracting, the terms $4C(n+\log(1/\delta))/\eps^2$ cancel and
+$4C\log(\pi^2n^2/6)/\eps^2$ remains. Finally
+$\log(\pi^2n^2/6)=2\log n+\log(\pi^2/6)\le2\log n+2\log2=2\log(2n)$ because
+$\pi^2/6\approx1.645<4$.
+\end{proof}
+
+So relaxing the prior knowledge from ``the target is in this $\cH_n$'' to
+``the target is somewhere in $\bigcup_n\cH_n$'' costs a number of extra
+examples proportional to the \emph{logarithm of the index} of the first
+class containing the competitor (for $n=10$:
+$\log(\pi^2n^2/6)=5.10$ against the bound $2\log(2n)=5.99$; for $n=100$:
+$9.71$ against $10.60$). The cost grows with the index, which reflects the
+value of knowing a good priority order on the hypotheses of $\cH$. (The book
+writes the left-hand side as $\mNUL(\eps,\delta,h)-\ChSevenmUCn{n}(\eps/2,\delta)$;
+since \eqref{eq:ch7-srm-rate} is only an upper bound on $\mNUL$, the
+difference of the two \emph{bounds} is what is computed.)
+
+% ----------------------------------------------------------------------
+\subsection{Minimum description length and Occam's razor (Section 7.3)}
+\label{sec:ch7-mdl}
+
+Let $\cH$ be a \emph{countable} class. Enumerate it as
+$\cH=\{h_n:n\in\N\}$ and view it as the countable union of the singleton
+classes $\cH_n=\{h_n\}$. A singleton has the uniform convergence property by
+Hoeffding's inequality.
+
+\begin{lemma}[Hoeffding's inequality; book Lemma 4.5 / Lemma B.4]\label{lem:ch7-hoeffding}
+Let $\theta_1,\dots,\theta_m$ be i.i.d.\ random variables with
+$\E[\theta_i]=\mu$ and $\Prob[a\le\theta_i\le b]=1$. Then for every
+$\eps>0$,
+\[
+  \Prob\Bigl[\,\Bigl\lvert\frac1m\sum_{i=1}^m\theta_i-\mu\Bigr\rvert>\eps\Bigr]
+  \le2\exp\bigl(-2m\eps^2/(b-a)^2\bigr).
+\]
+\end{lemma}
+
+\begin{proposition}[Rate for a single hypothesis]\label{prop:ch7-singleton}
+Let the loss take values in $[0,1]$ and let $h$ be a fixed hypothesis. Then
+$\{h\}$ has the uniform convergence property with
+$m^{\mathrm{UC}}_{\{h\}}(\eps,\delta)\le\bigl\lceil\frac{\log(2/\delta)}{2\eps^2}\bigr\rceil$,
+and correspondingly one may take in \eqref{eq:ch7-epsn}
+\[
+  \eps_n(m,\delta)=\sqrt{\frac{\log(2/\delta)}{2m}} ,
+\]
+i.e.\ for every $m$, $\delta\in(0,1)$ and $\cD$, with probability at least
+$1-\delta$ over $S\sim\cD^m$,
+$\abs{\LD(h)-\LS(h)}\le\sqrt{\log(2/\delta)/(2m)}$.
+\end{proposition}
+
+\begin{proof}
+Apply \cref{lem:ch7-hoeffding} to $\theta_i=\ell(h,z_i)\in[0,1]$, whose mean
+is $\LD(h)$ and whose average is $\LS(h)$:
+$\Prob[\abs{\LS(h)-\LD(h)}>\eps]\le2e^{-2m\eps^2}$. The right-hand side is
+at most $\delta$ iff $m\ge\log(2/\delta)/(2\eps^2)$, equivalently iff
+$\eps\ge\sqrt{\log(2/\delta)/(2m)}$.
+\end{proof}
+
+Substituting into \cref{alg:ch7-srm}, the SRM rule for a countable class
+becomes
+\[
+  \argmin_{h_n\in\cH}\Bigl[\LS(h_n)+\sqrt{\frac{-\log(w(n))+\log(2/\delta)}{2m}}\,\Bigr],
+\]
+or, regarding $w$ as a function $w:\cH\to[0,1]$ with
+$\sum_{h\in\cH}w(h)\le1$,
+\begin{equation}\label{eq:ch7-srm-countable}
+  \argmin_{h\in\cH}\Bigl[\LS(h)+\sqrt{\frac{-\log(w(h))+\log(2/\delta)}{2m}}\,\Bigr].
+\end{equation}
+Here the prior knowledge is carried entirely by the weights: hypotheses
+believed more likely to be correct get larger weights and are preferred by
+the rule. A convenient way to produce weights is through descriptions.
+
+\begin{definition}[Description language, prefix-free]\label{def:ch7-language}
+Fix a finite alphabet $\Sigma$; for concreteness $\Sigma=\zo$. A
+\emph{string} is a finite sequence of symbols of $\Sigma$, e.g.\
+$\ChSevenstr=(0,1,1,1,0)$; $\ChSevenlen{\ChSevenstr}$ denotes its length
+(here $5$) and $\Sigma^*$ the set of all finite strings. A
+\emph{description language} for $\cH$ is a function $d:\cH\to\Sigma^*$;
+$d(h)$ is ``the description of $h$'' and its length is written
+$\ChSevenlen{h}$. The language is \emph{prefix-free} if for all distinct
+$h,h'\in\cH$ the string $d(h)$ is not a prefix of $d(h')$, i.e.\ $d(h)$ is
+never exactly the first $\ChSevenlen{h}$ symbols of a longer (or equal)
+string $d(h')$. A set $\ChSevenS\subseteq\zo^*$ is prefix-free if no member
+is a prefix of another member.
+\end{definition}
+
+In particular a prefix-free language is injective. The description language
+may be English, a programming language, or a family of mathematical
+formulas, as long as descriptions are finite strings over a fixed finite
+alphabet.
+
+\begin{lemma}[Kraft's inequality; book Lemma 7.6]\label{lem:ch7-kraft}
+If $\ChSevenS\subseteq\zo^*$ is a prefix-free set of strings, then
+\[
+  \sum_{\ChSevenstr\in\ChSevenS}\frac{1}{2^{\ChSevenlen{\ChSevenstr}}}\le1 .
+\]
+\end{lemma}
+
+\begin{proof}
+Define a random experiment: toss an unbiased coin with faces $0$ and $1$
+repeatedly, and stop the first time the sequence of outcomes so far is a
+member of $\ChSevenS$ (possibly never). For $\ChSevenstr\in\ChSevenS$ let
+$P(\ChSevenstr)$ be the probability that the experiment stops with outcome
+sequence exactly $\ChSevenstr$.
+
+We claim $P(\ChSevenstr)=2^{-\ChSevenlen{\ChSevenstr}}$. Let $F_{\ChSevenstr}$
+be the event that the first $\ChSevenlen{\ChSevenstr}$ tosses spell
+$\ChSevenstr$; it has probability $2^{-\ChSevenlen{\ChSevenstr}}$. On
+$F_{\ChSevenstr}$ the experiment cannot have stopped earlier: stopping after
+$k<\ChSevenlen{\ChSevenstr}$ tosses would mean that the first $k$ symbols of
+$\ChSevenstr$ form a member of $\ChSevenS$, a proper prefix of
+$\ChSevenstr$, contradicting prefix-freeness. Hence on $F_{\ChSevenstr}$ the
+experiment stops exactly at $\ChSevenstr$, and conversely stopping at
+$\ChSevenstr$ implies $F_{\ChSevenstr}$. So ``stop at $\ChSevenstr$''
+$=F_{\ChSevenstr}$.
+
+The events ``stop at $\ChSevenstr$'', $\ChSevenstr\in\ChSevenS$, are
+pairwise disjoint (the experiment stops at most once, with one outcome
+sequence), and $\ChSevenS$ is countable as a subset of $\zo^*$. Therefore
+$\sum_{\ChSevenstr\in\ChSevenS}2^{-\ChSevenlen{\ChSevenstr}}
+=\sum_{\ChSevenstr\in\ChSevenS}P(\ChSevenstr)
+=\Prob[\text{the experiment stops}]\le1$.
+\end{proof}
+
+\begin{example}[Kraft sums]\label{ex:ch7-kraft}
+$\ChSevenS=\{0,10,110,111\}$ is prefix-free and
+$\tfrac12+\tfrac14+\tfrac18+\tfrac18=1$: the coin experiment always stops
+within three tosses. Removing $111$ gives sum $\tfrac78$; the missing
+$\tfrac18$ is the probability of tossing $1,1,1$, after which the experiment
+never stops. Conversely, no prefix-free set of binary strings has lengths
+$(1,2,2,2)$, since $\tfrac12+3\cdot\tfrac14=\tfrac54>1$. The set
+$\{0,01,11\}$ has Kraft sum $1$ but is not prefix-free ($0$ is a prefix of
+$01$): the inequality is necessary, not sufficient, for a given set.
+\end{example}
+
+By Kraft's inequality every prefix-free description language
+$d:\cH\to\zo^*$ yields a weight function over $\cH$, namely
+\[
+  w(h)=\frac{1}{2^{\ChSevenlen{h}}},\qquad
+  \sum_{h\in\cH}w(h)=\sum_{\ChSevenstr\in d(\cH)}2^{-\ChSevenlen{\ChSevenstr}}\le1,
+\]
+where the equality uses injectivity of $d$ and the inequality is
+\cref{lem:ch7-kraft} for the prefix-free set $d(\cH)$. (A class admitting a
+description language into $\zo^*$ that is injective is automatically
+countable.)
+
+\begin{theorem}[MDL bound; book Theorem 7.7]\label{thm:ch7-mdl}
+Let $\cH$ be a hypothesis class and let $d:\cH\to\zo^*$ be a prefix-free
+description language for $\cH$. Then for every sample size $m$, every
+confidence parameter $\delta>0$ and every probability distribution $\cD$,
+with probability greater than $1-\delta$ over the choice of $S\sim\cD^m$,
+\begin{equation}\label{eq:ch7-mdl}
+  \forall h\in\cH,\qquad
+  \LD(h)\le\LS(h)+\sqrt{\frac{\ChSevenlen{h}+\ln(2/\delta)}{2m}},
+\end{equation}
+where $\ChSevenlen{h}$ is the length of $d(h)$. (The loss is assumed to take
+values in $[0,1]$.)
+\end{theorem}
+
+\begin{proof}
+View $\cH$ as the union of the singletons $\{h\}$ with weights
+$w(h)=2^{-\ChSevenlen{h}}$, which sum to at most $1$ by Kraft's inequality.
+\Cref{thm:ch7-srm-bound} with the rate
+$\eps_n(m,\delta)=\sqrt{\ln(2/\delta)/(2m)}$ of \cref{prop:ch7-singleton}
+gives, with probability at least $1-\delta$, for all $h\in\cH$,
+\[
+  \LD(h)\le\LS(h)+\sqrt{\frac{\ln\bigl(2/(w(h)\delta)\bigr)}{2m}}
+  =\LS(h)+\sqrt{\frac{\ChSevenlen{h}\ln2+\ln(2/\delta)}{2m}},
+\]
+since $\ln(1/w(h))=\ln(2^{\ChSevenlen{h}})=\ChSevenlen{h}\ln2$. As
+$\ln2<1$, $\ChSevenlen{h}\ln2\le\ChSevenlen{h}$, which gives
+\eqref{eq:ch7-mdl}.
+\end{proof}
+
+As with \cref{thm:ch7-srm-bound}, the bound suggests a learning rule: given
+$S$, pick the hypothesis minimising the right-hand side of
+\eqref{eq:ch7-mdl}, trading empirical risk against description length.
+
+\begin{algorithm}[htbp]
+\caption{Minimum Description Length, \fn{MDL} (Section~7.3)}
+\label{alg:ch7-mdl}
+\begin{algorithmic}[1]
+\Require prior knowledge: a countable class $\cH$ described by a prefix-free
+         language over $\zo$; for $h\in\cH$, $\ChSevenlen{h}$ is the length
+         of the representation of $h$
+\Require training set $S\sim\cD^m$; confidence $\delta$
+\Ensure a hypothesis $h\in\cH$
+\State \Return
+  $h\in\argmin_{h\in\cH}\Bigl[\LS(h)+\sqrt{\dfrac{\ChSevenlen{h}+\ln(2/\delta)}{2m}}\,\Bigr]$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{corollary}[MDL is a nonuniform learner]\label{cor:ch7-mdl-nul}
+Under the assumptions of \cref{thm:ch7-mdl}, the SRM rule
+\eqref{eq:ch7-srm-countable} with $w(h)=2^{-\ChSevenlen{h}}$ nonuniformly
+learns $\cH$ with
+\[
+  \mNUL(\eps,\delta,h)\le
+  \Bigl\lceil\frac{2\bigl(\ChSevenlen{h}\ln2+\ln(2/\delta)\bigr)}{\eps^2}\Bigr\rceil ,
+\]
+and the MDL rule of \cref{alg:ch7-mdl} does so with
+$\mNUL(\eps,\delta,h)\le\bigl\lceil2(\ChSevenlen{h}+\ln(2/\delta))/\eps^2\bigr\rceil$.
+\end{corollary}
+
+\begin{proof}
+(Proof supplied; the book notes only in its summary that such classes are
+nonuniformly learnable by MDL.) For the first rule apply
+\cref{cor:ch7-general-w} with the singleton rate of
+\cref{prop:ch7-singleton}:
+$m^{\mathrm{UC}}_{\{h\}}(\eps/2,w(h)\delta)\le\lceil2\ln(2/(w(h)\delta))/\eps^2\rceil$.
+For the MDL rule repeat the proof of \cref{thm:ch7-srm} with the penalty
+$p(h)=\sqrt{(\ChSevenlen{h}+\ln(2/\delta))/(2m)}$: on the event of
+\cref{thm:ch7-mdl}'s proof, $\abs{\LD(h')-\LS(h')}\le p(h')$ for all $h'$,
+so $\LD(A(S))\le\LS(A(S))+p(A(S))\le\LS(h)+p(h)\le\LD(h)+2p(h)$, and
+$2p(h)\le\eps$ iff $m\ge2(\ChSevenlen{h}+\ln(2/\delta))/\eps^2$.
+\end{proof}
+
+\begin{example}[Programs as hypotheses; book Example 7.3]\label{ex:ch7-programs}
+Let $\cH$ be the class of all predictors that can be implemented in some
+programming language, say C++. Represent each program by the binary string
+produced by running a compression utility such as \texttt{gzip} on its
+source; the book takes this to give a prefix-free description language over
+$\zo$ (any injective encoding can be made prefix-free at small cost, see
+\cref{exr:ch7-elias}). Then $\ChSevenlen{h}$ is the length in bits of the
+compressed program for $h$, and \cref{thm:ch7-mdl} bounds the true risk of
+\emph{every} program in terms of its training error and its compressed size.
+\end{example}
+
+\begin{example}[The MDL bound by numbers]\label{ex:ch7-mdl-numbers}
+Take $\delta=0.05$, so $\ln(2/\delta)=\ln40=3.689$.
+\begin{enumerate}[label=(\roman*)]
+\item A hypothesis with a $100$-bit description and $m=10\,000$ examples:
+  the penalty in \eqref{eq:ch7-mdl} is
+  $\sqrt{(100+3.689)/20\,000}=0.0720$. (With the sharper
+  $\ChSevenlen{h}\ln2$ in place of $\ChSevenlen{h}$ it is $0.0604$.)
+\item Sample sizes from \cref{cor:ch7-mdl-nul} (first bound) to be
+  $\eps=0.1$-competitive with a hypothesis of description length
+  $\ChSevenlen{h}$:
+  $\lceil200(\ChSevenlen{h}\ln2+3.689)\rceil=2\,125$, $14\,601$,
+  $139\,368$ for $\ChSevenlen{h}=10$, $100$, $1000$. The sample size is
+  affine in the description length of the competitor.
+\end{enumerate}
+\end{example}
+
+\subsubsection{Occam's razor (Section 7.3.1)}
+
+\Cref{thm:ch7-mdl} says that of two hypotheses with the same empirical risk,
+the one with the shorter description has the smaller guaranteed true risk.
+This can be read as a version of \emph{Occam's razor}, the principle
+attributed to the 14th-century English logician William of Ockham:
+\begin{quote}
+\emph{A short explanation (a hypothesis of short description length) tends
+to be more valid than a long explanation.}
+\end{quote}
+The inequality \eqref{eq:ch7-mdl} quantifies it: the more complex $h$ is, in
+the sense of having a longer description, the larger the sample it must fit
+before a small $\LS(h)$ guarantees a small $\LD(h)$.
+
+\begin{example}[Short versus long explanation]\label{ex:ch7-occam}
+With $m=5000$ and $\delta=0.05$, a hypothesis $h'$ with
+$\ChSevenlen{h'}=10$ has penalty $\sqrt{13.689/10\,000}=0.0370$, while $h$
+with $\ChSevenlen{h}=1000$ has penalty $\sqrt{1003.689/10\,000}=0.3168$. If
+both have empirical risk $0.05$, the guarantees are $\LD(h')\le0.087$ and
+$\LD(h)\le0.367$. For comparison, a single hypothesis fixed before seeing
+the data (\cref{prop:ch7-singleton}) has penalty $\sqrt{3.689/10\,000}=0.0192$.
+\end{example}
+
+\begin{remark}[Where is the catch?]
+The argument seems to prove too much. Complexity is measured here in an
+\emph{arbitrary} abstract description language, not in the natural language
+in which Occam's razor is usually invoked. If $\ChSevenlen{h'}$ is much
+smaller than $\ChSevenlen{h}$ and both fit $S$ equally well, the bound
+favours $h'$; but another language might give $h$ a description of length
+$3$ and $h'$ one of length $100\,000$, and then the bound favours
+$h$---for the very same pair of hypotheses.
+
+The resolution is that there is no inherent difference in generalisability
+between hypotheses. What matters is the \emph{order of dependence} between
+the choice of language (equivalently, of weights) and the training set.
+Hoeffding's bound already says that a single hypothesis committed to
+\emph{before} seeing the data satisfies
+$\LD(h)\le\LS(h)+\sqrt{\ln(2/\delta)/(2m)}$ with probability at least
+$1-\delta$. Choosing a description language is a weaker form of commitment:
+instead of committing to one hypothesis we spread the commitment (the
+confidence budget $\delta$) over many, in proportions $2^{-\ChSevenlen{h}}$.
+As long as this is done independently of the training sample, the bound
+holds; and just as the single hypothesis to be evaluated on a sample may be
+arbitrary, so may the description language. A language chosen \emph{after}
+looking at $S$ voids the guarantee.
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{Other notions of learnability: consistency (Section 7.4)}
+
+Learnability can be relaxed further by letting the sample size depend not
+only on $\eps$, $\delta$ and $h$ but also on the data-generating
+distribution $\cD$.
+
+\begin{definition}[Consistency; book Definition 7.8]\label{def:ch7-consistency}
+Let $\cZ$ be a domain set, let $\mathcal{P}$ be a set of probability
+distributions over $\cZ$, and let $\cH$ be a hypothesis class. A learning
+rule $A$ is \emph{consistent} with respect to $\cH$ and $\mathcal{P}$ if
+there exists a function
+$\ChSevenmCON:(0,1)^2\times\cH\times\mathcal{P}\to\N$ such that, for every
+$\eps,\delta\in(0,1)$, every $h\in\cH$ and every $\cD\in\mathcal{P}$, if
+$m\ge\ChSevenmCON(\eps,\delta,h,\cD)$ then with probability at least
+$1-\delta$ over the choice of $S\sim\cD^m$,
+\[
+  \LD(A(S))\le\LD(h)+\eps .
+\]
+If $\mathcal{P}$ is the set of all distributions, $A$ is \emph{universally
+consistent} with respect to $\cH$.
+\end{definition}
+
+\begin{remark}
+Slip in the book: in Definition~7.8 (p.~92) the condition is printed as
+``$m\ge\mNUL(\eps,\delta,h,\cD)$''; the function just introduced is
+$\ChSevenmCON$, and that is what is meant. Two footnotes of the book: in the
+literature consistency is often defined through convergence in probability
+(weak consistency) or almost surely (strong consistency); and ``all
+distributions'' means all probability distributions on a fixed
+$\sigma$-algebra on $\cZ$ (those whose family of measurable sets contains
+it).
+\end{remark}
+
+\begin{proposition}[Nonuniform implies consistent]\label{prop:ch7-nul-con}
+If $A$ nonuniformly learns $\cH$, then $A$ is universally consistent with
+respect to $\cH$.
+\end{proposition}
+
+\begin{proof}
+(Proof supplied; the book calls this clear.) Put
+$\ChSevenmCON(\eps,\delta,h,\cD):=\mNUL(\eps,\delta,h)$, which does not
+depend on $\cD$; \cref{def:ch7-nul} then gives \cref{def:ch7-consistency}
+for every $\cD$.
+\end{proof}
+
+The relaxation is strict: there are consistent rules that are not nonuniform
+learners, the standard one being \ChSevenMem.
+
+\begin{algorithm}[htbp]
+\caption{\ChSevenMem{} (book Example 7.4)}
+\label{alg:ch7-memorize}
+\begin{algorithmic}[1]
+\Require training set $S=((x_1,y_1),\dots,(x_m,y_m))$; a fixed default label
+         $y_0\in\cY$; a test point $x\in\cX$
+\Ensure a predicted label for $x$
+\If{$x\notin\{x_1,\dots,x_m\}$}
+  \State \Return $y_0$ \Comment{no labelled instance of $x$ in the sample}
+\Else
+  \State \Return the majority label among $\{y_i:\ x_i=x\}$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{example}[\ChSevenMem; book Example 7.4]\label{ex:ch7-memorize}
+The rule of \cref{alg:ch7-memorize} memorises the training examples and
+predicts, for a test point $x$, the majority label among the copies of $x$
+in the sample, or a fixed default label if $x$ was not seen. The book states
+(and proves through \cref{exr:ch7-b6}) that \ChSevenMem{} is universally
+consistent for every countable domain $\cX$ and finite label set $\cY$,
+with respect to the 0--1 loss and the class of \emph{all} functions from
+$\cX$ to $\cY$. In particular it is universally consistent for the class of
+all binary classifiers over $\N$, which by the remark in
+\cref{sec:ch7-srm} is not nonuniformly learnable; so consistency is strictly
+weaker than nonuniform learnability.
+\end{example}
+
+It is not obvious that \ChSevenMem{} deserves to be called a \emph{learner}:
+it does not generalise at all, in the sense of using observed data to
+predict labels of unseen instances. That it is nevertheless consistent for
+the class of all functions on any countable domain casts doubt on the value
+of consistency guarantees. Moreover, the ``bad learner'' that overfitted in
+Chapter~2 (predict the memorised label on training points and a default
+elsewhere) is exactly \ChSevenMem.
+
+% ----------------------------------------------------------------------
+\subsection{Discussing the different notions of learnability (Section 7.5)}
+
+We now have three notions, each a strict relaxation of the previous one:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Notion & Sample size depends on & Generic rule \\
+\midrule
+(agnostic) PAC & $\eps,\delta$ & ERM \\
+nonuniform & $\eps,\delta,h$ & SRM / MDL \\
+consistency & $\eps,\delta,h,\cD$ & none (\ChSevenMem{} qualifies) \\
+\bottomrule
+\end{tabular}
+\end{center}
+The usefulness of a definition depends on what it is needed for; the book
+weighs the three against four possible goals.
+
+\paragraph{What is the risk of the learned hypothesis?}
+PAC learning and nonuniform learning both come with an upper bound on the
+true risk of the output in terms of its empirical risk (uniform convergence;
+\cref{thm:ch7-srm-bound}). Consistency gives no such bound. One can,
+however, always estimate the risk of the output on a held-out validation set
+(Chapter~11 of the book).
+
+\paragraph{How many examples are required to be as good as the best hypothesis in $\cH$?}
+Only PAC learning answers this in advance, by $\mH(\eps,\delta)$. For a
+nonuniform learner the number depends on the (unknown) best hypothesis in
+$\cH$, and for a consistent rule it depends in addition on the unknown
+distribution. In this respect PAC learnability is the only useful
+definition. On the other hand, a small estimation error does not make the
+risk small if $\cH$ has a large approximation error: to the question ``how
+many examples are needed to be as good as the Bayes optimal predictor?''
+even PAC guarantees give no crisp answer. The usefulness of PAC learning
+rests on the quality of the prior knowledge.
+
+PAC guarantees also tell us what to do when the learned hypothesis has large
+risk: the estimation error can be bounded, so the remainder is approximation
+error, and if that is large a different class should be tried. Similarly,
+when a nonuniform learner fails one can try a different weight function
+over (subsets of) hypotheses. When a merely consistent rule fails, we cannot
+tell whether estimation or approximation error is to blame, and even if we
+knew it was estimation error we would not know how many more examples would
+make it small.
+
+\paragraph{How to learn? How to express prior knowledge?}
+Perhaps the most useful output of the theory is an answer to ``how to
+learn''. PAC learning shows (via No-Free-Lunch) that prior knowledge is
+necessary, gives a crisp way to encode it---choose $\cH$---and then a
+generic rule, ERM. Nonuniform learnability likewise gives a crisp encoding
+---weights over (subsets of) hypotheses of $\cH$---and a generic rule, SRM.
+SRM is also suited to \emph{model selection}, where prior knowledge is
+partial.
+
+\begin{example}[Choosing a polynomial degree by SRM]\label{ex:ch7-degree}
+Consider fitting a one-dimensional polynomial $h:\R\to\R$ to data, the
+prior knowledge being ``some polynomial is good'' without knowing which
+degree $d$. A small degree may fit badly (large approximation error); a
+large degree may overfit (large estimation error). The book's figure shows
+the same training set of about ten points fitted by polynomials of degree
+$2$, $3$ and $10$: the degree-2 curve misses the trend, the degree-3 curve
+follows it, and the degree-10 curve passes through every point while
+oscillating wildly between them. The empirical risk decreases as the degree
+grows, so ERM over polynomials of degree at most $10$ returns a degree-10
+polynomial and overfits, while ERM over degree at most $2$ underfits. SRM
+over the class of all polynomials, with sub-classes ordered by degree,
+returns a degree-3 polynomial, because the sum of its empirical risk and the
+bound on its estimation error is the smallest
+(\cref{ex:ch7-srm-table} carries out such a comparison with numbers). SRM
+thus selects the model on the basis of the data. The price, besides a
+slightly larger estimation error than PAC learning with the optimal degree
+known in advance (\cref{prop:ch7-cost}), is that the number of examples
+needed to compete with the best hypothesis in $\cH$ is not known in advance.
+\end{example}
+
+Consistency, by contrast, yields neither a natural learning paradigm nor a
+way to encode prior knowledge; often none is needed at all, as
+\ChSevenMem{} shows. This indicates that consistency is a very weak
+requirement.
+
+\paragraph{Which learning algorithm should we prefer?}
+One might argue that, weak as it is, consistency with respect to the class
+of \emph{all} functions from $\cX$ to $\cY$ is desirable: given enough
+examples, such a rule is as good as the Bayes optimal predictor, so of two
+algorithms the consistent one should be preferred. The book gives two
+objections. First, for most ``natural'' distributions the sample complexity
+of the consistent algorithm may be so large that in practice the guarantee
+never becomes effective. Second, consistency is cheap to add.
+
+\begin{remark}[Making any nonuniform learner consistent]
+Let $\cX$ be countable, $\cY$ finite and $\cH$ a class of functions
+$\cX\to\cY$ with a nonuniform learner. Modify it as follows: on receiving
+$S$, run the nonuniform learner and compute its bound on the true risk of
+the hypothesis it returns (e.g.\ the right-hand side of
+\eqref{eq:ch7-srm-nh}); if the bound is small enough, output that
+hypothesis, otherwise output the predictor given by \ChSevenMem. The book
+asserts (without proof) that the modified rule is consistent with respect
+to all functions from $\cX$ to $\cY$. Since any algorithm can be made
+consistent in this way, consistency alone is a poor reason to prefer one
+algorithm to another.
+\end{remark}
+
+\subsubsection{The No-Free-Lunch theorem revisited (Section 7.5.1)}
+
+The No-Free-Lunch theorem of Chapter~5 implies that no algorithm PAC-learns
+the class of all classifiers over an infinite domain, yet \ChSevenMem{} is
+consistent with respect to the class of all classifiers over a countably
+infinite domain. The two statements do not conflict because their
+quantifiers are in a different order. Let $\cX$ be countably infinite and
+$\cY=\{\pm1\}$.
+\begin{itemize}
+\item \emph{No-Free-Lunch.} For every algorithm $A$ and every training set
+  size $m$ there exist a distribution $\cD$ over $\cX$ and a labelling
+  function $h^\star:\cX\to\cY$ such that, on $m$ i.i.d.\ examples labelled
+  by $h^\star$, $A$ is likely to return a classifier with large error
+  (error at least $1/8$ with probability at least $1/7$):
+  \[
+    \forall A\ \ \forall m\ \ \exists\,(\cD,h^\star):\quad
+    \text{$A$ fails on $(\cD,h^\star)$ with $m$ examples.}
+  \]
+\item \emph{Consistency of \ChSevenMem.} For every distribution $\cD$ over
+  $\cX$ and every labelling function $h^\star:\cX\to\cY$ there is a
+  training set size $m$, depending on $\cD$ and $h^\star$ (and on
+  $\eps,\delta$), such that with at least $m$ examples \ChSevenMem{} is
+  likely to return a classifier with small error:
+  \[
+    \forall(\cD,h^\star)\ \ \exists m:\quad
+    \text{\ChSevenMem{} succeeds on $(\cD,h^\star)$ with $\ge m$ examples.}
+  \]
+\end{itemize}
+In No-Free-Lunch the sample size is fixed first and a bad pair
+$(\cD,h^\star)$ is then found for it; in a consistency guarantee the pair is
+fixed first and only then a sufficient sample size is found. Nonuniform
+learnability sits in between: $m$ may be chosen after $h^\star$ but before
+$\cD$.
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+Nonuniform learnability relaxes agnostic PAC learnability by letting the
+sample size depend on the competitor $h$; consistency relaxes it further by
+letting it depend on the distribution as well. Classes of infinite
+VC-dimension can thus be learnable in a weaker sense: a class of binary
+classifiers is nonuniformly learnable iff it is a countable union of classes
+of finite VC-dimension (\cref{thm:ch7-char}), and the SRM rule, which
+minimises empirical risk plus a weight-dependent bound on the estimation
+error, is a generic nonuniform learner (\cref{thm:ch7-srm-bound,thm:ch7-srm}),
+at a cost logarithmic in the index of the competitor's class
+(\cref{prop:ch7-cost}). For countable classes, weights $2^{-\ChSevenlen{h}}$
+from a prefix-free description language (Kraft, \cref{lem:ch7-kraft}) give
+the MDL rule and the bound of \cref{thm:ch7-mdl}, a formal counterpart of
+Occam's razor whose force comes from fixing the language before seeing the
+data. Consistency is so weak that \ChSevenMem{} achieves it, and it provides
+neither a risk bound, nor a sample size, nor a way to encode prior knowledge.
+
+A striking instance of MDL is the class of all predictors implementable in
+C++ (or any programming language), which is nonuniformly learnable. This
+class arguably contains everything one can hope to learn in practice, so why
+is this not the last chapter of the book? Because of \emph{computation}:
+implementing MDL over all programs means an exhaustive search over all
+programs. Even ERM over the programs of description length at most $1000$
+bits is a search over about $2^{1000}$ hypotheses---far more than the number
+of atoms in the visible universe---although, as the next example shows, the
+\emph{sample} complexity of that class is modest. Chapter~8 formalises the
+computational complexity of learning, and the second part of the book
+studies classes for which ERM or SRM can be implemented efficiently.
+
+\begin{example}[Sample versus computational cost of $1000$-bit programs]\label{ex:ch7-1000}
+Let $\cH$ consist of the hypotheses with prefix-free descriptions of length
+at most $1000$ bits. Each contributes at least $2^{-1000}$ to the Kraft sum,
+so $\abs{\cH}\le2^{1000}$ by \cref{lem:ch7-kraft}. The finite-class agnostic
+PAC bound of Chapter~4 gives
+\[
+  \mH(\eps,\delta)\le\Bigl\lceil\frac{2\log(2\abs{\cH}/\delta)}{\eps^2}\Bigr\rceil
+  \le\Bigl\lceil\frac{2\,(1000\log2+\log(2/\delta))}{\eps^2}\Bigr\rceil ,
+\]
+which for $\eps=0.1$, $\delta=0.01$ is
+$\lceil200\,(693.15+5.30)\rceil=139\,690$ examples. The book quotes the
+order of magnitude as $\frac{1000+\log(2/\delta)}{\eps^2}$ (constants
+dropped; about $1.0\times10^5$ for these values). The exhaustive ERM search,
+in contrast, takes time at least of order $2^{1000}\approx10^{301}$.
+\end{example}
+
+\paragraph{Bibliographic remarks.}
+The definition of nonuniform learnability is related to the Occam algorithms
+of Blumer, Ehrenfeucht, Haussler and Warmuth (1987). SRM is due to Vapnik and
+Chervonenkis (1974) and Vapnik (1995); MDL to Rissanen (1978, 1983), and
+their relation is discussed in Vapnik (1995). Both are closely related to
+\emph{regularisation} (e.g.\ Tikhonov, 1943), taken up in the second part of
+the book. Consistency of estimators goes back to Fisher (1922); the
+presentation here follows Steinwart and Christmann (2008), who also derive
+several no-free-lunch theorems.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+Book exercises (Section~7.8) come first, numbered as in the book; the
+additional exercises follow, those marked (H) intended to be worked by hand.
+
+\begin{exercise}[Book 7.1]\label{exr:ch7-b1}
+Prove that for any finite class $\cH$ and any description language
+$d:\cH\to\zo^*$, the VC-dimension of $\cH$ is at most
+$2\sup\{\ChSevenlen{d(h)}:h\in\cH\}$---the maximum description length of a
+predictor in $\cH$. Furthermore, if $d$ is a prefix-free description then
+$\VCdim(\cH)\le\sup\{\ChSevenlen{d(h)}:h\in\cH\}$.
+\end{exercise}
+
+\begin{exercise}[Book 7.2]\label{exr:ch7-b2}
+Let $\cH=\{h_n:n\in\N\}$ be an infinite countable hypothesis class for
+binary classification. Show that it is impossible to assign weights to the
+hypotheses in $\cH$ such that
+\begin{itemize}
+\item $\cH$ could be learnt nonuniformly using these weights; that is, the
+  weighting function $w:\cH\to[0,1]$ should satisfy the condition
+  $\sum_{h\in\cH}w(h)\le1$;
+\item the weights would be monotonically nondecreasing; that is, if $i<j$
+  then $w(h_i)\le w(h_j)$.
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}[Book 7.3]\label{exr:ch7-b3}
+\begin{itemize}
+\item Consider a hypothesis class $\cH=\bigcup_{n=1}^\infty\cH_n$, where for
+  every $n\in\N$, $\cH_n$ is finite. Find a weighting function
+  $w:\cH\to[0,1]$ such that $\sum_{h\in\cH}w(h)\le1$ and so that for all
+  $h\in\cH$, $w(h)$ is determined by $n(h)=\min\{n:h\in\cH_n\}$ and by
+  $\abs{\cH_{n(h)}}$.
+\item (*) Define such a function $w$ when for all $n$, $\cH_n$ is countable
+  (possibly infinite).
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}[Book 7.4]\label{exr:ch7-b4}
+Let $\cH$ be some hypothesis class. For any $h\in\cH$, let $\ChSevenlen{h}$
+denote the description length of $h$ according to some fixed description
+language. Consider the MDL learning paradigm in which the algorithm returns
+\[
+  h_S\in\argmin_{h\in\cH}\Bigl[\LS(h)+\sqrt{\frac{\ChSevenlen{h}+\ln(2/\delta)}{2m}}\,\Bigr],
+\]
+where $S$ is a sample of size $m$. For any $B>0$, let
+$\cH_B=\{h\in\cH:\ChSevenlen{h}\le B\}$, and define
+\[
+  h_B^*=\argmin_{h\in\cH_B}\LD(h).
+\]
+Prove a bound on $\LD(h_S)-\LD(h_B^*)$ in terms of $B$, the confidence
+parameter $\delta$, and the size of the training set $m$.
+\begin{itemize}
+\item Note: such bounds are known as \emph{oracle inequalities} in the
+  literature: we wish to estimate how good we are compared to a reference
+  classifier (or ``oracle'') $h_B^*$.
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}[Book 7.5]\label{exr:ch7-b5}
+In this question we wish to show a No-Free-Lunch result for nonuniform
+learnability: namely, that over any infinite domain, the class of \emph{all}
+functions is not learnable even under the relaxed nonuniform variation of
+learning.
+
+Recall that an algorithm $A$ \emph{nonuniformly learns} a hypothesis class
+$\cH$ if there exists a function $\mNUL:(0,1)^2\times\cH\to\N$ such that,
+for every $\eps,\delta\in(0,1)$ and for every $h\in\cH$, if
+$m\ge\mNUL(\eps,\delta,h)$ then for every distribution $\cD$, with
+probability of at least $1-\delta$ over the choice of $S\sim\cD^m$, it holds
+that
+\[
+  \LD(A(S))\le\LD(h)+\eps .
+\]
+If such an algorithm exists then we say that $\cH$ is \emph{nonuniformly
+learnable}.
+\begin{enumerate}
+\item Let $A$ be a nonuniform learner for a class $\cH$. For each $n\in\N$
+  define $\cH_n^A=\{h\in\cH:\mNUL(0.1,0.1,h)\le n\}$. Prove that each such
+  class $\cH_n^A$ has a finite VC-dimension.
+\item Prove that if a class $\cH$ is nonuniformly learnable then there are
+  classes $\cH_n$ so that $\cH=\bigcup_{n\in\N}\cH_n$ and, for every
+  $n\in\N$, $\VCdim(\cH_n)$ is finite.
+\item Let $\cH$ be a class that shatters an infinite set. Then, for every
+  sequence of classes $(\cH_n:n\in\N)$ such that
+  $\cH=\bigcup_{n\in\N}\cH_n$, there exists some $n$ for which
+  $\VCdim(\cH_n)=\infty$.
+
+  Hint: Given a class $\cH$ that shatters some infinite set $K$, and a
+  sequence of classes $(\cH_n:n\in\N)$, each having a finite VC-dimension,
+  start by defining subsets $K_n\subseteq K$ such that, for all $n$,
+  $\abs{K_n}>\VCdim(\cH_n)$ and for any $n\ne m$, $K_n\cap K_m=\emptyset$.
+  Now, pick for each such $K_n$ a function $f_n:K_n\to\zo$ so that no
+  $h\in\cH_n$ agrees with $f_n$ on the domain $K_n$. Finally, define
+  $f:\cX\to\zo$ by combining these $f_n$'s and prove that
+  $f\in\bigl(\cH\setminus\bigcup_{n\in\N}\cH_n\bigr)$.
+\item Construct a class $\cH_1$ of functions from the unit interval $[0,1]$
+  to $\zo$ that is nonuniformly learnable but not PAC learnable.
+\item Construct a class $\cH_2$ of functions from the unit interval $[0,1]$
+  to $\zo$ that is not nonuniformly learnable.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Book 7.6]\label{exr:ch7-b6}
+In this question we wish to show that the algorithm \ChSevenMem{} is a
+consistent learner for every class of (binary-valued) functions over any
+countable domain. Let $\cX$ be a countable domain and let $\cD$ be a
+probability distribution over $\cX$.
+\begin{enumerate}
+\item Let $\{x_i:i\in\N\}$ be an enumeration of the elements of $\cX$ so
+  that for all $i\le j$, $\cD(\{x_i\})\le\cD(\{x_j\})$. Prove that
+  \[
+    \lim_{n\to\infty}\sum_{i\ge n}\cD(\{x_i\})=0 .
+  \]
+\item Given any $\eps>0$ prove that there exists $\eps_{\cD}>0$ such that
+  \[
+    \cD\bigl(\{x\in\cX:\cD(\{x\})<\eps_{\cD}\}\bigr)<\eps .
+  \]
+\item Prove that for every $\eta>0$, if $n$ is such that
+  $\cD(\{x_i\})<\eta$ for all $i>n$, then for every $m\in\N$,
+  \[
+    \Prob_{S\sim\cD^m}\bigl[\exists x_i:\ (\cD(\{x_i\})>\eta\ \text{and}\ x_i\notin S)\bigr]
+    \le ne^{-\eta m}.
+  \]
+\item Conclude that if $\cX$ is countable then for every probability
+  distribution $\cD$ over $\cX$ there exists a function
+  $m_{\cD}:(0,1)\times(0,1)\to\N$ such that for every $\eps,\delta>0$, if
+  $m>m_{\cD}(\eps,\delta)$ then
+  \[
+    \Prob_{S\sim\cD^m}\bigl[\cD(\{x:x\notin S\})>\eps\bigr]<\delta .
+  \]
+\item Prove that \ChSevenMem{} is a consistent learner for every class of
+  (binary-valued) functions over any countable domain.
+\end{enumerate}
+\end{exercise}
+
+\begin{remark}
+Slip in the book: in part~1 of the book's Exercise~7.6 (p.~98) the
+enumeration is required to satisfy $\cD(\{x_i\})\le\cD(\{x_j\})$ for
+$i\le j$, i.e.\ to be \emph{nondecreasing} in probability. For infinite
+$\cX$ no such enumeration exists: a nondecreasing sequence of point masses
+with one positive term is not summable, and if all terms vanish the masses
+do not sum to $1$. The intended order is presumably nonincreasing,
+$\cD(\{x_i\})\ge\cD(\{x_j\})$ for $i\le j$ (which itself can only be
+arranged for the points of positive mass, when infinitely many of them
+exist). In fact none of the five parts needs any monotonicity: part~1 holds
+for every enumeration, and part~3 states its hypothesis on $n$ explicitly.
+\end{remark}
+
+% ---- additional exercises
+\begin{exercise}[H]\label{exr:ch7-h-kraft}
+For each multiset of lengths decide, using Kraft's inequality, whether a
+prefix-free set of binary strings with exactly these lengths can exist, and
+when the Kraft sum is at most $1$ construct one: (a) $(1,2,3,3)$;
+(b) $(2,2,2,3,3)$; (c) $(1,2,2,3)$; (d) $(1,3,3,3,4,4)$. For your code in
+(d), compute the probability that the coin-tossing experiment in the proof
+of \cref{lem:ch7-kraft} never stops, and list the shortest toss sequences
+after which stopping has become impossible.
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch7-h-mdl}
+A countable class is described by a prefix-free binary language. On a sample
+of size $m=20\,000$ three hypotheses have (description length, empirical
+0--1 risk) equal to $(8,\,0.120)$, $(60,\,0.070)$ and $(900,\,0.010)$.
+(a) With $\delta=0.01$, compute the right-hand side of \eqref{eq:ch7-mdl}
+for each and say which the MDL rule prefers among the three. (b) Repeat with
+$m=200\,000$, assuming the empirical risks stay the same. (c) For each of
+the three hypotheses compute the sample size given by
+\cref{cor:ch7-mdl-nul} (first bound) that guarantees $\eps=0.05$
+competitiveness with it at $\delta=0.01$.
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch7-h-srm}
+Let $\cH=\bigcup_{n\ge1}\cH_n$ with $\abs{\cH_n}=2^{n^2}$ and a loss in
+$[0,1]$. (a) Using the finite-class uniform convergence bound, write
+$\eps_n(m,w(n)\delta)$ explicitly for $w(n)=6/(\pi^2n^2)$ and for
+$w(n)=2^{-n}$. (b) For $m=5000$, $\delta=0.05$, tabulate both penalties for
+$n=1,\dots,6$. (c) The empirical risk minimisers of $\cH_1,\dots,\cH_6$ have
+empirical risks $0.30,0.22,0.15,0.13,0.12,0.115$. Which hypothesis does SRM
+return under each weighting, and what true-risk guarantee comes with it?
+(d) Using \cref{cor:ch7-general-w}, bound $\mNUL(0.1,0.05,h)$ for $h$ with
+$n(h)=4$ under each weighting.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch7-kraft-converse}
+Prove the converse of Kraft's inequality: if $\ell_1\le\ell_2\le\cdots$ is a
+finite or infinite sequence of positive integers with
+$\sum_i2^{-\ell_i}\le1$, then there is a prefix-free set
+$\{\ChSevenstr_1,\ChSevenstr_2,\dots\}\subseteq\zo^*$ with
+$\ChSevenlen{\ChSevenstr_i}=\ell_i$. (Assign strings greedily in order of
+increasing length and show, by tracking the total measure
+$\sum_{j<i}2^{-\ell_j}$ of the binary intervals already used, that a string
+of length $\ell_i$ with no previously chosen prefix always remains.)
+Conclude that every weight function $w:\cH\to[0,1]$ on a countable class
+with $\sum_hw(h)\le1$ and $w(h)>0$ is, up to a factor of $2$, of the form
+$2^{-\ChSevenlen{h}}$ for some prefix-free description language.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch7-elias}
+(a) For $n\in\N$ let $b(n)$ be the usual binary expansion of $n$ (leading
+bit $1$, length $\lfloor\log_2n\rfloor+1$), and let $d(n)$ be
+$\lfloor\log_2n\rfloor$ zeros followed by $b(n)$. Show that
+$\{d(n):n\in\N\}$ is prefix-free, compute its Kraft sum exactly, and compare
+the resulting weights $2^{-\ChSevenlen{d(n)}}$ with $6/(\pi^2n^2)$.
+(b) More generally, show that if $e:\cH\to\zo^*$ is any injective
+description language, then $h\mapsto d(\ChSevenlen{e(h)}+1)$ followed by
+$e(h)$ is a prefix-free description language whose lengths exceed those of
+$e$ by at most $2\log_2(\ChSevenlen{e(h)}+1)+1$. (c) State the bound that
+\cref{thm:ch7-mdl} then yields for the class of all C++ programs, with
+$\ChSevenlen{e(h)}$ the length in bits of the source code of $h$.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch7-finite-recover}
+Let $\cH$ be finite and the loss $[0,1]$-valued. (a) Apply
+\cref{thm:ch7-srm-bound} to the singletons of $\cH$ with uniform weights
+$w(h)=1/\abs{\cH}$ and show that the resulting bound is exactly the
+finite-class uniform convergence bound of Chapter~4, and that the SRM rule
+reduces to ERM. (b) Now let $w$ be an arbitrary weight function on $\cH$
+and let $h^\star\in\argmin_{h\in\cH}\LD(h)$. Show that the SRM rule
+\eqref{eq:ch7-srm-countable} needs fewer examples than the Chapter~4 bound
+for ERM to be $\eps$-competitive with $h^\star$ when
+$w(h^\star)>1/\abs{\cH}$, and more when $w(h^\star)<1/\abs{\cH}$; quantify
+the difference in terms of $\log\bigl(\abs{\cH}\,w(h^\star)\bigr)$.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch7-closure}
+Work with binary classification and the 0--1 loss. (a) Using
+\cref{thm:ch7-char}, show that a countable union of nonuniformly learnable
+classes is nonuniformly learnable. (b) Show directly, by running the proof
+of \cref{thm:ch7-srm-bound} with a doubly indexed family and weights
+$w(j,n)=w_1(j)\,w_2(n)$, that if $\cH=\bigcup_j\bigcup_n\cH_{j,n}$ with each
+$\cH_{j,n}$ uniformly convergent then an SRM rule learns $\cH$ nonuniformly,
+and give the resulting bound on $\mNUL(\eps,\delta,h)$. (c) Let $\cH$ be the
+class of all $h:\R\to\zo$ that are indicators of finite unions of intervals.
+Show that $\VCdim(\cH)=\infty$, exhibit a decomposition into classes of
+finite VC-dimension (computing the VC-dimension of each), and conclude that
+$\cH$ is nonuniformly learnable.
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch7-h-memorize}
+Let $\cX=\N$, let $\cD_k$ be uniform on $\{1,\dots,k\}$, let the labelling
+function be $h^\star\equiv1$, and run \ChSevenMem{} with default label $0$
+on $m$ examples. (a) Show that $L_{\cD_k}(\ChSevenMem(S))$ equals the
+fraction of $\{1,\dots,k\}$ not appearing in $S$, and that its expectation
+is $(1-1/k)^m$. (b) Compute the smallest $m$ for which this expectation is
+at most $0.05$ when $k=100$ and when $k=10^4$. (c) Use (a) and Markov's
+inequality applied to $1-L_{\cD_k}(\ChSevenMem(S))$ to show that for every
+fixed $m$ there is a $k$ with
+$\Prob[L_{\cD_k}(\ChSevenMem(S))\ge1/2]\ge1/2$, and explain why this shows
+that \ChSevenMem{} is not a nonuniform learner for any class containing
+$h^\star$, while not contradicting its universal consistency.
+\end{exercise}
+
+\begin{exercise}\label{exr:ch7-data-dependent}
+Show by an explicit construction that the MDL bound fails if the description
+language may depend on the sample. Let $\cX=\N$, let $\cD$ have uniform
+marginal on $\{1,\dots,2m\}$ with labels that are independent fair coin
+flips given $x$, and let $\cH$ be the (countable) class of all
+$h:\N\to\zo$ with finite support. Given $S$ of size $m$, describe a
+prefix-free language $d_S$ in which some $h_S$ with $\LS(h_S)=0$ has
+$\ChSevenlen{h_S}=1$; compute $\LD(h_S)$ and compare with the right-hand
+side of \eqref{eq:ch7-mdl}. Which step of the proof of \cref{thm:ch7-mdl}
+breaks?
+\end{exercise}

@@ -1,0 +1,1026 @@
+% ======================================================================
+\section{The Bias-Complexity Tradeoff (Chapter 5)}
+\label{sec:ch5}
+% ======================================================================
+
+% chapter-local macros (prefix ChFive to avoid collisions)
+\providecommand{\ChFiveApp}{\eps_{\mathrm{app}}}
+\providecommand{\ChFiveEst}{\eps_{\mathrm{est}}}
+\providecommand{\ChFiveBayes}{\eps_{\mathrm{Bayes}}}
+\providecommand{\ChFiveS}[2]{S_{#1}^{#2}}              % S_j^i : j-th sequence labelled by f_i
+\providecommand{\ChFiveDi}[1]{\cD_{#1}}
+\providecommand{\ChFiveLi}[1]{L_{\cD_{#1}}}
+\providecommand{\ChFiveFlip}{\sigma_r}
+
+Chapter~2 showed that unrestricted empirical risk minimisation can overfit,
+and cured this by restricting the search to a hypothesis class $\cH$ fixed
+before seeing the data. Choosing $\cH$ is a statement of \emph{prior
+knowledge}: a belief that some member of $\cH$ has low risk on the task at
+hand (for the papayas, that some axis-aligned rectangle in the
+colour--hardness plane predicts tastiness reasonably well). This chapter asks
+whether such prior knowledge is really needed, and what it costs.
+
+The first half shows that it is needed. A learning task is an unknown distribution $\cD$ over
+$\cX\times\cY$, and a \emph{universal learner} would be an algorithm $A$
+together with a sample size $m$ such that, for \emph{every} $\cD$, running $A$
+on $m$ i.i.d.\ examples returns a low-risk predictor with high probability.
+The No-Free-Lunch theorem (\cref{thm:ch5-nfl}) says that for binary
+classification no such learner exists: every learner has a task on which it
+fails although some other learner succeeds on that very task. Hence some
+prior knowledge on $\cD$ is unavoidable. The book lists three forms it can
+take: that $\cD$ belongs to a parametric family (its Chapter~24); that some
+$h$ in a fixed class $\cH$ has $\LD(h)=0$ (the PAC model's realizability
+assumption); or, more softly, that $\min_{h\in\cH}\LD(h)$ is small, which is
+what makes the agnostic PAC guarantee ``risk not much larger than
+$\min_{h\in\cH}\LD(h)$'' worth having.
+
+The second half studies the price of encoding prior knowledge as a hypothesis
+class. The risk of an $\ERM_\cH$ output splits into an \emph{approximation
+error} (the bias incurred by committing to $\cH$) and an \emph{estimation
+error} (the overfitting incurred because the empirical risk only estimates
+the true risk). Enlarging $\cH$ lowers the first and raises the second; this
+is the bias--complexity tradeoff of the chapter's title.
+
+Throughout this chapter, unless stated otherwise, $\cY=\zo$ and the loss is
+the 0--1 loss, so $\LD(h)=\Prob_{(x,y)\sim\cD}[h(x)\neq y]$. A \emph{learning
+algorithm} $A$ is any map taking a finite training sequence
+$S\in(\cX\times\zo)^m$ to a predictor $A(S):\cX\to\zo$.
+
+% ----------------------------------------------------------------------
+\subsection{The No-Free-Lunch theorem}
+
+\begin{theorem}[No-Free-Lunch; book Theorem 5.1]\label{thm:ch5-nfl}
+Let $A$ be any learning algorithm for the task of binary classification with
+respect to the 0--1 loss over a domain $\cX$. Let $m$ be any number smaller
+than $\abs{\cX}/2$, representing a training set size (so $m$ is a positive
+integer with $2m<\abs{\cX}$; $\cX$ may be infinite). Then there exists a
+distribution $\cD$ over $\cX\times\zo$ such that:
+\begin{enumerate}[label=\arabic*.]
+  \item there exists a function $f:\cX\to\zo$ with $\LD(f)=0$;
+  \item with probability at least $1/7$ over the choice of $S\sim\cD^m$ we
+        have $\LD(A(S))\ge 1/8$.
+\end{enumerate}
+\end{theorem}
+
+The theorem exhibits, for each learner, a task on which it fails; item~1 says
+the task is nevertheless easy for a learner with the right prior knowledge.
+Indeed $\ERM_\cH$ with $\cH=\{f\}$ always outputs $f$ and has zero risk, and
+more generally $\ERM_\cH$ succeeds for any sufficiently small finite class
+containing $f$; \cref{prop:ch5-other-learner} below makes ``sufficiently
+small'' precise. The quantifier order matters: the bad distribution is chosen
+\emph{after} the learner and the sample size, and it depends on both.
+
+The proof occupies the rest of this subsection. Its idea: take a set $C$ of
+$2m$ points. A learner that sees $m$ examples sees at most half of $C$ and
+has no information about the labels of the rest, since every labelling of the
+unseen points is consistent with what it saw. So some ``reality'' $f$
+contradicts whatever the learner predicts there. The formal argument turns
+``some reality'' into an average over all realities.
+
+\subsubsection{Two tools from Appendix B}
+
+\begin{lemma}[Markov's inequality; book (B.3)]\label{lem:ch5-markov}
+Let $Z$ be a nonnegative random variable with finite expectation. Then for
+every $a>0$,
+\[
+  \Prob[Z\ge a]\le\frac{\E[Z]}{a}.
+\]
+\end{lemma}
+
+\begin{proof}
+Pointwise, $Z\ge a\,\ind{Z\ge a}$: if $Z\ge a$ the right-hand side is $a\le
+Z$, otherwise it is $0\le Z$. Taking expectations gives
+$\E[Z]\ge a\,\Prob[Z\ge a]$; divide by $a>0$. (The book derives the same
+inequality from $\E[Z]=\int_0^\infty\Prob[Z\ge x]\dd x$, book (B.1), by
+bounding the integral below by $\int_0^a\Prob[Z\ge a]\dd x$, using that
+$x\mapsto\Prob[Z\ge x]$ is nonincreasing, book (B.2).)
+\end{proof}
+
+\begin{lemma}[Reverse Markov for bounded variables; book Lemma B.1]
+\label{lem:ch5-B1}
+Let $Z$ be a random variable that takes values in $[0,1]$, with $\E[Z]=\mu$.
+Then for every $a\in(0,1)$,
+\begin{equation}\label{eq:ch5-B1-first}
+  \Prob[Z>1-a]\ \ge\ \frac{\mu-(1-a)}{a},
+\end{equation}
+and consequently, for every $a\in(0,1)$,
+\begin{equation}\label{eq:ch5-B1-second}
+  \Prob[Z>a]\ \ge\ \frac{\mu-a}{1-a},
+  \qquad\text{and also}\qquad
+  \Prob[Z>a]\ \ge\ \mu-a .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $Y=1-Z$. Since $Z\le 1$, $Y$ is nonnegative, and $\E[Y]=1-\mu$. By
+\cref{lem:ch5-markov} applied to $Y$,
+\[
+  \Prob[Z\le 1-a]=\Prob[1-Z\ge a]=\Prob[Y\ge a]\le\frac{\E[Y]}{a}
+  =\frac{1-\mu}{a}.
+\]
+Taking complements,
+\[
+  \Prob[Z>1-a]=1-\Prob[Z\le1-a]\ \ge\ 1-\frac{1-\mu}{a}=\frac{a+\mu-1}{a},
+\]
+which is \eqref{eq:ch5-B1-first}. Replacing $a$ by $1-a$ (also in $(0,1)$)
+turns \eqref{eq:ch5-B1-first} into the first inequality of
+\eqref{eq:ch5-B1-second}. For the last one: if $\mu\ge a$ then
+$\mu-a\ge0$ and $0<1-a<1$, so $\frac{\mu-a}{1-a}\ge\mu-a$; if $\mu<a$ then
+$\mu-a<0\le\Prob[Z>a]$.
+\end{proof}
+
+\begin{remark}
+Slip in the book: Lemma~B.1 (p.~422) displays the chain
+$\Prob[Z>a]\ge\frac{\mu-a}{1-a}\ge\mu-a$ for every $a\in(0,1)$. The second
+inequality of the chain is false when $\mu<a$: a negative number divided by
+$1-a\in(0,1)$ becomes more negative (e.g.\ $\mu=0.1$, $a=0.5$ gives
+$-0.8\not\ge-0.4$). Both bounds on $\Prob[Z>a]$ are nevertheless true, as
+shown above; only the chain needs the proviso $\mu\ge a$. Nothing in this
+chapter is affected, since the lemma is used with $\mu\ge\frac14>a=\frac18$.
+\end{remark}
+
+The form in which the lemma enters the No-Free-Lunch proof is the following;
+it is the content of book Exercise~5.1 and is needed to complete the proof,
+so it is carried out here.
+
+\begin{corollary}[From expected risk to probable risk]\label{cor:ch5-exp-to-prob}
+Let $\theta$ be a random variable taking values in $[0,1]$ with
+$\E[\theta]\ge\frac14$. Then $\Prob[\theta\ge\frac18]\ge\frac17$.
+\end{corollary}
+
+\begin{proof}
+Let $\mu=\E[\theta]\ge\frac14$. By the first inequality of
+\eqref{eq:ch5-B1-second} with $a=\frac18$, and since
+$\mu\mapsto\frac{\mu-a}{1-a}$ is increasing,
+\[
+  \Prob\bigl[\theta\ge\tfrac18\bigr]\ \ge\ \Prob\bigl[\theta>\tfrac18\bigr]
+  \ \ge\ \frac{\mu-\frac18}{1-\frac18}
+  \ \ge\ \frac{\frac14-\frac18}{\frac78}=\frac{1/8}{7/8}=\frac17 .
+\]
+Equivalently, use \eqref{eq:ch5-B1-first} with $a=\frac78$.
+\end{proof}
+
+\subsubsection{The family of hard distributions}
+
+Fix a positive integer $m$ and a set $C$ with $\abs{C}=2m$.
+
+\begin{definition}[Labelling functions and their distributions]
+\label{def:ch5-family}
+There are $T=2^{2m}$ functions from $C$ to $\zo$; enumerate them as
+$f_1,\dots,f_T$. For each $i\in[T]$ let $\ChFiveDi{i}$ be the distribution
+over $C\times\zo$ defined by
+\[
+  \ChFiveDi{i}(\{(x,y)\})=
+  \begin{cases}
+    1/\abs{C} & \text{if } y=f_i(x),\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+That is, under $\ChFiveDi{i}$ the instance $x$ is uniform on $C$ and its
+label is $f_i(x)$ with certainty. For any $h:C\to\zo$,
+\begin{equation}\label{eq:ch5-risk-count}
+  \ChFiveLi{i}(h)=\frac{1}{2m}\sum_{x\in C}\ind{h(x)\neq f_i(x)}
+  =\frac{\abs{\{x\in C:h(x)\neq f_i(x)\}}}{2m},
+\end{equation}
+and in particular $\ChFiveLi{i}(f_i)=0$.
+\end{definition}
+
+\begin{definition}[Sample sequences]\label{def:ch5-sequences}
+There are $k=(2m)^m$ sequences of $m$ instances from $C$ (repetitions
+allowed, order matters); enumerate them as $S_1,\dots,S_k$. For
+$S_j=(x_1,\dots,x_m)$ and $i\in[T]$, let
+\[
+  \ChFiveS{j}{i}=\bigl((x_1,f_i(x_1)),\dots,(x_m,f_i(x_m))\bigr)
+\]
+be $S_j$ labelled by $f_i$.
+\end{definition}
+
+The heart of the proof is the following statement about learners on $C$.
+
+\begin{proposition}[Expected-risk lower bound; book (5.1)]\label{prop:ch5-51}
+For every algorithm $A$ that receives a training sequence of $m$ examples
+from $C\times\zo$ and returns a function $A(S):C\to\zo$,
+\begin{equation}\label{eq:ch5-51}
+  \max_{i\in[T]}\ \Exp_{S\sim\ChFiveDi{i}^m}\bigl[\ChFiveLi{i}(A(S))\bigr]\ \ge\ \frac14 .
+\end{equation}
+\end{proposition}
+
+The proof is split into four steps, each recorded as a lemma. Throughout, $A$
+is a fixed algorithm as in the proposition.
+
+\begin{lemma}[Expectation as a uniform average; book (5.3)]\label{lem:ch5-53}
+For every $i\in[T]$,
+\begin{equation}\label{eq:ch5-53}
+  \Exp_{S\sim\ChFiveDi{i}^m}\bigl[\ChFiveLi{i}(A(S))\bigr]
+  =\frac1k\sum_{j=1}^{k}\ChFiveLi{i}\bigl(A(\ChFiveS{j}{i})\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Under $\ChFiveDi{i}^m$ the $m$ instances are i.i.d.\ uniform on $C$, so the
+instance sequence equals each $S_j$ with probability
+$(1/(2m))^m=1/k$; and each label is $f_i$ of its instance with probability
+one. Hence $S$ takes exactly the $k$ values
+$\ChFiveS{1}{i},\dots,\ChFiveS{k}{i}$, each with probability $1/k$, and the
+expectation of any function of $S$ is its plain average over these $k$
+sequences.
+\end{proof}
+
+\begin{lemma}[Max $\ge$ average $\ge$ min; book (5.4)]\label{lem:ch5-54}
+\begin{equation}\label{eq:ch5-54}
+  \max_{i\in[T]}\frac1k\sum_{j=1}^{k}\ChFiveLi{i}\bigl(A(\ChFiveS{j}{i})\bigr)
+  \ \ge\
+  \min_{j\in[k]}\frac1T\sum_{i=1}^{T}\ChFiveLi{i}\bigl(A(\ChFiveS{j}{i})\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $a_{ij}=\ChFiveLi{i}(A(\ChFiveS{j}{i}))$, a $T\times k$ array of
+numbers. A maximum of finitely many numbers is at least their average, a
+finite double sum may be taken in either order, and an average is at least
+the minimum:
+\begin{align*}
+  \max_{i\in[T]}\frac1k\sum_{j=1}^{k}a_{ij}
+  &\ge\frac1T\sum_{i=1}^{T}\frac1k\sum_{j=1}^{k}a_{ij}
+   =\frac1k\sum_{j=1}^{k}\frac1T\sum_{i=1}^{T}a_{ij}
+   \ge\min_{j\in[k]}\frac1T\sum_{i=1}^{T}a_{ij}. \qedhere
+\end{align*}
+\end{proof}
+
+The left-hand side of \eqref{eq:ch5-54} is the worst case over targets of the
+risk averaged over samples; the right-hand side is the best case over samples
+of the risk averaged over targets. The swap is what makes the problem
+tractable: for a \emph{fixed} sample $S_j$ the set of unseen points is fixed,
+and one can average over what the target does there.
+
+\begin{lemma}[Risk is at least half the error rate on unseen points; book
+(5.5)--(5.6)]\label{lem:ch5-56}
+Fix $j\in[k]$, write $S_j=(x_1,\dots,x_m)$, and let $v_1,\dots,v_p$ be the
+elements of $C$ that do not appear in $S_j$. Then $p\ge m$, and for every
+$h:C\to\zo$ and every $i\in[T]$,
+\begin{equation}\label{eq:ch5-55}
+  \ChFiveLi{i}(h)\ \ge\ \frac{1}{2p}\sum_{r=1}^{p}\ind{h(v_r)\neq f_i(v_r)} .
+\end{equation}
+Consequently,
+\begin{equation}\label{eq:ch5-56}
+  \frac1T\sum_{i=1}^{T}\ChFiveLi{i}\bigl(A(\ChFiveS{j}{i})\bigr)
+  \ \ge\ \frac12\cdot\min_{r\in[p]}\ \frac1T\sum_{i=1}^{T}
+  \ind{A(\ChFiveS{j}{i})(v_r)\neq f_i(v_r)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The sequence $S_j$ has $m$ entries, hence at most $m$ distinct elements of
+$C$, so $p=2m-\abs{\{x_1,\dots,x_m\}}\ge m\ge1$. By
+\eqref{eq:ch5-risk-count}, dropping the nonnegative terms of the points that
+do appear in $S_j$ and then using $\frac{1}{2m}\ge\frac{1}{2p}$,
+\[
+  \ChFiveLi{i}(h)=\frac{1}{2m}\sum_{x\in C}\ind{h(x)\neq f_i(x)}
+  \ \ge\ \frac{1}{2m}\sum_{r=1}^{p}\ind{h(v_r)\neq f_i(v_r)}
+  \ \ge\ \frac{1}{2p}\sum_{r=1}^{p}\ind{h(v_r)\neq f_i(v_r)},
+\]
+which is \eqref{eq:ch5-55}. Apply it with $h=A(\ChFiveS{j}{i})$ for each $i$
+(the points $v_1,\dots,v_p$ depend on $j$ only, not on $i$), average over
+$i$, exchange the two finite sums, and bound the average over $r$ below by
+the minimum over $r$:
+\begin{align*}
+  \frac1T\sum_{i=1}^{T}\ChFiveLi{i}\bigl(A(\ChFiveS{j}{i})\bigr)
+  &\ge\frac1T\sum_{i=1}^{T}\frac{1}{2p}\sum_{r=1}^{p}
+      \ind{A(\ChFiveS{j}{i})(v_r)\neq f_i(v_r)}\\
+  &=\frac12\cdot\frac1p\sum_{r=1}^{p}\ \frac1T\sum_{i=1}^{T}
+      \ind{A(\ChFiveS{j}{i})(v_r)\neq f_i(v_r)}\\
+  &\ge\frac12\cdot\min_{r\in[p]}\ \frac1T\sum_{i=1}^{T}
+      \ind{A(\ChFiveS{j}{i})(v_r)\neq f_i(v_r)} . \qedhere
+\end{align*}
+\end{proof}
+
+\begin{lemma}[Pairing; on an unseen point the learner errs for exactly half
+of the targets]\label{lem:ch5-pairing}
+Fix $j\in[k]$ and an element $v_r\in C$ that does not appear in $S_j$. Then
+\begin{equation}\label{eq:ch5-half}
+  \frac1T\sum_{i=1}^{T}\ind{A(\ChFiveS{j}{i})(v_r)\neq f_i(v_r)}=\frac12 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $g:C\to\zo$ let $\ChFiveFlip g$ be the function that agrees with $g$
+everywhere except at $v_r$, where $(\ChFiveFlip g)(v_r)=1-g(v_r)$. The map
+$\ChFiveFlip$ is an involution of $\{f_1,\dots,f_T\}$
+($\ChFiveFlip\ChFiveFlip g=g$) without fixed points
+($\ChFiveFlip g\neq g$), so its orbits partition the $T$ functions into
+$T/2$ disjoint pairs $\{f_i,f_{i'}\}$ with $f_{i'}=\ChFiveFlip f_i$; for
+such a pair, $f_i(c)\neq f_{i'}(c)$ if and only if $c=v_r$.
+
+Take one pair. Because $v_r$ is not among the instances $x_1,\dots,x_m$ of
+$S_j$, the two functions agree on all of them, so the labelled sequences
+coincide: $\ChFiveS{j}{i}=\ChFiveS{j}{i'}$. The algorithm receives the same
+input in both cases and therefore returns the same hypothesis
+$h=A(\ChFiveS{j}{i})=A(\ChFiveS{j}{i'})$. The single bit $h(v_r)$ differs
+from exactly one of the two distinct bits $f_i(v_r)$, $f_{i'}(v_r)$, hence
+\[
+  \ind{A(\ChFiveS{j}{i})(v_r)\neq f_i(v_r)}
+  +\ind{A(\ChFiveS{j}{i'})(v_r)\neq f_{i'}(v_r)}=1 .
+\]
+Summing over the $T/2$ pairs gives
+$\sum_{i=1}^{T}\ind{A(\ChFiveS{j}{i})(v_r)\neq f_i(v_r)}=T/2$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:ch5-51}]
+Chain the four lemmas: by \eqref{eq:ch5-53}, \eqref{eq:ch5-54},
+\eqref{eq:ch5-56} (for the minimising $j$) and \eqref{eq:ch5-half} (for that
+$j$ and every $r\in[p]$),
+\begin{align*}
+  \max_{i\in[T]}\Exp_{S\sim\ChFiveDi{i}^m}\bigl[\ChFiveLi{i}(A(S))\bigr]
+  &=\max_{i\in[T]}\frac1k\sum_{j=1}^{k}\ChFiveLi{i}\bigl(A(\ChFiveS{j}{i})\bigr)
+   \ \ge\ \min_{j\in[k]}\frac1T\sum_{i=1}^{T}\ChFiveLi{i}\bigl(A(\ChFiveS{j}{i})\bigr)\\
+  &\ge\ \min_{j\in[k]}\ \frac12\cdot\min_{r\in[p_j]}\frac1T\sum_{i=1}^{T}
+      \ind{A(\ChFiveS{j}{i})(v_r)\neq f_i(v_r)}
+   \ =\ \frac12\cdot\frac12=\frac14 ,
+\end{align*}
+where $p_j\ge m$ denotes the number of elements of $C$ missing from $S_j$.
+\end{proof}
+
+\subsubsection{Completing the proof}
+
+\begin{corollary}[Book (5.2)]\label{cor:ch5-52}
+Let $m$ be a positive integer with $2m\le\abs{\cX}$. For every algorithm
+$A'$ that receives a training sequence of $m$ examples from $\cX\times\zo$,
+there exist a function $f:\cX\to\zo$ and a distribution $\cD$ over
+$\cX\times\zo$ such that $\LD(f)=0$ and
+\begin{equation}\label{eq:ch5-52}
+  \Exp_{S\sim\cD^m}\bigl[\LD(A'(S))\bigr]\ \ge\ \frac14 .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Choose $C\subset\cX$ with $\abs{C}=2m$ and form the family of
+\cref{def:ch5-family}, regarding each $\ChFiveDi{i}$ as a distribution over
+$\cX\times\zo$ that gives probability zero to instances outside $C$. Define
+an algorithm $A$ on $C$ by restriction: for $S\in(C\times\zo)^m$ let
+$A(S)=A'(S)|_C$. Since $\ChFiveDi{i}$ is concentrated on $C\times\zo$, the
+risk of a predictor depends only on its restriction to $C$:
+$\ChFiveLi{i}(A'(S))=\ChFiveLi{i}(A(S))$, and samples from
+$\ChFiveDi{i}^m$ lie in $(C\times\zo)^m$ with probability one. By
+\cref{prop:ch5-51} there is $i\in[T]$ with
+$\Exp_{S\sim\ChFiveDi{i}^m}[\ChFiveLi{i}(A'(S))]\ge\frac14$. Put
+$\cD=\ChFiveDi{i}$ and let $f$ be any extension of $f_i$ to $\cX$ (say
+$f(x)=0$ for $x\notin C$); then $\LD(f)=\ChFiveLi{i}(f_i)=0$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:ch5-nfl}]
+Since $m<\abs{\cX}/2$, \cref{cor:ch5-52} applies to $A$ and yields $\cD$
+and $f$ with $\LD(f)=0$ (item~1) and $\E_{S\sim\cD^m}[\LD(A(S))]\ge\frac14$.
+The random variable $\theta=\LD(A(S))$, with $S\sim\cD^m$, is a 0--1 risk
+and so takes values in $[0,1]$. By \cref{cor:ch5-exp-to-prob},
+$\Prob_{S\sim\cD^m}[\LD(A(S))\ge\frac18]\ge\frac17$ (item~2).
+\end{proof}
+
+\begin{remark}
+The proof only uses $2m\le\abs{\cX}$, slightly less than the theorem's
+$m<\abs{\cX}/2$. The constants $\frac18$ and $\frac17$ are one convenient
+choice among many: \cref{lem:ch5-B1} gives
+$\Prob[\LD(A(S))>a]\ge\frac{1/4-a}{1-a}$ for every $a\in(0,\frac14)$. The
+bound $\frac14$ itself improves to $\frac12-\frac1{2k}$ when the domain has
+at least $km$ points (book Exercise~5.3, \cref{exr:ch5-book3}).
+\end{remark}
+
+\begin{remark}
+The proof treats $A$ as a deterministic map (the pairing step uses that
+equal inputs give equal outputs). A randomised learner is a deterministic
+learner $A_\omega$ for each value $\omega$ of its internal randomness.
+Lemmas \ref{lem:ch5-56} and \ref{lem:ch5-pairing} hold for each $A_\omega$,
+so the average over targets $\frac1T\sum_i\frac1k\sum_j a_{ij}$ is at least
+$\frac14$ for every $\omega$, hence also after taking the expectation over
+$\omega$; ``max $\ge$ average'' then gives \eqref{eq:ch5-51} with the
+expectation taken over both $S$ and $\omega$ (\cref{exr:ch5-randomised}).
+\end{remark}
+
+\subsubsection{Worked instances}
+
+\begin{example}[Sizes of the construction]\label{ex:ch5-sizes}
+The number of targets $T=2^{2m}$ and of instance sequences $k=(2m)^m$:
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$m$ & $T=2^{2m}$ & $k=(2m)^m$ \\
+\midrule
+1 & 4 & 2 \\
+2 & 16 & 16 \\
+3 & 64 & 216 \\
+5 & 1024 & 100\,000 \\
+10 & 1\,048\,576 & $1.024\times10^{13}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The array $(a_{ij})$ of \cref{lem:ch5-54} has $T$ rows and $k$ columns; the
+proof never enumerates it, but for $m=1$ it is small enough to write down.
+\end{example}
+
+\begin{example}[The case $m=1$, $\abs{C}=2$, enumerated]\label{ex:ch5-m1}
+Let $C=\{c_1,c_2\}$ and $m=1$. Write a function $g:C\to\zo$ as the string
+$g(c_1)g(c_2)$. The $T=4$ targets are
+\[
+  f_1=00,\qquad f_2=01,\qquad f_3=10,\qquad f_4=11,
+\]
+and the $k=2$ instance sequences are $S_1=(c_1)$ and $S_2=(c_2)$. Under
+$\ChFiveDi{i}$ the learner sees $\ChFiveS{1}{i}=((c_1,f_i(c_1)))$ or
+$\ChFiveS{2}{i}=((c_2,f_i(c_2)))$, each with probability $\frac12$. For
+$S_1$ the unseen point is $v_1=c_2$ and for $S_2$ it is $v_1=c_1$; in both
+cases $p=1=m$. By \eqref{eq:ch5-risk-count}, $\ChFiveLi{i}(h)$ is
+$\frac12$ times the number of points of $C$ where $h\neq f_i$.
+
+\emph{Learner $A_0$: memorise the seen label, predict $0$ on the other
+point.} So $A_0((c_1,y))=y0$ and $A_0((c_2,y))=0y$.
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$f_i$ & $A_0(\ChFiveS{1}{i})$ & $\ChFiveLi{i}$ & $A_0(\ChFiveS{2}{i})$ &
+$\ChFiveLi{i}$ & $\E_{S}[\ChFiveLi{i}(A_0(S))]$ \\
+\midrule
+$00$ & $00$ & $0$ & $00$ & $0$ & $0$ \\
+$01$ & $00$ & $\frac12$ & $01$ & $0$ & $\frac14$ \\
+$10$ & $10$ & $0$ & $00$ & $\frac12$ & $\frac14$ \\
+$11$ & $10$ & $\frac12$ & $01$ & $\frac12$ & $\frac12$ \\
+\midrule
+average over $i$ & & $\frac14$ & & $\frac14$ & $\frac14$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Reading the table against the proof:
+\begin{itemize}
+  \item The last column is \eqref{eq:ch5-53}: the mean of the two loss
+        columns. Its maximum is $\frac12\ge\frac14$, attained at $f_4=11$,
+        the target that contradicts the default prediction everywhere.
+  \item The bottom row gives the column averages
+        $\frac1T\sum_i a_{ij}=\frac14$ for $j=1,2$, so the right-hand side
+        of \eqref{eq:ch5-54} is $\frac14$, and
+        $\max=\frac12\ge\text{average}=\frac14\ge\min=\frac14$.
+  \item Pairing for $j=1$ (unseen point $c_2$): the pairs are
+        $\{00,01\}$ and $\{10,11\}$. Within a pair the learner receives the
+        same input ($(c_1,0)$, respectively $(c_1,1)$), outputs the same
+        hypothesis ($00$, respectively $10$), and errs at $c_2$ for exactly
+        one member: the loss column for $S_1$ reads $0,\frac12$ and
+        $0,\frac12$. For $j=2$ (unseen point $c_1$) the pairs are
+        $\{00,10\}$ and $\{01,11\}$, with losses $0,\frac12$ and
+        $0,\frac12$.
+  \item Under the bad distribution $\ChFiveDi{4}$ the risk equals $\frac12$
+        for both samples, so
+        $\Prob_S[L_{\ChFiveDi{4}}(A_0(S))\ge\frac18]=1\ge\frac17$.
+\end{itemize}
+
+\emph{A learner for which \eqref{eq:ch5-51} is tight.} Let $A_\ast$ copy the
+seen label to the other point when it sees $c_1$ and flip it when it sees
+$c_2$: $A_\ast((c_1,y))=yy$ and $A_\ast((c_2,y))=(1-y)y$.
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$f_i$ & $A_\ast(\ChFiveS{1}{i})$ & $\ChFiveLi{i}$ & $A_\ast(\ChFiveS{2}{i})$ &
+$\ChFiveLi{i}$ & $\E_{S}[\ChFiveLi{i}(A_\ast(S))]$ \\
+\midrule
+$00$ & $00$ & $0$ & $10$ & $\frac12$ & $\frac14$ \\
+$01$ & $00$ & $\frac12$ & $01$ & $0$ & $\frac14$ \\
+$10$ & $11$ & $\frac12$ & $10$ & $0$ & $\frac14$ \\
+$11$ & $11$ & $0$ & $01$ & $\frac12$ & $\frac14$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Every target has expected risk exactly $\frac14$, so the maximum in
+\eqref{eq:ch5-51} equals $\frac14$: for $m=1$ the constant cannot be
+improved. Under each $\ChFiveDi{i}$ the risk is $\frac12$ with probability
+$\frac12$ and $0$ otherwise, so $\Prob[L\ge\frac18]=\frac12\ge\frac17$.
+
+\emph{All learners.} A deterministic learner for $m=1$ is a choice of one of
+the $4$ functions for each of the $4$ possible inputs $(c,y)$, so there are
+$4^4=256$ of them. Enumerating all of them (by computer) confirms that the
+average over $i$ of the expected risk is at least $\frac14$ for each, with
+equality for exactly the $16$ learners that reproduce the seen label, and
+that the smallest value of $\max_i\E_S[\ChFiveLi{i}(A(S))]$ is $\frac14$,
+attained only by $A_\ast$ and its mirror image (flip when seeing $c_1$, copy
+when seeing $c_2$). The reason is visible by hand: a learner that reproduces
+the seen label is described by four bits, its predictions on the unseen
+point, $a_y=A((c_1,y))(c_2)$ and $b_y=A((c_2,y))(c_1)$, and the expected
+risks under $00,01,10,11$ are $\frac14$ times
+\[
+  a_0+b_0,\qquad (1-a_0)+b_1,\qquad a_1+(1-b_0),\qquad (1-a_1)+(1-b_1),
+\]
+which sum to $4$ whatever the bits; all four equal $1$ exactly when
+$b_1=a_0$, $a_1=b_0$ and $a_0+b_0=1$.
+\end{example}
+
+\begin{proposition}[Another learner succeeds on the same task]
+\label{prop:ch5-other-learner}
+Let $\cD$ be a distribution over $\cX\times\zo$ and $f:\cX\to\zo$ with
+$\LD(f)=0$. Let $\cH$ be a finite class of functions $\cX\to\zo$ containing
+$f$. Then for every $\eps\in(0,1)$ and every $m$, every $\ERM_\cH$ rule
+satisfies
+\[
+  \Prob_{S\sim\cD^m}\bigl[\LD(\ERM_\cH(S))\ge\eps\bigr]\ \le\ \abs{\cH}\,e^{-\eps m}.
+\]
+In particular, if $m>8\log(7\abs{\cH})$ then
+$\Prob_{S\sim\cD^m}[\LD(\ERM_\cH(S))\ge\frac18]<\frac17$, so the failure
+described in item~2 of \cref{thm:ch5-nfl} does not occur for $\ERM_\cH$ on
+this $\cD$.
+\end{proposition}
+
+\begin{proof}
+This is the argument of book Corollary~2.3 (Chapter~2), with ``$>\eps$''
+replaced by ``$\ge\eps$''. Since $\LD(f)=0$, with probability one $f$ has
+empirical risk $0$, so the ERM output $h_S$ has $\LS(h_S)=0$. If
+$\LD(h_S)\ge\eps$ then some $h\in\cH$ with $\LD(h)\ge\eps$ has $\LS(h)=0$.
+For a fixed such $h$ this has probability $(1-\LD(h))^m\le(1-\eps)^m\le
+e^{-\eps m}$, and the union bound over at most $\abs{\cH}$ such $h$ gives
+the claim. Finally $\abs{\cH}e^{-m/8}<\frac17$ if and only if
+$m>8\log(7\abs{\cH})$.
+\end{proof}
+
+\begin{example}[Sample sizes that defeat the bad distribution]
+\label{ex:ch5-other-numbers}
+For $\abs{\cH}=1$ (the class $\{f\}$) the condition of
+\cref{prop:ch5-other-learner} reads $m>8\log7\approx15.57$, although of
+course $\ERM_{\{f\}}$ returns $f$ for every $m\ge1$. For
+$\abs{\cH}=1000$ it reads $m>8\log7000\approx70.83$, i.e.\ $m\ge71$.
+\end{example}
+
+\begin{remark}
+Slip in the book: after Theorem~5.1 (p.~61) the book says that ERM over any
+finite class containing $f$ ``whose size satisfies $m\ge8\log(7\abs{\cH}/6)$''
+is a successful learner, citing its Corollary~2.3. That inequality is
+Corollary~2.3 with $\eps=\frac18$ and $\delta=\frac67$, and so only
+guarantees $\LD(h_S)\le\frac18$ with probability at least $\frac17$; this
+does not exclude the failure event of item~2 (risk $\ge\frac18$ with
+probability $\ge\frac17$). Excluding it needs $\delta<\frac17$, i.e.\
+$m>8\log(7\abs{\cH})$ as in \cref{prop:ch5-other-learner}. A concrete
+counterexample to the book's condition: $m=7$, $\cD$ uniform on a set $C$ of
+$14$ points labelled by $f$, and $\cH=\{f,g\}$ with $g$ differing from $f$
+at two points of $C$. Then $8\log(7\cdot2/6)\approx6.78\le7$, yet
+$\LD(g)=\frac17\ge\frac18$ and $g$ is consistent with the sample with
+probability $(6/7)^7\approx0.34>\frac17$; an ERM rule that prefers $g$ among
+consistent hypotheses therefore fails in the sense of item~2. (With
+$m>8\log14\approx21.1$, i.e.\ $m\ge22$, one gets $(6/7)^{22}\approx0.034<\frac17$.)
+\end{remark}
+
+% ----------------------------------------------------------------------
+\subsection{No-Free-Lunch and prior knowledge}
+
+Consider the class $\cH$ of \emph{all} functions from $\cX$ to $\zo$. It
+encodes no prior knowledge at all: every labelling is a candidate. The
+No-Free-Lunch theorem says that any algorithm, in particular any $\ERM_\cH$
+rule, fails on some task that is realizable by this $\cH$. So the class is
+not PAC learnable. Recall the definition (Chapter~3; book Definition~3.1):
+$\cH$ is \emph{PAC learnable} if there are a function
+$\mH:(0,1)^2\to\N$ and an algorithm $A$ such that for every
+$\eps,\delta\in(0,1)$, every distribution $\cD$ over $\cX$ and every
+labelling $f:\cX\to\zo$ for which the realizability assumption holds with
+respect to $\cH,\cD,f$, running $A$ on $m\ge\mH(\eps,\delta)$ i.i.d.\
+examples drawn from $\cD$ and labelled by $f$ returns $h$ with
+$\LDf(h)\le\eps$ with probability at least $1-\delta$.
+
+\begin{corollary}[Book Corollary 5.2]\label{cor:ch5-all-functions}
+Let $\cX$ be an infinite domain set and let $\cH$ be the set of all functions
+from $\cX$ to $\zo$. Then $\cH$ is not PAC learnable.
+\end{corollary}
+
+\begin{proof}
+Suppose, for contradiction, that $\cH$ is PAC learnable, by an algorithm $A$
+with sample complexity $\mH$. Choose some $\eps<\frac18$ and
+$\delta<\frac17$ in $(0,1)$ and let $m=\mH(\eps,\delta)$. By the definition
+of PAC learnability, for every distribution $\cD$ over $\cX\times\zo$ for
+which some $f:\cX\to\zo$ has $\LD(f)=0$ (such $f$ lies in $\cH$, so
+realizability holds),
+\[
+  \Prob_{S\sim\cD^m}\bigl[\LD(A(S))\le\eps\bigr]\ \ge\ 1-\delta\ >\ \tfrac67 .
+\]
+Since $\cX$ is infinite, $\abs{\cX}>2m$, and \cref{thm:ch5-nfl} applied to
+$A$ and $m$ gives a distribution $\cD$ of exactly this kind (item~1) with
+\[
+  \Prob_{S\sim\cD^m}\bigl[\LD(A(S))\ge\tfrac18\bigr]\ \ge\ \tfrac17 .
+\]
+Because $\eps<\frac18$ the two events are disjoint, so their probabilities
+sum to at most $1$; but the sum exceeds $\frac67+\frac17=1$, a
+contradiction.
+\end{proof}
+
+\begin{example}[A finite domain: no contradiction]\label{ex:ch5-finite-domain}
+If $\abs{\cX}=n$ is finite, the class of all functions has $2^n$ elements
+and \emph{is} PAC learnable by ERM, with (book Corollary~2.3)
+$\mH(\eps,\delta)\le\lceil\log(\abs{\cH}/\delta)/\eps\rceil
+=\lceil(n\log2+\log(1/\delta))/\eps\rceil$. For $n=20$, $\eps=0.1$,
+$\delta=0.05$ this is $\lceil168.6\rceil=169$ examples. \Cref{thm:ch5-nfl}
+is silent here: it only speaks about $m<n/2=10$. The two statements fit
+together as ``about $n/2$ examples are not enough, about $n/\eps$ are''; a
+learner must see most of the domain before it can label the rest, which is
+memorisation rather than generalisation. For an infinite domain no finite
+sample sees ``most'' of anything.
+\end{example}
+
+The way out of the No-Free-Lunch theorem is to use prior knowledge about the
+task at hand so as to avoid the distributions on which we would fail, and
+one way to express such knowledge is to restrict the hypothesis class. That
+raises the question of how to choose the class. On one side we would like it
+to contain a hypothesis with no error at all (PAC setting), or at least one
+with small error (agnostic setting). On the other side
+\cref{cor:ch5-all-functions} shows that we cannot simply take the richest
+class. The next subsection quantifies the tension.
+
+% ----------------------------------------------------------------------
+\subsection{Error decomposition}
+
+In this subsection the setting is general: $\cD$ is a distribution over
+$\cZ=\cX\times\cY$, $\ell$ a loss function, and $\cH$ a hypothesis class.
+
+\begin{definition}[Approximation and estimation error; book (5.7)]
+\label{def:ch5-decomp}
+Let $h_S$ be an $\ERM_\cH$ hypothesis for the sample $S$. Then
+\begin{equation}\label{eq:ch5-decomp}
+  \LD(h_S)=\ChFiveApp+\ChFiveEst
+  \qquad\text{where}\qquad
+  \ChFiveApp=\min_{h\in\cH}\LD(h),\qquad
+  \ChFiveEst=\LD(h_S)-\ChFiveApp .
+\end{equation}
+\begin{itemize}
+  \item The \emph{approximation error} $\ChFiveApp$ is the minimum risk
+        achievable by a predictor in the class. It measures the risk we
+        accept by restricting ourselves to $\cH$, that is, how much
+        \emph{inductive bias} we have. It is a property of $\cH$ and $\cD$
+        alone and does not depend on the sample or its size.
+  \item The \emph{estimation error} $\ChFiveEst$ is the difference between
+        the risk of the ERM predictor and the approximation error. It arises
+        because the empirical risk is only an estimate of the true risk, so
+        the minimiser of the former is only an estimate of the minimiser of
+        the latter. It is a random variable (a function of $S$), and its
+        size depends on the training set size and on the size, or
+        complexity, of $\cH$.
+\end{itemize}
+\end{definition}
+
+\begin{remark}
+The identity \eqref{eq:ch5-decomp} is a definition of $\ChFiveEst$, not a
+theorem; its content lies in the fact that the two terms respond in opposite
+ways to the choice of $\cH$. When $\cH$ is infinite the minimum need not be
+attained and $\ChFiveApp$ should be read as $\inf_{h\in\cH}\LD(h)$.
+\end{remark}
+
+\begin{proposition}[Properties of the approximation error]
+\label{prop:ch5-app}
+(Proof supplied; the book states these without proof.)
+\begin{enumerate}[label=(\roman*)]
+  \item \emph{Monotonicity.} If $\cH\subseteq\cH'$ then
+        $\ChFiveApp(\cH')\le\ChFiveApp(\cH)$: enlarging the class can only
+        decrease the approximation error.
+  \item \emph{Realizable case.} Under the realizability assumption
+        (some $h^\ast\in\cH$ has $\LD(h^\ast)=0$), $\ChFiveApp=0$.
+  \item \emph{Agnostic case.} For binary classification with the 0--1 loss,
+        $\ChFiveApp\ge\ChFiveBayes$, where $\ChFiveBayes=\LD(f_\cD)$ is the
+        risk of the Bayes optimal predictor
+        $f_\cD(x)=\ind{\Prob[y=1\mid x]\ge1/2}$ of Chapter~3. So in the
+        agnostic case the approximation error can be large, and it always
+        includes the error that is inevitable because the world may be
+        nondeterministic.
+  \item $\ChFiveEst\ge0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) An infimum over a larger set is no larger. (ii) Risks are nonnegative
+and $h^\ast$ attains $0$. (iii) By Chapter~3 the Bayes predictor is optimal
+among \emph{all} predictors, $\LD(f_\cD)\le\LD(g)$ for every
+$g:\cX\to\zo$; apply this to each $h\in\cH$. (iv) $h_S\in\cH$, so
+$\LD(h_S)\ge\inf_{h\in\cH}\LD(h)$.
+\end{proof}
+
+\begin{remark}
+Some authors use ``approximation error'' for the excess over the Bayes risk,
+$\min_{h\in\cH}\LD(h)-\ChFiveBayes$, rather than for $\min_{h\in\cH}\LD(h)$
+itself (book footnote, p.~64). With that convention the risk has three
+terms,
+$\LD(h_S)=\ChFiveBayes+\bigl(\ChFiveApp-\ChFiveBayes\bigr)+\ChFiveEst$: the
+noise nobody can remove, the bias of the class, and the cost of learning
+from a finite sample.
+\end{remark}
+
+\begin{example}[Approximation error of three nested classes]
+\label{ex:ch5-nested}
+Let $\cX=\{1,2,3,4\}$ with uniform marginal and conditional probabilities
+$\eta(x)=\Prob[y=1\mid x]$ given by
+$\eta=(0.2,\ 0.8,\ 0.3,\ 0.9)$. A predictor $h$ has risk
+$\LD(h)=\frac14\sum_{x}\bigl(h(x)(1-\eta(x))+(1-h(x))\eta(x)\bigr)$.
+\begin{itemize}
+  \item \emph{Bayes.} $f_\cD=(0,1,0,1)$ with
+        $\ChFiveBayes=\frac14(0.2+0.2+0.3+0.1)=0.2$.
+  \item $\cH_1=\{\text{constant }0,\text{constant }1\}$: risks
+        $\frac14(0.2+0.8+0.3+0.9)=0.55$ and
+        $\frac14(0.8+0.2+0.7+0.1)=0.45$, so $\ChFiveApp(\cH_1)=0.45$.
+  \item $\cH_2=\{x\mapsto\ind{x\ge t}:t\in\{1,\dots,5\}\}$ (thresholds;
+        contains $\cH_1$ as $t=5$ and $t=1$): risks for $t=1,\dots,5$ are
+        $0.45,\ 0.30,\ 0.45,\ 0.35,\ 0.55$, so $\ChFiveApp(\cH_2)=0.30$,
+        attained at $t=2$.
+  \item $\cH_3=$ all $16$ functions: $\ChFiveApp(\cH_3)=\ChFiveBayes=0.2$.
+\end{itemize}
+The approximation errors $0.45\ge0.30\ge0.20$ decrease along
+$\cH_1\subset\cH_2\subset\cH_3$, as \cref{prop:ch5-app}(i) requires, while
+the class sizes $2,5,16$ (and with them the estimation-error bound of
+\cref{prop:ch5-est} below) increase. In the three-term decomposition the
+bias terms are $0.25$, $0.10$ and $0$.
+\end{example}
+
+For the estimation error the book refers back to the finite-class analysis:
+for a finite class, $\ChFiveEst$ grows (logarithmically) with $\abs{\cH}$
+and shrinks with $m$. The precise statement is the following rearrangement
+of the finite-class bound of Chapter~4.
+
+\begin{proposition}[Estimation error of a finite class]\label{prop:ch5-est}
+Let $\cH$ be finite and let the loss take values in $[0,1]$. Then for every
+distribution $\cD$ over $\cZ$, every $m$ and every $\delta\in(0,1)$, with
+probability at least $1-\delta$ over $S\sim\cD^m$, every $\ERM_\cH$
+hypothesis $h_S$ satisfies
+\begin{equation}\label{eq:ch5-est}
+  \ChFiveEst=\LD(h_S)-\min_{h\in\cH}\LD(h)
+  \ \le\ \sqrt{\frac{2\log(2\abs{\cH}/\delta)}{m}} .
+\end{equation}
+Equivalently, $\ChFiveEst\le\eps$ with probability at least $1-\delta$ as
+soon as $m\ge\lceil2\log(2\abs{\cH}/\delta)/\eps^2\rceil$ (book
+Corollary~4.6).
+\end{proposition}
+
+\begin{proof}
+From Chapter~4 (Hoeffding's inequality and the union bound over $\cH$): for
+every $\eps'>0$,
+$\Prob_{S\sim\cD^m}[\exists h\in\cH:\abs{\LS(h)-\LD(h)}>\eps']
+\le2\abs{\cH}e^{-2m\eps'^2}$. Setting the right-hand side equal to $\delta$
+gives $\eps'=\sqrt{\log(2\abs{\cH}/\delta)/(2m)}$. On the complementary
+event the sample is $\eps'$-representative, and then (book Lemma~4.2) for
+every $h\in\cH$,
+$\LD(h_S)\le\LS(h_S)+\eps'\le\LS(h)+\eps'\le\LD(h)+2\eps'$. Taking the
+minimum over $h$ gives $\ChFiveEst\le2\eps'$, which is
+\eqref{eq:ch5-est}.
+\end{proof}
+
+\paragraph{The bias--complexity tradeoff.}
+The goal is small total risk $\ChFiveApp+\ChFiveEst$, and the two terms pull
+in opposite directions. A very rich $\cH$ has small approximation error but
+may have large estimation error: it can \emph{overfit}. A very small $\cH$
+has small estimation error but may have large approximation error: it can
+\emph{underfit}. The ideal class would be the singleton containing the Bayes
+optimal classifier, with both terms minimal; but that classifier depends on
+the unknown $\cD$, and if we knew $\cD$ there would be nothing to learn.
+Learning theory studies how rich $\cH$ can be made while keeping the
+estimation error under control (the subject of the next chapters, where the
+size of $\cH$ is replaced by finer complexity measures). Much empirical work,
+conversely, consists in designing classes with small approximation error for
+a given domain: without being able to write down the optimal classifier, one
+still knows enough about the problem to propose a class for which both terms
+are moderate. For the papayas: we do not know exactly how colour and
+hardness determine taste, but experience with other fruit suggests that a
+rectangle in the colour--hardness plane is a reasonable predictor.
+
+\begin{example}[A tradeoff computed]\label{ex:ch5-tradeoff}
+Let $\cX=[0,1)$ with the uniform distribution and deterministic labels
+$f(x)=\ind{x\ge1/3}$. For $n=2^b$ let $\cH_n$ be the class of functions
+$\cX\to\zo$ that are constant on each of the $n$ bins
+$[\frac{q}{n},\frac{q+1}{n})$, $q=0,\dots,n-1$; so $\abs{\cH_n}=2^n$ and
+$\cH_n\subset\cH_{2n}$.
+
+\emph{Approximation error.} Every bin except the one containing $\frac13$
+carries a single label and can be predicted without error. In the bin
+containing $\frac13$, the points below $\frac13$ have mass
+$\frac1n\{\frac n3\}$ and those above have mass
+$\frac1n(1-\{\frac n3\})$, where $\{\frac n3\}$ is the fractional part,
+equal to $\frac13$ or $\frac23$ for $n$ a power of two. The best constant on
+that bin errs on the smaller part, so
+\[
+  \ChFiveApp(\cH_n)=\frac{1}{3n}.
+\]
+
+\emph{Estimation error bound.} By \eqref{eq:ch5-est},
+$\ChFiveEst\le\sqrt{2(n\log2+\log(2/\delta))/m}$ with probability at least
+$1-\delta$.
+
+With $m=1000$ and $\delta=0.05$:
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & $\ChFiveApp=\frac{1}{3n}$ & bound on $\ChFiveEst$ & sum \\
+\midrule
+1 & 0.3333 & 0.0936 & 0.4269 \\
+2 & 0.1667 & 0.1007 & 0.2674 \\
+4 & 0.0833 & 0.1137 & 0.1970 \\
+8 & 0.0417 & 0.1359 & 0.1776 \\
+16 & 0.0208 & 0.1719 & 0.1928 \\
+32 & 0.0104 & 0.2275 & 0.2379 \\
+64 & 0.0052 & 0.3100 & 0.3152 \\
+256 & 0.0013 & 0.6019 & 0.6032 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The guaranteed risk is U-shaped in the complexity $n$: it falls while the
+bias dominates, is smallest at $n=8$, and rises again once the
+estimation term dominates. Two cautions. The third column is an upper bound
+that holds for every distribution, not the actual estimation error on this
+one. And the table presumes knowledge of $\ChFiveApp$, which in practice is
+unknown; Chapter~7 (structural risk minimisation) and the later chapter on
+model selection deal with choosing $n$ from data.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+The No-Free-Lunch theorem (\cref{thm:ch5-nfl}) shows that there is no
+universal learner: for every learning algorithm and every sample size $m$
+below half the domain size there is a realizable task on which the algorithm
+has risk at least $\frac18$ with probability at least $\frac17$. The proof
+averages over all $2^{2m}$ labellings of a $2m$-point set, exchanges the
+average over labellings with the average over samples, and pairs labellings
+that differ in one unseen point (\cref{lem:ch5-pairing}); the passage from
+expected risk $\ge\frac14$ to a probability statement is the reverse Markov
+inequality (\cref{lem:ch5-B1}). Consequently every learner must be
+specialised to some tasks through prior knowledge, and the class of all
+binary functions on an infinite domain is not PAC learnable
+(\cref{cor:ch5-all-functions}). So far prior knowledge has been modelled by
+restricting the output to a hypothesis class $\cH$. That choice faces a
+tradeoff, made explicit by the decomposition
+$\LD(h_S)=\ChFiveApp+\ChFiveEst$ (\cref{def:ch5-decomp}): a larger, more
+complex class is more likely to have small approximation error, a more
+restricted one guarantees small estimation error. The next chapter studies
+the estimation error in detail, and Chapter~7 discusses other ways of
+expressing prior knowledge.
+
+\emph{Bibliographic remarks.} Wolpert and Macready (1997) proved several
+no-free-lunch theorems for optimisation; the book notes that these are
+rather different from the theorem proved here, which is instead closely
+related to the lower bounds of VC theory treated in the next chapter.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+The first three exercises are the book's; the others are additional.
+Exercises marked (H) are intended to be worked by hand.
+
+\begin{exercise}[Book 5.1]\label{exr:ch5-book1}
+Prove that book Equation (5.2), i.e.\ \eqref{eq:ch5-52}, suffices for
+showing that $\Prob[\LD(A(S))\ge1/8]\ge1/7$.
+
+Hint: Let $\theta$ be a random variable that receives values in $[0,1]$ and
+whose expectation satisfies $\E[\theta]\ge1/4$. Use Lemma~B.1
+(\cref{lem:ch5-B1}) to show that $\Prob[\theta\ge1/8]\ge1/7$.
+
+(This is carried out in \cref{cor:ch5-exp-to-prob}; reproduce it with the
+notes closed.)
+\end{exercise}
+
+\begin{exercise}[Book 5.2]\label{exr:ch5-book2}
+Assume you are asked to design a learning algorithm to predict whether
+patients are going to suffer a heart attack. Relevant patient features the
+algorithm may have access to include blood pressure (BP), body-mass index
+(BMI), age (A), level of physical activity (P), and income (I).
+
+You have to choose between two algorithms; the first picks an axis aligned
+rectangle in the two dimensional space spanned by the features BP and BMI
+and the other picks an axis aligned rectangle in the five dimensional space
+spanned by all the preceding features.
+\begin{enumerate}[label=\arabic*.]
+  \item Explain the pros and cons of each choice.
+  \item Explain how the number of available labeled training samples will
+        affect your choice.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Book 5.3]\label{exr:ch5-book3}
+Prove that if $\abs{\cX}\ge km$ for a positive integer $k\ge2$, then we can
+replace the lower bound of $1/4$ in the No-Free-Lunch theorem with
+$\frac{k-1}{2k}=\frac12-\frac{1}{2k}$. Namely, let $A$ be a learning
+algorithm for the task of binary classification. Let $m$ be any number
+smaller than $\abs{\cX}/k$, representing a training set size. Then, there
+exists a distribution $\cD$ over $\cX\times\zo$ such that:
+\begin{itemize}
+  \item There exists a function $f:\cX\to\zo$ with $\LD(f)=0$.
+  \item $\Exp_{S\sim\cD^m}[\LD(A(S))]\ge\frac12-\frac{1}{2k}$.
+\end{itemize}
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch5-m1-copy}
+In the setting of \cref{ex:ch5-m1} ($m=1$, $C=\{c_1,c_2\}$), let $A_c$ be
+the learner that outputs the constant function equal to the label it saw:
+$A_c((c,y))=yy$ for both $c\in C$. Build the full table of
+$\ChFiveLi{i}(A_c(\ChFiveS{j}{i}))$ for $i\in[4]$, $j\in[2]$, and read off
+from it: the expected risk under each $\ChFiveDi{i}$; both sides of
+\eqref{eq:ch5-54}; the pairs of \cref{lem:ch5-pairing} for $j=1$ and for
+$j=2$ together with the two indicator values in each pair; and, for the
+worst $\ChFiveDi{i}$, the exact value of $\Prob_S[\ChFiveLi{i}(A_c(S))\ge\frac18]$.
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch5-m2}
+Take $m=2$ and $C=\{c_1,c_2,c_3,c_4\}$, so $T=16$ and $k=16$. Let $A_0$
+reproduce the labels it has seen and predict $0$ on every unseen point.
+\begin{enumerate}[label=(\alph*)]
+  \item For $S_j=(c_1,c_1)$ and for $S_j=(c_1,c_2)$ list the unseen points,
+        give $p$, and for $r=1$ list the $8$ pairs of
+        \cref{lem:ch5-pairing}.
+  \item For each of these two $S_j$ compute
+        $\frac1T\sum_{i}\ChFiveLi{i}(A_0(\ChFiveS{j}{i}))$ exactly and
+        compare it with the lower bound $\frac14$ supplied by
+        \eqref{eq:ch5-56} and \eqref{eq:ch5-half}. Which of the two
+        inequalities in \eqref{eq:ch5-55} is strict in each case?
+  \item Compute $\Exp_{S\sim\ChFiveDi{i}^2}[\ChFiveLi{i}(A_0(S))]$ for the
+        all-ones target and for the all-zeros target, and the average of
+        this quantity over all $16$ targets.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch5-tightness}
+Let $\abs{C}=2m$ and let $A_0$ be the learner of \cref{exr:ch5-m2} for
+general $m$.
+\begin{enumerate}[label=(\alph*)]
+  \item Show that for the target $f_i$ with $w$ ones,
+        $\Exp_{S\sim\ChFiveDi{i}^m}[\ChFiveLi{i}(A_0(S))]
+        =\frac{w}{2m}\bigl(1-\frac{1}{2m}\bigr)^m$. Deduce the worst-case
+        expected risk of $A_0$ and its limit as $m\to\infty$.
+  \item Let $A_{1/2}$ reproduce seen labels and predict each unseen point by
+        an independent fair coin. Show that its expected risk (over $S$ and
+        the coins) is $\frac12\bigl(1-\frac{1}{2m}\bigr)^m$ for
+        \emph{every} target, evaluate this for $m=1,2,10$, and conclude
+        that on a set of size $2m$ the constant $\frac14$ of
+        \eqref{eq:ch5-51} cannot be raised above
+        $\frac12e^{-1/2}\approx0.303$ for randomised learners.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch5-randomised}
+Make the remark on randomised learners precise. Let $A$ take, besides the
+sample, a random seed $\omega$ drawn from a distribution independent of the
+sample. Prove that there is $i\in[T]$ with
+$\E_{\omega}\Exp_{S\sim\ChFiveDi{i}^m}[\ChFiveLi{i}(A(S,\omega))]\ge\frac14$,
+and deduce the analogue of \cref{thm:ch5-nfl} with probability taken over
+both $S$ and $\omega$. Point out exactly where the deterministic proof would
+break if one applied \cref{lem:ch5-pairing} to a randomised learner without
+first fixing $\omega$.
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch5-B1-drill}
+\begin{enumerate}[label=(\alph*)]
+  \item Let $\theta\in[0,1]$ with $\E[\theta]\ge\frac14$. Use
+        \cref{lem:ch5-B1} to lower-bound $\Prob[\theta>a]$ for
+        $a=\frac1{16},\frac18,\frac3{16}$.
+  \item With the bound $\frac12-\frac1{2k}$ of \cref{exr:ch5-book3} for
+        $k=4$, what lower bound do you get on
+        $\Prob[\LD(A(S))\ge\frac18]$? On $\Prob[\LD(A(S))\ge\frac14]$?
+  \item Show that \eqref{eq:ch5-B1-second} cannot be improved: for
+        $0<a<\mu<1$ find a random variable with values in $[0,1]$, mean
+        $\mu$, and $\Prob[Z>a]=\frac{\mu-a}{1-a}$.
+  \item Give a random variable with values in $[0,\infty)$ and mean
+        $\frac14$ for which $\Prob[Z\ge\frac18]<\frac17$, showing that the
+        boundedness of the 0--1 risk is essential in the last step of the
+        No-Free-Lunch proof.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch5-finite-domain}
+Let $\abs{\cX}=n$ and let $\cH$ be all functions $\cX\to\zo$.
+\begin{enumerate}[label=(\alph*)]
+  \item For $n=100$, $\eps=\frac18$, $\delta=\frac17$, compute the sample
+        size $\lceil\log(\abs{\cH}/\delta)/\eps\rceil$ that suffices for
+        $\ERM_\cH$, and the range of $m$ about which \cref{thm:ch5-nfl}
+        speaks. Explain why there is no contradiction.
+  \item Using \cref{exr:ch5-book3}, show that any algorithm that is
+        guaranteed expected risk strictly below $\frac14$ on every
+        realizable distribution over this domain needs $m\ge n/2$ examples,
+        and that expected risk strictly below $\frac38$ needs $m\ge n/4$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch5-finite-support}
+Let $\cX$ be infinite and let $\cH_{\mathrm{fin}}$ be the class of functions
+$h:\cX\to\zo$ for which $\{x:h(x)=1\}$ is finite. Show that
+$\cH_{\mathrm{fin}}$ is not PAC learnable, by checking that the proof of
+\cref{cor:ch5-all-functions} only needs the targets produced in the proof of
+\cref{cor:ch5-52} to lie in the class. Then find a smaller infinite class
+on $\cX=\N$ for which the same argument still goes through, and one for
+which it visibly does not.
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch5-decomp-drill}
+Let $\cX=\{1,2,3,4,5\}$ with uniform marginal and
+$\eta(x)=\Prob[y=1\mid x]$ given by $\eta=(0.9,\ 0.6,\ 0.1,\ 0.4,\ 0.7)$.
+Compute $\ChFiveBayes$ and the approximation error of each of: the two
+constant functions; the thresholds $x\mapsto\ind{x\ge t}$,
+$t\in\{1,\dots,6\}$; the thresholds together with their complements
+$x\mapsto\ind{x<t}$; the indicators of intervals $\{a,\dots,b\}$ and their
+complements; all $32$ functions. For each class give the three terms
+$\ChFiveBayes$, $\ChFiveApp-\ChFiveBayes$ and the bound \eqref{eq:ch5-est}
+on $\ChFiveEst$ for $m=200$, $\delta=0.05$. Which class has the smallest
+guaranteed risk?
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch5-tradeoff-drill}
+In the setting of \cref{ex:ch5-tradeoff}:
+\begin{enumerate}[label=(\alph*)]
+  \item Recompute the table for $m=10\,000$, $\delta=0.05$ and find the $n$
+        (a power of two) minimising the guaranteed risk.
+  \item Find the smallest $m$ for which the guaranteed risk of $\cH_{16}$ is
+        below that of $\cH_8$.
+  \item Replace the target by $f(x)=\ind{x\ge1/2}$. What is
+        $\ChFiveApp(\cH_n)$ for $n\ge2$, and which $n$ is now best for every
+        $m$? Interpret in terms of prior knowledge.
+  \item For the original target and $n=3\cdot2^b$ the approximation error
+        vanishes. Does this contradict the monotonicity statement
+        \cref{prop:ch5-app}(i)? (Compare $\cH_3$ with $\cH_4$.)
+\end{enumerate}
+\end{exercise}

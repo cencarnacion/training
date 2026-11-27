@@ -1,0 +1,1552 @@
+% ======================================================================
+\section{The Runtime of Learning (Chapter 8)}
+\label{sec:ch8}
+% ======================================================================
+
+% chapter-local macros (prefix ChEight to avoid collisions)
+\providecommand{\ChEightHC}[1]{\cH_{C}^{#1}}                  % Boolean conjunctions over {0,1}^n
+\providecommand{\ChEightHD}[1]{\cH_{3\mathrm{DNF}}^{#1}}      % 3-term DNF over {0,1}^n
+\providecommand{\ChEightHrec}[1]{\cH_{\mathrm{rec}}^{#1}}     % axis-aligned rectangles in R^n
+\providecommand{\ChEightP}{\mathrm{P}}
+\providecommand{\ChEightNP}{\mathrm{NP}}
+\providecommand{\ChEightRP}{\mathrm{RP}}
+\providecommand{\ChEightpoly}{\operatorname{poly}}
+\providecommand{\ChEightx}{\mathbf{x}}
+\providecommand{\ChEightv}{\mathbf{v}}
+\providecommand{\ChEighta}{\mathbf{a}}
+\providecommand{\ChEightb}{\mathbf{b}}
+\providecommand{\ChEightLit}{\mathcal{L}_n}                   % the 2n literals over x_1..x_n
+
+Chapters 2--7 measured the cost of learning in \emph{examples}: how large a
+training sequence must be before some rule (typically $\ERM_\cH$) returns a
+hypothesis that is probably approximately correct. That is the
+\emph{sample complexity} of a task, an information-theoretic quantity. Once
+the examples are in hand, however, something still has to be computed: a
+hypothesis must be extracted from the sample, and that hypothesis must later
+be evaluated on test points. The amount of computation this takes is the
+\emph{computational complexity} of the task, and it is just as decisive in
+practice as the number of examples.
+
+The chapter does four things. It first says what ``the runtime of a learning
+algorithm'' can mean when there is no obvious input size, and gives a formal
+definition (\cref{def:ch8-complexity}). It then examines how hard it is to
+\emph{implement the ERM rule} for finite classes, axis-aligned rectangles,
+Boolean conjunctions and 3-term DNF formulae: in some cases ERM is cheap, in
+others it is $\ChEightNP$-hard. Third, it shows that hardness of ERM for a
+class $\cH$ does not make $\cH$ hard to learn: 3-term DNF formulae are
+efficiently learnable by running ERM over a \emph{larger} class. Finally it
+sketches how one proves that a learning task is hard for \emph{every}
+algorithm, by reduction from cryptographic assumptions.
+
+The general theory of computational complexity is assumed as background (the
+book points to Sipser, 2006). Two conventions from it are used throughout.
+Runtime is measured not in seconds on a particular machine but in elementary
+operations of an abstract machine, and only asymptotically: an algorithm has
+runtime $\Oh(g(n))$ on inputs of size $n$ if there are constants $c,n_0$
+(depending on the machine) such that for $n>n_0$ it stops within $c\,g(n)$
+operations; merge sort on $n$ items, for instance, is $\Oh(n\log n)$. A task
+is called \emph{feasible} or \emph{efficiently computable} if some algorithm
+performs it in time $\Oh(p(n))$ for a polynomial $p$. For a sorting problem
+or an arithmetic operation the input size $n$ is unambiguous (say, the number
+of bits of the input). For a learning task it is not: the algorithm looks for
+a pattern in a data source that it can only sample.
+
+% ----------------------------------------------------------------------
+\subsection{Computational complexity of learning (book \S 8.1)}
+
+Recall the setting of Chapters 3 and 4. A learner has a domain of examples
+$\cZ$, a hypothesis class $\cH$, a loss function $\ell$, and access to
+examples drawn i.i.d.\ from an unknown distribution $\cD$ over $\cZ$. Given
+$\eps,\delta$ it should output a hypothesis $h$ such that, with probability
+at least $1-\delta$,
+\begin{equation}\label{eq:ch8-pac}
+  \LD(h)\;\le\;\min_{h'\in\cH}\LD(h')+\eps .
+\end{equation}
+To talk about the runtime of such a learner independently of hardware, one
+fixes an abstract machine---a Turing machine, or a Turing machine over the
+reals in the sense of Blum, Shub and Smale (1989) when real-valued inputs are
+manipulated exactly---and counts operations up to a constant factor.
+
+\paragraph{What plays the role of the input size.}
+The obvious candidate, the length $m$ of the training sequence, is the wrong
+one. A learner handed many more examples than the sample complexity
+$\mH(\eps,\delta)$ can simply discard the surplus; a longer sample never
+makes the problem harder, so the time budget should not grow with $m$.
+Instead the runtime is analysed as a function of the \emph{natural parameters
+of the problem}: the target accuracy $\eps$, the confidence $\delta$, the
+dimension of the domain, or some measure of the size of the class with which
+the output is compared.
+
+\begin{example}[Sequences of rectangle-learning problems]\label{ex:ch8-sequences}
+A single instance of ``learning axis-aligned rectangles'' is fixed by
+choosing $\eps$, $\delta$ and the dimension $d$ of the instance space. An
+asymptotic statement needs a \emph{sequence} of instances. One natural
+sequence fixes $\eps,\delta$ and lets $d=2,3,4,\dots$; another fixes
+$d,\delta$ and lets $\eps=\tfrac12,\tfrac13,\tfrac14,\dots$. Other choices
+are possible. Only after the sequence is fixed does ``the runtime grows
+polynomially'' have a meaning, and the same algorithm may be efficient along
+one sequence and not along another: the fixed-dimension algorithm of
+\cref{prop:ch8-rect-fixed} below runs in time polynomial in $1/\eps$ for each
+fixed $d$ but exponential in $d$.
+\end{example}
+
+\paragraph{Cheating by deferring the work.}
+Counting only the time needed to \emph{produce} a hypothesis would allow a
+trivial evasion. Let the learner output, in constant time, the following
+``hypothesis'': a program that keeps the training sequence $S$ in memory and,
+when asked to label a test point $x$, first computes $\ERM_\cH(S)$ and then
+applies it to $x$. Training now costs nothing, yet nothing has been gained:
+the whole cost has been moved into prediction. To exclude this, the
+definition requires that the output hypothesis can be \emph{applied to a new
+instance} within the same time bound as training.
+
+\subsubsection{Formal definition (book \S 8.1.1, starred)}
+
+Fix the abstract machine (a Turing machine or a Turing machine over the
+reals). The complexity of an algorithm is the number of ``operations'' it
+performs, on the understanding that for every physical machine implementing
+the abstract one there is a constant $c$ such that each operation takes at
+most $c$ seconds.
+
+\begin{definition}[Computational complexity of a learning algorithm; book Definition 8.1]
+\label{def:ch8-complexity}
+The definition has two steps: first for a single learning problem, given by a
+triple $(\cZ,\cH,\ell)$ of a domain, a benchmark hypothesis class and a loss
+function; then for a sequence of such problems.
+\begin{enumerate}[label=\arabic*.]
+  \item Let $f:(0,1)^2\to\N$, let $(\cZ,\cH,\ell)$ be a learning task and
+    $\cA$ a learning algorithm. We say that $\cA$ \emph{solves the learning
+    task in time $\Oh(f)$} if there is a constant $c$ such that for every
+    probability distribution $\cD$ over $\cZ$ and every input
+    $\eps,\delta\in(0,1)$, when $\cA$ has access to examples generated
+    i.i.d.\ by $\cD$:
+    \begin{enumerate}[label=(\alph*)]
+      \item $\cA$ terminates after performing at most $c\,f(\eps,\delta)$
+            operations;
+      \item the output of $\cA$, denoted $h_\cA$, can be applied to predict
+            the label of a new example while performing at most
+            $c\,f(\eps,\delta)$ operations;
+      \item the output is probably approximately correct: with probability
+            at least $1-\delta$ over the random examples $\cA$ receives,
+            \[
+              \LD(h_\cA)\;\le\;\min_{h'\in\cH}\LD(h')+\eps .
+            \]
+    \end{enumerate}
+  \item Let $(\cZ_n,\cH_n,\ell_n)_{n=1}^{\infty}$ be a sequence of learning
+    problems and $\cA$ a learning algorithm designed for problems of this
+    form. For $g:\N\times(0,1)^2\to\N$ we say that \emph{the runtime of $\cA$
+    with respect to the sequence is $\Oh(g)$} if for every $n$, $\cA$ solves
+    $(\cZ_n,\cH_n,\ell_n)$ in time $\Oh(f_n)$, where
+    $f_n:(0,1)^2\to\N$ is $f_n(\eps,\delta)=g(n,\eps,\delta)$.
+\end{enumerate}
+$\cA$ is an \emph{efficient} algorithm with respect to the sequence
+$(\cZ_n,\cH_n,\ell_n)$ if its runtime is $\Oh\bigl(p(n,1/\eps,1/\delta)\bigr)$
+for some polynomial $p$.
+\end{definition}
+
+\begin{remark}
+(i) The number of examples $\cA$ draws does not appear in the definition, but
+it is controlled by it: drawing an example is at least one operation, so an
+algorithm that solves a task in time $\Oh(f)$ uses $\Oh(f)$ examples. An
+efficient learner therefore has polynomial sample complexity, and a class
+whose sample complexity is not polynomial in the parameters cannot be learnt
+efficiently.
+
+(ii) Item 1(c) is the agnostic requirement \eqref{eq:ch8-pac}. When the book
+speaks of efficient learning ``in the realizable case'' the quantifier ``for
+every $\cD$'' is restricted to distributions for which the realizability
+assumption holds, i.e.\ $\min_{h'\in\cH}\LD(h')=0$.
+
+(iii) The output $h_\cA$ is not required to belong to $\cH$; the class only
+serves as a benchmark in 1(c). A learner that always outputs a member of
+$\cH$ is called \emph{proper}; one that may output any efficiently evaluable
+predictor is \emph{improper}, or \emph{representation independent}. The
+distinction is the subject of \cref{sec:ch8-improper}.
+
+(iv) Whether a learning problem ``can be solved efficiently'' depends on how
+it is cut into a sequence $(\cZ_n,\cH_n,\ell_n)$, as
+\cref{ex:ch8-sequences,ex:ch8-finite-sequences} show.
+\end{remark}
+
+The finite-class bounds of the earlier chapters are used repeatedly in this
+chapter, so they are collected here.
+
+\begin{lemma}[Sample complexity of finite classes; recalled from Chapters 2--4]
+\label{lem:ch8-finite}
+Let $\cH$ be a finite hypothesis class and $\eps,\delta\in(0,1)$.
+\begin{enumerate}[label=(\roman*)]
+  \item (Realizable case, 0--1 loss; book Corollaries 2.3 and 3.2.) If
+    $m\ge\log(\abs{\cH}/\delta)/\eps$, then for every distribution satisfying
+    the realizability assumption, with probability at least $1-\delta$ over
+    $S\sim\cD^m$ \emph{every} $h\in\cH$ with $\LS(h)=0$ has $\LD(h)\le\eps$.
+    Hence $\mH(\eps,\delta)\le\bigl\lceil\log(\abs{\cH}/\delta)/\eps\bigr\rceil$.
+  \item (Agnostic case, loss with range $[0,1]$; book Corollary 4.6.) Every
+    ERM rule is an agnostic PAC learner with
+    $\mH(\eps,\delta)\le\bigl\lceil 2\log(2\abs{\cH}/\delta)/\eps^2\bigr\rceil$.
+\end{enumerate}
+\end{lemma}
+
+\noindent The book abbreviates both bounds as
+$\mH(\eps,\delta)= c\log(c\abs{\cH}/\delta)/\eps^{c}$ with $c=1$ in the
+realizable case and $c=2$ in the agnostic case. The proof of (i) is the
+union bound over the ``bad'' hypotheses and does not use that labels are
+binary: it applies verbatim to any label set with the 0--1 loss
+$\ell(h,(x,y))=\ind{h(x)\ne y}$. This is used in \cref{sec:ch8-hardness}.
+
+\begin{example}[The same algorithm, two sequences]\label{ex:ch8-finite-sequences}
+Suppose evaluating a hypothesis on an example takes constant time. Exhaustive
+search over a finite $\cH$ on a sample of size $\mH(\eps,\delta)$ implements
+the ERM rule in time $\Oh(\abs{\cH}\,\mH(\eps,\delta))$
+(\cref{prop:ch8-exhaustive}). For a single fixed $\cH$ this is polynomial in
+$1/\eps$ and $1/\delta$. Along a sequence with $\abs{\cH_n}=n$ it is still
+efficient. Along a sequence with $\abs{\cH_n}=2^n$ the sample complexity
+remains polynomial in $n$ but the search takes time exponential in $n$.
+
+Numerically, in the agnostic case with $\eps=0.1$, $\delta=0.05$, $n=50$:
+for $\abs{\cH_n}=n$ \cref{lem:ch8-finite}(ii) gives
+$m=\lceil 200\log(2000)\rceil=\lceil 1520.2\rceil=1521$ examples and
+$\abs{\cH_n}\,m=76\,050$ hypothesis evaluations; for $\abs{\cH_n}=2^{n}$ it
+gives $m=\lceil 200(\log 40+50\log 2)\rceil=\lceil 7669.2\rceil=7670$
+examples---five times as many---but $2^{50}\cdot 7670\approx 8.6\times10^{18}$
+evaluations.
+\end{example}
+
+% ----------------------------------------------------------------------
+\subsection{Implementing the ERM rule (book \S 8.2)}
+\label{sec:ch8-erm}
+
+The ERM rule is the most natural learning paradigm, and for binary
+classification the fundamental theorem of Chapter 6 says that whenever a
+class is learnable at all it is learnable by ERM. Statistically, then,
+nothing is lost by restricting attention to ERM. This section asks what it
+costs computationally.
+
+\begin{definition}[The $\ERM_\cH$ problem]\label{def:ch8-erm}
+Given a hypothesis class $\cH$, a domain $\cZ$ and a loss function $\ell$,
+the rule $\ERM_\cH$ is: on a finite input sample $S\in\cZ^m$ output some
+$h\in\cH$ minimising the empirical loss
+\[
+  \LS(h)=\frac{1}{\abs{S}}\sum_{z\in S}\ell(h,z).
+\]
+\emph{Implementing} the rule means giving an algorithm that computes such an
+$h$ from $S$; its runtime is measured as a function of $m$ and of the
+parameter $n$ of the sequence $(\cH_n)$ under consideration.
+\end{definition}
+
+If $\ERM_{\cH_n}$ can be implemented in time polynomial in $n$ and $m$, and
+the sample complexity of $\cH_n$ is polynomial in $n,1/\eps,1/\delta$, then
+running the implementation on a sample of that size is an efficient learner
+in the sense of \cref{def:ch8-complexity} (provided the hypotheses of $\cH_n$
+can be evaluated in polynomial time, which holds in all the examples below).
+
+\subsubsection{Finite classes (book \S 8.2.1)}
+
+Restricting to finite classes is a mild restriction. The class of all
+predictors implementable by a C++ program of at most $10\,000$ bits is
+finite; so is any class described by finitely many parameters each stored in
+finitely many bits, such as axis-aligned rectangles in $\R^d$ whose corners
+are specified to limited precision. By \cref{lem:ch8-finite} the sample
+complexity depends on $\abs{\cH}$ only logarithmically.
+
+\begin{proposition}[Exhaustive search; book \S 8.2.1]\label{prop:ch8-exhaustive}
+Let $\cH$ be finite and suppose evaluating $\ell(h,z)$ for a single
+hypothesis and example takes at most $k$ operations. Then $\ERM_\cH$ can be
+implemented on a sample of size $m$ in $\Oh(k\abs{\cH}m)$ operations. With
+$m$ equal to the bound of \cref{lem:ch8-finite} the runtime is
+\[
+  k\,\abs{\cH}\,\frac{c\log(c\abs{\cH}/\delta)}{\eps^{c}},
+  \qquad c=1\ \text{(realizable)},\quad c=2\ \text{(agnostic)}.
+\]
+\end{proposition}
+
+\begin{proof}
+For each $h\in\cH$ compute $\LS(h)$ with $m$ loss evaluations, keeping the
+best hypothesis seen so far; return it at the end. This is $\abs{\cH}m$ loss
+evaluations plus $\Oh(\abs{\cH}m)$ additions and comparisons.
+\end{proof}
+
+\begin{example}[C++ programs of at most $10\,000$ bits]\label{ex:ch8-cpp}
+Take $\cH$ to be the predictors computed by programs of exactly $10\,000$
+bits, so $\abs{\cH}\le 2^{10\,000}$ (allowing shorter programs at most
+doubles this). The book quotes the sample complexity as
+$c\,(10\,000+\log(c/\delta))/\eps^{c}$; this is
+$c\log(c\abs{\cH}/\delta)/\eps^c$ with $\log\abs{\cH}$ replaced by $10\,000$,
+which is exact if the logarithm is taken to base 2 and an upper bound for the
+natural logarithm, since $\log 2^{10\,000}=10\,000\log 2\approx 6931.5$.
+
+With $\eps=0.1$, $\delta=0.01$ and natural logarithms: in the realizable case
+$m=\lceil(6931.47+\log 100)/0.1\rceil=\lceil 69\,360.8\rceil=69\,361$; in the
+agnostic case
+$m=\lceil 2(6931.47+\log 200)/0.01\rceil=1\,387\,355$. Both are modest. The
+exhaustive search, on the other hand, visits $2^{10\,000}\approx
+10^{3010}$ hypotheses.
+\end{example}
+
+The linear dependence of the runtime on $\abs{\cH}$ is what makes exhaustive
+search unrealistic. Formally, along any sequence $(\cZ_n,\cH_n,\ell_n)$ with
+$\log\abs{\cH_n}=n$ (for example, $\cH_n$ the predictors computed by C++
+programs of at most $n$ bits) the search takes time exponential in $n$. This
+is one reason the book goes on to study structured classes such as linear
+predictors (Chapter 9) rather than arbitrary finite classes.
+
+\begin{remark}
+Inefficiency of one algorithm for $\ERM_\cH$ says nothing about the
+existence of another. The next two classes are infinite, or exponentially
+large in $n$, and yet their ERM problem is solved in time $\Oh(mn)$ in the
+realizable case.
+\end{remark}
+
+\subsubsection{Axis-aligned rectangles (book \S 8.2.2)}
+
+\begin{definition}[Axis-aligned rectangles in $\R^n$; book (8.1)]\label{def:ch8-rect}
+For $\ChEighta=(a_1,\dots,a_n)$ and $\ChEightb=(b_1,\dots,b_n)$ in $\R^n$ with
+$a_i\le b_i$ for all $i$, let
+\begin{equation}\label{eq:ch8-rect}
+  h_{(\ChEighta,\ChEightb)}(\ChEightx)=
+  \begin{cases}
+    1 & \text{if } x_i\in[a_i,b_i]\ \text{for all } i\in[n],\\
+    0 & \text{otherwise,}
+  \end{cases}
+\end{equation}
+and $\ChEightHrec{n}=\{h_{(\ChEighta,\ChEightb)}:\ a_i\le b_i\ \forall i\}$,
+a class of functions $\R^n\to\zo$.
+\end{definition}
+
+\begin{remark}
+Slip in the book: equation (8.1) on p.~105 writes the left-hand side as
+$h_{(a_1,\dots,a_n,b_1,\dots,b_n)}(\ChEightx,y)$. A hypothesis takes only the
+instance as argument; the ``$,y$'' should not be there (the formula on the
+right does not involve $y$).
+\end{remark}
+
+\paragraph{Efficiently learnable in the realizable case.}
+In the realizable case the sample
+$S=((\ChEightx_1,y_1),\dots,(\ChEightx_m,y_m))$ is labelled by some
+rectangle, and implementing ERM means finding a rectangle with zero training
+error. The rule is the one from Chapter 2's rectangle exercise: return the
+tightest rectangle enclosing the positive examples.
+
+\begin{algorithm}[H]
+\caption{\fn{TightestRectangle}: ERM for $\ChEightHrec{n}$ in the realizable case}
+\label{alg:ch8-rect}
+\begin{algorithmic}[1]
+\Require $S=((\ChEightx_1,y_1),\dots,(\ChEightx_m,y_m))\in(\R^n\times\zo)^m$,
+         consistent with some $h^\star\in\ChEightHrec{n}$
+\Ensure $(\ChEighta,\ChEightb)$ with $\LS(h_{(\ChEighta,\ChEightb)})=0$
+\State $P\gets\{j\in[m]: y_j=1\}$
+\If{$P=\emptyset$}
+  \State $\ChEighta\gets\ChEightb\gets\bigl(1+\max_{j\in[m]}x_{j,1},\,0,\dots,0\bigr)$
+         \Comment{a point that is not in the sample}
+\Else
+  \For{$i=1,\dots,n$}
+    \State $a_i\gets\min\{x_{j,i}: j\in P\}$
+    \State $b_i\gets\max\{x_{j,i}: j\in P\}$
+  \EndFor
+\EndIf
+\State \Return $(\ChEighta,\ChEightb)$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[ERM for rectangles, realizable case; book \S 8.2.2]
+\label{prop:ch8-rect-realizable}
+On a sample of size $m$ consistent with some rectangle in $\ChEightHrec{n}$,
+\cref{alg:ch8-rect} returns a rectangle with zero training error in time
+$\Oh(nm)$. The returned hypothesis is evaluated on a new instance in time
+$\Oh(n)$.
+\end{proposition}
+
+\begin{proof}
+(The book says the verification is easy; the details are supplied here.) Let
+$h^\star=h_{(\ChEighta^\star,\ChEightb^\star)}$ be consistent with $S$.
+
+\emph{No positive example.} The returned rectangle is the single point
+$\ChEighta$, whose first coordinate exceeds that of every sample point, so no
+$\ChEightx_j$ lies in it; every example is labelled $0$, as it should be.
+
+\emph{At least one positive example.} Then $a_i\le b_i$, so the output is in
+the class. A positive example $\ChEightx_j$, $j\in P$, satisfies
+$a_i\le x_{j,i}\le b_i$ for all $i$ by the definition of $\min$ and $\max$,
+hence is labelled $1$. For a negative example, note first that the returned
+rectangle is contained in the target: for each $i$ and each $j\in P$,
+$h^\star(\ChEightx_j)=1$ gives $a_i^\star\le x_{j,i}\le b_i^\star$, and taking
+the minimum and maximum over $j\in P$ gives
+$a_i^\star\le a_i\le b_i\le b_i^\star$. So
+$h_{(\ChEighta,\ChEightb)}(\ChEightx)=1$ implies $h^\star(\ChEightx)=1$. A
+negative example has $h^\star(\ChEightx_j)=y_j=0$, hence
+$h_{(\ChEighta,\ChEightb)}(\ChEightx_j)=0$.
+
+\emph{Runtime.} Each $a_i$ and each $b_i$ is found by one pass over at most
+$m$ numbers, $\Oh(m)$; there are $2n$ of them, giving $\Oh(nm)$. Evaluating
+\eqref{eq:ch8-rect} takes $2n$ comparisons.
+\end{proof}
+
+Since $\VCdim(\ChEightHrec{n})=2n$ (Chapter 6), the sample complexity of the
+class is polynomial in $n,1/\eps,\log(1/\delta)$; concretely, the argument of
+Chapter 2's rectangle exercise shows that the tightest-rectangle rule needs
+at most $\lceil 2n\log(2n/\delta)/\eps\rceil$ examples. Combined with
+\cref{prop:ch8-rect-realizable}, the sequence $(\ChEightHrec{n})_n$ is
+efficiently PAC learnable in the realizable case, with runtime
+$\Oh\bigl(n^2\log(n/\delta)/\eps\bigr)$.
+
+\begin{example}[Tightest rectangle on six points]\label{ex:ch8-rect-run}
+Let $n=2$ and
+\[
+  S=\bigl(((1,2),1),\ ((3,1),1),\ ((2,4),1),\ ((0,0),0),\ ((5,3),0),\ ((2,6),0)\bigr).
+\]
+The positive examples give $a_1=\min\{1,3,2\}=1$, $b_1=3$,
+$a_2=\min\{2,1,4\}=1$, $b_2=4$, so the output is $[1,3]\times[1,4]$. The
+negatives are excluded: $(0,0)$ fails $x_1\ge1$, $(5,3)$ fails $x_1\le 3$,
+$(2,6)$ fails $x_2\le4$. Training error $0$. With $\eps=0.1$,
+$\delta=0.05$ the sample bound $2n\log(2n/\delta)/\eps$ is
+$\lceil 40\log 80\rceil=\lceil175.3\rceil=176$ examples.
+\end{example}
+
+\paragraph{Not efficiently learnable (by ERM) in the agnostic case.}
+Without realizability no hypothesis need fit the sample, and ERM asks for a
+rectangle minimising the number of indices $j$ with
+$y_j\ne h(\ChEightx_j)$.
+
+\begin{theorem}[Agnostic ERM for rectangles is NP-hard; book \S 8.2.2, stated without proof]
+\label{thm:ch8-rect-hard}
+For the sequence $(\ChEightHrec{n})_n$ of axis-aligned rectangles, and for
+many other common hypothesis classes, solving the ERM problem in the agnostic
+setting is $\ChEightNP$-hard: unless $\ChEightP=\ChEightNP$ there is no
+algorithm, with running time polynomial in $m$ and $n$, that is guaranteed
+to return an ERM hypothesis. In most of these cases it is even
+$\ChEightNP$-hard to find some $h\in\cH$ whose empirical error is at most $c$
+times that of the empirical risk minimiser, for some constant $c>1$.
+\end{theorem}
+
+\noindent The book gives no proof and cites Ben-David, Eiron and Long (2003).
+
+The hardness is in the joint dependence on $m$ and $n$. For any \emph{fixed}
+dimension there is an efficient agnostic learner, with runtime polynomial in
+$1/\eps$ and $1/\delta$ but not in $n$. It rests on the following
+observation, which is implicit in \cref{alg:ch8-rect}.
+
+\begin{lemma}[A rectangle is determined by at most $2n$ sample points]
+\label{lem:ch8-2n}
+Let $\ChEightx_1,\dots,\ChEightx_m\in\R^n$ and let $R\subset\R^n$ be an
+axis-aligned rectangle containing at least one of them. Then there is a set
+$T\subseteq[m]$ with $1\le\abs{T}\le 2n$ such that the bounding box
+\[
+  B(T)=\prod_{i=1}^{n}\Bigl[\min_{j\in T}x_{j,i},\ \max_{j\in T}x_{j,i}\Bigr]
+\]
+contains exactly the same sample points as $R$:
+$\{j:\ChEightx_j\in B(T)\}=\{j:\ChEightx_j\in R\}$.
+\end{lemma}
+
+\begin{proof}
+(Proof supplied; the book asserts the fact.) Let
+$J=\{j:\ChEightx_j\in R\}\neq\emptyset$. For each coordinate $i$ choose one
+index in $J$ attaining $\min_{j\in J}x_{j,i}$ and one attaining
+$\max_{j\in J}x_{j,i}$, and let $T\subseteq J$ be the set of the at most $2n$
+indices chosen. Then $B(T)=B(J)$, because the two boxes have the same
+extreme values in every coordinate. Every $\ChEightx_j$ with $j\in J$ lies in
+$B(J)$, and $B(J)\subseteq R$ because $R$ is a product of intervals
+containing all points of $J$. Hence
+$J\subseteq\{j:\ChEightx_j\in B(T)\}\subseteq\{j:\ChEightx_j\in R\}=J$.
+\end{proof}
+
+\begin{algorithm}[H]
+\caption{\fn{SubsetSearchRectangle}: agnostic ERM for $\ChEightHrec{n}$}
+\label{alg:ch8-rect-agnostic}
+\begin{algorithmic}[1]
+\Require $S=((\ChEightx_1,y_1),\dots,(\ChEightx_m,y_m))\in(\R^n\times\zo)^m$
+\Ensure a rectangle $h\in\ChEightHrec{n}$ minimising $\LS$
+\State $h_{\mathrm{best}}\gets$ the one-point rectangle at
+       $\bigl(1+\max_{j}x_{j,1},0,\dots,0\bigr)$
+       \Comment{contains no sample point}
+\ForAll{$T\subseteq[m]$ with $1\le\abs{T}\le 2n$}
+  \State $h\gets$ the indicator of the bounding box $B(T)$
+  \If{$\LS(h)<\LS(h_{\mathrm{best}})$}
+    \State $h_{\mathrm{best}}\gets h$
+  \EndIf
+\EndFor
+\State \Return $h_{\mathrm{best}}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{proposition}[Agnostic ERM for rectangles in fixed dimension; book \S 8.2.2]
+\label{prop:ch8-rect-fixed}
+\Cref{alg:ch8-rect-agnostic} returns an ERM hypothesis for
+$\ChEightHrec{n}$ on every sample, and runs in time
+$\Oh\bigl(mn\,(m+1)^{2n}\bigr)=m^{\Oh(n)}$. Consequently, for each fixed
+$n$, the class $\ChEightHrec{n}$ is agnostically PAC learnable in time
+polynomial in $1/\eps$ and $1/\delta$.
+\end{proposition}
+
+\begin{proof}
+(The book's argument, with the details filled in.) \emph{Correctness.} Let
+$h^\star\in\ChEightHrec{n}$ be any hypothesis and $R$ its rectangle. The
+empirical error of a hypothesis depends only on the set of sample indices it
+labels $1$. If $R$ contains no sample point, $h^\star$ labels every sample
+point $0$, exactly as the initial $h_{\mathrm{best}}$ does. Otherwise
+\cref{lem:ch8-2n} gives a $T$ with $1\le\abs{T}\le2n$ such that $B(T)$ and
+$R$ contain the same sample points, so the candidate built from $T$ has the
+same empirical error as $h^\star$. Thus the minimum of $\LS$ over the
+candidates equals the minimum over the whole class, and every candidate is in
+the class.
+
+\emph{Runtime.} The number of subsets of $[m]$ of size at most $2n$ is
+$\sum_{k=0}^{2n}\binom mk\le(m+1)^{2n}$ (each such subset is the image of a
+map from $[2n]$ to $[m]\cup\{\text{none}\}$). For each, $B(T)$ is computed in
+$\Oh(n\abs{T})=\Oh(n^2)$ and its empirical error in $\Oh(mn)$. The total is
+$\Oh\bigl((m+1)^{2n}(n^2+mn)\bigr)$, which is $\Oh(mn(m+1)^{2n})$ when
+$m\ge n$ and $m^{\Oh(n)}$ in general.
+
+\emph{Learning.} Since $\VCdim(\ChEightHrec{n})=2n$, the fundamental theorem
+of Chapter 6 gives a constant $C$ such that ERM on
+$m=\lceil C(2n+\log(1/\delta))/\eps^2\rceil$ examples is an agnostic PAC
+learner. Running \cref{alg:ch8-rect-agnostic} on such a sample takes
+$m^{\Oh(n)}$ operations, a polynomial in $1/\eps$ and $\log(1/\delta)$ whose
+degree is $\Oh(n)$, and the output is evaluated in $\Oh(n)$ operations.
+\end{proof}
+
+\begin{remark}
+There is no contradiction with \cref{thm:ch8-rect-hard}. The theorem rules
+out (unless $\ChEightP=\ChEightNP$) a runtime polynomial in $m$ \emph{and}
+$n$; $m^{\Oh(n)}$ is polynomial in $m$ for each fixed $n$ only. In the
+language of \cref{def:ch8-complexity}: along the sequence indexed by the
+accuracy (fixed $n$) the algorithm is efficient, along the sequence indexed
+by the dimension it is not. For scale, with $n=2$ and $m=100$ there are
+$\sum_{k=1}^{4}\binom{100}{k}=4\,087\,975$ candidate boxes; the bound
+$(m+1)^{2n}=101^4\approx1.04\times10^{8}$ is a factor $25$ larger.
+\end{remark}
+
+\subsubsection{Boolean conjunctions (book \S 8.2.3)}
+
+\begin{definition}[Boolean conjunctions]\label{def:ch8-conj}
+Let $\cX=\zo^n$ and $\cY=\zo$. A \emph{literal} is one of the $2n$ formulae
+$x_1,\neg x_1,\dots,x_n,\neg x_n$; write $\ChEightLit$ for the set of
+literals. A \emph{Boolean conjunction} is a map $\cX\to\cY$ expressible by a
+formula $x_{i_1}\wedge\dots\wedge x_{i_k}\wedge\neg x_{j_1}\wedge\dots\wedge
+\neg x_{j_r}$ for some indices $i_1,\dots,i_k,j_1,\dots,j_r\in[n]$; the
+function it defines is
+\[
+  h(\ChEightx)=
+  \begin{cases}
+    1 & \text{if } x_{i_1}=\dots=x_{i_k}=1 \text{ and } x_{j_1}=\dots=x_{j_r}=0,\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Equivalently, a conjunction is given by a set $L\subseteq\ChEightLit$ of
+literals, and $h_L(\ChEightx)=1$ iff $\ChEightx$ satisfies every literal in
+$L$ (so $h_\emptyset\equiv1$). $\ChEightHC{n}$ denotes the class of all
+Boolean conjunctions over $\zo^n$.
+\end{definition}
+
+\begin{lemma}[Size of $\ChEightHC{n}$]\label{lem:ch8-conj-size}
+$\abs{\ChEightHC{n}}=3^n+1$. Consequently, in the realizable case every ERM
+rule for $\ChEightHC{n}$ succeeds with
+\begin{equation}\label{eq:ch8-conj-sample}
+  \mH(\eps,\delta)\;\le\;\Bigl\lceil\frac{\log\bigl((3^n+1)/\delta\bigr)}{\eps}\Bigr\rceil
+  \;\le\;\Bigl\lceil\frac{n\log 3+\log(2/\delta)}{\eps}\Bigr\rceil .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+(The book gives the count in a parenthesis; details supplied.) If $L$
+contains both $x_i$ and $\neg x_i$ for some $i$, then $h_L\equiv0$; all such
+$L$ define the same function, the ``all-negative'' one. Otherwise, for each
+$i$ exactly one of three things holds: $x_i\in L$, $\neg x_i\in L$, or
+neither. This gives $3^n$ sets $L$, and they define pairwise different
+functions, none of them identically $0$: the set of satisfying assignments of
+$h_L$ is a nonempty subcube which fixes $x_i=1$ if $x_i\in L$, fixes $x_i=0$
+if $\neg x_i\in L$ and leaves $x_i$ free otherwise, so $L$ can be read off
+from it. Hence $\abs{\ChEightHC{n}}=3^n+1$. The first inequality in
+\eqref{eq:ch8-conj-sample} is \cref{lem:ch8-finite}(i); the second uses
+$3^n+1\le2\cdot3^n$.
+\end{proof}
+
+\begin{remark}
+Slip in the book: on p.~106 the sample complexity of $\ChEightHC{n}$ is said
+to be ``at most $n\log(3/\delta)/\eps$''. Since $\abs{\ChEightHC{n}}=3^n+1$,
+\cref{lem:ch8-finite}(i) gives $\log((3^n+1)/\delta)/\eps$, and
+\[
+  n\log(3/\delta)\ \ge\ \log\bigl((3^n+1)/\delta\bigr)
+  \iff (n-1)\log(1/\delta)\ \ge\ \log(1+3^{-n})
+  \iff \delta^{\,n-1}\le\frac{3^n}{3^n+1}.
+\]
+This fails for $n=1$ (four conjunctions, and $\log(4/\delta)>\log(3/\delta)$)
+and, for $n\ge2$, for $\delta$ close to $1$: with $n=2$ it holds exactly when
+$\delta\le0.9$; at $\delta=0.99$ the two sides are
+$2\log(3/0.99)=2.217<2.313=\log(10/0.99)$. For every $n\ge2$ and
+$\delta\le0.9$ the book's expression is a valid, though very loose, upper
+bound: it multiplies $\log(1/\delta)$ by $n$. \Cref{eq:ch8-conj-sample} is
+the statement to use.
+\end{remark}
+
+\begin{example}[Sample size for conjunctions]\label{ex:ch8-conj-sample}
+For $n=20$, $\eps=0.1$, $\delta=0.05$: $\log(3^{20}+1)=21.972$ and
+$\log(1/\delta)=2.996$, so \eqref{eq:ch8-conj-sample} gives
+$m\le\lceil 249.68\rceil=250$ examples for a class of $3^{20}+1\approx
+3.5\times10^{9}$ hypotheses. The book's looser expression
+$n\log(3/\delta)/\eps$ evaluates to $818.9$.
+\end{example}
+
+\paragraph{Efficiently learnable in the realizable case.}
+Exhaustive search over $3^n+1$ conjunctions is exponential in $n$, but ERM
+can be implemented in time $\Oh(mn)$. The idea: start from the most
+restrictive conjunction (all $2n$ literals, which labels everything $0$) and
+delete exactly those literals that some positive example contradicts.
+Negative examples are never looked at.
+
+\begin{algorithm}[H]
+\caption{\fn{ConjunctionERM}: ERM for $\ChEightHC{n}$ in the realizable case}
+\label{alg:ch8-conj}
+\begin{algorithmic}[1]
+\Require $S=((\ChEightx_1,y_1),\dots,(\ChEightx_m,y_m))\in(\zo^n\times\zo)^m$,
+         consistent with some $f\in\ChEightHC{n}$
+\Ensure a set of literals $L$ with $\LS(h_L)=0$
+\State $L\gets\{x_1,\neg x_1,\dots,x_n,\neg x_n\}$
+       \Comment{$h_0$: the all-negative conjunction}
+\ForAll{$j\in[m]$ with $y_j=1$}
+       \Comment{the positive instances $\ChEightv_1,\dots,\ChEightv_{m^+}$}
+  \For{$i=1,\dots,n$}
+    \If{$x_{j,i}=1$}
+      \State $L\gets L\setminus\{\neg x_i\}$
+    \Else
+      \State $L\gets L\setminus\{x_i\}$
+    \EndIf
+  \EndFor
+\EndFor
+\State \Return $L$
+\end{algorithmic}
+\end{algorithm}
+
+In the book's notation, $\ChEightv_1,\dots,\ChEightv_{m^+}$ are the
+positively labelled instances of $S$, $h_0=x_1\wedge\neg x_1\wedge\dots\wedge
+x_n\wedge\neg x_n$, and $h_{i+1}$ is obtained from $h_i$ by deleting all
+literals not satisfied by $\ChEightv_{i+1}$; the output is $h_{m^+}$.
+
+\begin{proposition}[ERM for conjunctions, realizable case; book \S 8.2.3]
+\label{prop:ch8-conj}
+If $S$ is consistent with some conjunction $f\in\ChEightHC{n}$, then
+\cref{alg:ch8-conj} returns a conjunction with zero training error, in time
+$\Oh(mn)$. The output is evaluated on a new instance in time $\Oh(n)$.
+\end{proposition}
+
+\begin{proof}
+Let $L_i$ be the value of $L$ after the first $i$ positive instances have
+been processed, so $h_i=h_{L_i}$ and the output is $h_{m^+}$.
+
+\emph{Step 1: $L_i$ is exactly the set of literals satisfied by all of
+$\ChEightv_1,\dots,\ChEightv_i$.} By induction on $i$. For $i=0$ the
+condition is vacuous and $L_0=\ChEightLit$. Processing $\ChEightv_{i+1}$
+removes, for each coordinate, the one literal on that coordinate that
+$\ChEightv_{i+1}$ violates, i.e.\ it removes from $L_i$ precisely the
+literals not satisfied by $\ChEightv_{i+1}$.
+
+\emph{Step 2: positives are labelled $1$.} By Step 1 every literal of
+$L_{m^+}$ is satisfied by every $\ChEightv_i$, so
+$h_{m^+}(\ChEightv_i)=1$ for all $i\le m^+$.
+
+\emph{Step 3: $h_{m^+}$ is the most restrictive conjunction labelling all
+positives $1$.} Let $g=h_{L'}$ be any conjunction with
+$g(\ChEightv_i)=1$ for all $i\le m^+$. Every literal of $L'$ is then
+satisfied by all the $\ChEightv_i$, so $L'\subseteq L_{m^+}$ by Step 1.
+Therefore, if $h_{m^+}(\ChEightx)=1$, then $\ChEightx$ satisfies all literals
+of $L_{m^+}\supseteq L'$, and $g(\ChEightx)=1$. In other words
+$g(\ChEightx)=0$ implies $h_{m^+}(\ChEightx)=0$.
+
+\emph{Step 4: negatives are labelled $0$.} The target $f$ is consistent with
+$S$, so it labels all the $\ChEightv_i$ positively and Step 3 applies with
+$g=f$. A negatively labelled example $\ChEightx_j$ has $f(\ChEightx_j)=0$,
+hence $h_{m^+}(\ChEightx_j)=0$. (If there are no positive examples the output
+is $h_0\equiv0$, which is correct on an all-negative sample; this is also the
+case when $f$ is the all-negative conjunction.)
+
+Steps 2 and 4 give $\LS(h_{m^+})=0$, so $h_{m^+}$ is a legitimate ERM
+hypothesis. \emph{Runtime:} the double loop performs at most $mn$
+constant-time deletions if $L$ is stored as a bit vector of length $2n$;
+evaluating $h_L$ checks at most $2n$ literals.
+\end{proof}
+
+\begin{corollary}[Conjunctions are efficiently PAC learnable in the realizable case]
+\label{cor:ch8-conj}
+Running \cref{alg:ch8-conj} on
+$m=\lceil(n\log3+\log(2/\delta))/\eps\rceil$ examples is a proper PAC learner
+for the sequence $(\ChEightHC{n})_n$ in the realizable case, with runtime
+$\Oh\bigl(n(n+\log(1/\delta))/\eps\bigr)$. It is efficient in the sense of
+\cref{def:ch8-complexity}.
+\end{corollary}
+
+\begin{proof}
+By \cref{prop:ch8-conj} the output is a hypothesis in $\ChEightHC{n}$ with
+$\LS=0$, and by \cref{lem:ch8-finite}(i) together with
+\eqref{eq:ch8-conj-sample} every such hypothesis has $\LD\le\eps$ with
+probability at least $1-\delta$. The runtime is $\Oh(mn)$.
+\end{proof}
+
+\begin{example}[Running \fn{ConjunctionERM}]\label{ex:ch8-conj-run}
+Let $n=4$ and let the sample contain the positive instances
+$\ChEightv_1=(1,0,1,1)$, $\ChEightv_2=(1,1,1,0)$, $\ChEightv_3=(1,0,1,0)$ and
+the negative instances $(0,0,1,1)$ and $(1,1,0,0)$.
+\begin{itemize}
+  \item $L_0=\{x_1,\neg x_1,x_2,\neg x_2,x_3,\neg x_3,x_4,\neg x_4\}$.
+  \item After $\ChEightv_1$: remove $\neg x_1,x_2,\neg x_3,\neg x_4$;
+        $L_1=\{x_1,\neg x_2,x_3,x_4\}$.
+  \item After $\ChEightv_2$: remove $\neg x_2$ and $x_4$ (the others to be
+        removed are already gone); $L_2=\{x_1,x_3\}$.
+  \item After $\ChEightv_3$: nothing in $L_2$ is violated; $L_3=\{x_1,x_3\}$.
+\end{itemize}
+The output is $h=x_1\wedge x_3$. It labels $(0,0,1,1)$ by $0$ (since
+$x_1=0$) and $(1,1,0,0)$ by $0$ (since $x_3=0$), so the training error is
+$0$. Note that after the first positive example $L$ has exactly $n$ literals,
+and from then on only shrinks.
+\end{example}
+
+\paragraph{Not efficiently learnable (by ERM) in the agnostic case.}
+
+\begin{theorem}[Agnostic ERM for conjunctions is hard; book \S 8.2.3, stated without proof]
+\label{thm:ch8-conj-hard}
+Unless $\ChEightP=\ChEightNP$, there is no algorithm whose running time is
+polynomial in $m$ and $n$ and that is guaranteed to find an ERM hypothesis
+for the class of Boolean conjunctions in the unrealizable case.
+\end{theorem}
+
+\noindent The book states this by analogy with rectangles and gives neither a
+proof nor a separate reference. The proof of \cref{prop:ch8-conj} shows where
+realizability was used: Step 4 needs a conjunction that agrees with
+\emph{all} labels. With label noise, a single mislabelled positive example
+can delete literals that the best conjunction needs.
+
+\subsubsection{Learning 3-term DNF (book \S 8.2.4)}
+
+A slight enlargement of the class of conjunctions makes ERM intractable even
+in the realizable case.
+
+\begin{definition}[3-term DNF]\label{def:ch8-dnf}
+Let $\cX=\zo^n$. A \emph{3-term disjunctive normal form formula} is
+\[
+  h(\ChEightx)=A_1(\ChEightx)\vee A_2(\ChEightx)\vee A_3(\ChEightx),
+\]
+where each $A_i$ is a Boolean conjunction (\cref{def:ch8-conj}): $h(\ChEightx)=1$
+if at least one of the three conjunctions outputs $1$, and $h(\ChEightx)=0$ if
+all three output $0$. $\ChEightHD{n}$ is the class of all such functions.
+\end{definition}
+
+\begin{lemma}[Size and sample complexity of $\ChEightHD{n}$; book \S 8.2.4]
+\label{lem:ch8-dnf-size}
+$\abs{\ChEightHD{n}}\le 3^{3n}$ for $n\ge 1$, and in the realizable case the
+sample complexity of learning $\ChEightHD{n}$ by the ERM rule is at most
+\[
+  \Bigl\lceil\frac{\log(3^{3n}/\delta)}{\eps}\Bigr\rceil
+  =\Bigl\lceil\frac{3n\log 3+\log(1/\delta)}{\eps}\Bigr\rceil
+  \;\le\;\Bigl\lceil\frac{3n\log(3/\delta)}{\eps}\Bigr\rceil .
+\]
+\end{lemma}
+
+\begin{proof}
+(Proof supplied; the book states the bound.) A term that is identically $0$
+can be replaced by a copy of another term without changing the disjunction,
+unless all three terms are identically $0$. So every function in
+$\ChEightHD{n}$ other than the constant $0$ is a disjunction of three of the
+$3^n$ satisfiable conjunctions, and it does not depend on their order. The
+number of multisets of size $3$ from $3^n$ objects is
+$\binom{3^n+2}{3}$, so
+$\abs{\ChEightHD{n}}\le\binom{3^n+2}{3}+1\le 3^{3n}$ for $n\ge1$ (with $N=3^n\ge 3$:
+$\tfrac16N(N+1)(N+2)+1\le N^3$). The sample bound is
+\cref{lem:ch8-finite}(i); the last inequality holds because
+$\log(1/\delta)\le 3n\log(1/\delta)$.
+\end{proof}
+
+Statistically, then, 3-term DNF is no harder than conjunctions: the sample
+complexity is linear in $n$. Computationally the picture changes. Stating
+the result needs the class of randomised polynomial time, which the book
+introduces in its Exercise 8.4.
+
+\begin{definition}[Randomised polynomial time; book Definition 8.2]\label{def:ch8-rp}
+$\ChEightRP$ is the class of all decision problems (problems in which, on
+every instance, one has to determine whether the answer is YES or NO) for
+which there exists a probabilistic algorithm (one allowed to flip random
+coins while running) with these properties:
+\begin{itemize}
+  \item on every input instance the algorithm runs in time polynomial in the
+        input size;
+  \item if the correct answer is NO, the algorithm must return NO;
+  \item if the correct answer is YES, the algorithm returns YES with
+        probability $a\ge\tfrac12$ and NO with probability $1-a$.
+\end{itemize}
+The constant $\tfrac12$ can be replaced by any constant in $(0,1)$ (book
+footnote; run the algorithm independently a constant number of times and
+answer YES if any run does).
+\end{definition}
+
+\begin{remark}
+$\ChEightP\subseteq\ChEightRP\subseteq\ChEightNP$. The first inclusion is
+immediate (a deterministic algorithm is a probabilistic one with $a=1$). For
+the second (the book says ``it is also known''; the one-line reason is
+supplied): the sequence of coin flips of an accepting run is a certificate
+of polynomial length that can be checked in polynomial time, and no such
+sequence exists on NO instances. Whether either inclusion is strict is not
+known, but it is widely believed that $\ChEightNP$ is strictly larger than
+$\ChEightRP$; in particular, that $\ChEightNP$-hard problems cannot be solved
+by randomised polynomial-time algorithms.
+\end{remark}
+
+\begin{theorem}[Hardness of properly learning 3-term DNF; book \S 8.2.4]
+\label{thm:ch8-dnf-hard}
+Unless $\ChEightRP=\ChEightNP$, there is no polynomial-time algorithm that
+\emph{properly} learns the sequence of 3-term DNF learning problems in which
+the dimension of the $n$-th problem is $n$, even in the realizable case.
+Here ``properly'' means that the algorithm must output a hypothesis that is
+a 3-term DNF formula. In particular, since $\ERM_{\ChEightHD{n}}$ outputs a
+3-term DNF formula, it is a proper learner and hence cannot be implemented
+efficiently (unless $\ChEightRP=\ChEightNP$).
+\end{theorem}
+
+\noindent The book does not prove this. It attributes the result to Pitt and
+Valiant (1988) and Kearns, Schapire and Sellie (1994), says that the proof
+reduces graph 3-colouring to PAC learning of 3-term DNF, and points to its
+Exercise 8.3 for the technique and to Kearns and Vazirani (1994, \S 1.4) for
+the details. Book Exercise 8.3 (Exercise~\ref{exr:ch8-book3} below) in fact
+carries out the analogous colouring reduction for intersections of
+halfspaces rather than for 3-term DNF, and book Exercise 8.4
+(Exercise~\ref{exr:ch8-book4}) supplies the general step from
+``$\ERM_\cH$ is $\ChEightNP$-hard'' to ``no efficient proper learner unless
+$\ChEightRP=\ChEightNP$''. The reduction for 3-term DNF itself is set as
+Exercise~\ref{exr:ch8-own-colouring}.
+
+The logic of the theorem is worth isolating, because it explains the
+appearance of $\ChEightRP$. A proper PAC learner can be turned into a
+\emph{randomised} algorithm for the consistency problem ``is there
+$h\in\cH$ with $\LS(h)=0$?'': run it on the uniform distribution over $S$
+with $\eps<1/\abs{S}$, so that error below $\eps$ means error $0$ on $S$. The
+learner succeeds only with probability $1-\delta$, and never produces a
+consistent hypothesis when none exists; this one-sided error is exactly the
+$\ChEightRP$ pattern.
+
+% ----------------------------------------------------------------------
+\subsection{Efficiently learnable, but not by a proper ERM (book \S 8.3)}
+\label{sec:ch8-improper}
+
+\Cref{thm:ch8-dnf-hard} says that ERM over $\ChEightHD{n}$ cannot be
+implemented efficiently. This section shows that the class is nevertheless
+efficiently learnable, by running ERM over a \emph{larger} class. There is
+no contradiction: the learner now outputs a hypothesis that is not a 3-term
+DNF formula. The book calls this \emph{representation independent} learning,
+and stresses that in most applications a hypothesis that predicts well is all
+one wants; its syntactic form is irrelevant.
+
+\begin{lemma}[A 3-term DNF is a 3-CNF; book \S 8.3]\label{lem:ch8-distribute}
+Let $A_1,A_2,A_3$ be conjunctions with literal sets
+$L_1,L_2,L_3\subseteq\ChEightLit$. Then, as functions on $\zo^n$,
+\begin{equation}\label{eq:ch8-distribute}
+  A_1\vee A_2\vee A_3\;=\;\bigwedge_{u\in L_1,\,v\in L_2,\,w\in L_3}(u\vee v\vee w).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+(The book appeals to distributivity of $\vee$ over $\wedge$; a direct
+verification is supplied.) Fix $\ChEightx\in\zo^n$. If the left-hand side is
+$1$, some $A_i(\ChEightx)=1$, say $i=1$; then every $u\in L_1$ is satisfied
+by $\ChEightx$, so every clause $(u\vee v\vee w)$ is satisfied and the
+right-hand side is $1$. If the left-hand side is $0$, then each $A_i$ is
+violated, so there are literals $u_0\in L_1$, $v_0\in L_2$, $w_0\in L_3$ not
+satisfied by $\ChEightx$; the clause $(u_0\vee v_0\vee w_0)$ is then false
+and the right-hand side is $0$. (If some $L_i$ is empty, $A_i\equiv1$, the
+index set is empty, and both sides are identically $1$.)
+\end{proof}
+
+\begin{definition}[The feature map $\psi$]\label{def:ch8-psi}
+Index the coordinates of $\zo^{(2n)^3}$ by ordered triples
+$(u,v,w)\in\ChEightLit^3$ of literals. Define
+\[
+  \psi:\zo^n\to\zo^{(2n)^3},\qquad
+  \psi(\ChEightx)_{(u,v,w)}=
+  \begin{cases}
+    1 & \text{if } \ChEightx \text{ satisfies } u\vee v\vee w,\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Computing $\psi(\ChEightx)$ takes $\Oh(n^3)$ operations.
+\end{definition}
+
+By \cref{lem:ch8-distribute}, for every $h=A_1\vee A_2\vee A_3\in\ChEightHD{n}$
+there is a conjunction $g$ over the $(2n)^3$ new variables---the conjunction
+of the (unnegated) variables indexed by $L_1\times L_2\times L_3$---with
+\begin{equation}\label{eq:ch8-lift}
+  h(\ChEightx)=g(\psi(\ChEightx))\qquad\text{for all }\ChEightx\in\zo^n .
+\end{equation}
+So each 3-term DNF over $\zo^n$ has the same truth table as a conjunction
+over $\zo^{(2n)^3}$ composed with $\psi$. The book pictures this as a jagged
+region ``3-term DNF formulae over $\zo^n$'' sitting inside a smooth ellipse
+``conjunctions over $\zo^{(2n)^3}$'': the new class is larger, but it has more
+structure, and that structure is what makes the ERM search easy.
+
+\begin{algorithm}[H]
+\caption{\fn{ImproperDNF}: learning 3-term DNF through conjunctions over $(2n)^3$ variables}
+\label{alg:ch8-dnf}
+\begin{algorithmic}[1]
+\Require $\eps,\delta\in(0,1)$; access to i.i.d.\ examples
+         $(\ChEightx,h^\star(\ChEightx))$ with $h^\star\in\ChEightHD{n}$
+\Ensure a predictor $\zo^n\to\zo$
+\State $N\gets(2n)^3$;\quad
+       $m\gets\bigl\lceil(N\log3+\log(2/\delta))/\eps\bigr\rceil$
+\State draw $S=((\ChEightx_1,y_1),\dots,(\ChEightx_m,y_m))$
+\State $S'\gets\bigl((\psi(\ChEightx_1),y_1),\dots,(\psi(\ChEightx_m),y_m)\bigr)$
+\State $L\gets\fn{ConjunctionERM}(S')$
+       \Comment{\cref{alg:ch8-conj} over $\zo^{N}$}
+\State \Return $\ChEightx\mapsto h_L(\psi(\ChEightx))$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[3-term DNF is efficiently learnable; book \S 8.3]
+\label{thm:ch8-dnf-easy}
+In the realizable case, \cref{alg:ch8-dnf} is a PAC learner for the sequence
+$(\ChEightHD{n})_n$: for every distribution $\cD$ over $\zo^n$, every target
+$h^\star\in\ChEightHD{n}$ and every $\eps,\delta\in(0,1)$, with probability
+at least $1-\delta$ its output $\hat h$ satisfies
+$L_{(\cD,h^\star)}(\hat h)\le\eps$. It uses
+\begin{equation}\label{eq:ch8-dnf-sample}
+  m=\Bigl\lceil\frac{8n^3\log3+\log(2/\delta)}{\eps}\Bigr\rceil
+\end{equation}
+examples, runs in time $\Oh(mn^3)=\Oh\bigl(n^3(n^3+\log(1/\delta))/\eps\bigr)$,
+and its output is evaluated in time $\Oh(n^3)$. Hence it is efficient in the
+sense of \cref{def:ch8-complexity}. Its output is in general not a 3-term DNF
+formula.
+\end{theorem}
+
+\begin{proof}
+(The book's argument with the bookkeeping filled in.) Let $N=(2n)^3$ and let
+$\cD'$ be the distribution of $\psi(\ChEightx)$ for $\ChEightx\sim\cD$, a
+distribution over $\zo^{N}$. Let $g$ be the conjunction over $\zo^N$
+associated with $h^\star$ by \eqref{eq:ch8-lift}.
+
+\emph{The lifted problem is realizable.} Each lifted example is
+$(\psi(\ChEightx_j),h^\star(\ChEightx_j))=(\psi(\ChEightx_j),g(\psi(\ChEightx_j)))$,
+so $S'$ is an i.i.d.\ sample from $\cD'$ labelled by
+$g\in\ChEightHC{N}$.
+
+\emph{ERM in the lifted space.} By \cref{prop:ch8-conj},
+\fn{ConjunctionERM} returns $L$ with $L_{S'}(h_L)=0$ in time $\Oh(mN)$.
+
+\emph{Generalisation.} By \cref{lem:ch8-finite}(i) and
+\eqref{eq:ch8-conj-sample} applied to $\ChEightHC{N}$, since
+$m\ge(N\log3+\log(2/\delta))/\eps\ge\log(\abs{\ChEightHC{N}}/\delta)/\eps$,
+with probability at least $1-\delta$ every conjunction consistent with $S'$
+has error at most $\eps$ with respect to $(\cD',g)$. For the output
+$\hat h=h_L\circ\psi$,
+\[
+  L_{(\cD,h^\star)}(\hat h)
+  =\Prob_{\ChEightx\sim\cD}\bigl[h_L(\psi(\ChEightx))\ne g(\psi(\ChEightx))\bigr]
+  =\Prob_{\mathbf{z}\sim\cD'}\bigl[h_L(\mathbf{z})\ne g(\mathbf{z})\bigr]
+  =L_{(\cD',g)}(h_L)\le\eps .
+\]
+
+\emph{Runtime.} Computing $S'$ costs $\Oh(mn^3)$, \fn{ConjunctionERM} costs
+$\Oh(mN)=\Oh(mn^3)$, and evaluating $\hat h$ costs $\Oh(n^3)$ for $\psi$ plus
+$\Oh(N)$ for $h_L$. With $N\log 3=8n^3\log3$ this gives
+\eqref{eq:ch8-dnf-sample} and the stated bounds, all polynomial in
+$n,1/\eps,1/\delta$.
+\end{proof}
+
+\begin{remark}
+Slip in the book: p.~108 states that the sample complexity of learning
+conjunctions in the higher-dimensional space ``is at most
+$n^3\log(1/\delta)/\eps$''. The dimension is $(2n)^3=8n^3$, and the book's
+own bound for conjunctions in dimension $N$ is $N\log(3/\delta)/\eps$, i.e.\
+$8n^3\log(3/\delta)/\eps$; the sharper \eqref{eq:ch8-dnf-sample} is
+$(8n^3\log3+\log(2/\delta))/\eps$. The expression in the book drops the
+factor $8$ and the $\log 3$ and is \emph{smaller} than what the finite-class
+bound gives (for $n=10$, $\eps=0.1$, $\delta=0.05$: $29\,957$ against
+$87\,926$), so it is correct only as an order of magnitude in $n$ and
+$\eps$. The conclusion---polynomial sample size and runtime---is unaffected.
+\end{remark}
+
+\begin{remark}
+The conjunction $g$ in \eqref{eq:ch8-lift} uses no negated variables, so one
+could run ERM over \emph{monotone} conjunctions of the $N$ new variables, a
+class of size $2^{N}$, starting \fn{ConjunctionERM} from the $N$ positive
+literals only. The sample bound becomes
+$\lceil(8n^3\log2+\log(1/\delta))/\eps\rceil$. (Not in the book.)
+\end{remark}
+
+\begin{example}[The price of improperness, in examples]\label{ex:ch8-dnf-numbers}
+Take $n=10$, $\eps=0.1$, $\delta=0.05$.
+\begin{itemize}
+  \item ERM over $\ChEightHD{10}$ itself (computationally infeasible):
+        \cref{lem:ch8-dnf-size} gives
+        $m=\lceil(30\log3+\log20)/0.1\rceil=\lceil359.5\rceil=360$.
+  \item \Cref{alg:ch8-dnf}: $N=8000$ and \eqref{eq:ch8-dnf-sample} gives
+        $m=\lceil(8000\log3+\log40)/0.1\rceil=\lceil87\,925.9\rceil=87\,926$.
+  \item The monotone variant:
+        $m=\lceil(8000\log2+\log20)/0.1\rceil=\lceil55\,481.7\rceil=55\,482$.
+\end{itemize}
+The efficient learner pays a factor of about $244$ in examples
+($87\,926/360$), and in general a factor of order $n^2$ (from $3n\log 3$ to
+$8n^3\log3$), in exchange for a runtime of order $mN\approx7\times10^{8}$
+bit operations instead of a search that is $\ChEightNP$-hard. This is a
+first instance of trading sample complexity for computational tractability
+by enlarging the hypothesis class.
+\end{example}
+
+\begin{example}[The lift on a small formula]\label{ex:ch8-lift-small}
+Let $n=3$ and $h=(x_1\wedge x_2)\vee(\neg x_1\wedge x_3)\vee(\neg x_2)$, so
+$L_1=\{x_1,x_2\}$, $L_2=\{\neg x_1,x_3\}$, $L_3=\{\neg x_2\}$. The right-hand
+side of \eqref{eq:ch8-distribute} has $2\cdot2\cdot1=4$ clauses:
+\[
+  (x_1\vee\neg x_1\vee\neg x_2)\wedge(x_1\vee x_3\vee\neg x_2)\wedge
+  (x_2\vee\neg x_1\vee\neg x_2)\wedge(x_2\vee x_3\vee\neg x_2).
+\]
+The first, third and fourth are tautologies, so $h=x_1\vee x_3\vee\neg x_2$;
+indeed $h(\ChEightx)=0$ only at $\ChEightx=(0,1,0)$, where all three terms
+fail. In the lifted space $\zo^{216}$, $g$ is the conjunction of the four
+coordinates indexed by the triples above, three of which are constantly $1$
+on the image of $\psi$.
+\end{example}
+
+The idea in one sentence: learning was hard in the original representation;
+after moving to a representation in which the class is larger but better
+structured, the ERM problem became easy.
+
+% ----------------------------------------------------------------------
+\subsection{Hardness of learning (book \S 8.4, starred)}
+\label{sec:ch8-hardness}
+
+Hardness of implementing $\ERM_\cH$ does not show that $\cH$ is hard to
+learn, as the previous section demonstrates. How, then, can one show that a
+learning problem is hard for \emph{every} algorithm, proper or not?
+
+One route goes through cryptography, which is in a sense the opposite of
+learning. A learner tries to uncover the rule behind the examples it sees; a
+cryptographic scheme tries to ensure that nobody can uncover a secret even
+when given partial information about it. So a proof that some scheme is
+secure translates into a proof that a corresponding learning task is
+infeasible. Unfortunately no cryptographic protocol is currently
+\emph{proved} unbreakable: even $\ChEightP\ne\ChEightNP$ would not suffice
+(though it can be shown to be necessary for most common cryptographic
+scenarios). Security proofs therefore start from \emph{cryptographic
+assumptions}, and the more widely an assumption is relied upon, the more
+confidence there is that it holds---or at least that an algorithm refuting it
+will be hard to find. Hardness-of-learning results obtained this way are
+conditional on such assumptions.
+
+\begin{definition}[One-way function; book \S 8.4]\label{def:ch8-owf}
+A \emph{one-way function} is a function $f:\zo^n\to\zo^n$---more formally, a
+sequence of functions, one for each dimension $n$---that is easy to compute
+but hard to invert: $f$ can be computed in time $\ChEightpoly(n)$, but for
+every randomised polynomial-time algorithm $A$ and every polynomial
+$p(\cdot)$,
+\begin{equation}\label{eq:ch8-owf}
+  \Prob\bigl[f(A(f(\ChEightx)))=f(\ChEightx)\bigr]<\frac{1}{p(n)},
+\end{equation}
+where the probability is over $\ChEightx$ drawn uniformly from $\zo^n$ and
+over the internal randomness of $A$.
+\end{definition}
+
+\begin{remark}
+The book prefaces this with ``roughly speaking''. In the standard definition
+\eqref{eq:ch8-owf} is required for all \emph{sufficiently large} $n$
+(depending on $A$ and $p$). Without that qualifier no function could satisfy
+it: the algorithm that outputs a uniformly random string succeeds with
+probability at least $2^{-n}>0$, which for any fixed $n\ge2$ exceeds
+$1/p(n)$ for $p(n)=n^k$ with $k$ large. Note also that success is defined as
+finding \emph{some} preimage of $f(\ChEightx)$, not $\ChEightx$ itself.
+\end{remark}
+
+\begin{definition}[Trapdoor one-way function; book \S 8.4]\label{def:ch8-trapdoor}
+A one-way function $f$ is a \emph{trapdoor} one-way function if, for some
+polynomial $p$, for every $n$ there is a bit string $s_n$ of length at most
+$p(n)$ (the \emph{secret key}) such that there is a polynomial-time algorithm
+which, for every $n$ and every $\ChEightx\in\zo^n$, outputs $\ChEightx$ on
+input $(f(\ChEightx),s_n)$. So $f$ is hard to invert, but inverting it
+becomes feasible for whoever holds the secret key. Such functions are
+parameterised by their secret key.
+\end{definition}
+
+Since the inverter recovers $\ChEightx$ itself from $f(\ChEightx)$, a
+trapdoor function in this sense is injective, hence a permutation of
+$\zo^n$; these are the \emph{trapdoor permutations} of the cryptographic
+literature, and $f^{-1}$ is a well-defined function.
+
+\paragraph{From trapdoor functions to a class that is hard to learn.}
+Let $F_n$ be a family of trapdoor functions over $\zo^n$ that can be
+calculated by some polynomial-time algorithm: there is one fixed algorithm
+which, given the key of a member of $F_n$ and an input vector, computes the
+value of that member on the input in time polynomial in $n$. Consider the
+class of inverses
+\[
+  H_F^n=\{f^{-1}: f\in F_n\}.
+\]
+
+\begin{proposition}[A class with small sample complexity and no efficient learner; book \S 8.4]
+\label{prop:ch8-crypto}
+Let $(F_n)_n$ be as above, and assume that each $f\in F_n$ can be evaluated
+in time $\ChEightpoly(n)$ by the party trying to invert it (without the
+secret key). Consider the learning problems with domain
+$\zo^n$, label set $\zo^n$, class $H_F^n$ and loss
+$\ell(h,(\mathbf{y},\ChEightx))=\ind{h(\mathbf{y})\ne\ChEightx}$.
+\begin{enumerate}[label=(\roman*)]
+  \item $\abs{H_F^n}\le 2^{p(n)+1}$ (the book writes ``at most $2^{p(n)}$''),
+        so the sample complexity of $H_F^n$ in the realizable case is at most
+        $\bigl\lceil((p(n)+1)\log2+\log(1/\delta))/\eps\bigr\rceil$,
+        polynomial in $n$.
+  \item There is no efficient learner for the sequence $(H_F^n)_n$, even in
+        the realizable case and even under the uniform distribution over
+        $\zo^n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(The book gives the argument in outline; the calculation is supplied.)
+
+(i) Each $f^{-1}\in H_F^n$ is computed by the fixed inversion algorithm with
+some secret key of length at most $p(n)$ hard-wired, so the class is
+parameterised by such keys, and there are at most
+$\sum_{k=0}^{p(n)}2^k<2^{p(n)+1}$ of them. The sample bound is
+\cref{lem:ch8-finite}(i), which holds for any label set.
+
+(ii) Suppose $L$ were an efficient learner: for some polynomial $q$, on
+parameters $(n,\eps,\delta)$ it runs in at most $q(n,1/\eps,1/\delta)$
+operations, its output is evaluated within the same bound, and it is
+probably approximately correct. Fix $f\in F_n$ and build an inverter $A$ for
+$f$. On input $\mathbf{y}=f(\ChEightx)$:
+\begin{enumerate}[label=\arabic*.]
+  \item run $L$ with $\eps=\delta=\tfrac14$; whenever $L$ requests an
+        example, draw $\ChEightx'$ uniformly from $\zo^n$, compute
+        $f(\ChEightx')$, and hand $L$ the labelled example
+        $(f(\ChEightx'),\ChEightx')$;
+  \item let $h$ be the output of $L$ and return $h(\mathbf{y})$.
+\end{enumerate}
+Because $f$ is a permutation, $f(\ChEightx')$ is uniform on $\zo^n$ when
+$\ChEightx'$ is, and its label is $\ChEightx'=f^{-1}(f(\ChEightx'))$. So $L$
+sees i.i.d.\ examples from the uniform distribution $U$ labelled by the
+target $f^{-1}\in H_F^n$, a realizable problem. By the PAC guarantee, with
+probability at least $\tfrac34$ over the examples and the coins of $L$,
+\[
+  \Prob_{\mathbf{y}'\sim U}\bigl[h(\mathbf{y}')\ne f^{-1}(\mathbf{y}')\bigr]\le\tfrac14 .
+\]
+The challenge $\mathbf{y}=f(\ChEightx)$ is uniform and independent of the
+examples generated in step 1. Hence
+\[
+  \Prob\bigl[A(f(\ChEightx))=\ChEightx\bigr]
+  \;\ge\;\tfrac34\cdot\bigl(1-\tfrac14\bigr)=\tfrac{9}{16},
+\]
+and on that event $f(A(f(\ChEightx)))=f(\ChEightx)$. The algorithm $A$ makes
+at most $q(n,4,4)$ calls to $f$, each polynomial in $n$, plus the
+$q(n,4,4)$ operations of $L$ and of evaluating $h$: it is a randomised
+polynomial-time algorithm. This contradicts \eqref{eq:ch8-owf} with the
+constant polynomial $p\equiv 2$, for every $n$ at once.
+\end{proof}
+
+\begin{remark}
+(i) The second clause of \cref{def:ch8-complexity}, that the output
+hypothesis be evaluable within the time bound, is used in the last step: an
+inverter needs to \emph{compute} $h(\mathbf{y})$.
+
+(ii) The argument needs the adversary to be able to compute $f$ on inputs of
+its choice. The book's wording (an algorithm that evaluates the function
+``given a secret key'') leaves open how the adversary does this; in the
+standard setting of Kearns and Vazirani (1994, Ch.~6) each function comes
+with a \emph{public} key that allows evaluating $f$ and a secret key that
+allows inverting it, and the hypothesis of
+\cref{prop:ch8-crypto} is written accordingly.
+
+(iii) The proposition concerns a multi-output class. The book's sketch stops
+there; binary classes that are hard to learn are obtained from it by
+predicting single bits of $f^{-1}$, which requires further work (see Kearns
+and Vazirani).
+\end{remark}
+
+\paragraph{Further results quoted by the book.}
+A more detailed treatment and a concrete example of such a family are in
+Kearns and Vazirani (1994, Chapter 6). Using reductions, they also show:
+
+\begin{theorem}[Small Boolean circuits; book \S 8.4, quoted from Kearns and Vazirani (1994)]
+\label{thm:ch8-circuits}
+Under the cryptographic assumptions above, the class of functions that can be
+calculated by small Boolean circuits is not efficiently learnable, even in
+the realizable case.
+\end{theorem}
+
+\noindent The book gives no proof and no more precise statement. (These
+representation-independent hardness results originate with Kearns and
+Valiant; the book cites only the textbook account.) The contrast with
+\cref{thm:ch8-dnf-hard} is the point: that theorem excludes only
+\emph{proper} learners and assumes $\ChEightRP\ne\ChEightNP$; the
+cryptographic results exclude \emph{all} efficient learners but need a
+stronger assumption.
+
+% ----------------------------------------------------------------------
+\subsection{Summary}
+
+The runtime of a learning algorithm is analysed asymptotically as a function
+of the parameters of the learning problem---the size or dimension of the
+hypothesis class, the accuracy, the confidence, the size of the domain---not
+of the sample length (\cref{def:ch8-complexity}); the output hypothesis must
+itself be cheap to evaluate. A problem is efficiently learnable relative to a
+chosen sequence of problems if some algorithm runs in time polynomial in
+$n,1/\eps,1/\delta$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Class (parameter $n$) & ERM, realizable & ERM, agnostic \\
+\midrule
+finite, $\abs{\cH_n}=\ChEightpoly(n)$ & $\Oh(\abs{\cH_n}m)$ & $\Oh(\abs{\cH_n}m)$ \\
+finite, $\abs{\cH_n}=2^n$ (search) & exponential & exponential \\
+rectangles in $\R^n$ & $\Oh(nm)$ & $\ChEightNP$-hard; $m^{\Oh(n)}$ \\
+conjunctions on $\zo^n$ & $\Oh(nm)$ & $\ChEightNP$-hard \\
+3-term DNF on $\zo^n$ & hard unless $\ChEightRP=\ChEightNP$ & hard \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item ERM can be implemented efficiently for Boolean conjunctions
+    (\cref{alg:ch8-conj}) and axis-aligned rectangles (\cref{alg:ch8-rect})
+    under the realizability assumption. In the agnostic case implementing
+    ERM for both classes is $\ChEightNP$-hard
+    (\cref{thm:ch8-rect-hard,thm:ch8-conj-hard}).
+  \item Statistically the realizable and agnostic cases do not differ in
+    kind: by the fundamental theorem of Chapter 6 a class is learnable in
+    either sense iff its VC-dimension is finite. Computationally the
+    difference is immense.
+  \item For 3-term DNF, implementing ERM is hard even in the realizable case
+    (\cref{thm:ch8-dnf-hard}), yet the class is efficiently learnable by
+    another algorithm: ERM over conjunctions of $(2n)^3$ clause variables
+    (\cref{thm:ch8-dnf-easy}). Hardness of ERM for $\cH$ is not hardness of
+    learning $\cH$.
+  \item Hardness of learning by \emph{any} algorithm is shown by reduction
+    from cryptographic assumptions: an efficient learner for the inverses of
+    a trapdoor family would invert a one-way function
+    (\cref{prop:ch8-crypto}).
+\end{itemize}
+The hardness of ERM for several natural classes motivates the alternative
+learning methods of the next part of the book (for instance, replacing the
+0--1 loss by convex surrogates).
+
+\paragraph{Bibliographic remarks (book \S 8.6).}
+Valiant (1984) introduced the efficient PAC learning model, in which the
+runtime of the algorithm is required to be polynomial in $1/\eps$, $1/\delta$
+and the representation size of the hypotheses in the class. A detailed
+discussion with thorough bibliographic notes is in Kearns and Vazirani
+(1994). Within the chapter the book also cites Sipser (2006) for
+computational complexity, Blum, Shub and Smale (1989) for computation over
+the reals, Ben-David, Eiron and Long (2003) for hardness of agnostic ERM,
+Pitt and Valiant (1988) and Kearns, Schapire and Sellie (1994) for 3-term
+DNF, and, in the exercises, Sankaran (1993) for Max FS and Karp (1972) for
+graph colouring.
+
+% ----------------------------------------------------------------------
+\subsection{Exercises}
+
+\noindent\emph{Book exercises (\S 8.7).}
+
+\begin{exercise}[Book 8.1]\label{exr:ch8-book1}
+Let $\cH$ be the class of intervals on the line (formally equivalent to
+axis-aligned rectangles in dimension $n=1$). Propose an implementation of
+the $\ERM_\cH$ learning rule (in the agnostic case) that, given a training
+set of size $m$, runs in time $\Oh(m^2)$.
+
+\emph{Hint:} Use dynamic programming.
+\end{exercise}
+
+\begin{exercise}[Book 8.2]\label{exr:ch8-book2}
+Let $\cH_1,\cH_2,\dots$ be a sequence of hypothesis classes for binary
+classification. Assume that there is a learning algorithm that implements
+the ERM rule in the realizable case such that the output hypothesis of the
+algorithm for each class $\cH_n$ depends only on $\Oh(n)$ examples out of the
+training set. Furthermore, assume that such a hypothesis can be calculated
+given these $\Oh(n)$ examples in time $\Oh(n)$, and that the empirical risk
+of each such hypothesis can be evaluated in time $\Oh(mn)$. For example, if
+$\cH_n$ is the class of axis-aligned rectangles in $\R^n$, we saw that it is
+possible to find an ERM hypothesis in the realizable case that is defined by
+at most $2n$ examples. Prove that in such cases it is possible to find an ERM
+hypothesis for $\cH_n$ in the unrealizable case in time
+$\Oh\bigl(mn\,m^{\Oh(n)}\bigr)$.
+\end{exercise}
+
+\begin{exercise}[Book 8.3]\label{exr:ch8-book3}
+In this exercise we present several classes for which finding an ERM
+classifier is computationally hard. First, we introduce the class of
+$n$-dimensional halfspaces, $HS_n$, for a domain $\cX=\R^n$. This is the
+class of all functions of the form
+$h_{\mathbf{w},b}(\ChEightx)=\sign(\inner{\mathbf{w}}{\ChEightx}+b)$ where
+$\mathbf{w},\ChEightx\in\R^n$, $\inner{\mathbf{w}}{\ChEightx}$ is their inner
+product, and $b\in\R$. (A detailed description is in Chapter 9 of the book.)
+\begin{enumerate}[label=\arabic*.]
+  \item Show that $\ERM_\cH$ over the class $\cH=HS_n$ of linear predictors
+    is computationally hard. More precisely, consider the sequence of
+    problems in which the dimension $n$ grows linearly and the number of
+    examples $m$ is set to be some constant times $n$.
+
+    \emph{Hint:} You can prove the hardness by a reduction from the following
+    problem.
+    \begin{quote}
+      \emph{Max FS:} Given a system of linear inequalities,
+      $A\ChEightx>\ChEightb$ with $A\in\R^{m\times n}$ and
+      $\ChEightb\in\R^m$ (that is, a system of $m$ linear inequalities in $n$
+      variables, $\ChEightx=(x_1,\dots,x_n)$), find a subsystem containing as
+      many inequalities as possible that has a solution (such a subsystem is
+      called \emph{feasible}).
+    \end{quote}
+    It has been shown (Sankaran 1993) that the problem Max FS is
+    $\ChEightNP$-hard. Show that any algorithm that finds an $\ERM_{HS_n}$
+    hypothesis for any training sample $S\in(\R^n\times\{+1,-1\})^m$ can be
+    used to solve the Max FS problem of size $m,n$.
+
+    \emph{Hint:} Define a mapping that transforms linear inequalities in $n$
+    variables into labelled points in $\R^n$, and a mapping that transforms
+    vectors in $\R^n$ to halfspaces, such that a vector $\mathbf{w}$
+    satisfies an inequality $q$ if and only if the labelled point that
+    corresponds to $q$ is classified correctly by the halfspace
+    corresponding to $\mathbf{w}$. Conclude that the problem of empirical
+    risk minimisation for halfspaces is also $\ChEightNP$-hard (that is, if
+    it can be solved in time polynomial in the sample size, $m$, and the
+    Euclidean dimension, $n$, then every problem in the class $\ChEightNP$
+    can be solved in polynomial time).
+  \item Let $\cX=\R^n$ and let $\cH_k^n$ be the class of all intersections of
+    $k$-many linear halfspaces in $\R^n$. In this exercise, we wish to show
+    that $\ERM_{\cH_k^n}$ is computationally hard for every $k\ge3$.
+    Precisely, we consider a sequence of problems where $k\ge3$ is a
+    constant and $n$ grows linearly. The training set size, $m$, also grows
+    linearly with $n$.
+
+    Towards this goal, consider the $k$-colouring problem for graphs,
+    defined as follows:
+    \begin{quote}
+      Given a graph $G=(V,E)$ and a number $k$, determine whether there
+      exists a function $f:V\to\{1,\dots,k\}$ so that for every
+      $(u,v)\in E$, $f(u)\ne f(v)$.
+    \end{quote}
+    The $k$-colouring problem is known to be $\ChEightNP$-hard for every
+    $k\ge3$ (Karp 1972).
+
+    We wish to reduce the $k$-colouring problem to $\ERM_{\cH_k^n}$: that is,
+    to prove that if there is an algorithm that solves the
+    $\ERM_{\cH_k^n}$ problem in time polynomial in $k$, $n$, and the sample
+    size $m$, then there is a polynomial-time algorithm for the graph
+    $k$-colouring problem.
+
+    Given a graph $G=(V,E)$, let $\{v_1,\dots,v_n\}$ be the vertices in $V$.
+    Construct a sample $S(G)\in(\R^n\times\{\pm1\})^m$, where
+    $m=\abs{V}+\abs{E}$, as follows:
+    \begin{itemize}
+      \item for every $v_i\in V$, construct an instance $\mathbf{e}_i$ (the
+            $i$-th standard basis vector) with a negative label;
+      \item for every edge $(v_i,v_j)\in E$, construct an instance
+            $(\mathbf{e}_i+\mathbf{e}_j)/2$ with a positive label.
+    \end{itemize}
+    \begin{enumerate}[label=(\alph*)]
+      \item Prove that if there exists some $h\in\cH_k^n$ that has zero error
+        over $S(G)$ then $G$ is $k$-colourable.
+
+        \emph{Hint:} Let $h=\bigcap_{j=1}^{k}h_j$ be an ERM classifier in
+        $\cH_k^n$ over $S$. Define a colouring of $V$ by setting $f(v_i)$ to
+        be the minimal $j$ such that $h_j(\mathbf{e}_i)=-1$. Use the fact
+        that halfspaces are convex sets to show that it cannot be true that
+        two vertices that are connected by an edge have the same colour.
+      \item Prove that if $G$ is $k$-colourable then there exists some
+        $h\in\cH_k^n$ that has zero error over $S(G)$.
+
+        \emph{Hint:} Given a colouring $f$ of the vertices of $G$, we should
+        come up with $k$ hyperplanes, $h_1,\dots,h_k$, whose intersection is
+        a perfect classifier for $S(G)$. Let $b=0.6$ for all of these
+        hyperplanes and, for $t\le k$, let the $i$-th weight of the $t$-th
+        hyperplane, $w_{t,i}$, be $-1$ if $f(v_i)=t$ and $0$ otherwise.
+      \item Based on the above, prove that for any $k\ge3$, the
+        $\ERM_{\cH_k^n}$ problem is $\ChEightNP$-hard.
+    \end{enumerate}
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[Book 8.4]\label{exr:ch8-book4}
+In this exercise we show that hardness of solving the ERM problem is
+equivalent to hardness of proper PAC learning. Recall that by ``properness''
+of the algorithm we mean that it must output a hypothesis from the
+hypothesis class. To formalise this statement, we first need the definition
+of the complexity class $\ChEightRP$ (book Definition 8.2, which the book
+places inside this exercise): it is restated above as
+\cref{def:ch8-rp}, namely the class of decision problems for which there is a
+probabilistic algorithm that (1) runs in polynomial time in the input size on
+every instance, (2) returns NO whenever the correct answer is NO, and (3)
+when the correct answer is YES returns YES with probability $a\ge1/2$ and NO
+with probability $1-a$ (the constant $1/2$ can be replaced by any constant in
+$(0,1)$). Clearly $\ChEightRP$ contains $\ChEightP$; it is also known that
+$\ChEightRP$ is contained in $\ChEightNP$. It is not known whether any
+equality holds among these three classes, but it is widely believed that
+$\ChEightNP$ is strictly larger than $\ChEightRP$; in particular, it is
+believed that $\ChEightNP$-hard problems cannot be solved by a randomised
+polynomial-time algorithm.
+\begin{itemize}
+  \item Show that if a class $\cH$ is \emph{properly} PAC learnable by a
+    polynomial-time algorithm, then the $\ERM_\cH$ problem is in the class
+    $\ChEightRP$. In particular, this implies that whenever the $\ERM_\cH$
+    problem is $\ChEightNP$-hard (for example, the class of intersections of
+    halfspaces discussed in the previous exercise), then, unless
+    $\ChEightNP=\ChEightRP$, there exists no polynomial-time proper PAC
+    learning algorithm for $\cH$.
+
+    \emph{Hint:} Assume you have an algorithm $A$ that properly PAC learns a
+    class $\cH$ in time polynomial in some class parameter $n$ as well as in
+    $1/\eps$ and $1/\delta$. Your goal is to use that algorithm as a
+    subroutine to construct an algorithm $B$ for solving the $\ERM_\cH$
+    problem in random polynomial time. Given a training set
+    $S\in(\cX\times\{\pm1\})^m$, and some $h\in\cH$ whose error on $S$ is
+    zero, apply the PAC learning algorithm to the uniform distribution over
+    $S$ and run it so that with probability $\ge0.3$ it finds a function
+    $h\in\cH$ that has error less than $\eps=1/\abs{S}$ (with respect to that
+    uniform distribution). Show that the algorithm just described satisfies
+    the requirements for being an $\ChEightRP$ solver for $\ERM_\cH$.
+\end{itemize}
+(Reading note, not in the book: for membership in $\ChEightRP$ the
+``$\ERM_\cH$ problem'' is to be read as the decision problem ``given $S$, is
+there $h\in\cH$ with zero error on $S$?'', and the clause ``and some
+$h\in\cH$ whose error on $S$ is zero'' in the hint as ``suppose such an $h$
+exists''. The book's hint has ``contract'' for ``construct''.)
+\end{exercise}
+
+\medskip
+\noindent\emph{Additional exercises.}
+
+\begin{exercise}[H]\label{exr:ch8-own-conj-run}
+Let $n=5$ and consider the sample with positive instances
+$(1,1,0,1,0)$, $(1,0,0,1,0)$, $(1,1,0,1,1)$ and negative instances
+$(0,1,0,1,0)$, $(1,1,1,1,0)$, $(1,1,0,0,1)$.
+\begin{enumerate}[label=(\alph*)]
+  \item Run \cref{alg:ch8-conj} by hand, listing $L_0,L_1,L_2,L_3$, and
+        verify that the output has zero training error.
+  \item Exhibit a different conjunction that is also consistent with the
+        sample, and check that its literal set is contained in $L_3$, as
+        Step 3 of the proof of \cref{prop:ch8-conj} predicts.
+  \item Flip the label of the negative instance $(1,1,1,1,0)$ to positive.
+        Run the algorithm again. Is the sample still realizable by
+        $\ChEightHC{5}$? What is the training error of the output, and what
+        is the smallest training error achievable by a conjunction?
+  \item Using \eqref{eq:ch8-conj-sample}, compute the number of examples
+        that guarantees $\eps=0.05$, $\delta=0.01$ for $n=5$ and for $n=50$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch8-own-rect-run}
+Let $n=1$ (intervals) and
+$S=((1,0),(2,1),(3,0),(4,1),(5,1),(6,0),(7,1))$, where each pair is
+$(x,y)$.
+\begin{enumerate}[label=(\alph*)]
+  \item What does \cref{alg:ch8-rect} return on $S$, and what is its training
+        error? Why does \cref{prop:ch8-rect-realizable} not apply?
+  \item Run \cref{alg:ch8-rect-agnostic}: how many candidate intervals does
+        it examine? Find an ERM interval and its empirical error.
+  \item For general $m$ and $n=2$, give the exact number of candidates
+        examined by \cref{alg:ch8-rect-agnostic} as a polynomial in $m$, and
+        evaluate it for $m=50$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch8-own-dnf-numbers}
+Let $h=(x_1\wedge\neg x_2)\vee(x_2\wedge x_3)\vee(\neg x_1\wedge\neg x_3)$
+over $\zo^3$.
+\begin{enumerate}[label=(\alph*)]
+  \item Expand $h$ into a conjunction of clauses using
+        \eqref{eq:ch8-distribute}. How many clauses are there, how many are
+        tautologies, and which assignments does $h$ label $0$?
+  \item For $\ChEightx=(1,1,0)$, compute the coordinates of
+        $\psi(\ChEightx)$ indexed by the clauses of (a) and confirm
+        \eqref{eq:ch8-lift}.
+  \item For $n=3$, $\eps=0.1$, $\delta=0.1$ compute the sample sizes given
+        by \cref{lem:ch8-dnf-size} and by \eqref{eq:ch8-dnf-sample}.
+  \item For which $n$ does the book's expression $n^3\log(1/\delta)/\eps$
+        with $\delta=0.1$ exceed $8n^3\log 3/\eps$? Conclude that it is never
+        an upper bound on \eqref{eq:ch8-dnf-sample} at this $\delta$.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch8-own-kdnf}
+Generalise \cref{sec:ch8-improper} to $k$-term DNF,
+$h=A_1\vee\dots\vee A_k$ with each $A_i$ a conjunction over $\zo^n$.
+\begin{enumerate}[label=(\alph*)]
+  \item State and prove the analogue of \cref{lem:ch8-distribute}, define
+        the feature map $\psi_k:\zo^n\to\zo^{(2n)^k}$, and give the learning
+        algorithm.
+  \item Compute its sample complexity and runtime as functions of
+        $n,k,\eps,\delta$.
+  \item For the sequence indexed by $n$ with $k$ a fixed constant the
+        algorithm is efficient. Show that it is \emph{not} efficient for the
+        sequence in which $k=n$, and explain why this does not prove that
+        $n$-term DNF is hard to learn.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch8-own-colouring}
+(The reduction behind \cref{thm:ch8-dnf-hard}.) Given a graph $G$ with
+vertex set $[n]$ and edge set $E$, build the sample $S(G)$ over $\zo^n$
+consisting of
+\begin{itemize}
+  \item for each vertex $i$, the positive example $\ChEightv(i)$ with a $0$
+        in coordinate $i$ and $1$ elsewhere;
+  \item for each edge $\{i,j\}\in E$, the negative example with $0$ in
+        coordinates $i$ and $j$ and $1$ elsewhere.
+\end{itemize}
+\begin{enumerate}[label=(\alph*)]
+  \item Suppose $G$ has a proper 3-colouring with colour classes
+        $V_1,V_2,V_3$. Let $A_c=\bigwedge_{i\notin V_c}x_i$. Show that
+        $A_1\vee A_2\vee A_3$ is consistent with $S(G)$.
+  \item Conversely, suppose a 3-term DNF $A_1\vee A_2\vee A_3$ is consistent
+        with $S(G)$. Colour vertex $i$ with the least $c$ such that
+        $A_c(\ChEightv(i))=1$. Show that this is a proper 3-colouring.
+        (Consider which literals $A_c$ can contain if it accepts both
+        $\ChEightv(i)$ and $\ChEightv(j)$.)
+  \item Conclude that deciding whether a sample is consistent with some
+        hypothesis in $\ChEightHD{n}$ is $\ChEightNP$-hard, and, using book
+        Exercise 8.4, deduce \cref{thm:ch8-dnf-hard}.
+  \item Apply \cref{alg:ch8-dnf} (in thought) to $S(G)$ for a graph that is
+        \emph{not} 3-colourable. Why does its success not contradict (c)?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch8-own-cheat}
+(Why \cref{def:ch8-complexity} has clause 1(b).) Let $(\cZ_n,\cH_n,\ell_n)$
+be a sequence of learning problems with finite classes,
+$\abs{\cH_n}=2^{n}$, 0--1 loss, in which a hypothesis is evaluated on an
+example in $\Oh(n)$ operations.
+\begin{enumerate}[label=(\alph*)]
+  \item Describe a ``learner'' that satisfies clauses 1(a) and 1(c) of the
+        definition with $f_n(\eps,\delta)$ polynomial in $n,1/\eps,1/\delta$,
+        whatever the structure of $\cH_n$. Give its runtime explicitly using
+        \cref{lem:ch8-finite}(ii).
+  \item Compute the cost of applying its output to one test point, and show
+        that it violates clause 1(b) for every polynomial bound.
+  \item Show that a learner which solves a task in time $\Oh(f)$ in the
+        sense of \cref{def:ch8-complexity} can be assumed to read at most
+        $c\,f(\eps,\delta)$ examples, and deduce a lower bound on the
+        runtime of any learner for a class of VC-dimension $d$ from the
+        fundamental theorem of Chapter 6.
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}[H]\label{exr:ch8-own-inverter}
+In the proof of \cref{prop:ch8-crypto} the learner is run with
+$\eps=\delta=\tfrac14$.
+\begin{enumerate}[label=(\alph*)]
+  \item Redo the calculation with general $\eps,\delta$ and give the success
+        probability of the inverter. Which choice of $\eps=\delta$ makes the
+        inverter succeed with probability at least $0.99$, and what is the
+        resulting bound on its runtime in terms of the learner's polynomial
+        $q$?
+  \item Suppose the secret keys have length $p(n)=n^2$ and $n=128$. Using
+        part (i) of the proposition, how many examples suffice for ERM over
+        $H_F^n$ with $\eps=\delta=0.01$? How many hypotheses would exhaustive
+        search have to try?
+  \item Where does the argument break if $f$ is one-way but not injective?
+\end{enumerate}
+\end{exercise}
+
+\begin{exercise}\label{exr:ch8-own-monotone}
+Let $\cH_M^n\subset\ChEightHC{n}$ be the class of \emph{monotone}
+conjunctions over $\zo^n$ (no negated literals), together with the
+all-negative function.
+\begin{enumerate}[label=(\alph*)]
+  \item Determine $\abs{\cH_M^n}$ and $\VCdim(\cH_M^n)$.
+  \item Adapt \cref{alg:ch8-conj} to a proper ERM for $\cH_M^n$ in the
+        realizable case and prove its correctness along the lines of
+        \cref{prop:ch8-conj}.
+  \item A \emph{monotone disjunction} is $x_{i_1}\vee\dots\vee x_{i_k}$. Use
+        De Morgan's laws to turn your algorithm into an $\Oh(mn)$ ERM for
+        monotone disjunctions in the realizable case. Which examples does
+        this algorithm ignore?
+\end{enumerate}
+\end{exercise}
