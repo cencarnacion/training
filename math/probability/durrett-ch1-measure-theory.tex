@@ -1,0 +1,1973 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\Sbar}{\bar{\mathcal{S}}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\eqd}{\overset{d}{=}}
+\newcommand{\dsum}{\mathbin{+}}
+\newcommand{\gapref}[1]{\textbf{[P~\ref{#1}]}}
+\newcommand{\bex}[1]{Durrett Ex.~#1}
+\DeclareMathOperator{\var}{var}
+\DeclareMathOperator{\sgn}{sgn}
+
+\renewcommand{\thesection}{1.\arabic{section}}
+
+% Durrett numbers his results; each is tagged with the book's own label.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Problem}[section]
+\renewcommand{\thegap}{\thesection.\Alph{gap}}
+\newtheorem{warmup}{Warm-up}[section]
+\renewcommand{\thewarmup}{\thesection(\arabic{warmup})}
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the problems. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Durrett, \emph{Probability: Theory and Examples} (5th ed., 2019), Chapter 1\\[2pt]
+\large Measure Theory\\[2pt]
+\normalsize Every definition and result, with warm-up drills and problems that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~1 of Durrett is a 42-page review of measure theory, written for probabilists. It has seven
+sections and 56 exercises. Durrett numbers everything (Theorem~1.1.4, Example~1.2.7, \dots), so the
+book's own labels are kept here, with page numbers. The sections below follow the book's sections
+1.1--1.7.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped,
+called ``easy'' or ``a little thought'', or left to an exercise is marked \gapref{gap:meas} and
+points to a numbered \emph{problem}. Problems are lettered within a section (Problem~1.4.C is the
+third problem of Section~1.4) so they cannot be confused with the book's exercises, which are cited
+as ``\bex{1.4.3}''. Doing every problem in a section gives complete proofs of that section's
+results, using only earlier material, the facts listed under ``Standing assumptions'', and the
+results Durrett defers to Appendix~A (listed at the end).
+
+Each section opens with \emph{warm-ups}: short computations that drill the definitions (Warm-up
+1.4(2) belongs to Section~1.4). Answers are collected at the end.
+
+Where a problem is one of the book's exercises, that is noted as ``(= \bex{$n$})''. All 56 book
+exercises appear, and the index at the end says where. The book has no solutions. The numerical
+values quoted (Problem~\ref{gap:mills}, some warm-up answers) were checked by machine. Parts marked
+\emph{(beyond the book)} are not in Durrett; most of them are the Appendix~A results that the
+chapter uses, in particular the $\pi$--$\lambda$ theorem, which the study plan's mastery check asks
+you to prove cold.
+
+\subsection*{Standing assumptions}
+The chapter assumes an undergraduate real analysis course. It uses the following without comment.
+\begin{itemize}
+\item Sup, inf, $\limsup$, $\liminf$ of real sequences, including the values $\pm\infty$; monotone
+sequences converge in $[-\infty,\infty]$; nonnegative series may be rearranged and summed in any
+order (double series included).
+\item Countable unions of countable sets are countable; $\Q$ is countable and dense; $\R$ is
+uncountable.
+\item Topology of $\R^d$: open and closed sets, continuity, Heine--Borel (closed bounded sets are
+compact, so open covers have finite subcovers). Every open subset of $\R$ is a countable disjoint
+union of open intervals.
+\item Calculus: the Riemann integral, the fundamental theorem of calculus, integration by parts,
+$\int_{-\infty}^{\infty}e^{-x^2/2}\,dx=\sqrt{2\pi}$, the chain rule for inverse functions,
+differentiating power series inside the radius of convergence.
+\item One-variable convex functions (used in Section~1.5): the slopes $(\varphi(y)-\varphi(x))/(y-x)$
+increase in each variable; the proof is Problem~\ref{gap:jensen}.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the author's PDF (``Version~5, January~11, 2019''),
+which drops $\epsilon$, primes, overlines and most sub/superscripts. Statements were restored from
+the page images. Page numbers are the PDF's; the printed Cambridge edition may differ slightly. The
+book has a few slips, each confirmed on the page image or forced by the mathematics. They are
+corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~6, condition (iii) for $F$ on $\R^d$: ``If $x_n\uparrow-\infty$ \dots\ then $F(x_n)\uparrow1$''
+should be $x_n\uparrow\infty$.
+\item p.~8, proof of Theorem~1.1.11: ``$\lambda(A)=\sum_k\lambda(B_k)$'' should be $\mu$.
+\item p.~9, same proof: $\delta$ is chosen with $\mu((a+\delta\bar1,b])<\mu((a,b])+\epsilon$, which
+is true for every $\delta$ (the left set is smaller). It should be
+$\mu((a,b])<\mu((a+\delta\bar1,b])+\epsilon$, the analogue of $F(a+\delta)<F(a)+\epsilon$ in
+$d=1$. In the next line $\mu((a,b^i+\eta_i\bar1])$ should be $\mu((a^i,b^i+\eta_i\bar1])$, and in
+the display after it $\mu([a+\delta\bar1,b])$ should be $\mu((a+\delta\bar1,b])$.
+\item p.~13, Example~1.2.9: ``$\sum_{i=1}^\infty\alpha_1=1$'' should be $\alpha_i$.
+\item p.~17, \bex{1.3.6}: the line ``follows from the fact that $f^0-f_0$ is.'' is a stray fragment
+of an old hint (presumably: $\{f^0\neq f_0\}$ is measurable because $f^0-f_0$ is).
+\item p.~24, \bex{1.4.3}: part (ii) says ``Use Exercise A.2.1'', which is about nonmeasurable sets;
+the approximation by finite unions of intervals is Lemma~A.2.1(ii). The exercise also prints a
+second ``(iii)'', a leftover hint, in which ``$[a_{j-1}+\delta-j,\,a_j-\delta_j]$'' should be
+$[a_{j-1}+\delta_j,\,a_j-\delta_j]$ and $\int|q-r|=\sum_j\delta_jc_j$ should be
+$\sum_j\delta_j|c_j|$.
+\item p.~27, proof of Fatou's lemma: ``Theorem~1.4.4'' should be Lemma~1.4.4.
+\item p.~29: ``From Theorems 1.4.5 and 1.4.7'' should be Lemma~1.4.5 and Theorem~1.4.7.
+\item p.~38: Fubini is stated for $(X,\cA,\mu)$ and $(Y,\cB,\nu)$ but written with $\mu_1,\mu_2$;
+here $\mu_1,\mu_2$ throughout.
+\item p.~40, Example~1.7.7: the last iterated integral is printed $\int_Y\int_Xf\,\mu_1(dy)\,\mu_2(dx)$;
+it should be $\mu_1(dx)\,\mu_2(dy)$.
+\item p.~42, \bex{1.7.5}: ``$\int_0^a\frac{\sin x}x\,dx=\arctan(a)-\dots$'' should be $\pi/2-\dots$,
+and the conclusion should compare $\int_0^a(\sin x)/x\,dx$ with $\pi/2$; the constant term is
+$\int_0^\infty dy/(1+y^2)$. (Checked numerically; Problem~\ref{gap:dirichlet}.)
+\end{itemize}
+
+%======================================================================
+\section{Probability spaces (pp.~1--9; \bex{1.1.1--1.1.5})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:sigma}
+$\Omega=\{1,2,3,4\}$. List the elements of $\sigma(\{\{1\},\{2\}\})$. How many are there? In general,
+how many sets are in the $\sigma$-field generated by a partition of a finite $\Omega$ into $k$ blocks?
+\end{warmup}
+\begin{warmup}\label{wu:floor}
+$F(x)=\lfloor x\rfloor$ is a Stieltjes measure function. Compute $\mu((0.5,3])$, $\mu(\{2\})$,
+$\mu((2,3))$ and $\mu([2,3])$. Which measure is $\mu$?
+\end{warmup}
+\begin{warmup}\label{wu:semialg}
+Write $\R^2-(0,1]\times(0,1]$ as a disjoint union of four sets in $\cS_2$. Write
+$\bigl((0,1]\cup(2,3]\bigr)\cap(1/2,5/2]$ as an element of $\Sbar_1$.
+\end{warmup}
+\begin{warmup}\label{wu:delta}
+Compute $\Delta_AF$ for (a) $F(x_1,x_2)=x_1x_2$ and $A=(0,1]\times(1,3]$; (b) the $F$ of Figure~1.1
+and $A=(1/2,3/2]^2$; (c) the same $F$ and $A=(1/2,3/2]\times(-1/2,1/2]$.
+\end{warmup}
+\begin{warmup}\label{wu:counting}
+$\mu$ is counting measure on $\N=\{1,2,\dots\}$ and $A_n=\{n,n+1,\dots\}$. Compute $\lim\mu(A_n)$
+and $\mu(\bigcap_nA_n)$. Which part of Theorem~1.1.1 does this show cannot drop its hypothesis?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition ($\sigma$-field, measurable space, measure; p.~1)}
+A \emph{$\sigma$-field} (or $\sigma$-algebra) on a set $\Omega$ is a nonempty collection $\cF$ of
+subsets of $\Omega$ with (i) $A\in\cF\Rightarrow A^c\in\cF$ and (ii) $A_i\in\cF$ countable
+$\Rightarrow\bigcup_iA_i\in\cF$. (Countable means finite or countably infinite.) It is then closed
+under countable intersections, since $\bigcap_iA_i=(\bigcup_iA_i^c)^c$. $(\Omega,\cF)$ is a
+\emph{measurable space}. A \emph{measure} is $\mu:\cF\to[0,\infty]$ with (i) $\mu(A)\ge\mu(\emptyset)=0$
+and (ii) $\mu(\bigcup_iA_i)=\sum_i\mu(A_i)$ for countable disjoint $A_i\in\cF$. If $\mu(\Omega)=1$,
+$\mu$ is a \emph{probability measure}, usually written $P$, and $(\Omega,\cF,P)$ is a
+\emph{probability space}.
+\end{defn}
+
+\begin{result}{Theorem 1.1.1 (p.~2)}
+Let $\mu$ be a measure on $(\Omega,\cF)$, all sets in $\cF$.
+(i) \emph{Monotonicity}: $A\subset B\Rightarrow\mu(A)\le\mu(B)$.
+(ii) \emph{Subadditivity}: $A\subset\bigcup_{m\ge1}A_m\Rightarrow\mu(A)\le\sum_m\mu(A_m)$.
+(iii) \emph{Continuity from below}: $A_i\uparrow A\Rightarrow\mu(A_i)\uparrow\mu(A)$.
+(iv) \emph{Continuity from above}: $A_i\downarrow A$ and $\mu(A_1)<\infty\Rightarrow\mu(A_i)\downarrow\mu(A)$.
+\end{result}
+\begin{outline}
+(i) $B=A\dsum(B-A)$, so $\mu(B)=\mu(A)+\mu(B-A)\ge\mu(A)$ \gapref{gap:meas}. (ii) Disjointify:
+$A_n'=A_n\cap A$, $B_1=A_1'$, $B_n=A_n'-\bigcup_{m<n}A_m'$; the $B_n$ are disjoint with union $A$ and
+$B_n\subset A_n$. (iii) $B_n=A_n-A_{n-1}$ are disjoint, $\bigcup_{m\le n}B_m=A_n$, so
+$\mu(A)=\sum_m\mu(B_m)=\lim_n\mu(A_n)$. (iv) $A_1-A_n\uparrow A_1-A$; apply (iii) and subtract,
+which needs $\mu(A_1)<\infty$ \gapref{gap:meas}.
+\end{outline}
+
+\begin{defn}{Example 1.1.2 (discrete probability spaces; p.~2)}
+$\Omega$ countable, $\cF=2^\Omega$, $P(A)=\sum_{\omega\in A}p(\omega)$ with $p\ge0$,
+$\sum_\Omega p(\omega)=1$. ``A little thought reveals that this is the most general probability
+measure on this space'' \gapref{gap:discrete}. (The astragali, four-sided bone dice, need four
+unequal $p$'s.)
+\end{defn}
+
+\begin{defn}{Definition (generated $\sigma$-field, Borel sets; p.~3)}
+An intersection of any nonempty family of $\sigma$-fields on $\Omega$ is a $\sigma$-field
+\gapref{gap:gen}. So for any collection $\cA$ of subsets of $\Omega$ there is a smallest $\sigma$-field
+containing $\cA$, the \emph{$\sigma$-field generated by $\cA$}, $\sigma(\cA)$. The \emph{Borel
+sets} $\cR^d$ are the $\sigma$-field generated by the open subsets of $\R^d$; $\cR=\cR^1$.
+\end{defn}
+
+\begin{defn}{Example 1.1.3 (Stieltjes measure function; p.~3)}
+$F:\R\to\R$ is a \emph{Stieltjes measure function} if (i) $F$ is nondecreasing and (ii) $F$ is right
+continuous: $\lim_{y\downarrow x}F(y)=F(x)$.
+\end{defn}
+
+\begin{result}{Theorem 1.1.4 (p.~3)}
+For each Stieltjes measure function $F$ there is a unique measure $\mu$ on $(\R,\cR)$ with
+\begin{equation*}
+\mu((a,b])=F(b)-F(a)\qquad(a<b).\tag{1.1.1}
+\end{equation*}
+$F(x)=x$ gives \emph{Lebesgue measure}.
+\end{result}
+Half-open intervals are used because $\bigcap_n(a,b_n]=(a,b]$ when $b_n\downarrow b$ (so right
+continuity matches continuity from above). The proof goes through semialgebras and algebras.
+
+\begin{defn}{Definition (semialgebra, algebra; pp.~3--4)}
+$\cS$ is a \emph{semialgebra} if $S,T\in\cS\Rightarrow S\cap T\in\cS$ and $S\in\cS\Rightarrow S^c$ is
+a finite disjoint union of sets in $\cS$. $\cA$ is an \emph{algebra} (or field) if
+$A,B\in\cA\Rightarrow A^c,\,A\cup B\in\cA$; then also $A\cap B=(A^c\cup B^c)^c\in\cA$. A
+$\sigma$-algebra is an algebra.
+\end{defn}
+
+\begin{defn}{Example 1.1.5 (p.~3)}
+$\cS_d$ = $\{\emptyset\}$ together with all $(a_1,b_1]\times\dots\times(a_d,b_d]\subset\R^d$,
+$-\infty\le a_i<b_i\le\infty$, is a semialgebra \gapref{gap:semialg}. (With $b_i=\infty$ read
+$(a_i,\infty]$ as $(a_i,\infty)$.)
+\end{defn}
+
+\begin{defn}{Example 1.1.6 (p.~4)}
+On $\Omega=\Z$, the sets $A$ with $A$ or $A^c$ finite form an algebra that is not a
+$\sigma$-algebra \gapref{gap:gen}.
+\end{defn}
+
+\begin{result}{Lemma 1.1.7 (p.~4)}
+If $\cS$ is a semialgebra, $\Sbar=\{$finite disjoint unions of sets in $\cS\}$ is an algebra, the
+\emph{algebra generated by $\cS$}.
+\end{result}
+\begin{outline}
+If $A=\dsum_iS_i$, $B=\dsum_jT_j$ then $A\cap B=\dsum_{i,j}S_i\cap T_j\in\Sbar$. $A^c=\bigcap_iS_i^c$
+and each $S_i^c\in\Sbar$; closure under (finite) intersection and induction give $A^c\in\Sbar$
+\gapref{gap:semialg}. (Unions: $A\cup B=(A^c\cap B^c)^c$.)
+\end{outline}
+
+\begin{defn}{Example 1.1.8 (p.~4)}
+$\Sbar_1$ = $\{\emptyset\}$ plus all finite unions $\bigcup_{i=1}^k(a_i,b_i]$,
+$-\infty\le a_i<b_i\le\infty$ \gapref{gap:semialg}.
+\end{defn}
+
+\begin{defn}{Definition (measure on an algebra, $\sigma$-finite; p.~4)}
+A set function $\mu$ on $\cS$ extends to $\Sbar$ by $\mu(\dsum_{i=1}^nA_i)=\sum_i\mu(A_i)$. A
+\emph{measure on an algebra $\cA$} is $\mu$ with $\mu(A)\ge\mu(\emptyset)=0$ and
+$\mu(\bigcup_{i\ge1}A_i)=\sum_i\mu(A_i)$ whenever the $A_i\in\cA$ are disjoint \emph{and their union
+is in $\cA$}. $\mu$ is \emph{$\sigma$-finite} if there are $A_n\in\cA$ with $\mu(A_n)<\infty$ and
+$\bigcup_nA_n=\Omega$. Replacing $A_n$ by $\bigcup_{m\le n}A_m$, or by $A_n\cap\bigcap_{m<n}A_m^c$, we
+may assume $A_n\uparrow\Omega$, or that the $A_n$ are disjoint \gapref{gap:sigmafinite}.
+\end{defn}
+
+\begin{result}{Theorem 1.1.9 (p.~5; proof in Appendix A.1)}
+Let $\cS$ be a semialgebra and $\mu$ on $\cS$ with $\mu(\emptyset)=0$. Suppose (i) if $S\in\cS$ is a
+finite disjoint union of $S_i\in\cS$ then $\mu(S)=\sum_i\mu(S_i)$, and (ii) if $S_i,S\in\cS$ with
+$S=\dsum_{i\ge1}S_i$ then $\mu(S)\le\sum_{i\ge1}\mu(S_i)$. Then $\mu$ has a unique extension $\bar\mu$
+that is a measure on $\Sbar$. If $\bar\mu$ is $\sigma$-finite, there is a unique extension $\nu$ that
+is a measure on $\sigma(\cS)$.
+\end{result}
+(Notation: $i\ge1$ marks a countable union, a plain $i$ a finite one.) The existence part is
+Carathéodory's extension theorem and is not reproduced here. The uniqueness part is the
+$\pi$--$\lambda$ theorem, Problems~\ref{gap:pilambda}--\ref{gap:unique} in Section~1.7.
+
+\begin{result}{Lemma 1.1.10 (p.~5)}
+Suppose only (i) holds. (a) If $A,B_i\in\Sbar$ with $A=\dsum_{i=1}^nB_i$ then
+$\bar\mu(A)=\sum_i\bar\mu(B_i)$. (b) If $A,B_i\in\Sbar$ with $A\subset\bigcup_{i=1}^nB_i$ then
+$\bar\mu(A)\le\sum_i\bar\mu(B_i)$.
+\end{result}
+\begin{outline}
+(a) Write each $B_i=\dsum_jS_{i,j}$; then $\bar\mu(A)=\sum_{i,j}\mu(S_{i,j})=\sum_i\bar\mu(B_i)$
+(well-definedness of $\bar\mu$ is used here \gapref{gap:sigmafinite}). (b) For $n=1$:
+$B=A\dsum(B\cap A^c)$, so $\bar\mu(A)\le\bar\mu(B)$. For $n>1$: $F_k=B_1^c\cap\dots\cap
+B_{k-1}^c\cap B_k$ gives $\bigcup_iB_i=F_1\dsum\dots\dsum F_n$ and $A=\dsum_k(A\cap F_k)$, so
+$\bar\mu(A)=\sum_k\bar\mu(A\cap F_k)\le\sum_k\bar\mu(F_k)=\bar\mu(\bigcup_iB_i)$, and $F_k\subset B_k$
+gives $\le\sum_k\bar\mu(B_k)$.
+\end{outline}
+
+\begin{outline}
+\textit{(Proof of Theorem~1.1.4, pp.~5--6.)} Let $\cS$ = half-open intervals $(a,b]$,
+$-\infty\le a<b\le\infty$. $F(\pm\infty)=\lim_{x\to\pm\infty}F(x)$ exist in $[-\infty,\infty]$, with
+$F(\infty)>-\infty$ and $F(-\infty)<\infty$, so $\mu((a,b])=F(b)-F(a)$ makes sense.
+\emph{Condition (i):} if $(a,b]=\dsum_{i=1}^n(a_i,b_i]$ then after relabelling $a_1=a$, $b_n=b$,
+$a_i=b_{i-1}$, and the sum telescopes \gapref{gap:stieltjes}. \emph{Condition (ii):} first let
+$-\infty<a<b<\infty$ and $(a,b]\subset\bigcup_{i\ge1}(a_i,b_i]$ with (WLOG \gapref{gap:stieltjes})
+finite $a_i,b_i$. Pick $\delta>0$ with $F(a+\delta)<F(a)+\epsilon$ and $\eta_i$ with
+$F(b_i+\eta_i)<F(b_i)+\epsilon2^{-i}$ (right continuity). The open intervals $(a_i,b_i+\eta_i)$
+cover the compact $[a+\delta,b]$; take a finite subcover $(\alpha_j,\beta_j)$, $j\le J$. Then
+$(a+\delta,b]\subset\bigcup_j(\alpha_j,\beta_j]$ and Lemma~1.1.10(b) give
+\[F(b)-F(a+\delta)\le\sum_{j\le J}(F(\beta_j)-F(\alpha_j))\le\sum_{i\ge1}(F(b_i+\eta_i)-F(a_i)),\]
+so $F(b)-F(a)\le2\epsilon+\sum_i(F(b_i)-F(a_i))$. For infinite $a$ or $b$, apply this to every finite
+$(A,B]\subset(a,b]$ and let $A\downarrow a$, $B\uparrow b$ \gapref{gap:stieltjes}. Theorem~1.1.9 now
+applies, since $\mu$ is $\sigma$-finite on $\Sbar$ ($(-n,n]\uparrow\R$).
+\end{outline}
+
+\subsection*{Measures on $\R^d$ (pp.~6--9)}
+By analogy one asks of $F:\R^d\to[0,1]$: (i) $F$ nondecreasing ($x\le y$ coordinatewise
+$\Rightarrow F(x)\le F(y)$); (ii) right continuous ($y\downarrow x$ coordinatewise); (iii) if
+$x_n\downarrow-\infty$ (each coordinate) then $F(x_n)\downarrow0$, and if $x_n\uparrow\infty$ then
+$F(x_n)\uparrow1$ (the book prints $x_n\uparrow-\infty$ here; see Text notes). These are not enough:
+\[F(x_1,x_2)=\begin{cases}1&x_1,x_2\ge1\\2/3&x_1\ge1,\ 0\le x_2<1\\2/3&x_2\ge1,\ 0\le x_1<1\\0&\text{otherwise}\end{cases}\]
+satisfies (i)--(iii), but a measure with $\mu((-\infty,x])=F(x)$ would have, by inclusion--exclusion,
+$\mu((a_1,b_1]\times(a_2,b_2])=F(b_1,b_2)-F(a_1,b_2)-F(b_1,a_2)+F(a_1,a_2)$, and with
+$a_i=1-\epsilon$, $b_i=1$, $\epsilon\to0$, the point $(1,1)$ (printed $\{1,1\}$) gets mass
+$1-2/3-2/3+0=-1/3$ \gapref{gap:counterex}. Similarly $(1,0)$ and $(0,1)$ get mass $2/3$.
+
+\begin{defn}{Definition ($\Delta_AF$; p.~7)}
+For a \emph{finite rectangle} $A=(a_1,b_1]\times\dots\times(a_d,b_d]$ ($-\infty<a_i<b_i<\infty$) with
+vertex set $V=\{a_1,b_1\}\times\dots\times\{a_d,b_d\}$, let $\sgn(v)=(-1)^{\#\text{ of }a\text{'s in }v}$
+and $\Delta_AF=\sum_{v\in V}\sgn(v)F(v)$. The fourth condition is (iv) $\Delta_AF\ge0$ for all finite
+rectangles $A$.
+\end{defn}
+
+\begin{result}{Theorem 1.1.11 (p.~7)}
+If $F:\R^d\to[0,1]$ satisfies (i)--(iv), there is a unique probability measure $\mu$ on
+$(\R^d,\cR^d)$ with $\mu(A)=\Delta_AF$ for all finite rectangles $A$.
+\end{result}
+
+\begin{defn}{Example 1.1.12 (p.~8)}
+If $F(x)=\prod_{i=1}^dF_i(x_i)$ with each $F_i$ satisfying (i), (ii) of Example~1.1.3, then
+$\Delta_AF=\prod_i(F_i(b_i)-F_i(a_i))$ \gapref{gap:regular}. $F_i(x)=x$ gives Lebesgue measure on
+$\R^d$.
+\end{defn}
+
+\begin{outline}
+Set $\mu(A)=\Delta_AF$ on finite rectangles and extend to $\cS_d$ by monotone limits (``use
+monotonicity''). \emph{Condition (i):} call $A=\dsum_kB_k$ a \emph{regular subdivision} if it comes
+from grids $a_i=\alpha_{i,0}<\dots<\alpha_{i,n_i}=b_i$ in each coordinate. For regular subdivisions
+$\mu(A)=\sum_k\mu(B_k)$ (the book writes $\lambda$) \gapref{gap:regular}; a general finite subdivision
+can be refined to a regular one (Figure~1.2). \emph{Condition (ii):} as in $d=1$, with $\bar1=(1,\dots,1)$:
+pick $\delta$ with $\mu((a,b])<\mu((a+\delta\bar1,b])+\epsilon$ and $\eta_i$ with
+$\mu((a^i,b^i+\eta_i\bar1])<\mu((a^i,b^i])+\epsilon2^{-i}$ (both by right continuity of $F$; the book
+has three misprints here, see Text notes), cover the compact $[a+\delta\bar1,b]$ by the open
+rectangles $(a^i,b^i+\eta_i\bar1)$, take a finite subcover and use Lemma~1.1.10(b).
+\end{outline}
+
+\subsection*{Problems for Section 1.1}
+
+\begin{gap}[Theorem 1.1.1 in detail]\label{gap:meas}
+Let $\mu$ be a measure.
+\begin{enumerate}[(a)]
+\item Show that countable additivity implies finite additivity (pad with $\emptyset$), and justify
+$\mu(B)=\mu(A)+\mu(B-A)$ in (i).
+\item In (ii), check that the $B_n$ are disjoint, $\bigcup_nB_n=A$, and $B_n\subset A_n$.
+\item In (iv), why does $\mu(A_1-A)=\mu(A_1)-\mu(A)$ need $\mu(A_1)<\infty$? Show that
+$\mu(A_n)<\infty$ for \emph{some} $n$ is enough. Use Warm-up~\ref{wu:counting} to show some
+finiteness is needed.
+\item Show $\mu(A\cup B)+\mu(A\cap B)=\mu(A)+\mu(B)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 1.1.2]\label{gap:discrete}
+Let $\Omega$ be countable and $P$ a probability measure on $2^\Omega$. Set $p(\omega)=P(\{\omega\})$
+and show $P(A)=\sum_{\omega\in A}p(\omega)$ for every $A$. Conversely, show that any $p\ge0$ with
+$\sum p=1$ defines a probability measure this way. Where is countability of $\Omega$ used?
+\end{gap}
+
+\begin{gap}[Generated $\sigma$-fields; Example 1.1.6]\label{gap:gen}
+\begin{enumerate}[(a)]
+\item Show that the intersection of a nonempty family $\{\cF_i:i\in I\}$ of $\sigma$-fields on
+$\Omega$ ($I$ possibly uncountable) is a $\sigma$-field. Conclude that $\sigma(\cA)$ exists. Why is
+the family of $\sigma$-fields containing $\cA$ nonempty?
+\item Give two $\sigma$-fields on $\{1,2,3\}$ whose union is not a $\sigma$-field.
+\item Show the collection in Example~1.1.6 is an algebra but not a $\sigma$-algebra.
+\item If $\cA\subset\cB$ then $\sigma(\cA)\subset\sigma(\cB)$; if $\cA\subset\sigma(\cB)$ and
+$\cB\subset\sigma(\cA)$ then $\sigma(\cA)=\sigma(\cB)$. (This is how every ``generates'' statement
+below is proved.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.1}]\label{gap:cocount}
+Let $\Omega=\R$, $\cF$ = the sets $A$ with $A$ or $A^c$ countable, and $P(A)=0$ if $A$ is countable,
+$1$ if $A^c$ is countable. Show $(\Omega,\cF,P)$ is a probability space. (Why is $P$ well defined?
+For countable additivity, show at most one of a disjoint family can have countable complement.)
+\end{gap}
+
+\begin{gap}[Semialgebras; Lemma 1.1.7; Examples 1.1.5, 1.1.8]\label{gap:semialg}
+\begin{enumerate}[(a)]
+\item Show $\cS_1$ is a semialgebra, then $\cS_d$: write the complement of a rectangle as a finite
+disjoint union of rectangles (for $d=2$ there are at most $8$ pieces; compare
+Warm-up~\ref{wu:semialg}).
+\item In Lemma~1.1.7, show $\Sbar$ is closed under finite intersections by induction from the
+two-set case, and conclude $A^c=\bigcap_iS_i^c\in\Sbar$.
+\item Prove the description of $\Sbar_1$ in Example~1.1.8: a finite union of half-open intervals is a
+finite \emph{disjoint} union of half-open intervals.
+\item Is $\Sbar$ always the smallest algebra containing $\cS$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\sigma$-finiteness; well-definedness of $\bar\mu$]\label{gap:sigmafinite}
+\begin{enumerate}[(a)]
+\item Check that the two replacements in the definition of $\sigma$-finite give sets in $\cA$, of
+finite measure, increasing to $\Omega$, respectively disjoint with union $\Omega$.
+\item Assume condition (i) of Theorem~1.1.9. Show $\bar\mu(\dsum_iS_i)=\sum_i\mu(S_i)$ does not
+depend on the representation: if $\dsum_iS_i=\dsum_jT_j$ then
+$\sum_i\mu(S_i)=\sum_{i,j}\mu(S_i\cap T_j)=\sum_j\mu(T_j)$.
+\item Complete the proof of Lemma~1.1.10(b): check that the $F_k$ are disjoint, in $\Sbar$, with
+union $\bigcup_iB_i$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.2}]\label{gap:sdgen}
+Show $\sigma(\cS_d)=\cR^d$. (One direction: each rectangle in $\cS_d$ is a countable intersection of
+open rectangles. The other: every open set in $\R^d$ is a countable union of rectangles with rational
+endpoints.)
+\end{gap}
+
+\begin{gap}[= \bex{1.1.3}]\label{gap:countgen}
+A $\sigma$-field $\cF$ is \emph{countably generated} if $\cF=\sigma(\mathcal C)$ for a countable
+$\mathcal C\subset\cF$. Show $\cR^d$ is countably generated.
+\end{gap}
+
+\begin{gap}[Proof of Theorem 1.1.4 in detail]\label{gap:stieltjes}
+\begin{enumerate}[(a)]
+\item Show that if $(a,b]=\dsum_{i=1}^n(a_i,b_i]$, the intervals can be relabelled so that $a_1=a$,
+$b_n=b$, $a_i=b_{i-1}$; deduce condition (i).
+\item In condition (ii), justify the reduction to finite $a_i,b_i$: replace $(a_i,b_i]$ by
+$(a_i,b_i]\cap(a,b]$ and say why this only lowers the right side.
+\item Justify ``$(a+\delta,b]\subset\bigcup_j(\alpha_j,\beta_j]$'' and the inequality
+$\sum_j(F(\beta_j)-F(\alpha_j))\le\sum_i(F(b_i+\eta_i)-F(a_i))$.
+\item Finish the case of infinite $a$ or $b$.
+\item Where exactly is right continuity used? Let $F=\one_{(0,\infty)}$ (nondecreasing, not right
+continuous at $0$) and $\mu((a,b])=F(b)-F(a)$. Show $\mu((0,1])=1$ but
+$(0,1]=\dsum_{n\ge1}(1/(n+1),1/n]$ with every piece of $\mu$-value $0$, so condition (ii) fails.
+\item Uniqueness: two measures satisfying (1.1.1) agree on $\cS$, hence on $\Sbar$; why do they agree
+on $\cR$? (This is Problem~\ref{gap:unique}.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The counterexample on $\R^2$]\label{gap:counterex}
+\begin{enumerate}[(a)]
+\item Derive the inclusion--exclusion formula for $\mu((a_1,b_1]\times(a_2,b_2])$ in terms of $F$
+from finite additivity, assuming $\mu$ is a finite measure with $\mu((-\infty,x])=F(x)$.
+\item Check that the $F$ above satisfies (i)--(iii) and compute the masses $\mu(\{(1,1)\})$,
+$\mu(\{(1,0)\})$, $\mu(\{(0,1)\})$ it would force.
+\item Show that $\Delta_AF$ is exactly the inclusion--exclusion expression in (a) for $d=2$, and
+compute $\Delta_AF$ for $A=(a_1,b_1]\times(a_2,b_2]$ for $d=3$ (eight terms).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Regular subdivisions; Example 1.1.12]\label{gap:regular}
+\begin{enumerate}[(a)]
+\item Prove Example~1.1.12: for product $F$, $\Delta_AF=\prod_i(F_i(b_i)-F_i(a_i))$ (expand the
+product).
+\item Show $\Delta$ is additive along one coordinate: if $A=(a_1,c]\times R$ and $A'=(c,b_1]\times R$
+then $\Delta_{A\cup A'}F=\Delta_AF+\Delta_{A'}F$. Deduce additivity over regular subdivisions.
+\item Explain how to refine a finite disjoint subdivision $A=\dsum_jA_j$ into a regular one and
+conclude condition (i) of Theorem~1.1.9 for finite rectangles.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.4}]\label{gap:unionsigma}
+(i) Show that if $\cF_1\subset\cF_2\subset\cdots$ are $\sigma$-algebras then $\bigcup_i\cF_i$ is an
+algebra. (ii) Give an example to show $\bigcup_i\cF_i$ need not be a $\sigma$-algebra. (Try
+$\cF_n=\sigma(\{1\},\dots,\{n\})$ on $\N$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.1.5}]\label{gap:density}
+$A\subset\{1,2,\dots\}$ has \emph{asymptotic density} $\theta$ if
+$\lim_n|A\cap\{1,\dots,n\}|/n=\theta$. Let $\cA$ be the collection of sets for which the density
+exists. Is $\cA$ a $\sigma$-algebra? An algebra? (Closed under complements, yes. Look for two sets of
+density $1/2$ whose intersection has no density: let $A$ = the even numbers and $B$ agree with the
+evens on blocks $[2^{2k},2^{2k+1})$ and with the odds on the other blocks.)
+\end{gap}
+
+%======================================================================
+\section{Distributions (pp.~10--14; \bex{1.2.1--1.2.7})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:twoheads}
+$X$ = number of heads in two fair coin tosses. Write $F(x)=P(X\le x)$ for all $x$, and read
+$P(X=1)$ off as $F(1)-F(1-)$.
+\end{warmup}
+\begin{warmup}\label{wu:inverse}
+Compute $F^{-1}(\omega)=\sup\{y:F(y)<\omega\}$ for (a) the exponential distribution with rate
+$\lambda$; (b) the point mass at $0$; (c) $X$ uniform on $\{1,2,3\}$.
+\end{warmup}
+\begin{warmup}\label{wu:cantor}
+For the Cantor distribution function compute $F(1/9)$, $F(2/3)$, $F(7/9)$, $F(1/4)$. (For $1/4$:
+its ternary expansion is $0.0202\ldots_3$.)
+\end{warmup}
+\begin{warmup}\label{wu:mills2}
+Use Theorem~1.2.6 to bound $P(\chi\ge2)$ for $\chi$ standard normal. Is the lower bound useful at
+$x=1$?
+\end{warmup}
+\begin{warmup}\label{wu:affine}
+$X$ is uniform on $(0,1)$. Write down the density of $3X+2$, of $-\log X$ and of $X^2$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (random variable, indicator, distribution; p.~10)}
+$X:\Omega\to\R$ is a \emph{random variable} if $X^{-1}(B)=\{\omega:X(\omega)\in B\}\in\cF$ for every
+Borel $B$; we say $X$ is \emph{$\cF$-measurable} and write $X\in\cF$. On a discrete probability space
+every $X$ is a random variable. The \emph{indicator} of $A\in\cF$ is $\one_A(\omega)=1$ for
+$\omega\in A$, $0$ otherwise. The \emph{distribution} of $X$ is the measure $\mu(A)=P(X\in A)$ on
+$(\R,\cR)$, i.e.\ $\mu=P\circ X^{-1}$; it is a probability measure \gapref{gap:dist}. Its
+\emph{distribution function} is $F(x)=P(X\le x)$.
+\end{defn}
+
+\begin{result}{Theorem 1.2.1 (p.~10)}
+A distribution function $F$ has: (i) $F$ nondecreasing; (ii) $\lim_{x\to\infty}F(x)=1$,
+$\lim_{x\to-\infty}F(x)=0$; (iii) $F$ right continuous; (iv) $F(x-)=\lim_{y\uparrow x}F(y)=P(X<x)$;
+(v) $P(X=x)=F(x)-F(x-)$.
+\end{result}
+\begin{outline}
+(i) monotonicity of $P$; (ii) $\{X\le x\}\uparrow\Omega$ as $x\uparrow\infty$ and $\downarrow\emptyset$
+as $x\downarrow-\infty$; (iii) $\{X\le y\}\downarrow\{X\le x\}$ as $y\downarrow x$; (iv)
+$\{X\le y\}\uparrow\{X<x\}$ as $y\uparrow x$; (v) subtract. Each limit is along a sequence, then for
+all $y$ by monotonicity \gapref{gap:df}.
+\end{outline}
+
+\begin{result}{Theorem 1.2.2 (p.~11)}
+If $F$ satisfies (i)--(iii) of Theorem~1.2.1, it is the distribution function of some random
+variable.
+\end{result}
+\begin{outline}
+Take $\Omega=(0,1)$, Borel sets, Lebesgue measure, and $X(\omega)=\sup\{y:F(y)<\omega\}$. It suffices
+to show
+\[(\star)\qquad\{\omega:X(\omega)\le x\}=\{\omega:\omega\le F(x)\},\]
+since the right side has measure $F(x)$. If $\omega\le F(x)$ then $x\notin\{y:F(y)<\omega\}$, so
+$X(\omega)\le x$. If $\omega>F(x)$, right continuity gives $\epsilon>0$ with $F(x+\epsilon)<\omega$,
+so $X(\omega)\ge x+\epsilon>x$ \gapref{gap:quantile}.
+\end{outline}
+$X$ is written $F^{-1}$ even when $F$ is not a bijection. Applying it to a uniform $U$ gives a random
+variable $F^{-1}(U)$ with distribution function $F$; this is how random variables are simulated.
+$X$ and $Y$ are \emph{equal in distribution}, $X\eqd Y$, if they induce the same $\mu$ on
+$(\R,\cR)$; by Theorem~1.1.4 this holds iff they have the same distribution function
+\gapref{gap:quantile}.
+
+\begin{defn}{Definition (density; p.~12)}
+$X$ has \emph{density function} $f$ if $F(x)=\int_{-\infty}^xf(y)\,dy$ (1.2.1). Then
+$P(X=x)=\lim_{\epsilon\to0}\int_{x-\epsilon}^{x+\epsilon}f=0$ for all $x$. A function $f$ defines a
+distribution function via (1.2.1) iff $f\ge0$ and $\int f=1$. Durrett writes $f_X$.
+\end{defn}
+
+\begin{defn}{Examples 1.2.3--1.2.5 (pp.~12--13)}
+\emph{Uniform on $(0,1)$}: $f=\one_{(0,1)}$, $F(x)=0,\,x,\,1$ for $x\le0$, $0\le x\le1$, $x>1$.
+\emph{Exponential with rate $\lambda$}: $f(x)=\lambda e^{-\lambda x}$ for $x\ge0$, $F(x)=1-e^{-\lambda x}$
+for $x\ge0$. \emph{Standard normal}: $f(x)=(2\pi)^{-1/2}e^{-x^2/2}$; $F$ has no closed form.
+\end{defn}
+
+\begin{result}{Theorem 1.2.6 (p.~13)}
+For $x>0$,
+\[(x^{-1}-x^{-3})e^{-x^2/2}\le\int_x^\infty e^{-y^2/2}\,dy\le x^{-1}e^{-x^2/2}.\]
+\end{result}
+\begin{outline}
+Upper: substitute $y=x+z$ and use $e^{-z^2/2}\le1$:
+$\int_x^\infty e^{-y^2/2}dy\le e^{-x^2/2}\int_0^\infty e^{-xz}dz=x^{-1}e^{-x^2/2}$. Lower:
+$\int_x^\infty(1-3y^{-4})e^{-y^2/2}dy=(x^{-1}-x^{-3})e^{-x^2/2}$ \gapref{gap:mills}.
+\end{outline}
+
+\begin{defn}{Definition (absolutely continuous, singular, discrete; pp.~13)}
+A distribution function is \emph{absolutely continuous} if it has a density and \emph{singular} if
+its measure is singular with respect to Lebesgue measure (concentrated on a Lebesgue-null set;
+Appendix A.4). A probability measure is \emph{discrete} if $P(S^c)=0$ for some countable $S$.
+\end{defn}
+
+\begin{defn}{Example 1.2.7 (Cantor distribution; p.~13)}
+Let $C$ be the Cantor set ($[0,1]$ minus $(1/3,2/3)$, minus the middle thirds of the remaining
+intervals, and so on). Set $F=0$ on $(-\infty,0]$, $F=1$ on $[1,\infty)$, $F=1/2$ on $[1/3,2/3]$,
+$1/4$ on $[1/9,2/9]$, $3/4$ on $[7/9,8/9]$, \dots, and extend by monotonicity. No density exists,
+since it would vanish on a set of measure $1$; $\mu(C^c)=0$ \gapref{gap:cantor}.
+\end{defn}
+
+\begin{defn}{Examples 1.2.8, 1.2.9 (pp.~13--14)}
+\emph{Point mass at $0$}: $F=\one_{[0,\infty)}$. \emph{Dense discontinuities}: with $q_1,q_2,\dots$ an
+enumeration of $\Q$ and $\alpha_i>0$, $\sum_i\alpha_i=1$ (printed $\alpha_1$),
+$F(x)=\sum_i\alpha_i\one_{[q_i,\infty)}(x)$ is a discrete distribution function with a jump at every
+rational \gapref{gap:dense}.
+\end{defn}
+
+\subsection*{Problems for Section 1.2}
+
+\begin{gap}[Distributions are measures]\label{gap:dist}
+\begin{enumerate}[(a)]
+\item Write out why $\mu=P\circ X^{-1}$ is a probability measure on $(\R,\cR)$ (four equalities on
+p.~10), and why $\{X\le x\}\in\cF$.
+\item What is the distribution of $\one_A$? Of a constant $c$?
+\item (beyond the book) If $X$ takes countably many values $x_k$, show $\mu=\sum_kP(X=x_k)\delta_{x_k}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.2.1 in detail]\label{gap:df}
+\begin{enumerate}[(a)]
+\item In (iii), continuity from above gives $F(x+1/n)\to F(x)$. Deduce $\lim_{y\downarrow x}F(y)=F(x)$
+along all $y$ using monotonicity.
+\item Prove (iv) and (v). Which of (iii) and (iv) uses continuity from above, which from below?
+\item Show $P(a<X\le b)=F(b)-F(a)$, $P(a\le X\le b)=F(b)-F(a-)$, $P(a<X<b)=F(b-)-F(a)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.2.2 and equality in distribution]\label{gap:quantile}
+\begin{enumerate}[(a)]
+\item Show $X(\omega)=\sup\{y:F(y)<\omega\}$ is finite for each $\omega\in(0,1)$. Which limit in
+Theorem~1.2.1(ii) gives each bound?
+\item In $(\star)$, the first half: if $\omega\le F(x)$ and $F(y)<\omega$ then $y<x$. Why?
+\item Show $X$ is nondecreasing, hence Borel measurable, and that $(\star)$ then gives
+$P(X\le x)=F(x)$.
+\item Show $X\eqd Y$ iff $P(X\le x)=P(Y\le x)$ for all $x$, using the uniqueness in Theorem~1.1.4.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.2.6 in detail]\label{gap:mills}
+\begin{enumerate}[(a)]
+\item Verify $\frac{d}{dy}\bigl[-(y^{-1}-y^{-3})e^{-y^2/2}\bigr]=(1-3y^{-4})e^{-y^2/2}$ and deduce the
+lower bound. Why is $1-3y^{-4}\le1$ enough?
+\item Conclude $\int_x^\infty e^{-y^2/2}dy\sim x^{-1}e^{-x^2/2}$ as $x\to\infty$.
+\item (= \bex{1.2.2}) For $\chi$ standard normal, give upper and lower bounds on $P(\chi\ge4)$.
+(Answer: $3.137\times10^{-5}\le P(\chi\ge4)\le3.346\times10^{-5}$; the true value is
+$3.167\times10^{-5}$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Cantor distribution]\label{gap:cantor}
+\begin{enumerate}[(a)]
+\item Show the construction defines $F$ on $C^c\cap[0,1]$ consistently and that the monotone extension
+is continuous. (Hint: on each step the gaps between consecutive defined values are $2^{-n}$.)
+\item Show $\lambda(C)=0$ and $\mu(C^c)=0$. Why does $F$ have no density?
+\item (beyond the book) Show $F(\sum_k a_k3^{-k})=\sum_k(a_k/2)2^{-k}$ for $a_k\in\{0,2\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 1.2.9]\label{gap:dense}
+Show that $F$ is a distribution function, that it is discontinuous at every rational with jump
+$\alpha_i$ at $q_i$, and that it is continuous at every irrational. Is the corresponding measure
+discrete?
+\end{gap}
+
+\begin{gap}[= \bex{1.2.1}]\label{gap:patch}
+Let $X,Y$ be random variables on $(\Omega,\cF,P)$ and $A\in\cF$. Show that $Z=X$ on $A$, $Z=Y$ on
+$A^c$ is a random variable.
+\end{gap}
+
+\begin{gap}[= \bex{1.2.3}]\label{gap:jumps}
+Show that a distribution function has at most countably many discontinuities. (Count the jumps
+of size $>1/n$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.2.4}]\label{gap:FX}
+Show that if $F(x)=P(X\le x)$ is continuous then $Y=F(X)$ is uniform on $(0,1)$: $P(Y\le y)=y$ for
+$y\in[0,1]$. (beyond the book) Show this fails if $F$ has a jump.
+\end{gap}
+
+\begin{gap}[= \bex{1.2.5}]\label{gap:changevar}
+Suppose $X$ has continuous density $f$, $P(\alpha\le X\le\beta)=1$, and $g$ is strictly increasing
+and differentiable on $(\alpha,\beta)$. Show $g(X)$ has density $f(g^{-1}(y))/g'(g^{-1}(y))$ for
+$y\in(g(\alpha),g(\beta))$ and $0$ otherwise. For $g(x)=ax+b$, $a>0$: $(1/a)f((y-b)/a)$. (Compute
+$P(g(X)\le y)=F(g^{-1}(y))$ and differentiate; assume $g'>0$ for the formula to make sense.)
+\end{gap}
+
+\begin{gap}[= \bex{1.2.6}]\label{gap:lognormal}
+If $X$ is normal (mean $\mu$, variance $\sigma^2$, Example~1.6.11), use Problem~\ref{gap:changevar} to
+compute the density of $e^X$ (the \emph{lognormal} distribution).
+\end{gap}
+
+\begin{gap}[= \bex{1.2.7}]\label{gap:chisq}
+(i) If $X$ has density $f$, compute the distribution function of $X^2$ and differentiate to find its
+density. (ii) For $X$ standard normal, get the density of the chi-square distribution (one degree of
+freedom): $(2\pi y)^{-1/2}e^{-y/2}$ for $y>0$.
+\end{gap}
+
+%======================================================================
+\section{Random variables (pp.~15--18; \bex{1.3.1--1.3.9})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:sigmaX}
+List $\sigma(X)$ for (a) $X=\one_A$; (b) $X(\omega)=\omega^2$ on $\Omega=\{-1,0,1\}$ with all subsets;
+(c) $X$ constant.
+\end{warmup}
+\begin{warmup}\label{wu:events}
+Write each event using countable unions and intersections of events $\{X_n\in B\}$:
+(a) $\{\sup_nX_n\le a\}$; (b) $\{X_n\to0\}$; (c) $\{X_n>1\text{ for infinitely many }n\}$;
+(d) $\{\sup_nX_n=\infty\}$.
+\end{warmup}
+\begin{warmup}\label{wu:simple}
+For $Y(\omega)=\omega$ on $(0,1)$, write down $\varphi_2$, where
+\[\varphi_n=\sum_m m2^{-n}\one_{\{m2^{-n}\le Y<(m+1)2^{-n}\}}.\]
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (measurable map; p.~15)}
+$X:\Omega\to S$ is a \emph{measurable map} from $(\Omega,\cF)$ to $(S,\cS)$ if
+$X^{-1}(B)=\{\omega:X(\omega)\in B\}\in\cF$ for all $B\in\cS$. For $(S,\cS)=(\R^d,\cR^d)$, $d>1$,
+$X$ is a \emph{random vector}; for $d=1$, a random variable (r.v.).
+\end{defn}
+
+\begin{result}{Theorem 1.3.1 (p.~15)}
+If $\{X\in A\}\in\cF$ for all $A\in\cA$ and $\cA$ generates $\cS$, then $X$ is measurable.
+\end{result}
+\begin{outline}
+$\{X\in\bigcup_iB_i\}=\bigcup_i\{X\in B_i\}$ and $\{X\in B^c\}=\{X\in B\}^c$, so
+$\cB=\{B:\{X\in B\}\in\cF\}$ is a $\sigma$-field containing $\cA$, hence $\cS$.
+\end{outline}
+By the same two identities $\{\{X\in B\}:B\in\cS\}$ is a $\sigma$-field, the smallest making $X$
+measurable: the \emph{$\sigma$-field generated by $X$},
+\[\sigma(X)=\{\{X\in B\}:B\in\cS\}.\tag{1.3.1}\]
+
+\begin{defn}{Examples 1.3.2, 1.3.3 (p.~15)}
+For $(\R,\cR)$ one may take $\cA=\{(-\infty,x]:x\in\R\}$ or $\{(-\infty,x):x\in\Q\}$. For
+$(\R^d,\cR^d)$: open rectangles $(a_1,b_1)\times\dots\times(a_d,b_d)$ with finite endpoints, or all
+open sets \gapref{gap:gens}.
+\end{defn}
+
+\begin{result}{Theorem 1.3.4 (p.~15)}
+If $X:(\Omega,\cF)\to(S,\cS)$ and $f:(S,\cS)\to(T,\cT)$ are measurable then $f(X)$ is measurable:
+$\{f(X)\in B\}=\{X\in f^{-1}(B)\}$.
+\end{result}
+So $cX$, $X^2$, $\sin X$, \dots\ are random variables.
+
+\begin{result}{Theorem 1.3.5 (p.~16)}
+If $X_1,\dots,X_n$ are random variables and $f:(\R^n,\cR^n)\to(\R,\cR)$ is measurable, then
+$f(X_1,\dots,X_n)$ is a random variable.
+\end{result}
+\begin{outline}
+By Theorem~1.3.4 it suffices that $(X_1,\dots,X_n)$ is a random vector.
+$\{(X_1,\dots,X_n)\in A_1\times\dots\times A_n\}=\bigcap_i\{X_i\in A_i\}\in\cF$, and such product
+sets generate $\cR^n$ \gapref{gap:gens}; apply Theorem~1.3.1.
+\end{outline}
+
+\begin{result}{Theorem 1.3.6 (p.~16)}
+If $X_1,\dots,X_n$ are random variables, so is $X_1+\dots+X_n$.
+\end{result}
+\begin{outline}
+$\{x:x_1+\dots+x_n<a\}$ is open, so $f(x)=\sum x_i$ is measurable (Example~1.3.2); apply
+Theorem~1.3.5. (A direct proof is \bex{1.3.2}, Problem~\ref{gap:sumdirect}.)
+\end{outline}
+
+\begin{result}{Theorem 1.3.7 (p.~16)}
+If $X_1,X_2,\dots$ are random variables, so are $\inf_nX_n$, $\sup_nX_n$, $\limsup_nX_n$,
+$\liminf_nX_n$.
+\end{result}
+\begin{outline}
+$\{\inf_nX_n<a\}=\bigcup_n\{X_n<a\}$ and $\{\sup_nX_n>a\}=\bigcup_n\{X_n>a\}$.
+$\liminf_nX_n=\sup_n\inf_{m\ge n}X_m$ and $\limsup_nX_n=\inf_n\sup_{m\ge n}X_m$. (These may take the
+values $\pm\infty$; see the extended definition below \gapref{gap:limits}.)
+\end{outline}
+
+\begin{defn}{Definition (almost sure convergence; extended random variables; pp.~16--17)}
+$\Omega_o=\{\omega:\lim_nX_n\text{ exists}\}=\{\omega:\limsup_nX_n-\liminf_nX_n=0\}$ is measurable
+\gapref{gap:limits}. If $P(\Omega_o)=1$, $X_n$ \emph{converges almost surely} (a.s.; analysts say
+\emph{almost everywhere}). $X_\infty=\limsup_nX_n$ may be $\pm\infty$, so: a function with domain
+$D\in\cF$ and values in $\R^*=[-\infty,\infty]$ is a \emph{random variable} if
+$X^{-1}(B)\in\cF$ for all $B\in\cR^*$, the Borel sets of $\R^*$ with the topology generated by
+$[-\infty,a)$, $(a,b)$, $(b,\infty]$. $(\R^*,\cR^*)$ is a measurable space and the results above carry
+over.
+\end{defn}
+
+\subsection*{Problems for Section 1.3}
+
+\begin{gap}[Generators; Examples 1.3.2, 1.3.3; Theorem 1.3.5]\label{gap:gens}
+\begin{enumerate}[(a)]
+\item Show that $\{(-\infty,x]:x\in\R\}$ and $\{(-\infty,x):x\in\Q\}$ each generate $\cR$.
+\item Show the open rectangles with finite endpoints generate $\cR^d$.
+\item Show $\{A_1\times\dots\times A_n:A_i\in\cR\}$ generates $\cR^n$. (Products of open intervals
+are among them; conversely, for fixed $A_2,\dots$ the $A_1$ with $A_1\times\R^{n-1}\in\cR^n$ form a
+$\sigma$-field containing the intervals.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.3.7 and $\Omega_o$; extended reals]\label{gap:limits}
+\begin{enumerate}[(a)]
+\item Show $[-\infty,a)$, $a\in\R$, generate $\cR^*$, so an $\R^*$-valued $X$ is a random variable iff
+$\{X<a\}\in\cF$ for all real $a$. Deduce Theorem~1.3.7 in the extended sense, with no finiteness
+assumption.
+\item $\limsup X_n-\liminf X_n$ can be $\infty-\infty$. Rewrite $\Omega_o$ (limit in $\R^*$) as
+$\{\limsup X_n=\liminf X_n\}$ and show it is in $\cF$. Show the set where the limit exists and is
+finite is in $\cF$ as well.
+\item Show $\{X<Y\}$, $\{X=Y\}$ and $X\one_{\{|X|\le M\}}$ are measurable for random variables $X,Y$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.3.1}]\label{gap:sigmaXgen}
+Show that if $\cA$ generates $\cS$, then $X^{-1}(\cA)=\{\{X\in A\}:A\in\cA\}$ generates
+$\sigma(X)=\{\{X\in B\}:B\in\cS\}$. (Consider $\{B\in\cS:\{X\in B\}\in\sigma(X^{-1}(\cA))\}$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.3.2}]\label{gap:sumdirect}
+Prove Theorem~1.3.6 when $n=2$ by checking $\{X_1+X_2<x\}\in\cF$. (Write it as a countable union over
+rationals $q$ of $\{X_1<q\}\cap\{X_2<x-q\}$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.3.3}]\label{gap:contas}
+Show that if $f$ is continuous and $X_n\to X$ a.s. then $f(X_n)\to f(X)$ a.s.
+\end{gap}
+
+\begin{gap}[= \bex{1.3.4}]\label{gap:contmeas}
+(i) Show that a continuous $f:\R^d\to\R$ is measurable from $(\R^d,\cR^d)$ to $(\R,\cR)$. (ii) Show
+$\cR^d$ is the smallest $\sigma$-field making all continuous functions measurable. (For (ii): an
+open $G$ is $\{x:\mathrm{dist}(x,G^c)>0\}$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.3.5}]\label{gap:lsc}
+$f$ is \emph{lower semicontinuous} (l.s.c.) if $\liminf_{y\to x}f(y)\ge f(x)$ for all $x$, and upper
+semicontinuous (u.s.c.) if $-f$ is l.s.c. Show $f$ is l.s.c.\ iff $\{x:f(x)\le a\}$ is closed for each
+$a\in\R$, and conclude semicontinuous functions are measurable.
+\end{gap}
+
+\begin{gap}[= \bex{1.3.6}]\label{gap:osc}
+Let $f:\R^d\to\R$ be arbitrary, $f^\delta(x)=\sup\{f(y):|y-x|<\delta\}$ and
+$f_\delta(x)=\inf\{f(y):|y-x|<\delta\}$. Show $f^\delta$ is l.s.c.\ and $f_\delta$ is u.s.c. Let
+$f^0=\lim_{\delta\downarrow0}f^\delta$, $f_0=\lim_{\delta\downarrow0}f_\delta$, and conclude that the
+set of discontinuities of $f$, which is $\{f^0\neq f_0\}$, is measurable. (Show the limits may be
+taken along $\delta=1/n$, and that $f$ is continuous at $x$ iff $f^0(x)=f_0(x)$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.3.7}]\label{gap:simpleclass}
+$\varphi:\Omega\to\R$ is \emph{simple} if $\varphi=\sum_{m=1}^nc_m\one_{A_m}$ with $c_m\in\R$,
+$A_m\in\cF$. Show that the class of $\cF$-measurable functions is the smallest class containing the
+simple functions and closed under pointwise limits. (Both inclusions. For one, use
+$\varphi_n=\bigl(\lfloor2^nY\rfloor2^{-n}\wedge n\bigr)\vee(-n)$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.3.8}]\label{gap:doob}
+Use Problem~\ref{gap:simpleclass} to conclude that $Y$ is $\sigma(X)$-measurable iff $Y=f(X)$ for some
+measurable $f:\R\to\R$. (This is the \emph{Doob--Dynkin lemma}.)
+\end{gap}
+
+\begin{gap}[= \bex{1.3.9}]\label{gap:doobconstr}
+A constructive proof of the last result: $\{m2^{-n}\le Y<(m+1)2^{-n}\}=\{X\in B_{m,n}\}$ for some
+$B_{m,n}\in\cR$. Set $f_n(x)=m2^{-n}$ for $x\in B_{m,n}$ and show that $f_n(x)\to f(x)$ as $n\to\infty$
+and $Y=f(X)$. (Details the hint skips: the events on the left are disjoint in $m$, but the
+$B_{m,n}$ need not be; replace them by disjoint ones with the same preimages. Let $f=\lim_nf_n$
+where the limit exists and $0$ elsewhere; show the limit exists at every point of the range of
+$X$.)
+\end{gap}
+
+%======================================================================
+\section{Integration (pp.~18--24; \bex{1.4.1--1.4.4})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:simpleint}
+Lebesgue measure on $\R$. Write $\varphi=2\cdot\one_{(0,1]}+3\cdot\one_{(1/2,2]}$ with disjoint sets
+and compute $\int\varphi\,d\lambda$ both ways.
+\end{warmup}
+\begin{warmup}\label{wu:step2}
+$f(x)=x$ on $E=(0,1]$, $0$ elsewhere, $M=1$, $n=2$. Write down the sets $E_k$ and the functions
+$\psi_2,\varphi_2$ of Step~2, and compute $\int\psi_2$, $\int\varphi_2$.
+\end{warmup}
+\begin{warmup}\label{wu:truncate}
+$f(x)=x^{-1/2}$ on $(0,1)$, $0$ elsewhere; $E_n=(-n,n)$. Compute $\int_{E_n}f\wedge n\,d\lambda$ and
+its limit.
+\end{warmup}
+\begin{warmup}\label{wu:posneg}
+For $f=\sin$ on $[0,2\pi]$ (Lebesgue measure on $[0,2\pi]$) compute $\int f^+$, $\int f^-$,
+$\int f$, $\int|f|$.
+\end{warmup}
+\begin{warmup}\label{wu:series}
+Counting measure on $\N$ and $f(n)=(-1)^n/n$. Compute $\int f^+$ and $\int f^-$. Is $\int f$
+defined? Compare with $\sum_nf(n)$.
+\end{warmup}
+\end{warmups}
+
+Throughout, $\mu$ is a $\sigma$-finite measure on $(\Omega,\cF)$ and all functions are measurable.
+The integral is built in four steps (simple, bounded, nonnegative, general), and the same four
+steps prove integration formulas later (Theorems~1.6.9, 1.7.2).
+
+\begin{defn}{Step 1 (simple functions; p.~18)}
+$\varphi$ is \emph{simple} if $\varphi=\sum_{i=1}^na_i\one_{A_i}$ with the $A_i$ disjoint and
+$\mu(A_i)<\infty$. Then $\int\varphi\,d\mu=\sum_ia_i\mu(A_i)$; this does not depend on the
+representation \gapref{gap:step1}. $\varphi\ge\psi$ \emph{$\mu$-almost everywhere} ($\mu$-a.e.)
+means $\mu(\{\varphi<\psi\})=0$. (Note: this ``simple'' requires finite-measure sets; in
+\bex{1.3.7} it did not.)
+\end{defn}
+
+\begin{result}{Lemma 1.4.1 (p.~19)}
+For simple $\varphi,\psi$: (i) $\varphi\ge0$ a.e.\ $\Rightarrow\int\varphi\ge0$; (ii)
+$\int a\varphi=a\int\varphi$; (iii) $\int(\varphi+\psi)=\int\varphi+\int\psi$.
+\end{result}
+\begin{outline}
+(i), (ii) from the definition \gapref{gap:step1}. (iii) With $\varphi=\sum_{i=1}^ma_i\one_{A_i}$,
+$\psi=\sum_{j=1}^nb_j\one_{B_j}$, set $A_0=\bigcup_jB_j-\bigcup_iA_i$, $B_0=\bigcup_iA_i-\bigcup_jB_j$,
+$a_0=b_0=0$. Then $\varphi+\psi=\sum_{i,j\ge0}(a_i+b_j)\one_{A_i\cap B_j}$ with disjoint
+$A_i\cap B_j$, and $A_i=\dsum_j(A_i\cap B_j)$, $B_j=\dsum_i(A_i\cap B_j)$ give the result.
+\end{outline}
+
+\begin{result}{Lemma 1.4.2 (p.~19)}
+If (i) and (iii) hold then (iv) $\varphi\le\psi$ a.e.\ $\Rightarrow\int\varphi\le\int\psi$ and (v)
+$\varphi=\psi$ a.e.\ $\Rightarrow\int\varphi=\int\psi$. If also (ii) holds for $a=-1$, then (vi)
+$|\int\varphi|\le\int|\varphi|$.
+\end{result}
+\begin{outline}
+(iv) $\int\psi=\int\varphi+\int(\psi-\varphi)$ and the last is $\ge0$ by (i). (v) two applications of
+(iv). (vi) $\pm\varphi\le|\varphi|$ and $|y|=\max(y,-y)$.
+\end{outline}
+
+\begin{defn}{Step 2 (bounded functions on sets of finite measure; p.~20)}
+Let $\mu(E)<\infty$ and $f$ bounded, vanishing on $E^c$. With $\varphi,\psi$ simple and vanishing on
+$E^c$,
+\[\int f\,d\mu=\sup_{\varphi\le f}\int\varphi\,d\mu=\inf_{\psi\ge f}\int\psi\,d\mu.\tag{1.4.1}\]
+\end{defn}
+\begin{outline}
+$\sup\le\inf$ by Lemma~1.4.2(iv). For $\ge$: let $|f|\le M$,
+$E_k=\{x\in E:kM/n\ge f(x)>(k-1)M/n\}$ for $-n\le k\le n$,
+$\psi_n=\sum_k(kM/n)\one_{E_k}$, $\varphi_n=\sum_k((k-1)M/n)\one_{E_k}$. Then
+$\psi_n-\varphi_n=(M/n)\one_E$, so $\sup_{\varphi\le f}\int\varphi\ge\int\varphi_n
+=-\frac Mn\mu(E)+\int\psi_n\ge-\frac Mn\mu(E)+\inf_{\psi\ge f}\int\psi$ for all $n$
+\gapref{gap:step2}.
+\end{outline}
+
+\begin{result}{Lemma 1.4.3 (p.~20)}
+For $\mu(E)<\infty$ and $f,g$ bounded and vanishing on $E^c$, properties (i)--(vi) hold.
+\end{result}
+\begin{outline}
+(i) ``take $\varphi\equiv0$'' \gapref{gap:step2}. (ii) For $a>0$, $a\varphi\le af$ iff $\varphi\le f$;
+for $a<0$, $a\varphi\le af$ iff $\varphi\ge f$, which turns the sup into $a$ times the inf. (iii)
+$\psi_1\ge f$, $\psi_2\ge g$ $\Rightarrow\psi_1+\psi_2\ge f+g$, so
+$\int(f+g)=\inf_{\psi\ge f+g}\int\psi\le\int f+\int g$; apply this to $-f,-g$ and use (ii). (iv)--(vi)
+by Lemma~1.4.2. Notation: $\int_Ef\,d\mu=\int f\one_E\,d\mu$.
+\end{outline}
+
+\begin{defn}{Step 3 (nonnegative functions; p.~21)}
+For $f\ge0$,
+$\int f\,d\mu=\sup\{\int h\,d\mu:0\le h\le f,\ h\text{ bounded},\ \mu(\{h>0\})<\infty\}$.
+\end{defn}
+
+\begin{result}{Lemma 1.4.4 (p.~21)}
+If $E_n\uparrow\Omega$ with $\mu(E_n)<\infty$, then $\int_{E_n}f\wedge n\,d\mu\uparrow\int f\,d\mu$.
+\end{result}
+\begin{outline}
+The left side increases (Lemma~1.4.3(iv)) and $(f\wedge n)\one_{E_n}$ is in the defining class, so
+the limit is $\le\int f$. If $h$ is in the class with $h\le M$, then for $n\ge M$,
+$\int_{E_n}f\wedge n\ge\int_{E_n}h=\int h-\int_{E_n^c}h$ and
+$0\le\int_{E_n^c}h\le M\mu(E_n^c\cap\{h>0\})\to0$ \gapref{gap:step3}.
+\end{outline}
+
+\begin{result}{Lemma 1.4.5 (p.~22)}
+For $f,g\ge0$: (i) $\int f\ge0$; (ii) $\int af=a\int f$ for $a>0$; (iii) $\int(f+g)=\int f+\int g$;
+(iv) $0\le g\le f$ a.e.\ $\Rightarrow\int g\le\int f$; (v) $0\le g=f$ a.e.\ $\Rightarrow\int g=\int f$.
+\end{result}
+\begin{outline}
+(iii) $\ge$: $h\le f$, $k\le g$ in the classes give $h+k\le f+g$ in the class. $\le$:
+$(a+b)\wedge n\le(a\wedge n)+(b\wedge n)$, so
+$\int_{E_n}(f+g)\wedge n\le\int_{E_n}f\wedge n+\int_{E_n}g\wedge n$; let $n\to\infty$ by Lemma~1.4.4.
+(iv), (v) ``as before'' by Lemma~1.4.2 \gapref{gap:step3}.
+\end{outline}
+
+\begin{defn}{Step 4 (general functions; p.~22)}
+$f$ is \emph{integrable} if $\int|f|\,d\mu<\infty$. With $f^+=f\vee0$, $f^-=(-f)\vee0$ we have
+$f=f^+-f^-$, $|f|=f^++f^-$, and $\int f\,d\mu=\int f^+d\mu-\int f^-d\mu$.
+\end{defn}
+
+\begin{result}{Lemma 1.4.6 (p.~23)}
+If $f=f_1-f_2$ with $f_1,f_2\ge0$ and $\int f_i<\infty$, then $\int f=\int f_1-\int f_2$.
+\end{result}
+\begin{outline}
+$f_1+f^-=f_2+f^+$, all $\ge0$, so Lemma~1.4.5(iii) gives $\int f_1+\int f^-=\int f_2+\int f^+$;
+rearrange (all terms finite).
+\end{outline}
+
+\begin{result}{Theorem 1.4.7 (p.~23)}
+For integrable $f,g$, properties (i)--(vi) hold: (i) $f\ge0$ a.e.\ $\Rightarrow\int f\ge0$; (ii)
+$\int af=a\int f$ for all $a\in\R$; (iii) $\int(f+g)=\int f+\int g$; (iv) $g\le f$ a.e.\
+$\Rightarrow\int g\le\int f$; (v) $g=f$ a.e.\ $\Rightarrow\int g=\int f$; (vi)
+$|\int f|\le\int|f|$.
+\end{result}
+\begin{outline}
+(ii) for $a>0$, $(af)^+=af^+$, ``and so on'' \gapref{gap:step4}. (iii) $f+g=(f^++g^+)-(f^-+g^-)$ and
+Lemmas~1.4.6, 1.4.5.
+\end{outline}
+\emph{Notation.} $\int f(x)\,dx=\int f\,d\lambda$ on $(\R^d,\cR^d,\lambda)$; $\int_a^bf(x)\,dx=\int_{[a,b]}f\,d\lambda$;
+$\int f(x)\,dG(x)=\int f\,d\mu$ when $\mu((a,b])=G(b)-G(a)$; $\sum_{i\in\Omega}f(i)=\int f\,d\mu$ for
+counting measure on a countable $\Omega$ \gapref{gap:notation}.
+
+\subsection*{Problems for Section 1.4}
+
+\begin{gap}[Step 1 and Lemma 1.4.1]\label{gap:step1}
+\begin{enumerate}[(a)]
+\item Show $\int\varphi$ is well defined: if $\sum_ia_i\one_{A_i}=\sum_jb_j\one_{B_j}$ (disjoint,
+finite measure), pass to the common refinement $A_i\cap B_j$.
+\item Prove Lemma~1.4.1(i) when $\varphi\ge0$ only a.e.
+\item In (iii), check that $A_0\cap B_0=\emptyset$, that the $A_i\cap B_j$ ($i,j\ge0$) are disjoint,
+and that $A_i=\dsum_{j\ge0}(A_i\cap B_j)$ for $i\ge1$. Why are the terms with $i=0$ harmless?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 2 and Lemma 1.4.3]\label{gap:step2}
+\begin{enumerate}[(a)]
+\item Why are the $E_k$ in $\cF$? Check that they are disjoint with union $E$, and that
+$\varphi_n\le f\le\psi_n$.
+\item ``Since we can take $\varphi\equiv0$, (i) is clear'': this works if $f\ge0$ everywhere. Prove
+(i) when $f\ge0$ only a.e. (Use the inf: every simple $\psi\ge f$ is $\ge0$ a.e.)
+\item Write out (ii) for $a<0$ and $a=0$, and the last step of (iii).
+\item (beyond the book) Show that if $f$ is itself simple (vanishing off $E$), the Step~2 integral
+equals the Step~1 integral.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 3; Lemmas 1.4.4, 1.4.5]\label{gap:step3}
+\begin{enumerate}[(a)]
+\item In Lemma~1.4.4 the left side increases for two reasons (larger $n$ in $f\wedge n$, larger
+$E_n$). Write the comparison of the $n$th and $(n+1)$st terms.
+\item Why does $\mu(E_n^c\cap\{h>0\})\to0$? (Continuity from above; which set has finite measure?)
+\item Show that for bounded $f\ge0$ vanishing off a set of finite measure, the Step~3 integral equals
+the Step~2 integral.
+\item In Lemma~1.4.5(iii), check $(a+b)\wedge n\le(a\wedge n)+(b\wedge n)$ for $a,b\ge0$, and say which
+lemma justifies integrating the inequality over $E_n$.
+\item Lemma~1.4.2 needs $\int\psi=\int\varphi+\int(\psi-\varphi)$, but for $0\le g\le f$ a.e.\ the
+function $f-g$ may be negative on a null set. Prove (iv) directly: if $h$ is in the class for $g$, so
+is $h\one_{\{g\le f\}}$ for $f$, with the same integral.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Step 4; Theorem 1.4.7]\label{gap:step4}
+\begin{enumerate}[(a)]
+\item Prove (ii) for $a<0$: $(af)^+=|a|f^-$, $(af)^-=|a|f^+$.
+\item In (iii), why are all four integrals in the last display finite, and why is $f+g$ integrable?
+\item (Extended integral.) Durrett later uses $\int f=\int f^+-\int f^-$ whenever one of the two is
+finite (Section~1.6). Show (iii) still holds when $\int f^-<\infty$ and $\int g^-<\infty$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The notation; Riemann integrals]\label{gap:notation}
+\begin{enumerate}[(a)]
+\item For counting measure on a countable $\Omega$ and $f\ge0$, show $\int f\,d\mu=\sum_if(i)$ (the
+sup of finite partial sums). For integrable $f$, the series converges absolutely to $\int f$.
+\item (beyond the book; used in every calculus computation) If $f$ is continuous on $[a,b]$, show
+$\int_{[a,b]}f\,d\lambda$ equals the Riemann integral. (Upper and lower Riemann step functions are
+simple functions $\psi\ge f\ge\varphi$ in (1.4.1).)
+\item Show $\int_{[a,b]}=\int_{(a,b)}$ for Lebesgue measure but not for every $\mu$ in the notation
+$\int f\,dG$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.4.1}]\label{gap:zeroint}
+Show that if $f\ge0$ and $\int f\,d\mu=0$ then $f=0$ a.e. (Look at $\{f>1/n\}$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.4.2}]\label{gap:dyadic}
+Let $f\ge0$ and $E_{n,m}=\{x:m/2^n\le f(x)<(m+1)/2^n\}$. Show that as $n\uparrow\infty$,
+$\sum_{m=1}^\infty\frac m{2^n}\mu(E_{n,m})\uparrow\int f\,d\mu$. (The sum is the integral of
+$\lfloor2^nf\rfloor/2^n$, which increases to $f$. The cleanest proof uses the monotone convergence
+theorem and \bex{1.5.6}; return to it after Section~1.5, or prove it now from Step~3 and
+Lemma~1.4.4.)
+\end{gap}
+
+\begin{gap}[= \bex{1.4.3}]\label{gap:approx}
+Let $g$ be integrable on $\R$ and $\epsilon>0$. (i) Use the definition of the integral to find a
+simple $\varphi=\sum_kb_k\one_{A_k}$ with $\int|g-\varphi|\,dx<\epsilon$. (ii) Use Lemma~A.2.1(ii)
+(the book says ``Exercise A.2.1''; see Text notes) to approximate the $A_k$ by finite unions of
+intervals and get a step function $q=\sum_{j=1}^kc_j\one_{(a_{j-1},a_j)}$, $a_0<\dots<a_k$, with
+$\int|\varphi-q|<\epsilon$. (iii) Round the corners of $q$ to get a continuous $r$ with
+$\int|q-r|\,dx<\epsilon$. (Book's hint for (iii): replace $c_j\one_{(a_{j-1},a_j)}$ by $r_j$, which
+is $0$ off $(a_{j-1},a_j)$, $c_j$ on $[a_{j-1}+\delta_j,a_j-\delta_j]$, and linear in between; then
+$\int|q-r|=\sum_j\delta_j|c_j|$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.4.4}]\label{gap:riemannlebesgue}
+Prove the \emph{Riemann--Lebesgue lemma}: if $g$ is integrable then
+$\lim_{n\to\infty}\int g(x)\cos nx\,dx=0$. (If $g$ is a step function this is a direct computation.
+Then use Problem~\ref{gap:approx}(i), (ii).)
+\end{gap}
+
+%======================================================================
+\section{Properties of the integral (pp.~24--28; \bex{1.5.1--1.5.10})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:jensen}
+$P(X=1)=P(X=3)=1/2$ and $g(x)=x^2-3x+3$ (Figure~1.6). Compute $Eg(X)$ and $g(EX)$.
+\end{warmup}
+\begin{warmup}\label{wu:holder}
+On $(0,1)$ with Lebesgue measure, check Hölder for $f(x)=x$, $g\equiv1$, $p=3$.
+\end{warmup}
+\begin{warmup}\label{wu:counterexs}
+Compute $\int f_n$ and $\int\lim f_n$ for $f_n=\frac1n\one_{[0,n]}$ on $\R$ (Example~1.5.4) and
+$f_n=n\one_{(0,1/n]}$ on $(0,1)$ (Example~1.5.6).
+\end{warmup}
+\begin{warmup}\label{wu:xn}
+$f_n(x)=x^n$ on $[0,1]$. Find the a.e.\ limit, $\lim\int f_n$, and say which of the bounded,
+monotone and dominated convergence theorems apply directly (to $f_n$ or to $1-f_n$).
+\end{warmup}
+\begin{warmup}\label{wu:inmeasure}
+On $\R$ with Lebesgue measure: does $\one_{[0,1/n]}\to0$ in measure? Does $\one_{[n,n+1]}\to0$ a.e.?
+In measure?
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 1.5.1 (Jensen's inequality; p.~25)}
+Let $\varphi$ be convex: $\lambda\varphi(x)+(1-\lambda)\varphi(y)\ge\varphi(\lambda x+(1-\lambda)y)$ for
+$\lambda\in(0,1)$, $x,y\in\R$. If $\mu$ is a probability measure and $f$, $\varphi(f)$ are integrable,
+then $\varphi(\int f\,d\mu)\le\int\varphi(f)\,d\mu$.
+\end{result}
+\begin{outline}
+Let $c=\int f$. Convexity gives
+$\lim_{h\downarrow0}\frac{\varphi(c)-\varphi(c-h)}h\le\lim_{h\downarrow0}\frac{\varphi(c+h)-\varphi(c)}h$,
+the limits existing by monotonicity \gapref{gap:jensen}. For $a$ between them,
+$\ell(x)=a(x-c)+\varphi(c)$ has $\ell(c)=\varphi(c)$ and $\ell\le\varphi$. Then
+$\int\varphi(f)\ge\int(af+b)=a\int f+b=\ell(c)=\varphi(c)$.
+\end{outline}
+
+\begin{result}{Theorem 1.5.2 (Hölder's inequality; p.~25)}
+With $\|f\|_p=(\int|f|^pd\mu)^{1/p}$ ($1\le p<\infty$): if $p,q\in(1,\infty)$, $1/p+1/q=1$, then
+$\int|fg|\,d\mu\le\|f\|_p\|g\|_q$.
+\end{result}
+\begin{outline}
+If $\|f\|_p$ or $\|g\|_q$ is $0$ then $fg=0$ a.e.; otherwise normalize to $\|f\|_p=\|g\|_q=1$
+\gapref{gap:holder}. For fixed $y\ge0$, $\varphi(x)=x^p/p+y^q/q-xy$ on $x\ge0$ has
+$\varphi'(x)=x^{p-1}-y$, $\varphi''\ge0$, minimum at $x_o=y^{1/(p-1)}$, and $\varphi(x_o)=0$ (using
+$q=p/(p-1)$). So $xy\le x^p/p+y^q/q$ (Young); put $x=|f|$, $y=|g|$ and integrate:
+$\int|fg|\le1/p+1/q=1$.
+\end{outline}
+\begin{remark}
+$p=q=2$ is the \emph{Cauchy--Schwarz inequality}. Direct proof: $0\le\int(f+\theta g)^2=\int
+f^2+2\theta\int fg+\theta^2\int g^2$ for all $\theta$, so the quadratic has at most one real root and
+its discriminant is $\le0$ \gapref{gap:cs}.
+\end{remark}
+
+\begin{defn}{Definition (convergence in measure; p.~26)}
+$f_n\to f$ \emph{in measure} if $\mu(\{x:|f_n(x)-f(x)|>\epsilon\})\to0$ for every $\epsilon>0$. On a
+space of finite measure this is weaker than a.e.\ convergence \gapref{gap:inmeasure}.
+\end{defn}
+
+\begin{result}{Theorem 1.5.3 (bounded convergence theorem; p.~26)}
+Let $\mu(E)<\infty$, $f_n$ vanish on $E^c$, $|f_n|\le M$, and $f_n\to f$ in measure. Then
+$\int f\,d\mu=\lim_n\int f_n\,d\mu$.
+\end{result}
+\begin{outline}
+Let $G_n=\{|f_n-f|<\epsilon\}$, $B_n=E-G_n$. Then
+$|\int f-\int f_n|\le\int|f-f_n|=\int_{G_n}+\int_{B_n}\le\epsilon\mu(E)+2M\mu(B_n)$, and
+$\mu(B_n)\to0$ \gapref{gap:bct}.
+\end{outline}
+\begin{defn}{Example 1.5.4 (p.~26)}
+$f_n=\frac1n\one_{[0,n]}$ on $(\R,\cR,\lambda)$: $|f_n|\le1$, $f_n\to0$ uniformly, but $\int f_n=1$.
+So $\mu(E)<\infty$ cannot be dropped.
+\end{defn}
+
+\begin{result}{Theorem 1.5.5 (Fatou's lemma; p.~26)}
+If $f_n\ge0$ then $\liminf_n\int f_n\,d\mu\ge\int(\liminf_nf_n)\,d\mu$.
+\end{result}
+\begin{defn}{Example 1.5.6 (p.~27)}
+Example~1.5.4 gives strict inequality; so does $f_n=n\one_{(0,1/n]}$ on $(0,1)$, a space of finite
+measure.
+\end{defn}
+\begin{outline}
+$g_n=\inf_{m\ge n}f_m\uparrow g=\liminf f_n$ and $\int f_n\ge\int g_n$, so it suffices that
+$\liminf\int g_n\ge\int g$. Take $E_m\uparrow\Omega$ of finite measure. For fixed $m$,
+$(g_n\wedge m)\one_{E_m}\to(g\wedge m)\one_{E_m}$, so the bounded convergence theorem gives
+$\liminf_n\int g_n\ge\int_{E_m}g_n\wedge m\to\int_{E_m}g\wedge m$. Take the sup over $m$ with
+Lemma~1.4.4 (printed ``Theorem~1.4.4'') \gapref{gap:fatou}.
+\end{outline}
+
+\begin{result}{Theorem 1.5.7 (monotone convergence theorem; p.~27)}
+If $f_n\ge0$ and $f_n\uparrow f$ then $\int f_n\,d\mu\uparrow\int f\,d\mu$.
+\end{result}
+\begin{outline}
+Fatou gives $\liminf\int f_n\ge\int f$; $f_n\le f$ gives $\limsup\int f_n\le\int f$.
+\end{outline}
+
+\begin{result}{Theorem 1.5.8 (dominated convergence theorem; p.~27)}
+If $f_n\to f$ a.e., $|f_n|\le g$ for all $n$ and $g$ is integrable, then $\int f_n\to\int f$.
+\end{result}
+\begin{outline}
+$f_n+g\ge0$, so Fatou gives $\liminf\int(f_n+g)\ge\int(f+g)$; subtract $\int g$. Apply this to $-f_n$
+\gapref{gap:mctdct}.
+\end{outline}
+
+\subsection*{Problems for Section 1.5}
+
+\begin{gap}[Convex functions; Jensen in detail]\label{gap:jensen}
+Let $\varphi:\R\to\R$ be convex.
+\begin{enumerate}[(a)]
+\item (Three-slope lemma.) For $x<y<z$,
+$\frac{\varphi(y)-\varphi(x)}{y-x}\le\frac{\varphi(z)-\varphi(x)}{z-x}\le\frac{\varphi(z)-\varphi(y)}{z-y}$.
+(Write $y=\lambda x+(1-\lambda)z$.)
+\item Deduce that $h\mapsto(\varphi(c+h)-\varphi(c))/h$ is nondecreasing on $h\neq0$, so the one-sided
+derivatives $D^-\varphi(c)\le D^+\varphi(c)$ exist and are finite.
+\item Show that $\ell(x)=a(x-c)+\varphi(c)$ with $D^-\varphi(c)\le a\le D^+\varphi(c)$ satisfies
+$\ell\le\varphi$ on $\R$.
+\item Show $\varphi$ is continuous, so $\varphi(f)$ is measurable. Where in the proof is $\mu(\Omega)=1$
+used? Give a counterexample to Jensen for a non-probability measure.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Hölder in detail]\label{gap:holder}
+\begin{enumerate}[(a)]
+\item If $\|f\|_p=0$ show $f=0$ a.e.\ (Problem~\ref{gap:zeroint}), so $\int|fg|=0$. If $\|f\|_p=\infty$
+and $\|g\|_q>0$ there is nothing to prove; what if $\|f\|_p=\infty$ and $\|g\|_q=0$?
+\item Check $\varphi(x_o)=0$: $x_o^p=y^{p/(p-1)}=y^q$ and $x_oy=y^{1/(p-1)+1}=y^q$.
+\item Explain the reduction to $\|f\|_p=\|g\|_q=1$ (homogeneity $\|cf\|_p=|c|\|f\|_p$).
+\item (beyond the book) Equality in Young's inequality holds iff $x^p=y^q$. Deduce when Hölder is an
+equality.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cauchy--Schwarz via the quadratic]\label{gap:cs}
+Complete the Remark: if $\int g^2>0$, why does ``at most one real root'' give $b^2-4ac\le0$, and why is
+that $(\int fg)^2\le\int f^2\int g^2$? Handle $\int g^2=0$ separately. Why apply it to $|f|,|g|$ to get
+$\int|fg|\le\|f\|_2\|g\|_2$, and where is integrability of $fg$ needed?
+\end{gap}
+
+\begin{gap}[Convergence in measure]\label{gap:inmeasure}
+\begin{enumerate}[(a)]
+\item If $\mu(\Omega)<\infty$ and $f_n\to f$ a.e., show $f_n\to f$ in measure. (Continuity from above
+applied to $\bigcup_{m\ge n}\{|f_m-f|>\epsilon\}$.)
+\item Show (a) fails when $\mu(\Omega)=\infty$ (Warm-up~\ref{wu:inmeasure}).
+\item (Typewriter.) On $(0,1)$ list the intervals $[j2^{-k},(j+1)2^{-k}]$, $k\ge0$, $0\le j<2^k$, in
+order and let $f_n$ be the indicator of the $n$th. Show $f_n\to0$ in measure but $f_n(x)$ converges
+for no $x$.
+\item (beyond the book) If $f_n\to f$ in measure, some subsequence converges a.e. (Choose $n_k$ with
+$\mu(|f_{n_k}-f|>2^{-k})\le2^{-k}$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Bounded convergence in detail]\label{gap:bct}
+\begin{enumerate}[(a)]
+\item The proof integrates $f$; show $|f|\le M$ a.e.\ and $f=0$ a.e.\ on $E^c$. (Bound
+$\mu(|f|>M+\epsilon)$ by $\mu(|f_n-f|>\epsilon)$, or use Problem~\ref{gap:inmeasure}(d).)
+\item Justify $\int_{G_n}|f-f_n|\le\epsilon\mu(E)$ and $\int_{B_n}|f-f_n|\le2M\mu(B_n)$ (use
+$G_n\cap E$).
+\item Check Example~1.5.4: which hypothesis fails?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Fatou in detail]\label{gap:fatou}
+\begin{enumerate}[(a)]
+\item Show $g_n\uparrow\liminf f_n$ and that $(g_n\wedge m)\one_{E_m}\to(g\wedge m)\one_{E_m}$
+everywhere.
+\item The bounded convergence theorem needs convergence in measure; which part of
+Problem~\ref{gap:inmeasure} supplies it?
+\item Justify $\liminf_n\int g_n\ge\int_{E_m}g_n\wedge m$ for each $n$, then let $n\to\infty$, and finally
+take the sup over $m$ using Lemma~1.4.4.
+\item Verify the strict inequality in Example~1.5.6.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Monotone and dominated convergence in detail]\label{gap:mctdct}
+\begin{enumerate}[(a)]
+\item In the DCT, show $f$ is integrable and that ``subtract $\int g$'' is legitimate. The hypotheses
+hold only a.e.; explain how to modify $f_n,f$ on a null set so Fatou applies, and why the integrals do
+not change.
+\item State and prove the DCT with ``$f_n\to f$ a.e.''\ replaced by ``$f_n\to f$ in measure''
+(beyond the book; use Problem~\ref{gap:inmeasure}(d) on subsequences).
+\item Show MCT fails for decreasing sequences without an integrability assumption:
+$f_n=\one_{[n,\infty)}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.5.1}]\label{gap:linf}
+Let $\|f\|_\infty=\inf\{M:\mu(\{|f|>M\})=0\}$. Prove $\int|fg|\,d\mu\le\|f\|_1\|g\|_\infty$. (First
+show $|g|\le\|g\|_\infty$ a.e.: the inf is attained.)
+\end{gap}
+
+\begin{gap}[= \bex{1.5.2}]\label{gap:pinfty}
+If $\mu$ is a probability measure, show $\|f\|_\infty=\lim_{p\to\infty}\|f\|_p$. (Upper bound:
+$\|f\|_p\le\|f\|_\infty$. Lower: for $M<\|f\|_\infty$, $\|f\|_p\ge M\mu(|f|>M)^{1/p}$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.5.3}, Minkowski's inequality]\label{gap:minkowski}
+(i) Let $p\in(1,\infty)$. The inequality $|f+g|^p\le2^p(|f|^p+|g|^p)$ shows $\|f+g\|_p<\infty$ when
+$\|f\|_p,\|g\|_p<\infty$. Apply Hölder to $|f||f+g|^{p-1}$ and $|g||f+g|^{p-1}$ to show
+$\|f+g\|_p\le\|f\|_p+\|g\|_p$. (ii) Show the result remains true for $p=1$ and $p=\infty$. (Prove the
+first inequality; $2^{p-1}$ works too, by convexity of $x^p$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.5.4}]\label{gap:countadd}
+If $f$ is integrable and the $E_m$ are disjoint with union $E$, then
+$\sum_{m=0}^\infty\int_{E_m}f\,d\mu=\int_Ef\,d\mu$. So if $f\ge0$, $\nu(E)=\int_Ef\,d\mu$ is a measure.
+(Dominated convergence on partial sums.)
+\end{gap}
+
+\begin{gap}[= \bex{1.5.5}]\label{gap:mctneg}
+If $g_n\uparrow g$ and $\int g_1^-\,d\mu<\infty$, then $\int g_n\,d\mu\uparrow\int g\,d\mu$. (Apply
+MCT to $g_n-g_1$ where $g_1$ is finite; take care with the extended integral.)
+\end{gap}
+
+\begin{gap}[= \bex{1.5.6}]\label{gap:series}
+If $g_m\ge0$ then $\int\sum_{m=0}^\infty g_m\,d\mu=\sum_{m=0}^\infty\int g_m\,d\mu$.
+\end{gap}
+
+\begin{gap}[= \bex{1.5.7}]\label{gap:abscont}
+Let $f\ge0$. (i) Show $\int f\wedge n\,d\mu\uparrow\int f\,d\mu$. (ii) Use (i) to conclude that if $g$
+is integrable and $\epsilon>0$, there is $\delta>0$ with $\mu(A)<\delta\Rightarrow\int_A|g|<\epsilon$.
+(Split $|g|=(|g|\wedge n)+(|g|-n)^+$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.5.8}]\label{gap:indefinite}
+If $f$ is integrable on $[a,b]$, show $g(x)=\int_{[a,x]}f(y)\,dy$ is continuous on $(a,b)$. (Use
+Problem~\ref{gap:abscont} or dominated convergence; it is in fact continuous on $[a,b]$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.5.9}]\label{gap:lpdense}
+Show that if $\|f\|_p<\infty$ ($1\le p<\infty$) there are simple functions $\varphi_n$ with
+$\|\varphi_n-f\|_p\to0$. (Take $\varphi_n\to f$ with $|\varphi_n|\le|f|$ and use dominated convergence
+on $|\varphi_n-f|^p\le2^p|f|^p$. Why are the sets $\{\varphi_n\neq0\}$ of finite measure?)
+\end{gap}
+
+\begin{gap}[= \bex{1.5.10}]\label{gap:sumint}
+Show that if $\sum_n\int|f_n|\,d\mu<\infty$ then $\sum_n\int f_n\,d\mu=\int\sum_nf_n\,d\mu$. (Why does
+$\sum_nf_n$ converge a.e.? Dominate partial sums by $\sum_n|f_n|$. Compare Problem~\ref{gap:fubiniabs}.)
+\end{gap}
+
+%======================================================================
+\section{Expected value (pp.~28--37; \bex{1.6.1--1.6.16})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:unif}
+$X$ uniform on $(0,1)$: compute $EX$, $EX^2$, $\var(X)$, and $E(X;X>1/2)$.
+\end{warmup}
+\begin{warmup}\label{wu:markov}
+$X\ge0$ with $EX=2$. Bound $P(X\ge10)$. If also $\var(X)=1$, bound $P(|X-2|\ge8)$.
+\end{warmup}
+\begin{warmup}\label{wu:poisson}
+$X$ Poisson($\lambda$): compute $E[X(X-1)(X-2)]$, $EX^2$ and $EX^3$.
+\end{warmup}
+\begin{warmup}\label{wu:normalabs}
+$\chi$ standard normal: compute $E|\chi|$ and $E\chi^4$.
+\end{warmup}
+\begin{warmup}\label{wu:expmgf}
+$X$ exponential with rate $1$: compute $Ee^{tX}$ for $t<1$, $E(X;X>1)$, and $\var(3X+2)$.
+\end{warmup}
+\begin{warmup}\label{wu:geom}
+$N$ geometric with $p=1/2$: compute $EN$, $\var(N)$ and $P(N>3)$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (expected value; p.~28)}
+For $X\ge0$ on $(\Omega,\cF,P)$, $EX=\int X\,dP\in[0,\infty]$. With $x^+=\max\{x,0\}$,
+$x^-=\max\{-x,0\}$, \emph{$EX$ exists} and equals $EX^+-EX^-$ whenever $EX^+<\infty$ or $EX^-<\infty$.
+$EX$ is the \emph{mean}, often written $\mu$. For $A\in\cF$, $E(X;A)=\int_AX\,dP$.
+\end{defn}
+
+\begin{result}{Theorem 1.6.1 (p.~29)}
+Suppose $X,Y\ge0$ or $E|X|,E|Y|<\infty$. (a) $E(X+Y)=EX+EY$. (b) $E(aX+b)=aEX+b$. (c) $X\ge Y$
+$\Rightarrow EX\ge EY$.
+\end{result}
+(From Lemma~1.4.5 and Theorem~1.4.7, printed ``Theorems 1.4.5 and 1.4.7'', and $E(b)=b$
+\gapref{gap:linE}.)
+
+\subsection*{1.6.1 Inequalities}
+
+\begin{result}{Theorem 1.6.2 (Jensen; p.~29)}
+For convex $\varphi$, $E\varphi(X)\ge\varphi(EX)$ provided $E|X|<\infty$ and $E|\varphi(X)|<\infty$.
+\end{result}
+Mnemonic: for $P(X=x)=\lambda$, $P(X=y)=1-\lambda$ this is the definition of convexity. Special cases:
+$|EX|\le E|X|$, $(EX)^2\le EX^2$.
+
+\begin{result}{Theorem 1.6.3 (Hölder; p.~29)}
+If $p,q\in[1,\infty]$ with $1/p+1/q=1$, then $E|XY|\le\|X\|_p\|Y\|_q$, where $\|X\|_r=(E|X|^r)^{1/r}$
+for $r<\infty$ and $\|X\|_\infty=\inf\{M:P(|X|>M)=0\}$.
+\end{result}
+
+\begin{result}{Theorem 1.6.4 (Chebyshev's inequality; p.~29)}
+Let $\varphi:\R\to\R$ with $\varphi\ge0$, $A\in\cR$, $i_A=\inf\{\varphi(y):y\in A\}$. Then
+$i_AP(X\in A)\le E(\varphi(X);X\in A)\le E\varphi(X)$.
+\end{result}
+\begin{outline}
+$i_A\one_{(X\in A)}\le\varphi(X)\one_{(X\in A)}\le\varphi(X)$; take expectations with
+Theorem~1.6.1(c) \gapref{gap:cheb}.
+\end{outline}
+\begin{remark}
+Many authors call this Markov's inequality and reserve ``Chebyshev'' for $\varphi(x)=x^2$,
+$A=\{|x|\ge a\}$: $a^2P(|X|\ge a)\le EX^2$ (1.6.1).
+\end{remark}
+
+\subsection*{1.6.2 Integration to the limit}
+Restated for $P$: \textbf{Theorem 1.6.5} (Fatou) $X_n\ge0\Rightarrow\liminf EX_n\ge E(\liminf X_n)$;
+\textbf{Theorem 1.6.6} (MCT) $0\le X_n\uparrow X\Rightarrow EX_n\uparrow EX$; \textbf{Theorem 1.6.7}
+(DCT) $X_n\to X$ a.s., $|X_n|\le Y$, $EY<\infty\Rightarrow EX_n\to EX$. With $Y$ constant, the DCT is
+the bounded convergence theorem.
+
+\begin{result}{Theorem 1.6.8 (p.~31)}
+Suppose $X_n\to X$ a.s. and $g,h$ are continuous with (i) $g\ge0$ and $g(x)\to\infty$ as
+$|x|\to\infty$; (ii) $|h(x)|/g(x)\to0$ as $|x|\to\infty$; (iii) $Eg(X_n)\le K<\infty$ for all $n$.
+Then $Eh(X_n)\to Eh(X)$.
+\end{result}
+The main case is $g(x)=|x|^p$, $p>1$, $h(x)=x$: a.s.\ convergence plus bounded $p$th moments gives
+$EX_n\to EX$.
+\begin{outline}
+WLOG $h(0)=0$. Pick $M$ with $P(|X|=M)=0$ and $g>0$ on $|x|\ge M$. For a random variable $Y$ let
+$\bar Y=Y\one_{(|Y|\le M)}$. Then $\bar X_n\to\bar X$ a.s., and $h(\bar X_n)$ is bounded, so (a)
+$Eh(\bar X_n)\to Eh(\bar X)$ by bounded convergence. With
+$\epsilon_M=\sup\{|h(x)|/g(x):|x|\ge M\}$,
+\[(b)\qquad|Eh(\bar Y)-Eh(Y)|\le E|h(\bar Y)-h(Y)|\le E(|h(Y)|;|Y|>M)\le\epsilon_MEg(Y).\]
+$Y=X_n$ gives (c) $|Eh(\bar X_n)-Eh(X_n)|\le K\epsilon_M$. Fatou gives $Eg(X)\le\liminf Eg(X_n)\le K$,
+so (d) $|Eh(\bar X)-Eh(X)|\le K\epsilon_M$. By the triangle inequality,
+$\limsup_n|Eh(X_n)-Eh(X)|\le2K\epsilon_M$, and $\epsilon_M\to0$ as $M\to\infty$ \gapref{gap:ui}.
+\end{outline}
+
+\subsection*{1.6.3 Computing expected values}
+
+\begin{result}{Theorem 1.6.9 (change of variables formula; p.~32)}
+Let $X$ be a random element of $(S,\cS)$ with distribution $\mu(A)=P(X\in A)$. If $f:(S,\cS)\to(\R,\cR)$
+is measurable with $f\ge0$ or $E|f(X)|<\infty$, then $Ef(X)=\int_Sf(y)\,\mu(dy)$.
+\end{result}
+(In the form $\int_\Omega f(h(\omega))\,dP=\int_Sf(y)\,d(P\circ h^{-1})$ it looks like a change of
+variables.)
+\begin{outline}
+The four-step method. \emph{Indicators}: $E\one_B(X)=P(X\in B)=\mu(B)=\int\one_B\,d\mu$.
+\emph{Simple functions}: linearity on both sides. \emph{Nonnegative}:
+$f_n=(\lfloor2^nf\rfloor/2^n)\wedge n$ are simple and $\uparrow f$; MCT on both sides.
+\emph{Integrable}: $f=f^+-f^-$, both parts finite \gapref{gap:cov}.
+\end{outline}
+
+\begin{defn}{Definition (moments, variance; p.~33)}
+$EX^k$ is the \emph{$k$th moment}. If $EX^2<\infty$, $\var(X)=E(X-\mu)^2$, and
+\begin{align*}
+\var(X)&=EX^2-2\mu EX+\mu^2=EX^2-\mu^2,\tag{1.6.2}\\
+\var(X)&\le EX^2,\tag{1.6.3}\\
+\var(aX+b)&=a^2\var(X).\tag{1.6.4}
+\end{align*}
+Notation: $EX^2=E(X^2)$; the square of the mean is $(EX)^2$.
+\end{defn}
+
+\begin{defn}{Examples 1.6.10--1.6.14 (pp.~33--35)}
+\emph{Exponential}, rate $1$: $EX^k=\int_0^\infty x^ke^{-x}dx=k!$, so mean $1$, variance $1$;
+$Y=X/\lambda$ has rate $\lambda$, mean $1/\lambda$, variance $1/\lambda^2$. \emph{Normal}: for $X$
+standard normal, $EX=0$ by symmetry and $\var(X)=EX^2=1$; $Y=\sigma X+\mu$ has $EY=\mu$,
+$\var(Y)=\sigma^2$ and density $(2\pi\sigma^2)^{-1/2}e^{-(y-\mu)^2/2\sigma^2}$ (Problem~\ref{gap:changevar}).
+\emph{Bernoulli($p$)}: $P(X=1)=p=1-P(X=0)$; $EX=EX^2=p$, $\var(X)=p(1-p)$. \emph{Poisson($\lambda$)}:
+$P(X=k)=e^{-\lambda}\lambda^k/k!$; $E[X(X-1)\cdots(X-k+1)]=\lambda^k$, so $EX=\var(X)=\lambda$.
+\emph{Geometric($p$)}: $P(N=k)=p(1-p)^{k-1}$, $k\ge1$ (number of trials to the first success);
+differentiating $\sum_{k\ge0}(1-p)^k=1/p$ twice (justified by Example~A.5.6) gives $EN=1/p$,
+$EN(N-1)=2(1-p)/p^2$, $\var(N)=(1-p)/p^2$ \gapref{gap:moments}.
+\end{defn}
+
+\subsection*{Problems for Section 1.6}
+
+\begin{gap}[Theorem 1.6.1 and the extended expectation]\label{gap:linE}
+\begin{enumerate}[(a)]
+\item Derive (a)--(c) from Lemma~1.4.5 and Theorem~1.4.7. Why is $E(b)=b$?
+\item Show (a) holds whenever $EX^-<\infty$ and $EY^-<\infty$ (Problem~\ref{gap:step4}(c)). Give
+$X,Y$ for which $EX$ and $EY$ exist but $EX+EY$ is undefined (try $EX=\infty$, $EY=-\infty$).
+\item Show (c) holds whenever $EX$ and $EY$ exist.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Chebyshev in detail]\label{gap:cheb}
+\begin{enumerate}[(a)]
+\item Why must $\varphi$ be Borel for $E\varphi(X)$ to make sense? Check the pointwise inequality.
+\item Derive (1.6.1) and the variance form $P(|X-EX|\ge a)\le\var(X)/a^2$.
+\item (beyond the book; the Chernoff method used in Track~5) For $t>0$,
+$P(X\ge a)\le e^{-ta}Ee^{tX}$. Optimize over $t$ for $X$ standard normal (use
+$Ee^{tX}=e^{t^2/2}$) and compare with Theorem~1.2.6.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.6.8 in detail]\label{gap:ui}
+\begin{enumerate}[(a)]
+\item Why can we assume $h(0)=0$? Why does some $M$ have $P(|X|=M)=0$ (Problem~\ref{gap:jumps}), and
+why may $M$ be taken arbitrarily large?
+\item Show $|X|<\infty$ a.s.\ even if $X$ is allowed to be $\pm\infty$: $Eg(X)\le K$ by Fatou (which
+uses continuity of $g$ and $X_n\to X$).
+\item Show $\bar X_n\to\bar X$ on $\{X_n\to X\}\cap\{|X|\neq M\}$.
+\item Justify each inequality in (b), and show $\epsilon_M\to0$.
+\item Apply the theorem with $g(x)=x^2$, $h(x)=x$: if $X_n\to X$ a.s.\ and $\sup_nEX_n^2<\infty$ then
+$EX_n\to EX$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.6.9 in detail]\label{gap:cov}
+\begin{enumerate}[(a)]
+\item Show $f_n=(\lfloor2^nf\rfloor/2^n)\wedge n$ is simple, $f_n\le f_{n+1}$, and $f_n\uparrow f$
+(including where $f=\infty$, if allowed).
+\item In Case~4, why are $Ef(X)^+$ and $Ef(X)^-$ finite, and why is $f^\pm(X)=f(X)^\pm$?
+\item Conclude: $EX=\int x\,\mu(dx)$, so $EX$ depends only on the distribution of $X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The moment computations]\label{gap:moments}
+\begin{enumerate}[(a)]
+\item Prove (1.6.2)--(1.6.4).
+\item Prove $\int_0^\infty x^ke^{-x}dx=k!$ by induction (integration by parts).
+\item For the standard normal, compute $EX^2=1$ by parts and show $EX^{2k}=(2k-1)(2k-3)\cdots1$.
+\item Verify the three equalities in the Poisson computation and derive $\var(X)=\lambda$.
+\item Justify differentiating $\sum_k(1-p)^k$ term by term without Appendix~A.5 (power series inside
+the radius of convergence), and finish the geometric computations.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.6.1}]\label{gap:strictconvex}
+Suppose $\varphi$ is strictly convex ($>$ for $\lambda\in(0,1)$, $x\neq y$). Show that under the
+hypotheses of Theorem~1.6.2, $\varphi(EX)=E\varphi(X)$ implies $X=EX$ a.s. (With $\ell$ the supporting
+line at $c=EX$, $\varphi(X)-\ell(X)\ge0$ has mean $0$; strict convexity makes it $>0$ off $\{X=c\}$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.2}]\label{gap:multijensen}
+Suppose $\varphi:\R^n\to\R$ is convex. Imitate the proof of Theorem~1.5.1 to show
+$E\varphi(X_1,\dots,X_n)\ge\varphi(EX_1,\dots,EX_n)$ provided $E|\varphi(X_1,\dots,X_n)|<\infty$ and
+$E|X_i|<\infty$ for all $i$. (You need a supporting hyperplane at $c=(EX_1,\dots,EX_n)$; get it from
+the one-variable case along each line, or quote the separating hyperplane theorem.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.3}]\label{gap:chebsharp}
+Chebyshev's inequality is and is not sharp. (i) If $0<b\le a$, find $X$ with $EX^2=b^2$ and
+$P(|X|\ge a)=b^2/a^2$. (ii) If $0<EX^2<\infty$, show $\lim_{a\to\infty}a^2P(|X|\ge a)/EX^2=0$. (For
+(ii): $a^2P(|X|\ge a)\le E(X^2;|X|\ge a)$ and dominated convergence.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.4}, one-sided Chebyshev]\label{gap:cantelli}
+(i) Let $a>b>0$, $0<p<1$, and $P(X=a)=p$, $P(X=-b)=1-p$. Apply Theorem~1.6.4 to $\varphi(x)=(x+b)^2$
+and conclude that if $EY=EX$ and $\var(Y)=\var(X)$ then $P(Y\ge a)\le p$, with equality for $Y=X$.
+(ii) Suppose $EY=0$, $\var(Y)=\sigma^2$, $a>0$. Show $P(Y\ge a)\le\sigma^2/(a^2+\sigma^2)$ and that some
+$Y$ attains equality. (Choose $b,p$ in (i) with $EX=0$, $\var(X)=\sigma^2$: $b=\sigma^2/a$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.5}, two nonexistent lower bounds]\label{gap:nolower}
+Show: (i) if $\epsilon>0$, $\inf\{P(|X|>\epsilon):EX=0,\ \var(X)=1\}=0$; (ii) if $y\ge1$ and
+$\sigma^2\in(0,\infty)$, $\inf\{P(|X|>y):EX=1,\ \var(X)=\sigma^2\}=0$. (Three-point distributions
+with a small mass far out.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.6}]\label{gap:pz}
+Let $Y\ge0$ with $EY^2<\infty$. Apply Cauchy--Schwarz to $Y\one_{(Y>0)}$ and conclude
+$P(Y>0)\ge(EY)^2/EY^2$. (This is the \emph{second moment method}.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.7}]\label{gap:uiexample}
+Let $\Omega=(0,1)$ with Borel sets and Lebesgue measure, $\alpha\in(1,2)$, and
+$X_n=n^\alpha\one_{(1/(n+1),1/n)}\to0$ a.s. Show Theorem~1.6.8 applies with $h(x)=x$ and
+$g(x)=|x|^{2/\alpha}$, but the $X_n$ are not dominated by an integrable function. (Compute $Eg(X_n)$
+and $E\sup_nX_n$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.8}]\label{gap:densityint}
+Suppose the probability measure $\mu$ has $\mu(A)=\int_Af(x)\,dx$ for all $A\in\cR$. Use the proof
+technique of Theorem~1.6.9 to show $\int g(x)\,\mu(dx)=\int g(x)f(x)\,dx$ for any $g$ with $g\ge0$ or
+$\int|g|\,d\mu<\infty$. (So $Eg(X)=\int g(x)f_X(x)\,dx$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.9} and \bex{1.6.10}]\label{gap:incexc}
+Let $A_1,\dots,A_n$ be events and $A=\bigcup_iA_i$.
+\begin{enumerate}[(i)]
+\item (Inclusion--exclusion.) Prove $\one_A=1-\prod_i(1-\one_{A_i})$, expand the right side, and take
+expectations to get $P(A)=\sum_iP(A_i)-\sum_{i<j}P(A_i\cap A_j)+\sum_{i<j<k}P(A_i\cap A_j\cap
+A_k)-\dots+(-1)^{n-1}P(\bigcap_iA_i)$.
+\item (Bonferroni.) Show $\one_A\le\sum_i\one_{A_i}$, etc., and conclude $P(A)\le\sum_iP(A_i)$,
+$P(A)\ge\sum_iP(A_i)-\sum_{i<j}P(A_i\cap A_j)$, and
+$P(A)\le\sum_iP(A_i)-\sum_{i<j}P(A_i\cap A_j)+\sum_{i<j<k}P(A_i\cap A_j\cap A_k)$. In general,
+stopping after an even (odd) number of sums gives a lower (upper) bound. (At a point in exactly $m\ge1$
+of the $A_i$, the truncated sum is $\sum_{j=1}^r(-1)^{j-1}\binom mj$; show this is $\ge1$ for odd $r$
+and $\le1$ for even $r$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.6.11}]\label{gap:lyapunov}
+If $E|X|^k<\infty$ then for $0<j<k$, $E|X|^j<\infty$ and $E|X|^j\le(E|X|^k)^{j/k}$. (Jensen with
+$\varphi(x)=|x|^{k/j}$ applied to $|X|^j$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.12}]\label{gap:amgm}
+Apply Jensen with $\varphi(x)=e^x$ and $P(X=\log y_m)=p(m)$ to show that if $\sum_{m=1}^np(m)=1$ and
+$p(m),y_m>0$ then $\sum_mp(m)y_m\ge\prod_my_m^{p(m)}$. For $p(m)=1/n$: the arithmetic mean is at least
+the geometric mean.
+\end{gap}
+
+\begin{gap}[= \bex{1.6.13}, \bex{1.6.15}, \bex{1.6.16}]\label{gap:limitsE}
+\begin{enumerate}[(i)]
+\item (= \bex{1.6.13}) If $EX_1^-<\infty$ and $X_n\uparrow X$ then $EX_n\uparrow EX$.
+\item (= \bex{1.6.15}) If $X_n\ge0$ then $E(\sum_{n=0}^\infty X_n)=\sum_{n=0}^\infty EX_n$.
+\item (= \bex{1.6.16}) If $X$ is integrable and the $A_n$ are disjoint with union $A$, then
+$\sum_{n=0}^\infty E(X;A_n)=E(X;A)$, the sum converging absolutely.
+\end{enumerate}
+(These are \bex{1.5.5}, \bex{1.5.6}, \bex{1.5.4} restated for $P$; give the one-line reductions.)
+\end{gap}
+
+\begin{gap}[= \bex{1.6.14}]\label{gap:inverseX}
+Let $X\ge0$ but do \emph{not} assume $E(1/X)<\infty$. Show $\lim_{y\to\infty}yE(1/X;X>y)=0$ and
+$\lim_{y\downarrow0}yE(1/X;X>y)=0$. (First: $y/X<1$ on $\{X>y\}$. Second: dominated convergence for
+$(y/X)\one_{(X>y)}\le1$.)
+\end{gap}
+
+%======================================================================
+\section{Product measures, Fubini's theorem (pp.~37--42; \bex{1.7.1--1.7.5})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:triangle}
+$E=\{(x,y)\in[0,1]^2:y<x\}$ with Lebesgue measure. Compute the section $E_x$, $\lambda(E_x)$, and
+$\lambda^2(E)$ by Lemma~1.7.4.
+\end{warmup}
+\begin{warmup}\label{wu:iterated}
+Compute $\int_0^1\int_0^1xy\,dy\,dx$ and $\int_0^1\int_0^1(x+y)^2\,dx\,dy$.
+\end{warmup}
+\begin{warmup}\label{wu:staircase}
+In Example~1.7.5 compute $\sum_nf(1,n)$, $\sum_nf(2,n)$ and $\sum_mf(m,1)$.
+\end{warmup}
+\begin{warmup}\label{wu:tailsum}
+Use $EX=\int_0^\infty P(X>y)\,dy$ (Problem~\ref{gap:layercake}) for $X$ exponential with rate
+$\lambda$, and $EN=\sum_{k\ge0}P(N>k)$ for $N$ geometric($p$).
+\end{warmup}
+\begin{warmup}\label{wu:diagonal}
+In Example~1.7.7 let $D=\{(x,x):x\in(0,1)\}$. Compute $\mu_2(D_x)$ and $\mu_1(D^y)$ where
+$D^y=\{x:(x,y)\in D\}$.
+\end{warmup}
+\end{warmups}
+
+Let $(X,\cA,\mu_1)$ and $(Y,\cB,\mu_2)$ be $\sigma$-finite measure spaces, $\Omega=X\times Y$, and
+$\cS=\{A\times B:A\in\cA,B\in\cB\}$, the \emph{rectangles}. $\cS$ is a semialgebra:
+$(A\times B)\cap(C\times D)=(A\cap C)\times(B\cap D)$ and
+$(A\times B)^c=(A^c\times B)\cup(A\times B^c)\cup(A^c\times B^c)$ \gapref{gap:rect}. Let
+$\cF=\cA\times\cB=\sigma(\cS)$.
+
+\begin{result}{Theorem 1.7.1 (p.~38)}
+There is a unique measure $\mu=\mu_1\times\mu_2$ on $\cF$ with $\mu(A\times B)=\mu_1(A)\mu_2(B)$.
+\end{result}
+\begin{outline}
+By Theorem~1.1.9 it is enough to show that if $A\times B=\dsum_i(A_i\times B_i)$ (finite or
+countable) then $\mu(A\times B)=\sum_i\mu(A_i\times B_i)$. For $x\in A$ let $I(x)=\{i:x\in A_i\}$; then
+$B=\dsum_{i\in I(x)}B_i$, so $\one_A(x)\mu_2(B)=\sum_i\one_{A_i}(x)\mu_2(B_i)$. Integrate in $x$
+using \bex{1.5.6} \gapref{gap:product}.
+\end{outline}
+By induction there is a unique $\mu$ on $\sigma(\{A_1\times\dots\times A_n\})$ with
+$\mu(A_1\times\dots\times A_n)=\prod_m\mu_m(A_m)$; for $(\R,\cR,\lambda)^n$ this is Lebesgue measure on
+$\R^n$ \gapref{gap:nfold}.
+
+\begin{result}{Theorem 1.7.2 (Fubini's theorem; p.~38)}
+If $f\ge0$ or $\int|f|\,d\mu<\infty$ then
+\[(*)\qquad\int_X\int_Yf(x,y)\,\mu_2(dy)\,\mu_1(dx)=\int_{X\times Y}f\,d\mu=\int_Y\int_Xf(x,y)\,\mu_1(dx)\,\mu_2(dy).\]
+\end{result}
+Before the left side makes sense one needs: $y\mapsto f(x,y)$ is $\cB$-measurable for fixed $x$, and
+$x\mapsto\int_Yf(x,y)\,\mu_2(dy)$ is $\cA$-measurable. Start with $f=\one_E$ and the \emph{section}
+$E_x=\{y:(x,y)\in E\}$.
+
+\begin{result}{Lemma 1.7.3 (p.~39)}
+If $E\in\cF$ then $E_x\in\cB$.
+\end{result}
+\begin{outline}
+$(E^c)_x=(E_x)^c$ and $(\bigcup_iE_i)_x=\bigcup_i(E_i)_x$, so the $E$ with $E_x\in\cB$ form a
+$\sigma$-algebra containing the rectangles.
+\end{outline}
+
+\begin{result}{Lemma 1.7.4 (p.~39)}
+If $E\in\cF$ then $g(x)=\mu_2(E_x)$ is $\cA$-measurable and $\int_Xg\,d\mu_1=\mu(E)$.
+\end{result}
+The sets satisfying the conclusion are not obviously a $\sigma$-algebra (additivity is fine,
+complements and intersections are not). Dynkin's $\pi$--$\lambda$ theorem is made for this.
+
+\begin{defn}{Definition ($\pi$-system, $\lambda$-system; Appendix A.1, p.~456)}
+$\cP$ is a \emph{$\pi$-system} if $A,B\in\cP\Rightarrow A\cap B\in\cP$. $\cL$ is a
+\emph{$\lambda$-system} if (i) $\Omega\in\cL$; (ii) $A,B\in\cL$, $A\subset B\Rightarrow B-A\in\cL$;
+(iii) $A_n\in\cL$, $A_n\uparrow A\Rightarrow A\in\cL$.
+\end{defn}
+
+\begin{result}{Theorem A.1.4 ($\pi$--$\lambda$ theorem; p.~456)}
+If $\cP$ is a $\pi$-system and $\cL$ a $\lambda$-system containing $\cP$, then $\sigma(\cP)\subset\cL$.
+\end{result}
+(Proof: Problem~\ref{gap:pilambda}.)
+
+\begin{outline}
+\textit{(Proof of Lemma~1.7.4.)} If the conclusions hold for $E_n$ and $E_n\uparrow E$, they hold for
+$E$ (Theorem~1.3.7 and MCT). By $\sigma$-finiteness it is enough to treat $E\subset F\times G$ with
+$\mu_1(F),\mu_2(G)<\infty$, i.e.\ WLOG $\mu(\Omega)<\infty$ \gapref{gap:sections}. Let $\cL$ be the
+sets $E$ for which the conclusions hold. (i) is trivial, (iii) is the first sentence, and (ii)
+follows from $\mu_2((A-B)_x)=\mu_2(A_x)-\mu_2(B_x)$, integrated over $x$. $\cL$ contains the
+rectangles, a $\pi$-system generating $\cF$; apply the $\pi$--$\lambda$ theorem.
+\end{outline}
+
+\begin{outline}
+\textit{(Proof of Theorem~1.7.2; first equality, the second by symmetry.)} \emph{Case 1}:
+$f=\one_E$ is Lemma~1.7.4. \emph{Case 2}: simple $f$, by linearity. \emph{Case 3}: $f\ge0$, with
+$f_n=(\lfloor2^nf\rfloor/2^n)\wedge n\uparrow f$ and MCT (three times). \emph{Case 4}: $f=f^+-f^-$,
+applying Case~3 to $f^+$, $f^-$ and $|f|$ \gapref{gap:fubini}.
+\end{outline}
+
+\begin{defn}{Examples 1.7.5--1.7.8 (pp.~40--41): what goes wrong without the hypotheses}
+\emph{1.7.5} (not integrable). $X=Y=\{1,2,\dots\}$, counting measures, $f(m,m)=1$, $f(m+1,m)=-1$,
+$f=0$ otherwise: $\sum_m\sum_nf(m,n)=1$ but $\sum_n\sum_mf(m,n)=0$.
+\emph{1.7.6} (not integrable). $X=(0,1)$, $Y=(1,\infty)$, Lebesgue, $f=e^{-xy}-2e^{-2xy}$:
+$\int_0^1\int_1^\infty f\,dy\,dx=\int_0^1x^{-1}(e^{-x}-e^{-2x})dx>0$ but
+$\int_1^\infty\int_0^1f\,dx\,dy=\int_1^\infty y^{-1}(e^{-2y}-e^{-y})dy<0$.
+\emph{1.7.7} (not $\sigma$-finite). $X=(0,1)$ with Borel sets and Lebesgue measure, $Y=(0,1)$ with all
+subsets and counting measure, $f=\one_{\{x=y\}}$: the iterated integrals are $1$ and $0$ (the book
+swaps $dx$, $dy$ in the second; see Text notes).
+\emph{1.7.8} (not measurable). Under the axiom of choice and the continuum hypothesis there is an order
+$<_0$ on $(0,1)$ with $\{x:x<_0y\}$ countable for every $y$. With Lebesgue measure on both factors and
+$f=\one_{\{x<_0y\}}$, $\int f\,\mu_1(dx)=0$ for all $y$ but $\int f\,\mu_2(dy)=1$ for all $x$
+\gapref{gap:fubiniex}.
+\end{defn}
+
+\subsection*{Problems for Section 1.7}
+
+\begin{gap}[Rectangles]\label{gap:rect}
+Verify the two identities above, check that the three pieces of $(A\times B)^c$ are disjoint, and
+conclude $\cS$ is a semialgebra. Is $\cS$ itself a $\sigma$-algebra? Show $\cR\times\cR=\cR^2$
+(Problem~\ref{gap:gens}(c)).
+\end{gap}
+
+\begin{gap}[Theorem 1.7.1 in detail]\label{gap:product}
+\begin{enumerate}[(a)]
+\item For $x\in A$, show $B=\dsum_{i\in I(x)}B_i$. (Disjointness of the $A_i\times B_i$ gives
+disjointness of the $B_i$, $i\in I(x)$.) Show the identity $\one_A(x)\mu_2(B)=\sum_i\one_{A_i}(x)\mu_2(B_i)$
+holds for every $x$, including $x\notin A$.
+\item Integrate with \bex{1.5.6} (Problem~\ref{gap:series}). This gives \emph{equality}, so both (i)
+and (ii) of Theorem~1.1.9 hold. Why is the extension $\bar\mu$ to $\Sbar$ $\sigma$-finite?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The $\pi$--$\lambda$ theorem; beyond the book (Appendix A.1)]\label{gap:pilambda}
+Let $\cP$ be a $\pi$-system and $\ell(\cP)$ the smallest $\lambda$-system containing it (why does it
+exist?).
+\begin{enumerate}[(a)]
+\item Show a $\lambda$-system closed under finite intersections is a $\sigma$-field. (Complements:
+$A^c=\Omega-A$. Finite unions: $A\cup B=(A^c\cap B^c)^c$. Countable: $\bigcup_{i\le n}A_i\uparrow\bigcup_iA_i$.)
+\item For $A\in\ell(\cP)$ let $\mathcal G_A=\{B:A\cap B\in\ell(\cP)\}$. Show $\mathcal G_A$ is a
+$\lambda$-system. (For (ii): $A\cap(B-C)=(A\cap B)-(A\cap C)$.)
+\item If $A\in\cP$ then $\mathcal G_A\supset\cP$, so $\mathcal G_A\supset\ell(\cP)$. Deduce: $A\in\ell(\cP)$
+$\Rightarrow\mathcal G_A\supset\cP\Rightarrow\mathcal G_A\supset\ell(\cP)$.
+\item Conclude $\ell(\cP)$ is a $\sigma$-field, hence $\sigma(\cP)\subset\ell(\cP)\subset\cL$.
+\end{enumerate}
+\emph{Mastery check (study plan, Track~2 Unit~1): write this proof cold.}
+\end{gap}
+
+\begin{gap}[Uniqueness of measures; beyond the book (Theorem A.1.5)]\label{gap:unique}
+\begin{enumerate}[(a)]
+\item Let $\cP$ be a $\pi$-system and $\nu_1,\nu_2$ measures agreeing on $\cP$, with $A_n\in\cP$,
+$A_n\uparrow\Omega$, $\nu_i(A_n)<\infty$. For $A\in\cP$ with $\nu_1(A)<\infty$, show
+$\cL=\{B\in\sigma(\cP):\nu_1(A\cap B)=\nu_2(A\cap B)\}$ is a $\lambda$-system (where is $\nu_1(A)<\infty$
+used?). Conclude $\nu_1=\nu_2$ on $\sigma(\cP)$.
+\item Deduce the uniqueness in Theorems~1.1.4, 1.1.9 and 1.1.11, and Problem~\ref{gap:quantile}(d).
+\item (Exercise A.1.1) Find probability measures $\mu\neq\nu$ on all subsets of $\{1,2,3,4\}$ agreeing
+on a class $\mathcal C$ with $\sigma(\mathcal C)=2^{\{1,2,3,4\}}$. (So the $\pi$-system hypothesis
+matters.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Sections of functions]\label{gap:secfun}
+Using Lemma~1.7.3 and Problem~\ref{gap:simpleclass} (or Theorem~1.3.1 directly), show that if
+$f$ is $\cF$-measurable then $y\mapsto f(x,y)$ is $\cB$-measurable for each $x$.
+\end{gap}
+
+\begin{gap}[Lemma 1.7.4 in detail]\label{gap:sections}
+\begin{enumerate}[(a)]
+\item First assume $\mu_1(X),\mu_2(Y)<\infty$. Check the three $\lambda$-system properties for $\cL$.
+In (ii), why is $\mu_2((A-B)_x)=\mu_2(A_x)-\mu_2(B_x)$ legitimate, and why is $x\mapsto\mu_2(A_x)-\mu_2(B_x)$
+measurable? Check that rectangles are in $\cL$: $\mu_2((A\times B)_x)=\one_A(x)\mu_2(B)$.
+\item The reduction: let $F_n\uparrow X$, $G_n\uparrow Y$ with finite measures. Apply (a) to the
+restricted spaces $F_n\times G_n$ to get the conclusion for $E\cap(F_n\times G_n)$, and pass to the
+limit with the first sentence of the proof. (Why does $\mu$ restricted to $F_n\times G_n$ agree with
+$\mu_1|_{F_n}\times\mu_2|_{G_n}$?)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Fubini, Cases 2--4]\label{gap:fubini}
+\begin{enumerate}[(a)]
+\item Case~3: say where the MCT is used for the inner integrals, the outer integral and the right side,
+and why $x\mapsto\int f(x,y)\,\mu_2(dy)$ is measurable as an increasing limit.
+\item Case~4: show $\int_Y|f(x,y)|\,\mu_2(dy)<\infty$ for $\mu_1$-a.e.\ $x$. On the exceptional null
+set the inner integral of $f$ may be undefined; define it as $0$ there and check the first equality
+in $(*)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 1.7.5--1.7.8]\label{gap:fubiniex}
+\begin{enumerate}[(a)]
+\item Verify the iterated sums in Example~1.7.5 and that $\sum_{m,n}|f(m,n)|=\infty$.
+\item Verify the inner integrals in Example~1.7.6 and the signs of the outer ones. Show
+$\int\int|f|=\infty$.
+\item Verify Example~1.7.7. Which step of the proof of Lemma~1.7.4 fails without $\sigma$-finiteness?
+(Is the diagonal in $\cA\times\cB$?)
+\item In Example~1.7.8, why must $\one_{\{x<_0y\}}$ fail to be $\cR^2$-measurable?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Several factors]\label{gap:nfold}
+Show $(\mu_1\times\mu_2)\times\mu_3=\mu_1\times(\mu_2\times\mu_3)$ as measures on
+$\sigma(\{A_1\times A_2\times A_3\})$ (uniqueness, Problem~\ref{gap:unique}). Show that Lebesgue
+measure on $\R^n$ as a product agrees with Theorem~1.1.11 for $F(x)=\prod_ix_i$ (restricted to bounded
+sets, or with Theorem~1.1.11 extended to $\sigma$-finite measures).
+\end{gap}
+
+\begin{gap}[= \bex{1.7.1}]\label{gap:fubiniabs}
+If $\int_X\int_Y|f(x,y)|\,\mu_2(dy)\,\mu_1(dx)<\infty$ then
+\[\int_X\int_Yf\,\mu_2(dy)\,\mu_1(dx)=\int_{X\times Y}f\,d(\mu_1\times\mu_2)=\int_Y\int_Xf\,\mu_1(dx)\,\mu_2(dy).\]
+\emph{Corollary}: with $X=\{1,2,\dots\}$, all subsets and counting measure, if
+$\sum_n\int|f_n|\,d\mu<\infty$ then $\sum_n\int f_n\,d\mu=\int\sum_nf_n\,d\mu$. (Apply Fubini for
+$f\ge0$ to $|f|$ first; compare Problem~\ref{gap:sumint}.)
+\end{gap}
+
+\begin{gap}[= \bex{1.7.2}]\label{gap:layercake}
+Let $g\ge0$ be measurable on $(X,\cA,\mu)$. Use Theorem~1.7.2 to show
+$\int_Xg\,d\mu=(\mu\times\lambda)(\{(x,y):0\le y<g(x)\})=\int_0^\infty\mu(\{x:g(x)>y\})\,dy$. Corollary:
+$EX=\int_0^\infty P(X>y)\,dy$ for $X\ge0$. (beyond the book) Also
+$EX^p=\int_0^\infty py^{p-1}P(X>y)\,dy$ for $p>0$. (Why is the region measurable?)
+\end{gap}
+
+\begin{gap}[= \bex{1.7.3}]\label{gap:ibp}
+Let $F,G$ be Stieltjes measure functions with measures $\mu,\nu$ on $(\R,\cR)$. Show
+\begin{enumerate}[(i)]
+\item $\int_{(a,b]}\{F(y)-F(a)\}\,dG(y)=(\mu\times\nu)(\{(x,y):a<x\le y\le b\})$;
+\item $\int_{(a,b]}F(y)\,dG(y)+\int_{(a,b]}G(y)\,dF(y)=F(b)G(b)-F(a)G(a)+\sum_{x\in(a,b]}\mu(\{x\})\nu(\{x\})$;
+\item if $F=G$ is continuous, $\int_{(a,b]}2F(y)\,dF(y)=F^2(b)-F^2(a)$.
+\end{enumerate}
+To see the sum in (ii) is needed, take $F=G=\one_{[0,\infty)}$ and $a<0<b$. (For (ii): add (i) to the
+same identity with the roles of $x,y$ swapped; the two regions overlap exactly on the diagonal. Why is
+the sum countable?)
+\end{gap}
+
+\begin{gap}[= \bex{1.7.4}]\label{gap:shift}
+Let $\mu$ be a finite measure on $\R$, $F(x)=\mu((-\infty,x])$, and $c>0$. Show
+$\int(F(x+c)-F(x))\,dx=c\mu(\R)$. (Write $F(x+c)-F(x)=\int\one_{(x,x+c]}(y)\,\mu(dy)$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.7.5}]\label{gap:dirichlet}
+Show $e^{-xy}\sin x$ is integrable on the strip $0<x<a$, $0<y$. Do the double integral in both orders
+to get
+\[\int_0^a\frac{\sin x}x\,dx=\frac\pi2-(\cos a)\int_0^\infty\frac{e^{-ay}}{1+y^2}\,dy-(\sin a)\int_0^\infty\frac{ye^{-ay}}{1+y^2}\,dy,\]
+and replace $1+y^2$ by $1$ to conclude $\bigl|\int_0^a(\sin x)/x\,dx-\pi/2\bigr|\le2/a$ for $a\ge1$.
+(The book prints $\arctan(a)$ in place of $\pi/2$ in both places; see Text notes. The constant term is
+$\int_0^\infty dy/(1+y^2)=\pi/2$, and the identity with $\arctan a$ fails numerically, e.g.\ at $a=1$.
+Hint: $\int_0^ae^{-xy}\sin x\,dx=\bigl(1-e^{-ay}(y\sin a+\cos a)\bigr)/(1+y^2)$.)
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{itemize}
+\item[\ref{wu:sigma}] $\emptyset,\{1\},\{2\},\{3,4\},\{1,2\},\{1,3,4\},\{2,3,4\},\Omega$: eight sets
+(the atoms are $\{1\},\{2\},\{3,4\}$). A partition into $k$ blocks generates $2^k$ sets.
+\item[\ref{wu:floor}] $\mu$ is counting measure on $\Z$. $\mu((0.5,3])=3$, $\mu(\{2\})=F(2)-F(2-)=1$,
+$\mu((2,3))=F(3-)-F(2)=0$, $\mu([2,3])=F(3)-F(2-)=2$.
+\item[\ref{wu:semialg}] $(-\infty,0]\times\R$, $(1,\infty)\times\R$, $(0,1]\times(-\infty,0]$,
+$(0,1]\times(1,\infty)$. The intersection is $(1/2,1]\cup(2,5/2]$.
+\item[\ref{wu:delta}] (a) $F(1,3)-F(0,3)-F(1,1)+F(0,1)=3-0-1+0=2$. (b) $1-2/3-2/3+0=-1/3$.
+(c) $F(3/2,1/2)-F(1/2,1/2)-F(3/2,-1/2)+F(1/2,-1/2)=2/3$.
+\item[\ref{wu:counting}] $\mu(A_n)=\infty$ for all $n$ but $\mu(\bigcap_nA_n)=\mu(\emptyset)=0$:
+continuity from above (iv) needs $\mu(A_1)<\infty$ (or some $\mu(A_n)<\infty$).
+\item[\ref{wu:twoheads}] $F=0$ on $(-\infty,0)$, $1/4$ on $[0,1)$, $3/4$ on $[1,2)$, $1$ on $[2,\infty)$;
+$P(X=1)=3/4-1/4=1/2$.
+\item[\ref{wu:inverse}] (a) $-\log(1-\omega)/\lambda$. (b) $0$ for all $\omega$. (c) $1$ for
+$\omega\in(0,1/3]$, $2$ for $\omega\in(1/3,2/3]$, $3$ for $\omega\in(2/3,1)$.
+\item[\ref{wu:cantor}] $F(1/9)=1/4$, $F(2/3)=1/2$, $F(7/9)=3/4$, $F(1/4)=1/3$ ($0.0202\ldots_3\mapsto
+0.0101\ldots_2$).
+\item[\ref{wu:mills2}] $(1/2-1/8)e^{-2}/\sqrt{2\pi}\approx0.0202\le P(\chi\ge2)\le(1/2)e^{-2}/\sqrt{2\pi}
+\approx0.0270$; the true value is $0.0228$. At $x=1$ the lower bound is $0$, useless.
+\item[\ref{wu:affine}] $3X+2$: $1/3$ on $(2,5)$. $-\log X$: $e^{-y}$ on $(0,\infty)$ (exponential, rate $1$).
+$X^2$: $1/(2\sqrt y)$ on $(0,1)$.
+\item[\ref{wu:sigmaX}] (a) $\{\emptyset,A,A^c,\Omega\}$. (b) $X=1$ on $\{-1,1\}$, $0$ on $\{0\}$:
+$\{\emptyset,\{0\},\{-1,1\},\Omega\}$. (c) $\{\emptyset,\Omega\}$.
+\item[\ref{wu:events}] (a) $\bigcap_n\{X_n\le a\}$. (b) $\bigcap_k\bigcup_N\bigcap_{n\ge N}\{|X_n|<1/k\}$.
+(c) $\bigcap_N\bigcup_{n\ge N}\{X_n>1\}$. (d) $\bigcap_M\bigcup_n\{X_n>M\}$.
+\item[\ref{wu:simple}] $\varphi_2=0,\,1/4,\,1/2,\,3/4$ on $(0,1/4)$, $[1/4,1/2)$, $[1/2,3/4)$, $[3/4,1)$.
+\item[\ref{wu:simpleint}] $2\cdot\one_{(0,1/2]}+5\cdot\one_{(1/2,1]}+3\cdot\one_{(1,2]}$: $1+5/2+3=13/2$;
+also $2\cdot1+3\cdot3/2=13/2$.
+\item[\ref{wu:step2}] $E_1=(0,1/2]$, $E_2=(1/2,1]$, the other $E_k$ empty. $\psi_2=\frac12$ on $E_1$,
+$1$ on $E_2$; $\varphi_2=0$ on $E_1$, $\frac12$ on $E_2$. $\int\psi_2=3/4$, $\int\varphi_2=1/4$; the
+difference is $(M/n)\mu(E)=1/2$.
+\item[\ref{wu:truncate}] $\int_0^{1/n^2}n\,dx+\int_{1/n^2}^1x^{-1/2}dx=1/n+2(1-1/n)=2-1/n\uparrow2=\int f$.
+\item[\ref{wu:posneg}] $2$, $2$, $0$, $4$.
+\item[\ref{wu:series}] $\int f^+=\sum_k\frac1{2k}=\infty$ and $\int f^-=\sum_k\frac1{2k-1}=\infty$, so
+$\int f$ is undefined, although the series $\sum_n(-1)^n/n$ converges (conditionally, to $-\log2$).
+Integrals against counting measure see only absolute convergence.
+\item[\ref{wu:jensen}] $Eg(X)=(g(1)+g(3))/2=(1+3)/2=2$; $g(EX)=g(2)=1$.
+\item[\ref{wu:holder}] $\int_0^1x\,dx=1/2\le\|x\|_3\|1\|_{3/2}=(1/4)^{1/3}\approx0.630$.
+\item[\ref{wu:counterexs}] In both, $\int f_n=1$ for all $n$ and $\lim f_n=0$ (a.e.), $\int\lim f_n=0$.
+\item[\ref{wu:xn}] $f_n\to0$ except at $x=1$; $\int f_n=1/(n+1)\to0$. Bounded and dominated convergence
+apply ($|f_n|\le1$, finite measure); monotone convergence applies to $1-f_n\uparrow1$ a.e.
+\item[\ref{wu:inmeasure}] Yes ($\lambda([0,1/n])\to0$). Yes a.e.\ (each $x$ is eventually outside
+$[n,n+1]$); not in measure ($\lambda(f_n>1/2)=1$).
+\item[\ref{wu:unif}] $1/2$, $1/3$, $1/12$, $E(X;X>1/2)=3/8$.
+\item[\ref{wu:markov}] $P(X\ge10)\le2/10=1/5$; $P(|X-2|\ge8)\le1/64$.
+\item[\ref{wu:poisson}] $\lambda^3$; $EX^2=\lambda^2+\lambda$; $EX^3=\lambda^3+3\lambda^2+\lambda$
+($x^3=x(x-1)(x-2)+3x(x-1)+x$).
+\item[\ref{wu:normalabs}] $E|\chi|=2\int_0^\infty x(2\pi)^{-1/2}e^{-x^2/2}dx=\sqrt{2/\pi}\approx0.798$;
+$E\chi^4=3$.
+\item[\ref{wu:expmgf}] $1/(1-t)$; $\int_1^\infty xe^{-x}dx=2/e$; $9$.
+\item[\ref{wu:geom}] $EN=2$, $\var(N)=(1/2)/(1/4)=2$, $P(N>3)=(1/2)^3=1/8$.
+\item[\ref{wu:triangle}] $E_x=[0,x)$, $\lambda(E_x)=x$, $\lambda^2(E)=\int_0^1x\,dx=1/2$.
+\item[\ref{wu:iterated}] $1/4$; $\int_0^1\int_0^1(x^2+2xy+y^2)=1/3+1/2+1/3=7/6$.
+\item[\ref{wu:staircase}] $1$; $f(2,2)+f(2,1)=1-1=0$; $f(1,1)+f(2,1)=0$.
+\item[\ref{wu:tailsum}] $\int_0^\infty e^{-\lambda y}dy=1/\lambda$; $\sum_{k\ge0}(1-p)^k=1/p$.
+\item[\ref{wu:diagonal}] $D_x=\{x\}$, $\mu_2(D_x)=1$; $D^y=\{y\}$, $\mu_1(D^y)=0$.
+\end{itemize}
+
+%======================================================================
+\section*{Results used in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Results proved elsewhere}
+%======================================================================
+\begin{itemize}
+\item Theorem~1.1.9, existence: Carathéodory's extension theorem (Appendix~A.1, Theorems~A.1.1 and
+A.1.3, via outer measure). Uniqueness is Problems~\ref{gap:pilambda}--\ref{gap:unique} here
+(Theorems~A.1.4, A.1.5).
+\item Lemma~A.2.1(ii): a set of finite measure is approximated in measure by a set of the generating
+algebra; used in \bex{1.4.3}.
+\item Absolutely continuous and singular measures, Radon--Nikodym (Appendix~A.4), used only for
+terminology in Section~1.2.
+\item Differentiating series term by term (Appendix~A.5, Example~A.5.6), for the geometric moments;
+Problem~\ref{gap:moments}(e) avoids it.
+\item Example~1.7.8 uses the axiom of choice and the continuum hypothesis (a well-ordering of $(0,1)$
+of type $\omega_1$).
+\item Nonmeasurable sets (Appendix~A.2): not used in Chapter~1, but they are why $\cF$ is not always
+$2^\Omega$.
+\end{itemize}
+
+%======================================================================
+\section*{Index: problems and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Topic} \\ \hline
+\ref{gap:cocount} & 1.1.1 & countable--cocountable \\
+\ref{gap:sdgen} & 1.1.2 & $\sigma(\cS_d)=\cR^d$ \\
+\ref{gap:countgen} & 1.1.3 & countably generated \\
+\ref{gap:unionsigma} & 1.1.4 & unions of $\sigma$-algebras \\
+\ref{gap:density} & 1.1.5 & asymptotic density \\
+\ref{gap:patch} & 1.2.1 & patching r.v.s \\
+\ref{gap:mills}(c) & 1.2.2 & normal tail \\
+\ref{gap:jumps} & 1.2.3 & countably many jumps \\
+\ref{gap:FX} & 1.2.4 & $F(X)$ uniform \\
+\ref{gap:changevar} & 1.2.5 & density of $g(X)$ \\
+\ref{gap:lognormal} & 1.2.6 & lognormal \\
+\ref{gap:chisq} & 1.2.7 & chi-square \\
+\ref{gap:sigmaXgen} & 1.3.1 & generators of $\sigma(X)$ \\
+\ref{gap:sumdirect} & 1.3.2 & sums measurable \\
+\ref{gap:contas} & 1.3.3 & continuous mapping \\
+\ref{gap:contmeas} & 1.3.4 & continuous $\Rightarrow$ Borel \\
+\ref{gap:lsc} & 1.3.5 & semicontinuity \\
+\ref{gap:osc} & 1.3.6 & discontinuity set \\
+\ref{gap:simpleclass} & 1.3.7 & simple functions \\
+\ref{gap:doob} & 1.3.8 & Doob--Dynkin \\
+\ref{gap:doobconstr} & 1.3.9 & Doob--Dynkin, constructive \\
+\ref{gap:zeroint} & 1.4.1 & $\int f=0$ \\
+\ref{gap:dyadic} & 1.4.2 & dyadic sums \\
+\ref{gap:approx} & 1.4.3 & continuous approximation \\
+\ref{gap:riemannlebesgue} & 1.4.4 & Riemann--Lebesgue \\
+\ref{gap:linf} & 1.5.1 & Hölder, $p=1$ \\
+\ref{gap:pinfty} & 1.5.2 & $\|f\|_p\to\|f\|_\infty$ \\
+\ref{gap:minkowski} & 1.5.3 & Minkowski \\
+\ref{gap:countadd} & 1.5.4 & $\int_Ef$ countably additive \\
+\ref{gap:mctneg} & 1.5.5 & MCT with $g_1^-$ \\
+\ref{gap:series} & 1.5.6 & series of $g_m\ge0$ \\
+\ref{gap:abscont} & 1.5.7 & absolute continuity \\
+\ref{gap:indefinite} & 1.5.8 & indefinite integral \\
+\ref{gap:lpdense} & 1.5.9 & simple dense in $L^p$ \\
+\ref{gap:sumint} & 1.5.10 & $\sum\int=\int\sum$ \\
+\end{tabular}
+\qquad
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Topic} \\ \hline
+\ref{gap:strictconvex} & 1.6.1 & strict Jensen \\
+\ref{gap:multijensen} & 1.6.2 & Jensen on $\R^n$ \\
+\ref{gap:chebsharp} & 1.6.3 & Chebyshev sharp? \\
+\ref{gap:cantelli} & 1.6.4 & one-sided Chebyshev \\
+\ref{gap:nolower} & 1.6.5 & no lower bounds \\
+\ref{gap:pz} & 1.6.6 & second moment method \\
+\ref{gap:uiexample} & 1.6.7 & Theorem 1.6.8 vs DCT \\
+\ref{gap:densityint} & 1.6.8 & integrating a density \\
+\ref{gap:incexc}(i) & 1.6.9 & inclusion--exclusion \\
+\ref{gap:incexc}(ii) & 1.6.10 & Bonferroni \\
+\ref{gap:lyapunov} & 1.6.11 & moment monotonicity \\
+\ref{gap:amgm} & 1.6.12 & AM--GM \\
+\ref{gap:limitsE}(i) & 1.6.13 & MCT with $X_1^-$ \\
+\ref{gap:inverseX} & 1.6.14 & $yE(1/X;X>y)$ \\
+\ref{gap:limitsE}(ii) & 1.6.15 & series of $X_n\ge0$ \\
+\ref{gap:limitsE}(iii) & 1.6.16 & $E(X;A)$ additive \\
+\ref{gap:fubiniabs} & 1.7.1 & Fubini for $\int\int|f|<\infty$ \\
+\ref{gap:layercake} & 1.7.2 & layer cake \\
+\ref{gap:ibp} & 1.7.3 & integration by parts \\
+\ref{gap:shift} & 1.7.4 & $\int(F(x+c)-F(x))dx$ \\
+\ref{gap:dirichlet} & 1.7.5 & $\int\sin x/x$ \\
+\end{tabular}
+\end{center}
+
+Every other problem fills a step the text calls easy, clear or ``a little thought'', asks the reader
+to check, or omits. The parts marked \emph{(beyond the book)} go beyond Chapter~1:
+\ref{gap:dist}(c), \ref{gap:cantor}(c), \ref{gap:FX} (last sentence), \ref{gap:step2}(d),
+\ref{gap:notation}(b), \ref{gap:holder}(d), \ref{gap:inmeasure}(d), \ref{gap:mctdct}(b),
+\ref{gap:cheb}(c), \ref{gap:layercake} (last part), and \ref{gap:pilambda}, \ref{gap:unique}
+(Appendix~A.1 material).
+
+\end{document}
