@@ -1,0 +1,1997 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\lstset{language=Haskell,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,xleftmargin=2em,aboveskip=4pt,belowskip=4pt,
+  literate={->}{{$\to$}}2 {<=}{{$\le$}}2 {>=}{{$\ge$}}2 {/=}{{$\ne$}}2}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\fn}[1]{\mathit{#1}}
+\newcommand{\cat}{\mathbin{+\!\!+}}
+\newcommand{\nil}{[\,]}
+\newcommand{\cons}{\mathord{:}}
+\newcommand{\N}{\mathbb{N}}
+
+% Equational proofs in the book's layout: expression, = {hint}, expression, ...
+\newenvironment{calc}{\par\smallskip\noindent\hspace*{2em}$\begin{array}{@{}r@{\;\;}l@{}}}{\end{array}$\par\smallskip}
+\newcommand{\step}[1]{\\ = & \quad\{\,\text{#1}\,\} \\ &}
+
+% The book numbers almost nothing; items get descriptive tags.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Bird \& Gibbons, \emph{Algorithm Design with Haskell} (CUP 2020), Chapter 1\\[2pt]
+\large Functional programming\\[2pt]
+\normalsize Every definition, law and claim, with warm-up drills and exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~1 reviews the Haskell that the rest of the book uses: the basic list functions, the two
+folds, inductive and recursive definitions, the fusion law of \texttt{foldr}, and the devices of
+accumulating parameters and tupling. The book numbers nothing in this chapter except its 21
+exercises. So every definition, law and claim gets a descriptive tag here, such as ``Definition
+(foldr)'' or ``Law (fusion for foldr)''. Section $k$ of these notes is the book's \S1.$k$ for
+$k=1,\dots,5$, and Section~6 covers the chapter notes of \S1.6.
+
+After each law or claim you get the book's argument as an outline, when the book gives one. Every
+step that the book skips, asserts, or leaves to the reader is marked \gapref{gap:fusionaudit} and
+points to a numbered \emph{gap exercise}. Most of the chapter's claims come with no argument at
+all, so most of the work is in the gap exercises: equational proofs by induction over lists,
+checking fusion conditions, deriving a program by calculation, and counting steps. Doing every gap
+exercise in a section gives complete proofs of that section's claims from earlier material and the
+standing assumptions below.
+
+\emph{Two numberings.} Gap exercises are numbered by section, so Exercise~4.3 of these notes
+belongs to \S1.4. The book's own exercises are also called Exercise~1.1 to 1.21. To keep them
+apart, a book exercise is always called ``Exercise~1.$n$ \emph{of the book}'' or ``Book
+Ex.~1.$n$'', and a reference in bold brackets such as \gapref{gap:fusionaudit} always means a gap
+exercise of these notes. All 21 book exercises appear, each stated in full in the section it
+belongs to and marked ``(= Exercise~1.$n$ of the book)''. The index at the end says where. The
+book prints answers to all of them; they are not reproduced. Try each one cold first.
+
+Each section opens with \emph{warm-ups}: evaluating an expression by hand, giving a type,
+unfolding a definition a few steps (Warm-up~4.2 belongs to \S1.4). They need only the section's
+definitions. Answers to the warm-ups, and only to those, are collected in the last section.
+
+\emph{Code.} Displayed code is plain Haskell that GHC accepts, so it can be copied out and run.
+Statements \emph{about} programs are written as mathematics, in the book's notation: $f\cdot g$
+for composition, $\cat$ for \lstinline|++|, $\nil$ for the empty list, $\bot$ for the undefined
+value, and $\oplus$, $\otimes$ for arbitrary binary operators.
+
+\subsection*{Standing assumptions}
+The chapter is ``not an introduction to Haskell'' and takes the following as known.
+\begin{itemize}
+\item \textbf{The language.} Types and type signatures, polymorphism, the classes \texttt{Eq},
+\texttt{Ord} and \texttt{Num}, currying, sections such as \lstinline|(x:)| and \lstinline|(xs++)|,
+lambda expressions, \texttt{where} clauses, pattern matching (clauses are tried in order), list
+comprehensions and \lstinline|[0..]|. Not used: monads, applicatives, \texttt{Foldable},
+\texttt{Traversable}.
+\item \textbf{Prelude functions.} The book does not define the following; these are the
+definitions used in the proofs here. The signatures of \texttt{takeWhile}, \texttt{dropWhile} and
+\texttt{null} are left out on purpose (Ex.~\ref{gap:types}).
+\begin{lstlisting}
+(++) :: [a] -> [a] -> [a]
+[]     ++ ys = ys
+(x:xs) ++ ys = x : (xs ++ ys)
+
+id x      = x
+(f . g) x = f (g x)
+head (x:xs) = x
+tail (x:xs) = xs
+null []     = True
+null (x:xs) = False
+
+sum :: Num a => [a] -> a
+sum []     = 0
+sum (x:xs) = x + sum xs
+
+zip :: [a] -> [b] -> [(a,b)]
+zip (x:xs) (y:ys) = (x,y) : zip xs ys
+zip _      _      = []
+
+takeWhile p []     = []
+takeWhile p (x:xs) = if p x then x : takeWhile p xs else []
+dropWhile p []     = []
+dropWhile p (x:xs) = if p x then dropWhile p xs else x : xs
+\end{lstlisting}
+Also \texttt{fst}, \texttt{snd}, \texttt{const}, \texttt{not}, \texttt{even}, \texttt{odd},
+\texttt{replicate}, \texttt{repeat}, \texttt{take}, \texttt{zipWith}, \texttt{last}, and
+\texttt{reverse} with the specification
+\begin{lstlisting}
+reverse []     = []
+reverse (x:xs) = reverse xs ++ [x]
+\end{lstlisting}
+\item \textbf{List comprehensions} are shorthand:
+$[\,e \mid x\leftarrow xs\,]=\fn{map}\,(\lambda x\to e)\,xs$ and
+$[\,e \mid x\leftarrow xs,\ y\leftarrow ys\,]
+=\fn{concat}\,(\fn{map}\,(\lambda x\to[\,e\mid y\leftarrow ys\,])\,xs)$, where $ys$ may mention
+$x$. The same holds with a pattern such as $(x,ys)$ in place of the variable $x$.
+\item \textbf{Equational reasoning.} A defining equation may be used in either direction to
+replace equals by equals. Two functions are equal when they agree on every argument
+(\emph{extensionality}): $f=g$ means $f\,x=g\,x$ for all $x$.
+\item \textbf{Laziness and $\bot$.} Haskell evaluates an expression only when its value is needed.
+$\bot$ is the value of an expression whose evaluation fails or does not terminate
+(\texttt{undefined} in code). A function $h$ is \emph{strict} if $h\,\bot=\bot$. A function defined
+by pattern matching on an argument is strict in that argument.
+\item \textbf{Three kinds of list.} A \emph{finite} list is $\nil$ or $x\cons xs$ with $xs$
+finite. A \emph{partial} list is $\bot$ or $x\cons xs$ with $xs$ partial. An \emph{infinite} list
+is the limit of its partial approximations $\bot$, $x_0\cons\bot$, $x_0\cons x_1\cons\bot$, \dots
+\item \textbf{Induction over lists.} To prove $P(xs)$ for all finite lists, prove $P(\nil)$, and
+$P(x\cons xs)$ assuming $P(xs)$. To prove $P(xs)$ for all partial lists, prove $P(\bot)$ and the
+same induction step. If $P$ is an equation between two Haskell expressions in $xs$ and $P$ holds
+for all partial lists, then $P$ holds for all infinite lists. (Such a $P$ is \emph{chain
+complete}; see Bird, \emph{Thinking Functionally with Haskell}, ch.~6. The book uses these facts
+silently whenever it says ``for all lists, finite and infinite''.)
+\item \textbf{Counting steps.} A \emph{step} is one use of a defining equation, left to right.
+With the definition above, evaluating $xs\cat ys$ completely, for finite $xs$ of length $n$, takes
+$n+1$ steps of $\cat$ ($n$ uses of the second equation and one of the first). Chapter~2 makes
+running times precise; here only such counts are needed.
+\item \textbf{Mathematics.} Induction on $\N$, $\sum_{k=1}^{n}k=n(n+1)/2$, $n!$, and
+$\Theta$-notation at the level of ``linear'' and ``quadratic''.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, checked against the page images where
+symbols were lost. The PDF page is the book page $+17$. Conventions that differ from the book's
+typeset code:
+\begin{itemize}
+\item Code is ASCII: \lstinline|->|, \lstinline|.| for composition, \lstinline!||! and
+\lstinline|&&| for $\lor$ and $\land$, \lstinline|*| for $\times$, \texttt{undefined} for $\bot$.
+The book's operator $\ll$ of \S1.2 is written \lstinline|<<|.
+\item The book writes $\fn{perms}_1$, $\fn{concat}_1$ with subscripts; the code has
+\texttt{perms1}, \texttt{concat1}. In \S1.5 the book gives three successive definitions under the
+same names \texttt{collapse} and \texttt{help}; here they are \texttt{collapse1}, \texttt{help1},
+\dots, \texttt{collapse3}, \texttt{help3}, so that they can be compared.
+\item Several definitions reuse Prelude names (\texttt{map}, \texttt{foldr}, \texttt{length},
+\texttt{head}, \dots, and a local \texttt{succ}). To load them in GHCi, start the file with
+a line of the form
+\begin{lstlisting}
+import Prelude hiding (map, filter, foldr, foldl, length, head, concatMap, scanl)
+\end{lstlisting}
+listing the names you redefine. In current GHC the Prelude's
+\texttt{foldr}, \texttt{length}, \texttt{sum}, \texttt{maximum}, \dots\ work on any
+\texttt{Foldable} structure; the book, and these notes, use them on lists only.
+\item The book does not define \texttt{sum}. The Prelude's definition has varied between a left
+and a right fold; the right-fold form given above is the one that matches the book's Answer~1.21.
+\item Two small slips in the book are listed under ``Slips in the book'' near the end.
+\end{itemize}
+
+%======================================================================
+\section{Basic types and functions (\S1.1)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:folds}
+Evaluate by hand.
+\begin{enumerate}[(a),nosep]
+\item \lstinline|foldr (-) 0 [1,2,3]|
+\item \lstinline|foldl (-) 0 [1,2,3]|
+\item \lstinline|foldr (\x n -> n+1) 0 "abc"|
+\item \lstinline|foldl (flip (:)) [] [1,2,3]|
+\item \lstinline|foldr (\x xs -> xs ++ [x]) [] [1,2,3]|
+\end{enumerate}
+\end{warmup}
+\begin{warmup}\label{wu:unfold}
+Unfold \lstinline|foldl (+) 0 [1,2,3]| and \lstinline|foldr (+) 0 [1,2,3]| one defining equation
+at a time, without simplifying the sums until the list is used up. In each case, how many steps
+of the fold pass before the first addition can be performed?
+\end{warmup}
+\begin{warmup}\label{wu:types1}
+Give the most general type of each expression.
+(a) \lstinline|foldr (:)|\quad
+(b) \lstinline|foldr (.) id|\quad
+(c) \lstinline|flip (:)|\quad
+(d) \lstinline|map map|\quad
+(e) \lstinline|foldl (flip f)|, given \lstinline|f :: a -> b -> b|\quad
+(f) \lstinline|zip [0..]|
+\end{warmup}
+\begin{warmup}\label{wu:int}
+(a) How many elements does the range $[-2^{63},2^{63})$ of \texttt{Int} have, and how many the
+range $[-2^{29},2^{29})$ that every Haskell compiler must cover?
+(b) What is \lstinline|label "abc"|? What is \lstinline|take 3 (label [10,20..])|?
+(c) On a 64-bit machine, what is \lstinline|(0 :: Word) - 1|? What is
+\lstinline|length [] - 1| at type \texttt{Int}?
+\end{warmup}
+\begin{warmup}\label{wu:mapfilter}
+Evaluate.
+\begin{enumerate}[(a),nosep]
+\item \lstinline|filter even (map (+1) [1,2,3,4])|
+\item \lstinline|map (+1) (filter even [1,2,3,4])|
+\item \lstinline|foldr (\x xs -> if odd x then x:xs else xs) [] [1..6]|
+\end{enumerate}
+\end{warmup}
+\begin{warmup}\label{wu:flip}
+(a) Evaluate \lstinline|foldr (flip (-)) 0 [1,2,3]|.
+(b) Write out $\fn{foldr}\,(\fn{flip}\,(\oplus))\,e\,[z,y,x]$ as an expression in $\oplus$.
+Which fold of $[x,y,z]$ is it?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (types used; Nat)}
+The book uses only simple types: \texttt{Bool}, \texttt{Char}, \texttt{String}, numbers, lists,
+type synonyms, and \texttt{data} declarations (mostly trees). Of the classes it uses \texttt{Eq},
+\texttt{Ord}, \texttt{Num} and declares no new ones. Numbers: \texttt{Int} (restricted range,
+usually $[-2^{63},2^{63})$ on 64-bit machines; a compiler need only cover $[-2^{29},2^{29})$),
+\texttt{Integer} (unrestricted), \texttt{Float} and \texttt{Double} (rarely used), and
+\texttt{Rational} (a ratio of two \texttt{Integer} values; used in one or two places).
+Haskell has no built-in type of natural numbers. The book uses the synonym
+\begin{lstlisting}
+type Nat = Int
+\end{lstlisting}
+purely to document intention; the compiler cannot enforce that a \texttt{Nat} is nonnegative. For
+example \lstinline|length :: [a] -> Nat|. The type \texttt{Word} of \texttt{Data.Word} holds the
+naturals $0\le n<2^{64}$ on 64-bit machines, but \lstinline|type Nat = Word| would be
+inconvenient, because one could then not assert \lstinline|length :: [a] -> Nat|
+(Warm-up~\ref{wu:int}).
+\end{defn}
+
+\begin{remark}
+The functions come from the Standard Prelude or \texttt{Data.List}. The book warns that its
+definitions ``may not be exactly the definitions given in these libraries: the library definitions
+are tuned for optimal performance and ours for clarity''. All proofs here are about the
+definitions as stated.
+\end{remark}
+
+\begin{defn}{Definition (map, filter)}
+Both are defined by recursion on the list.
+\begin{lstlisting}
+map :: (a -> b) -> [a] -> [b]
+map f []     = []
+map f (x:xs) = f x : map f xs
+
+filter :: (a -> Bool) -> [a] -> [a]
+filter p []     = []
+filter p (x:xs) = if p x then x : filter p xs else filter p xs
+\end{lstlisting}
+\texttt{map} applies a function to every element; \texttt{filter} keeps the elements that
+satisfy the test.
+\end{defn}
+
+\begin{gap}[Types of the basic list functions]\label{gap:types}
+\textbf{(= Exercise~1.1 of the book.)} Here are some other basic list-processing functions we
+will need:
+\begin{center}
+\texttt{maximum}, \texttt{take}, \texttt{takeWhile}, \texttt{inits}, \texttt{splitAt},
+\texttt{null}, \texttt{elem}, \texttt{zipWith},\\
+\texttt{minimum}, \texttt{drop}, \texttt{dropWhile}, \texttt{tails}, \texttt{span},
+\texttt{all}, \texttt{(!!)}
+\end{center}
+To check your understanding, just give appropriate types.
+
+\smallskip\noindent Then go one step further:
+\begin{enumerate}[(a)]
+\item Which of the fifteen need a class constraint, and which class?
+\item Using the definitions of \texttt{takeWhile} and \texttt{dropWhile} in the standing
+assumptions, prove $\fn{takeWhile}\,p\,xs\cat\fn{dropWhile}\,p\,xs=xs$ for all finite lists
+$xs$. Then define \texttt{span} in one line and state the law that relates \texttt{take},
+\texttt{drop} and \texttt{splitAt}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[uncons]\label{gap:uncons}
+\textbf{(= Exercise~1.2 of the book.)} Trawling through \texttt{Data.List} we discovered the
+function
+\begin{lstlisting}
+uncons :: [a] -> Maybe (a, [a])
+\end{lstlisting}
+of whose existence we were quite unconscious. Guess the definition of \texttt{uncons}.
+
+\smallskip\noindent Then define, in terms of \texttt{uncons} alone, the function \texttt{null}
+and total versions of \texttt{head} and \texttt{tail}:
+\begin{lstlisting}
+safeHead :: [a] -> Maybe a
+safeTail :: [a] -> Maybe [a]
+\end{lstlisting}
+\end{gap}
+
+\begin{gap}[wrap, unwrap, single]\label{gap:wrap}
+\textbf{(= Exercise~1.3 of the book.)} The library \texttt{Data.List} does not provide functions
+\begin{lstlisting}
+wrap   :: a -> [a]
+unwrap :: [a] -> a
+single :: [a] -> Bool
+\end{lstlisting}
+for wrapping a value into a singleton list, unwrapping a singleton list into its sole occupant,
+and testing a list for being a singleton. This is a pity, for the three functions can be very
+useful on occasions and will appear a number of times in the rest of this book. Give appropriate
+definitions.
+
+\smallskip\noindent Then: (a) give an argument on which \texttt{head} and \texttt{unwrap} differ;
+(b) which of $\fn{unwrap}\cdot\fn{wrap}=\fn{id}$ and $\fn{wrap}\cdot\fn{unwrap}=\fn{id}$ holds,
+and on which arguments does the other fail? (c) Does your \texttt{single} terminate on an
+infinite list? Compare with \lstinline|\xs -> length xs == 1|.
+\end{gap}
+
+\begin{defn}{Definition (foldr)}
+The right fold.
+\begin{lstlisting}
+foldr :: (a -> b -> b) -> b -> [a] -> b
+foldr f e []     = e
+foldr f e (x:xs) = f x (foldr f e xs)
+\end{lstlisting}
+\texttt{foldr} folds a list from right to left, starting with $e$ and using a binary operator to
+reduce the list to a single value:
+\[
+\fn{foldr}\,(\oplus)\,e\,[x,y,z]=x\oplus(y\oplus(z\oplus e)).
+\]
+\end{defn}
+
+\begin{result}{Claim (foldr with cons and nil is the identity)}
+$\fn{foldr}\,(\cons)\,\nil\,xs=xs$ for all lists $xs$, including infinite lists.
+\end{result}
+\noindent The book states this without proof \gapref{gap:foldrcons}. It adds that infinite lists
+are little used in the book, apart from idioms such as
+\begin{lstlisting}
+label :: [a] -> [(Nat, a)]
+label xs = zip [0..] xs
+\end{lstlisting}
+
+\begin{gap}[Laws of append]\label{gap:append}
+These laws are used throughout and the book never states them. Prove each by induction on $xs$.
+\begin{enumerate}[(a)]
+\item $xs\cat\nil=xs$ and $(xs\cat ys)\cat zs=xs\cat(ys\cat zs)$. Check the case $xs=\bot$ as
+well, and conclude that both hold for all lists $xs$, finite, partial and infinite. Why does
+$\nil\cat ys=ys$ need no induction?
+\item For finite $xs$: $\fn{map}\,f\,(xs\cat ys)=\fn{map}\,f\,xs\cat\fn{map}\,f\,ys$ and
+$\fn{filter}\,p\,(xs\cat ys)=\fn{filter}\,p\,xs\cat\fn{filter}\,p\,ys$.
+\item For finite $xs$ and $ys$: $\fn{sum}\,(xs\cat ys)=\fn{sum}\,xs+\fn{sum}\,ys$ and
+$\fn{length}\,(xs\cat ys)=\fn{length}\,xs+\fn{length}\,ys$ (with \texttt{length} as defined
+below by \texttt{foldr}). Which property of $+$ does each proof use?
+\item Count steps of $\cat$ for complete evaluation, with $xs$, $ys$, $zs$ of lengths $a$, $b$,
+$c$: show that $(xs\cat ys)\cat zs$ takes $2a+b+2$ steps and $xs\cat(ys\cat zs)$ takes $a+b+2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[foldr with cons]\label{gap:foldrcons}
+\begin{enumerate}[(a)]
+\item Prove $\fn{foldr}\,(\cons)\,ys\,xs=xs\cat ys$ for all finite lists $xs$.
+\item Prove the same equation for all partial lists $xs$ (new base case $xs=\bot$; where do you
+use that \texttt{foldr} and \lstinline|++| are defined by pattern matching?). Conclude that it
+holds for infinite $xs$.
+\item Deduce the Claim. Which law of Ex.~\ref{gap:append} do you need?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (length as a foldr; foldl; length as a foldl)}
+The length of a list as a right fold, and the second main fold function.
+\begin{lstlisting}
+length :: [a] -> Nat
+length = foldr succ 0 where succ x n = n + 1
+
+foldl :: (b -> a -> b) -> b -> [a] -> b
+foldl f e []     = e
+foldl f e (x:xs) = foldl f (f e x) xs
+\end{lstlisting}
+\texttt{foldl} folds a list from left to right:
+\[
+\fn{foldl}\,(\oplus)\,e\,[x,y,z]=((e\oplus x)\oplus y)\oplus z.
+\]
+With it one could also write
+\begin{lstlisting}
+length :: [a] -> Nat
+length = foldl succ 0 where succ n x = n + 1
+\end{lstlisting}
+\end{defn}
+
+\begin{gap}[The two definitions of length agree]\label{gap:length}
+Write $s\,x\,n=n+1$ and $s'\,n\,x=n+1$ for the two local functions.
+\begin{enumerate}[(a)]
+\item Try to prove $\fn{foldl}\,s'\,0\,xs=\fn{foldr}\,s\,0\,xs$ by induction on $xs$. Where does
+the induction step get stuck?
+\item Prove instead that $\fn{foldl}\,s'\,n\,xs=n+\fn{foldr}\,s\,0\,xs$ for all finite $xs$ and
+\emph{all} $n$, and deduce (a). The pattern, generalising the starting value before inducting, is
+needed for almost every proof about \texttt{foldl}.
+\item Exercise~1.10 of the book (Ex.~\ref{gap:duality}) is about a single operator $\oplus$ used
+in both folds. Why does it not apply here as it stands? (Compare the types of $s$ and $s'$.)
+\item Prove $\fn{length}\,(\fn{map}\,f\,xs)=\fn{length}\,xs$ for finite $xs$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (foldl needs a finite list)}
+\texttt{foldl} returns a well-defined value only on finite lists; evaluation of \texttt{foldl} on
+an infinite list never terminates.
+\end{result}
+\noindent No argument is given \gapref{gap:foldlinf}.
+
+\begin{gap}[foldl on partial and infinite lists]\label{gap:foldlinf}
+\begin{enumerate}[(a)]
+\item Prove $\fn{foldl}\,f\,e\,xs=\bot$ for every partial list $xs$ and every $e$ (induction over
+partial lists; the statement must be for all $e$). Conclude that
+$\fn{foldl}\,f\,e\,xs=\bot$ for every infinite $xs$, whatever $f$ is.
+\item Operationally: show that after $k$ steps the evaluation of $\fn{foldl}\,f\,e\,xs$ on an
+infinite list is again an application of \texttt{foldl}, so no part of the result is ever
+produced.
+\item Contrast with \texttt{foldr}: evaluate \lstinline!foldr (\x b -> x > 3 || b) False [1..]!
+by hand. How many elements of the list are inspected? Which property of \lstinline!||! is used?
+\item Give $f$ and $e$ for which $\fn{foldr}\,f\,e\,xs=\bot$ on every infinite list $xs$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (flip)}
+A Prelude function that swaps the arguments of a binary function.
+\begin{lstlisting}
+flip :: (a -> b -> c) -> b -> a -> c
+flip f x y = f y x
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (foldl as a foldr after reverse)}
+An alternative definition of \texttt{foldl} is
+\[
+\fn{foldl}\,f\,e=\fn{foldr}\,(\fn{flip}\,f)\,e\cdot\fn{reverse}.
+\]
+Since a list can be reversed in linear time, this definition is asymptotically as fast as the
+first, but it traverses the input twice: once to reverse it, once to fold it.
+\end{result}
+\noindent Neither the equation \gapref{gap:foldlrev} nor the linear-time reversal
+\gapref{gap:reverse} is justified in the text.
+
+\begin{gap}[foldl by foldr and reverse]\label{gap:foldlrev}
+Take \texttt{reverse} as specified in the standing assumptions.
+\begin{enumerate}[(a)]
+\item Prove the lemma $\fn{foldr}\,g\,e\,(ys\cat[x])=\fn{foldr}\,g\,(g\,x\,e)\,ys$ for all
+finite $ys$.
+\item Prove $\fn{foldl}\,f\,e\,xs=\fn{foldr}\,(\fn{flip}\,f)\,e\,(\fn{reverse}\,xs)$ for all
+finite $xs$ and all $e$. Say where the quantification over $e$ is used.
+\item State and prove the dual: \texttt{foldr} as a \texttt{foldl} after \texttt{reverse}. You
+may use $\fn{reverse}\,(\fn{reverse}\,xs)=xs$ for finite $xs$; prove that too if you have not
+done so before (lemma: $\fn{reverse}\,(ys\cat[x])=x\cons\fn{reverse}\,ys$).
+\item The right-hand side of the Claim traverses the list twice. Once you have the linear-time
+\texttt{reverse} of Ex.~\ref{gap:reverse}, count the steps of both sides on a list of length
+$n$. What do both sides return on an infinite list?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Linear-time reverse]\label{gap:reverse}
+\textbf{(= Exercise~1.4 of the book.)} Write down a definition of \texttt{reverse} that takes
+linear time. One possibility is to use a \texttt{foldl}.
+
+\smallskip\noindent Around it:
+\begin{enumerate}[(a)]
+\item First count: show that the specification of \texttt{reverse} in the standing assumptions
+takes $n(n+1)/2$ steps of $\cat$ on a list of length $n$.
+\item Prove that your definition meets the specification on finite lists. If it is a
+\texttt{foldl}, generalise first: find the value of your fold started from an arbitrary list
+$ys$ in place of $\nil$, in terms of $\fn{reverse}\,xs$ and $ys$.
+\item Count the steps of your definition on a list of length $n$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[foldl by init and last]\label{gap:initlast}
+\textbf{(= Exercise~1.9 of the book.)} An alternative definition of \texttt{foldr} is
+\begin{lstlisting}
+foldr f e xs = if null xs then e else f (head xs) (foldr f e (tail xs))
+\end{lstlisting}
+Dually, an alternative definition of \texttt{foldl} is
+\begin{lstlisting}
+foldl f e xs = if null xs then e else f (foldl f e (init xs)) (last xs)
+\end{lstlisting}
+where \texttt{last} and \texttt{init} are dual to \texttt{head} and \texttt{tail}. What is the
+problem with this definition of \texttt{foldl}?
+
+\smallskip\noindent Make the answer quantitative:
+\begin{enumerate}[(a)]
+\item Show that the alternative \texttt{foldr} agrees with the original on $\nil$, on
+$x\cons xs$ and on $\bot$.
+\item Show that the alternative \texttt{foldl} is \emph{correct} on finite lists: prove
+$\fn{foldl}\,f\,e\,(xs\cat[x])=f\,(\fn{foldl}\,f\,e\,xs)\,x$ for the original \texttt{foldl}
+(induction on $xs$, for all $e$).
+\item Write recursive definitions of \texttt{last} and \texttt{init} on nonempty lists. How many
+steps does each take on a list of length $n$? How many do \texttt{head} and \texttt{tail} take?
+\item Hence count the steps of \texttt{init} and \texttt{last} in the alternative \texttt{foldl}
+on a list of length $n$, up to $\Theta$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Digits to numbers]\label{gap:digits}
+\textbf{(= Exercise~1.11 of the book.)} Given a list of digits representing a natural number,
+construct a function \texttt{integer} which converts the digits into that number. For example,
+\begin{lstlisting}
+integer [1,4,8,4,9,3] = 148493
+\end{lstlisting}
+Next, given a list of digits representing a real number $r$ in the range $0\le r<1$, construct a
+function \texttt{fraction} which converts the digits into the corresponding fraction. For example,
+\begin{lstlisting}
+fraction [1,4,8,4,9,3] = 0.148493
+\end{lstlisting}
+
+\smallskip\noindent \emph{Hint:} one of the two is naturally a \texttt{foldl} and the other a
+\texttt{foldr}. Then:
+\begin{enumerate}[(a)]
+\item Give types. The digits are integers and the fraction is not; which conversion function
+does the type checker force on you?
+\item Unfold each of your definitions on $[1,4,8]$, one step at a time.
+\item State what \texttt{integer} and \texttt{fraction} compute on $[d_1,\dots,d_k]$ as sums of
+powers of ten, and prove both. For \texttt{integer} use Ex.~\ref{gap:initlast}(b).
+\item Express \texttt{integer} as a \texttt{foldr} applied to the reversed list
+(Ex.~\ref{gap:foldlrev}). A \texttt{foldr} on the list itself is Ex.~\ref{gap:tupling}(c).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Processing lists (\S1.2)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:head}
+With \texttt{head} defined as a \texttt{foldr} (below): (a) unfold \lstinline|head [1,2,3]| step
+by step; (b) what is \lstinline|head []|? (c) Evaluate \lstinline|foldr (\x y -> x) 0 [1..]|.
+\end{warmup}
+\begin{warmup}\label{wu:concat12}
+For \lstinline|xss = [[1,2,3],[4],[5]]| write \lstinline|concat1 xss| and \lstinline|concat2 xss|
+as fully bracketed expressions in \lstinline|++|. Count the steps of \lstinline|++| that each
+needs for complete evaluation ($xs\cat ys$ takes $\fn{length}\,xs+1$ steps).
+\end{warmup}
+\begin{warmup}\label{wu:scanl}
+Evaluate.
+(a) \lstinline|scanl (+) 0 [1,2,3,4]|\quad
+(b) \lstinline|scanl (flip (:)) [] "abc"|\quad
+(c) \lstinline|take 4 (scanl (*) 1 [1..])|\quad
+(d) \lstinline|scanl max 0 [3,1,4,1,5]|
+\end{warmup}
+\begin{warmup}\label{wu:inits}
+Evaluate \lstinline|inits [1,2,3]|, \lstinline|tails [1,2,3]|,
+\lstinline|map (foldl (+) 0) (inits [1,2,3])| and \lstinline|map sum (tails [1,2,3])|. How many
+additions does each of the last two perform, with \texttt{sum} and the folds as defined in these
+notes?
+\end{warmup}
+\begin{warmup}\label{wu:takedrop}
+Evaluate the following, where \texttt{dropWhileEnd} drops the longest suffix all of whose
+elements satisfy the test.
+\begin{enumerate}[(a),nosep]
+\item \lstinline|takeWhile even [2,4,5,6]|
+\item \lstinline|dropWhile even [2,4,5,6]|
+\item \lstinline|dropWhileEnd even [1,4,3,6,2,4]|
+\item \lstinline|dropWhileEnd even [2,4]|
+\end{enumerate}
+\end{warmup}
+\end{warmups}
+
+The section is about the \emph{direction} in which a list is processed. Its starting point is
+that \texttt{foldr}, although ``conceptually from right to left'', need not look at the whole
+list.
+
+\begin{defn}{Definition (head as a foldr)}
+``Though a little strange'', the following definition is correct.
+\begin{lstlisting}
+head :: [a] -> a
+head = foldr (<<) undefined where x << y = x
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (this head is correct and takes constant time)}
+$\fn{head}\,(x\cons xs)=x$, and the evaluation is abandoned after the first element.
+\end{result}
+\begin{outline}
+\begin{calc}
+ & \fn{head}\,(x\cons xs)
+\step{definition of \texttt{head}}
+ \fn{foldr}\,(\ll)\,\bot\,(x\cons xs)
+\step{definition of \texttt{foldr}}
+ x\ll\fn{foldr}\,(\ll)\,\bot\,xs
+\step{definition of $\ll$}
+ x
+\end{calc}
+The last step is where laziness enters: evaluating $\ll$ does not require evaluating its second
+argument \gapref{gap:lazyfoldr}.
+\end{outline}
+
+\begin{gap}[A foldr that stops early]\label{gap:lazyfoldr}
+\begin{enumerate}[(a)]
+\item How many steps does the calculation above take, independently of $xs$? What would an
+\emph{eager} language, one that evaluates arguments before calling a function, do with
+$x\ll\fn{foldr}\,(\ll)\,\bot\,xs$ when $xs$ is finite, and when it is infinite?
+\item Check the calculation for $xs=\bot$ and for infinite $xs$. Is $\ll$ strict in its first
+argument? In its second?
+\item Define \lstinline|any :: (a -> Bool) -> [a] -> Bool| as a \texttt{foldr}, so that
+\lstinline|any (> 3) [1..]| terminates. Unfold that evaluation.
+\item State a condition on $f$ under which $\fn{foldr}\,f\,e\,(x\cons\bot)\ne\bot$ is possible,
+and show that for strict-in-the-second-argument $f$ it is not: then
+$\fn{foldr}\,f\,e\,xs=\bot$ for every partial list $xs$, hence for every infinite one.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[takeWhile as a foldr]\label{gap:takewhile}
+\textbf{(= Exercise~1.7 of the book.)} The function \texttt{takeWhile} returns the longest
+initial segment of a list all of whose elements satisfy a given test. Moreover, its running time
+is proportional to the length of the result, not the length of the input. Express
+\texttt{takeWhile} as an instance of \texttt{foldr}, thereby demonstrating once again that a
+\texttt{foldr} need not process the whole of its argument before terminating.
+
+\smallskip\noindent Then:
+\begin{enumerate}[(a)]
+\item Prove that your fold equals the recursive \texttt{takeWhile} of the standing assumptions on
+all finite lists.
+\item Unfold your fold on \lstinline|[2,3,4,5]| with the test \texttt{even}. At which step is
+the rest of the list dropped, and why is it never evaluated?
+\item What does your fold return on \lstinline|[2,4..]| with the test \lstinline|(< 7)|?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[dropWhileEnd as a foldr]\label{gap:dropwhileend}
+\textbf{(= Exercise~1.8 of the book.)} The \texttt{Data.List} library contains a function
+\texttt{dropWhileEnd} which drops the longest suffix of a list all of whose elements satisfy a
+given Boolean test. For example
+\begin{lstlisting}
+dropWhileEnd even [1,4,3,6,2,4] = [1,4,3]
+\end{lstlisting}
+Define \texttt{dropWhileEnd} as an instance of \texttt{foldr}.
+
+\smallskip\noindent \emph{Hint:} when may the element $x$ be dropped, given the already processed
+tail? Then:
+\begin{enumerate}[(a)]
+\item Unfold your definition on \lstinline|[1,4,3,6,2,4]|, innermost application first.
+\item Unlike \texttt{takeWhile}, this fold cannot stop early. Evaluate your definition on the
+infinite list \lstinline|1 : repeat 2| with the test \texttt{even}: which part of the result is
+produced before evaluation diverges?
+\item Can \texttt{dropWhile} be written as $\fn{foldr}\,f\,e$ with $f\,x$ depending only on the
+processed tail $\fn{dropWhile}\,p\,xs$? Compare \lstinline|[2,1,2]| and \lstinline|[2,2]|
+under the test \texttt{odd}: what does \texttt{dropWhile} return on the two lists, and on their
+tails? (The way out is in Ex.~\ref{gap:insertsfoldr}.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (concat1, concat2)}
+Two definitions of \texttt{concat}, for which the direction of travel matters.
+\begin{lstlisting}
+concat1, concat2 :: [[a]] -> [a]
+concat1 = foldr (++) []
+concat2 = foldl (++) []
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (the two agree on finite lists)}
+$\fn{concat}_1\,xss=\fn{concat}_2\,xss$ for all finite lists $xss$.
+\end{result}
+\noindent The book refers to its Exercise~1.10 \gapref{gap:duality}.
+
+\begin{gap}[When foldr and foldl agree]\label{gap:duality}
+\textbf{(= Exercise~1.10 of the book.)} Bearing the examples
+\begin{align*}
+\fn{foldr}\,(\oplus)\,e\,[x,y,z]&=x\oplus(y\oplus(z\oplus e))\\
+\fn{foldl}\,(\oplus)\,e\,[x,y,z]&=((e\oplus x)\oplus y)\oplus z
+\end{align*}
+in mind, under what simple conditions on $\oplus$ and $e$ do we have
+\[
+\fn{foldr}\,(\oplus)\,e\,xs=\fn{foldl}\,(\oplus)\,e\,xs
+\]
+for all finite lists $xs$?
+
+\smallskip\noindent Then prove it, and sharpen it:
+\begin{enumerate}[(a)]
+\item Prove that your conditions suffice. The direct induction fails; first prove a lemma about
+$\fn{foldl}\,(\oplus)\,(x\oplus y)\,xs$ for all $y$.
+\item Deduce the Claim about $\fn{concat}_1$ and $\fn{concat}_2$, citing
+Ex.~\ref{gap:append}. Deduce also that \lstinline|foldr (+) 0| and \lstinline|foldl (+) 0|
+agree on finite lists of integers.
+\item Show by example that neither of your conditions can simply be dropped: try
+\lstinline|(-)| with $e=0$, and \lstinline|(++)| with $e=[0]$.
+\item A more general statement, with two operators: if
+$(x\oplus y)\otimes z=x\oplus(y\otimes z)$ and $x\oplus e=e\otimes x$ for all $x,y,z$, then
+$\fn{foldr}\,(\oplus)\,e\,xs=\fn{foldl}\,(\otimes)\,e\,xs$ for all finite $xs$. Prove it (lemma:
+$x\oplus\fn{foldl}\,(\otimes)\,y\,xs=\fn{foldl}\,(\otimes)\,(x\oplus y)\,xs$). Recover
+the conclusion of Ex.~\ref{gap:length} as an instance.
+\item Does the equation of the exercise extend to infinite lists? Use Ex.~\ref{gap:foldlinf}.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (concat1 is potentially much more efficient than concat2)}
+Assembling piles of documents from left to right means lifting an ever bigger pile at each
+step; from right to left only one pile is picked up at each step. The precise running times are
+in Chapter~2.
+\end{result}
+\noindent The book argues by the picture only \gapref{gap:concatcost}.
+
+\begin{gap}[Counting the cost of the two concats]\label{gap:concatcost}
+Let $xss$ consist of $m$ finite lists of lengths $n_1,\dots,n_m$, with total length
+$N=n_1+\dots+n_m$. Count steps of $\cat$ for complete evaluation of the result.
+\begin{enumerate}[(a)]
+\item Show that $\fn{concat}_1\,xss$ takes $N+m$ steps.
+\item Show that $\fn{concat}_2\,xss$ takes $m+\sum_{i=1}^{m}(m-i)\,n_i$ steps. Check both
+formulas against Warm-up~\ref{wu:concat12}.
+\item Specialise to $n_i=n\ge1$ for all $i$: $m(n+1)$ against $m+n\,m(m-1)/2$. Compare the two
+for $m=1,2,3$ and for $m\ge4$. Where does $\fn{concat}_1$ waste steps when $m$ is small?
+\item Laziness: how many steps of $\cat$ are needed to obtain just the \emph{first element} of
+$\fn{concat}_1\,xss$ and of $\fn{concat}_2\,xss$, when the first list is nonempty?
+\item Which of the two makes sense on an infinite list of lists? What is
+\lstinline|take 3 (concat1 [[n] | n <- [1..]])|?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (paragraph problem; online and offline algorithms; informal)}
+The \emph{paragraph problem}: break a list of words into a list of lines so that the width of
+each line is at most a given bound. The natural left-to-right algorithm, adding words to the
+current line until no more fit, is a \emph{greedy} one; there are also non-greedy algorithms that
+process the words from right to left (Chapter~12).
+
+An \emph{online} algorithm processes a list without having the entire list available from the
+start; the list is regarded as a potentially infinite stream. An online algorithm for a stream
+must therefore also solve the problem for every prefix of the stream, which forces processing
+from left to right. An \emph{offline} algorithm is given the complete list and may process it in
+any order. The book's summary: these two examples apart, ``the direction of travel is often
+unimportant''.
+\end{defn}
+
+\begin{defn}{Definition (scanl)}
+The list of all intermediate values of a left fold.
+\begin{lstlisting}
+scanl :: (b -> a -> b) -> b -> [a] -> [b]
+scanl f e []     = [e]
+scanl f e (x:xs) = e : scanl f (f e x) xs
+\end{lstlisting}
+For example,
+\[
+\fn{scanl}\,(\oplus)\,e\,[x,y,z,\dots]=[e,\ e\oplus x,\ (e\oplus x)\oplus y,\
+((e\oplus x)\oplus y)\oplus z,\ \dots].
+\]
+Online algorithms can usually be defined in terms of \texttt{scanl}.
+\end{defn}
+
+\begin{result}{Claim (scanl works on infinite lists)}
+\texttt{scanl} can be applied to an infinite list, producing an infinite list as result.
+\end{result}
+\noindent Stated without argument \gapref{gap:scanonline}.
+
+\begin{defn}{Definition (inits, tails)}
+Not defined in the book's text, but needed for its Exercise~1.12.
+\begin{lstlisting}
+inits, tails :: [a] -> [[a]]
+inits []     = [[]]
+inits (x:xs) = [] : map (x:) (inits xs)
+tails []     = [[]]
+tails (x:xs) = (x:xs) : tails xs
+\end{lstlisting}
+\texttt{inits} returns the prefixes of a list in order of increasing length, \texttt{tails} the
+suffixes in order of decreasing length.
+\end{defn}
+
+\begin{gap}[scanl is online]\label{gap:scanonline}
+\begin{enumerate}[(a)]
+\item Show that the first $k+1$ elements of $\fn{scanl}\,f\,e\,xs$ are produced after inspecting
+only the first $k$ elements of $xs$: prove
+\[
+\fn{take}\,(k+1)\,(\fn{scanl}\,f\,e\,xs)=\fn{scanl}\,f\,e\,(\fn{take}\,k\,xs)
+\]
+for all $k\ge0$, all $e$ and all finite or infinite $xs$, by induction on $k$. (Take
+$\fn{take}\,0\,xs=\nil$, $\fn{take}\,(k+1)\,\nil=\nil$ and
+$\fn{take}\,(k+1)\,(x\cons xs)=x\cons\fn{take}\,k\,xs$.)
+\item Deduce the Claim: every element of the result is produced after finitely many steps.
+\item Prove $\fn{last}\,(\fn{scanl}\,f\,e\,xs)=\fn{foldl}\,f\,e\,xs$ for finite $xs$. So a
+\texttt{foldl} is the offline reading of a \texttt{scanl}.
+\item Show that $\fn{length}\,(\fn{inits}\,xs)=\fn{length}\,(\fn{tails}\,xs)=\fn{length}\,xs+1$
+for finite $xs$, and that $\fn{inits}$ produces its first $k+1$ elements from the first $k$
+elements of an infinite list.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Scan Lemma]\label{gap:scanlemma}
+\textbf{(= Exercise~1.12 of the book.)} Complete the right-hand sides of
+\begin{align*}
+\fn{map}\,(\fn{foldl}\,f\,e)\cdot\fn{inits}&=\ ????\\
+\fn{map}\,(\fn{foldr}\,f\,e)\cdot\fn{tails}&=\ ????
+\end{align*}
+
+\smallskip\noindent \emph{Hint:} the first right-hand side is a function of this section; the
+second is its dual, a Prelude function that you should define yourself in (b). Then:
+\begin{enumerate}[(a)]
+\item Prove the first equation on finite lists by induction, for all $e$. You need
+$\fn{map}\,g\cdot\fn{map}\,h=\fn{map}\,(g\cdot h)$ (proved in Ex.~\ref{gap:threelaws}, which
+does not depend on this exercise) and the fact
+$\fn{foldl}\,f\,e\cdot(x\cons)=\fn{foldl}\,f\,(f\,e\,x)$.
+\item Define the dual function by recursion so that it applies $f$ once per list element. Its
+clause for $x\cons xs$ needs the head of the result for $xs$. Prove the second equation on
+finite lists.
+\item Count applications of $f$ on a list of length $n$: show that each left-hand side makes
+$n(n+1)/2$ and each right-hand side $n$.
+\item The first equation also holds on infinite lists: explain, with
+Ex.~\ref{gap:scanonline}, why both sides produce their first $k+1$ elements from the first $k$
+elements of the input. What does the left-hand side of the second equation return on an
+infinite list when $f$ is strict in its second argument?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Inductive and recursive definitions (\S1.3)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:inserts}
+Unfold \lstinline|inserts 0 [1,2]| with the definition below, down to a list of lists.
+\end{warmup}
+\begin{warmup}\label{wu:perms1}
+Compute \lstinline|perms1 [3]|, \lstinline|perms1 [2,3]| and \lstinline|perms1 [1,2,3]|, keeping
+the order of the results.
+\end{warmup}
+\begin{warmup}\label{wu:perms2}
+Compute \lstinline|picks [1,2,3]| and \lstinline|perms2 [1,2,3]|, keeping the order. In what
+order does \texttt{perms2} list the permutations of an increasing list?
+\end{warmup}
+\begin{warmup}\label{wu:until}
+Evaluate (a) \lstinline|until (> 100) (* 2) 1|, and say how often \lstinline|(* 2)| is applied;
+(b) \lstinline|while (< 100) (* 2) 1|;
+(c) \lstinline|until (\(a,b) -> b == 0) (\(a,b) -> (b, a `mod` b)) (12,18)|.
+\end{warmup}
+\begin{warmup}\label{wu:types3}
+Give the types of (a) \lstinline|concatMap . inserts|; (b) the local function \texttt{subperms}
+in the second definition of \texttt{perms2}; (c) \lstinline|until (not . p)|, given
+\lstinline|p :: a -> Bool|.
+\end{warmup}
+\begin{warmup}\label{wu:concatmap}
+Evaluate \lstinline|concatMap (\x -> [x,x]) [1,2,3]| and
+\lstinline|concatMap (inserts 1) [[2],[]]|.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (structural recursion; inductive definition)}
+\texttt{map}, \texttt{filter} and \texttt{foldr} use \emph{structural recursion}: the recursion
+follows the structure of lists built from $\nil$ and $(\cons)$. There is one clause for the
+empty list and a recursive clause for $x\cons xs$ in terms of the value of the function for
+$xs$. The book calls such definitions \emph{inductive definitions}. A definition whose recursive
+calls are on other arguments is merely \emph{recursive}.
+\end{defn}
+
+\begin{result}{Claim (most inductive definitions are instances of foldr)}
+Most inductive definitions can be expressed as instances of \texttt{foldr}. For example, both
+\texttt{map} and \texttt{filter} can be so expressed.
+\end{result}
+\noindent The book leaves the examples to its Exercise~1.5 \gapref{gap:mapfilterfoldr}. It does
+not say how to recognise an instance of \texttt{foldr}; the next law does.
+
+\begin{result}{Law (characterisation of foldr; not stated in the book)}
+For a function $h$ on lists, $h\,xs=\fn{foldr}\,f\,e\,xs$ for all finite lists $xs$ if and only
+if
+\[
+h\,\nil=e\qquad\text{and}\qquad h\,(x\cons xs)=f\,x\,(h\,xs)\quad\text{for all $x$ and finite $xs$.}
+\]
+\end{result}
+
+\begin{remark}
+This is how every ``express \dots\ as an instance of \texttt{foldr}'' exercise is solved: write
+the two clauses of $h$, and read off $e$ and $f$. The catch is that $f\,x$ may use only the
+\emph{value} $h\,xs$, not $xs$ itself. The fusion law of \S1.4 is the same idea applied to
+$h\cdot\fn{foldr}\,f'\,e'$.
+\end{remark}
+
+\begin{gap}[map and filter as folds]\label{gap:mapfilterfoldr}
+\textbf{(= Exercise~1.5 of the book.)} Express both \texttt{map} and \texttt{filter} as an
+instance of \texttt{foldr}.
+
+\smallskip\noindent Then:
+\begin{enumerate}[(a)]
+\item Prove the Law above: ``if'' by induction on $xs$, ``only if'' by the definition of
+\texttt{foldr}.
+\item Use it to justify your two answers, and to show
+$\fn{length}=\fn{foldr}\,(\lambda x\,n\to n+1)\,0$ for the recursive definition
+$\fn{length}\,\nil=0$, $\fn{length}\,(x\cons xs)=1+\fn{length}\,xs$.
+\item Write $(\cat ys)$, \texttt{concat}, \texttt{sum} and \texttt{inits} as instances of
+\texttt{foldr}. For \texttt{inits}, what is $f$?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (perms1, inserts)}
+An inductive definition of the function that returns all permutations of a list:
+\begin{lstlisting}
+perms1 :: [a] -> [[a]]
+perms1 []     = [[]]
+perms1 (x:xs) = [zs | ys <- perms1 xs, zs <- inserts x ys]
+
+inserts :: a -> [a] -> [[a]]
+inserts x []     = [[x]]
+inserts x (y:ys) = (x:y:ys) : map (y:) (inserts x ys)
+\end{lstlisting}
+The permutations of a nonempty list are obtained by taking each permutation of the tail and
+returning all the ways in which the first element can be inserted. For example,
+\lstinline|inserts 1 [2,3] = [[1,2,3],[2,1,3],[2,3,1]]|.
+\end{defn}
+
+\begin{defn}{Definition (concatMap)}
+Map a list-valued function over a list and concatenate the results.
+\begin{lstlisting}
+concatMap :: (a -> [b]) -> [a] -> [b]
+concatMap f = concat . map f
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (perms1 as a foldr)}
+Another way to define \texttt{perms1} is by a \texttt{foldr}:
+\begin{lstlisting}
+perms1 = foldr step [[]] where step x xss = concatMap (inserts x) xss
+\end{lstlisting}
+and, since $\fn{step}\,x\,xss=(\fn{concatMap}\cdot\fn{inserts})\,x\,xss$,
+\[
+\fn{perms}_1=\fn{foldr}\,(\fn{concatMap}\cdot\fn{inserts})\,[\nil].
+\]
+\end{result}
+\begin{outline}
+The book asserts the first form \gapref{gap:perms1foldr} and observes the second. The idiom
+$\fn{foldr}\,(\fn{concatMap}\cdot\fn{steps})\,e$ is used frequently in later chapters, for
+various $\fn{steps}$ and $e$.
+\end{outline}
+
+\begin{gap}[From the comprehension to the fold]\label{gap:perms1foldr}
+\begin{enumerate}[(a)]
+\item Using the translation of comprehensions in the standing assumptions, show that
+$[\,zs\mid ys\leftarrow\fn{perms}_1\,xs,\ zs\leftarrow\fn{inserts}\,x\,ys\,]
+=\fn{concatMap}\,(\fn{inserts}\,x)\,(\fn{perms}_1\,xs)$. You need $\fn{map}\,\fn{id}=\fn{id}$;
+prove it.
+\item Conclude $\fn{perms}_1=\fn{foldr}\,\fn{step}\,[\nil]$ on finite lists by the
+characterisation of \texttt{foldr}.
+\item Verify $\fn{step}\,x\,xss=(\fn{concatMap}\cdot\fn{inserts})\,x\,xss$ by unfolding
+composition, and say which rule lets you then drop $x$ and $xss$ from both sides.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Counting what perms1 produces]\label{gap:perms1count}
+The book never checks that \texttt{perms1} returns permutations. Prove, for finite lists:
+\begin{enumerate}[(a)]
+\item $\fn{inserts}\,x\,ys$ has $\fn{length}\,ys+1$ elements, each of length
+$\fn{length}\,ys+1$.
+\item $\fn{length}\,(\fn{concat}\,xss)=\fn{sum}\,(\fn{map}\,\fn{length}\,xss)$.
+\item If $xs$ has length $n$, then $\fn{perms}_1\,xs$ has $n!$ elements, each of length $n$.
+(Prove both parts in one induction.)
+\item $\fn{head}\,(\fn{inserts}\,x\,ys)=x\cons ys$, and hence
+$\fn{head}\,(\fn{perms}_1\,xs)=xs$.
+\item The elements of $\fn{inserts}\,x\,ys$ are exactly the results of putting $x$ into $ys$ at
+each of the $\fn{length}\,ys+1$ positions: prove
+\[
+\fn{inserts}\,x\,ys=\fn{zipWith}\,(\lambda us\ vs\to us\cat x\cons vs)\,(\fn{inits}\,ys)\,
+(\fn{tails}\,ys).
+\]
+Two lemmas, each by induction, do the work:
+\begin{align*}
+\fn{zipWith}\,g\,(\fn{map}\,h\,us)\,vs&=\fn{zipWith}\,(g\cdot h)\,us\,vs,\\
+\fn{map}\,k\,(\fn{zipWith}\,g\,us\,vs)&=\fn{zipWith}\,(\lambda u\,v\to k\,(g\,u\,v))\,us\,vs.
+\end{align*}
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[inserts as a foldr]\label{gap:insertsfoldr}
+\textbf{(= Exercise~1.14 of the book.)} Can the function \texttt{inserts} associated with the
+inductive definition of \texttt{perms1} be expressed as an instance of \texttt{foldr}?
+
+\smallskip\noindent \emph{Hint:} the clause for $y\cons ys$ mentions $ys$ itself and not only
+$\fn{inserts}\,x\,ys$; can $ys$ be recovered from $\fn{inserts}\,x\,ys$? Then:
+\begin{enumerate}[(a)]
+\item Prove your answer correct with the characterisation of \texttt{foldr}, citing the fact
+from Ex.~\ref{gap:perms1count} that you rely on.
+\item The same obstacle arose for \texttt{dropWhile} in Ex.~\ref{gap:dropwhileend}(c), where
+$xs$ can \emph{not} be recovered from $\fn{dropWhile}\,p\,xs$. The general way out: if
+$h\,(x\cons xs)=g\,x\,xs\,(h\,xs)$, then $k\,xs=(h\,xs,xs)$ is a \texttt{foldr}. Give its $f$
+and $e$, and write \texttt{dropWhile} as \lstinline|fst . foldr f e|. This is \emph{tupling},
+the subject of \S1.5.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (perms2, picks)}
+A way of generating permutations that is recursive rather than inductive:
+\begin{lstlisting}
+perms2 :: [a] -> [[a]]
+perms2 [] = [[]]
+perms2 xs = [x:zs | (x,ys) <- picks xs, zs <- perms2 ys]
+
+picks :: [a] -> [(a,[a])]
+picks []     = []
+picks (x:xs) = (x,xs) : [(y,x:ys) | (y,ys) <- picks xs]
+\end{lstlisting}
+\texttt{picks} picks an element from a list in all possible ways, returning both the element and
+what remains. \texttt{perms2} picks an arbitrary element of a nonempty list as first element and
+follows it with a permutation of the rest.
+\end{defn}
+
+\begin{result}{Claim (perms2 without the comprehension)}
+An equivalent definition is
+\begin{lstlisting}
+perms2 [] = [[]]
+perms2 xs = concatMap subperms (picks xs)
+            where subperms (x,ys) = map (x:) (perms2 ys)
+\end{lstlisting}
+This form helps with equational reasoning and with the analysis of the running time (both
+\texttt{perms1} and \texttt{perms2} return in Chapter~2).
+\end{result}
+\noindent The equivalence is asserted \gapref{gap:perms2}.
+
+\begin{gap}[picks and perms2]\label{gap:perms2}
+\begin{enumerate}[(a)]
+\item Derive the second form of \texttt{perms2} from the first by the translation of
+comprehensions (with the pattern $(x,ys)$).
+\item Prove for finite $xs$ of length $n$: $\fn{picks}\,xs$ has $n$ elements;
+$\fn{map}\,\fn{fst}\,(\fn{picks}\,xs)=xs$; and every second component has length $n-1$.
+\item Why is \texttt{perms2} not an inductive definition in the book's sense? What replaces
+structural induction in a proof that $\fn{perms}_2\,xs$ terminates and has $n!$ elements of
+length $n$? Give that proof.
+\item Is the clause \lstinline|perms2 [] = [[]]| necessary? What would \texttt{perms2} return on
+$\nil$, on a singleton, and on any list, without it? What goes wrong if the two clauses are
+written in the other order?
+\item Is \texttt{picks} itself inductive? Write it as a \texttt{foldr} if you can; compare
+Ex.~\ref{gap:insertsfoldr}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A third definition of permutations]\label{gap:perms3}
+\textbf{(= Exercise~1.15 of the book.)} Give a definition of \texttt{remove} for which
+\begin{lstlisting}
+perms3 [] = [[]]
+perms3 xs = [x:ys | x <- xs, ys <- perms3 (remove x xs)]
+\end{lstlisting}
+computes the permutations of a list. Is the first clause necessary? What is the type of
+\texttt{perms3}, and can one generate the permutations of a list of functions with this
+definition?
+
+\smallskip\noindent Then: (a) compute \lstinline|perms3 [1,1]| and \lstinline|perms2 [1,1]| with
+your \texttt{remove}; (b) what would \texttt{perms3} compute on \lstinline|[1,1,2]| if
+\texttt{remove} deleted \emph{every} occurrence of the element? (c) Give the types of
+\texttt{perms1} and \texttt{perms2} for comparison.
+\end{gap}
+
+\begin{result}{Claim (different definitions lead to different algorithms)}
+The inductive or recursive style of the definitions of basic combinatorial functions, such as
+permutations, partitions or subsequences, leads to different kinds of final algorithm:
+divide-and-conquer algorithms are usually recursive, greedy and thinning algorithms usually
+inductive. The inductive \texttt{perms1} leads to Insertion sort, the recursive \texttt{perms2}
+to Selection sort (Part Three). ``Different solutions for problems arise simply because there
+are different but equally clear definitions of one or more of the basic functions describing the
+solution.''
+\end{result}
+\noindent A statement of method, taken up in Part Three; see the deferred claims.
+
+\begin{defn}{Definition (until, while)}
+Loops can be defined and used in Haskell too, by recursion.
+\begin{lstlisting}
+until :: (a -> Bool) -> (a -> a) -> a -> a
+until p f x = if p x then x else until p f (f x)
+
+while p = until (not . p)
+\end{lstlisting}
+\texttt{until} repeatedly applies a function to a value until the result satisfies a condition.
+\end{defn}
+
+\begin{gap}[What until computes]\label{gap:until}
+Write $f^k$ for the $k$-fold composition of $f$, with $f^0=\fn{id}$.
+\begin{enumerate}[(a)]
+\item Prove by induction on $k$: if $k$ is the least number with $p\,(f^k\,x)$ true, and
+$p\,(f^j\,x)$ is false (not $\bot$) for $j<k$, then $\fn{until}\,p\,f\,x=f^k\,x$, after exactly
+$k$ applications of $f$.
+\item What is $\fn{until}\,p\,f\,x$ if no such $k$ exists? Why is \texttt{until} recursive but
+not inductive?
+\item Give the type of \texttt{while} and describe $\fn{while}\,p\,f\,x$ in the manner of (a).
+\item Prove $\fn{until}\,p\,f\cdot\fn{until}\,p\,f=\fn{until}\,p\,f$ on arguments where the
+left-hand side is defined.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A for-loop]\label{gap:apply}
+\textbf{(= Exercise~1.13 of the book.)} Define the function
+\begin{lstlisting}
+apply :: Nat -> (a -> a) -> a -> a
+\end{lstlisting}
+that applies a function a specified number of times to a value.
+
+\smallskip\noindent Then:
+\begin{enumerate}[(a)]
+\item There are two natural recursive definitions, one composing $f$ on the left of the
+recursive call and one on the right. Write both and prove them equal for all $n\ge0$. Which
+property of composition does the proof use, and where is induction needed?
+\item Prove $\fn{apply}\,(m+n)\,f=\fn{apply}\,m\,f\cdot\fn{apply}\,n\,f$.
+\item Show $\fn{apply}\,n\,f=\fn{foldr}\,(\cdot)\,\fn{id}\,(\fn{replicate}\,n\,f)$.
+\item What does your definition do for $n<0$? (\texttt{Nat} is only a synonym.)
+\item Restate Ex.~\ref{gap:until}(a) with \texttt{apply}.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Fusion (\S1.4)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:foldrmap}
+Check $\fn{foldr}\,f\,e\cdot\fn{map}\,g=\fn{foldr}\,(f\cdot g)\,e$ on \lstinline|[1,2,3]| with
+\lstinline|f = (+)|, \lstinline|e = 0|, \lstinline|g = (* 2)|. First write $(f\cdot g)\,x\,y$ as
+an arithmetic expression.
+\end{warmup}
+\begin{warmup}\label{wu:foldrappend}
+Evaluate both sides of $\fn{foldr}\,f\,e\,(xs\cat ys)=\fn{foldr}\,f\,(\fn{foldr}\,f\,e\,ys)\,xs$
+for \lstinline|f = (-)|, \lstinline|e = 0|, \lstinline|xs = [5,3]|, \lstinline|ys = [2,1]|.
+\end{warmup}
+\begin{warmup}\label{wu:foldrconcat}
+Evaluate both sides of
+$\fn{foldr}\,f\,e\cdot\fn{concat}=\fn{foldr}\,(\fn{flip}\,(\fn{foldr}\,f))\,e$ on
+\lstinline|[[5,3],[],[2,1]]| with \lstinline|f = (-)|, \lstinline|e = 0|.
+\end{warmup}
+\begin{warmup}\label{wu:fusioncond}
+For \lstinline|f = (+)| on integers, find $g$ with $h\,(f\,x\,y)=g\,x\,(h\,y)$ for all $x,y$, or
+show that there is none:
+(a) \lstinline|h = (* 2)|;\quad (b) \lstinline|h = (+ 1)|;\quad (c) \lstinline|h = even|;\quad
+(d) \lstinline|h = (> 0)|.
+In (a)--(c) write $h\cdot\fn{foldr}\,(+)\,0$ as a single \texttt{foldr} and check it on
+\lstinline|[1,2,3]|.
+\end{warmup}
+\begin{warmup}\label{wu:pointfree}
+(a) Write \lstinline|\xs -> sum (map (* 2) (filter even xs))| in point-free form.
+(b) With \lstinline|replace x = if even x then x else 0| and \lstinline|f x y = 2*x + y|,
+evaluate \lstinline|replace 3|, \lstinline|replace 4|, \lstinline|foldr f 0 [1,2,3]| and
+\lstinline|replace (foldr f 0 [1,2,3])|.
+\end{warmup}
+\begin{warmup}\label{wu:types4}
+Given \lstinline|f :: a -> b -> b| and \lstinline|e :: b|, give the types of
+\lstinline|flip (foldr f)| and \lstinline|foldr (flip (foldr f)) e|.
+\end{warmup}
+\end{warmups}
+
+``The most powerful technique for constructing efficient algorithms lies in our ability to fuse
+two computations together into one computation.''
+
+\begin{result}{Law (three simple fusion laws)}
+\begin{align*}
+\fn{map}\,f\cdot\fn{map}\,g&=\fn{map}\,(f\cdot g)\\
+\fn{concatMap}\,f\cdot\fn{map}\,g&=\fn{concatMap}\,(f\cdot g)\\
+\fn{foldr}\,f\,e\cdot\fn{map}\,g&=\fn{foldr}\,(f\cdot g)\,e
+\end{align*}
+\end{result}
+\begin{outline}
+None is proved. The book reads the first as replacing two traversals by one, says the second
+``is an instance of the first one'', and calls the third ``yet another example'' of the same
+\gapref{gap:threelaws}.
+\end{outline}
+
+\begin{result}{Law (fusion for foldr; the master rule)}
+\[
+h\,(\fn{foldr}\,f\,e\,xs)=\fn{foldr}\,g\,(h\,e)\,xs
+\]
+for all finite lists $xs$, provided
+\[
+h\,(f\,x\,y)=g\,x\,(h\,y)\qquad\text{for all $x$ and $y$.}
+\]
+The proviso is the \emph{fusion condition}. In point-free form:
+$h\cdot\fn{foldr}\,f\,e=\fn{foldr}\,g\,(h\,e)$ over finite lists.
+\end{result}
+\begin{outline}
+Induction on the structure of the list. Base case:
+\begin{calc}
+ & h\,(\fn{foldr}\,f\,e\,\nil)
+\step{definition of \texttt{foldr}}
+ h\,e
+\step{definition of \texttt{foldr}}
+ \fn{foldr}\,g\,(h\,e)\,\nil
+\end{calc}
+Induction step:
+\begin{calc}
+ & h\,(\fn{foldr}\,f\,e\,(x\cons xs))
+\step{definition of \texttt{foldr}}
+ h\,(f\,x\,(\fn{foldr}\,f\,e\,xs))
+\step{fusion condition}
+ g\,x\,(h\,(\fn{foldr}\,f\,e\,xs))
+\step{induction}
+ g\,x\,(\fn{foldr}\,g\,(h\,e)\,xs)
+\step{definition of \texttt{foldr}}
+ \fn{foldr}\,g\,(h\,e)\,(x\cons xs)
+\end{calc}
+The book adds: ``Without one extra proviso, the restriction to finite lists is necessary (see the
+exercises)'' \gapref{gap:fusionaudit}. The fusion condition is used at one value of $y$ only, a
+point taken up in Ex.~\ref{gap:contextfusion}.
+\end{outline}
+
+\begin{gap}[Auditing the proof; fusion over all lists]\label{gap:fusionaudit}
+\textbf{(= Exercise~1.16 of the book.)} What extra condition is needed for the fusion law of
+\texttt{foldr} to be valid over all lists, finite and infinite?
+
+\smallskip\noindent Around it:
+\begin{enumerate}[(a)]
+\item In the proof above, give the types of $h$, $f$, $g$, $e$ that make both sides well typed.
+Which step would fail for a list that is not finite, or rather: which case of an induction over
+partial lists is missing?
+\item Prove the law for all partial lists under your extra condition, and conclude that it holds
+for infinite lists.
+\item Show that the extra condition cannot be dropped: find $h$, $f$, $e$, $g$ that satisfy the
+fusion condition and for which the two sides differ on every infinite list. \emph{Hint:} try a
+constant function $h$.
+\item Is $h=\fn{foldr}\,f'\,e'$ strict? Is $h=\fn{map}\,k$? Is $h=(\fn{const}\,0)$? Is
+$h=(1\,+)$ on \texttt{Int}?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The three simple laws]\label{gap:threelaws}
+\begin{enumerate}[(a)]
+\item Prove $\fn{map}\,f\,(\fn{map}\,g\,xs)=\fn{map}\,(f\cdot g)\,xs$ directly, by induction
+over finite lists, and check the case $xs=\bot$, so that the law holds for all lists.
+\item Prove it again from the fusion law: write $\fn{map}\,g$ as a \texttt{foldr}
+(Ex.~\ref{gap:mapfilterfoldr}), take $h=\fn{map}\,f$, verify the fusion condition, and recognise
+the resulting fold.
+\item Show that the second law is an instance of the first, as the book says: unfold
+\texttt{concatMap} and use associativity of composition.
+\item Prove the third law from the fusion law with $h=\fn{foldr}\,f\,e$. What are the fusion
+condition and $h\,\nil$?
+\item Read the third law from right to left to split each of these folds into a \texttt{map}
+followed by a simpler fold:
+\begin{lstlisting}
+foldr (\x n -> n + 1) 0
+foldr (\x s -> x*x + s) 0
+\end{lstlisting}
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Law (foldr over an append)}
+\[
+\fn{foldr}\,f\,e\,(xs\cat ys)=\fn{foldr}\,f\,(\fn{foldr}\,f\,e\,ys)\,xs.
+\]
+\end{result}
+\noindent The book poses this as a puzzle and then states the answer without deriving it
+\gapref{gap:foldrappend}.
+
+\begin{gap}[Deriving the append law]\label{gap:foldrappend}
+\begin{enumerate}[(a)]
+\item Derive the law from the fusion law: by Ex.~\ref{gap:foldrcons},
+$xs\cat ys=\fn{foldr}\,(\cons)\,ys\,xs$. Take $h=\fn{foldr}\,f\,e$. What is the fusion
+condition, what is $g$, and what is $h\,ys$?
+\item Prove the law again by direct induction on $xs$, and extend it to all lists $xs$.
+\item State and prove the corresponding law for $\fn{foldl}\,f\,e\,(xs\cat ys)$.
+\item Use the law to give a second proof of Ex.~\ref{gap:foldlrev}(a).
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Law (foldr after concat)}
+\[
+\fn{foldr}\,f\,e\cdot\fn{concat}=\fn{foldr}\,(\fn{flip}\,(\fn{foldr}\,f))\,e
+\]
+over finite lists. The book remarks at the end of the section that this particular equation is
+in fact true for all lists, infinite as well as finite.
+\end{result}
+\begin{outline}
+We have $\fn{concat}=\fn{foldr}\,(\cat)\,\nil$, so by the fusion law
+\[
+h\,(\fn{foldr}\,(\cat)\,\nil\,xss)=\fn{foldr}\,g\,(h\,\nil)\,xss
+\qquad\text{provided}\qquad h\,(xs\cat ys)=g\,xs\,(h\,ys).
+\]
+Here $h=\fn{foldr}\,f\,e$, and the append law shows that the fusion condition is satisfied by
+$g=\fn{flip}\,(\fn{foldr}\,f)$ \gapref{gap:foldrconcat}.
+\end{outline}
+
+\begin{gap}[Checking the concat law]\label{gap:foldrconcat}
+\begin{enumerate}[(a)]
+\item Verify the two things the outline leaves out: $h\,\nil=e$, and
+$\fn{flip}\,(\fn{foldr}\,f)\,xs\,(h\,ys)=\fn{foldr}\,f\,(\fn{foldr}\,f\,e\,ys)\,xs$.
+\item Rewrite the right-hand side of the law with a lambda expression in place of \texttt{flip}.
+\item Instantiate: write $\fn{sum}\cdot\fn{concat}$ and $\fn{length}\cdot\fn{concat}$ as single
+folds over the list of lists. Do the same for $\fn{map}\,k\cdot\fn{concat}$ and simplify the
+inner fold.
+\item Justify the book's remark that the law holds for all lists: check the extra condition of
+Ex.~\ref{gap:fusionaudit} for this $h$, and check that the append law holds for all lists $xs$
+(Ex.~\ref{gap:foldrappend}(b)).
+\item Solve the same puzzle for \texttt{foldl}: complete
+$\fn{foldl}\,f\,e\cdot\fn{concat}=\fn{foldl}\,(\,?\,)\,e$ and prove it with
+Ex.~\ref{gap:foldrappend}(c), by induction for all $e$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A fold after a filter]\label{gap:filterfusion}
+\textbf{(= Exercise~1.6 of the book.)} Express $\fn{foldr}\,f\,e\cdot\fn{filter}\,p$ as an
+instance of \texttt{foldr}.
+
+\smallskip\noindent Then:
+\begin{enumerate}[(a)]
+\item Derive your answer by the fusion law from \texttt{filter} written as a \texttt{foldr}
+(Ex.~\ref{gap:mapfilterfoldr}). State the fusion condition and verify it by cases on $p\,x$.
+\item Specialise to $\fn{length}\cdot\fn{filter}\,p$ and to $\fn{sum}\cdot\fn{filter}\,p$.
+\item Prove $\fn{filter}\,p\cdot\fn{map}\,f=\fn{map}\,f\cdot\fn{filter}\,(p\cdot f)$ by fusing
+\emph{both} sides to the same \texttt{foldr}.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (point-wise and point-free reasoning)}
+A proof is at the \emph{point level} (\emph{point-wise}) when all functions are fully applied to
+their arguments, as in the proof of the fusion law. It is at the \emph{function level}
+(\emph{point-free}) when it uses functional composition as the basic combining form. The book
+prefers point-free reasoning when applicable, ``if only because there are fewer parentheses to
+write'', and therefore often writes $h\cdot\fn{foldr}\,f\,e=\fn{foldr}\,g\,(h\,e)$ without
+mentioning the list. Since the fusion law is true only for finite lists without an additional
+proviso, point-free equations often carry the rider ``for all finite lists'' or ``over finite
+lists''.
+\end{defn}
+
+\begin{result}{Claim (the book's example of a point-free proof)}
+$\fn{map}\,f\cdot\fn{filter}\,p\cdot\fn{concat}=\fn{concatMap}\,(\fn{map}\,f\cdot\fn{filter}\,p)$.
+\end{result}
+\begin{outline}
+\begin{calc}
+ & \fn{map}\,f\cdot\fn{filter}\,p\cdot\fn{concat}
+\step{distributing \texttt{filter} over \texttt{concat}}
+ \fn{map}\,f\cdot\fn{concat}\cdot\fn{map}\,(\fn{filter}\,p)
+\step{distributing \texttt{map} over \texttt{concat}}
+ \fn{concat}\cdot\fn{map}\,(\fn{map}\,f)\cdot\fn{map}\,(\fn{filter}\,p)
+\step{property of \texttt{map}}
+ \fn{concat}\cdot\fn{map}\,(\fn{map}\,f\cdot\fn{filter}\,p)
+\step{definition of \texttt{concatMap}}
+ \fn{concatMap}\,(\fn{map}\,f\cdot\fn{filter}\,p)
+\end{calc}
+The two distribution laws are used without statement or proof \gapref{gap:distribute}; the
+``property of \texttt{map}'' is the first of the three simple laws.
+\end{outline}
+
+\begin{gap}[Distributing over concat]\label{gap:distribute}
+\begin{enumerate}[(a)]
+\item State the two distribution laws used in the first two steps as equations between
+functions.
+\item Prove $\fn{map}\,f\cdot\fn{concat}=\fn{concat}\cdot\fn{map}\,(\fn{map}\,f)$: fuse
+$\fn{map}\,f$ with $\fn{concat}=\fn{foldr}\,(\cat)\,\nil$, using Ex.~\ref{gap:append}(b) for
+the fusion condition, and then split the resulting fold with the third simple law read from
+right to left.
+\item Prove the law for \texttt{filter} in the same way.
+\item In each step of the book's calculation, underline the subterm that is rewritten. Where is
+associativity of composition used silently?
+\item Write the common value of the two sides, applied to $xss$, as a list comprehension.
+\item No rider ``over finite lists'' is attached to this calculation. Check that it needs none:
+each law used holds for all lists.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Fusion drills]\label{gap:fusiondrills}
+In each part find $g$ from the fusion condition by calculation; do not guess and verify.
+\begin{enumerate}[(a)]
+\item $\fn{length}\cdot\fn{concat}=\fn{foldr}\,g\,0$, and hence
+$\fn{length}\cdot\fn{concat}=\fn{sum}\cdot\fn{map}\,\fn{length}$
+(compare Ex.~\ref{gap:perms1count}(b)).
+\item $(c\,\times)\cdot\fn{sum}=\fn{foldr}\,g\,0$. Which law of arithmetic is the fusion
+condition?
+\item $\fn{sum}\cdot\fn{map}\,k\cdot\fn{filter}\,p$ as a single \texttt{foldr}, by two fusions.
+\item $\fn{foldr}\,f\,e\cdot\fn{reverse}$ as a single \emph{left} fold (Ex.~\ref{gap:foldlrev}).
+\item Fusion can fail. Warm-up~\ref{wu:fusioncond}(d) shows that $(>0)\cdot\fn{sum}$ is not
+$\fn{foldr}\,g\,e$ obtained by fusing with $h=(>0)$. Is $(>0)\cdot\fn{sum}$ a \texttt{foldr} at
+all, for some other $g$ and $e$? (Use the characterisation of \texttt{foldr} in \S1.3 and two
+lists with equal value of $h$ on which consing the same $x$ gives different values.) What does
+this say about the predicate \texttt{steep} of Ex.~\ref{gap:steep}?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Context-sensitive fusion]\label{gap:contextfusion}
+\textbf{(= Exercise~1.17 of the book.)} As stated, the fusion law for \texttt{foldr} requires
+the proviso
+\[
+h\,(f\,x\,y)=g\,x\,(h\,y)
+\]
+for all $x$ and $y$. The proviso is actually too general. Can you spot what the necessary and
+sufficient fusion condition is? To help you, here is an example, admittedly a rather artificial
+one, where a more restricted version of the fusion condition is necessary. Define the function
+\texttt{replace} by
+\begin{lstlisting}
+replace x = if even x then x else 0
+\end{lstlisting}
+We claim that $\fn{replace}\cdot\fn{foldr}\,f\,0=\fn{foldr}\,f\,0$ on finite lists, where
+\begin{lstlisting}
+f :: Int -> Int -> Int
+f x y = 2 * x + y
+\end{lstlisting}
+Prove this fact by using the more restricted proviso.
+
+\smallskip\noindent \emph{Hint:} look at which values $y$ the induction step of the proof
+actually applies the fusion condition to. Then:
+\begin{enumerate}[(a)]
+\item Show that the original fusion condition, with $h=\fn{replace}$ and $g=f$, fails; give $x$
+and $y$.
+\item Prove that your restricted condition is sufficient (rerun the book's proof) and necessary
+(assume the conclusion for all finite lists and derive the condition).
+\item Which invariant of $\fn{foldr}\,f\,0\,xs$ does the proof of the claim need? Prove it.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Fusion for foldl]\label{gap:foldlfusion}
+\textbf{(= Exercise~1.18 of the book.)} We referred to the fusion rule of \texttt{foldr} as the
+master fusion rule, but there is another master rule, the fusion rule for \texttt{foldl}. What
+is this rule?
+
+\smallskip\noindent \emph{Hint:} as in Ex.~\ref{gap:length}, the induction does not go through
+for a fixed starting value. Then:
+\begin{enumerate}[(a)]
+\item Prove your rule for finite lists. Point to the step that would fail without the
+generalisation.
+\item With \texttt{integer} from Ex.~\ref{gap:digits} and $m>0$, fuse
+\lstinline|(`mod` m) . integer| into a single \texttt{foldl} whose intermediate values stay
+below $10m$. Which law of modular arithmetic is the fusion condition?
+\item Does the \texttt{foldl} rule need a strictness condition to hold on infinite lists?
+(Ex.~\ref{gap:foldlinf}.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Accumulating and tupling (\S1.5)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:collapse}
+With \texttt{collapse1} as defined below: (a) trace the calls of \texttt{help1} in the first
+expression, giving the value of \lstinline|sum xs| at each call; (b) what are the other three?
+\begin{lstlisting}
+collapse1 [[-1],[0,1],[5],[7]]
+collapse1 []
+collapse1 [[],[]]
+collapse1 [[0],[0]]
+\end{lstlisting}
+\end{warmup}
+\begin{warmup}\label{wu:labelsum}
+Compute the first two expressions. Then list the successive values of the first component $s$
+in the calls of \texttt{help2} for the third.
+\begin{lstlisting}
+labelsum [[-5,3],[-2],[-4],[-4,1]]
+cat (1,[2]) (3,[4,5])
+collapse2 [[-5,3],[-2],[-4],[-4,1]]
+\end{lstlisting}
+\end{warmup}
+\begin{warmup}\label{wu:accfun}
+Count the steps of \lstinline|++| needed for complete evaluation of
+\begin{lstlisting}
+((([] ++ [-5,3]) ++ [-2]) ++ [-4]) ++ [-4,1]
+[-5,3] ++ ([-2] ++ ([-4] ++ ([-4,1] ++ [])))
+\end{lstlisting}
+\end{warmup}
+\begin{warmup}\label{wu:steep}
+A list of numbers is \emph{steep} if each number is greater than the sum of the elements
+following it. Which of \lstinline|[8,4,2,1]|, \lstinline|[4,2,1,1]|, \lstinline|[]|,
+\lstinline|[0]|, \lstinline|[5,3,1]| are steep?
+\end{warmup}
+\begin{warmup}\label{wu:pairfold}
+Evaluate \lstinline|foldr (\x (s,n) -> (s + x, n + 1)) (0,0) [3,5,10]|.
+\end{warmup}
+\begin{warmup}\label{wu:revacc}
+Evaluate \lstinline|foldr (\x k -> k . (x:)) id [1,2,3] []|. First write the function that the
+\texttt{foldr} builds as a composition.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (collapse; specification)}
+Given a list $xss$ of lists of integers, \texttt{collapse} concatenates the shortest prefix of
+$xss$ whose total sum is positive; if no prefix has positive sum, the whole list is
+concatenated. For example,
+\begin{lstlisting}
+collapse [[1],[-3],[2,4]]    = [1]
+collapse [[-2,1],[-3],[2,4]] = [-2,1,-3,2,4]
+collapse [[-2,1],[3],[2,4]]  = [-2,1,3]
+\end{lstlisting}
+The book calls the example ``rather artificial''; it is a vehicle for the two techniques.
+\end{defn}
+
+\begin{defn}{Definition (collapse, first version: an accumulating parameter)}
+The simplest definition uses a helper function.
+\begin{lstlisting}
+collapse1 :: [[Int]] -> [Int]
+collapse1 xss = help1 [] xss
+
+help1 xs xss = if sum xs > 0 || null xss then xs
+               else help1 (xs ++ head xss) (tail xss)
+\end{lstlisting}
+The helper accumulates the required prefix in its first argument, the \emph{accumulating
+parameter}.
+\end{defn}
+
+\begin{gap}[The first version meets the specification]\label{gap:collapsespec}
+\begin{enumerate}[(a)]
+\item Write the specification as a one-line program using \texttt{inits}, \texttt{filter},
+\texttt{concat} and \texttt{head}. (Append $[xss]$ to the list of candidates to cover the case
+that no prefix qualifies.) Check it on the three examples.
+\item State and prove the invariant of \texttt{help1}: if $xs=\fn{concat}\,us$ and no prefix of
+$us$ other than $us$ itself has positive sum, then $\fn{help}_1\,xs\,vs$ is the specified value
+for $us\cat vs$. (Induction on $vs$, for all $us$.)
+\item Deduce that \texttt{collapse1} meets the specification on finite lists. What does it do
+on an infinite list of lists none of whose prefixes has positive sum?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (the first version recomputes sums)}
+As each list is built up in the accumulating parameter, its sum is recomputed from scratch. In
+the worst case the cost of computing these sums is quadratic in the total length of the input.
+\end{result}
+\noindent ``Quadratic'' is asserted \gapref{gap:sumcount}.
+
+\begin{defn}{Definition (collapse, second version: tupling)}
+Tuple each list with its sum.
+\begin{lstlisting}
+collapse2 :: [[Int]] -> [Int]
+collapse2 xss = help2 (0, []) (labelsum xss)
+
+labelsum xss = zip (map sum xss) xss
+
+help2 (s, xs) xss = if s > 0 || null xss then xs
+                    else help2 (cat (s, xs) (head xss)) (tail xss)
+
+cat (s, xs) (t, ys) = (s + t, xs ++ ys)
+\end{lstlisting}
+Each list is paired with its sum, and the pair is threaded through the computation. The only
+\texttt{sum} computations are in \texttt{labelsum}; there is a single \lstinline|+| in
+\texttt{cat}.
+\end{defn}
+
+\begin{result}{Claim (the second version computes the same function, with linear cost of sums)}
+In the worst case the cost of computing the sums is now linear in the total length of the input.
+\end{result}
+\noindent Neither the equality of the two versions \gapref{gap:tuplederive} nor the count
+\gapref{gap:sumcount} is argued.
+
+\begin{gap}[Counting additions]\label{gap:sumcount}
+Let $xss$ consist of $m$ lists of lengths $n_1,\dots,n_m$ with total length $N$, and suppose no
+prefix has positive sum (the worst case). Count additions; $\fn{sum}$ of a list of length $k$
+makes $k$ of them.
+\begin{enumerate}[(a)]
+\item Show that \texttt{collapse1} makes $\sum_{i=1}^{m}(m-i+1)\,n_i$ additions. Evaluate this
+for $m$ singleton lists and show that it is at most $mN$ in general.
+\item Show that \texttt{collapse2} makes $N+m$ additions: which are made in \texttt{labelsum}
+and which in \texttt{cat}? Why is each of them actually performed under lazy evaluation?
+\item The book says ``quadratic in the total length of the input''. For which shapes of input is
+the count in (a) really of order $N^2$, and for which is it of order $N$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Deriving the tupled version]\label{gap:tuplederive}
+\begin{enumerate}[(a)]
+\item Show that
+\[
+\fn{labelsum}\,(ys\cons yss)=(\fn{sum}\,ys,ys)\cons\fn{labelsum}\,yss
+\qquad\text{and}\qquad
+\fn{null}\,(\fn{labelsum}\,xss)=\fn{null}\,xss.
+\]
+\item Prove, for all finite $xss$ and all $xs$,
+\[
+\fn{help}_2\,(\fn{sum}\,xs,xs)\,(\fn{labelsum}\,xss)=\fn{help}_1\,xs\,xss .
+\]
+Which law of Ex.~\ref{gap:append} carries the invariant ``the first component is the sum of the
+second'' through the recursive call?
+\item Conclude $\fn{collapse}_2=\fn{collapse}_1$ on finite lists.
+\item The proof read backwards is a derivation. Take the equation of (b) as the
+\emph{specification} of \texttt{help2}, and calculate from it the definitions of \texttt{help2}
+and \texttt{cat}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Best case and laziness]\label{gap:lazycollapse}
+\textbf{(= Exercise~1.19 of the book.)} Is the following statement true or false? ``The original
+definition of \texttt{collapse} is more efficient than the optimised versions in the best case,
+when the first prefix has positive sum, because the sums of the remaining lists are not
+required. In the optimised version the sums of all the component lists are required.''
+
+\smallskip\noindent Support your answer by listing exactly which additions are performed in
+the evaluation of \lstinline|collapse2 [[1],[2,3],[4,5,6]]|. What would change in a language
+with eager evaluation?
+\end{gap}
+
+\begin{result}{Claim (the remaining inefficiency is the left-nested append)}
+The concatenations in \texttt{cat} are performed from left to right, for example
+\begin{lstlisting}
+collapse2 [[-5,3],[-2],[-4],[-4,1]] = ((([] ++ [-5,3]) ++ [-2]) ++ [-4]) ++ [-4,1]
+\end{lstlisting}
+and ``as we have seen, this is an inefficient way to concatenate lists''.
+\end{result}
+\noindent The reference is to $\fn{concat}_2$ in \S1.2; the count is Ex.~\ref{gap:concatcost}.
+
+\begin{defn}{Definition (collapse, third version: an accumulating function)}
+Replace the accumulating list in \texttt{help2} by a function.
+\begin{lstlisting}
+collapse3 :: [[Int]] -> [Int]
+collapse3 xss = (help3 (0, id) (labelsum xss)) []
+
+help3 (s, f) xss = if s > 0 || null xss then f
+                   else help3 (s + t, f . (xs ++)) (tail xss)
+                   where (t, xs) = head xss
+\end{lstlisting}
+The accumulating list is replaced by an accumulating \emph{function}, which is applied to the
+empty list at the end of the computation.
+\end{defn}
+
+\begin{result}{Claim (the third version concatenates from right to left)}
+\begin{align*}
+\fn{collapse}_3\,[[-5,3],[-2],[-4],[-4,1]]
+&=(([-5,3]\cat)\cdot([-2]\cat)\cdot([-4]\cat)\cdot([-4,1]\cat))\,\nil\\
+&=[-5,3]\cat([-2]\cat([-4]\cat([-4,1]\cat\nil)))
+\end{align*}
+The concatenation is now from right to left and is more efficient. The trick appears again at
+various places in the book.
+\end{result}
+\noindent Shown on the example only \gapref{gap:accfun}.
+
+\begin{gap}[The accumulating function]\label{gap:accfun}
+\begin{enumerate}[(a)]
+\item Prove $(xs\cat)\cdot(ys\cat)=((xs\cat ys)\cat)$ and $\fn{id}=(\nil\cat)$. Which laws are
+these, in disguise?
+\item Prove, for every finite list $yss$ of pairs and all $s$, $xs$:
+\[
+\fn{help}_3\,(s,(xs\cat))\,yss\ \nil=\fn{help}_2\,(s,xs)\,yss ,
+\]
+and conclude $\fn{collapse}_3=\fn{collapse}_2$ on finite lists.
+\item Part (a) says the two accumulated values are equal as functions. Why do they nevertheless
+cost different amounts to apply? Unfold $((xs\cat)\cdot(ys\cat)\cdot(zs\cat))\,\nil$ and
+$((xs\cat ys)\cat zs)\cat\nil$ and compare with Ex.~\ref{gap:append}(d).
+\item For $m$ lists of length $n$ each, none of whose prefixes has positive sum, give the number
+of steps of $\cat$ in \texttt{collapse2} and in \texttt{collapse3}, from
+Ex.~\ref{gap:concatcost}.
+\item In the book's first line for $\fn{collapse}_3$ above, a factor $\fn{id}\,\cdot$ has been
+dropped on the left. Why is that harmless?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[concat by an accumulating function]\label{gap:concatacc}
+\textbf{(= Exercise~1.20 of the book.)} Find a definition of \texttt{op} so that
+\begin{lstlisting}
+concat xss = foldl op id xss []
+\end{lstlisting}
+
+\smallskip\noindent Then:
+\begin{enumerate}[(a)]
+\item Give the type of \texttt{op}. Prove your answer correct by showing, for all finite $xss$
+and all functions $k$, that $\fn{foldl}\,\fn{op}\,k\,xss=k\cdot(\fn{concat}\,xss\cat)$.
+\item Although this is a \texttt{foldl}, in which direction are the appends nested in the
+result? What happens on an infinite list of lists, and how does that compare with
+$\fn{concat}_1$?
+\item The same trick turns the quadratic \texttt{reverse} of the standing assumptions into a
+linear one. Specify $\fn{rev}\,xs=(\fn{reverse}\,xs\cat)$, calculate recursive equations for
+\texttt{rev} that contain no $\cat$, and write \texttt{rev} as a \texttt{foldr}. Compare with
+Warm-up~\ref{wu:revacc} and with your answer to Ex.~\ref{gap:reverse}.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (tupling; memoisation)}
+\emph{Tupling}: a computation can be made more efficient by tupling values of interest together
+and threading them through the computation, so that such values do not have to be recomputed
+from scratch each time. Tupling is a simple version of \emph{memoising} the values of a function
+to save computing them more than once (Part Five). The book usually leaves tupling to the last
+stage of a design, because it adds little to understanding and can obscure the code:
+``Premature optimisation is the root of all evil in programming.''
+\end{defn}
+
+\begin{gap}[Steep lists]\label{gap:steep}
+\textbf{(= Exercise~1.21 of the book.)} A list of numbers is said to be \emph{steep} if each
+number is greater than the sum of the elements following it. Give a simple definition of the
+Boolean function \texttt{steep} for determining whether a sequence of numbers is steep. What is
+the running time and how can you improve it by tupling?
+
+\smallskip\noindent Do the improvement by calculation:
+\begin{enumerate}[(a)]
+\item Count the additions your simple definition makes on a list of length $n$ in the worst
+case. Which lists are the worst case, given that \lstinline|&&| does not evaluate its second
+argument when the first is false?
+\item Specify $\fn{faststeep}\,xs=(\fn{sum}\,xs,\fn{steep}\,xs)$ and calculate equations for
+$\fn{faststeep}\,\nil$ and $\fn{faststeep}\,(x\cons xs)$ in which \texttt{sum} and
+\texttt{steep} no longer occur. Write \texttt{faststeep} as a \texttt{foldr}.
+\item Count additions again. Is the tupled version better on \emph{every} input?
+\item By Ex.~\ref{gap:fusiondrills}(e)-style reasoning, show that \texttt{steep} alone is not a
+\texttt{foldr}: find two lists with the same value of \texttt{steep} and an $x$ that separates
+them.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Tupling drills]\label{gap:tupling}
+In each part write the specification of the tupled function first and calculate its definition.
+\begin{enumerate}[(a)]
+\item $\fn{fib}\,0=0$, $\fn{fib}\,1=1$, $\fn{fib}\,(n+2)=\fn{fib}\,n+\fn{fib}\,(n+1)$. Show
+that this definition makes $\fn{fib}\,(n+1)-1$ additions to compute $\fn{fib}\,n$. Tuple
+$\fn{fib}\,n$ with $\fn{fib}\,(n+1)$ and count again.
+\item The mean of a nonempty list of \texttt{Double}s, with one traversal
+(Warm-up~\ref{wu:pairfold}).
+\item \texttt{integer} of Ex.~\ref{gap:digits} as \lstinline|fst . foldr f e|: what must be
+tupled with the value of the digits processed so far?
+\item The general statement behind Ex.~\ref{gap:insertsfoldr}(b) and part (c): if
+$h\,(x\cons xs)=g\,x\,(k\,xs)\,(h\,xs)$ and $k=\fn{foldr}\,f'\,e'$, then
+$xs\mapsto(h\,xs,k\,xs)$ is a \texttt{foldr}. Prove it with the characterisation of
+\texttt{foldr}.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (the two central principles)}
+Accumulating parameters and tupling are useful devices for improving running time, ``but the
+mother of all such devices is fusion''. The two central principles of good algorithm design are:
+(i) formulate the problem in terms of basic, well-understood ingredients; (ii) fuse the
+components into a dish that is finally ready to leave the kitchen.
+\end{result}
+
+%======================================================================
+\section{Chapter notes (\S1.6)}
+%======================================================================
+No new definitions or laws.
+\begin{itemize}
+\item The book's programs are written for GHC~8.0 of May 2016 (the book says ``Haskell 8.0'';
+see the slips below), distributed with the Haskell Platform, which also provides the interpreter
+GHCi used for sample computations. Pointers: \texttt{www.haskell.org} and the Haskell wikibook.
+\item Space is ignored throughout the book. For controlling space with \texttt{seq} the authors
+refer to Bird, \emph{Thinking Functionally with Haskell} (CUP 2014).
+\item ``Premature optimisation is the root of all evil'' is credited to Knuth, ``Structured
+programming with go to statements'', \emph{ACM Computing Surveys} 6(4), 1974.
+\item The adjective order of the ``lovely little old French silver butter knife'' of \S1.2
+(opinion, size, age, shape, colour, origin, material, purpose) is from Forsyth, \emph{The
+Elements of Eloquence} (2013).
+\item The accumulating function of \S1.5 was first written up by Hughes, ``A novel representation
+of lists and its application to the function `reverse'\,'', \emph{Information Processing
+Letters} 22(3), 1986. Ex.~\ref{gap:concatacc}(c) is the application in that title.
+\end{itemize}
+
+\begin{gap}[A mastery check for the chapter]\label{gap:mastery}
+Do these cold, without looking back.
+\begin{enumerate}[(a)]
+\item State the fusion law of \texttt{foldr} and prove it. State the extra condition for
+infinite lists.
+\item Derive $\fn{foldr}\,f\,e\cdot\fn{concat}$ as a single \texttt{foldr}, starting from the
+law for $\fn{foldr}\,f\,e\,(xs\cat ys)$, which you also derive.
+\item Express \texttt{takeWhile}, \texttt{dropWhileEnd} and \texttt{inserts} as instances of
+\texttt{foldr}.
+\item Prove $\fn{foldl}\,f\,e=\fn{foldr}\,(\fn{flip}\,f)\,e\cdot\fn{reverse}$ on finite lists.
+\item State and prove the fusion law of \texttt{foldl}.
+\item Complete and prove $\fn{map}\,(\fn{foldl}\,f\,e)\cdot\fn{inits}=\ ?$
+\item Write \texttt{steep} in linear time, deriving it from a specification of the tupled
+function.
+\item Derive a linear-time \texttt{reverse} from the quadratic one by an accumulating function.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these, and they get no gap exercise here beyond the ones cited.
+\begin{itemize}
+\item The facts under ``Standing assumptions'': the semantics of lazy evaluation, the induction
+principles for partial and infinite lists, and the ranges of \texttt{Int} and \texttt{Word}
+(Haskell language report; Bird, \emph{Thinking Functionally with Haskell}).
+\item \emph{Running times.} That $\fn{concat}_1$ is more efficient than $\fn{concat}_2$ is
+argued by a picture; ``the precise running times'' are in Chapter~2, as is the analysis of
+\texttt{perms1} and \texttt{perms2}. Ex.~\ref{gap:concatcost}, \ref{gap:sumcount} and
+\ref{gap:accfun} give step counts, not running times in the sense of Chapter~2. Space is
+ignored in the whole book (Part One introduction).
+\item That a list can be reversed in linear time (\S1.1) is Exercise~1.4 of the book
+(Ex.~\ref{gap:reverse}).
+\item The paragraph problem, its greedy left-to-right algorithm and the non-greedy right-to-left
+ones: Chapter~12. Greedy algorithms in general: Part Three.
+\item That online algorithms ``can usually be defined in terms of'' \texttt{scanl}: a remark, not
+a theorem. The Scan Lemma (Ex.~\ref{gap:scanlemma}) is said, in the book's answer, to be useful
+for the text-processing algorithms of Chapter~11.
+\item That divide-and-conquer algorithms are usually recursive and greedy and thinning
+algorithms usually inductive; that \texttt{perms1} leads to Insertion sort and \texttt{perms2}
+to Selection sort (Part Three).
+\item That the idiom $\fn{foldr}\,(\fn{concatMap}\cdot\fn{steps})\,e$ and the function
+\texttt{until} recur in later chapters.
+\item That context-sensitive fusion (Ex.~\ref{gap:contextfusion}) is needed to show that some
+problems can be solved by greedy algorithms (stated in the book's answer; Part Three).
+\item Memoisation as the general form of tupling: Part Five. That the accumulating-function
+trick and the tupling optimisation are used in the final versions of later algorithms.
+\item The Part One introduction announces Chapter~2 (asymptotic notation, recurrences, amortised
+running times) and Chapter~3 (symmetric lists, random-access lists, purely functional arrays).
+\item The attributions of \S1.6 (Knuth, Forsyth, Hughes).
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+The definitions, laws, worked examples and all 21 printed answers were checked by hand; every
+evaluation in the book (\texttt{inserts 1 [2,3]}, the three values of \texttt{collapse}, the
+trace in Answer~1.7, the example of \texttt{dropWhileEnd}) is correct. Only two slips of wording
+turned up. Neither affects any program or law.
+\begin{itemize}
+\item \textbf{p.~14 (\S1.4), ``We did exactly this at the end of the previous section''.} The
+equation meant, $\fn{foldr}\,f\,e\cdot\fn{concat}=\fn{foldr}\,(\fn{flip}\,(\fn{foldr}\,f))\,e$
+``over finite lists'', is on p.~13, a few paragraphs earlier in the \emph{same} section~1.4. No
+equation with that rider occurs at the end of \S1.3. Read ``earlier in this section''.
+\item \textbf{p.~16 (\S1.6) and p.~19 (Answer~1.1), ``Haskell 8.0''.} ``The particular version of
+Haskell used in this book is Haskell 8.0, released in May 2016'' and ``In Haskell 8.0 some of
+these functions have more general types''. There is no version 8.0 of the language; its current
+standard is Haskell 2010. What was released in May 2016 is version 8.0 of the compiler GHC.
+Read ``GHC 8.0''. (The \texttt{Foldable} types that Answer~1.1 describes are those of GHC's
+\texttt{base} library. This item rests on my recollection of the GHC release history, not on a
+source checked for these notes.)
+\end{itemize}
+Two places are not slips but need care. Answer~1.10 gives a sufficient condition and calls it
+``one simple condition''; Ex.~\ref{gap:duality}(d) gives a weaker one. Answer~1.17 states the
+restricted fusion condition without showing that it is necessary; Ex.~\ref{gap:contextfusion}(b)
+asks for that.
+
+%======================================================================
+\section*{Index: book exercises and gap exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}\small
+\begin{tabular}{p{0.2\textwidth}p{0.13\textwidth}p{0.55\textwidth}}
+\textbf{Book exercise} & \textbf{Here} & \textbf{Technique drilled} \\ \hline
+Exercise 1.1 & \ref{gap:types} & types of the list functions; \texttt{takeWhile}/\texttt{dropWhile} law \\
+Exercise 1.2 & \ref{gap:uncons} & \texttt{uncons} \\
+Exercise 1.3 & \ref{gap:wrap} & \texttt{wrap}, \texttt{unwrap}, \texttt{single} \\
+Exercise 1.4 & \ref{gap:reverse} & linear-time \texttt{reverse}; generalising a \texttt{foldl}; counting \\
+Exercise 1.5 & \ref{gap:mapfilterfoldr} & instances of \texttt{foldr}; its characterisation \\
+Exercise 1.6 & \ref{gap:filterfusion} & fusion condition by cases \\
+Exercise 1.7 & \ref{gap:takewhile} & a lazy \texttt{foldr} \\
+Exercise 1.8 & \ref{gap:dropwhileend} & a \texttt{foldr} that cannot stop early \\
+Exercise 1.9 & \ref{gap:initlast} & \texttt{foldl} by \texttt{init}/\texttt{last}; counting \\
+Exercise 1.10 & \ref{gap:duality} & \texttt{foldr} against \texttt{foldl}; generalised induction \\
+Exercise 1.11 & \ref{gap:digits} & choosing the direction of a fold \\
+Exercise 1.12 & \ref{gap:scanlemma} & Scan Lemma; induction; counting \\
+Exercise 1.13 & \ref{gap:apply} & for-loops; induction on $\N$ \\
+Exercise 1.14 & \ref{gap:insertsfoldr} & \texttt{foldr} when the clause mentions the tail \\
+Exercise 1.15 & \ref{gap:perms3} & recursive definitions; class constraints \\
+Exercise 1.16 & \ref{gap:fusionaudit} & fusion over infinite lists; strictness \\
+Exercise 1.17 & \ref{gap:contextfusion} & context-sensitive fusion \\
+Exercise 1.18 & \ref{gap:foldlfusion} & fusion law of \texttt{foldl} \\
+Exercise 1.19 & \ref{gap:lazycollapse} & laziness and cost \\
+Exercise 1.20 & \ref{gap:concatacc} & accumulating function \\
+Exercise 1.21 & \ref{gap:steep} & tupling by calculation \\
+\end{tabular}
+\end{center}
+
+\begin{center}\small
+\begin{tabular}{p{0.52\textwidth}p{0.36\textwidth}}
+\textbf{Claim or step of the text} & \textbf{Gap exercise} \\ \hline
+Laws of $\cat$ (used silently everywhere) & \ref{gap:append} \\
+$\fn{foldr}\,(\cons)\,\nil\,xs=xs$ on all lists (\S1.1) & \ref{gap:foldrcons} \\
+The two definitions of \texttt{length} (\S1.1) & \ref{gap:length} \\
+\texttt{foldl} undefined on infinite lists (\S1.1) & \ref{gap:foldlinf} \\
+$\fn{foldl}\,f\,e=\fn{foldr}\,(\fn{flip}\,f)\,e\cdot\fn{reverse}$ (\S1.1) & \ref{gap:foldlrev}, \ref{gap:reverse} \\
+\texttt{head} as a \texttt{foldr}, constant time (\S1.2) & \ref{gap:lazyfoldr} \\
+$\fn{concat}_1=\fn{concat}_2$ on finite lists (\S1.2) & \ref{gap:duality} \\
+$\fn{concat}_1$ more efficient (\S1.2) & \ref{gap:concatcost} \\
+\texttt{scanl} on infinite lists; online (\S1.2) & \ref{gap:scanonline} \\
+\texttt{perms1} as a \texttt{foldr} (\S1.3) & \ref{gap:perms1foldr}, \ref{gap:perms1count} \\
+\texttt{perms2} by \texttt{concatMap} (\S1.3) & \ref{gap:perms2} \\
+\texttt{until}, \texttt{while} (\S1.3) & \ref{gap:until} \\
+Three simple fusion laws (\S1.4) & \ref{gap:threelaws} \\
+$\fn{foldr}\,f\,e\,(xs\cat ys)$ (\S1.4) & \ref{gap:foldrappend} \\
+$\fn{foldr}\,f\,e\cdot\fn{concat}$, on all lists (\S1.4) & \ref{gap:foldrconcat} \\
+Distribution over \texttt{concat} in the point-free proof (\S1.4) & \ref{gap:distribute} \\
+\texttt{collapse}: correctness, quadratic and linear sums (\S1.5) & \ref{gap:collapsespec}, \ref{gap:sumcount}, \ref{gap:tuplederive} \\
+Accumulating function (\S1.5) & \ref{gap:accfun} \\
+\end{tabular}
+\end{center}
+
+Exercises that go beyond the book: \ref{gap:foldlrev}(c), \ref{gap:duality}(d),
+\ref{gap:scanonline}(c),(d), \ref{gap:perms1count}(e), \ref{gap:insertsfoldr}(b),
+\ref{gap:until}(d), \ref{gap:apply}(b),(c), \ref{gap:foldrappend}(c), \ref{gap:foldrconcat}(e),
+\ref{gap:filterfusion}(c), \ref{gap:fusiondrills}, \ref{gap:foldlfusion}(b),
+\ref{gap:collapsespec}, \ref{gap:concatacc}(c), \ref{gap:tupling}, \ref{gap:mastery}, and the
+lettered parts added to the book's own exercises. Every other exercise is a step that the text
+asserts, omits, or leaves to the reader.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+GHC was not available when these notes were made; every answer was computed by hand and then
+recomputed as a check.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S1.1]
+\begin{itemize}
+\item[\ref{wu:folds}.] (a) $1-(2-(3-0))=2$. (b) $((0-1)-2)-3=-6$. (c) $3$. (d)
+\lstinline|[3,2,1]|. (e) \lstinline|[3,2,1]|: the innermost application gives \lstinline|[3]|,
+then \lstinline|[3,2]|, then \lstinline|[3,2,1]|.
+\item[\ref{wu:unfold}.] Left fold:
+\begin{lstlisting}
+foldl (+) 0 [1,2,3] = foldl (+) (0+1) [2,3]
+                    = foldl (+) ((0+1)+2) [3]
+                    = foldl (+) (((0+1)+2)+3) []
+                    = ((0+1)+2)+3 = 6
+\end{lstlisting}
+Right fold:
+\begin{lstlisting}
+foldr (+) 0 [1,2,3] = 1 + foldr (+) 0 [2,3]
+                    = 1 + (2 + foldr (+) 0 [3])
+                    = 1 + (2 + (3 + foldr (+) 0 []))
+                    = 1 + (2 + (3 + 0)) = 6
+\end{lstlisting}
+Four steps of the fold in both cases. The left fold carries the unevaluated sum
+\lstinline|((0+1)+2)+3| in its second argument (evaluation is lazy), and the right fold cannot
+add before it reaches \lstinline|3 + 0|.
+\item[\ref{wu:types1}.] (a) \lstinline|[a] -> [a] -> [a]| (it is
+$\lambda ys\ xs\to xs\cat ys$, Ex.~\ref{gap:foldrcons}). (b) \lstinline|[a -> a] -> a -> a|.
+(c) \lstinline|[a] -> a -> [a]|. (d) \lstinline|[a -> b] -> [[a] -> [b]]|.
+(e) \lstinline|b -> [a] -> b|. (f) \lstinline|(Num n, Enum n) => [b] -> [(n,b)]|.
+\item[\ref{wu:int}.] (a) $2^{64}=18446744073709551616$ and $2^{30}=1073741824$.
+(b) \lstinline|[(0,'a'),(1,'b'),(2,'c')]| and \lstinline|[(0,10),(1,20),(2,30)]|.
+(c) $2^{64}-1=18446744073709551615$, since \texttt{Word} arithmetic wraps around; and $-1$. So
+with \lstinline|type Nat = Int| a negative ``natural'' is at least visible as such.
+\item[\ref{wu:mapfilter}.] (a) \lstinline|filter even [2,3,4,5] = [2,4]|.
+(b) \lstinline|map (+1) [2,4] = [3,5]|. (c) \lstinline|[1,3,5]|.
+\item[\ref{wu:flip}.] (a) With $\fn{flip}\,(-)\,x\,y=y-x$: innermost $0-3=-3$, then $-3-2=-5$,
+then $-5-1=-6$. (b) $((e\oplus x)\oplus y)\oplus z=\fn{foldl}\,(\oplus)\,e\,[x,y,z]$.
+\end{itemize}
+\item[\S1.2]
+\begin{itemize}
+\item[\ref{wu:head}.] (a) Three steps:
+\begin{lstlisting}
+head [1,2,3] = foldr (<<) undefined [1,2,3]
+             = 1 << foldr (<<) undefined [2,3]
+             = 1
+\end{lstlisting}
+(b) $\bot$: the fold returns its seed \texttt{undefined}. (c) $1$.
+\item[\ref{wu:concat12}.] The first takes $4+2+2=8$ steps, the second $1+4+5=10$:
+\begin{lstlisting}
+concat1 xss = [1,2,3] ++ ([4] ++ ([5] ++ []))
+concat2 xss = (([] ++ [1,2,3]) ++ [4]) ++ [5]
+\end{lstlisting}
+\item[\ref{wu:scanl}.] (a) \lstinline|[0,1,3,6,10]|. (b) \lstinline|["","a","ba","cba"]|.
+(c) \lstinline|[1,1,2,6]|. (d) \lstinline|[0,3,3,4,4,5]|.
+\item[\ref{wu:inits}.] \lstinline|[[],[1],[1,2],[1,2,3]]|; \lstinline|[[1,2,3],[2,3],[3],[]]|;
+\lstinline|[0,1,3,6]|; \lstinline|[6,5,3,0]|. Each makes $0+1+2+3=6$ additions.
+\item[\ref{wu:takedrop}.] (a) \lstinline|[2,4]|. (b) \lstinline|[5,6]|. (c)
+\lstinline|[1,4,3]|. (d) \lstinline|[]|.
+\end{itemize}
+\item[\S1.3]
+\begin{itemize}
+\item[\ref{wu:inserts}.]
+\begin{lstlisting}
+inserts 0 [1,2] = [0,1,2] : map (1:) (inserts 0 [2])
+inserts 0 [2]   = [0,2] : map (2:) (inserts 0 []) = [0,2] : map (2:) [[0]]
+                = [[0,2],[2,0]]
+inserts 0 [1,2] = [[0,1,2],[1,0,2],[1,2,0]]
+\end{lstlisting}
+\item[\ref{wu:perms1}.] \lstinline|[[3]]|; \lstinline|[[2,3],[3,2]]|;
+\lstinline|[[1,2,3],[2,1,3],[2,3,1],[1,3,2],[3,1,2],[3,2,1]]| (first the insertions of $1$ into
+\lstinline|[2,3]|, then into \lstinline|[3,2]|).
+\item[\ref{wu:perms2}.] Lexicographic order; compare the order in Warm-up~\ref{wu:perms1}.
+\begin{lstlisting}
+picks  [1,2,3] = [(1,[2,3]),(2,[1,3]),(3,[1,2])]
+perms2 [1,2,3] = [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+\end{lstlisting}
+\item[\ref{wu:until}.] (a) $128$, after $7$ applications ($1,2,4,\dots,128$). (b) $128$ as well:
+\lstinline|while (< 100)| is \lstinline|until (not . (< 100))|. (c)
+$(12,18)\to(18,12)\to(12,6)\to(6,0)$, so \lstinline|(6,0)|; the first component is
+$\gcd(12,18)$.
+\item[\ref{wu:types3}.] (a) \lstinline|a -> [[a]] -> [[a]]|. (b) \lstinline|(a,[a]) -> [[a]]|.
+(c) \lstinline|(a -> a) -> a -> a|.
+\item[\ref{wu:concatmap}.] \lstinline|[1,1,2,2,3,3]| and \lstinline|[[1,2],[2,1],[1]]|.
+\end{itemize}
+\item[\S1.4]
+\begin{itemize}
+\item[\ref{wu:foldrmap}.] $(f\cdot g)\,x\,y=f\,(g\,x)\,y=2x+y$. Left: \lstinline|map (* 2)|
+gives \lstinline|[2,4,6]|, with sum $12$. Right: $2\cdot1+(2\cdot2+(2\cdot3+0))=12$.
+\item[\ref{wu:foldrappend}.] Left: $5-(3-(2-(1-0)))=5-(3-1)=3$. Right: the inner fold is
+$2-(1-0)=1$, and $5-(3-1)=3$.
+\item[\ref{wu:foldrconcat}.] Left: \lstinline|foldr (-) 0 [5,3,2,1] = 3|. Right, with
+$g\,xs\,z=\fn{foldr}\,(-)\,z\,xs$: $g\,[2,1]\,0=1$, then $g\,\nil\,1=1$, then
+$g\,[5,3]\,1=5-(3-1)=3$.
+\item[\ref{wu:fusioncond}.] (a) $2(x+y)=2x+2y$, so $g\,x\,z=2x+z$ and
+$(2\,\times)\cdot\fn{sum}=\fn{foldr}\,g\,0$; on \lstinline|[1,2,3]|: $2+(4+(6+0))=12=2\cdot6$.
+(b) $(x+y)+1=x+(y+1)$, so $g=(+)$ and the fold is \lstinline|foldr (+) 1|, giving $7=6+1$.
+(c) $\fn{even}\,(x+y)=(\fn{even}\,x=\fn{even}\,y)$, so \lstinline|g x b = (even x == b)| and
+the seed is \lstinline|even 0 = True|; on \lstinline|[1,2,3]|: $g\,3\,\mathit{True}=\mathit{False}$,
+$g\,2\,\mathit{False}=\mathit{False}$, $g\,1\,\mathit{False}=\mathit{True}$, and $6$ is even.
+(d) None: for $x=2$ the values $y=-1$ and $y=-5$ have the same $h\,y=\mathit{False}$, but
+$h\,(2+(-1))=\mathit{True}$ and $h\,(2+(-5))=\mathit{False}$.
+\item[\ref{wu:pointfree}.] (a) \lstinline|sum . map (* 2) . filter even|. (b) $0$; $4$;
+$2+(4+(6+0))=12$; $12$.
+\item[\ref{wu:types4}.] \lstinline|flip (foldr f) :: [a] -> b -> b| and
+\lstinline|foldr (flip (foldr f)) e :: [[a]] -> b|.
+\end{itemize}
+\item[\S1.5]
+\begin{itemize}
+\item[\ref{wu:collapse}.] (a) The first argument of \texttt{help1} is successively
+\lstinline|[]| (sum $0$), \lstinline|[-1]| (sum $-1$), \lstinline|[-1,0,1]| (sum $0$, not
+positive) and \lstinline|[-1,0,1,5]| (sum $5$); the result is \lstinline|[-1,0,1,5]|.
+(b) \lstinline|[]|, \lstinline|[]| and \lstinline|[0,0]|.
+\item[\ref{wu:labelsum}.] \lstinline|[(-2,[-5,3]),(-2,[-2]),(-4,[-4]),(-3,[-4,1])]| and
+\lstinline|(4,[2,4,5])|. The values of $s$: $0,-2,-4,-8,-11$.
+\item[\ref{wu:accfun}.] Left-nested: the left arguments have lengths $0,2,3,4$, so
+$1+3+4+5=13$ steps. Right-nested: $3+2+2+3=10$ steps.
+\item[\ref{wu:steep}.] \lstinline|[8,4,2,1]| steep ($8>7$, $4>3$, $2>1$, $1>0$);
+\lstinline|[4,2,1,1]| not ($4\not>4$); \lstinline|[]| steep; \lstinline|[0]| not ($0\not>0$);
+\lstinline|[5,3,1]| steep.
+\item[\ref{wu:pairfold}.] \lstinline|(18,3)|.
+\item[\ref{wu:revacc}.] The fold builds \lstinline|((id . (3:)) . (2:)) . (1:)|; applied to
+\lstinline|[]| it gives \lstinline|[3,2,1]|.
+\end{itemize}
+\end{description}
+
+\end{document}

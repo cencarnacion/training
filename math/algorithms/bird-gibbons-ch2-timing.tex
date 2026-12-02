@@ -1,0 +1,1880 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\lstset{language=Haskell,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,xleftmargin=2em,aboveskip=4pt,belowskip=4pt,
+  literate={->}{{$\to$}}2 {<=}{{$\le$}}2 {>=}{{$\ge$}}2 {/=}{{$\ne$}}2}
+
+\emergencystretch=3em
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\newcommand{\hs}[1]{\texttt{#1}}
+
+% The book numbers almost nothing; items get descriptive tags.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's argument, step by step.}\ }{\par\smallskip}
+
+\title{Bird \& Gibbons, \emph{Algorithm Design with Haskell} (CUP 2020), Chapter 2\\[2pt]
+\large Timing\\[2pt]
+\normalsize Every definition, recurrence and claim, with warm-up drills and exercises that fill the
+gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Each definition, law, recurrence and claim of Chapter~2 is stated in the order of the book. The book
+numbers only three displays in this chapter, the recurrence (2.1) and the inequalities (2.2) and
+(2.3); those keep their numbers. Everything else is unnumbered in the book and gets a descriptive tag
+here: ``Definition ($\Theta$)'', ``Recurrence (factorial)'', ``Claim ($T(\hs{concat1})$)''. Section
+$k$ here is the book's \S2.$k$ for $k=1,\dots,4$; Section~5 covers the chapter notes (\S2.5). Gap
+exercises are numbered by section, so Exercise~4.3 belongs to \S2.4.
+
+After each claim you get the book's argument as an outline, where the book gives one. Every step
+that is skipped, asserted, or left to the reader is marked \gapref{gap:unfold} and points to a
+numbered \emph{gap exercise}: prove an asymptotic bound from the definition, set up and solve a
+recurrence, justify an amortised bound with a size function, compare eager and lazy costs. Doing
+every gap exercise in a section gives complete arguments for that section's claims, from earlier
+material and the facts under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's definitions
+(Warm-up~2.3 belongs to \S2.2). Answers to the warm-ups, and only to the warm-ups, are collected at
+the end.
+
+\emph{Book exercises.} All fifteen exercises of the chapter appear, each in the section whose
+material it uses and marked ``(= Exercise 2.$n$)''. Several are themselves the gap exercise for a
+step of the text. Gap exercises are numbered by section, so their numbers collide with the book's:
+``Ex.~2.5'' or \textbf{[Ex.~2.5]} always means a gap exercise of these notes, and the book's are
+written ``book Exercise~2.$n$'' or carry the ``(= Exercise 2.$n$)'' mark. The book prints answers to all fifteen; they are not reproduced. The index at the
+end says where each exercise sits.
+
+\emph{Where these notes depart from the book.} Six statements in the chapter and five of its printed
+answers are wrong or inconsistent as printed. One of them changes a conclusion of \S2.2 (the
+comparison of \hs{perms1} with \hs{perms2}). Each is flagged in a remark where it occurs and collected
+under ``Slips in the book''.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item \emph{Functions measured.} $f,g,\dots$ are functions from $\N=\{0,1,2,\dots\}$ to the
+nonnegative reals. $\log$ is $\log_2$ (book's footnote, p.~25); $\ln$ is the natural logarithm.
+\item \emph{Real analysis used without comment.} Limits of sequences, geometric series, derivatives
+of polynomials and quotients, comparison of a monotone sum with an integral, $\sum_{j\ge0}1/j!=e$.
+\item \emph{Haskell.} Lists, pattern matching, sections such as \lstinline|(x:)|, list
+comprehensions, \lstinline|where| clauses, and the Prelude functions \lstinline|head|,
+\lstinline|tail|, \lstinline|init|, \lstinline|null|, \lstinline|length|, \lstinline|sum|,
+\lstinline|take|, \lstinline|takeWhile|, \lstinline|dropWhile|, \lstinline|replicate|,
+\lstinline|id|, \lstinline|const|. The undefined value is $\bot$; \lstinline|head []| $=\bot$.
+\item \emph{From Chapter 1.} The chapter uses these definitions and laws.
+\begin{lstlisting}
+foldr :: (a -> b -> b) -> b -> [a] -> b
+foldr f e []     = e
+foldr f e (x:xs) = f x (foldr f e xs)
+
+foldl :: (b -> a -> b) -> b -> [a] -> b
+foldl f e []     = e
+foldl f e (x:xs) = foldl f (f e x) xs
+
+(++) :: [a] -> [a] -> [a]
+[]     ++ ys = ys
+(x:xs) ++ ys = x : (xs ++ ys)
+
+map :: (a -> b) -> [a] -> [b]
+map f []     = []
+map f (x:xs) = f x : map f xs
+
+concat1, concat2 :: [[a]] -> [a]
+concat1 = foldr (++) []
+concat2 = foldl (++) []
+
+concatMap :: (a -> [b]) -> [a] -> [b]
+concatMap f = concat . map f
+
+until :: (a -> Bool) -> (a -> a) -> a -> a
+until p f x = if p x then x else until p f (f x)
+\end{lstlisting}
+For timing, \lstinline|concat| is \lstinline|concat1|. On finite lists
+\lstinline|concat1 xss = concat2 xss|, because $\mathbin{+\!\!+}$ is associative with identity
+\lstinline|[]| (book Exercise~1.10). The two permutation generators of \S1.3:
+\begin{lstlisting}
+perms1 :: [a] -> [[a]]
+perms1 = foldr (concatMap . inserts) [[]]
+
+inserts :: a -> [a] -> [[a]]
+inserts x []     = [[x]]
+inserts x (y:ys) = (x:y:ys) : map (y:) (inserts x ys)
+
+perms2 :: [a] -> [[a]]
+perms2 [] = [[]]
+perms2 xs = concatMap subperms (picks xs)
+  where subperms (x,ys) = map (x:) (perms2 ys)
+
+picks :: [a] -> [(a,[a])]
+picks []     = []
+picks (x:xs) = (x,xs) : [(y,x:ys) | (y,ys) <- picks xs]
+\end{lstlisting}
+\emph{Fusion law of \hs{foldr}:} $h\,(\mathit{foldr}\;f\;e\;xs)=\mathit{foldr}\;g\;(h\,e)\;xs$ for
+all finite $xs$, provided $h\,(f\,x\,y)=g\,x\,(h\,y)$ for all $x,y$. \emph{Fusion law of \hs{foldl}}
+(book Exercise~1.18): $h\,(\mathit{foldl}\;f\;e\;xs)=\mathit{foldl}\;g\;(h\,e)\;xs$ for all finite
+$xs$, provided $h\,(f\,y\,x)=g\,(h\,y)\,x$ for all $y,x$. \emph{Accumulating function} (\S1.5):
+replace a list built up in an argument by a function $f$ that is composed with a section at each
+step, $f\cdot(xs\mathbin{+\!\!+})$, and applied to \lstinline|[]| at the end; the concatenations then
+associate to the right. \emph{Tupling} (\S1.5): return a pair of results from one traversal instead
+of traversing twice.
+\item \emph{Counting convention for the drills.} The book counts \emph{reduction steps} without
+fixing what a step is, which is enough for asymptotic estimates. Warm-ups and exercises that ask for
+an exact number use this convention: one step is one use of a defining equation of a named function
+(\lstinline|++|, \lstinline|map|, \lstinline|head|, \lstinline|concat1|, \dots, with the explicitly
+recursive forms given in the text). Building a constructor application, applying a section such as
+\lstinline|(x:)|, and arithmetic and comparisons cost nothing unless the problem says otherwise.
+So \lstinline|xs ++ ys| costs $\len{xs}+1$ steps, and \lstinline|map f xs| costs $\len{xs}+1$ steps
+plus the cost of the applications of \lstinline|f|.
+\item \emph{Eager and lazy.} \emph{Eager}: the arguments of a function are evaluated completely
+before the function is applied, and results are evaluated completely. \emph{Lazy}: the outermost
+redex is reduced, an argument is evaluated only when a pattern match needs its outermost
+constructor, and an argument that is used twice is evaluated once (sharing).
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which flattens subscripts and superscripts
+and drops some symbols; doubtful places were restored from the page images. Page numbers are the
+book's (the PDF page is the book page $+17$). Points where the printed text needs a reading:
+\begin{itemize}
+\item p.~25: the third example is printed as $n\,(1+1/2+1/3+\cdots)=\Theta(n\log n)$. The sum stops
+at $1/n$, so the left side is $n\,H_n$ with $H_n=\sum_{k=1}^{n}1/k$.
+\item pp.~25--26: the definitions of $\Theta$ and $O$ say ``for all $n>n_0$'', the definition of
+$\Omega$ says ``for all $n\ge n_0$''. Both forms define the same relations
+(Ex.~\ref{gap:basic}(b)); the notes keep the book's wording.
+\item p.~35: the type \lstinline|Bit| in \lstinline|bits :: Int -> [[Bit]]| is not defined anywhere in
+the book. The notes add \lstinline|type Bit = Int|.
+\item p.~37: \lstinline|ordered| is described but not defined. The notes use
+\begin{lstlisting}
+ordered xs = and (zipWith (<=) xs (tail xs))
+\end{lstlisting}
+\item p.~39, Exercise~2.6: the geometric series is ``valid provided $x\ne1$'' (the extraction drops
+the $\ne$).
+\item Genuine errors are listed under ``Slips in the book''.
+\end{itemize}
+
+%======================================================================
+\section{Asymptotic notation (\S2.1)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:decide}
+True or false? For each true claim give constants and an $n_0$ that witness it.
+(a) $3n^2+5n=\Theta(n^2)$. (b) $n^2=O(n)$. (c) $n\log n=\Omega(n)$. (d) $2^{n+1}=\Theta(2^n)$.
+(e) $2^{2n}=O(2^n)$. (f) $\log_2 n=\Theta(\ln n)$. (g) $n=O(n^2)$ and $n=\Theta(n^2)$.
+\end{warmup}
+\begin{warmup}\label{wu:osc}
+Let $f(n)=n$ for even $n$ and $f(n)=1$ for odd $n$. Which of $f=O(n)$, $f=\Omega(n)$,
+$f=\Theta(n)$, $f=\Omega(1)$, $f=O(1)$ hold?
+\end{warmup}
+\begin{warmup}\label{wu:rank}
+Order by growth, slowest first, so that each function is $O$ of the next but not $\Omega$ of it:
+$n^2$, $n!$, $n\log n$, $2^n$, $\sqrt n\log n$, $n\sqrt n$, $(n+1)!$, $n$, $n\,2^n$.
+\end{warmup}
+\begin{warmup}\label{wu:takewhile}
+Evaluate \lstinline|takeWhile even [2,4,6,7,8]|. How many times is \lstinline|even| applied? For a
+list of length $n\ge1$, what are the least and the greatest number of applications of the test, and
+on which inputs?
+\end{warmup}
+\begin{warmup}\label{wu:sums}
+Compute $\sum_{k=1}^{100}k$, $\sum_{k=1}^{10}k^2$ and $\sum_{k=1}^{4}k/2^k$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition ($\Theta$)}
+Let $f,g\colon\N\to\R_{\ge0}$. Then $f$ is \emph{of order} $g$, written $f=\Theta(g)$, if there
+are positive constants $C$, $D$ and a number $n_0$ such that
+\[
+C\,g(n)\le f(n)\le D\,g(n)\qquad\text{for all }n>n_0 .
+\]
+\end{defn}
+
+\begin{defn}{Definition ($O$)}
+$f$ is \emph{of order at most} $g$, written $f=O(g)$, if there are a positive constant $C$ and a
+natural number $n_0$ such that $f(n)\le C\,g(n)$ for all $n>n_0$.
+\end{defn}
+
+\begin{defn}{Definition ($\Omega$)}
+$f$ is \emph{of order at least} $g$, written $f=\Omega(g)$, if there are a positive constant $C$ and
+a natural number $n_0$ such that $f(n)\ge C\,g(n)$ for all $n\ge n_0$.
+\end{defn}
+
+\begin{defn}{Convention (abuse of notation)}
+One writes $f(n)=\Theta(g(n))$ for $f=\Theta(g)$, and likewise for $O$ and $\Omega$. $\Theta(1)$
+stands for an anonymous function whose values lie between two positive constants; $O(1)$ for an
+anonymous function bounded above by a positive constant. ``\lstinline|head| takes $\Theta(1)$
+steps'' says that taking the head of a list is a constant-time operation, whatever the constant is.
+\end{defn}
+
+\begin{result}{Claim ($\Theta$ is $O$ and $\Omega$)}
+$f=\Theta(g)$ if and only if $f=O(g)$ and $f=\Omega(g)$.
+\end{result}
+The book says ``it follows''. \gapref{gap:basic}
+
+\begin{result}{Examples (p.~25)}
+\[
+n(n+1)/2=\Theta(n^2),\qquad n^3+n^2+n\log n=\Theta(n^3),\qquad
+n\,\bigl(1+\tfrac12+\tfrac13+\dots+\tfrac1n\bigr)=\Theta(n\log n).
+\]
+\end{result}
+Stated without proof. \gapref{gap:examples}
+
+\begin{result}{Claim (\hs{takeWhile})}
+If the test takes constant time, the running time of \lstinline|takeWhile| on a list of length $n$
+is $O(n)$ steps. In the worst case it is $\Theta(n)$ steps; in the best case, when the first
+element fails the test, it is $\Theta(1)$ steps.
+\end{result}
+Stated without proof. \gapref{gap:takewhile}
+
+\begin{remark}
+(Book, p.~26.) A running time of $O(n^2)$ may also be $O(n)$, so ``this sorting algorithm is
+inefficient because its running time is $O(n^2)$'' is, in the book's words, mathematically
+illiterate. A lower bound needs $\Omega$: it is legitimate to call a sorting algorithm inefficient
+if its running time is $\Omega(n^2)$ in the worst case, and correct too, because there are sorting
+algorithms with better running times (forward reference). \gapref{gap:illiterate}
+\end{remark}
+
+\begin{result}{Claim (sums)}
+$\sum_{k=1}^{n}k=\Theta(n^2)$ and $\sum_{k=1}^{n}k^2=\Theta(n^3)$.
+\end{result}
+Stated without proof. \gapref{gap:exactsums}
+
+\begin{defn}{Convention (one-way equality)}
+The sign in $f=\Theta(g)$ is not equality: $n^2=\Theta(n^2)$ and $n^2+n=\Theta(n^2)$ do not give
+$n^2=n^2+n$. The ``equality'' goes one way, from the sharper estimate to the looser one.
+Equivalently $\Theta(g)$ is the set of all $f$ with the stated property and ``$=$'' is read
+``$\in$''; the book keeps ``$=$'' because it is traditional. One never writes $\Theta(g)=f$. One
+may write
+\[
+n^2+\Theta(n)=\Theta(n^2),
+\]
+which makes mathematical sense. \gapref{gap:oneway}
+\end{defn}
+
+\begin{defn}{Convention (one $\Theta$, one anonymous function)}
+The expression $\Theta(1)+\Theta(2)+\dots+\Theta(n)$ has no clear meaning, so
+``$\Theta(1)+\Theta(2)+\dots+\Theta(n)=\Theta(n^2)$'' cannot be asserted. But
+\[
+\sum_{i=1}^{n}\Theta(i)=\Theta(n^2)
+\]
+is a correct statement: the single $\Theta$ on the left stands for a single anonymous function of
+$i$. \gapref{gap:oneway}
+\end{defn}
+
+\begin{defn}{Definition (linear, quadratic; worst, best and average case)}
+The running time of an algorithm is \emph{linear} if it takes $\Theta(n)$ steps on an input of size
+$n$, \emph{quadratic} if it takes $\Theta(n^2)$ steps, and so on. Strictly this means in all cases
+(true of \lstinline|reverse|); usually $\Theta$ is confined to one case: ``$\Theta(n^2)$ steps in
+the worst case, $\Theta(n)$ in the best case''. The book concentrates on the worst case. An
+\emph{average-case} analysis assumes a probability distribution on the inputs, for example that the
+input of a sorting algorithm is a permutation of $1,\dots,n$ and all are equally likely; the book
+almost always ignores it. (Exercise~2.13 is the one average-case analysis of the chapter:
+Ex.~\ref{gap:average}.)
+\end{defn}
+
+\begin{gap}[The definitions and their basic properties]\label{gap:basic}
+\begin{enumerate}[(a)]
+\item Prove the Claim ($\Theta$ is $O$ and $\Omega$). Where do you combine two values of $n_0$?
+\item Show that each of the three definitions defines the same relation whether it says ``for all
+$n>n_0$'' or ``for all $n\ge n_0$''.
+\item Prove: $f=O(f)$; if $f=O(g)$ and $g=O(h)$ then $f=O(h)$; $f=O(g)$ if and only if
+$g=\Omega(f)$; if $f=\Theta(g)$ then $g=\Theta(f)$. Conclude that $\Theta$ is an equivalence
+relation on functions $\N\to\R_{\ge0}$.
+\item (\emph{Limit test.}) Suppose $g(n)>0$ for all large $n$ and $f(n)/g(n)\to L$ with
+$0\le L\le\infty$. Prove: if $0<L<\infty$ then $f=\Theta(g)$; if $L=0$ then $f=O(g)$ and
+$f\ne\Omega(g)$; if $L=\infty$ then $f=\Omega(g)$ and $f\ne O(g)$. Show with the function of
+Warm-up~\ref{wu:osc} that $f=O(g)$ does not need the limit to exist.
+\item (\emph{Absorbing $n_0$.}) Suppose $g(n)>0$ for every $n$. Prove that $f=O(g)$ if and only if
+there is a constant $C$ with $f(n)\le C\,g(n)$ for \emph{all} $n$, and similarly for $\Theta$ when
+also $f(n)>0$ for every $n$. Give $f$, $g$ with $f=O(g)$ for which no such $C$ exists. (This is what
+licenses ``replace $\Theta(n)$ by $c\,n$'' in \S2.2; note that $g(n)=n$ vanishes at $n=0$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The three examples of p.~25]\label{gap:examples}
+Exhibit constants $C$, $D$, $n_0$ for each.
+\begin{enumerate}[(a)]
+\item $n(n+1)/2=\Theta(n^2)$.
+\item $n^3+n^2+n\log n=\Theta(n^3)$. Prove first that $n<2^n$ for all $n\ge0$.
+\item $n\,H_n=\Theta(n\log n)$, where $H_n=\sum_{k=1}^{n}1/k$. Group the terms of $H_n$ into blocks
+$2^{j}\le k<2^{j+1}$ and prove $1+\tfrac12\floor{\log n}\le H_n\le1+\floor{\log n}$ for $n\ge1$.
+Why must $n_0\ge1$ here?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Exercise 2.3]\label{gap:ex23}
+Prove formally that $(n+1)^2=\Theta(n^2)$ by exhibiting the necessary constants.
+\end{gap}
+
+\begin{gap}[= Exercise 2.1]\label{gap:ex21}
+Is the assertion $f(n)=O(1)$ the same as the assertion $f(n)=\Theta(1)$?
+
+\noindent Then decide: is $f=\Theta(1)$ the same as ``$f=O(1)$ and $f(n)>0$ for all $n$''?
+\end{gap}
+
+\begin{gap}[The \hs{takeWhile} claim]\label{gap:takewhile}
+\begin{lstlisting}
+takeWhile :: (a -> Bool) -> [a] -> [a]
+takeWhile p []     = []
+takeWhile p (x:xs) = if p x then x : takeWhile p xs else []
+\end{lstlisting}
+\begin{enumerate}[(a)]
+\item Let the cost of \lstinline|takeWhile p xs| be the number of uses of the two equations plus
+the number of applications of \lstinline|p|. Express it in terms of $n=\len{xs}$ and the length $j$
+of the longest prefix of \lstinline|xs| whose elements all pass the test.
+\item Let $T_{\max}(n)$ and $T_{\min}(n)$ be the greatest and least cost over inputs of length $n$.
+Prove $T_{\max}(n)=\Theta(n)$ and, for $n\ge1$, $T_{\min}(n)=\Theta(1)$.
+\item Say precisely what ``the running time is $O(n)$'' asserts, as a statement about all inputs.
+Why would ``the running time is $\Theta(n)$'' be false as a statement about all inputs?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Why $O(n^2)$ is not an accusation]\label{gap:illiterate}
+\begin{enumerate}[(a)]
+\item Write out the negation of $f=O(g)$ with its quantifiers. Use it to prove $n^2\ne O(n)$ and
+$n^2\ne O(n\log n)$.
+\item Give a function that is both $O(n^2)$ and $O(n)$. Deduce that ``algorithm $A$ takes $O(n^2)$
+steps and algorithm $B$ takes $O(n\log n)$ steps'' does not imply that $B$ is faster than $A$ on
+large inputs.
+\item Suppose $A$ takes $\Omega(n^2)$ steps in the worst case and $B$ takes $O(n\log n)$ steps in
+the worst case. Prove that there is an $n_1$ such that for every $n>n_1$ the worst case of $A$ on
+inputs of size $n$ takes more steps than the worst case of $B$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[One-way equalities and anonymous functions]\label{gap:oneway}
+An assertion with $\Theta$ (or $O$) on both sides is read: for every function that the left-hand
+anonymous terms may stand for, the left-hand side is a function that the right-hand side may stand
+for.
+\begin{enumerate}[(a)]
+\item Prove $n^2+\Theta(n)=\Theta(n^2)$ in this reading.
+\item Show that the reverse reading fails: find $h=\Theta(n^2)$ that is not of the form
+$n^2+f(n)$ with $f=\Theta(n)$.
+\item Prove $\sum_{i=1}^{n}\Theta(i)=\Theta(n^2)$: if $f=\Theta(i)$, then
+$F(n)=\sum_{i=1}^{n}f(i)$ satisfies $F=\Theta(n^2)$. The bounds on $f(i)$ hold only for $i>n_0$;
+deal with the terms $i\le n_0$.
+\item Why does $\Theta(1)+\Theta(2)+\dots+\Theta(n)$ have no clear meaning? For a fixed number $i$,
+which functions of $n$ are $\Theta(i)$? Choose one function $f_i$ of that kind for each $i$ so that
+$f_1(n)+\dots+f_n(n)=\Theta(n^3)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Exercise 2.2]\label{gap:ex22}
+Are the following two assertions true?
+\begin{align*}
+O(f(n)\times g(n))&=f(n)\times O(g(n))\\
+O(f(n)+g(n))&=f(n)+O(g(n))
+\end{align*}
+Read each as a one-way equality in the sense of Ex.~\ref{gap:oneway}, from left to right, and then
+also from right to left.
+\end{gap}
+
+\begin{gap}[= Exercise 2.5]\label{gap:ex25}
+Some of the following are correct and some are wrong. Which are which?
+\begin{align*}
+2n^2+3n&=\Theta(n^2) & 2n^2+3n&=O(n^3)\\
+n\log n&=O(n\sqrt n) & n+\sqrt n&=O(\sqrt n\log n)\\
+\textstyle\sum_{k=1}^{n}1/k&=\Theta(\log n) & 2^{\log n}&=O(n)\\
+\log(n!)&=\Theta(n\log n)
+\end{align*}
+Prove each answer. For the last one use only $(n/2)^{n/2}\le n!\le n^n$, which you should prove
+too.
+\end{gap}
+
+\begin{gap}[= Exercise 2.4]\label{gap:exactsums}
+What are the exact values of the sums $\sum_{k=1}^{n}k$ and $\sum_{k=1}^{n}k^2$?
+
+\noindent Then:
+\begin{enumerate}[(a)]
+\item Prove both values by induction and deduce the Claim (sums).
+\item Prove $\sum_{k=1}^{n}k^p=\Theta(n^{p+1})$ for every fixed integer $p\ge0$ without a closed
+form: bound every term above by $n^p$, and bound the terms with $k\ge n/2$ below.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Exercise 2.6]\label{gap:ex26}
+Sums of the form $\sum_{k=0}^{n}k\,x^k$ for various $x$ come up surprisingly often in the analysis of
+running times. One way of finding the solution is to start with the simpler geometric series
+\[
+\sum_{k=0}^{n}x^k=\frac{1-x^{n+1}}{1-x},
+\]
+which is valid provided $x\ne1$, and to differentiate both sides with respect to $x$. Using the fact
+that the derivative of a sum is the sum of its derivatives, carry out this differentiation and
+hence estimate the sums $\sum_{k=0}^{n}k\,2^k$ and $\sum_{k=0}^{n}k/2^k$.
+
+\noindent Then find both sums exactly, as closed forms in $n$, and conclude that
+$\sum_{k=1}^{n}k/2^k<2$ for every $n$ and that the sum tends to $2$. (\S2.2 uses the inequality and
+\S2.4 the limit.) Check your closed forms against Warm-up~\ref{wu:sums} and against $n=1,2$.
+\end{gap}
+
+\begin{gap}[= Exercise 2.7]\label{gap:ex27}
+Using $\Theta$ notation, estimate the sum $\sum_{k=1}^{n}k\log k$.
+
+\noindent\emph{Hint:} for the lower bound keep only the terms with $k\ge n/2$.
+\end{gap}
+
+\begin{gap}[= Exercise 2.13]\label{gap:average}
+Suppose you are given a list of $n$ digits and you want to find the position, reading from left to
+right, of the first digit $d$ for which $d\ge5$. If no such digit occurs, then the result is some
+negative position, say $-1$. In the best case the algorithm examines one digit and in the worst
+case all $n$ digits. Assuming that every sequence of $n$ digits is equally likely, what is the
+average number of digits that have to be examined?
+
+\noindent\emph{Hint:} give the exact average as a closed form in $n$, using Ex.~\ref{gap:ex26}. Do
+not forget the sequences that contain no digit $\ge5$. Check: the average is $1$ for $n=1$ and
+$3/2$ for $n=2$. What does it tend to?
+\end{gap}
+
+%======================================================================
+\section{Estimating running times (\S2.2)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:rec}
+Solve exactly, and check your closed form at $n=3$.
+(a) $T(0)=1$, $T(n)=T(n-1)+n$.
+(b) $T(0)=1$, $T(n)=2\,T(n-1)+1$.
+(c) $T(0)=0$, $T(n)=2\,T(n-1)+n$.
+(d) $T(0)=1$, $T(n)=n\,T(n-1)$.
+(e) $T(0)=0$, $T(n)=n\,T(n-1)+n$: compute $T(1),\dots,T(4)$ and compare with
+$\sum_{k=1}^{n}n!/(n-k)!$.
+\end{warmup}
+\begin{warmup}\label{wu:concatcount}
+With the counting convention of the standing assumptions and the explicitly recursive definitions
+of \lstinline|concat1| and \lstinline|concat2| given below:
+(a) How many steps does \lstinline|[1,2,3] ++ [4,5]| take?
+(b) Count the steps of the eager evaluation of \lstinline|concat1 [[1,2],[3,4],[5,6]]| and of
+\lstinline|concat2 [[1,2],[3,4],[5,6]]|.
+(c) Give both counts for $m$ lists of length $n$ each, and evaluate them at $m=100$, $n=10$.
+\end{warmup}
+\begin{warmup}\label{wu:inserts}
+Evaluate \lstinline|inserts 1 [2,3]| and count the steps (uses of the equations of
+\lstinline|inserts| and \lstinline|map|).
+\end{warmup}
+\begin{warmup}\label{wu:perms}
+Evaluate \lstinline|picks [1,2,3]|, \lstinline|perms1 [1,2,3]| and \lstinline|perms2 [1,2,3]|,
+keeping the order of the results.
+\end{warmup}
+\begin{warmup}\label{wu:doubling}
+A function is timed on inputs of sizes $n$, $2n$, $4n$. Guess its order of growth when the times
+are (a) $0.1$, $0.4$, $1.6$ seconds; (b) $0.1$, $0.8$, $6.4$ seconds. (c) Another function takes
+$0.1$, $0.2$, $0.4$ seconds on inputs of sizes $20$, $21$, $22$. Guess.
+\end{warmup}
+\begin{warmup}\label{wu:factsum}
+Compute $\sum_{k=0}^{4}k!$ and its ratio to $4!$. Verify the identity
+$\sum_{k=0}^{n}k!=n!\,\bigl(1+\frac1n+\frac1{n(n-1)}+\dots+\frac1{n!}\bigr)$ at $n=4$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (running time; reduction steps)}
+The \emph{running time} of a function is a function of the input size that measures the number of
+basic steps executed before the result is determined. The book takes a basic step to be a
+\emph{reduction step}: Haskell evaluates an expression by reducing it to normal form; at each step a
+reducible expression (\emph{redex}) is selected and simplified by applying a definition supplied by
+the programmer or a built-in operation such as $+$. The measure is not completely faithful: steps
+do not all take the same time, and the time to find the next redex is not counted. Elapsed time
+(reported by GHCi) depends on the machine.
+\end{defn}
+
+\begin{defn}{Convention (eager evaluation for timing; cost of a composition)}
+Haskell is lazy: in $f\,(g\,x)$ the value $g\,x$ may or may not be evaluated fully. In most
+algorithms of the book every subexpression is fully evaluated at some point, so the book
+\emph{assumes eager evaluation for the purposes of timing}. If $T_g(n)$ estimates the number of
+steps to compute $g$ on an input of size $n$, the result has size $m$, and $T_f(m)$ estimates the
+steps for $f$ on an input of size $m$, then the running time of $f\cdot g$ on an input of size $n$ is
+\[
+T(n)=T_g(n)+T_f(m).
+\]
+\end{defn}
+
+\begin{result}{Claim (lazy is never worse than eager)}
+Lazy evaluation never requires more reduction steps than eager evaluation. Hence an upper bound on
+the running time under eager evaluation is an upper bound under lazy evaluation.
+\end{result}
+Asserted, not proved (see ``Claims proved elsewhere''). Lower bounds do not transfer.
+\gapref{gap:compose}
+
+\begin{defn}{Definition (recurrence relation; solution)}
+With every recursively defined function is associated a second recursively defined function that
+estimates the running time of the first. Its definition is a \emph{recurrence relation}. It is an
+equality or an inequality ($\le$ or $\ge$) according as exact, upper or lower bounds are sought. To
+\emph{solve} it is to express the function in closed form.
+\end{defn}
+
+\begin{result}{Recurrence (linear increments)}
+If $T(n)=T(n-1)+\Theta(n)$, then $T(n)=\sum_{k=0}^{n}\Theta(k)=\Theta(n^2)$. The book adds: ``there
+is no real need to state the base case $T(0)=\Theta(1)$''.
+\end{result}
+\gapref{gap:linrec}
+
+\begin{result}{Recurrence (2.1)}
+If $T(n)=2\,T(n-1)+\Theta(n)$, then $T(n)=\Theta(2^n)$.
+\end{result}
+
+\begin{outline}
+Replace $\Theta(n)$ by $c\,n$ ``to avoid tripping up over multiple $\Theta$s'' and \emph{unfold}:
+\begin{align*}
+T(n)&=c\,n+2\,T(n-1)=c\,n+2\bigl(c\,(n-1)+2\,T(n-2)\bigr)\\
+&=c\,n+2c\,(n-1)+4c\,(n-2)+\dots+2^{n-1}c+2^n\,T(0).
+\end{align*}
+\gapref{gap:unfold} So
+\[
+T(n)=c\sum_{k=0}^{n-1}2^k(n-k)+2^n\,T(0)=c\sum_{k=1}^{n}k\,2^{n-k}+2^n\,T(0)
+=c\,2^n\sum_{k=1}^{n}\frac{k}{2^k}+2^n\,T(0)=\Theta(2^n),
+\]
+since $\sum_{k=1}^{n}k/2^k<2$ (Ex.~\ref{gap:ex26}). Strictly this solves only $T(n)=2\,T(n-1)+c\,n$.
+But (2.1) can be replaced by the two relations
+\[
+T(n)\le2\,T(n-1)+c_2\,n,\qquad T(n)\ge2\,T(n-1)+c_1\,n,
+\]
+and the reasoning repeated with inequalities, giving $T(n)=O(2^n)$ and $T(n)=\Omega(2^n)$, hence
+$T(n)=\Theta(2^n)$. \gapref{gap:unfold} ``There is no real harm in replacing $\Theta(f(n))$ by
+$c\times f(n)$, and we shall continue to do so.''
+\end{outline}
+
+\begin{remark}
+Two corrections to p.~29 are built into the outline. The book's last unfolded term is
+$2^n\,c\,T(0)$, three times; it should be $2^n\,T(0)$ (already $T(1)=c+2\,T(0)$). And the book
+concludes ``$T(n)=\Omega(n)$ and $T(n)=O(n)$, and thus $T(n)=\Theta(n)$'', where every $n$ should be
+$2^n$.
+\end{remark}
+
+\begin{result}{Recurrence (factorial)}
+If $T(n)=n\,T(n-1)+\Theta(n)$, then $T(n)=\Theta(n!)$.
+\end{result}
+
+\begin{outline}
+With $c\,n$ for $\Theta(n)$: $T(n)=c\,n+n\,T(n-1)=c\,n+n\bigl(c\,(n-1)+(n-1)\,T(n-2)\bigr)
+=c\,n+c\,n(n-1)+c\,n(n-1)(n-2)+\cdots$, hence
+\[
+T(n)=c\sum_{k=1}^{n}\frac{n!}{(n-k)!}=\Theta(n!).
+\]
+The book drops the term $n!\,T(0)$ and does not say why the sum is $\Theta(n!)$.
+\gapref{gap:factrec} Recurrences for divide-and-conquer algorithms come later in the book.
+\end{outline}
+
+\begin{gap}[The composition rule, and what laziness changes]\label{gap:compose}
+\begin{enumerate}[(a)]
+\item Under eager evaluation, justify $T(n)=T_g(n)+T_f(m)$ for $f\cdot g$. Which of the two terms
+can lazy evaluation make smaller, and why can it make neither larger?
+\item Give $f$ and $g$ for which lazy evaluation of $f\,(g\,x)$ takes $\Theta(1)$ steps and eager
+evaluation takes $\Theta(n)$ steps, $n$ the length of the list $x$. Give a pair for which eager
+evaluation does not terminate and lazy evaluation does.
+\item ``$f\cdot g$ takes $\Omega(n)$ steps under eager evaluation.'' Explain why this gives no
+lower bound under lazy evaluation, although ``$O(n)$ steps under eager evaluation'' does give an
+upper bound.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Recurrence (linear increments)]\label{gap:linrec}
+\begin{enumerate}[(a)]
+\item State the recurrence $T(n)=T(n-1)+\Theta(n)$ without anonymous functions: there are
+$c_1,c_2>0$ and $n_0$ with $c_1n\le T(n)-T(n-1)\le c_2n$ for all $n>n_0$. Prove
+$T(n)=\Theta(n^2)$, whatever the values $T(0),\dots,T(n_0)\ge0$ are (Ex.~\ref{gap:oneway}(c)).
+\item That is the sense in which the base case need not be stated. Show that a base case
+\emph{is} needed to conclude anything about $T(n)=2\,T(n-1)$, and about
+$T(m+1,n)=T(m,n)+\Theta(n)$ when $n$ may be $0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Recurrence (2.1): unfolding, closed form, and the two inequalities]\label{gap:unfold}
+\begin{enumerate}[(a)]
+\item Let $T(n)=2\,T(n-1)+c\,n$ for $n\ge1$. Prove by induction on $n$ that
+$T(n)=c\sum_{k=0}^{n-1}2^k(n-k)+2^n\,T(0)$. (An unfolding with ``$\cdots$'' is a conjecture; the
+induction is the proof.)
+\item Justify the change of index $k\mapsto n-k$, and use Ex.~\ref{gap:ex26} to get the closed form
+$T(n)=c\,(2^{n+1}-n-2)+2^n\,T(0)$. Check it against Warm-up~\ref{wu:rec}(c).
+\item Now let $T(n)\le2\,T(n-1)+c_2\,n$ and $T(n)\ge2\,T(n-1)+c_1\,n$ for $n\ge1$, with
+$c_1,c_2>0$ and $T(0)\ge0$. Repeat (a) and (b) with inequalities and prove
+$c_1\,2^{n-1}\le T(n)\le(2c_2+T(0))\,2^n$ for $n\ge1$. Why is the lower bound true even when
+$T(0)=0$?
+\item (\emph{Summation factor.}) Solve $T(n)=2\,T(n-1)+c\,n$ again by dividing by $2^n$: what
+recurrence does $U(n)=T(n)/2^n$ satisfy? State the general rule for $T(n)=a\,T(n-1)+g(n)$ with a
+constant $a>0$.
+\item Use (d) to solve $T(n)=2\,T(n-1)+\Theta(2^n)$ and $T(n)=3\,T(n-1)+\Theta(2^n)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Recurrence (factorial)]\label{gap:factrec}
+\begin{enumerate}[(a)]
+\item Let $T(n)=n\,T(n-1)+c\,n$ for $n\ge1$. Prove by induction that
+$T(n)=c\sum_{k=1}^{n}n!/(n-k)!+n!\,T(0)$.
+\item Show $\sum_{k=1}^{n}n!/(n-k)!=n!\sum_{j=0}^{n-1}1/j!$ and deduce that this sum lies between
+$n!$ and $e\,n!$. Conclude $T(n)=\Theta(n!)$.
+\item (\emph{Summation factor.}) Prove the general rule: if $T(n)=n\,T(n-1)+g(n)$ for $n\ge1$, then
+\[
+T(n)=n!\,\Bigl(T(0)+\sum_{k=1}^{n}\frac{g(k)}{k!}\Bigr).
+\]
+Use it to solve $T(n)=n\,T(n-1)+\Theta(n!)$ and $T(n)=n\,T(n-1)+\Theta((n+1)!)$. (Both are needed
+below.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Exercise 2.8]\label{gap:ex28}
+Solve the recurrence relation
+\begin{align*}
+T(0,n)&=\Theta(n^2)\\
+T(m,n)&=T(m-1,n)+\Theta(m)
+\end{align*}
+Then solve the variant in which the second line is $T(m,n)=T(m-1,n)+\Theta(n)$. (The book's printed
+answer fits the variant, not the exercise; see ``Slips in the book''.)
+\end{gap}
+
+\subsection*{Timing \texttt{concat1} and \texttt{concat2}}
+
+Let $xss$ be a list of $m$ lists, each of length $n$, so of total length $mn$. Under this assumption
+best and worst case coincide. $T_1(m,n)$ and $T_2(m,n)$ are the running times of
+\begin{lstlisting}
+concat1 xss = foldr (++) [] xss
+concat2 xss = foldl (++) [] xss
+\end{lstlisting}
+
+\begin{result}{Claim (cost of \texttt{++})}
+Let $C(m,n)$ be the time to concatenate a list of length $m$ with a list of length $n$. The cost is
+proportional to the length of the first argument: $C(m,n)=\Theta(m)$.
+\end{result}
+\gapref{gap:append}
+
+\begin{result}{Claim ($T(\hs{concat1})$)}
+$T_1(m,n)=\Theta(mn)$: linear in the total length of the input.
+\end{result}
+
+\begin{outline}
+Rewrite in explicitly recursive form:
+\begin{lstlisting}
+concat1 []       = []
+concat1 (xs:xss) = xs ++ concat1 xss
+\end{lstlisting}
+This gives $T_1(0,n)=\Theta(1)$ and $T_1(m+1,n)=T_1(m,n)+C(n,mn)$; ``here the base case is
+necessary''. With $C(n,mn)=\Theta(n)$ the second equation is $T_1(m+1,n)=T_1(m,n)+\Theta(n)$, so
+$T_1(m,n)=\sum_{k=0}^{m}\Theta(n)=\Theta(mn)$. \gapref{gap:concat1}
+\end{outline}
+
+\begin{result}{Claim ($T(\hs{concat2})$)}
+$T_2(m,n)=\Theta(m^2n)$: not linear in the total length of the input.
+\end{result}
+
+\begin{outline}
+In explicitly recursive form, with \lstinline|step| abbreviating \lstinline|foldl (++)|:
+\begin{lstlisting}
+concat2 xss       = step [] xss
+step ws []        = ws
+step ws (xs:xss)  = step (ws ++ xs) xss
+\end{lstlisting}
+Let $S(k,m,n)$ be the cost of \lstinline|step ws xss| when \lstinline|ws| has length $k$. Then
+\[
+T_2(m,n)=S(0,m,n),\qquad S(k,0,n)=\Theta(1),\qquad S(k,m+1,n)=S(k+n,m,n)+\Theta(k),
+\]
+where $\Theta(k)$ accounts for the \lstinline|++|. Hence
+$S(k,m,n)=\sum_{j=0}^{m-1}\Theta(k+jn)=\Theta(km+m^2n)$ and $T_2(m,n)=\Theta(m^2n)$.
+\gapref{gap:concat2}
+\end{outline}
+
+\begin{remark}
+Sharpening. $C(m,n)=\Theta(m)$ fails at $m=0$ (the cost is one step, not zero), and $\Theta(mn)$,
+$\Theta(m^2n)$ fail when $m=0$ or $n=0$: concatenating $m$ empty lists takes about $m$ steps, not
+none. The estimates are right for $m,n\ge1$; the forms valid for all $m,n\ge0$ are in
+Ex.~\ref{gap:append}--\ref{gap:concat2}. The book's sum $\sum_{k=0}^{m}\Theta(n)$ has one term too
+many, which is harmless.
+\end{remark}
+
+\begin{remark}
+(GHCi experiment, p.~31.) The book reports
+\begin{lstlisting}
+> sum $ concat2 (replicate 2000 (replicate 100 1))
+200000
+(2.84 secs, 14,502,482,208 bytes)
+> sum $ concat1 (replicate 2000 (replicate 100 1))
+200000
+(0.03 secs, 29,292,184 bytes)
+\end{lstlisting}
+and a rule of thumb for guessing running times: run the function on inputs of sizes $n$, $2n$,
+$4n$, \dots; if the elapsed time doubles at each run the function takes linear time, if it grows by
+a factor of four it probably takes quadratic time, by a factor of eight cubic time, and so on.
+\gapref{gap:doubling} (GHC is not installed where these notes were written; the figures are the
+book's.)
+\end{remark}
+
+\begin{gap}[Claim (cost of \texttt{++})]\label{gap:append}
+\begin{enumerate}[(a)]
+\item Prove by induction on \lstinline|xs| that the full evaluation of \lstinline|xs ++ ys|, with
+both arguments already evaluated, takes exactly $\len{xs}+1$ steps. So $C(m,n)=m+1$, independent of
+$n$, and $C(m,n)=\Theta(m+1)$ for all $m\ge0$.
+\item How many steps does \lstinline|head (xs ++ ys)| take under lazy evaluation, for nonempty
+\lstinline|xs|? (Used in \S2.3.)
+\item How many cons cells of the result of \lstinline|xs ++ ys| are new, and how many are shared
+with \lstinline|ys|? With \lstinline|xs|?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim ($T(\hs{concat1})$)]\label{gap:concat1}
+\begin{enumerate}[(a)]
+\item Explain the recurrence: why is the cost of the \lstinline|++| in
+\lstinline|xs ++ concat1 xss| equal to $C(n,mn)$, and why does eager evaluation matter for the
+order in which the two things are computed but not for the count?
+\item With the counting convention, show that eager evaluation of \lstinline|concat1 xss| takes
+exactly $m\,(n+2)+1$ steps. Check against Warm-up~\ref{wu:concatcount}.
+\item Why is the base case necessary here (compare Ex.~\ref{gap:linrec}(b))? Show that
+$T_1(m,n)=\Theta(mn)$ is false as a statement about all $m,n\ge0$ and that
+$T_1(m,n)=\Theta(mn+m+1)$ is true.
+\item Generalise: for lists of lengths $n_1,\dots,n_m$ the cost is $\Theta(m+1+\sum_i n_i)$. Does
+the order of the lists matter?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim ($T(\hs{concat2})$)]\label{gap:concat2}
+\begin{enumerate}[(a)]
+\item Derive the recurrence for $S$ from the definition of \lstinline|step|. Why does the first
+argument of $S$ grow by $n$?
+\item Prove by induction on $m$ that eager evaluation of \lstinline|step ws xss| with
+$\len{ws}=k$ takes exactly $m+1+\sum_{j=0}^{m-1}(k+jn+1)$ steps, and simplify. Deduce that
+\lstinline|concat2 xss| takes exactly $n\,m(m-1)/2+2m+2$ steps. Check against
+Warm-up~\ref{wu:concatcount}.
+\item Prove $\sum_{j=0}^{m-1}\Theta(k+jn)=\Theta(km+m^2n)$ for $m\ge2$. What happens at $m=1$?
+\item For lists of lengths $n_1,\dots,n_m$: show that the cost of the \lstinline|++| steps is
+$m+\sum_{i=1}^{m}(m-i)\,n_i$. Which order of the lists is cheapest for \lstinline|concat2|?
+\item For the book's experiment ($m=2000$, $n=100$) compute the two exact step counts and their
+ratio. The measured times differ by a factor of about $95$ and the allocations by a factor of about
+$495$. Give two reasons why the three ratios need not agree.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The doubling experiment]\label{gap:doubling}
+\begin{enumerate}[(a)]
+\item Prove: if $T(n)=c\,n^k\,(1+\varepsilon(n))$ with $\varepsilon(n)\to0$, then
+$T(2n)/T(n)\to2^k$.
+\item Show that $T=\Theta(n^k)$ alone does not make $T(2n)/T(n)$ converge, but does keep it between
+two positive constants. So what can and cannot be concluded from the experiment?
+\item What ratio $T(2n)/T(n)$ does $T(n)=n\log n$ give at $n=10^3$ and $n=10^6$? Could the
+experiment tell $n\log n$ from $n$? From $n^{1.1}$?
+\item What does the doubling experiment show for $T(n)=2^n$, and what experiment would you run
+instead (Warm-up~\ref{wu:doubling}(c))?
+\end{enumerate}
+\end{gap}
+
+\subsection*{Timing \texttt{perms1} and \texttt{perms2}}
+
+$T_1(n)$ and $T_2(n)$ are now the running times of \lstinline|perms1| and \lstinline|perms2| on a
+list of length $n$.
+
+\begin{result}{Claim (cost of \hs{inserts})}
+Let $I(n)$ be the time to compute \lstinline|inserts x ys| for $\len{ys}=n$. Then
+$I(n+1)=I(n)+\Theta(n)$, so $I(n)=\Theta(n^2)$. There are $n+1$ results, each a list of length
+$n+1$.
+\end{result}
+The $\Theta(n)$ is for the \lstinline|map|: ``there are $n+1$ ways to add a new element to a list of
+length $n$, so it takes $\Theta(n)$ steps to perform the map operations''. \gapref{gap:insertscost}
+
+\begin{result}{Claim ($T(\hs{perms1})$)}
+$T_1(n+1)=T_1(n)+n!\,\bigl(I(n)+\Theta(n^2)\bigr)$, and $T_1(n)=\Theta((n+1)!)$: the running time of
+\lstinline|perms1| is proportional to the total length of the output, $n\times n!$.
+\end{result}
+
+\begin{outline}
+There are $n!$ permutations of a list of length $n$, so the insertions are computed $n!$ times, at
+$I(n)$ each. Each computation gives $n+1$ results of length $n+1$, ``and it takes $\Theta(n^2)$ to
+concatenate them'' \gapref{gap:perms1}. Since $I(n)=\Theta(n^2)$ and
+$n^2\,n!=\Theta((n+2)!)$,
+\[
+T_1(n+1)=T_1(n)+\Theta((n+2)!),\qquad
+T_1(n)=\sum_{k=0}^{n-1}\Theta((k+2)!)=\sum_{k=2}^{n+1}\Theta(k!).
+\]
+But $\sum_{k=0}^{n}k!=n!\,\bigl(1+\frac1n+\frac1{n(n-1)}+\dots+\frac1{n!}\bigr)=\Theta(n!)$
+\gapref{gap:perms1}, so $T_1(n)=\Theta((n+1)!)$.
+\end{outline}
+
+\begin{result}{Claim (cost of \hs{picks})}
+The time $P(n)$ to compute \lstinline|picks| on a list of length $n$ satisfies
+$P(n)=P(n-1)+\Theta(n)$, the $\Theta(n)$ accounting for the \lstinline|map| implicit in the list
+comprehension.
+\end{result}
+\gapref{gap:perms2}
+
+\begin{result}{Claim ($T(\hs{perms2})$, as the book has it)}
+$T_2(n)=P(n)+n\,\bigl(T_2(n-1)+\Theta(n!)\bigr)+\Theta((n+1)!)$, and $T_2(n)=\Theta((n+2)!)$: ``the
+running time of \lstinline|perms2| is a factor of $n$ greater than the running time of
+\lstinline|perms1|''.
+\end{result}
+
+\begin{outline}
+The second term is the total time of the $n$ evaluations of \lstinline|subperms|; the last is the
+cost of the \lstinline|concat|, ``which takes linear time in the length of the output''. With $P(n)$
+absorbed, $T_2(n)=n\,T_2(n-1)+\Theta((n+1)!)$. Guess $T_2(n)=f(n)\,n!$. Then
+$f(n)\,n!=n\,f(n-1)\,(n-1)!+\Theta((n+1)!)$, and division by $n!$ gives $f(n)=f(n-1)+\Theta(n)$.
+Hence $f(n)=\Theta(n^2)$ and $T_2(n)=\Theta((n+2)!)$. \gapref{gap:perms2}
+\end{outline}
+
+\begin{remark}
+\emph{The book's count is too high, and the factor of $n$ disappears.} By the chapter's own measure
+(Claim (cost of \lstinline|++|), Claim ($T(\hs{concat1})$)), concatenating $m$ lists of $\ell$
+elements each costs $\Theta(m\ell)$ steps, where $\ell$ counts \emph{elements}; the elements, here
+permutations, are not copied. The \lstinline|concat| in \lstinline|perms2| joins $n$ lists of
+$(n-1)!$ permutations, so it costs $\Theta(n!)$, not $\Theta((n+1)!)$; and each
+\lstinline|subperms| maps over $(n-1)!$ permutations, costing $\Theta((n-1)!)$, not $\Theta(n!)$.
+The book charges for the total number of symbols, $n\times n!$, as if the permutations were copied.
+With the corrected terms $T_2(n)=n\,T_2(n-1)+\Theta(n!)$ and $T_2(n)=\Theta(n\cdot n!)=
+\Theta((n+1)!)$, the same order as \lstinline|perms1| and as the output size
+(Ex.~\ref{gap:recount}). The same overcount appears in the analysis of \lstinline|perms1|
+(``$\Theta(n^2)$ to concatenate them'' should be $\Theta(n)$ per permutation), where it does no
+harm because $I(n)=\Theta(n^2)$ dominates. The book's $\Theta((n+2)!)$ remains a valid \emph{upper}
+bound for \lstinline|perms2|. An exact count of steps for $n\le9$ under the counting convention
+agrees with the correction: for $6\le n\le9$, $T_2(n)/n!$ grows by $2.0$ for each unit of $n$ and
+$T_1(n)/n!$ by $0.3$ to $0.4$, while $T_2(n)/(n^2\,n!)$ falls steadily.
+\end{remark}
+
+\begin{gap}[Claim (cost of \hs{inserts})]\label{gap:insertscost}
+\begin{enumerate}[(a)]
+\item Prove that \lstinline|inserts x ys| has $\len{ys}+1$ elements, each of length $\len{ys}+1$.
+\item Derive $I(n+1)=I(n)+\Theta(n)$ from the definition, and show that with the counting
+convention $I(n)=1+2n+n(n+1)/2$ exactly. Check against Warm-up~\ref{wu:inserts}.
+\item How many new cons cells does \lstinline|inserts x ys| create, as a function of
+$n=\len{ys}$? Which parts of the $n+1$ results are shared with \lstinline|ys|?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim ($T(\hs{perms1})$)]\label{gap:perms1}
+For timing, read the definition of \lstinline|perms1| as
+\begin{lstlisting}
+perms1 (x:xs) = concat (map (inserts x) (perms1 xs))
+\end{lstlisting}
+\begin{enumerate}[(a)]
+\item Name the three costs on the right-hand side for $\len{xs}=n$ and justify the book's
+recurrence, with the book's $\Theta(n^2)$ for the concatenation of the $n+1$ results taken on
+trust.
+\item Now cost the \lstinline|concat| by the Claim ($T(\hs{concat1})$): how many lists are joined,
+and how many elements has each? Compare with the book's figure, and show that the recurrence
+$T_1(n+1)=T_1(n)+\Theta((n+2)!)$ holds with either figure.
+\item Prove $n^2\,n!=\Theta((n+2)!)$ and, generally, $n^k\,n!=\Theta((n+k)!)$ for fixed $k\ge0$.
+\item Prove $n!\le\sum_{k=0}^{n}k!\le3\,n!$ for $n\ge1$. (The terms with $k\le n-2$ are each at
+most $(n-2)!$.)
+\item Conclude $T_1(n)=\Theta((n+1)!)$, and show $(n+1)!=\Theta(n\times n!)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim ($T(\hs{perms2})$): the book's recurrence]\label{gap:perms2}
+\begin{enumerate}[(a)]
+\item Rewrite the comprehension in \lstinline|picks| with \lstinline|map|, derive
+$P(n)=P(n-1)+\Theta(n)$ and solve it.
+\item Take the book's recurrence for $T_2$ as given. Show that $P(n)$ and $n\cdot\Theta(n!)$ are
+absorbed by the last term, so that $T_2(n)=n\,T_2(n-1)+\Theta((n+1)!)$.
+\item Carry out the guess $T_2(n)=f(n)\,n!$ with $c\,(n+1)!$ in place of $\Theta((n+1)!)$, and
+prove $T_2(n)=\Theta((n+2)!)$. Compare with Ex.~\ref{gap:factrec}(c).
+\item Why is ``guess $T_2(n)=f(n)\,n!$'' no restriction at all? What makes it a good idea?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Recount of \hs{perms2}]\label{gap:recount}
+\begin{enumerate}[(a)]
+\item In \lstinline|perms2 xs| with $\len{xs}=n$: how many lists does the \lstinline|concat| join,
+and how many elements has each? What does one \lstinline|map (x:)| inside \lstinline|subperms|
+cost? Use the Claims (cost of \lstinline|++|) and ($T(\hs{concat1})$) to get
+$T_2(n)=n\,T_2(n-1)+\Theta(n!)$.
+\item Solve it (Ex.~\ref{gap:factrec}(c)): $T_2(n)=\Theta(n\cdot n!)=\Theta((n+1)!)$.
+\item Count the cons cells that the calls of \lstinline|map (x:)| create in the whole computation
+of \lstinline|perms2| on a list of length $n$: show that the calls on lists of length $k$ create
+$n!$ cells in all, for each $k=1,\dots,n$. So \lstinline|perms2| shares no tails between
+permutations. Is the same true of \lstinline|perms1|?
+\item State what would have to be true of \lstinline|++| for the book's $\Theta((n+1)!)$ charge for
+the \lstinline|concat| to be right.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Exercise 2.10]\label{gap:ex210}
+Analyse the running time of \lstinline|perms3|, where
+\begin{lstlisting}
+perms3 [] = [[]]
+perms3 xs = concatMap subperms xs
+  where subperms x = map (x:) (perms3 (remove x xs))
+\end{lstlisting}
+Here \lstinline|remove| is the function of the book's Answer~1.15, which removes the first
+occurrence of an element:
+\begin{lstlisting}
+remove :: Eq a => a -> [a] -> [a]
+remove x []     = []
+remove x (y:ys) = if x == y then ys else y : remove x ys
+\end{lstlisting}
+Set up the recurrence with $R(n)$ for the cost of \lstinline|remove| on a list of length $n$, and
+solve it twice: once charging the \lstinline|concat| as the book does for \lstinline|perms2|, once
+as in Ex.~\ref{gap:recount}. \emph{Hint:} $n\,R(n)$ is negligible either way.
+\end{gap}
+
+\begin{gap}[= Exercise 2.11]\label{gap:ex211}
+Do \lstinline|perms1|, \lstinline|perms2| and \lstinline|perms3| all return the same first list? If
+so, what is it?
+
+\noindent Prove your answer for each of the three by induction on the length of the argument. For
+\lstinline|perms3|, what must be assumed about the element type?
+\end{gap}
+
+%======================================================================
+\section{Running times in context (\S2.3)}
+%======================================================================
+
+The book marks this section as skippable at a first reading: nothing later depends on it. Here
+evaluation is \emph{lazy}.
+
+\begin{warmups}
+\begin{warmup}\label{wu:headc1}
+Count the steps of \lstinline|head (concat1 [[1,2],[3],[4,5]])| under lazy evaluation, writing out
+the reduction sequence, and under eager evaluation.
+\end{warmup}
+\begin{warmup}\label{wu:headc2}
+The same for \lstinline|head (concat2 [[1,2],[3],[4,5]])|. In the lazy case, write down the
+expression that exists at the moment \lstinline|step| reaches the empty list.
+\end{warmup}
+\begin{warmup}\label{wu:initstails}
+Evaluate \lstinline|inits "ab"| and \lstinline|tails "ab"|. How many steps does the full evaluation
+of each take (equations of \lstinline|inits|, \lstinline|tails| and \lstinline|map|)? How many
+characters are there in total in \lstinline|inits "abcd"|, and in \lstinline|tails "abcd"|?
+\end{warmup}
+\begin{warmup}\label{wu:help}
+With the accumulating-function definition of \lstinline|inserts| below, expand
+\lstinline|help id 'a' "bc"| as the book expands \lstinline|help id 1 [2,3]|, then evaluate the
+three elements.
+\end{warmup}
+\begin{warmup}\label{wu:lrec}
+Tabulate $L(0),\dots,L(4)$ for $L(0)=1$, $L(n+1)=L(n)+(n+1)!$, and give $L(4)/4!$. Tabulate
+$L(0),\dots,L(5)$ for $L(0)=1$, $L(n+1)=L(n)+n^2\,n!$, and give $L(5)/5!$ and $L(5)/6!$.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Claim (\hs{head} after \hs{concat1})}
+Evaluating \lstinline|head . concat1| on a nonempty list of nonempty lists takes $\Theta(1)$
+reduction steps, although \lstinline|concat1| itself takes $\Theta(mn)$.
+\end{result}
+
+\begin{outline}
+Evaluation ``proceeds essentially as follows'':
+\begin{lstlisting}
+  head (concat1 ((x:xs):xss))
+= head ((x:xs) ++ concat1 xss)
+= head (x : (xs ++ concat1 xss))
+= x
+\end{lstlisting}
+\gapref{gap:headc1}
+\end{outline}
+
+\begin{result}{Claim (\hs{head} after \hs{concat2})}
+The running time of \lstinline|head . concat2| is $\Theta(m)$ steps: it takes this time to reduce
+\lstinline|(([] ++ xs1) ++ xs2) ++ ... ++ xsm| to \lstinline|xs1 ++ ...| before the head of
+\lstinline|xs1| can be extracted.
+\end{result}
+\gapref{gap:headc2}
+
+\begin{defn}{Definition (\hs{inits}, \hs{tails})}
+\begin{lstlisting}
+inits, tails :: [a] -> [[a]]
+inits []     = [[]]
+inits (x:xs) = [] : map (x:) (inits xs)
+tails []     = [[]]
+tails (x:xs) = (x:xs) : tails xs
+\end{lstlisting}
+For instance
+\begin{lstlisting}
+inits "abcd" = ["","a","ab","abc","abcd"]
+tails "abcd" = ["abcd","bcd","cd","d",""]
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (cost of \hs{inits} and \hs{tails})}
+The running times $I(n)$ of \lstinline|inits| and $T(n)$ of \lstinline|tails| satisfy
+$I(n+1)=I(n)+\Theta(n)$ and $T(n+1)=T(n)+\Theta(1)$, so $I(n)=\Theta(n^2)$ and $T(n)=\Theta(n)$.
+For both there are $\Theta(n^2)$ symbols in the output, so printing either result takes
+$\Theta(n^2)$ time.
+\end{result}
+\gapref{gap:initstails}
+
+\begin{result}{Claim (counting suffixes and prefixes)}
+\lstinline|length . tails| takes linear time and \lstinline|length . inits| takes quadratic time:
+the difference between the two functions shows when a function of the final list is wanted rather
+than the list itself.
+\end{result}
+
+\begin{outline}
+The book reports
+\begin{lstlisting}
+> length $ tails [1..10000]
+10001
+(0.00 secs, 2,407,104 bytes)
+> length $ inits [1..10000]
+10001
+(1.39 secs, 5,901,977,160 bytes)
+\end{lstlisting}
+To compute a length one needs the number of elements, not their values. The greater space in the
+second run is ascribed to ``a long chain of maps'' that \lstinline|inits| builds up: the values of
+the elements are not needed, but the unevaluated expressions have to be stored, about the square of
+the space needed for counting the suffixes. \gapref{gap:lengthinits}
+\end{outline}
+
+\begin{remark}
+The book displays the chain as the list
+\begin{lstlisting}
+[[], map (1:) [[]], map (1:) (map (2:) [[]]), ...]
+\end{lstlisting}
+As a list this is not well typed
+(its first element is a list, its second a list of lists), so it is a picture, not an expression.
+What is actually left unevaluated is described in Ex.~\ref{gap:lengthinits}(c).
+\end{remark}
+
+\begin{result}{Claim (\hs{length} after \hs{perms1})}
+Let $L(n)$ be the cost of \lstinline|length . perms1| on a list of length $n$. Since only the number
+of permutations has to be found, no expression denoting an individual permutation has to be
+evaluated, and
+\[
+L(n+1)=L(n)+n!\,I(n),\qquad I(n)=\Theta(n^2),
+\]
+with the same asymptotic solution as before: $L(n)=\Theta((n+1)!)$.
+\end{result}
+\gapref{gap:lengthperms}
+
+\begin{defn}{Definition (\hs{inserts} with an accumulating function)}
+\begin{lstlisting}
+inserts x = help id x
+
+help :: ([a] -> b) -> a -> [a] -> [b]
+help f x []     = [f [x]]
+help f x (y:ys) = f (x:y:ys) : help (f . (y:)) x ys
+\end{lstlisting}
+For example (the book writes \lstinline|(2:)| for \lstinline|id . (2:)|):
+\begin{lstlisting}
+  help id 1 [2,3]
+= id [1,2,3] : help (2:) 1 [3]
+= id [1,2,3] : (2:) [1,3] : help ((2:) . (3:)) 1 []
+= id [1,2,3] : (2:) [1,3] : (2:) ((3:) [1]) : []
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (\hs{length} after \hs{perms1}, improved)}
+With this definition of \lstinline|inserts| it takes only $\Theta(n)$ steps to count the number of
+insertions, so $L(n+1)=L(n)+\Theta((n+1)!)$, with solution $L(n)=\Theta(n!)$. The total running time
+$T_1(n)$ of \lstinline|perms1| is not affected by the change.
+\end{result}
+\gapref{gap:helpfn}, \gapref{gap:lengthperms}
+
+\begin{gap}[Claim (\hs{head} after \hs{concat1})]\label{gap:headc1}
+\begin{enumerate}[(a)]
+\item For each line of the book's reduction sequence name the equation used and say why that redex
+is the one lazy evaluation picks. Why is \lstinline|concat1 xss| never touched?
+\item With the counting convention the sequence has $3$ steps. Show that if the first $j$ lists of
+the argument are empty and the next one is not, the count is $2j+3$. So the claim needs ``of
+nonempty lists''; state the bound that holds in general.
+\item What does \lstinline|head . concat1| return on an infinite list of lists whose first list is
+nonempty? What do \lstinline|last . concat1| and \lstinline|length . concat1| cost on $m$ lists of
+length $n$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim (\hs{head} after \hs{concat2})]\label{gap:headc2}
+Let $xss$ consist of $m\ge1$ lists, not all empty.
+\begin{enumerate}[(a)]
+\item Show that lazy evaluation of \lstinline|concat2 xss| uses the equations of
+\lstinline|step| $m+1$ times before any \lstinline|++| is reduced, and write down the expression
+that has been built.
+\item Show that \lstinline|head| then needs exactly $m$ steps of \lstinline|++|, whichever of the
+lists are empty. Total: $2m+3$ steps. Check against Warm-up~\ref{wu:headc2}.
+\item Why is $\Theta(m)$ also a lower bound for \emph{any} evaluation order of this definition?
+What does \lstinline|head . concat2| do on an infinite list of lists?
+\item Compare with the eager cost of \lstinline|head . concat2|. Which of the costs $\Theta(1)$,
+$\Theta(m)$, $\Theta(mn)$, $\Theta(m^2n)$ belong to \lstinline|head . concat1| and
+\lstinline|head . concat2| under lazy and under eager evaluation?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Exercise 2.9]\label{gap:ex29}
+Use the fusion law of \lstinline|foldr| to simplify \lstinline|head . concat1|. Can the fusion law
+of \lstinline|foldl| be used to simplify \lstinline|head . concat2|?
+
+\noindent\emph{Hint:} write down the fusion condition in each case with
+$h=\mathit{head}$ and $f=(\mathbin{+\!\!+})$, and remember $\mathit{head}\;[\,]=\bot$. For
+\lstinline|foldl|, ask what the new operator would have to return when its first argument is
+$\bot$.
+\end{gap}
+
+\begin{gap}[Claim (cost of \hs{inits} and \hs{tails})]\label{gap:initstails}
+\begin{enumerate}[(a)]
+\item Derive both recurrences from the definitions and solve them. With the counting convention,
+show that full evaluation of \lstinline|tails xs| takes $n+1$ steps and of \lstinline|inits xs|
+takes $1+2n+n(n+1)/2$ steps, $n=\len{xs}$.
+\item Show that the lists in \lstinline|inits xs| have $n(n+1)/2$ elements in total, and likewise
+for \lstinline|tails xs|.
+\item \lstinline|tails| delivers a result with $\Theta(n^2)$ symbols in $\Theta(n)$ steps. How? Count
+the cons cells each function creates.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim (counting suffixes and prefixes)]\label{gap:lengthinits}
+Let $n=\len{xs}$, and count one step for each use of an equation of
+\begin{lstlisting}
+length []     = 0
+length (_:xs) = 1 + length xs
+\end{lstlisting}
+\begin{enumerate}[(a)]
+\item Show that lazy evaluation of \lstinline|length (tails xs)| takes $2n+3$ steps.
+\item In \lstinline|inits xs|, show that the $j$-th cell of the spine of the result
+($j=0,\dots,n$) is delivered only after it has passed through $j$ applications of
+\lstinline|map|. Deduce that lazy evaluation of \lstinline|length (inits xs)| takes
+$4n+3+n(n-1)/2$ steps: quadratic, even though no element is evaluated.
+\item What is left unevaluated? Show that after \lstinline|length (inits [1,2,3])| the elements of
+the list are \lstinline|[]|, \lstinline|(1:) []|, \lstinline|(1:) ((2:) [])|,
+\lstinline|(1:) ((2:) ((3:) []))|, with the applications of the sections suspended. How many
+suspended applications are there for a list of length $n$? Relate this to the book's remark on
+space and to its picture of the ``chain of maps''.
+\item Does eager evaluation of \lstinline|length (tails xs)| take more steps than lazy evaluation?
+Of \lstinline|length (inits xs)|?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Exercise 2.12]\label{gap:ex212}
+Can the trick of using an accumulating function work with \lstinline|inits|?
+
+\noindent If so:
+\begin{enumerate}[(a)]
+\item Prove that your definition is correct, by proving a statement about your helper function for
+an arbitrary accumulating function $f$ (the statement for $f=\mathit{id}$ alone does not go through
+by induction).
+\item What does \lstinline|length . inits| cost now, under lazy evaluation?
+\item What does full evaluation of \lstinline|inits xs| cost now? Could any definition do better?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The accumulating-function \hs{inserts}]\label{gap:helpfn}
+\begin{enumerate}[(a)]
+\item Prove that
+\begin{lstlisting}
+help f x ys = map f (inserts x ys)
+\end{lstlisting}
+for all \lstinline|f|, \lstinline|x| and finite \lstinline|ys|, where \lstinline|inserts| is the original definition. Which law of
+\lstinline|map| do you need? Conclude that the two definitions of \lstinline|inserts| agree.
+\item Show that, given \lstinline|ys| with its spine evaluated, lazy evaluation of
+\lstinline|length (help id x ys)| takes $\Theta(n)$ steps, $n=\len{ys}$, against $\Theta(n^2)$ for
+the original \lstinline|inserts| (compare Ex.~\ref{gap:lengthinits}(b)).
+\item Count one step for each application of a section \lstinline|(y:)|. Show that evaluating the
+$j$-th element of \lstinline|help id x ys| completely takes $\Theta(j+1)$ steps, so that full
+evaluation of \lstinline|inserts x ys| is still $\Theta(n^2)$. This is why $T_1(n)$ is unaffected.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claims (\hs{length} after \hs{perms1})]\label{gap:lengthperms}
+As in Ex.~\ref{gap:perms1}, read the definition as
+\begin{lstlisting}
+perms1 (x:xs) = concat (map (inserts x) (perms1 xs))
+\end{lstlisting}
+and let $\len{xs}=n$.
+\begin{enumerate}[(a)]
+\item Under lazy evaluation, \lstinline|length| needs the spine of this list. Show that this needs
+the spine of \lstinline|perms1 xs|, and for each of its $n!$ elements $ys$ the spine of
+\lstinline|inserts x ys|, and that the latter needs the spine of $ys$ but none of the results of
+\lstinline|inserts x ys|. So ``no expression denoting an individual permutation has to be
+evaluated'' is true of the permutations of the whole list; the permutations of its tail have their
+spines evaluated.
+\item Justify $L(n+1)=L(n)+n!\,I(n)$ with $I(n)=\Theta(n^2)$ for the original \lstinline|inserts|
+(Ex.~\ref{gap:helpfn}(b)). The recurrence omits the cost of the \lstinline|concat| and of
+evaluating the spines of the $ys$. Show that both are $O(n\cdot n!)$, so that neither recurrence
+of this exercise changes.
+\item Solve it: $L(n)=\Theta((n+1)!)$ (Ex.~\ref{gap:perms1}).
+\item With the new \lstinline|inserts|, justify $L(n+1)=L(n)+\Theta((n+1)!)$ and solve it:
+$L(n)=\Theta(n!)$. Which earlier exercise gives the sum?
+\item Why can no definition of the list of permutations make \lstinline|length| cost $o(n!)$ under
+lazy evaluation, if \lstinline|length| is the function of Ex.~\ref{gap:lengthinits}?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Amortised running times (\S2.4)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:build}
+Charge $1$ for each evaluation of \lstinline|p| and $1$ for each cons. Trace the evaluation of
+\begin{lstlisting}
+build (==) [4,4,2,1,1,1,2,5]
+\end{lstlisting}
+by listing the successive lists \lstinline|xs0 = []|, \lstinline|xs1|, \dots,
+\lstinline|xs8| and the cost of each \lstinline|insert|. Total? Do the same for
+\lstinline|build (<=) [1,5,4,3,2]|.
+\end{warmup}
+\begin{warmup}\label{wu:inc}
+List the first nine elements of \lstinline|iterate inc []|. For each of the eight increments give
+the cost $t+1$, where $t$ is the number of leading $1$s, and for each list the number $S$ of bits
+set to $1$. What is the total cost? What is \lstinline|bits 4|?
+\end{warmup}
+\begin{warmup}\label{wu:prune}
+Charge $k$ for each evaluation of \lstinline|done| or \lstinline|init| on a list of length $k$ and
+$1$ for each cons. Trace \lstinline|prune ordered [3,7,8,2,3]| and give the cost of each
+\lstinline|cut|. Check each cost against $k_1^2-k_2^2+3(k_1+1)$, where $k_1$ and $k_2$ are the
+lengths of the argument and result of the \lstinline|cut|. Total?
+\end{warmup}
+\begin{warmup}\label{wu:dynarray}
+A dynamic array starts with capacity $1$ and doubles when an element is added to a full array.
+Charge $1$ for each element written and $1$ for each element copied. Give the cost of each of the
+first nine additions and the total.
+\end{warmup}
+\begin{warmup}\label{wu:halves}
+Evaluate $\frac n2+\frac{2n}4+\frac{3n}8+\cdots$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (\hs{build})}
+\begin{lstlisting}
+build :: (a -> a -> Bool) -> [a] -> [a]
+build p = foldr insert []
+  where insert x xs = x : dropWhile (p x) xs
+\end{lstlisting}
+For example \lstinline|build (==)| removes adjacent duplicates:
+\lstinline|build (==) [4,4,2,1,1,1,2,5] = [4,2,1,2,5]|.
+\end{defn}
+
+\begin{result}{Claim (the obvious bound for \hs{build})}
+Assume \lstinline|p| takes constant time. The running time $I(n)$ of \lstinline|insert| on a list of
+length $n$ is $O(n)$ steps, and not constant: \lstinline|dropWhile| can take $\Omega(n)$ steps on a
+list of length $n$. So the running time $B(n)$ of \lstinline|build p| on a list of length $n$
+satisfies $B(n+1)=B(n)+O(n)$, with solution $B(n)=O(n^2)$.
+\end{result}
+\gapref{gap:naive}
+
+\begin{result}{Claim (\hs{build} is linear)}
+The running time of \lstinline|build p| is $O(n)$ steps.
+\end{result}
+
+\begin{outline}
+Each element added to the list can be dropped at most once. So the total number of elements dropped
+is at most the total number added, namely $n$. That gives a total running time of $O(n)$ steps.
+\gapref{gap:aggregate}
+\end{outline}
+
+\begin{defn}{Definition (amortised cost)}
+The \emph{amortised cost} of a single operation is the total cost of a sequence of operations
+divided by the number of operations. The amortised cost of \lstinline|insert| in the computation of
+\lstinline|build| is $O(1)$ steps. No assumption about probability distributions is involved.
+\end{defn}
+
+\begin{defn}{Definition (\hs{bits}, \hs{inc}, \hs{iterate})}
+\begin{lstlisting}
+type Bit = Int
+
+bits :: Int -> [[Bit]]
+bits n = take n (iterate inc [])
+  where inc []     = [1]
+        inc (0:bs) = 1 : bs
+        inc (1:bs) = 0 : inc bs
+
+iterate :: (a -> a) -> a -> [a]
+iterate f x = x : iterate f (f x)
+\end{lstlisting}
+\lstinline|inc| increments a binary integer written with the least significant bit first:
+\lstinline|inc [1,0,1] = [0,1,1]| and \lstinline|inc [1,1,1] = [0,0,0,1]|. The Prelude function
+\lstinline|iterate| generates an infinite list.
+\end{defn}
+
+\begin{result}{Claim (\hs{bits} is linear)}
+The running time of \lstinline|inc| on a list of length $k$ is $\Omega(k)$ in the worst case (all
+bits $1$), which suggests $O(n^2)$ for $n$ increments. In fact the cost of computing
+\lstinline|bits n| (not of printing it) is $O(n)$ steps, so the amortised cost of each increment is
+$O(1)$ steps.
+\end{result}
+
+\begin{outline}
+In half of the cases only the first bit is changed, in a quarter only the first two bits, in an
+eighth only the first three, and so on. At one step per bit changed, the total cost is
+$\frac n2+\frac{2n}4+\frac{3n}8+\dots=O(n)$. \gapref{gap:bits}
+\end{outline}
+
+\begin{remark}
+(Book, p.~36.) The main use of amortised costs is for operations on data structures (insert,
+delete, merge): bounds for each operation in isolation can be given, but the total cost of a
+sequence of $n$ operations, grouped or spread through a computation, may be lower than the sum of
+the individual estimates. Examples come in Chapter~3.
+\end{remark}
+
+\begin{defn}{Definition (integer cost models)}
+For the uniform method, costs are definite integers and actual running times are proportional to
+them. For \lstinline|build p|: $1$ for each evaluation of \lstinline|p| and $1$ for each cons. For
+\lstinline|inc|: when the bit sequence begins with exactly $t$ bits set to $1$, the cost is $t+1$.
+\end{defn}
+
+\begin{result}{Inequalities (2.2) and (2.3) (size functions)}
+Let $n$ successive applications of a function $f$ to $x_0$ produce $x_0,x_1,\dots,x_n$. Let $C(x_i)$
+be the cost of computing $f$ on $x_i$ and $A(x_i)$ the amortised cost. The aim is
+\[
+\sum_{i=0}^{n-1}C(x_i)\le\sum_{i=0}^{n-1}A(x_i).\tag{2.2}
+\]
+In particular, if $A(x_i)=O(1)$ the total cost of $n$ operations is $O(n)$. To establish (2.2),
+construct a \emph{size} function $S$ with nonnegative integer values and show, for an appropriate
+$A$, that
+\[
+C(x_i)\le S(x_i)-S(x_{i+1})+A(x_i)\qquad(0\le i<n).\tag{2.3}
+\]
+Then (2.2) holds if $S(x_0)=0$.
+\end{result}
+
+\begin{outline}
+Summing (2.3) gives $\sum_{i=0}^{n-1}C(x_i)\le S(x_0)-S(x_n)+\sum_{i=0}^{n-1}A(x_i)$, so (2.2) holds
+if $S(x_0)=0$. \gapref{gap:sizefn} (The book says ``the inequality (2.2) can be summed''; it means
+(2.3).) The method is not restricted to amortised costs that are $O(1)$.
+\end{outline}
+
+\begin{result}{Claim (\hs{build} by a size function)}
+Take $S(xs)=\mathit{length}\;xs$ and let $C(xs_i)$ be the cost of computing $xs_{i+1}$. Then
+\[
+C(xs_i)\le\mathit{length}\;xs_i-\mathit{length}\;xs_{i+1}+3,
+\]
+so one can take $A(xs)=3$, and \lstinline|build p| costs at most $3n$ on a list of length $n$.
+\end{result}
+\gapref{gap:buildsize}
+
+\begin{remark}
+The book states $C(xs_i)=\mathit{length}\;xs_i-\mathit{length}\;xs_{i+1}+2$ and takes $A(xs)=2$.
+The equation is wrong under the stated cost model: it leaves out the evaluation of
+\lstinline|p| that fails and stops the \lstinline|dropWhile|. For \lstinline|insert 2 [5]| with
+\lstinline|p = (==)| the cost is $2$ (one test, one cons) and the right-hand side is $1-2+2=1$. The
+correct statement is the one above; the conclusion $O(n)$ stands. The book adds: ``the cost is
+positive because if the output is longer than the input, it can only be so by one element''.
+\end{remark}
+
+\begin{result}{Claim (\hs{inc} by a size function)}
+Let $S(bs)$ be the number of bits of $bs$ set to $1$. If there are $b_1$ bits set before an
+\lstinline|inc|, including $t$ initial ones, and $b_2$ after, then $b_2=b_1-t+1$, that is,
+$t+1=b_1-b_2+2$. Hence $C(bs_i)=S(bs_i)-S(bs_{i+1})+2$ and $A(bs)=2$.
+\end{result}
+\gapref{gap:incsize}
+
+\begin{defn}{Definition (\hs{prune})}
+\begin{lstlisting}
+prune :: ([a] -> Bool) -> [a] -> [a]
+prune p = foldr cut []
+  where cut x xs = until done init (x:xs)
+        done xs  = null xs || p xs
+\end{lstlisting}
+\lstinline|cut x xs| drops the last element of \lstinline|x:xs| repeatedly until a list satisfying
+\lstinline|p| is obtained. With \lstinline|ordered| the test for ascending order,
+\lstinline|prune ordered [3,7,8,2,3] = [3,7,8]|. (``A very silly way to find the longest ordered
+prefix of a list''; only the running time is of interest.)
+\end{defn}
+
+\begin{result}{Claim (\hs{prune} is quadratic)}
+Suppose \lstinline|p| takes $O(k)$ steps on a list of length $k$. Then \lstinline|cut| takes
+$O(k^2)$ steps on a list of length $k$, which suggests $O(n^3)$ for \lstinline|prune| on a list of
+length $n$. In fact \lstinline|prune| takes $O(n^2)$ steps: the amortised running time of
+\lstinline|cut| is $O(n)$ steps.
+\end{result}
+
+\begin{outline}
+Let \lstinline|cut| take a list of length $k_1$ to a list of length $k_2$, $0\le k_2\le k_1+1$.
+Charge $k$ units for each evaluation of \lstinline|done| or \lstinline|init| on a list of length
+$k$. Then \lstinline|init| is performed $k_1+1-k_2$ times, at a total cost of
+\[
+(k_1+1)+k_1+(k_1-1)+\dots+(k_2+1)=\frac{(k_1+1)(k_1+2)}2-\frac{k_2(k_2+1)}2 .
+\]
+\lstinline|done| is performed once more than \lstinline|init|, for a cost of $k_2$, so its total cost
+is $\frac{(k_1+1)(k_1+2)}2-\frac{k_2(k_2-1)}2$. Adding the two and $1$ unit for the cons, the total
+cost of \lstinline|cut| on a list of length $k_1$ is
+\[
+(k_1+1)(k_1+2)-k_2^2+1=k_1^2-k_2^2+3\,(k_1+1).
+\]
+So (2.3) holds with $S(xs_i)=(\mathit{length}\;xs_i)^2$ and
+$A(xs_i)=3\times(\mathit{length}\;xs_i+1)$. No list is longer than $n$, so $A(xs_i)=O(n)$ and the
+total cost of \lstinline|prune| on a list of length $n$ is $O(n^2)$ steps. \gapref{gap:prune}
+\end{outline}
+
+\begin{gap}[Claim (the obvious bound for \hs{build})]\label{gap:naive}
+\begin{lstlisting}
+dropWhile :: (a -> Bool) -> [a] -> [a]
+dropWhile p []     = []
+dropWhile p (x:xs) = if p x then dropWhile p xs else x:xs
+\end{lstlisting}
+\begin{enumerate}[(a)]
+\item For each $n\ge1$ give \lstinline|p| and a list of length $n+1$ on which the last
+\lstinline|insert| performed by \lstinline|build p| evaluates \lstinline|p| $n$ times
+(Warm-up~\ref{wu:build}). So $I(n)=\Omega(n)$ in the worst case.
+\item Solve $B(n+1)=B(n)+O(n)$. Why does the argument give only $O(n^2)$ and not $\Theta(n^2)$,
+although the worst case of a single \lstinline|insert| is $\Theta(n)$?
+\item In your example for (a), what did the other $n$ inserts cost? Can two consecutive inserts
+both evaluate \lstinline|p| $n$ times, for large $n$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim (\hs{build} is linear), by counting]\label{gap:aggregate}
+Let \lstinline|build p| process $n$ elements, and let $d_i$ be the number of elements dropped by the
+$i$-th \lstinline|insert|.
+\begin{enumerate}[(a)]
+\item Prove $\sum_i d_i=n-\ell$, where $\ell$ is the length of the final list. This is ``each element
+added can be dropped at most once'' made exact.
+\item Show that the $i$-th \lstinline|insert| evaluates \lstinline|p| either $d_i$ or $d_i+1$ times,
+and say when each happens.
+\item Conclude that for $n\ge1$ the total number of evaluations of \lstinline|p| is at most $2n-2$,
+and that the total cost in the model of Warm-up~\ref{wu:build} is at most $3n-2$.
+\item Where exactly did the argument avoid any assumption on the input or on \lstinline|p|, other
+than constant cost?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim (\hs{bits} is linear), by counting]\label{gap:bits}
+Let $x_i$ be the $i$-th element of \lstinline|iterate inc []|, $i\ge0$, and
+$\mathit{val}\;[\,]=0$, $\mathit{val}\;(b:bs)=b+2\,\mathit{val}\;bs$.
+\begin{enumerate}[(a)]
+\item Prove $\mathit{val}\,(\mathit{inc}\;bs)=\mathit{val}\;bs+1$, and that if $bs$ does not end
+in $0$ then neither does \lstinline|inc bs|. Conclude that $x_i$ is the binary numeral of $i$ without leading
+zeros, least significant bit first, and has length $\floor{\log i}+1$ for $i\ge1$.
+\item Show that the number $t$ of leading $1$s of $x_i$ is the exponent of $2$ in $i+1$, and that
+the number of $i$ with $0\le i<n$ and $t\ge j$ is $\floor{n/2^j}$.
+\item Deduce that $n$ increments starting from \lstinline|[]| cost exactly
+$\sum_{j\ge0}\floor{n/2^j}<2n$ in the model ``cost $t+1$''. Compare with the book's
+$\frac n2+\frac{2n}4+\frac{3n}8+\cdots$: in what sense is ``half of the cases'' exact?
+\item The book's first estimate is $O(n^2)$. Use (a) to show that the same reasoning, done with
+care, gives $O(n\log n)$, and that printing \lstinline|bits n| takes $\Theta(n\log n)$ steps.
+\item \lstinline|bits n| contains $n$ lists and so needs $n-1$ increments. Under lazy evaluation,
+when are they performed? Why can the assumption of eager evaluation not be taken literally for
+\lstinline|iterate|? Say what ``the cost of computing \lstinline|bits n|'' has to mean.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Inequalities (2.2) and (2.3)]\label{gap:sizefn}
+\begin{enumerate}[(a)]
+\item Sum (2.3) over $i$ and show where the sum telescopes. Which two properties of $S$ turn the
+result into (2.2)?
+\item Prove the general form: if $S\ge0$ then $\sum_{i<n}C(x_i)\le S(x_0)+\sum_{i<n}A(x_i)$,
+whatever $S(x_0)$ is.
+\item Show that for \emph{any} function $S$, the choice $A(x_i)=C(x_i)+S(x_{i+1})-S(x_i)$ satisfies
+(2.3) with equality. So (2.3) never fails; what can fail is that $A$ is small. What do you get from
+$S=0$?
+\item Interpret $S$ as savings: when is an operation charged more than its cost, and when less?
+Why must an expensive operation decrease $S$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim (\hs{build} by a size function)]\label{gap:buildsize}
+Use the cost model of the Definition (integer cost models).
+\begin{enumerate}[(a)]
+\item Let \lstinline|insert x xs| drop $d$ elements from a list of length $k$. Show that the cost
+is $d+2$ if $d<k$ and $d+1$ if $d=k$, and that the new length is $k-d+1$.
+\item Deduce $C(xs_i)=\mathit{length}\;xs_i-\mathit{length}\;xs_{i+1}+3$ or $+2$, and say which
+case is which. So the book's equation holds only for an \lstinline|insert| that empties the list.
+\item Conclude that the total cost of \lstinline|build p| on a list of length $n$ is exactly
+$3n-\ell-e$, where $\ell$ is the length of the result and $e$ is the number of inserts that drop
+the whole list (the first insert is one). Check against both traces of Warm-up~\ref{wu:build} and
+against Ex.~\ref{gap:aggregate}(c).
+\item Which inputs make the total cost as large as possible, for \lstinline|p = (==)|?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim (\hs{inc} by a size function)]\label{gap:incsize}
+\begin{enumerate}[(a)]
+\item Prove $b_2=b_1-t+1$ from the definition of \lstinline|inc|, treating separately the case in
+which every bit is $1$.
+\item Deduce that $n$ increments starting from \lstinline|[]| cost exactly $2n-s(n)$, where $s(n)$
+is the number of $1$s in the binary numeral of $n$. Check against Warm-up~\ref{wu:inc}, and deduce
+the identity $\sum_{j\ge1}\floor{n/2^j}=n-s(n)$ from Ex.~\ref{gap:bits}(c).
+\item Starting from an arbitrary list $bs$ instead of \lstinline|[]|, what is the bound? Give a
+start for which the first increment alone costs more than $2$.
+\item Try $S(bs)=\mathit{length}\;bs$. What amortised cost $A$ does (2.3) then force, and why is it
+useless?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim (\hs{prune} is quadratic)]\label{gap:prune}
+\begin{enumerate}[(a)]
+\item Show that \lstinline|cut x xs| is the longest prefix of \lstinline|x:xs| that satisfies
+\lstinline|p|, or \lstinline|[]| if there is none. Why $0\le k_2\le k_1+1$?
+\item Verify the outline: the number of evaluations of \lstinline|init| and of \lstinline|done|,
+the lengths of their arguments, the two sums, and the final algebra.
+\item With $S(xs)=(\mathit{length}\;xs)^2$ and $A(xs)=3\,(\mathit{length}\;xs+1)$, show that the
+total cost of \lstinline|prune p| on a list of length $n$ is at most $3n(n+1)/2$, using
+$\mathit{length}\;xs_i\le i$. Check the total of Warm-up~\ref{wu:prune} against
+$S(xs_0)-S(xs_5)+\sum_i A(xs_i)$.
+\item Show that a single \lstinline|cut| can cost $\Theta(k^2)$: give \lstinline|x| and an ordered
+\lstinline|xs| of length $k$ for which \lstinline|cut x xs = [x]| with \lstinline|p = ordered|.
+Why can this not happen at every step?
+\item Show that $O(n^2)$ cannot be improved: compute the cost of
+\lstinline|prune ordered [1..n]|.
+\item Try $S(xs)=\mathit{length}\;xs$. What is the best $A$ that (2.3) allows, and what bound for
+\lstinline|prune| results?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= Exercise 2.14]\label{gap:ex214}
+Using the function \lstinline|iterate|, give a one-line definition of the function
+\lstinline|tails1| that returns the nonempty suffixes of a list.
+
+\noindent Then explain why your definition never evaluates \lstinline|tail []|, and give its
+running time on a list of length $n$.
+\end{gap}
+
+\begin{gap}[= Exercise 2.15]\label{gap:ex215}
+Consider the problem of maintaining a \emph{dynamic array}. Apart from inspecting and updating the
+elements, suppose that new elements can be added to the array but only at the front. At some point
+the array, which is of a fixed given size, can become full. To solve this problem, a new array of
+double the size of the old one can be allocated and all the existing elements copied into the upper
+half of the new array, leaving space for further additions in the bottom half. Then we can carry on
+until the new array becomes full, in which case the process is repeated. Show that, in a sequence
+of add operations, each addition has an amortised cost of $O(1)$.
+
+\noindent Do it twice, with the cost model of Warm-up~\ref{wu:dynarray}.
+\begin{enumerate}[(a)]
+\item By counting: bound the total cost of $n$ additions starting from an empty array of
+capacity~$1$.
+\item By a size function. \emph{Hint:} with $m$ elements in an array of capacity $c$, try
+$S=2m-c+1$.
+\item Show that growing the array by a fixed number of cells instead of doubling it makes the
+amortised cost of an addition $\Theta(n)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Chapter notes (\S2.5)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:floors}
+Compute $\floor{\log1000}$, $\ceil{\log1000}$, $\floor{7/2}$, $\ceil{7/2}$, $17\bmod5$ and
+$\binom62$.
+\end{warmup}
+\begin{warmup}\label{wu:stirling}
+$10!=3628800$. Compute $\log(10!)$ to two decimals. Compare with $n\log n$, with $n\log(n/e)$ and
+with $n\log(n/e)+\frac12\log(2\pi n)$ at $n=10$. ($\log e\approx1.4427$, $\log10\approx3.3219$.)
+\end{warmup}
+\end{warmups}
+
+The chapter notes make no claims that need proof. They say: the analysis of running times needs a
+fair amount of combinatorial mathematics; the chapter used sums and factorials, and later chapters
+need floors and ceilings, modulus operations and binomial coefficients. The recommended source is
+Graham, Knuth and Patashnik, \emph{Concrete Mathematics} (2nd ed., 1994). The history of asymptotic
+notation is in Knuth, ``Big omicron and big omega and big theta'' (\emph{SIGACT News} 8(2), 1976)
+and in \emph{The Art of Computer Programming}, vol.~1; Knuth's \emph{Selected Papers on Analysis of
+Algorithms} (2000) is also recommended. Algorithms for generating permutations are reviewed in
+\S7.2.1.2 of \emph{The Art of Computer Programming}, vol.~4A. The definition of
+\lstinline|permutations| in \lstinline|Data.List| is one that achieves maximal laziness; the book
+points to \url{http://stackoverflow.com/questions/24484348/} for a discussion.
+
+\begin{gap}[Mastery check for Chapter 2]\label{gap:mastery}
+None of these is in the book. Do them cold.
+\begin{enumerate}[(a)]
+\item Two definitions of \lstinline|reverse|:
+\begin{lstlisting}
+rev1 []     = []
+rev1 (x:xs) = rev1 xs ++ [x]
+
+rev2 = foldl (\ys x -> x:ys) []
+\end{lstlisting}
+Set up and solve the recurrence for each, with exact step counts under the counting convention.
+What do \lstinline|head . rev1| and \lstinline|head . rev2| cost under lazy evaluation?
+\item Solve $T(n)=T(n-1)+\Theta(\log n)$, $T(n)=2\,T(n-1)+\Theta(1)$ and
+$T(n)=n\,T(n-1)+\Theta(n^2)$.
+\item Decide, with proof: $\log(n^2)=\Theta(\log n)$; $2^{2n}=\Theta(2^n)$; $(n+1)!=\Theta(n!)$;
+$\sum_{k=1}^{n}k\,2^k=\Theta(n\,2^n)$; $n^{\log n}=O(2^n)$.
+\item Under lazy evaluation, how many steps does \lstinline|head (head (perms1 xs))| take for
+$\len{xs}=n\ge1$? And \lstinline|head (head (perms2 xs))|? Give $\Theta$ estimates and compare with the cost of the whole of \lstinline|perms1 xs|.
+\item A stack is a list with operations \lstinline|push x| (cost $1$) and \lstinline|popMany k|,
+which removes $\min(k,\text{height})$ elements at a cost of $1$ plus the number removed. Show by a
+size function that any sequence of $n$ operations starting from the empty stack costs at most $2n$,
+although a single \lstinline|popMany| can cost $n$.
+\item A function \lstinline|f| on lists satisfies: on a list of length $n$ it makes two recursive
+calls on lists of length $n-1$ and then concatenates the two results, each of length $2^{n-1}$,
+with \lstinline|++|. Set up and solve the recurrence. Would \lstinline|concat2| in place of
+\lstinline|++| change the answer?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 2 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these, and they need no gap exercise here.
+\begin{itemize}
+\item \emph{Lazy evaluation never requires more reduction steps than eager evaluation} (\S2.2). This
+is a theorem about graph reduction with sharing; the book asserts it. It presupposes that eager
+evaluation terminates (Ex.~\ref{gap:compose}(b)).
+\item That counting reduction steps is a fair proxy for time, and the remark that Hugs counted
+reductions while GHCi reports elapsed time and allocation (\S2.2). The GHCi figures on pp.~31
+and~33 are the book's measurements.
+\item ``There are sorting algorithms with superior running times'' than $\Omega(n^2)$ (\S2.1):
+treated later in the book.
+\item Recurrences for divide-and-conquer algorithms (\S2.2): solved later in the book, where
+divide and conquer is introduced.
+\item From Chapter~1: \lstinline|concat1 = concat2| on finite lists (Exercise~1.10), the fusion laws
+of \lstinline|foldr| and \lstinline|foldl| (\S1.4, Exercise~1.18), that \lstinline|perms1|,
+\lstinline|perms2| and \lstinline|perms3| compute the permutations of a list, and the definition of
+\lstinline|remove| (Answer~1.15).
+\item ``We will return to \lstinline|inits| and \lstinline|tails| in the following chapter''
+(\S2.3), and ``the most important use of amortised costs occurs when building data structures''
+with examples in Chapter~3 (\S2.4).
+\item Stirling's approximation $n!=\sqrt{2\pi n}\,(n/e)^n\,(1+O(1/n))$, quoted in the book's
+Answer~2.5. Ex.~\ref{gap:ex25} needs only the crude bounds $(n/2)^{n/2}\le n!\le n^n$.
+\item The remark in the book's Answer~2.15 that a cons in Haskell is not guaranteed to take $O(1)$
+steps, because of garbage collection.
+\item Average-case analysis in general (\S2.1), which the book sets aside.
+\item The references of \S2.5, including the claim that the definition of
+\lstinline|permutations| in \lstinline|Data.List| achieves maximal laziness.
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+Each was checked against the page image and verified by hand as described. Page numbers are the
+book's.
+\begin{enumerate}
+\item \textbf{p.~29, unfolding of (2.1).} The last term is printed as $2^n\,c\,T(0)$ in the
+unfolding and in all three lines of the following display. It should be $2^n\,T(0)$: one unfolding
+gives $T(1)=c+2\,T(0)$, not $c+2c\,T(0)$. The conclusion $\Theta(2^n)$ is unaffected.
+\item \textbf{p.~29, conclusion for (2.1).} ``showing that $T(n)=\Omega(n)$ and $T(n)=O(n)$, and thus
+$T(n)=\Theta(n)$'' should read $\Omega(2^n)$, $O(2^n)$, $\Theta(2^n)$. The display four lines above
+has $\Theta(2^n)$, and $T(n)\ge2\,T(n-1)+c_1n$ rules out $O(n)$.
+\item \textbf{pp.~31--32, cost of \lstinline|concat| in \lstinline|perms1| and
+\lstinline|perms2|; the factor of $n$.} The book charges the \lstinline|concat| in
+\lstinline|perms2| as $\Theta((n+1)!)$ (``linear time in the length of the output'') and each
+\lstinline|subperms| as $\Theta(n!)$. By the chapter's own analysis of \lstinline|concat1|, the cost
+is linear in the number of \emph{elements} of the lists joined, and the elements (permutations) are
+not copied: the \lstinline|concat| joins $n$ lists of $(n-1)!$ permutations and costs
+$\Theta(n!)$, and each \lstinline|map (x:)| costs $\Theta((n-1)!)$. The recurrence becomes
+$T_2(n)=n\,T_2(n-1)+\Theta(n!)$, with solution $T_2(n)=\Theta(n\cdot n!)=\Theta((n+1)!)$. So the
+claims $T_2(n)=\Theta((n+2)!)$ and ``the running time of \lstinline|perms2| is a factor of $n$
+greater than the running time of \lstinline|perms1|'' do not hold in the step-counting model; both
+functions take $\Theta((n+1)!)$ steps, and $(n+2)!$ is true of \lstinline|perms2| only as an
+upper bound. Verification: the recurrence by hand (Ex.~\ref{gap:recount}), and an exact count of
+steps under the counting convention for $n\le9$ (a short Python script that mirrors the
+definitions), which gives $T_2(n)/n!\approx33.1$, $35.5$, $37.5$, $39.5$, $41.5$, $43.5$ for
+$n=4,\dots,9$: linear in $n$, not quadratic. The same overcount in the analysis of
+\lstinline|perms1| on p.~31 (``it takes $\Theta(n^2)$ to concatenate them''; it is $\Theta(n)$ per
+permutation) is harmless, because $I(n)=\Theta(n^2)$ dominates. The text is also inconsistent with
+the book's own Answer~2.10, which charges $\Theta((n-1)!)$ for the corresponding
+\lstinline|map|.
+\item \textbf{p.~34, the ``chain of maps''.} The displayed list, which begins \lstinline|[[], map (1:) [[]],|
+\lstinline|map (1:) (map (2:) [[]]), ...|, is not well typed as a list: its
+first element has type \lstinline|[a]| and the others type \lstinline|[[a]]|. The unevaluated
+elements are \lstinline|(1:) []|, then \lstinline|(1:) ((2:) [])|, and so on, and the $j$-th cell of the
+spine has passed through $j$ applications of \lstinline|map| (Ex.~\ref{gap:lengthinits}). The
+point the book makes about time and space stands.
+\item \textbf{p.~36.} ``The inequality (2.2) can be summed'' should refer to (2.3); (2.2) is the
+conclusion.
+\item \textbf{p.~37, \lstinline|build|.} ``$C(xs_i)=\mathit{length}\;xs_i-\mathit{length}\;xs_{i+1}
++2$'' is false in the stated model ($1$ per evaluation of \lstinline|p|, $1$ per cons). If an
+\lstinline|insert| drops $d$ of $k$ elements, the right-hand side is $d+1$, but the cost is $d+2$
+when $d<k$ ($d$ successful tests, one failing test, one cons) and $d+1$ only when $d=k$. Example:
+\lstinline|insert 2 [5]| with \lstinline|p = (==)| costs $2$, and the formula gives $1$. Fix:
+$C(xs_i)\le\mathit{length}\;xs_i-\mathit{length}\;xs_{i+1}+3$ and $A(xs)=3$. The bound $O(n)$ is
+unaffected (Ex.~\ref{gap:buildsize}).
+\item \textbf{Exercise 2.8 and Answer 2.8.} The printed recurrence
+$T(m,n)=T(m-1,n)+\Theta(m)$, $T(0,n)=\Theta(n^2)$, has solution
+$\Theta(n^2)+\sum_{j=1}^{m}\Theta(j)=\Theta(m^2+n^2)$. The printed answer $\Theta(mn+n^2)$ is the
+solution when the second line ends in $\Theta(n)$. The two differ: at $m=n^2$ they are
+$\Theta(n^4)$ and $\Theta(n^3)$. Either the exercise should read $\Theta(n)$ or the answer should
+read $\Theta(m^2+n^2)$.
+\item \textbf{Answer 2.1.} ``while $f(n)=\Theta(n)$ if there are positive constants $C$ and $D$
+\dots\ such that $D\le f(n)\le C$'' should read $f(n)=\Theta(1)$.
+\item \textbf{Answer 2.10.} The same overcount as in item~3: the last term $\Theta((n+1)!)$ for the
+concatenations should be $\Theta(n!)$, and then $T(n)=n\,T(n-1)+\Theta(n!)$ gives
+$T(n)=\Theta((n+1)!)$, not $\Theta((n+2)!)$. The exact count for $n\le9$ behaves as for
+\lstinline|perms2| ($T(n)/n!$ grows by $2.0$ per unit of $n$).
+\item \textbf{Answer 2.13.} The average is given as $\sum_{k=0}^{n}k/2^k$, ``which is $2$''. The sum
+omits the sequences with no digit $\ge5$ (probability $2^{-n}$, all $n$ digits examined), and it is
+not $2$: $\sum_{k=0}^{n}k/2^k=2-(n+2)/2^n$. The exact average is
+$\sum_{k=1}^{n}k/2^k+n/2^n=2-2^{1-n}$. Check: for $n=1$ one digit is always examined; the book's
+sum gives $1/2$ and the corrected formula gives $1$. The limit $2$, and the remark that the average
+case is about twice the best case, stand.
+\item \textbf{Answer 2.15.} The costs of successive additions are given as proportional to
+$1$, $2$, $1$, $4$, $1$, $1$, $1$, $8$, \dots. With the procedure of the exercise (copy when an element is added to a
+full array, initial capacity $1$) the costs are $1$, $2$, $3$, $1$, $5$, $1$, $1$, $1$, $9$, \dots: after the second
+addition the array of capacity $2$ is full, so the third addition copies. The copies of $2^k$
+elements happen at additions $2^k+1$, not $2^k$. The total is $n+\sum_{2^k<n}2^k<3n$, and the
+conclusion $O(1)$ amortised is unaffected.
+\end{enumerate}
+
+%======================================================================
+\section*{Index: book exercises and gap exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}\small
+\begin{tabular}{p{0.34\textwidth}p{0.30\textwidth}p{0.28\textwidth}}
+\textbf{Book item} & \textbf{Here} & \textbf{Technique drilled} \\ \hline
+Exercise 2.1 & \ref{gap:ex21} & $O$ against $\Theta$ \\
+Exercise 2.2 & \ref{gap:ex22} & one-way equalities \\
+Exercise 2.3 & \ref{gap:ex23} & $\Theta$ from the definition \\
+Exercise 2.4 & \ref{gap:exactsums} & sums, induction \\
+Exercise 2.5 & \ref{gap:ex25} & deciding asymptotic claims \\
+Exercise 2.6 & \ref{gap:ex26} & $\sum k\,x^k$ by differentiation \\
+Exercise 2.7 & \ref{gap:ex27} & bounding a sum on both sides \\
+Exercise 2.8 & \ref{gap:ex28} & two-variable recurrence \\
+Exercise 2.9 & \ref{gap:ex29} & fusion, lazy cost \\
+Exercise 2.10 & \ref{gap:ex210} & recurrence with factorials \\
+Exercise 2.11 & \ref{gap:ex211} & induction on programs \\
+Exercise 2.12 & \ref{gap:ex212} & accumulating function \\
+Exercise 2.13 & \ref{gap:average} & average case \\
+Exercise 2.14 & \ref{gap:ex214} & \hs{iterate}, laziness \\
+Exercise 2.15 & \ref{gap:ex215} & amortised cost, size function \\ \hline
+Definitions of $\Theta$, $O$, $\Omega$ & \ref{gap:basic}, Warm-ups \ref{wu:decide}, \ref{wu:osc} & bounds from the definition \\
+Examples of p.~25 & \ref{gap:examples} & exhibiting constants \\
+\hs{takeWhile}; ``illiterate'' & \ref{gap:takewhile}, \ref{gap:illiterate} & best and worst case; negating $O$ \\
+One-way equality & \ref{gap:oneway}, \ref{gap:ex22} & anonymous functions \\
+Composition rule, lazy $\le$ eager & \ref{gap:compose} & eager against lazy \\
+Recurrences of pp.~28--29 & \ref{gap:linrec}, \ref{gap:unfold}, \ref{gap:factrec} & unfolding, summation factors \\
+\hs{++}, \hs{concat1}, \hs{concat2} & \ref{gap:append}, \ref{gap:concat1}, \ref{gap:concat2}, Warm-up \ref{wu:concatcount} & recurrences, exact counts \\
+Doubling experiment & \ref{gap:doubling} & reading measurements \\
+\hs{perms1}, \hs{perms2} & \ref{gap:insertscost}--\ref{gap:recount} & factorial recurrences \\
+\hs{head} after \hs{concat} & \ref{gap:headc1}, \ref{gap:headc2} & lazy reduction sequences \\
+\hs{inits}, \hs{tails} & \ref{gap:initstails}, \ref{gap:lengthinits} & lazy cost, sharing \\
+\hs{length} after \hs{perms1} & \ref{gap:helpfn}, \ref{gap:lengthperms} & accumulating function \\
+\hs{build} & \ref{gap:naive}, \ref{gap:aggregate}, \ref{gap:buildsize} & counting and size-function arguments \\
+\hs{bits}, \hs{inc} & \ref{gap:bits}, \ref{gap:incsize} & the same \\
+(2.2), (2.3) & \ref{gap:sizefn} & telescoping \\
+\hs{prune} & \ref{gap:prune} & non-constant amortised cost \\
+\end{tabular}
+\end{center}
+
+Exercises that go beyond the book: \ref{gap:basic}(d),(e), \ref{gap:illiterate}(c),
+\ref{gap:exactsums}(b), \ref{gap:unfold}(d),(e), \ref{gap:factrec}(c), \ref{gap:append}(c),
+\ref{gap:concat1}(d), \ref{gap:concat2}(d),(e), \ref{gap:doubling}(c),(d),
+\ref{gap:insertscost}(c), \ref{gap:recount}, \ref{gap:headc1}(c), \ref{gap:headc2}(c),
+\ref{gap:lengthinits}(c), \ref{gap:lengthperms}(e), \ref{gap:bits}(d),(e),
+\ref{gap:incsize}(c),(d), \ref{gap:prune}(d)--(f), \ref{gap:ex215}(c), \ref{gap:mastery}, and the
+follow-up parts added to the book's own exercises. Every other exercise is a step the text asserts,
+omits, or leaves to the reader.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+Step counts use the counting convention of the standing assumptions. All numbers were computed by
+hand; the step counts and cost traces were checked with a Python script that mirrors the
+definitions.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S2.1]
+\begin{itemize}
+\item[\ref{wu:decide}.] (a) True: $3n^2\le3n^2+5n\le8n^2$ for $n\ge1$ ($C=3$, $D=8$, $n_0=0$).
+(b) False: $n^2\le Cn$ fails for $n>C$. (c) True: $n\log n\ge n$ for $n\ge2$ ($C=1$, $n_0=2$).
+(d) True: $2^{n+1}=2\cdot2^n$ ($C=D=2$). (e) False: $2^{2n}/2^n=2^n$ is unbounded. (f) True:
+$\log_2n=\ln n/\ln2$ ($C=D=1/\ln2$). (g) $n=O(n^2)$ is true ($C=1$, $n_0=0$); $n=\Theta(n^2)$ is
+false, because $n\ge Cn^2$ fails for $n>1/C$.
+\item[\ref{wu:osc}.] $f=O(n)$ holds ($f(n)\le n$ for $n\ge1$) and $f=\Omega(1)$ holds
+($f(n)\ge1$ for $n\ge1$). $f=\Omega(n)$ fails (odd $n$), so $f=\Theta(n)$ fails; $f=O(1)$ fails
+(even $n$).
+\item[\ref{wu:rank}.] $\sqrt n\log n$, $n$, $n\log n$, $n\sqrt n$, $n^2$, $2^n$, $n\,2^n$, $n!$,
+$(n+1)!$. Each ratio of a function to the next tends to $0$: for instance
+$\sqrt n\log n/n=\log n/\sqrt n\to0$ and $n\,2^n/n!\to0$.
+\item[\ref{wu:takewhile}.] \lstinline|[2,4,6]|; \lstinline|even| is applied $4$ times (to $2$, $4$,
+$6$, $7$). Least: $1$, when the first element fails the test. Greatest: $n$, when at least the first
+$n-1$ elements pass.
+\item[\ref{wu:sums}.] $5050$; $385$; $\frac12+\frac24+\frac38+\frac4{16}=\frac{13}8=1.625$.
+\end{itemize}
+\item[\S2.2]
+\begin{itemize}
+\item[\ref{wu:rec}.] (a) $T(n)=1+n(n+1)/2$; $T(3)=7$. (b) $T(n)=2^{n+1}-1$; $T(3)=15$.
+(c) $T(n)=2^{n+1}-n-2$; values $0,1,4,11$. (d) $T(n)=n!$; $T(3)=6$. (e) $1$, $4$, $15$, $64$;
+the sum gives $1$; $2+2$; $3+6+6$; $4+12+24+24$.
+\item[\ref{wu:concatcount}.] (a) $4$. (b) \lstinline|concat1|: $4$ uses of its equations and
+$3+3+3$ steps of \lstinline|++|, total $13$. \lstinline|concat2|: $1$ for
+\lstinline|concat2|, $4$ for \lstinline|step|, and $1+3+5$ for \lstinline|++| (first arguments of
+lengths $0$, $2$, $4$), total $14$. (c) $m(n+2)+1$ and $n\,m(m-1)/2+2m+2$; at $m=100$, $n=10$ these
+are $1201$ and $49702$.
+\item[\ref{wu:inserts}.] \lstinline|[[1,2,3],[2,1,3],[2,3,1]]|. Three uses of \lstinline|inserts|
+(on \lstinline|[2,3]|, \lstinline|[3]|, \lstinline|[]|), $2$ steps for
+\lstinline|map (3:) [[1]]| and $3$ for \lstinline|map (2:) [[1,3],[3,1]]|: $8$ steps.
+\item[\ref{wu:perms}.] In order:
+\begin{lstlisting}
+picks  [1,2,3] = [(1,[2,3]),(2,[1,3]),(3,[1,2])]
+perms1 [1,2,3] = [[1,2,3],[2,1,3],[2,3,1],[1,3,2],[3,1,2],[3,2,1]]
+perms2 [1,2,3] = [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
+\end{lstlisting}
+For \lstinline|perms1| these are the insertions of $1$ into \lstinline|[2,3]|, then into
+\lstinline|[3,2]|.
+\item[\ref{wu:doubling}.] (a) Factor $4$ per doubling: quadratic. (b) Factor $8$: cubic. (c) The time
+doubles when $n$ grows by $1$: exponential, about $2^n$.
+\item[\ref{wu:factsum}.] $1+1+2+6+24=34$; $34/24=17/12\approx1.417$. And
+$1+\frac14+\frac1{12}+\frac1{24}+\frac1{24}=\frac{24+6+2+1+1}{24}=\frac{34}{24}$.
+\end{itemize}
+\item[\S2.3]
+\begin{itemize}
+\item[\ref{wu:headc1}.] Lazy, $3$ steps:
+\begin{lstlisting}
+  head (concat1 [[1,2],[3],[4,5]])
+= head ([1,2] ++ concat1 [[3],[4,5]])
+= head (1 : ([2] ++ concat1 [[3],[4,5]]))
+= 1
+\end{lstlisting}
+Eager: $4$ steps of \lstinline|concat1|, $3+2+3$ of \lstinline|++|, $1$ of \lstinline|head|:
+$13$.
+\item[\ref{wu:headc2}.] Lazy: $1$ step for \lstinline|concat2|, $4$ for \lstinline|step|, giving
+\lstinline|(([] ++ [1,2]) ++ [3]) ++ [4,5]|; then \lstinline|[] ++ [1,2]| reduces to
+\lstinline|[1,2]| ($1$ step), each of the two outer \lstinline|++| produces its first cons
+($1$ step each), and \lstinline|head| takes $1$: total $9=2m+3$. Eager: $1+4$, then $1+3+4$ for the
+three \lstinline|++| (first arguments of lengths $0$, $2$, $3$), then $1$: $14$.
+\item[\ref{wu:initstails}.] \lstinline|inits "ab" = ["","a","ab"]|,
+\lstinline|tails "ab" = ["ab","b",""]|. \lstinline|inits|: $3$ uses of its equations, $2$ steps for
+\lstinline|map ('b':) [""]|, $3$ for \lstinline|map ('a':) ["","b"]|: $8$. \lstinline|tails|:
+$3$. Characters: $0+1+2+3+4=10$ in each.
+\item[\ref{wu:help}.]
+Writing \lstinline|('b':)| for \lstinline|id . ('b':)| as the book does:
+\begin{lstlisting}
+  help id 'a' "bc"
+= id "abc" : help ('b':) 'a' "c"
+= id "abc" : ('b':) "ac" : help (('b':) . ('c':)) 'a' ""
+= id "abc" : ('b':) "ac" : ('b':) (('c':) "a") : []
+\end{lstlisting}
+that is,
+\lstinline|["abc","bac","bca"]|.
+\item[\ref{wu:lrec}.] First: $1,2,4,10,34$ (it is $\sum_{k\le n}k!$); $L(4)/4!=17/12\approx1.42$.
+Second: $1,1,2,10,64,448$; $L(5)/5!\approx3.73$ and $L(5)/6!\approx0.62$.
+\end{itemize}
+\item[\S2.4]
+\begin{itemize}
+\item[\ref{wu:build}.] Elements are inserted from the right. For
+\lstinline|build (==) [4,4,2,1,1,1,2,5]| the lists are \lstinline|[]|, \lstinline|[5]|,
+\lstinline|[2,5]|, \lstinline|[1,2,5]|, \lstinline|[1,2,5]|, \lstinline|[1,2,5]|,
+\lstinline|[2,1,2,5]|, \lstinline|[4,2,1,2,5]|, \lstinline|[4,2,1,2,5]|, and the costs (tests plus
+one cons) are $1,2,2,3,3,2,2,3$: total $18$. For \lstinline|build (<=) [1,5,4,3,2]| the lists are
+\lstinline|[]|, \lstinline|[2]|, \lstinline|[3,2]|, \lstinline|[4,3,2]|, \lstinline|[5,4,3,2]|,
+\lstinline|[1]|, and the costs are $1,2,2,2,5$ (the last insert makes four successful tests and
+empties the list): total $12$.
+\item[\ref{wu:inc}.] \lstinline|[]|, \lstinline|[1]|, \lstinline|[0,1]|, \lstinline|[1,1]|,
+\lstinline|[0,0,1]|, \lstinline|[1,0,1]|, \lstinline|[0,1,1]|, \lstinline|[1,1,1]|,
+\lstinline|[0,0,0,1]|. Costs $1,2,1,3,1,2,1,4$: total $15$. $S$: $0,1,1,2,1,2,2,3,1$. (Check:
+$15=S(x_0)-S(x_8)+2\cdot8$.) \lstinline|bits 4 = [[],[1],[0,1],[1,1]]|.
+\item[\ref{wu:prune}.] \lstinline|cut 3 [] = [3]|: \lstinline|done [3]| costs $1$, cons $1$: $2$.
+\lstinline|cut 2 [3] = [2,3]|: $2+1=3$. \lstinline|cut 8 [2,3]|: \lstinline|done| on
+\lstinline|[8,2,3]|, \lstinline|[8,2]|, \lstinline|[8]| costs $3+2+1$, \lstinline|init| on the first
+two costs $3+2$, cons $1$: $12$, result \lstinline|[8]|. \lstinline|cut 7 [8] = [7,8]|: $3$.
+\lstinline|cut 3 [7,8] = [3,7,8]|: $3+1=4$. Formula with $(k_1,k_2)=(0,1),(1,2),(2,1),(1,2),(2,3)$:
+$2,3,12,3,4$. Total $24$.
+\item[\ref{wu:dynarray}.] $1,2,3,1,5,1,1,1,9$: the second, third, fifth and ninth additions find
+the array full and copy $1$, $2$, $4$, $8$ elements. Total $24=9+(1+2+4+8)$.
+\item[\ref{wu:halves}.] $n\sum_{k\ge1}k/2^k=2n$ (Ex.~\ref{gap:ex26}).
+\end{itemize}
+\item[\S2.5]
+\begin{itemize}
+\item[\ref{wu:floors}.] $9$ and $10$ ($2^9=512\le1000<1024=2^{10}$); $3$ and $4$; $2$; $15$.
+\item[\ref{wu:stirling}.] $\log(10!)\approx21.79$ ($2^{21}=2097152$ and
+$3628800/2097152\approx1.730$, whose logarithm is about $0.79$). $n\log n\approx33.22$;
+$n\log(n/e)\approx10\,(3.3219-1.4427)=18.79$; adding $\frac12\log(20\pi)\approx2.99$ gives $21.78$.
+So $n\log n$ has the right order but is off by the linear term $n\log e$.
+\end{itemize}
+\end{description}
+
+\end{document}
