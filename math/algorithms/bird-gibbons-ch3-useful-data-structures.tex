@@ -111,8 +111,15 @@ Each section opens with \emph{warm-ups}: operations run by hand on small inputs 
 belongs to \S3.2). They need only the section's definitions. Complete answers are in the last
 section.
 
-\emph{Code.} Displayed code is plain Haskell that GHC accepts; the book's $\bot$ is written
-\hs{undefined}. Laws and asymptotic statements are in ordinary mathematics, with $\cdot$ for
+\emph{Code.} Displayed code is plain Haskell; the book's $\bot$ is written \hs{undefined}. Every
+displayed definition and type signature compiles with GHC 9.10.3 as it stands, given
+\lstinline|type Nat = Int|, \lstinline|type Bit = Int|, the earlier definitions, and
+\lstinline|import Prelude hiding (scanl, uncurry)| where the notes redefine a Prelude name. There
+are two deliberate exceptions, both the book's own equations and both flagged where they occur:
+the equation for \hs{listArray} and the specification of \hs{accumArray} in
+Section~\ref{sec:arr} need an \hs{Enum} constraint that the stated signatures lack. Displays that
+are not definitions (traces, example terms, the equation specifying \hs{accum}, the \hs{????} of
+book Exercise~3.14) are equations to be read, not modules to be loaded. Laws and asymptotic statements are in ordinary mathematics, with $\cdot$ for
 function composition as in the book, $\cat$ for list concatenation and $\len{xs}$ for
 $\f{length}\;xs$.
 
@@ -191,11 +198,46 @@ The chapter has \emph{no figures}: the book writes its example random-access lis
 terms. The tree diagrams in Section~\ref{sec:ra} are mine, drawn from those terms and from the
 definitions.
 
-Every trace in the warm-ups and every ``check'' value was computed by hand and then confirmed with
-a small Python transcription of the book's definitions (GHC was not available). The same
-transcription checked the invariant, the six abstraction equations and inequality (3.1) on every
-symmetric list reachable from the empty one in at most nine operations, and the random-access list
-operations on all lengths below $70$.
+\emph{What was machine-checked.} Everything below was run with GHC 9.10.3 on modules assembled
+verbatim from the listings of this file, together with the book's answers to its exercises (which
+are not reproduced here).
+\begin{itemize}
+\item \emph{Code.} All 54 displayed listings were accounted for: the definitions and signatures
+compile unchanged; the library functions \hs{array}, \hs{listArray}, \hs{accumArray},
+\hs{assocs}, \hs{elems}, \hs{(//)} and \hs{accum} have the types stated; the two
+\hs{Enum}-dependent equations are rejected as printed and accepted with the constraint added; the
+remaining displays (traces, example terms) were evaluated as equalities.
+\item \emph{Values.} Every warm-up answer, every ``check'' value in a gap exercise, the book's
+worked examples, the terms drawn in Figures \ref{fig:six} and \ref{fig:carry}, and the numbers
+quoted under ``Slips in the book''.
+\item \emph{Symmetric lists.} Along every sequence of at most $11$ operations
+(\hs{consSL}, \hs{snocSL}, \hs{tailSL}, \hs{initSL}) from \hs{nilSL}, about $1.3$ million
+operations in all, with distinct elements: Invariant (SL); the six abstraction equations and
+those of \hs{nullSL}, \hs{singleSL}, \hs{lengthSL}; inequality (3.1) with the book's costs and
+$A=2$; the variants of Ex.~\ref{gap:honest}(a),(b); the changes of $S$ claimed in
+Ex.~\ref{gap:amort}(b); and the duality equations of Ex.~\ref{gap:swap}. The equations for
+\hs{dropWhileSL} and \hs{initsSL} were checked on the $3271$ distinct symmetric lists reachable
+in at most $8$ operations.
+\item \emph{Random-access lists.} For every length $n\le300$: $\f{fromRA}\cdot\f{toRA}=\f{id}$,
+Invariant (RA), the digits against the binary representation of $n$; \hs{fetchRA} and
+\hs{updateRA} at every position; \hs{consRA} and \hs{unconsRA} against \hs{inc} and \hs{dec}, and
+as mutual inverses; the call counts of Ex.~\ref{gap:fetchtime}, \ref{gap:const}(e),
+\ref{gap:unconst}(g) and the cost bounds of Ex.~\ref{gap:ratime}, by instrumented copies of the
+functions.
+\item \emph{Arrays.} The specification of \hs{accumArray} against the library on all $9331$
+association lists of length at most $5$ over three indices and two values; counting sort against
+\hs{Data.List.sort} on all lists over $\{0,\dots,3\}$ of length at most $7$; every statement of
+the Remark on \hs{Data.Array} in Section~\ref{sec:arr}.
+\item \emph{Laziness and growth.} That \hs{length} never demands the prefixes in definitions (ii)
+and (iii) of \hs{inits}, and that the third clause of \hs{tailSL} never demands its \hs{where}
+binding, by planting \hs{undefined}. Timings (unoptimised) show $\f{length}\cdot\f{inits}$
+growing about $4.6$-fold per doubling of $n$ for the recursive definition and between $1.6$- and
+$2.9$-fold for (ii) and (iii), and the fold of single array updates growing about $4$-fold. These
+are rough measurements, consistent with the quadratic and linear bounds and no more.
+\end{itemize}
+\emph{What rests on proof by hand:} every statement for all inputs (the checks above are
+exhaustive only up to the stated bounds), every asymptotic bound, the step counts under the
+book's eager model, and the readings of the Haskell report quoted in Section~\ref{sec:arr}.
 
 The book has four genuine slips and a few imprecise statements. They are flagged where they occur
 and collected under ``Slips in the book'' near the end.
@@ -1328,19 +1370,33 @@ the list of elements:
 listArray :: Ix i => (i, i) -> [e] -> Array i e
 listArray (l, r) xs = array (l, r) (zip [l .. r] xs)
 \end{lstlisting}
+The signature is the library's. The equation is the book's, and the two do not fit together:
+see (1) in the Remark.
 \end{defn}
 
 \begin{remark}[Facts about the library that the book leaves out]
-(1) The book's equation for \hs{listArray} needs \hs{Enum i} for \lstinline|[l .. r]|; the
-library uses \lstinline|range (l, r)|, which also works for tuples of indices
-(Warm-up~\ref{wu:range}). Read the equation as a specification for integer and character indices.
-(2) By the Haskell report, an index of the bounds that is missing from the association list has
-an undefined element (the array itself is defined); an index that occurs twice has an undefined
-element too, though GHC takes the last association; an index outside the bounds makes the array
-undefined. (3) \hs{array} and \hs{listArray} are not strict in the elements, which is what makes
-recursive definitions such as Warm-up~\ref{wu:fib} legitimate. \hs{accumArray} is strict in each
-result of the accumulating function, so accumulated arrays should not in general be recursive.
-These are statements about \hs{Data.Array}, taken from its documentation, not from the book.
+None of this is in the book. Each statement about behaviour was tested with GHC 9.10.3 and the
+\hs{array} package that ships with it.
+
+(1) The book's equation for \hs{listArray} needs \hs{Enum i} for \lstinline|[l .. r]|. With the
+signature as displayed GHC rejects it (``Could not deduce \hs{Enum i} arising from the arithmetic
+sequence''); with the context \lstinline|(Ix i, Enum i)| it compiles and agrees with the library
+on integer and character indices, but cannot be used at tuple indices (``No instance for
+\hs{Enum (Int, Int)}''). The library uses \lstinline|range (l, r)|, which works for tuples
+(Warm-up~\ref{wu:range}). The same goes for the specification of \hs{accumArray} below.
+
+(2) An index within the bounds that is missing from the association list has an undefined
+element; the array itself, its bounds and its other elements are fine. Looking up the missing
+element raises ``undefined array element''. The same happens with \hs{listArray} and a list that
+is too short; surplus elements of a long list are ignored. For an index that occurs twice the
+Haskell report leaves the element undefined; GHC takes the last association, in \hs{array} and
+in \hs{(//)}. An index outside the bounds makes the whole array undefined: even asking for its
+\hs{bounds} raises ``index out of range''.
+
+(3) \hs{array} and \hs{listArray} are not strict in the elements, which is what makes recursive
+definitions such as Warm-up~\ref{wu:fib} legitimate. \hs{accumArray} is strict in each result of
+the accumulating function and lazy in the initial value, so a recursive accumulated array fails
+(GHC reports a loop).
 \end{remark}
 
 \begin{result}{Claim (cost of \texttt{array})}
@@ -1364,7 +1420,9 @@ accumArray f e (l, r) ivs =
   array (l, r) [(j, foldl f e [v | (i, v) <- ivs, i == j]) | j <- [l .. r]]
 \end{lstlisting}
 \emph{provided} every index in \hs{ivs} lies in the range $(l,r)$. If not, the left-hand side is
-an error while the right-hand side is not.
+an error while the right-hand side is not. (As a definition under the signature above the
+equation is rejected for want of \hs{Enum i}, like the one for \hs{listArray}. On its own GHC
+infers the context \lstinline|(Ix i, Enum i)| for it, and with that it agrees with the library.)
 \end{defn}
 
 \begin{result}{Claim (cost of \texttt{accumArray})}
@@ -1563,7 +1621,8 @@ More precisely,
 \end{lstlisting}
 Define \hs{accumArray} in terms of \hs{accum}.
 
-\smallskip\noindent Prove from the two specifications that your definition is right. Conversely,
+\smallskip\noindent (The displayed equation is a specification, not a definition: as a
+declaration it would define \hs{!}, and GHC rejects the pattern.) Prove from the two specifications that your definition is right. Conversely,
 can \hs{accum} be defined in terms of \hs{accumArray}? Express \hs{xa // ies}, for distinct
 indices, with \hs{accum}.
 \end{gap}
@@ -1679,8 +1738,9 @@ chapter''. Chapter~2 treats only \hs{inc}; the argument for \hs{dec} is Ex.~\ref
 \section*{Slips in the book}
 \addcontentsline{toc}{section}{Slips in the book}
 %======================================================================
-Each of these was checked against the page image and verified by hand; the first was also
-confirmed by counting calls in a transcription of the book's code.
+Each of these was checked against the page image and argued by hand, and each was then put to
+GHC 9.10.3 as far as a compiler or a counter can speak to it; the evidence is quoted with the
+item.
 
 \begin{enumerate}[1.]
 \item \textbf{p.~49, running time of \hs{fetchRA}.} ``\hs{fetchRA} takes $O(\log k)$ steps \dots\
@@ -1688,8 +1748,10 @@ suppose $2^p\le k<2^{p+1}$. The computation of \hs{fetchRA} skips over $p$ eleme
 steps, and then searches a perfect binary tree of size $2^p$.'' This is false. Position $k$ is not
 in general in the tree at digit $p$. For a list of length $n=2^q$ the digits are $q$ \hs{Zero}s
 and one tree of size $2^q$, and \hs{fetchRA 0} makes $q+1$ calls of \hs{fetchRA} and $q+1$ of
-\hs{fetchT}: $\Theta(\log n)$ steps for $k=0$. (For $n=1024$, $k=0$: $11+11=22$ calls; for
-$n=1023$, $k=0$: $1+1$.) \emph{Fix:} ``$O(\log n)$ steps, where $n$ is the length of the list'',
+\hs{fetchT}: $\Theta(\log n)$ steps for $k=0$. (Counted with instrumented copies of the two
+functions: for $n=1024$, $k=0$, $11+11=22$ calls; for $n=1023$, $k=0$, $1+1$. For every
+$n\le300$ and every $k<n$ the two counts are equal, say $j+1$, with
+$\floor{\log_2(k+1)}\le j\le\floor{\log_2n}$.) \emph{Fix:} ``$O(\log n)$ steps, where $n$ is the length of the list'',
 which is what pp.~47 and 51 say. The quantity $\floor{\log_2(k+1)}$ is a \emph{lower} bound on
 the index of the digit reached, attained when all lower digits are \hs{One}
 (Ex.~\ref{gap:fetchtime}).
@@ -1698,18 +1760,27 @@ applied to an empty list, so the phrase ``a sequence of $n$ cons operations, or 
 operations, on an initially empty list takes $O(n)$ steps'' is wrong for uncons as it stands.
 \emph{Fix:} ``$n$ uncons operations on a list of length $n$''. The starting length matters: one
 uncons on a list of length $2^q$ costs $q+1$ calls, so $n$ uncons operations from length $N$ cost
-$O(n+\log N)$, not $O(n)$ (Ex.~\ref{gap:ratime}(b),(c)). The same sentence says this was ``seen
+$O(n+\log N)$, not $O(n)$ (Ex.~\ref{gap:ratime}(b),(c)). (Counted: one \hs{unconsRA} at length
+$2^q$ makes $q+1$ calls of \hs{unconsT} for every $q\le12$; $n$ of them from length $N$ make at
+most $2n+\floor{\log_2N}$ calls for all $n\le N\le120$.) The same sentence says this was ``seen
 in the previous chapter'', which analyses only \hs{inc}.
 \item \textbf{p.~54, book Exercise 3.5.} The equation
 $\f{dropWhile}\cdot\f{fromSL}=\f{fromSL}\cdot\f{dropWhileSL}$ is ill-typed: \hs{dropWhile} takes
 a predicate first, so $\f{dropWhile}\cdot\f{fromSL}$ would apply \hs{fromSL} to the predicate.
-The book's own answer defines \hs{dropWhileSL p xs}. \emph{Fix:}
-$\f{dropWhile}\;p\cdot\f{fromSL}=\f{fromSL}\cdot\f{dropWhileSL}\;p$ (Ex.~\ref{gap:dropwhile}).
+The book's own answer defines \hs{dropWhileSL p xs}. GHC rejects each side with a type mismatch
+(error class GHC-83865): for \lstinline|dropWhile . fromSL| it cannot match the type
+\lstinline|[a1]| with \lstinline|a2 -> Bool|, and for \lstinline|fromSL . dropWhileSL| it reports
+that \hs{dropWhileSL} ``is applied to too few arguments''. \emph{Fix:}
+$\f{dropWhile}\;p\cdot\f{fromSL}=\f{fromSL}\cdot\f{dropWhileSL}\;p$, which compiles and holds
+(Ex.~\ref{gap:dropwhile}).
 \item \textbf{p.~58, the book's Answer 3.14.} The second definition ends in
 ``\lstinline!| i <- [1 .. 10]!''. For bounds $(0,n)$ the list must have $n+1$ elements, so the
 generator has to be \lstinline|i <- [1 .. n]|; as printed the definition is right only for
 $n\le10$ (for $n<10$ the surplus elements are ignored, and for $n>10$ the entries beyond index
-$10$ are undefined).
+$10$ are undefined). The definition compiles either way, so the compiler does not catch it. Run
+as printed, it agrees with the \hs{scanl} definition for every $n\le10$; for $n=12$ the bounds are
+still $(0,12)$ and entries $0$ to $10$ are right, but \lstinline|fa ! 11| and \hs{elems fa} raise
+``\hs{(Array.!)}: undefined array element''.
 \end{enumerate}
 
 \noindent\emph{Imprecise statements}, harmless once noticed:
@@ -1723,11 +1794,15 @@ $\floor{k/2}$ and $\ceil{k/2}$.
 \item p.~52: \hs{accumArray} ``takes linear time in the length of the association list''. The
 size of the array must be added, as for \hs{array} on the same page and as the $\Theta(m+n)$ for
 \hs{sort} presupposes (Ex.~\ref{gap:accum}(e)).
-\item p.~52: the equation for \hs{listArray} uses \lstinline|[l .. r]|, which needs \hs{Enum} and
-fails for tuple indices; the library uses \hs{range}.
+\item p.~52: the equation for \hs{listArray} uses \lstinline|[l .. r]|, which needs \hs{Enum}.
+Under the signature printed with it, \lstinline|Ix i => ...|, GHC rejects the equation (``Could
+not deduce \hs{Enum i}'', error class GHC-39999); with \hs{Enum i} added it cannot be used at
+tuple indices. The specification of \hs{accumArray} on the same page has the same defect. The
+library uses \hs{range}.
 \item p.~58, the book's Answer 3.12: ``the running time of \hs{//} is $\Theta(m\log n)$''. It is
 $O(m\log n)$; with $n=2^q-1$ and every update at position $0$ the first digit is a \hs{Leaf} and
-the $m$ updates take $\Theta(m)$ steps (Ex.~\ref{gap:updates}).
+the $m$ updates take $\Theta(m)$ steps (Ex.~\ref{gap:updates}). (Counted on the book's own
+\hs{updateRA}: two calls per update at position $0$ for every $n=2^q-1$, $q\le12$.)
 \item p.~51: in the worked example of \hs{unconsT} the text says ``$ys=[\,]$'' where the list
 that is empty is $zs$; the final line of the example is right.
 \end{enumerate}
@@ -1918,9 +1993,9 @@ the old list: the whole tree \hs{t2} on \lstinline|"ab"|, the subtree on \lstinl
 \begin{itemize}
 \item[\ref{wu:array}.] \lstinline|a ! 2 = 'b'|; \hs{bounds a} $=$ \lstinline|(1,3)|; \hs{elems a}
 $=$ \lstinline|"abc"|; \hs{assocs a} is the association list sorted by index, namely
-\lstinline|[(1,'a'),(2,'b'),(3,'c')]|.
-\lstinline|listArray (0,4) "hello" ! 1 = 'e'|. The \hs{zip} with \lstinline|[1..3]| drops the
-fourth element: \lstinline|[10,20,30]|.
+\lstinline|[(1,'a'),(2,'b'),(3,'c')]|. The second lookup gives
+\lstinline|listArray (0,4) "hello" ! 1 = 'e'|. In the last one the fourth element is ignored
+and the elements are \lstinline|[10,20,30]|.
 \item[\ref{wu:range}.] \lstinline|[2,3,4,5]|; \lstinline|"abcd"|;
 \lstinline|[(0,0),(0,1),(0,2),(1,0),(1,1),(1,2)]| (the last component varies fastest).
 The indices in order are $(0,0),(0,1),(1,0),(1,1)$, so the entry at $(1,0)$ is \lstinline|'c'|.

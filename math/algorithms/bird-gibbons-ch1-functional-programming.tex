@@ -177,8 +177,16 @@ import Prelude hiding (map, filter, foldr, foldl, length, head, concatMap, scanl
 listing the names you redefine. In current GHC the Prelude's
 \texttt{foldr}, \texttt{length}, \texttt{sum}, \texttt{maximum}, \dots\ work on any
 \texttt{Foldable} structure; the book, and these notes, use them on lists only.
-\item The book does not define \texttt{sum}. The Prelude's definition has varied between a left
-and a right fold; the right-fold form given above is the one that matches the book's Answer~1.21.
+\item The book does not define \texttt{sum}. The right-fold form given above is the one that
+matches the book's Answer~1.21. The Prelude's \texttt{sum} in GHC~9.10 is a left fold instead:
+\lstinline|sum [1, 1e16, -1e16 :: Double]| is \texttt{0.0}, as with \lstinline|foldl (+) 0|,
+where \lstinline|foldr (+) 0| gives \texttt{1.0}. On integers the two agree
+(Ex.~\ref{gap:duality}).
+\item \emph{What was machine-checked.} With GHC~9.10.3: every displayed definition compiles with
+the stated type; every warm-up answer, every concrete value, type and step count stated in the
+notes was recomputed; and every law was tested on all small inputs (and on partial and infinite
+lists where the notes claim it there). The proofs themselves are left to you, and the remarks
+on the history of GHC and of the Prelude rest on memory.
 \item Two small slips in the book are listed under ``Slips in the book'' near the end.
 \end{itemize}
 
@@ -247,8 +255,10 @@ type Nat = Int
 purely to document intention; the compiler cannot enforce that a \texttt{Nat} is nonnegative. For
 example \lstinline|length :: [a] -> Nat|. The type \texttt{Word} of \texttt{Data.Word} holds the
 naturals $0\le n<2^{64}$ on 64-bit machines, but \lstinline|type Nat = Word| would be
-inconvenient, because one could then not assert \lstinline|length :: [a] -> Nat|
-(Warm-up~\ref{wu:int}).
+inconvenient, because one could then not assert \lstinline|length :: [a] -> Nat| for the
+Prelude's \texttt{length}, which returns an \texttt{Int}: GHC rejects that signature with
+``Couldn't match type \texttt{Int} with \texttt{Word}'' (Warm-up~\ref{wu:int}). The book's own
+definition of \texttt{length} as a fold, given below, would be accepted at either type.
 \end{defn}
 
 \begin{remark}
@@ -1780,8 +1790,9 @@ running times) and Chapter~3 (symmetric lists, random-access lists, purely funct
 \section*{Slips in the book}
 \addcontentsline{toc}{section}{Slips in the book}
 %======================================================================
-The definitions, laws, worked examples and all 21 printed answers were checked by hand; every
-evaluation in the book (\texttt{inserts 1 [2,3]}, the three values of \texttt{collapse}, the
+The definitions, laws, worked examples and all 21 printed answers were checked by hand and then
+with GHC~9.10.3 (the answers that are programs were compiled and tested against the functions
+they define); every evaluation in the book (\texttt{inserts 1 [2,3]}, the three values of \texttt{collapse}, the
 trace in Answer~1.7, the example of \texttt{dropWhileEnd}) is correct. Only two slips of wording
 turned up. Neither affects any program or law.
 \begin{itemize}
@@ -1794,7 +1805,10 @@ Haskell used in this book is Haskell 8.0, released in May 2016'' and ``In Haskel
 these functions have more general types''. There is no version 8.0 of the language; its current
 standard is Haskell 2010. What was released in May 2016 is version 8.0 of the compiler GHC.
 Read ``GHC 8.0''. (The \texttt{Foldable} types that Answer~1.1 describes are those of GHC's
-\texttt{base} library. This item rests on my recollection of the GHC release history, not on a
+\texttt{base} library: GHC~9.10.3 reports
+\lstinline|maximum :: (Foldable t, Ord a) => t a -> a| and
+\lstinline|foldr :: Foldable t => (a -> b -> b) -> b -> t a -> b|, as the answer says. That
+version 8.0 of GHC dates from May 2016 rests on my recollection of the release history, not on a
 source checked for these notes.)
 \end{itemize}
 Two places are not slips but need care. Answer~1.10 gives a sufficient condition and calls it
@@ -1869,8 +1883,9 @@ asserts, omits, or leaves to the reader.
 \section*{Answers to the warm-ups}
 \addcontentsline{toc}{section}{Answers to the warm-ups}
 %======================================================================
-GHC was not available when these notes were made; every answer was computed by hand and then
-recomputed as a check.
+Every value, type and step count below was computed by hand and then confirmed with GHC~9.10.3;
+the step counts were measured with an instrumented \lstinline|++| and an instrumented
+\lstinline|+| under lazy evaluation.
 \begin{description}[style=nextline,font=\normalfont\bfseries]
 \item[\S1.1]
 \begin{itemize}
