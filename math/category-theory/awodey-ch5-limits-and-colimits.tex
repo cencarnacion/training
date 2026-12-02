@@ -1,0 +1,2266 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz-cd}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\cC}{\mathbf{C}}
+\newcommand{\cD}{\mathbf{D}}
+\newcommand{\cJ}{\mathbf{J}}
+\newcommand{\Sets}{\mathbf{Sets}}
+\newcommand{\Grp}{\mathbf{Groups}}
+\newcommand{\Ab}{\mathbf{Ab}}
+\newcommand{\Mon}{\mathbf{Mon}}
+\newcommand{\Pos}{\mathbf{Pos}}
+\newcommand{\Top}{\mathbf{Top}}
+\newcommand{\BA}{\mathbf{BA}}
+\newcommand{\Par}{\mathbf{Par}}
+\newcommand{\wCPO}{\omega\mathbf{CPO}}
+\newcommand{\Sub}{\operatorname{Sub}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Cone}{\mathbf{Cone}}
+\newcommand{\Ult}{\operatorname{Ult}}
+\newcommand{\cod}{\operatorname{cod}}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\pair}[1]{\langle #1\rangle}
+\newcommand{\mono}{\rightarrowtail}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\liminv}{\varprojlim}
+\newcommand{\limdir}{\varinjlim}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+
+% Awodey numbers his items; the tag carries the book's number.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Awodey, \emph{Category Theory} (2nd ed., Oxford 2010), Chapter 5\\[2pt]
+\large Limits and colimits\\[2pt]
+\normalsize Every definition and claim, with warm-up drills and exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~5 of Awodey (pp.~89--118) treats subobjects and pullbacks, then limits in general, the
+preservation of limits by functors, and colimits. Section~$k$ of these notes is the book's
+\S5.$k$ for $k=1,\dots,6$. The book numbers its definitions, propositions, examples and remarks
+in one sequence, 5.1 to 5.34. These notes keep that numbering, so ``Lemma~5.8'' here is
+Lemma~5.8 of the book. Claims that the book makes in running text without a number get a
+descriptive tag, such as ``Claim (pullback of a mono)'', with the page.
+
+After each result you get the book's proof as an outline. Every step that the book skips,
+asserts, calls clear or leaves to the reader is marked \gapref{gap:twopb} and points to a
+numbered \emph{gap exercise} placed in the same section. Doing every gap exercise of a section
+gives complete proofs of that section's claims from earlier material and the standing
+assumptions below.
+
+\emph{Two numberings.} Gap exercises are numbered by section of these notes, so Exercise~3.2
+belongs to \S5.3. A reference in bold brackets such as \gapref{gap:twopb} always means a gap
+exercise of these notes. The book's own end-of-chapter exercises (\S5.7, numbered 1 to 13) are
+always called ``Exercise~$n$ \emph{of the book}'' or ``Book Ex.~$n$''. All 13 appear, each
+stated in full in the section it belongs to and marked ``(= Exercise~$n$ of the book)''. The
+index at the end says where. The book prints solutions to Exercises 1, 2(a), 3, 4, 7, 8 and 12;
+this is noted at each one and the solutions are not reproduced. Try each one cold first.
+
+Each section opens with \emph{warm-ups}: short computations that need only that section's
+definitions (Warm-up~4.2 belongs to \S5.4). Answers to the warm-ups, and only to those, are in
+the last section. Parts marked \emph{(beyond the book)} are not in Awodey; they are added as
+drills or to make an exercise self-contained.
+
+\subsection*{Standing assumptions}
+The chapter takes Awodey Ch.~1--4 as known. In particular:
+\begin{itemize}
+\item Categories, functors, the categories $\Sets$, $\Pos$, $\Mon$, $\Grp$, $\Ab$, $\Top$, a
+poset or a monoid or a group regarded as a category, the opposite category $\cC^{\op}$, the
+slice category $\cC/X$ (objects: arrows into $X$; arrows: commutative triangles), and the free
+monoid with its UMP (Awodey Ch.~1).
+\item Monos and epis; in $\Sets$ the monos are the injections; in $\Mon$ and $\Grp$ the monos
+are the injective homomorphisms; in a poset every arrow is monic and epic. Initial and terminal
+objects and their uniqueness up to unique isomorphism (Awodey Prop.~2.10). Generalized
+elements $z:Z\to X$. Products, the pairing $\pair{f,g}$, uniqueness of products, products in
+the standard categories, and $\Hom(C,X\times Y)\cong\Hom(C,X)\times\Hom(C,Y)$ (Awodey
+\S\S2.1--2.7). The representation of ultrafilters $\Ult(B)\cong\Hom_{\BA}(B,2)$ (Awodey
+\S2.3).
+\item Duality; coproducts, in $\Sets$ (disjoint union), $\Top$, posets, $\Mon$ and $\Grp$ (free
+product) and $\Ab$ (Awodey Prop.~3.11: $A+B\cong A\times B$ in $\Ab$). Equalizers; every
+equalizer is monic (Awodey Prop.~3.16); in $\Sets$ the equalizer of $f,g:A\rightrightarrows B$
+is $\{a\mid f(a)=g(a)\}$; a subset $U\subseteq A$ is the equalizer of its characteristic
+function $\chi_U:A\to2$ and the constant map $\top$, and $U=V_\varphi$ is the ``extension'' of
+$\varphi=\chi_U$ (Awodey \S3.3). Coequalizers; every coequalizer is epic; the quotient
+$q:X\to X/R$ by an equivalence relation is a coequalizer of the two projections
+$R\rightrightarrows X$ (Awodey \S3.4).
+\item Groups in a category, homomorphisms, kernels, normal subgroups and quotients of groups
+(Awodey Ch.~4), and the algebra, topology and order theory of a first course.
+\end{itemize}
+Composition is written $gf$ or $g\circ f$. An arrow $\mono$ is a mono. The book's
+$\underleftarrow{\lim}$ and $\underrightarrow{\lim}$ are written $\liminv$ and $\limdir$.
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which mangles the commutative diagrams,
+primes and brackets. Every page of \S\S5.1--5.6 (pp.~89--114) and the exercise pages
+115--118 were then compared with the page images, and statements and diagrams were restored
+from them; all diagrams are redrawn. The book's printed solutions were read in the text
+extraction only, and only to see which exercises have one. The PDF page is the book page $+17$. The book has several slips in this chapter.
+They are corrected where they occur and are listed, with page numbers, under ``Slips in the
+book'' near the end. Two matters of wording are worth knowing in advance. First, the book uses
+``subobject'' both for a mono and for an equivalence class of monos (Remark~5.2); these notes
+say which is meant. Second, pullbacks, limits and colimits are defined only up to isomorphism,
+and ``the'' pullback always means a chosen one.
+
+%======================================================================
+\section{Subobjects (\S5.1, pp.~89--91)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:subincl}
+In $\Sets$ let $X=\{1,2,3\}$ and take the monos $m:\{a,b\}\to X$, $m(a)=1$, $m(b)=2$;
+$m':\{u,v\}\to X$, $m'(u)=2$, $m'(v)=1$; $n:\{c\}\to X$, $n(c)=2$. Which of the inclusions
+$m\subseteq m'$, $m'\subseteq m$, $n\subseteq m$, $m\subseteq n$ hold? For each that holds,
+give the arrow $f$.
+\end{warmup}
+\begin{warmup}\label{wu:subcount}
+With $X=\{1,2,3\}$: how many monos $\{a,b\}\to X$ are there, and into how many equivalence
+classes do they fall? How many elements has the poset $\Sub_{\Sets}(X)/{\equiv}$?
+\end{warmup}
+\begin{warmup}\label{wu:subposet}
+Let $P$ be a poset regarded as a category and $x\in P$. Describe the subobjects of $x$, the
+relation $\subseteq$ between them, and the relation $\equiv$.
+\end{warmup}
+\begin{warmup}\label{wu:subZ}
+In $\Grp$, for $n\neq0$ let $m_n:\Z\to\Z$ be multiplication by $n$. Is $m_n$ a subobject of
+$\Z$? Is $m_3\equiv m_{-3}$? For which nonzero $a,b$ is $m_a\subseteq m_b$?
+\end{warmup}
+\begin{warmup}\label{wu:member}
+In $\Sets$ let $m:M=\{1,2\}\to X=\{1,2,3\}$ be the inclusion, $Z=\{p,q,r\}$, and $z,z':Z\to X$
+with $z(p)=1$, $z(q)=z(r)=2$ and $z'(p)=1$, $z'(q)=3$, $z'(r)=2$. Is $z\in_XM$? Is
+$z'\in_XM$? State the criterion for $z\in_XM$ in terms of the image of $z$.
+\end{warmup}
+\begin{warmup}\label{wu:eqmember}
+In $\Sets$ let $f,g:\R\to\R$, $f(x)=x^2$, $g(x)=x$, with equalizer $E\mono\R$. List $E$.
+Which of the following generalized elements $z:\R\to\R$ satisfy $z\in_\R E$: the constant $1$;
+the identity; the function with $z(t)=1$ for $t\ge0$ and $z(t)=0$ for $t<0$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 5.1 (subobject; morphism of subobjects; $\Sub_\cC(X)$)}
+A \emph{subobject} of an object $X$ in a category $\cC$ is a monomorphism $m:M\mono X$. Given
+subobjects $m$ and $m'$ of $X$, a \emph{morphism} $f:m\to m'$ is an arrow in $\cC/X$, that is,
+an arrow $f:M\to M'$ with $m'f=m$:
+\[
+\begin{tikzcd}
+M \arrow[r,"f"] \arrow[dr,"m"'] & M' \arrow[d,"m'"] \\
+ & X
+\end{tikzcd}
+\]
+This gives a category $\Sub_\cC(X)$ of subobjects of $X$ in $\cC$.
+\end{defn}
+
+\begin{result}{Claim ($\Sub_\cC(X)$ is a preorder, p.~90)}
+Since $m'$ is monic, there is at most one $f:m\to m'$. So $\Sub_\cC(X)$ is a preorder category.
+\end{result}
+\begin{outline}
+Asserted \gapref{gap:subpre}(a),(b).
+\end{outline}
+
+\begin{defn}{Definition (inclusion and equivalence of subobjects, p.~90)}
+For subobjects $m,m'$ of $X$: $m\subseteq m'$ iff there exists some $f:m\to m'$. They are
+\emph{equivalent}, written $m\equiv m'$, iff they are isomorphic as subobjects, that is,
+$m\subseteq m'$ and $m'\subseteq m$. This holds just if there are $f$ and $f'$ making both
+triangles commute:
+\[
+\begin{tikzcd}
+M \arrow[r,shift right=0.6ex,"f"'] \arrow[dr,"m"'] & M' \arrow[l,shift right=0.6ex,"f'"'] \arrow[d,"m'"] \\
+ & X
+\end{tikzcd}
+\]
+One sometimes calls $M$ the subobject when the mono $m$ is clear, and writes $M\subseteq M'$.
+\end{defn}
+
+\begin{result}{Claim (equivalent subobjects have isomorphic domains, p.~90)}
+If $m\equiv m'$ via $f$ and $f'$, then $f'f=1_M$ and $ff'=1_{M'}$, so $M\cong M'$ via $f$.
+\end{result}
+\begin{outline}
+$m=m'f=mf'f$, and $m$ is monic, so $f'f=1_M$; similarly $ff'=1_{M'}$
+\gapref{gap:subpre}(c). The converse statement, and the fact that isomorphic domains alone
+are not enough, are in \gapref{gap:subpre}(d),(e).
+\end{outline}
+
+\begin{defn}{Remark 5.2 (subobjects as equivalence classes)}
+It is often convenient to pass from the preorder $\Sub_\cC(X)$ to the \emph{poset} obtained by
+factoring out the equivalence relation $\equiv$. Then a subobject is an equivalence class of
+monos under mutual inclusion. In $\Sets$, under this notion, there is an isomorphism
+\[
+\Sub_{\Sets}(X)/{\equiv}\;\cong\;\PP(X),
+\]
+that is, every subobject is represented by a unique subset. (The book writes
+$\Sub_{\Sets}(X)\cong P(X)$.) Both notions of subobject are used.
+\end{defn}
+\begin{outline}
+Asserted \gapref{gap:subpre}(f), \gapref{gap:subsets}.
+\end{outline}
+
+\begin{result}{Claim (subobjects of a subobject, p.~91; corrected)}
+If $m':M'\mono X$ and $m:M\mono X$ are subobjects with $M'\subseteq M$, then the arrow
+$f:M'\to M$ with $mf=m'$ is also monic, so $M'$ is a subobject of $M$. Composition with $f$
+gives a functor $\Sub(M')\to\Sub(M)$, and composition with $m$ gives a functor
+$\Sub(M)\to\Sub(X)$, since the composite of monos is monic.
+\[
+\begin{tikzcd}
+M' \arrow[r,"f"] \arrow[dr,"m'"'] & M \arrow[d,"m"] \\
+ & X
+\end{tikzcd}
+\]
+(The book's diagram has $f:M\to M'$ and its functor is written $\Sub(M')\to\Sub(X)$; see
+``Slips in the book''.)
+\end{result}
+\begin{outline}
+Asserted \gapref{gap:subsub}.
+\end{outline}
+
+\begin{defn}{Definition (local membership, p.~91)}
+For a generalized element $z:Z\to X$ and a subobject $m:M\mono X$,
+\[
+z\in_XM\quad\text{iff}\quad\text{there exists } f:Z\to M \text{ such that } z=mf.
+\]
+Since $m$ is monic, if $z$ factors through $m$ it does so uniquely.
+\end{defn}
+
+\begin{defn}{Example 5.3 (an equalizer as a subobject)}
+An equalizer $E\mono A$ of $f,g:A\rightrightarrows B$,
+\[
+\begin{tikzcd}
+E \arrow[r,tail,"e"] & A \arrow[r,shift left=0.6ex,"f"] \arrow[r,shift right=0.6ex,"g"'] & B
+\end{tikzcd}
+\]
+is a subobject of $A$ with the property: $z\in_AE$ iff $fz=gz$. So $E$ can be regarded as the
+subobject of generalized elements $z:Z\to A$ with $f(z)=g(z)$; suggestively,
+$E=\{z\in A\mid f(z)=g(z)\}\subseteq A$. (The book prints $z\in Z$.)
+\end{defn}
+\begin{outline}
+Asserted \gapref{gap:eqsub}.
+\end{outline}
+
+\begin{gap}[$\Sub_\cC(X)$ is a preorder; equivalence]\label{gap:subpre}
+Let $m:M\mono X$, $m':M'\mono X$, $m'':M''\mono X$ be monos in $\cC$.
+\begin{enumerate}[(a)]
+\item Show that if $f,g:M\to M'$ satisfy $m'f=m=m'g$ then $f=g$. Which of $m$, $m'$ needs
+to be monic for this?
+\item Show that $\Sub_\cC(X)$ is a category (identities and composites of morphisms of
+subobjects are morphisms of subobjects), a full subcategory of $\cC/X$. Conclude that
+$\subseteq$ is reflexive and transitive.
+\item Suppose $f:m\to m'$ and $f':m'\to m$. Write out the book's argument: $mf'f=m$ gives
+$f'f=1_M$, and $m'ff'=m'$ gives $ff'=1_{M'}$. Which monos are used where?
+\item Conversely, show that if $f:M\to M'$ is an isomorphism in $\cC$ with $m'f=m$, then
+$m\equiv m'$.
+\item Give two subobjects of $\{1,2\}$ in $\Sets$ with isomorphic domains that are not
+equivalent. So ``$M\cong M'$'' is necessary for $m\equiv m'$ but not sufficient.
+\item Show that $\equiv$ is an equivalence relation on the monos into $X$, that $\subseteq$
+is well defined on equivalence classes, and that it is a partial order there. (This is the
+general passage from a preorder to a poset.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\Sub_{\Sets}(X)/{\equiv}\cong\PP(X)$]\label{gap:subsets}
+For an injection $m:M\to X$ write $\operatorname{im}(m)=\{m(y)\mid y\in M\}$.
+\begin{enumerate}[(a)]
+\item Show $m\subseteq m'$ iff $\operatorname{im}(m)\subseteq\operatorname{im}(m')$. (For
+``if'', define $f(y)$ as the unique $y'$ with $m'(y')=m(y)$.)
+\item Deduce that $m\equiv m'$ iff $\operatorname{im}(m)=\operatorname{im}(m')$, and that
+$[m]\mapsto\operatorname{im}(m)$ is an isomorphism of posets
+$\Sub_{\Sets}(X)/{\equiv}\to(\PP(X),\subseteq)$ whose inverse sends $U$ to the class of the
+inclusion $U\hookrightarrow X$.
+\item Show that every mono $m$ into $X$ is equivalent to exactly one inclusion of a subset, and
+that $m$ factors as an isomorphism $M\to m(M)$ followed by that inclusion (the picture at the
+start of \S5.1).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Subobjects of a subobject]\label{gap:subsub}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that in any category, if $gf$ is monic then $f$ is monic. Deduce that the arrow
+$f$ witnessing $m'\subseteq m$ is monic.
+\item Let $m:M\mono X$. Show that $k\mapsto mk$ is a functor $\Sub(M)\to\Sub(X)$, and that for
+$k,k'\in\Sub(M)$: $k\subseteq k'$ iff $mk\subseteq mk'$.
+\item Show that a subobject $n$ of $X$ is equivalent to one of the form $mk$ iff $n\subseteq m$.
+Conclude that $\Sub(M)/{\equiv}$ is isomorphic to the poset of classes $[n]\le[m]$ in
+$\Sub(X)/{\equiv}$.
+\item Check (c) in $\Sets$ against Ex.~\ref{gap:subsets}: for $U\subseteq X$ it says
+$\PP(U)\cong\{V\in\PP(X)\mid V\subseteq U\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Inclusion by generalized elements (= Exercises 4 and 5 of the book)]\label{gap:member}
+The book prints this exercise twice, as Exercise~4 and again as Exercise~5; a solution is
+printed for Exercise~4.
+
+\emph{For any object $A$ in a category $\cC$ and any subobjects $M,N\in\Sub_\cC(A)$, show
+$M\subseteq N$ iff for every generalized element $z:Z\to A$ (arbitrary arrow with codomain
+$A$): $z\in_AM$ implies $z\in_AN$.}
+
+Then:
+\begin{enumerate}[(a)]
+\item Show that the factorization $f$ in the definition of $z\in_XM$ is unique.
+\item Deduce from the exercise that $M\equiv N$ iff $M$ and $N$ have the same generalized
+elements.
+\item Show that $z\in_XM$ implies $zw\in_XM$ for every $w:W\to Z$.
+\item In $\Sets$, show that it is enough to test with $Z=1$. In $\Mon$, show that testing with
+$Z=1$ (the terminal monoid) detects nothing: every $z:1\to A$ belongs to every submonoid.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 5.3]\label{gap:eqsub}
+Let $e:E\to A$ be an equalizer of $f,g:A\rightrightarrows B$.
+\begin{enumerate}[(a)]
+\item Recall why $e$ is monic (Awodey Prop.~3.16), and show $z\in_AE$ iff $fz=gz$, for every
+$z:Z\to A$.
+\item Conversely, let $m:M\mono A$ be a mono such that for all $z:Z\to A$: $z\in_AM$ iff
+$fz=gz$. Show that $m$ is an equalizer of $f$ and $g$. (Take $z=m$ first.)
+\item Conclude that the equalizers of $f,g$ form exactly one equivalence class of subobjects
+of $A$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Subobjects in concrete categories]\label{gap:subconcrete}
+The start of \S5.1 says that a mono in $\Grp$ can be regarded as a subgroup and a mono in
+$\Top$ as a subspace. Make this precise. Parts (b) and (c) are \emph{beyond the book}.
+\begin{enumerate}[(a)]
+\item In $\Grp$: show that $[m]\mapsto m(M)$ is an isomorphism from $\Sub_{\Grp}(G)/{\equiv}$
+to the poset of subgroups of $G$. (Imitate Ex.~\ref{gap:subsets}; the map $f$ constructed
+there is a homomorphism.)
+\item In $\Top$: show that the monos are the injective continuous maps. Let $\R_d$ be $\R$
+with the discrete topology. Show that the identity function $i:\R_d\to\R$ is a mono that is
+not equivalent to $1_\R$, although both have image $\R$. Show that the classes of subobjects
+of a space $X$ correspond to pairs $(S,\tau)$ with $S\subseteq X$ and $\tau$ a topology on $S$
+containing the subspace topology. So ``mono'' and ``subspace'' differ in $\Top$.
+\item In $\Pos$: the monos are the injective monotone maps. Give a mono into the chain
+$\{0\le1\}$ that is a bijection on elements but not an isomorphism, and list all classes of
+subobjects of $\{0\le1\}$ (there are five).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Pullbacks (\S5.2, pp.~91--95)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:pbsets}
+In $\Sets$ let $A=\{1,2,3,4\}$, $B=\{x,y,z\}$, $C=\{0,1\}$, $f(1)=f(2)=0$, $f(3)=f(4)=1$,
+$g(x)=0$, $g(y)=g(z)=1$. List the elements of $A\times_CB$.
+\end{warmup}
+\begin{warmup}\label{wu:pbinv}
+Let $f:\R\to\R$, $f(x)=x^2$. Compute $f^{-1}([1,4])$. Describe the pullback of $f$ along
+itself as a subset of $\R^2$.
+\end{warmup}
+\begin{warmup}\label{wu:pbint}
+Let $U=\{1,2,3\}$ and $V=\{2,3,5\}$ be subsets of $X=\{1,\dots,5\}$. Compute the pullback
+$U\times_XV$ of the two inclusions and name it.
+\end{warmup}
+\begin{warmup}\label{wu:pbposet}
+In the poset $(\N,\mid)$ of positive integers under divisibility, what is the pullback of the
+arrows $12\mid72$ and $18\mid72$?
+\end{warmup}
+\begin{warmup}\label{wu:pbfibre}
+Let $f:\Z\to\Z/5$, $f(n)=n^2\bmod5$, and let $c:1\to\Z/5$ pick out $4$. Compute the pullback
+of $f$ along $c$ in $\Sets$.
+\end{warmup}
+\begin{warmup}\label{wu:pbgroups}
+In $\Grp$, compute (as a subgroup of the product) the pullback of
+$\det:\mathrm{GL}_2(\R)\to\R^\times$ along the inclusion of the trivial group $1\to\R^\times$.
+Then compute the pullback of the reduction map $r:\Z\to\Z/2$ along itself and give two
+generators of it.
+\end{warmup}
+\begin{warmup}\label{wu:kerpair}
+Let $f:\{1,2,3,4\}\to\{a,b\}$ with $f(1)=f(2)=f(3)=a$, $f(4)=b$. How many elements has the
+pullback of $f$ along itself?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 5.4 (pullback)}
+In any category $\cC$, given arrows $f:A\to C$ and $g:B\to C$ with $\cod(f)=\cod(g)$, a
+\emph{pullback} of $f$ and $g$ consists of arrows $p_1:P\to A$ and $p_2:P\to B$ such that
+$fp_1=gp_2$ and universal with this property: given any $z_1:Z\to A$ and $z_2:Z\to B$ with
+$fz_1=gz_2$, there exists a unique $u:Z\to P$ with $z_1=p_1u$ and $z_2=p_2u$.
+\[
+\begin{tikzcd}
+Z \arrow[drr,bend left=20,"z_2"] \arrow[ddr,bend right=20,"z_1"'] \arrow[dr,dotted,"u"] & & \\
+ & P \arrow[r,"p_2"] \arrow[d,"p_1"'] & B \arrow[d,"g"] \\
+ & A \arrow[r,"f"'] & C
+\end{tikzcd}
+\]
+In product-style notation one writes $P=A\times_CB$ and $u=\pair{z_1,z_2}$.
+\end{defn}
+
+\begin{result}{Claim (uniqueness of pullbacks, p.~93)}
+Pullbacks are unique up to isomorphism: given two pullbacks of the same pair of arrows, the
+uniquely determined maps between them are mutually inverse.
+\end{result}
+\begin{outline}
+``Clear, since they are given by a UMP'' \gapref{gap:pbunique}.
+\end{outline}
+
+\begin{result}{Claim (generalized elements of a pullback, p.~93)}
+Any $z\in A\times_CB$ (that is, any $z:Z\to A\times_CB$) can be written uniquely as
+$z=\pair{z_1,z_2}$ with $fz_1=gz_2$. This makes
+$A\times_CB=\{\pair{z_1,z_2}\in A\times B\mid fz_1=gz_2\}$ look like a subobject of $A\times B$
+determined as an equalizer of $f\pi_1$ and $g\pi_2$.
+\end{result}
+\begin{outline}
+A restatement of the UMP \gapref{gap:pbunique}(c); the subobject statement is
+Proposition~5.5.
+\end{outline}
+
+\begin{result}{Proposition 5.5}
+In a category with products and equalizers, given a corner of arrows $f:A\to C$, $g:B\to C$,
+consider the diagram
+\[
+\begin{tikzcd}
+E \arrow[drr,bend left=20,"p_2"] \arrow[ddr,bend right=20,"p_1"'] \arrow[dr,"e"] & & \\
+ & A\times B \arrow[r,"\pi_2"] \arrow[d,"\pi_1"'] & B \arrow[d,"g"] \\
+ & A \arrow[r,"f"'] & C
+\end{tikzcd}
+\]
+in which $e$ is an equalizer of $f\pi_1$ and $g\pi_2$ and $p_1=\pi_1e$, $p_2=\pi_2e$. Then
+$E,p_1,p_2$ is a pullback of $f$ and $g$. Conversely, if $E,p_1,p_2$ are given as such a
+pullback, then the arrow $e=\pair{p_1,p_2}:E\to A\times B$ is an equalizer of $f\pi_1$ and
+$g\pi_2$. (The inner square does not commute; only the outer one does.)
+\end{result}
+\begin{outline}
+(1) $fp_1=gp_2$ because $e$ equalizes $f\pi_1,g\pi_2$ \gapref{gap:pbprodeq}(a). (2) Take
+$z_1:Z\to A$, $z_2:Z\to B$ with $fz_1=gz_2$. Then
+$f\pi_1\pair{z_1,z_2}=g\pi_2\pair{z_1,z_2}$, so there is $u:Z\to E$ with $eu=\pair{z_1,z_2}$.
+(3) $p_1u=\pi_1eu=z_1$ and $p_2u=\pi_2eu=z_2$. (4) If also $u'$ has $p_iu'=z_i$, then
+$\pi_ieu'=z_i$, so $eu'=\pair{z_1,z_2}=eu$ and $u'=u$ since $e$ is monic. (5) ``The converse is
+similar'' \gapref{gap:pbprodeq}(b).
+\end{outline}
+
+\begin{result}{Corollary 5.6}
+If a category $\cC$ has binary products and equalizers, then it has pullbacks.
+\end{result}
+
+\begin{result}{Claim (pullbacks in $\Sets$, p.~94)}
+In $\Sets$ the pullback of $f:A\to C$ and $g:B\to C$ is the subset of the product
+\[
+\{\pair{a,b}\mid f(a)=g(b)\}=A\times_CB\hookrightarrow A\times B,
+\]
+with the two projections.
+\end{result}
+\begin{outline}
+Proposition~5.5 with the equalizer of $\Sets$ \gapref{gap:pbsets}(a).
+\end{outline}
+
+\begin{defn}{Example 5.7 (inverse image)}
+In $\Sets$ take $f:A\to B$ and a subset $V\subseteq B$, and let
+$f^{-1}(V)=\{a\in A\mid f(a)\in V\}\subseteq A$. Then
+\[
+\begin{tikzcd}
+f^{-1}(V) \arrow[r,"\bar f"] \arrow[d,"j"'] & V \arrow[d,"i"] \\
+A \arrow[r,"f"'] & B
+\end{tikzcd}
+\]
+is a pullback, where $i,j$ are the inclusions and $\bar f$ is the restriction of $f$. (Observe
+that $z\in f^{-1}(V)\Leftrightarrow fz\in V$ for all $z:Z\to A$.) Thus the inverse image
+$f^{-1}(V)\subseteq A$ is determined uniquely up to isomorphism as a pullback.
+\end{defn}
+\begin{outline}
+The parenthetical observation is the whole argument \gapref{gap:pbsets}(b).
+\end{outline}
+
+\begin{result}{Claim (the pullback of a mono is a mono, p.~95)}
+Given a pullback in any category
+\[
+\begin{tikzcd}
+A\times_BM \arrow[r] \arrow[d,"m'"'] & M \arrow[d,"m"] \\
+A \arrow[r,"f"'] & B
+\end{tikzcd}
+\]
+if $m$ is monic, then $m'$ is monic.
+\end{result}
+\begin{outline}
+``Exercise!'' \gapref{gap:pbmono}.
+\end{outline}
+
+\begin{defn}{Definition (inverse image of subobjects, p.~95)}
+For fixed $f:A\to B$ in a category with pullbacks, taking pullbacks induces a map
+\[
+f^{-1}:\Sub(B)\to\Sub(A),\qquad m\mapsto m'.
+\]
+\end{defn}
+
+\begin{result}{Claim (pullback generalizes intersection and inverse image, p.~91)}
+The pullback ``is a generalization of both intersection and inverse image''. Inverse image is
+Example~5.7. For intersection: the pullback of two subobjects $m:M\mono X$, $n:N\mono X$ is a
+subobject $M\cap N$ of $X$, and it is the greatest lower bound of $m$ and $n$ in $\Sub(X)$.
+(The second sentence is the standard precise form; the book states only the slogan.)
+\end{result}
+\begin{outline}
+Not argued in the book \gapref{gap:pbconcrete}(a).
+\end{outline}
+
+\begin{remark}
+The book announces (p.~95) that $f^{-1}$ respects equivalence of subobjects,
+$M\equiv N\Rightarrow f^{-1}(M)\equiv f^{-1}(N)$, and proves it in \S5.3 by showing that
+$f^{-1}$ is a functor (Corollary~5.11). A direct proof by generalized elements is
+Ex.~\ref{gap:finv}.
+\end{remark}
+
+\begin{gap}[Uniqueness of pullbacks]\label{gap:pbunique}
+Let $(P,p_1,p_2)$ and $(Q,q_1,q_2)$ be pullbacks of $f:A\to C$ and $g:B\to C$.
+\begin{enumerate}[(a)]
+\item Show there are unique $u:Q\to P$ and $v:P\to Q$ compatible with the projections, and that
+$uv=1_P$, $vu=1_Q$. (Apply the uniqueness clause to $uv$ and $1_P$.)
+\item Conversely, show that if $i:P'\to P$ is an isomorphism then $(P',p_1i,p_2i)$ is again a
+pullback of $f$ and $g$.
+\item Show that $p_1,p_2$ are \emph{jointly monic}: if $p_1u=p_1u'$ and $p_2u=p_2u'$ then
+$u=u'$. Explain how this gives the ``unique writing'' $z=\pair{z_1,z_2}$.
+\item Show that $(P,p_2,p_1)$ is a pullback of $g$ and $f$ (the transposed square).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Proposition 5.5]\label{gap:pbprodeq}
+Notation as in Proposition~5.5.
+\begin{enumerate}[(a)]
+\item Check steps (1) and (2): $fp_1=gp_2$, and $f\pi_1\pair{z_1,z_2}=g\pi_2\pair{z_1,z_2}$
+iff $fz_1=gz_2$.
+\item Prove the converse. Let $(E,p_1,p_2)$ be a pullback and $e=\pair{p_1,p_2}$. Show
+$f\pi_1e=g\pi_2e$. Given $z:Z\to A\times B$ with $f\pi_1z=g\pi_2z$, use the pullback to get
+$u$ with $eu=z$, and show $u$ is unique.
+\item Conclude that for any pullback in a category with binary products,
+$\pair{p_1,p_2}:P\to A\times B$ is monic, so that $A\times_CB$ is a subobject of $A\times B$.
+\item Where does Corollary~5.6 use ``binary'' only?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Pullbacks and inverse images in $\Sets$]\label{gap:pbsets}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Verify the UMP of the pullback directly for
+$P=\{\pair{a,b}\in A\times B\mid f(a)=g(b)\}$, without quoting Proposition~5.5.
+\item Example~5.7: show that for every $z:Z\to A$, $z$ factors through $j$ iff $fz$ factors
+through $i$. Deduce the UMP of the pullback for the square of Example~5.7. Why does
+commutativity $fz_1=iz_2$ determine $z_2$ once $z_1$ is known?
+\item Show that the general pullback of (a), applied to $f$ and the inclusion $i:V\to B$, is
+isomorphic to $f^{-1}(V)$, and give the isomorphism.
+\item For $c\in C$, regarded as $c:1\to C$, show that the pullback of $f:A\to C$ along $c$ is
+the fibre $f^{-1}(c)$. Show that $A\times_CB$ is the disjoint union over $c\in C$ of
+$f^{-1}(c)\times g^{-1}(c)$ (the ``fibre product''), and check this against
+Warm-up~\ref{wu:pbsets}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The pullback of a mono is a mono (= Exercise 3 of the book)]\label{gap:pbmono}
+A solution is printed in the book.
+
+\emph{Show directly that in any category, given a pullback square}
+\[
+\begin{tikzcd}
+M' \arrow[r] \arrow[d,"m'"'] & M \arrow[d,"m"] \\
+A' \arrow[r,"f"'] & A
+\end{tikzcd}
+\]
+\emph{if $m$ is monic, then so is $m'$.}
+
+Then:
+\begin{enumerate}[(a)]
+\item Show in the same way that if $m$ is an isomorphism, so is $m'$.
+\item In $\Sets$, show that if $m$ is surjective then so is $m'$. (This is special to
+$\Sets$; the dual statement of the exercise is that the pushout of an epi is an epi, see
+Ex.~\ref{gap:pushout}.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Pullbacks are products in the slice (= Exercise 1 of the book)]\label{gap:pbslice}
+A solution is printed in the book.
+
+\emph{Show that a pullback of arrows}
+\[
+\begin{tikzcd}
+A\times_XB \arrow[r,"p_2"] \arrow[d,"p_1"'] & B \arrow[d,"g"] \\
+A \arrow[r,"f"'] & X
+\end{tikzcd}
+\]
+\emph{in a category $\cC$ is the same thing as their product in the slice category $\cC/X$.}
+
+Then: identify the terminal object of $\cC/X$, and say what an equalizer in $\cC/X$ is in
+terms of $\cC$.
+\end{gap}
+
+\begin{gap}[$f^{-1}$ by generalized elements]\label{gap:finv}
+Let $f:A\to B$, let $m:M\mono B$, and let $m':f^{-1}(M)\mono A$ be a pullback of $m$ along
+$f$.
+\begin{enumerate}[(a)]
+\item Show that for every $z:Z\to A$: $z\in_Af^{-1}(M)$ iff $fz\in_BM$. (This generalizes the
+observation in Example~5.7.)
+\item Using Ex.~\ref{gap:member}, deduce $M\subseteq N\Rightarrow f^{-1}(M)\subseteq f^{-1}(N)$
+and $M\equiv N\Rightarrow f^{-1}(M)\equiv f^{-1}(N)$.
+\item Show that a different choice of pullback gives an equivalent subobject. So $f^{-1}$ is
+well defined as a map $\Sub(B)/{\equiv}\to\Sub(A)/{\equiv}$.
+\item In $\Sets$, check that under $\Sub(X)/{\equiv}\cong\PP(X)$ this map is the usual
+$V\mapsto f^{-1}(V)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Computing pullbacks: intersections, kernels, fibre products]\label{gap:pbconcrete}
+Part (a) fills in the claim of p.~91. Parts (b)--(e) are \emph{beyond the book}.
+\begin{enumerate}[(a)]
+\item Let $m:M\mono X$ and $n:N\mono X$ be monos with pullback $(P,p_1,p_2)$. Show that
+$k=mp_1=np_2:P\to X$ is monic, that $k\subseteq m$ and $k\subseteq n$, and that every subobject
+$l$ with $l\subseteq m$ and $l\subseteq n$ satisfies $l\subseteq k$. So $[k]=[m]\wedge[n]$ in
+$\Sub(X)/{\equiv}$. In $\Sets$, identify $P$ with $m(M)\cap n(N)$. Show also that
+$k\equiv m^{-1}(N)$ composed with $m$, that is, $M\cap N$ is the inverse image of $N$ along
+$m$.
+\item In $\Grp$, show that $\{(a,b)\in A\times B\mid f(a)=g(b)\}$ is a subgroup of the product
+and is the pullback of homomorphisms $f:A\to C$, $g:B\to C$. Show that the pullback of
+$h:G\to H$ along $1\to H$ is the kernel of $h$ with its inclusion, and that the pullback of two
+subgroup inclusions is the intersection.
+\item In $\Top$, show that the subspace $\{(a,b)\mid f(a)=g(b)\}\subseteq A\times B$ is a
+pullback of continuous $f,g$. For a covering-style example, compute the pullback of
+$\exp:\R\to S^1$, $t\mapsto e^{2\pi it}$, along itself, and show it is homeomorphic to
+$\R\times\Z$.
+\item (Kernel pair.) In any category, let $(P,p_1,p_2)$ be a pullback of $f:A\to B$ along
+itself. Show that $f$ is monic iff $p_1=p_2$. In $\Sets$, show that $P$ is the equivalence
+relation $\{(a,a')\mid f(a)=f(a')\}$.
+\item In a poset $P$ regarded as a category, show that a pullback of $p\le r$ and $q\le r$ is
+a greatest lower bound of $p$ and $q$, and does not depend on $r$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Properties of pullbacks (\S5.3, pp.~95--100)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:twopb}
+Let $f,g:\Z\to\Z$, $f(x)=x+1$, $g(x)=x^2$, and $V=\{4\}$. Compute $g^{-1}(V)$, then
+$f^{-1}(g^{-1}(V))$, and compare with $(gf)^{-1}(V)$.
+\end{warmup}
+\begin{warmup}\label{wu:hstar}
+In $\Sets$ let $C=\{0,1\}$, $\alpha:A=\{a,b,c\}\to C$ with $\alpha(a)=\alpha(b)=0$,
+$\alpha(c)=1$, and $h:C'=\{u,v,w\}\to C$ with $h(u)=h(v)=0$, $h(w)=1$. List $C'\times_CA$ and
+give the sizes of the fibres of $h^*\alpha=\alpha':C'\times_CA\to C'$ over $u,v,w$.
+\end{warmup}
+\begin{warmup}\label{wu:char}
+Let $A=\{1,2,3,4\}$, $U=\{2,4\}$, $B=\{x,y,z\}$ and $f:B\to A$ with $f(x)=2$, $f(y)=3$,
+$f(z)=4$. Write down $\chi_U$, $f^{-1}(U)$ and $\chi_U\circ f$, and check that
+$\chi_U\circ f=\chi_{f^{-1}(U)}$.
+\end{warmup}
+\begin{warmup}\label{wu:reindex}
+Let $I=\{1,2\}$, $A_1=\{a\}$, $A_2=\{b,c\}$, $J=\{x,y,z\}$ and $\alpha:J\to I$ with
+$\alpha(x)=\alpha(y)=2$, $\alpha(z)=1$. List $\coprod_{j\in J}A_{\alpha(j)}$ as pairs
+$(j,t)$.
+\end{warmup}
+\begin{warmup}\label{wu:hstarposet}
+In $(\N,\mid)$ take $h:12\mid60$. The slice over $60$ is the set of divisors of $60$. Compute
+$h^*(10)$, $h^*(15)$, $h^*(5)$, and check that $h^*$ respects $5\mid10$ and $5\mid15$.
+\end{warmup}
+\begin{warmup}\label{wu:twof}
+Let $f:B\to A$ be the constant function with value $a_0$. Describe $2^f:2^A\to2^B$ and
+$f^{-1}:\PP(A)\to\PP(B)$.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Lemma 5.8 (Two-pullbacks)}
+Consider the commutative diagram below in a category with pullbacks:
+\[
+\begin{tikzcd}
+F \arrow[r,"f'"] \arrow[d,"h''"'] & E \arrow[r,"g'"] \arrow[d,"h'"] & D \arrow[d,"h"] \\
+A \arrow[r,"f"'] & B \arrow[r,"g"'] & C
+\end{tikzcd}
+\]
+\begin{enumerate}[1.]
+\item If the two squares are pullbacks, so is the outer rectangle. Thus
+$A\times_B(B\times_CD)\cong A\times_CD$.
+\item If the right square and the outer rectangle are pullbacks, so is the left square.
+\end{enumerate}
+\end{result}
+\begin{outline}
+``Diagram chase'' \gapref{gap:twopb}.
+\end{outline}
+
+\begin{result}{Corollary 5.9}
+The pullback of a commutative triangle is a commutative triangle. Specifically, given a
+commutative triangle $\beta\gamma=\alpha$ as on the right end of the following ``prism
+diagram'':
+\[
+\begin{tikzcd}[column sep=2.2em,row sep=2em]
+A' \arrow[rrr,"h_\alpha"] \arrow[dd,"\alpha'"'] \arrow[dr,dotted,"\gamma'"] & & & A \arrow[dd,"\alpha"' near start] \arrow[dr,"\gamma"] & \\
+ & B' \arrow[rrr,crossing over,"h_\beta"' near start] \arrow[dl,"\beta'"] & & & B \arrow[dl,"\beta"] \\
+C' \arrow[rrr,"h"'] & & & C &
+\end{tikzcd}
+\]
+for any $h:C'\to C$, if one can form the pullbacks $\alpha'$ and $\beta'$ as on the left end,
+then there exists a unique $\gamma'$ as indicated, making the left end a commutative triangle,
+and the upper face a commutative rectangle, and indeed a pullback.
+\end{result}
+\begin{outline}
+``Apply the two-pullbacks lemma'' \gapref{gap:prism}.
+\end{outline}
+
+\begin{result}{Proposition 5.10}
+Pullback is a functor. That is, for fixed $h:C'\to C$ in a category $\cC$ with pullbacks,
+there is a functor
+\[
+h^*:\cC/C\to\cC/C',\qquad (A\xrightarrow{\alpha}C)\mapsto(C'\times_CA\xrightarrow{\alpha'}C'),
+\]
+where $\alpha'$ is the pullback of $\alpha$ along $h$, and the effect on an arrow
+$\gamma:\alpha\to\beta$ is given by the foregoing corollary: $h^*(\gamma)=\gamma'$.
+\end{result}
+\begin{outline}
+One must check $h^*(1_X)=1_{h^*X}$ and $h^*(g\circ f)=h^*(g)\circ h^*(f)$. ``These can easily be
+verified by repeated applications of the two-pullbacks lemma.'' For the first, consider
+\[
+\begin{tikzcd}
+A' \arrow[r,"h'"] \arrow[d,"1_{A'}"'] & A \arrow[d,"1_A"] \\
+A' \arrow[r,"h'"] \arrow[d,"\alpha'"'] & A \arrow[d,"\alpha"] \\
+C' \arrow[r,"h"'] & C
+\end{tikzcd}
+\]
+If the lower square is a pullback, then plainly so is the outer rectangle, whence the upper
+square is too, and $h^*1_X=1_{X'}=1_{h^*X}$ \gapref{gap:pbfunctor}(a). The second condition
+is left to the reader \gapref{gap:pbfunctor}(b).
+\end{outline}
+
+\begin{result}{Corollary 5.11}
+Let $\cC$ be a category with pullbacks. For any arrow $f:A\to B$ in $\cC$, we have the
+following diagram of categories and functors:
+\[
+\begin{tikzcd}
+\Sub(A) \arrow[d,hook] & \Sub(B) \arrow[l,"f^{-1}"'] \arrow[d,hook] \\
+\cC/A & \cC/B \arrow[l,"f^*"]
+\end{tikzcd}
+\]
+This commutes simply because $f^{-1}$ is defined to be the restriction of $f^*$ to the
+subcategory $\Sub(B)$. Thus, in particular, $f^{-1}$ is functorial:
+$M\subseteq N\Rightarrow f^{-1}(M)\subseteq f^{-1}(N)$. It follows that $M\equiv N$ implies
+$f^{-1}(M)\equiv f^{-1}(N)$, so that $f^{-1}$ is also defined on equivalence classes:
+\[
+f^{-1}/{\equiv}\;:\;\Sub(B)/{\equiv}\longrightarrow\Sub(A)/{\equiv}.
+\]
+\end{result}
+\begin{outline}
+The statement contains its proof; what is used silently is in \gapref{gap:cor511}(a),(b).
+\end{outline}
+
+\begin{defn}{Example 5.12 (characteristic functions; substitution; naturality of $2^A\cong\PP(A)$)}
+Consider a pullback in $\Sets$:
+\[
+\begin{tikzcd}
+E \arrow[r,"f'"] \arrow[d,"g'"'] & B \arrow[d,"g"] \\
+A \arrow[r,"f"'] & C
+\end{tikzcd}
+\]
+We saw that $E=\{\pair{a,b}\mid f(a)=g(b)\}$ can be constructed as an equalizer
+\[
+\begin{tikzcd}
+E \arrow[r,"\pair{g',f'}"] & A\times B \arrow[r,shift left=0.6ex,"f\pi_1"] \arrow[r,shift right=0.6ex,"g\pi_2"'] & C.
+\end{tikzcd}
+\]
+(The book prints $\pair{f',g'}$.) Now let $B=1$, $C=2=\{\top,\bot\}$ and $g=\top:1\to2$. Then
+the equalizer of $f\pi_1,\top\pi_2:A\times1\rightrightarrows2$ is how the ``extension'' of the
+``propositional function'' $f:A\to2$ was described in Awodey \S3.3. Therefore the
+correspondence between subsets $U\subseteq A$ and their characteristic functions
+$\chi_U:A\to2$ can be rephrased in terms of pullbacks:
+\[
+\begin{tikzcd}
+U \arrow[r,"!"] \arrow[d,hook] & 1 \arrow[d,"\top"] \\
+A \arrow[r,"\chi_U"'] & 2
+\end{tikzcd}
+\]
+Precisely, the isomorphism $2^A\cong\PP(A)$ taking $\varphi:A\to2$ to its extension
+$V_\varphi=\{x\in A\mid\varphi(x)=\top\}=\varphi^{-1}(\top)$ can be described as a pullback.
+
+Now take any function $f:B\to A$ and the induced $f^{-1}:\PP(A)\to\PP(B)$ given by pullback,
+as in Example~5.7. Taking the extension $V_\varphi\subseteq A$, consider the two-pullbacks
+diagram
+\[
+\begin{tikzcd}
+f^{-1}(V_\varphi) \arrow[r] \arrow[d] & V_\varphi \arrow[r] \arrow[d] & 1 \arrow[d,"\top"] \\
+B \arrow[r,"f"'] & A \arrow[r,"\varphi"'] & 2
+\end{tikzcd}
+\]
+By the two-pullbacks lemma,
+\[
+f^{-1}(V_\varphi)=f^{-1}(\varphi^{-1}(\top))=(\varphi f)^{-1}(\top)=V_{\varphi f},
+\]
+which from a logical point of view says that substitution of a term $f$ for the variable $x$
+in the propositional function $\varphi$ is modelled by pullback along $f$ of the extension:
+$f^{-1}(\{x\in A\mid\varphi(x)=\top\})=\{y\in B\mid\varphi(f(y))=\top\}$. Hence for any
+$f:B\to A$ the following square commutes, where $2^f(g)=g\circ f$:
+\[
+\begin{tikzcd}
+2^A \arrow[r,"\cong"] \arrow[d,"2^f"'] & \PP(A) \arrow[d,"f^{-1}"] \\
+2^B \arrow[r,"\cong"'] & \PP(B)
+\end{tikzcd}
+\]
+One says that the isomorphism $2^A\cong\PP(A)$ is \emph{natural in $A$}, a much stronger
+condition than having isomorphisms at each object $A$.
+\end{defn}
+\begin{outline}
+Asserted throughout \gapref{gap:charfn}.
+\end{outline}
+
+\begin{defn}{Example 5.13 (reindexing a family)}
+Let $(A_i)_{i\in I}$ be an $I$-indexed family of sets. Given any function $\alpha:J\to I$,
+there is a $J$-indexed family $(A_{\alpha(j)})_{j\in J}$, obtained by ``reindexing along
+$\alpha$''. For each $i$ take the constant, $i$-valued function $p_i:A_i\to I$ and the induced
+map on the coproduct $p=[p_i]:\coprod_{i\in I}A_i\to I$. The reindexed family is obtained by
+taking a pullback along $\alpha$:
+\[
+\begin{tikzcd}
+\coprod_{j\in J}A_{\alpha(j)} \arrow[r] \arrow[d,"q"'] & \coprod_{i\in I}A_i \arrow[d,"p"] \\
+J \arrow[r,"\alpha"'] & I
+\end{tikzcd}
+\]
+where $q$ is the indexing projection for $(A_{\alpha(j)})_{j\in J}$, analogous to $p$. In other
+words,
+\[
+J\times_I\Bigl(\coprod_{i\in I}A_i\Bigr)\;\cong\;\coprod_{j\in J}A_{\alpha(j)}.
+\]
+\end{defn}
+\begin{outline}
+``The reader should work out the details as an instructive exercise'' \gapref{gap:reindex}.
+\end{outline}
+
+\begin{gap}[The two-pullbacks lemma]\label{gap:twopb}
+Notation as in Lemma~5.8.
+\begin{enumerate}[(a)]
+\item (Part 1.) Assume both squares are pullbacks. Given $z_1:Z\to A$ and $z_2:Z\to D$ with
+$gfz_1=hz_2$, use the right square to get $v:Z\to E$ with $h'v=fz_1$, $g'v=z_2$, then the left
+square to get $u:Z\to F$ with $h''u=z_1$, $f'u=v$. Check that $u$ is as required for the
+rectangle, and prove uniqueness by running the two uniqueness clauses in the same order.
+\item (Part 2.) Assume the right square and the rectangle are pullbacks. Given $z_1:Z\to A$
+and $v:Z\to E$ with $fz_1=h'v$, apply the rectangle to $z_1$ and $g'v$ to get $u$. Show
+$f'u=v$ by showing that $f'u$ and $v$ have the same composites with $h'$ and $g'$
+(Ex.~\ref{gap:pbunique}(c)). Prove uniqueness of $u$.
+\item Explain the displayed isomorphism $A\times_B(B\times_CD)\cong A\times_CD$ in part 1.
+\item \emph{(beyond the book)} Show that the remaining implication fails: find a commutative
+diagram in $\Sets$ in which the left square and the rectangle are pullbacks but the right
+square is not. (Take $A=\emptyset$.)
+\item State the ``vertical'' form of the lemma (squares stacked as in the proof of
+Proposition~5.10) and explain why it needs no new proof (Ex.~\ref{gap:pbunique}(d)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The prism: Corollary 5.9]\label{gap:prism}
+Notation as in Corollary~5.9; the squares on $(\alpha',\alpha)$ and $(\beta',\beta)$ over $h$
+are pullbacks, with top arrows $h_\alpha$ and $h_\beta$.
+\begin{enumerate}[(a)]
+\item Show that $\beta\circ(\gamma h_\alpha)=h\circ\alpha'$. Obtain from the $\beta$-pullback a
+unique $\gamma':A'\to B'$ with $\beta'\gamma'=\alpha'$ and $h_\beta\gamma'=\gamma h_\alpha$.
+\item These two equations say that the left end and the upper face commute. Explain why
+$\gamma'$ is the \emph{only} arrow for which both hold.
+\item Apply Lemma~5.8(2) to the upper face followed by the $\beta$-square (with the
+$\alpha$-square as the outer rectangle) to show that the upper face is a pullback.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Pullback is a functor: Proposition 5.10]\label{gap:pbfunctor}
+Fix $h:C'\to C$ and, for each $\alpha:A\to C$, a choice of pullback square with
+$\alpha'=h^*\alpha$ and top arrow $h_\alpha$.
+\begin{enumerate}[(a)]
+\item The book's argument for identities shows that $1_{A'}$ fits into a pullback square over
+$1_A$. Give the shorter argument: $h^*(1_\alpha)$ is by Ex.~\ref{gap:prism} the unique
+$\gamma'$ with $\alpha'\gamma'=\alpha'$ and $h_\alpha\gamma'=1_Ah_\alpha$, and $1_{A'}$
+satisfies both.
+\item For $\gamma:\alpha\to\beta$ and $\delta:\beta\to\rho$ in $\cC/C$, show that
+$\delta'\gamma'$ satisfies the two equations that characterize $(\delta\gamma)'$. Conclude
+$h^*(\delta\gamma)=h^*(\delta)h^*(\gamma)$.
+\item In $\Sets$, with the standard pullbacks, show that
+$h^*(\gamma)(c',a)=(c',\gamma(a))$, and that the fibre of $h^*\alpha$ over $c'$ is
+(a copy of) the fibre of $\alpha$ over $h(c')$. So $h^*$ ``reindexes the fibres along $h$'';
+compare Example~5.13.
+\item \emph{(beyond the book)} Show that $(1_C)^*\alpha\cong\alpha$ and, for $k:C''\to C'$,
+$k^*(h^*\alpha)\cong(hk)^*\alpha$ in $\cC/C''$, using Lemma~5.8(1). Why is it $\cong$ and not
+$=$?
+\item \emph{(beyond the book)} In a poset with binary meets, show that for $c'\le c$ the
+functor $h^*$ is $a\mapsto a\wedge c'$ from $\{a\mid a\le c\}$ to $\{a\mid a\le c'\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Monos, products in slices, and pullbacks of monos (= Exercise 2 of the book)]\label{gap:bookex2}
+A solution to part (a) is printed in the book.
+
+\emph{Let $\cC$ be a category with pullbacks.}
+\begin{enumerate}[(a)]
+\item \emph{Show that an arrow $m:M\to X$ in $\cC$ is monic if and only if the diagram below
+is a pullback.}
+\[
+\begin{tikzcd}
+M \arrow[r,"1_M"] \arrow[d,"1_M"'] & M \arrow[d,"m"] \\
+M \arrow[r,"m"'] & X
+\end{tikzcd}
+\]
+\emph{Thus, as an object in $\cC/X$, $m$ is monic iff $m\times m\cong m$.}
+\item \emph{Show that the pullback along an arrow $f:Y\to X$ of a pullback square over $X$,}
+\[
+\begin{tikzcd}
+A\times_XB \arrow[r] \arrow[d] & B \arrow[d] \\
+A \arrow[r] & X
+\end{tikzcd}
+\]
+\emph{is again a pullback square over $Y$. (Hint: draw a cube and use the two-pullbacks lemma.)
+Conclude that the pullback functor $f^*$ preserves products.}
+\item \emph{Conclude from the foregoing that in a pullback square}
+\[
+\begin{tikzcd}
+M' \arrow[r] \arrow[d,"m'"'] & M \arrow[d,"m"] \\
+A' \arrow[r,"f"'] & A
+\end{tikzcd}
+\]
+\emph{if $m$ is monic, then so is $m'$.}
+\end{enumerate}
+In (b), ``products'' means products in the slice categories, by Ex.~\ref{gap:pbslice}. Compare
+(c) with the direct proof in Ex.~\ref{gap:pbmono}.
+\end{gap}
+
+\begin{gap}[Corollary 5.11 and the calculus of $f^{-1}$]\label{gap:cor511}
+Let $\cC$ have pullbacks and $f:A\to B$.
+\begin{enumerate}[(a)]
+\item For the diagram of Corollary~5.11 to make sense, $f^*$ must send objects of $\Sub(B)$ to
+objects of $\Sub(A)$, and $\Sub(X)$ must be a full subcategory of $\cC/X$. Say where each was
+shown.
+\item Show that any functor between preorders is monotone and sends equivalent objects to
+equivalent objects. Deduce the last two statements of the corollary.
+\item Using Lemma~5.8, show that $(gf)^{-1}(M)\equiv f^{-1}(g^{-1}(M))$ for $g:B\to C$ and
+$M\in\Sub(C)$, and that $(1_A)^{-1}(M)\equiv M$.
+\item \emph{(beyond the book)} Show that $f^{-1}(M\cap N)\equiv f^{-1}(M)\cap f^{-1}(N)$,
+where $\cap$ is the intersection of Ex.~\ref{gap:pbconcrete}(a). (Either use Book Ex.~2(b), or
+compare generalized elements using Ex.~\ref{gap:finv}(a).)
+\item \emph{(beyond the book)} For $m:M\mono B$ show that $m^{-1}:\Sub(B)\to\Sub(M)$ followed
+by composition with $m$ (Ex.~\ref{gap:subsub}) is $N\mapsto M\cap N$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 5.12]\label{gap:charfn}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that for $U\subseteq A$ the square with $U\hookrightarrow A$, $!:U\to1$,
+$\top:1\to2$ and $\chi_U$ is a pullback.
+\item Show that $\chi_U$ is the \emph{only} $\varphi:A\to2$ for which that square (with
+$\varphi$ in place of $\chi_U$) is a pullback. This is the bijection $2^A\cong\PP(A)$,
+$\varphi\mapsto V_\varphi$.
+\item In the two-pullbacks diagram of Example~5.12, say which squares are pullbacks by
+definition and which conclusion Lemma~5.8 gives. Deduce $f^{-1}(V_\varphi)=V_{\varphi f}$.
+\item Deduce that the naturality square commutes, chasing a $\varphi\in2^A$ both ways round.
+\item In the first part of the example, explain why the mediating map into $A\times B$ must be
+$\pair{g',f'}$ and not $\pair{f',g'}$, and why $A\times1\cong A$ turns the equalizer of
+$f\pi_1$ and $\top\pi_2$ into the equalizer of $f$ and $\top\,!$ of Awodey \S3.3.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 5.13]\label{gap:reindex}
+Realize $\coprod_{i\in I}A_i$ as $\{(i,a)\mid i\in I,\ a\in A_i\}$, so $p(i,a)=i$.
+\begin{enumerate}[(a)]
+\item Compute the standard pullback $J\times_I\coprod_iA_i$ and give an explicit bijection
+with $\{(j,a)\mid j\in J,\ a\in A_{\alpha(j)}\}=\coprod_jA_{\alpha(j)}$ under which the
+projection to $J$ becomes $q$.
+\item What is the top arrow of the square? Check commutativity.
+\item Conversely, show that every function $p:E\to I$ arises, up to isomorphism over $I$, from
+the family of its fibres $A_i=p^{-1}(i)$. So objects of $\Sets/I$ are $I$-indexed families,
+and $\alpha^*:\Sets/I\to\Sets/J$ is reindexing.
+\item Take $J=1$ and $\alpha=i_0:1\to I$. What does the pullback give?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[More uses of the two-pullbacks lemma (beyond the book)]\label{gap:twopbdrill}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Fibres of a pullback.) Let $\alpha:A\to C$, $h:C'\to C$, and let $1$ be terminal. For a
+point $c':1\to C'$, show that the fibre of $h^*\alpha$ over $c'$ (the pullback of $h^*\alpha$
+along $c'$) is isomorphic to the fibre of $\alpha$ over $hc'$.
+\item (The graph.) In a category with binary products, show that for $f:A\to B$ the square
+\[
+\begin{tikzcd}
+A \arrow[r,"f"] \arrow[d,"\pair{1_A,f}"'] & B \arrow[d,"\Delta"] \\
+A\times B \arrow[r,"f\times1_B"'] & B\times B
+\end{tikzcd}
+\]
+is a pullback. In $\Sets$ this exhibits the graph of $f$ as an inverse image of the diagonal.
+\item (Pullback along a mono is restriction.) Let $i:U\mono C$ be monic and $\alpha:A\to C$.
+In $\Sets$ identify $i^*\alpha$ with the restriction $\alpha^{-1}(U)\to U$. In general, show
+that the top arrow of the pullback square is monic and equals $\alpha^{-1}(U)\mono A$.
+\item Let $m:M\mono X$ be monic and $z:Z\to X$. Show that $z\in_XM$ iff the pullback
+$z^{-1}(M)\mono Z$ is an isomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Partial maps (= Exercise 8 of the book)]\label{gap:partial}
+A solution is printed in the book.
+
+\emph{For any category $\cC$ with pullbacks, define the category $\Par(\cC)$ of partial maps in
+$\cC$ as follows: the objects are the same as those of $\cC$, but an arrow $f:A\to B$ is a pair
+$(|f|,U_f)$, where $U_f\mono A$ is a subobject and $|f|:U_f\to B$ is a suitable equivalence
+class of arrows, as indicated in the diagram:}
+\[
+\begin{tikzcd}
+U_f \arrow[r,"|f|"] \arrow[d,tail] & B \\
+A &
+\end{tikzcd}
+\]
+\emph{Composition of $(|f|,U_f):A\to B$ and $(|g|,U_g):B\to C$ is given by taking a pullback
+and then composing to get $(|g\circ f|,|f|^*(U_g))$, as suggested by the following diagram:}
+\[
+\begin{tikzcd}
+{|f|^*(U_g)} \arrow[r] \arrow[d,tail] & U_g \arrow[r,"|g|"] \arrow[d,tail] & C \\
+U_f \arrow[r,"|f|"'] \arrow[d,tail] & B & \\
+A & &
+\end{tikzcd}
+\]
+\emph{Verify that this really does define a category, and show that there is a functor
+$\cC\to\Par(\cC)$ which is the identity on objects.}
+
+Reading of ``suitable equivalence class'': two pairs $(u:U\mono A,\ k:U\to B)$ and
+$(u':U'\mono A,\ k':U'\to B)$ are identified when there is an isomorphism $i:U\to U'$ with
+$u'i=u$ and $k'i=k$. Before the general case, describe $\Par(\Sets)$ concretely (partial
+functions) and compute the composite of two partial functions by the pullback recipe.
+\end{gap}
+
+%======================================================================
+\section{Limits (\S5.4, pp.~100--105)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:eqpb}
+In $\Sets$ let $A=\{0,1,2,3\}$, $B=\{0,1\}$, $f(a)=a\bmod2$, and $g(a)=1$ if $a\ge2$, $g(a)=0$
+otherwise. Compute the pullback of $\pair{f,g}:A\to B\times B$ along $\Delta:B\to B\times B$
+as a set of pairs, and read off the equalizer of $f,g$.
+\end{warmup}
+\begin{warmup}\label{wu:conecount}
+For the corner $A\to C\leftarrow B$ of Warm-up~\ref{wu:pbsets}, how many cones are there with
+vertex the one-point set $1$? With vertex $\emptyset$?
+\end{warmup}
+\begin{warmup}\label{wu:discrete}
+Let $J$ be the discrete category on $\{1,2,3\}$ and $D:J\to\Sets$ with $|D_1|=2$, $|D_2|=3$,
+$|D_3|=4$. How many elements has $\liminv_jD_j$? What is the limit of a diagram of type $J$ in
+a poset?
+\end{warmup}
+\begin{warmup}\label{wu:limposet}
+In $(\N,\mid)$ let $D$ be the diagram on the objects $12,18,30$ (no arrows between them).
+Compute its limit and its colimit.
+\end{warmup}
+\begin{warmup}\label{wu:phipsi}
+Let $J$ be the category with two objects $1,2$ and two parallel arrows
+$\alpha,\beta:1\to2$ (and identities), and $D:J\to\Sets$. With the arrows of $J$ listed as
+$1_1,1_2,\alpha,\beta$, write out the codomain of $\phi,\psi$ in the proof of
+Proposition~5.21, and the values $\phi(x,y)$, $\psi(x,y)$ for $(x,y)\in D_1\times D_2$.
+Describe the equalizer.
+\end{warmup}
+\begin{warmup}\label{wu:invlim}
+Let $D$ be the diagram $\cdots\to\Z/8\to\Z/4\to\Z/2$ of reduction maps in $\Sets$. An element
+of the limit restricts to a compatible triple $(x_1,x_2,x_3)\in\Z/2\times\Z/4\times\Z/8$.
+How many compatible triples have $x_1=1$? List them.
+\end{warmup}
+\begin{warmup}\label{wu:fixed}
+Regard the group $\Z/2$ as a category with one object. A diagram of this type in $\Sets$ is a
+set with a $\Z/2$-action. Let the nontrivial element act on $X=\{1,2,3\}$ by swapping $1$ and
+$2$. What is a cone with vertex $1$? Compute the limit.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Proposition 5.14}
+A category has finite products and equalizers iff it has pullbacks and a terminal object.
+\end{result}
+\begin{outline}
+(1) ``Only if'' has already been done \gapref{gap:pbterm}(a). (2) For the other direction let
+$\cC$ have pullbacks and a terminal object $1$. For any objects $A,B$ ``we clearly have''
+$A\times B\cong A\times_1B$ \gapref{gap:pbterm}(b),(c):
+\[
+\begin{tikzcd}
+A\times B \arrow[r] \arrow[d] & B \arrow[d] \\
+A \arrow[r] & 1
+\end{tikzcd}
+\]
+(3) For any arrows $f,g:A\to B$, the equalizer $e:E\to A$ is constructed as the pullback
+\[
+\begin{tikzcd}
+E \arrow[r,"h"] \arrow[d,"e"'] & B \arrow[d,"\Delta=\pair{1_B,1_B}"] \\
+A \arrow[r,"\pair{f,g}"'] & B\times B
+\end{tikzcd}
+\]
+In terms of generalized elements, $E=\{(a,b)\mid\pair{f,g}(a)=\Delta b\}$, where
+$\pair{f,g}(a)=\pair{fa,ga}$ and $\Delta(b)=\pair{b,b}$, so
+$E=\{\pair{a,b}\mid f(a)=b=g(a)\}\cong\{a\mid f(a)=g(a)\}$. (4) ``An easy diagram chase shows''
+that $e$ is an equalizer of $f,g$ \gapref{gap:eqpb}.
+\end{outline}
+
+\begin{defn}{Definition 5.15 (diagram, cone, morphism of cones, $\Cone(D)$)}
+Let $\cJ$ and $\cC$ be categories. A \emph{diagram of type $\cJ$ in $\cC$} is a functor
+$D:\cJ\to\cC$. Objects of the ``index category'' $\cJ$ are written $i,j,\dots$ and the values of
+$D$ are written $D_i,D_j$; for $\alpha:i\to j$ the arrow is $D_\alpha:D_i\to D_j$.
+
+A \emph{cone} to a diagram $D$ consists of an object $C$ in $\cC$ and a family of arrows
+$c_j:C\to D_j$, one for each object $j\in\cJ$, such that for each arrow $\alpha:i\to j$ in $\cJ$
+the following triangle commutes:
+\[
+\begin{tikzcd}
+C \arrow[r,"c_j"] \arrow[d,"c_i"'] & D_j \\
+D_i \arrow[ur,"D_\alpha"'] &
+\end{tikzcd}
+\]
+A \emph{morphism of cones} $\vartheta:(C,c_j)\to(C',c'_j)$ is an arrow $\vartheta:C\to C'$ in
+$\cC$ such that $c_j=c'_j\circ\vartheta$ for all $j\in\cJ$:
+\[
+\begin{tikzcd}
+C \arrow[r,"\vartheta"] \arrow[dr,"c_j"'] & C' \arrow[d,"c'_j"] \\
+ & D_j
+\end{tikzcd}
+\]
+Thus there is an evident category $\Cone(D)$ of cones to $D$.
+\end{defn}
+\begin{outline}
+``Evident'' \gapref{gap:conecat}(a).
+\end{outline}
+
+\begin{defn}{Definition 5.16 (limit; finite limit)}
+A \emph{limit} for a diagram $D:\cJ\to\cC$ is a terminal object in $\Cone(D)$. A \emph{finite
+limit} is a limit for a diagram on a finite index category $\cJ$. A limit is often written
+$p_i:\liminv_jD_j\to D_i$. Spelled out, the limit has the following UMP: given any cone
+$(C,c_j)$ to $D$, there is a unique arrow $u:C\to\liminv_jD_j$ such that $p_j\circ u=c_j$ for
+all $j$.
+\[
+\begin{tikzcd}[column sep=3.2em,row sep=4.5em]
+C \arrow[rr,dotted,"u"] \arrow[dr,"c_i"'] \arrow[drrr] & & \liminv_jD_j \arrow[dl,crossing over] \arrow[dr,"p_j"] & \\
+ & D_i \arrow[rr,"D_\alpha"'] & & D_j
+\end{tikzcd}
+\]
+(As in the book, only $c_i$ and $p_j$ are labelled; the unlabelled arrows are $c_j:C\to D_j$
+and $p_i:\liminv_jD_j\to D_i$.)
+So the limiting cone is the ``closest'' cone to $D$: every other cone comes from it by
+composing with an arrow at the vertex.
+\end{defn}
+
+\begin{defn}{Example 5.17 (products)}
+Take $\cJ=\{1,2\}$, the discrete category with two objects and no nonidentity arrows. A diagram
+$D:\cJ\to\cC$ is a pair of objects $D_1,D_2$. A cone on $D$ is an object $C$ with arrows
+$D_1\xleftarrow{c_1}C\xrightarrow{c_2}D_2$, and a limit of $D$ is a terminal such cone, that
+is, a product: $\liminv_jD_j\cong D_1\times D_2$.
+\end{defn}
+
+\begin{defn}{Example 5.18 (equalizers)}
+Take $\cJ$ to be the category with two objects and two parallel arrows
+$\alpha,\beta:\cdot\rightrightarrows\cdot$. A diagram of type $\cJ$ is a parallel pair
+$D_\alpha,D_\beta:D_1\rightrightarrows D_2$, and a cone is a pair of arrows
+\[
+\begin{tikzcd}
+D_1 \arrow[r,shift left=0.6ex,"D_\alpha"] \arrow[r,shift right=0.6ex,"D_\beta"'] & D_2 \\
+C \arrow[u,"c_1"] \arrow[ur,"c_2"'] &
+\end{tikzcd}
+\]
+such that $D_\alpha c_1=c_2$ and $D_\beta c_1=c_2$; thus $D_\alpha c_1=D_\beta c_1$. A limit
+for $D$ is therefore an equalizer for $D_\alpha,D_\beta$.
+\end{defn}
+
+\begin{defn}{Example 5.19 (terminal object)}
+If $\cJ$ is empty, there is just one diagram $D:\cJ\to\cC$, and a limit for it is a terminal
+object of $\cC$: $\liminv_{j\in\mathbf0}D_j\cong1$.
+\end{defn}
+
+\begin{defn}{Example 5.20 (pullbacks)}
+If $\cJ$ is the finite category $\cdot\to\cdot\leftarrow\cdot$, a limit for a diagram
+$A\xrightarrow{f}C\xleftarrow{g}B$ is just a pullback of $f$ and $g$:
+$\liminv_jD_j\cong A\times_CB$.
+\end{defn}
+\begin{outline}
+Examples 5.17--5.20 are read off from the definitions \gapref{gap:limexamples}.
+\end{outline}
+
+\begin{result}{Proposition 5.21}
+A category has all finite limits iff it has finite products and equalizers (resp.\ pullbacks
+and a terminal object, by Proposition~5.14). Here a category $\cC$ is said to \emph{have all
+finite limits} if every finite diagram $D:\cJ\to\cC$ has a limit in $\cC$.
+\end{result}
+\begin{outline}
+(1) ``Only if'' is Examples 5.17--5.19 \gapref{gap:limexamples}(e). (2) Let $D:\cJ\to\cC$ be a
+finite diagram, $\cJ_0$ the set of objects and $\cJ_1$ the set of arrows of $\cJ$. Form the
+products $\prod_{i\in\cJ_0}D_i$ (5.1) and $\prod_{(\alpha:i\to j)\in\cJ_1}D_j$ and the two maps
+\[
+\begin{tikzcd}
+\prod_{i}D_i \arrow[r,shift left=0.6ex,"\phi"] \arrow[r,shift right=0.6ex,"\psi"'] & \prod_{\alpha:i\to j}D_j
+\end{tikzcd}
+\qquad
+\begin{aligned}
+\pi_\alpha\circ\phi&=\phi_\alpha=\pi_{\cod(\alpha)},\\
+\pi_\alpha\circ\psi&=\psi_\alpha=D_\alpha\circ\pi_{\dom(\alpha)}.
+\end{aligned}
+\]
+(3) Take the equalizer
+\[
+\begin{tikzcd}
+E \arrow[r,"e"] & \prod_{i}D_i \arrow[r,shift left=0.6ex,"\phi"] \arrow[r,shift right=0.6ex,"\psi"'] & \prod_{\alpha:i\to j}D_j
+\end{tikzcd}
+\]
+and put $e_i=\pi_i\circ e$. Claim: $(E,e_i)$ is a limit for $D$. (4) Take any $c:C\to\prod_iD_i$ and write $c=\pair{c_i}$ with
+$c_i=\pi_ic$. Then $(c_i)$ is a cone to $D$ iff $\phi c=\psi c$: indeed $\phi c=\psi c$ iff
+$\pi_\alpha\phi c=\pi_\alpha\psi c$ for all $\alpha$, and
+$\pi_\alpha\phi\pair{c_i}=\pi_{\cod(\alpha)}\pair{c_i}=c_j$,
+$\pi_\alpha\psi\pair{c_i}=D_\alpha\pi_{\dom(\alpha)}\pair{c_i}=D_\alpha c_i$
+\gapref{gap:limconstr}(a). (5) ``It follows that'' $(E,e_i)$ is a cone, and that any cone
+$(c_i:C\to D_i)$ gives $\pair{c_i}$ with $\phi\pair{c_i}=\psi\pair{c_i}$, so there is a unique
+factorization $u:C\to E$ of $\pair{c_i}$ through $E$, ``which is clearly a morphism of cones''
+\gapref{gap:limconstr}(b),(c).
+\end{outline}
+
+\begin{result}{Corollary 5.22}
+A category has all limits of some cardinality iff it has all equalizers and products of that
+cardinality, where $\cC$ is said to have limits (resp.\ products) of cardinality $\kappa$ iff
+$\cC$ has a limit for every diagram $D:\cJ\to\cC$ where $\operatorname{card}(\cJ_1)\le\kappa$
+(resp.\ $\cC$ has all products of $\kappa$ many objects).
+\end{result}
+\begin{outline}
+``Essentially the same proof'', since finiteness was used only for the existence of the two
+products \gapref{gap:limconstr}(d).
+\end{outline}
+
+\begin{defn}{Definition (cocones and colimits, pp.~105, 108--109)}
+The notions of cone and limit dualize. A \emph{cocone} from the base $D:\cJ\to\cC$ consists of
+an object $C$ (the vertex) and arrows $c_j:D_j\to C$ for each $j\in\cJ$ such that
+$c_j\circ D_\alpha=c_i$ for all $\alpha:i\to j$ in $\cJ$. A morphism of cocones
+$f:(C,(c_j))\to(C',(c'_j))$ is an arrow $f:C\to C'$ with $f\circ c_j=c'_j$ for all $j$. A
+\emph{colimit} for $D$ is an initial object in the category of cocones: a cocone that maps
+uniquely to any other cocone from $D$. It is written $\limdir_{j\in\cJ}D_j$. (The book states
+the duality on p.~105 and spells the definition out in \S5.6, pp.~108--109.)
+\end{defn}
+
+\begin{result}{Theorem 5.23}
+A category $\cC$ has finite colimits iff it has finite coproducts and coequalizers (resp.\ iff
+it has pushouts and an initial object). $\cC$ has all colimits of size $\kappa$ iff it has
+coequalizers and coproducts of size $\kappa$.
+\end{result}
+\begin{outline}
+``The dual theorem'' \gapref{gap:dual}.
+\end{outline}
+
+\begin{gap}[Pullbacks and a terminal object give finite products]\label{gap:pbterm}
+\leavevmode
+\begin{enumerate}[(a)]
+\item ``Only if'': say which earlier result gives pullbacks from binary products and
+equalizers, and why finite products include a terminal object.
+\item Show that a cone over $A\to1\leftarrow B$ is the same thing as a pair of arrows
+$Z\to A$, $Z\to B$, the commutativity condition being vacuous. Conclude that a pullback of
+$A\to1\leftarrow B$ is a product of $A$ and $B$.
+\item Show by induction that binary products and a terminal object give all finite products.
+\item Compare (b) with Ex.~\ref{gap:pbslice}: what is $\cC/1$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Equalizers by pullbacks and products (= Exercise 6 of the book)]\label{gap:eqpb}
+No solution is printed in the book.
+
+\emph{Show that a category with pullbacks and products has equalizers as follows: given arrows
+$f,g:A\to B$, take the pullback indicated below, where $\Delta=\pair{1_B,1_B}$:}
+\[
+\begin{tikzcd}
+E \arrow[r] \arrow[d,"e"'] & B \arrow[d,"\Delta"] \\
+A \arrow[r,"\pair{f,g}"'] & B\times B
+\end{tikzcd}
+\]
+\emph{Show that $e:E\to A$ is the equalizer of $f$ and $g$.}
+
+This is step (4) of Proposition~5.14. Suggested route: (a) write $h$ for the top arrow and
+show $fe=h=ge$; (b) given $z:Z\to A$ with $fz=gz$, find the second leg $Z\to B$ of a cone
+and get $u$ with $eu=z$; (c) show that any $u'$ with $eu'=z$ automatically has the same second
+component, so $u'=u$. Then show that $\Delta$ is monic and recover from Ex.~\ref{gap:pbmono}
+that $e$ is monic.
+\end{gap}
+
+\begin{gap}[The category of cones]\label{gap:conecat}
+Let $D:\cJ\to\cC$.
+\begin{enumerate}[(a)]
+\item Check that $\Cone(D)$ is a category: identities and composites of morphisms of cones are
+morphisms of cones.
+\item Deduce from the uniqueness of terminal objects (Awodey Prop.~2.10) that any two limits
+of $D$ are isomorphic by a unique isomorphism of cones, and that a cone isomorphic to a limit
+is a limit.
+\item Show that the projections $p_j$ of a limit are jointly monic: if $p_ju=p_ju'$ for all
+$j$ then $u=u'$.
+\item Show that if $(C,c_j)$ is a cone and $w:W\to C$ is any arrow, then $(W,c_jw)$ is a cone.
+Restate the UMP as: composition with the $p_j$ is a bijection between arrows $C\to\liminv D$
+and cones with vertex $C$.
+\item Show that it is enough to check the cone condition $D_\alpha c_i=c_j$ on a set of arrows
+$\alpha$ that generates $\cJ$ under composition.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 5.17--5.20 and other small shapes]\label{gap:limexamples}
+Parts (f)--(h) are \emph{beyond the book}.
+\begin{enumerate}[(a)]
+\item Example~5.17: there are no triangles to check. Generalize to a discrete $\cJ$ on a set
+$I$.
+\item Example~5.18: show that a cone is determined by $c_1$, and that $c_1\mapsto(c_1,D_\alpha
+c_1)$ is a bijection from arrows equalizing $D_\alpha,D_\beta$ to cones. Deduce that the limit
+is an equalizer.
+\item Example~5.19: what is a cone to the empty diagram, and what is a morphism of such cones?
+\item Example~5.20: a cone has three components. Show that the one into $C$ is determined by
+the other two, and match the limit with Definition~5.4.
+\item Collect the ``only if'' half of Proposition~5.21 from (a)--(c), and the ``resp.''
+version from (c),(d).
+\item Suppose $\cJ$ has an initial object $i_0$. Show that $D_{i_0}$, with the arrows
+$D_{i_0}\to D_j$ induced by $i_0\to j$, is a limit of $D$.
+\item Dually, if $\cJ$ has a terminal object $j_1$, then $D_{j_1}$ is a colimit of $D$. What
+does this say for a diagram of type $\cdot\to\cdot$ (a single arrow)?
+\item Let $G$ be a group regarded as a one-object category and $X$ a $G$-set, regarded as a
+diagram $G\to\Sets$. Show that its limit is the set $X^G$ of fixed points with its inclusion
+into $X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Limits from products and equalizers: Proposition 5.21, Corollary 5.22]\label{gap:limconstr}
+Notation as in the outline of Proposition~5.21.
+\begin{enumerate}[(a)]
+\item Check step (4) in full. Which property of the product $\prod_\alpha D_{\cod(\alpha)}$
+justifies ``$\phi c=\psi c$ iff $\pi_\alpha\phi c=\pi_\alpha\psi c$ for all $\alpha$''?
+\item Apply (4) to $c=e$ to show $(E,e_i)$ is a cone.
+\item Given a cone $(C,c_i)$, let $u$ be the unique arrow with $eu=\pair{c_i}$. Show that $u$
+is a morphism of cones, and that every morphism of cones $u':(C,c_i)\to(E,e_i)$ satisfies
+$eu'=\pair{c_i}$, hence $u'=u$.
+\item For Corollary~5.22: which two products does the proof use, and how many factors do they
+have? Why is $\operatorname{card}(\cJ_0)\le\operatorname{card}(\cJ_1)$? Prove the ``only if''
+direction of the corollary for infinite $\kappa$. (An equalizer diagram has four arrows,
+counting identities, so small finite $\kappa$ needs care; for $\kappa=1$ the statement fails,
+see ``Slips in the book''.)
+\item In $\Sets$, read off the formula
+\[
+\liminv_jD_j=\Bigl\{(x_i)_{i\in\cJ_0}\in\prod_iD_i\ \Bigm|\ D_\alpha(x_i)=x_j\text{ for all }
+\alpha:i\to j\Bigr\},
+\]
+and show that its elements correspond to the cones with vertex $1$.
+\item Use (e) for: (i) the corner of Example~5.20, recovering $A\times_CB$ up to isomorphism;
+(ii) a decreasing chain of subsets $\cdots\subseteq A_2\subseteq A_1\subseteq A_0$ with the
+inclusions, where the limit is $\bigcap_nA_n$; (iii) the diagram
+$\cdots\to\Z/p^3\to\Z/p^2\to\Z/p$ of reductions, where the limit is the set of sequences
+$(x_n)$ with $x_{n+1}\equiv x_n\pmod{p^n}$ (the $p$-adic integers).
+\item Run the construction for the corner $A\to C\leftarrow B$ in a general category: write
+down the two products and $\phi,\psi$, and show that the equalizer is isomorphic to the
+equalizer of $f\pi_1,g\pi_2:A\times B\rightrightarrows C$ of Proposition~5.5.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The dual theorem: Theorem 5.23]\label{gap:dual}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that a cocone from $D:\cJ\to\cC$ is the same thing as a cone to
+$D^{\op}:\cJ^{\op}\to\cC^{\op}$, and that a colimit of $D$ in $\cC$ is a limit of $D^{\op}$ in
+$\cC^{\op}$.
+\item Dualize the proof of Proposition~5.21: define
+$\phi',\psi':\coprod_{\alpha:i\to j}D_i\rightrightarrows\coprod_iD_i$ by
+$\phi'\iota_\alpha=\iota_{\dom(\alpha)}$ and $\psi'\iota_\alpha=\iota_{\cod(\alpha)}D_\alpha$,
+and show that the coequalizer of $\phi',\psi'$, with the composites of the coproduct
+inclusions, is a colimit of $D$.
+\item State the dual of Proposition~5.14 and of Ex.~\ref{gap:eqpb}: how is a coequalizer built
+from a pushout and a coproduct?
+\item In $\Sets$, deduce that $\limdir_jD_j=\bigl(\coprod_iD_i\bigr)/{\sim}$, where $\sim$ is
+the equivalence relation generated by $(i,x)\sim(j,D_\alpha x)$ for $\alpha:i\to j$.
+\item In a poset, show that a limit of a diagram is a greatest lower bound of its set of
+values and a colimit is a least upper bound, whatever the arrows of $\cJ$ are. So a poset has
+all finite limits iff it has a top element and binary meets.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The limit functor (= Exercise 9 of the book)]\label{gap:limfunctor}
+No solution is printed in the book.
+
+\emph{Suppose the category $\cC$ has limits of type $\cJ$, for some index category $\cJ$. For
+diagrams $F$ and $G$ of type $\cJ$ in $\cC$, a morphism of diagrams $\theta:F\to G$ consists of
+arrows $\theta_i:Fi\to Gi$ for each $i\in\cJ$ such that for each $\alpha:i\to j$ in $\cJ$, one
+has $\theta_jF(\alpha)=G(\alpha)\theta_i$ (a commutative square). This makes
+$\mathbf{Diagrams}(\cJ,\cC)$ into a category (check this).}
+
+\emph{Show that taking the vertex-objects of limiting cones determines a functor}
+\[
+\liminv_{\cJ}:\mathbf{Diagrams}(\cJ,\cC)\to\cC.
+\]
+\emph{Infer that for any set $I$, there is a product functor
+$\prod_{i\in I}:\Sets^I\to\Sets$ for $I$-indexed families of sets $(A_i)_{i\in I}$.}
+
+A limit must be chosen for each diagram. Start by showing that if $(L,p_i)$ is a cone to $F$
+and $\theta:F\to G$, then $(L,\theta_ip_i)$ is a cone to $G$.
+\end{gap}
+
+%======================================================================
+\section{Preservation of limits (\S5.5, pp.~105--107)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:homprod}
+In $\Sets$ let $|C|=2$, $|X|=3$, $|Y|=4$. Count $\Hom(C,X\times Y)$ and
+$\Hom(C,X)\times\Hom(C,Y)$.
+\end{warmup}
+\begin{warmup}\label{wu:homcoprod}
+In $\Sets$ let $|X|=2$, $|Y|=3$, $|C|=2$. Count $\Hom(X+Y,C)$ and $\Hom(X,C)\times\Hom(Y,C)$.
+\end{warmup}
+\begin{warmup}\label{wu:forgetmon}
+Does the forgetful functor $U:\Mon\to\Sets$ preserve binary products? The terminal object? The
+initial object?
+\end{warmup}
+\begin{warmup}\label{wu:hom2}
+In $\Sets$, identify the functors $\Hom(1,-)$ and $\Hom(2,-)$. Does $\Hom(2,-)$ preserve
+binary coproducts? (Count, for $|X|=|Y|=1$.)
+\end{warmup}
+\begin{warmup}\label{wu:contraP}
+Let $\PP:\Sets^{\op}\to\Sets$ be the contravariant powerset functor, $\PP(f)=f^{-1}$. For
+$f:\{1,2,3\}\to\{a,b\}$ with $f(1)=f(2)=a$, $f(3)=b$, compute $\PP(f)$ on all four subsets of
+$\{a,b\}$. Check by counting that $\PP(X+Y)\cong\PP(X)\times\PP(Y)$ is plausible for finite
+sets.
+\end{warmup}
+\begin{warmup}\label{wu:monopres}
+Let $h:\PP(\{1,2\})\to\{0\le1\}$ be the monotone map with $h(U)=1$ iff $U\neq\emptyset$,
+regarded as a functor between posets. Does $h$ preserve the terminal object? Binary products?
+Binary coproducts?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 5.24 (preservation of limits; continuous functor)}
+A functor $F:\cC\to\cD$ is said to \emph{preserve limits of type $\cJ$} if, whenever
+$p_j:L\to D_j$ is a limit for a diagram $D:\cJ\to\cC$, the cone $Fp_j:FL\to FD_j$ is a limit
+for the diagram $FD:\cJ\to\cD$. Briefly, $F(\liminv D_j)\cong\liminv F(D_j)$. A functor that
+preserves all limits is said to be \emph{continuous}.
+\end{defn}
+
+\begin{defn}{Definition (covariant representable functor, recalled on p.~106)}
+Let $\cC$ be locally small. For $C\in\cC$ the representable functor
+$\Hom(C,-):\cC\to\Sets$ takes $f:X\to Y$ to $f_*:\Hom(C,X)\to\Hom(C,Y)$,
+$f_*(g:C\to X)=f\circ g$.
+\end{defn}
+
+\begin{result}{Proposition 5.25}
+Let $\cC$ be a locally small category with all small limits (such as $\Pos$ or $\Mon$). The
+representable functors $\Hom(C,-)$ preserve all limits.
+\end{result}
+\begin{outline}
+(1) Since limits in $\cC$ can be constructed from products and equalizers, it suffices to show
+that $\Hom(C,-)$ preserves products and equalizers \gapref{gap:presreduce}. (2) $\cC$ has a
+terminal object $1$, for which $\Hom(C,1)=\{!_C\}\cong1$. (3) For a binary product $X\times Y$,
+we already know $\Hom(C,X\times Y)\cong\Hom(C,X)\times\Hom(C,Y)$ by composing any
+$f:C\to X\times Y$ with the two projections. (4) For arbitrary products, analogously
+$\Hom(C,\prod_iX_i)\cong\prod_i\Hom(C,X_i)$ \gapref{gap:hompres}(a),(b). (5) Given an equalizer
+$E\xrightarrow{e}X\rightrightarrows Y$ of $f,g$, consider
+\[
+\begin{tikzcd}
+\Hom(C,E) \arrow[r,"e_*"] & \Hom(C,X) \arrow[r,shift left=0.6ex,"f_*"] \arrow[r,shift right=0.6ex,"g_*"'] & \Hom(C,Y).
+\end{tikzcd}
+\]
+Let $h\in\Hom(C,X)$ with $f_*h=g_*h$. Then $fh=gh$, so there is a unique $u:C\to E$ with
+$eu=h$, that is, a unique $u\in\Hom(C,E)$ with $e_*u=h$. So $e_*$ is the equalizer of $f_*$
+and $g_*$ \gapref{gap:hompres}(c).
+\end{outline}
+
+\begin{result}{Claim (representables preserve whatever limits exist, p.~106)}
+Even if $\cC$ does not have all limits, the representable functors preserve those limits that
+do exist.
+\end{result}
+\begin{outline}
+``We leave that as an exercise'' \gapref{gap:homdirect}.
+\end{outline}
+
+\begin{defn}{Definition 5.26 (contravariant functor)}
+A functor of the form $F:\cC^{\op}\to\cD$ is called a \emph{contravariant functor on $\cC$}.
+Explicitly, such a functor takes $f:A\to B$ to $F(f):F(B)\to F(A)$, and
+$F(g\circ f)=F(f)\circ F(g)$. A typical example is a representable functor of the form
+$\Hom_\cC(-,C):\cC^{\op}\to\Sets$, for $C$ in a locally small category $\cC$; it takes
+$f:X\to Y$ to $f^*:\Hom(Y,C)\to\Hom(X,C)$, $f^*(g:Y\to C)=g\circ f$.
+\end{defn}
+
+\begin{result}{Corollary 5.27}
+Contravariant representable functors map all colimits to limits.
+\end{result}
+\begin{outline}
+``The dual version of the foregoing proposition'' \gapref{gap:contra}(a),(b).
+\end{outline}
+
+\begin{defn}{Example (coproducts, ultrafilters, exponents; p.~107)}
+Given a coproduct $X+Y$ in any locally small category $\cC$, there is a canonical isomorphism
+\begin{equation*}
+\Hom(X+Y,C)\cong\Hom(X,C)\times\Hom(Y,C)\tag{5.2}
+\end{equation*}
+given by precomposing with the two coproduct inclusions. Two cases:
+\begin{itemize}
+\item The ultrafilters in a coproduct $A+B$ of Boolean algebras correspond exactly to pairs of
+ultrafilters $(U,V)$ with $U$ in $A$ and $V$ in $B$, because
+$\Ult:\BA^{\op}\to\Sets$ is representable: $\Ult(B)\cong\Hom_{\BA}(B,2)$ (Awodey \S2.3).
+\item The law of exponents for sets, $C^{X+Y}\cong C^X\times C^Y$, of which the arithmetical
+law $k^{m+n}=k^n\cdot k^m$ is a special case.
+\end{itemize}
+\end{defn}
+\begin{outline}
+Asserted \gapref{gap:contra}(c),(d).
+\end{outline}
+
+\begin{gap}[Reduction to products and equalizers]\label{gap:presreduce}
+Let $\cC$ have products and equalizers of the sizes needed, and let $F:\cC\to\cD$ preserve
+them. Let $D:\cJ\to\cC$ be a diagram and $(E,e_i)$ the limit built in Proposition~5.21 from
+$\phi,\psi$ and $e$.
+\begin{enumerate}[(a)]
+\item Show that $F(\prod_iD_i)$ with the arrows $F\pi_i$ is a product of the $FD_i$, and
+similarly for the product over arrows. Show that under these identifications $F\phi$ and
+$F\psi$ are the maps ``$\phi$'' and ``$\psi$'' of Proposition~5.21 for the diagram $FD$.
+(Compose with the projections $F\pi_\alpha$.)
+\item Conclude that $(FE,Fe_i)$ is a limit of $FD$.
+\item Let $(L,p_j)$ be an arbitrary limit of $D$. Using Ex.~\ref{gap:conecat}(b) and the fact
+that functors preserve isomorphisms, show that $(FL,Fp_j)$ is a limit of $FD$.
+\item State the dual: a functor preserving coproducts and coequalizers preserves colimits.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Proposition 5.25]\label{gap:hompres}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $f\mapsto(\pi_if)_{i\in I}$ is a bijection
+$\Hom(C,\prod_iX_i)\to\prod_i\Hom(C,X_i)$, and that it identifies the cone
+$((\pi_i)_*)_i$ with the product projections in $\Sets$. Why is this exactly the UMP of the
+product? Where is the case $I=\emptyset$ in the book's proof?
+\item ``Preserves products'' in Definition~5.24 asks that $(\Hom(C,\prod X_i),(\pi_i)_*)$ be
+\emph{a} product of the sets $\Hom(C,X_i)$, not that it equal the cartesian product. Explain
+why (a) gives this.
+\item In step (5), check that $f_*e_*=g_*e_*$, and verify the UMP of the equalizer in $\Sets$
+in the elementwise form used by the book: $e_*$ is injective with image
+$\{h\mid f_*h=g_*h\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Representables preserve limits (= Exercise 7 of the book)]\label{gap:homdirect}
+A solution is printed in the book.
+
+\emph{Let $\cC$ be a locally small category with all small limits, and $D:\cJ\to\cC$ any
+diagram in $\cC$. Show that for any object $C\in\cC$, the representable functor
+$\Hom_\cC(C,-):\cC\to\Sets$ preserves the limit of $D$.}
+
+Then prove the claim of p.~106, which needs no assumption on $\cC$ beyond local smallness:
+let $(L,p_j)$ be a limit of $D$ in $\cC$.
+\begin{enumerate}[(a)]
+\item Show that $(\Hom(C,L),(p_j)_*)$ is a cone to $\Hom(C,D-)$ in $\Sets$.
+\item Let $(S,s_j:S\to\Hom(C,D_j))$ be any cone in $\Sets$. Show that for each $x\in S$ the
+arrows $s_j(x):C\to D_j$ form a cone to $D$ with vertex $C$, and let $u(x):C\to L$ be the
+induced arrow. Show that $u:S\to\Hom(C,L)$ is the unique function with $(p_j)_*u=s_j$ for all
+$j$.
+\item Restate the result as: cones to $D$ with vertex $C$ correspond bijectively to elements
+of $\liminv_j\Hom(C,D_j)$ (Ex.~\ref{gap:limconstr}(e)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Contravariant representables: Corollary 5.27 and its examples]\label{gap:contra}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\Hom_\cC(-,C)$ is the covariant representable functor
+$\Hom_{\cC^{\op}}(C,-)$ on $\cC^{\op}$, and check Definition~5.26 for it.
+\item Deduce Corollary~5.27 from Ex.~\ref{gap:homdirect} and Ex.~\ref{gap:dual}(a): if
+$(L,c_j:D_j\to L)$ is a colimit in $\cC$, then $(\Hom(L,C),c_j^*)$ is a limit of the diagram
+$j\mapsto\Hom(D_j,C)$ of type $\cJ^{\op}$ in $\Sets$.
+\item Write out the two special cases: (5.2) for a coproduct, and for a coequalizer
+$q:Y\to Q$ of $f,g:X\rightrightarrows Y$ the statement that
+$q^*:\Hom(Q,C)\to\Hom(Y,C)$ is an equalizer of $f^*,g^*$. Prove both directly from the UMPs.
+What does Corollary~5.27 say for an initial object?
+\item Deduce the statement about ultrafilters in $A+B$, the law $C^{X+Y}\cong C^X\times C^Y$,
+and $k^{m+n}=k^m\cdot k^n$.
+\item Show that $\Hom(X\times Y,C)\cong\Hom(X,C)+\Hom(Y,C)$ is false in $\Sets$ in general. So
+contravariant representables need not take limits to colimits.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Does the functor preserve limits? (beyond the book)]\label{gap:forget}
+The book's only tool is Proposition~5.25, so the method is: recognize the functor as a
+representable one, or find a limit it destroys.
+\begin{enumerate}[(a)]
+\item (Transfer.) Let $F,G:\cC\to\Sets$ be functors and $\theta_X:FX\to GX$ bijections with
+$G(f)\theta_X=\theta_YF(f)$ for all $f:X\to Y$. Show that if $F$ preserves a limit $(L,p_j)$
+of $D$, so does $G$.
+\item Let $U:\Mon\to\Sets$ be the forgetful functor and $M(1)\cong(\N,+)$ the free monoid on
+one generator. Show that $\theta_M:\Hom(M(1),M)\to|M|$, $h\mapsto h(1)$, satisfies the
+hypothesis of (a). Conclude that $U$ preserves all limits that exist in $\Mon$. Do the same
+for $\Grp\to\Sets$ with $\Z$, and for $\Top\to\Sets$ and $\Pos\to\Sets$ with the one-point
+object.
+\item Read off: the underlying set of a product, equalizer or pullback of groups is the
+product, equalizer or pullback of the underlying sets. Compare Ex.~\ref{gap:pbconcrete}(b).
+\item Show that $U:\Grp\to\Sets$ preserves neither the initial object nor binary coproducts.
+(For the coproduct of $\Z/2$ with itself, the free product contains the distinct words
+$(ab)^n$.)
+\item For the functor $-\times2:\Sets\to\Sets$ decide whether it preserves: the terminal
+object, binary products, equalizers, pullbacks, binary coproducts.
+\item For the covariant powerset functor $\PP_!:\Sets\to\Sets$ of Example~5.32 decide whether
+it preserves the terminal object and binary products. (Count.)
+\item Let $F:\cC\to\cD$ preserve pullbacks. Show that $F$ preserves monos, using Book
+Ex.~2(a). Deduce that every representable $\Hom(C,-)$ preserves monos, and check this
+directly.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The powerset of a quotient (= Exercise 11 of the book)]\label{gap:bookex11}
+No solution is printed in the book.
+
+\emph{Let $R\subseteq X\times X$ be an equivalence relation on a set $X$, with quotient
+$q:X\twoheadrightarrow Q$. Show that the following is an equalizer:}
+\[
+\begin{tikzcd}
+\PP Q \arrow[r,"\PP q"] & \PP X \arrow[r,shift left=0.6ex,"\PP r_1"] \arrow[r,shift right=0.6ex,"\PP r_2"'] & \PP R,
+\end{tikzcd}
+\]
+\emph{where $r_1,r_2:R\rightrightarrows X$ are the two projections of $R\subseteq X\times X$,
+and $\PP$ is the (contravariant) powerset functor. (Hint: $\PP X\cong2^X$.)}
+
+(The book prints $R\subseteq X$.) Afterwards describe the equalizer elementwise: which subsets
+$U\subseteq X$ satisfy $r_1^{-1}(U)=r_2^{-1}(U)$?
+\end{gap}
+
+%======================================================================
+\section{Colimits (\S5.6, pp.~108--114)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:pushout}
+In $\Sets$ let $A=\{1,2\}$, $B=\{x,y,z\}$, $C=\{u,v\}$, $f:A\to B$ with $f(1)=x$, $f(2)=y$,
+and $g:A\to C$ with $g(1)=g(2)=u$. List the elements of the pushout $B+_AC$ as equivalence
+classes.
+\end{warmup}
+\begin{warmup}\label{wu:pushout2}
+In $\Sets$: what is the pushout of $B\leftarrow\emptyset\to C$? If $f:A\to B$ is injective
+and $B$ is finite, how many elements has the pushout of $B\xleftarrow{f}A\to1$?
+\end{warmup}
+\begin{warmup}\label{wu:pushposet}
+In $(\N,\mid)$, what is the pushout of $2\mid4$ and $2\mid6$?
+\end{warmup}
+\begin{warmup}\label{wu:dirlimZ}
+Let $G_n=\Z$ for all $n$. Identify the direct limit $G_\infty$ when every $g_n$ is (i)
+multiplication by $2$, (ii) the zero map, (iii) the identity. In case (i), which element of
+$G_1$ is identified with $1\in G_0$?
+\end{warmup}
+\begin{warmup}\label{wu:union}
+In $\Sets$, compute the colimit of the sequence of inclusions
+$\{0\}\subseteq\{0,1\}\subseteq\{0,1,2\}\subseteq\cdots$.
+\end{warmup}
+\begin{warmup}\label{wu:Vn}
+Give $|V_n|$ for $n=0,\dots,5$ and list $V_2$. For a one-element set $A$, give $|V_1(A)|$ and
+$|V_2(A)|$.
+\end{warmup}
+\begin{warmup}\label{wu:fixpt}
+On the $\omega$CPO $[0,1]$ let $h(x)=x/2+1/4$. Compute $d_0,d_1,d_2$ of Proposition~5.34, a
+formula for $d_n$, and $d_\omega$. Check that $h(d_\omega)=d_\omega$.
+\end{warmup}
+\begin{warmup}\label{wu:orbits}
+For the $\Z/2$-set $X=\{1,2,3\}$ of Warm-up~\ref{wu:fixed}, regarded as a diagram in $\Sets$,
+compute the colimit using the formula of Ex.~\ref{gap:dual}(d).
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Claim (pushouts in $\Sets$, p.~108)}
+Given functions $f:A\to B$ and $g:A\to C$, the pushout of $f$ and $g$ can be constructed as
+follows. Start with the coproduct $B\to B+C\leftarrow C$. Let $\sim$ be the equivalence
+relation on $B+C$ generated by the conditions $f(a)\sim g(a)$ for all $a\in A$. Then the
+quotient is the pushout:
+\[
+(B+C)/{\sim}\;\cong\;B+_AC.
+\]
+It can be imagined as $B$ placed next to $C$, with the respective parts that are images of
+$A$ pasted together. The construction follows by dualizing the one for pullbacks by products
+and equalizers.
+\[
+\begin{tikzcd}
+A \arrow[r,"g"] \arrow[d,"f"'] & C \arrow[d] \\
+B \arrow[r] & B+_AC
+\end{tikzcd}
+\]
+(The book draws only the span $B\xleftarrow{f}A\xrightarrow{g}C$ and the coproduct
+$B\to B+C\leftarrow C$; the completed square is added here.)
+\end{result}
+\begin{outline}
+``Follows simply by dualizing'' \gapref{gap:pushout}.
+\end{outline}
+
+\begin{defn}{Example 5.28 (pushouts in $\Top$; spheres from disks)}
+Pushouts in $\Top$ are similarly formed from coproducts and coequalizers, which can be made
+first in $\Sets$ and then topologized as sum and quotient spaces. Let $D^2$ be the disk and
+$i:S^1\to D^2$ the inclusion of the circle as its boundary. Then the two-sphere $S^2$ is the
+pushout
+\[
+\begin{tikzcd}
+S^1 \arrow[r,"i"] \arrow[d,"i"'] & D^2 \arrow[d] \\
+D^2 \arrow[r] & S^2
+\end{tikzcd}
+\]
+The book asks for the analogous construction of $S^1$ at the next lower dimension.
+\end{defn}
+\begin{outline}
+Asserted \gapref{gap:spheres}.
+\end{outline}
+
+\begin{defn}{Example 5.29 (direct limit of groups)}
+Suppose given a sequence $G_0\xrightarrow{g_0}G_1\xrightarrow{g_1}G_2\xrightarrow{g_2}\cdots$
+of groups and homomorphisms. We want a ``colimiting'' group $G_\infty$ with homomorphisms
+$u_n:G_n\to G_\infty$ satisfying $u_{n+1}\circ g_n=u_n$, universal with this property. The
+colimit setup: the index category is the ordinal $\omega=(\N,\le)$ regarded as a poset
+category; the sequence is a diagram of type $\omega$ in $\Grp$; and
+$G_\infty\cong\limdir_{n\in\omega}G_n$.
+
+This group always exists, and can be constructed as follows. Begin with the coproduct
+(disjoint sum) of sets $\coprod_{n\in\omega}G_n$. Make identifications $x_n\sim y_m$, where
+$x_n\in G_n$ and $y_m\in G_m$, to ensure in particular that $x_n\sim g_n(x_n)$ for all
+$x_n\in G_n$. Specifically, the elements of $G_\infty$ are equivalence classes $[x_n]$,
+$x_n\in G_n$, for any $n$, and
+\[
+[x_n]=[y_m]\quad\text{iff}\quad g_{n,k}(x_n)=g_{m,k}(y_m)\text{ for some }k\ge m,n,
+\]
+where for $i\le j$ one defines $g_{i,j}=g_{j-1}\circ\dots\circ g_i:G_i\to G_j$. This is the
+equivalence relation generated by all the conditions $x_n\sim g_n(x_n)$. The operations are
+$[x]\cdot[y]=[x'\cdot y']$, where $x\sim x'$, $y\sim y'$ and $x',y'\in G_n$ for $n$
+sufficiently large; the unit is $[u_0]$ ($u_0$ the unit of $G_0$); and $[x]^{-1}=[x^{-1}]$.
+These operations are well defined and determine a group structure on $G_\infty$ which makes
+all the functions $u_n:G_n\to G_\infty$, $u_n(x)=[x]$, into homomorphisms.
+
+Universality: given any group $H$ and homomorphisms $h_n:G_n\to H$ with $h_{n+1}\circ g_n=h_n$,
+define $h_\infty:G_\infty\to H$ by $h_\infty([x_n])=h_n(x_n)$. This is well defined and a
+homomorphism, and it is the unique function that commutes with all the $u_n$.
+\end{defn}
+\begin{outline}
+Each of ``the reader can easily check'', ``one can easily check'' and ``easily seen'' is a
+part of \gapref{gap:dirlim}.
+\end{outline}
+
+\begin{remark}
+The book adds (p.~109) that a similar construction works for any sort of algebras, but that
+non-equational conditions are not always preserved by direct limits. Book Ex.~13
+(Ex.~\ref{gap:bookex13}) tests this.
+\end{remark}
+
+\begin{defn}{Definition 5.30 (creation of limits)}
+A functor $F:\cC\to\cD$ is said to \emph{create limits of type $\cJ$} if for every diagram
+$C:\cJ\to\cC$ and limit $p_j:L\to FC_j$ in $\cD$ there is a unique cone
+$\bar p_j:\bar L\to C_j$ in $\cC$ with $F(\bar L)=L$ and $F(\bar p_j)=p_j$, which,
+furthermore, is a limit for $C$. Briefly, every limit in $\cD$ is the image of a unique cone
+in $\cC$, which is a limit there. The notion of creating colimits is defined analogously.
+\end{defn}
+
+\begin{result}{Proposition 5.31}
+The forgetful functor $U:\Grp\to\Sets$ creates $\omega$-colimits. It also creates all limits.
+\end{result}
+\begin{outline}
+``The remaining details have in effect already been shown'': the construction of
+Example~5.29 is a colimit in $\Sets$ equipped with an induced group structure
+\gapref{gap:create}(a),(b). For limits no argument is given \gapref{gap:create}(c).
+\end{outline}
+
+\begin{remark}
+The book adds (p.~111): the same holds quite generally for other categories of algebraic
+objects, that is, sets equipped with operations satisfying some equations. Not all colimits
+are created in this way: the coproduct of two abelian groups has their product as underlying
+set (Awodey Prop.~3.11) \gapref{gap:create}(e).
+\end{remark}
+
+\begin{defn}{Example 5.32 (cumulative hierarchy)}
+Set $V_0=\emptyset$, $V_1=\PP(\emptyset)$, \dots, $V_{n+1}=\PP(V_n)$. There is a sequence of
+subset inclusions $\emptyset=V_0\subseteq V_1\subseteq V_2\subseteq\cdots$, since $A\subseteq
+B$ implies $\PP(A)\subseteq\PP(B)$. The colimit $V_\omega=\limdir_nV_n$ is called the
+\emph{cumulative hierarchy of rank $\omega$}.
+
+More generally, start with a set $A$ (of ``atoms''), let $V_0(A)=A$ and
+$V_{n+1}(A)=A+\PP(V_n(A))$. There is a sequence $V_0(A)\to V_1(A)\to V_2(A)\to\cdots$: let
+$v_0:V_0(A)=A\to A+\PP(A)=V_1(A)$ be the left coproduct inclusion and, given
+$v_{n-1}:V_{n-1}(A)\to V_n(A)$, let
+\[
+v_n=1_A+\PP_!(v_{n-1}):A+\PP(V_{n-1}(A))\to A+\PP(V_n(A)),
+\]
+where $\PP_!$ is the covariant powerset functor, taking $f:X\to Y$ to the ``image under $f$''
+operation $\PP_!(f)(U)=\{f(u)\mid u\in U\}\subseteq Y$. The colimit
+$V_\omega(A)=\limdir_nV_n(A)$ is the \emph{cumulative hierarchy (of rank $\omega$) over $A$},
+and $V_\omega=V_\omega(\emptyset)$.
+
+A function $f:A\to B$ induces a map $V_\omega(f):V_\omega(A)\to V_\omega(B)$, determined by
+the colimit description:
+\[
+\begin{tikzcd}[column sep=small]
+V_0(A) \arrow[r] \arrow[d,"f_0"'] & V_1(A) \arrow[r] \arrow[d,"f_1"'] & V_2(A) \arrow[r] \arrow[d,"f_2"'] & \cdots \arrow[r] & V_\omega(A) \arrow[d,"f_\omega"] \\
+V_0(B) \arrow[r] & V_1(B) \arrow[r] & V_2(B) \arrow[r] & \cdots \arrow[r] & V_\omega(B)
+\end{tikzcd}
+\]
+where $f_0=f$ and $f_{n+1}=f+\PP_!(f_n):A+\PP(V_n(A))\to B+\PP(V_n(B))$. Since all the squares
+commute, there is a cocone on the diagram of $V_n(A)$'s with vertex $V_\omega(B)$, and thus a
+unique $f_\omega$ completing the diagram. Thus the cumulative hierarchy is functorial.
+\end{defn}
+\begin{outline}
+``All the squares clearly commute'', and functoriality, are in \gapref{gap:cumul}.
+\end{outline}
+
+\begin{defn}{Example 5.33 ($\omega$CPOs)}
+An \emph{$\omega$CPO} is a poset that is ``$\omega$-cocomplete'', meaning it has all colimits
+of type $\omega=(\N,\le)$. Specifically, a poset $D$ is an $\omega$CPO if every diagram
+$d:\omega\to D$, that is, every chain $d_0\le d_1\le d_2\le\cdots$ of elements of $D$, has a
+colimit $d_\omega=\limdir d_n$. This is an element of $D$ such that
+\begin{enumerate}[1.]
+\item $d_n\le d_\omega$ for all $n\in\omega$,
+\item for all $x\in D$, if $d_n\le x$ for all $n\in\omega$, then also $d_\omega\le x$.
+\end{enumerate}
+A monotone map of $\omega$CPOs $h:D\to E$ is called \emph{continuous} if it preserves colimits
+of type $\omega$, that is, $h(\limdir d_n)=\limdir h(d_n)$.
+\end{defn}
+
+\begin{result}{Proposition 5.34}
+If $D$ is an $\omega$CPO with initial element $0$ and $h:D\to D$ is continuous, then $h$ has a
+fixed point $h(x)=x$ which, moreover, is least among all fixed points.
+\end{result}
+\begin{outline}
+(1) Define $d:\omega\to D$ by $d_0=0$, $d_{n+1}=h(d_n)$. (2) Since $d_0=0\le d_1$, repeated
+application of $h$ gives $d_n\le d_{n+1}$ \gapref{gap:cpo}(b). (The book writes ``since
+$0\le d_0$''.) (3) Take $d_\omega=\limdir_nd_n$. Then
+\[
+h(d_\omega)=h(\limdir_nd_n)=\limdir_nh(d_n)=\limdir_nd_{n+1}=d_\omega,
+\]
+the last step because the first term $d_0=0$ of the sequence is trivial
+\gapref{gap:cpo}(c). (4) If $h(x)=x$, then $d_0=0\le x$, and $d_n\le x$ gives
+$d_{n+1}=h(d_n)\le h(x)=x$; so $d_\omega\le x$, since $d_\omega$ is the colimit.
+\end{outline}
+
+\begin{remark}
+The book calls the iteration ``Newton's method'' and compares it with finding fixed points of
+monotone continuous functions $f:[0,1]\to[0,1]$. The iteration $0,h(0),h(h(0)),\dots$ is not
+Newton's root-finding iteration; the name is used loosely.
+\end{remark}
+
+\begin{defn}{Example (colimits depend on the ambient category, p.~114)}
+Define the finite $\omega$CPOs $\omega_n=\{k\le n\mid k\in\omega\}$, with the continuous
+inclusion maps $\omega_0\to\omega_1\to\omega_2\to\cdots$. In $\Pos$ the colimit exists and is
+$\omega$. But $\omega$ is not an $\omega$CPO: the sequence $0\le1\le2\le\cdots$ has no colimit
+in it. The colimit of the $\omega_n$ in the category of $\omega$CPOs (and continuous monotone
+maps) is $\omega+1=\{0\le1\le2\le\cdots\le\omega\}$: any bounded sequence has a colimit in the
+bounded part, and any unbounded one has $\omega$ as colimit. The moral is that even
+$\omega$-colimits are not always created in $\Sets$, and that the colimit is sensitive to the
+ambient category.
+\end{defn}
+\begin{outline}
+``As can be easily checked'', ``in fact'' \gapref{gap:ambient}.
+\end{outline}
+
+\begin{gap}[Pushouts (= Exercise 10 of the book)]\label{gap:pushout}
+No solution is printed in the book.
+\begin{enumerate}[(a)]
+\item \emph{Dualize the definition of a pullback to define the ``copullback'' (usually called
+the ``pushout'') of two arrows with common domain.}
+\item \emph{Indicate how to construct pushouts using coproducts and coequalizers (proof ``by
+duality'').}
+\end{enumerate}
+Then:
+\begin{enumerate}[(a)]\setcounter{enumi}{2}
+\item Specialize (b) to $\Sets$ and recover the construction of p.~108: the coequalizer of
+$\iota_Bf,\iota_Cg:A\rightrightarrows B+C$ is the quotient by the equivalence relation
+generated by $f(a)\sim g(a)$. Verify the UMP of the pushout directly for $(B+C)/{\sim}$.
+\item State and prove the duals of Ex.~\ref{gap:pbmono} (the pushout of an epi is an epi) and
+of Lemma~5.8 (two-pushouts).
+\item In $\Sets$, show that if $f:A\to B$ is injective then $C\to B+_AC$ is injective, and
+describe $B+_AC$ as $C$ together with the elements of $B$ outside $f(A)$.
+\item Show that the pushout of $U\cap V\to U$ and $U\cap V\to V$ in $\Sets$ is $U\cup V$, and
+that the resulting square is also a pullback.
+\item In a poset, show that the pushout of $a\le b$ and $a\le c$ is a least upper bound of
+$b,c$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 5.28]\label{gap:spheres}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that for continuous $f:A\to B$, $g:A\to C$ the set $(B+C)/{\sim}$ with the quotient
+topology of the sum topology is a pushout in $\Top$. (A function out of a quotient space is
+continuous iff its composite with the quotient map is.)
+\item Answer the book's question: exhibit $S^1$ as a pushout of two copies of $D^1=[-1,1]$
+along $S^0=\{-1,1\}$.
+\item For $S^2$: map the two disks onto the closed upper and lower hemispheres, check that the
+induced map from the pushout to $S^2$ is a continuous bijection, and conclude that it is a
+homeomorphism (compact to Hausdorff).
+\item Compute the pushout of $D^2\xleftarrow{i}S^1\to1$ in $\Top$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Pushouts of groups (beyond the book)]\label{gap:pushgroups}
+Use Book Ex.~10(b) with the coproducts of Awodey \S3.2 and the coequalizers of Awodey
+\S\S3.4 and~4.2.
+\begin{enumerate}[(a)]
+\item In $\Grp$, show that the coequalizer of $\phi,\psi:A\rightrightarrows G$ is $G/N$, with
+$N$ the normal subgroup generated by the elements $\phi(a)\psi(a)^{-1}$. Deduce that the
+pushout of $f:A\to B$, $g:A\to C$ is the quotient of the free product $B+C$ by the normal
+subgroup generated by the elements $f(a)g(a)^{-1}$.
+\item Compute in $\Grp$ the pushouts of: $1\leftarrow\Z\xrightarrow{n}\Z$;
+$1\leftarrow G\xrightarrow{1_G}G$; $B\leftarrow1\to C$; $1\leftarrow N\hookrightarrow G$ for a
+subgroup $N$ (answer: the quotient of $G$ by the normal closure of $N$).
+\item In $\Ab$, show that the pushout of $f:A\to B$, $g:A\to C$ is
+$(B\oplus C)/\{(f(a),-g(a))\mid a\in A\}$. Compute the pushout of
+$\Z\xleftarrow{2}\Z\xrightarrow{3}\Z$ and of $\Z\xleftarrow{2}\Z\xrightarrow{2}\Z$ as known
+groups.
+\item Show that the kernel of $h:G\to H$ is a pullback and the cokernel of a homomorphism of
+abelian groups is a pushout, both along maps to or from the trivial group.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Direct limits: Example 5.29]\label{gap:dirlim}
+Notation as in Example~5.29.
+\begin{enumerate}[(a)]
+\item Show that $g_{i,k}=g_{j,k}\circ g_{i,j}$ for $i\le j\le k$ (with $g_{i,i}=1$), so that
+the $g_{i,j}$ are the values of the diagram $\omega\to\Grp$ on the arrows $i\le j$.
+\item Show that ``$g_{n,k}(x_n)=g_{m,k}(y_m)$ for some $k\ge m,n$'' is an equivalence relation
+on $\coprod_nG_n$, that it contains all pairs $x_n\sim g_n(x_n)$, and that it is contained in
+every equivalence relation that does. Where is the fact that $\omega$ is linearly ordered
+used?
+\item Show that any two elements of $G_\infty$ have representatives in a common $G_n$, and
+that the product $[x][y]=[x'y']$ does not depend on the choices. Check the group axioms and
+that each $u_n$ is a homomorphism with $u_{n+1}g_n=u_n$.
+\item Show that $h_\infty$ is well defined, a homomorphism, and the unique function with
+$h_\infty u_n=h_n$ for all $n$.
+\item Show that $u_n(x)=1$ iff $g_{n,k}(x)=1$ for some $k\ge n$. Deduce that if all $g_n$ are
+injective then all $u_n$ are injective and $G_\infty$ is the increasing union of the subgroups
+$u_n(G_n)$.
+\item Compute $G_\infty$ for: $\Z\xrightarrow{2}\Z\xrightarrow{2}\Z\to\cdots$;
+$\Z\xrightarrow{1}\Z\xrightarrow{2}\Z\xrightarrow{3}\Z\to\cdots$ (the $n$th map is
+multiplication by $n+1$); $\Z/p\to\Z/p^2\to\Z/p^3\to\cdots$ with each map multiplication by
+$p$; $S_1\subseteq S_2\subseteq S_3\subseteq\cdots$ (symmetric groups, each permutation
+extended by a fixed point).
+\item Show that the underlying set of $G_\infty$, with the $u_n$, is the colimit in $\Sets$ of
+the underlying sets (compare Ex.~\ref{gap:dual}(d)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Creation: Definition 5.30 and Proposition 5.31]\label{gap:create}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write out Definition~5.30 for colimits.
+\item Let $(G_n,g_n)$ be a sequence of groups and $(L,p_n:|G_n|\to L)$ \emph{any} colimit of
+the underlying sets in $\Sets$. Show that there is exactly one group structure on $L$ making
+all $p_n$ homomorphisms (two elements of $L$ lie in a common $p_n(G_n)$), and that the
+resulting cocone is a colimit in $\Grp$. This is the first statement of Proposition~5.31.
+\item Let $D:\cJ\to\Grp$ and let $(L,p_j)$ be any limit of $UD$ in $\Sets$. Show that there
+is exactly one group structure on $L$ making all $p_j$ homomorphisms, and that $(L,p_j)$ is
+then a limit of $D$ in $\Grp$. (Reduce to the standard limit of Ex.~\ref{gap:limconstr}(e),
+which is closed under the pointwise operations; uniqueness follows from joint injectivity of
+the $p_j$.) This is the second statement.
+\item \emph{(beyond the book)} Let $F:\cC\to\cD$ create limits of type $\cJ$, and suppose
+$\cD$ has limits of type $\cJ$. Show that $\cC$ has limits of type $\cJ$ and that $F$
+preserves them. (Any limit in $\cC$ is isomorphic to the created one.)
+\item Show that $U:\Grp\to\Sets$ does not create binary coproducts, and the same for
+$\Ab\to\Sets$ using Awodey Prop.~3.11.
+\item \emph{(beyond the book)} Show that $U:\Top\to\Sets$ preserves limits
+(Ex.~\ref{gap:forget}(b)) but does not create them: already for the one-object index category
+the lifted cone is not unique. (Take a two-point indiscrete space.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The cumulative hierarchy: Example 5.32]\label{gap:cumul}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show by induction that $V_n\subseteq V_{n+1}$, and that the colimit in $\Sets$ of a
+sequence of inclusions is the union. So $V_\omega=\bigcup_nV_n$.
+\item Check that $\PP_!$ is a functor $\Sets\to\Sets$ and that $\PP_!(f)$ is injective when
+$f$ is. Deduce that every $v_n$ is injective.
+\item For $A=\emptyset$, show that $V_n(\emptyset)=V_n$ and that $v_n$ is the inclusion, so
+that $V_\omega=V_\omega(\emptyset)$.
+\item Show by induction that the squares commute: $f_{n+1}v^A_n=v^B_nf_n$. (For $n=0$ use the
+definition of $f+\PP_!(f)$ on the left summand; for the step use functoriality of $+$ and of
+$\PP_!$.)
+\item Write $u^A_n:V_n(A)\to V_\omega(A)$ for the colimit cocone. Show that the arrows
+$u^B_nf_n$ form a cocone, giving $f_\omega=V_\omega(f)$. Using the uniqueness clause, show
+$V_\omega(1_A)=1$ and $V_\omega(gf)=V_\omega(g)V_\omega(f)$.
+\item More generally (compare Book Ex.~9): a morphism of diagrams of type $\omega$ induces a
+map of colimits, functorially.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\omega$CPOs and the fixed point: Example 5.33, Proposition 5.34]\label{gap:cpo}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that conditions 1 and 2 of Example~5.33 say exactly that $d_\omega$ is a colimit of
+$d:\omega\to D$ in the poset category $D$, that is, a least upper bound of the chain.
+\item Show that for monotone $h$ the $h(d_n)$ form a chain and
+$\limdir h(d_n)\le h(\limdir d_n)$. So continuity is the reverse inequality. Then prove step
+(2) of Proposition~5.34 by induction.
+\item Justify $\limdir_nd_{n+1}=\limdir_nd_n$ for any chain.
+\item Compute the least fixed point by the iteration: $D=\PP(\N)$ ordered by inclusion and
+$h(U)=\{0\}\cup\{n+2\mid n\in U\}$; $D=[0,1]$ and $h(x)=(x^2+1)/2$. In the first case check
+directly that $h$ is continuous.
+\item \emph{(beyond the book)} Continuity is needed. On the chain
+$D=\{0<1<2<\cdots<\omega<\omega+1\}$ let $h(n)=n+1$, $h(\omega)=\omega+1$,
+$h(\omega+1)=\omega+1$. Show that $D$ is an $\omega$CPO with initial element, that $h$ is
+monotone but not continuous, and that $d_\omega$ is not a fixed point.
+\item \emph{(beyond the book)} Show that the continuous monotone maps are closed under
+composition, so that $\omega$CPOs and continuous maps form a category $\wCPO$, and that every
+monotone map out of a finite chain is continuous.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Colimits depend on the ambient category]\label{gap:ambient}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\omega$ with the inclusions $\omega_n\to\omega$ is a colimit of the $\omega_n$
+in $\Pos$.
+\item Show that $\omega$ is not an $\omega$CPO and that $\omega+1$ is.
+\item Show that $\omega+1$ with the inclusions $\omega_n\to\omega+1$ is a colimit in $\wCPO$:
+given continuous monotone $h_n:\omega_n\to E$ with $h_{n+1}|_{\omega_n}=h_n$, define
+$k(n)=h_n(n)$ and $k(\omega)=\limdir_nk(n)$. Show $k$ is monotone and continuous, and is the
+only continuous map compatible with the $h_n$. Where is continuity of $k$ used for uniqueness?
+\item Explain the moral: compare the underlying set of the colimit in $\wCPO$ with the colimit
+of the underlying sets.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A sequence of finite posets (= Exercise 12 of the book)]\label{gap:bookex12}
+A solution is printed in the book.
+
+\emph{Consider the sequence of posets $[0]\to[1]\to[2]\to\cdots$, where
+$[n]=\{0\le\dots\le n\}$, and the arrows $[n]\to[n+1]$ are the evident inclusions. Determine
+the limit and colimit posets of this sequence.}
+
+The colimit is the first part of the example on p.~114. For the limit, recall
+Ex.~\ref{gap:limexamples}(f).
+\end{gap}
+
+\begin{gap}[Sequences of monoids (= Exercise 13 of the book)]\label{gap:bookex13}
+No solution is printed in the book.
+
+\emph{Consider sequences of monoids,}
+\begin{align*}
+&M_0\to M_1\to M_2\to\cdots\\
+&N_0\leftarrow N_1\leftarrow N_2\leftarrow\cdots
+\end{align*}
+\emph{and the following limits and colimits, constructed in the category of monoids:}
+\[
+\limdir_nM_n,\qquad\liminv_nM_n,\qquad\limdir_nN_n,\qquad\liminv_nN_n.
+\]
+\begin{enumerate}[(a)]
+\item \emph{Suppose all $M_n$ and $N_n$ are abelian groups. Determine whether each of the four
+(co)limits $\limdir_nM_n$ etc.\ is also an abelian group.}
+\item \emph{Suppose all $M_n$ and $N_n$ are finite groups. Determine whether each of the four
+(co)limits $\limdir_nM_n$ etc.\ has the following property: for every element $x$, there is a
+number $k$ such that $x^k=1$ (the least such $k$ is called the order of $x$).}
+\end{enumerate}
+Two of the four are of the kind covered by Ex.~\ref{gap:limexamples}(f),(g). For the other
+two use the constructions of Ex.~\ref{gap:dirlim} (which works for monoids) and
+Ex.~\ref{gap:limconstr}(e).
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 5 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item Everything under ``Standing assumptions'' (Awodey Ch.~1--4). In particular: equalizers
+are monic (Awodey Prop.~3.16); subsets as equalizers of characteristic functions and the
+``extension'' $V_\varphi$ (Awodey \S3.3); $\Hom(C,X\times Y)\cong\Hom(C,X)\times\Hom(C,Y)$
+(Awodey \S2.7); $\Ult(B)\cong\Hom_{\BA}(B,2)$ (Awodey \S2.3); the coproduct of abelian groups
+(Awodey Prop.~3.11).
+\item p.~91: a ``calculus of subobjects'' is developed in categorical logic. Not in this
+book's Chapter~5.
+\item p.~99: the isomorphism $2^A\cong\PP(A)$ is \emph{natural} in $A$. Naturality is treated
+systematically in Awodey Ch.~7; Example~5.12 proves only that the displayed square commutes.
+\item p.~106: $\Pos$ and $\Mon$ have all small limits. Binary products and equalizers are in
+Awodey Ch.~2--3; arbitrary products are formed the same way, and Corollary~5.22 then gives all
+small limits.
+\item p.~108, Example~5.28: coproducts and quotients in $\Top$ are sum and quotient spaces,
+and the pushout of two disks along the circle is the sphere. Point-set topology
+(Ex.~\ref{gap:spheres} sketches it).
+\item p.~109: direct limits exist for any sort of algebras, but non-equational conditions are
+not always preserved. Not proved; Book Ex.~13 gives instances.
+\item p.~111: forgetful functors from categories of algebraic objects (sets with operations
+satisfying equations) create $\omega$-colimits and all limits. Proved in the book only for
+groups, and there only in outline (Proposition~5.31).
+\item p.~111: the cumulative hierarchy can be continued through higher ordinals
+$\omega+1,\omega+2,\dots$ (set theory).
+\item p.~113: the comparison with fixed points of monotone continuous functions on $[0,1]$
+(analysis).
+\item p.~89: exponentials (Awodey Ch.~6) and ``higher category theory'' (Awodey Ch.~7
+onwards) are announced.
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+Each of these was checked against the page image.
+\begin{itemize}
+\item p.~91, subobjects of a subobject. The text says ``if $M'\subseteq M$'', but the diagram
+shows $f:M\to M'$, which witnesses $M\subseteq M'$. The functor ``defined by composition with
+$f$'' is written $\Sub(M')\to\Sub(X)$; composition with $f:M'\to M$ lands in $\Sub(M)$, and it
+is composition with $m$ (or $m'$) that lands in $\Sub(X)$. Corrected in the Claim of \S5.1.
+\item p.~91, Example~5.3: ``$E=\{z\in Z\mid f(z)=g(z)\}\subseteq A$'' should have $z\in A$.
+\item p.~98, Example~5.12: the mediating arrow $E\to A\times B$ is printed $\pair{f',g'}$. Since
+$g':E\to A$ and $f':E\to B$, it is $\pair{g',f'}$.
+\item p.~99, Example~5.12: ``as in example 5.9 above'' should be Example~5.7 (inverse image);
+5.9 is the prism corollary.
+\item p.~113, proof of Proposition~5.34: after $d_0=0$, $d_{n+1}=h(d_n)$ the book says ``Since
+$0\le d_0$, repeated application of $h$ gives $d_n\le d_{n+1}$''. The inequality $0\le d_0$ is
+true (it is an equality) but applying $h$ to it repeatedly gives only $d_n\le d_n$. The
+inequality needed is $d_0=0\le d_1$, which holds because $0$ is initial.
+\item pp.~115--116: Exercise~5 is a verbatim repetition of Exercise~4.
+\item p.~117, Exercise~11: ``the two projections of $R\subseteq X$'' should be
+$R\subseteq X\times X$, as in the first line of the exercise.
+\end{itemize}
+Three looser points, not counted as slips.
+\begin{itemize}
+\item Corollary~5.22 is meant for infinite $\kappa$. Read literally with $\kappa=1$ it fails: a
+diagram with at most one arrow is empty or a single object, so ``all limits of cardinality
+$1$'' means ``a terminal object'', while ``all equalizers and products of one object'' means
+``all equalizers''. The category of nonempty sets has a terminal object but no equalizer of
+the two maps $1\rightrightarrows2$; a discrete category with two objects has all equalizers
+(only of pairs $1_X,1_X$) but no terminal object. An equalizer diagram has four arrows,
+counting identities.
+\item p.~114: ``$\omega$ itself is not $\omega$-complete''. Example~5.33 introduced the term
+``$\omega$-cocomplete'' for the same property. This is a change of wording, not an error:
+``$\omega$-complete partial order'' is the usual expansion of $\omega$CPO, and the sentence
+that follows (``the sequence $0\le1\le2\le\cdots$ has no colimit'') makes the meaning clear.
+\item The name ``Newton's method'' in the proof of Proposition~5.34 (see the remark there).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Book exercise} & \textbf{Here} & \textbf{Printed solution} & \textbf{Used in} \\ \hline
+1 & \ref{gap:pbslice} & yes & pullbacks as products in $\cC/X$ \\
+2 & \ref{gap:bookex2} & (a) only & monos; $f^*$ preserves products \\
+3 & \ref{gap:pbmono} & yes & Claim (pullback of a mono), Cor.~5.11 \\
+4, 5 & \ref{gap:member} & 4 & inclusion of subobjects \\
+6 & \ref{gap:eqpb} & no & Proposition~5.14 \\
+7 & \ref{gap:homdirect} & yes & Proposition~5.25 \\
+8 & \ref{gap:partial} & yes & partial maps \\
+9 & \ref{gap:limfunctor} & no & limits are functorial \\
+10 & \ref{gap:pushout} & no & Claim (pushouts in $\Sets$), Thm.~5.23 \\
+11 & \ref{gap:bookex11} & no & Corollary~5.27 \\
+12 & \ref{gap:bookex12} & yes & Example, p.~114 \\
+13 & \ref{gap:bookex13} & no & Example~5.29, Prop.~5.31 \\
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{ll}
+\textbf{Gap exercise} & \textbf{Fills} \\ \hline
+\ref{gap:subpre}, \ref{gap:subsets}, \ref{gap:subsub} & Def.~5.1, Remark~5.2, claims of pp.~90--91 \\
+\ref{gap:member}, \ref{gap:eqsub} & local membership, Example~5.3 \\
+\ref{gap:pbunique}, \ref{gap:pbprodeq} & Def.~5.4, Prop.~5.5, Cor.~5.6 \\
+\ref{gap:pbsets}, \ref{gap:pbmono}, \ref{gap:finv} & Example~5.7, pullback of a mono, $f^{-1}$ \\
+\ref{gap:pbconcrete} & intersection and inverse image (p.~91) \\
+\ref{gap:twopb}, \ref{gap:prism}, \ref{gap:pbfunctor} & Lemma~5.8, Cor.~5.9, Prop.~5.10 \\
+\ref{gap:cor511}, \ref{gap:charfn}, \ref{gap:reindex} & Cor.~5.11, Examples~5.12, 5.13 \\
+\ref{gap:pbterm}, \ref{gap:eqpb} & Prop.~5.14 \\
+\ref{gap:conecat}, \ref{gap:limexamples} & Defs.~5.15, 5.16, Examples~5.17--5.20 \\
+\ref{gap:limconstr}, \ref{gap:dual} & Prop.~5.21, Cor.~5.22, Thm.~5.23 \\
+\ref{gap:presreduce}, \ref{gap:hompres}, \ref{gap:homdirect} & Prop.~5.25 and the claim of p.~106 \\
+\ref{gap:contra} & Cor.~5.27, (5.2), ultrafilters, exponents \\
+\ref{gap:pushout}, \ref{gap:spheres} & pushouts in $\Sets$, Example~5.28 \\
+\ref{gap:dirlim}, \ref{gap:create} & Example~5.29, Def.~5.30, Prop.~5.31 \\
+\ref{gap:cumul}, \ref{gap:cpo}, \ref{gap:ambient} & Examples~5.32, 5.33, Prop.~5.34, p.~114 \\
+\end{tabular}
+\end{center}
+
+Exercises \ref{gap:subconcrete}, \ref{gap:twopbdrill}, \ref{gap:forget} and
+\ref{gap:pushgroups} are drills that go beyond the book, as do the parts marked \emph{(beyond
+the book)} elsewhere. They use only the chapter's definitions and the standing assumptions.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}
+\item[Section 1]
+\begin{itemize}
+\item[\ref{wu:subincl}.] $m\subseteq m'$ via $f(a)=v$, $f(b)=u$; $m'\subseteq m$ via
+$u\mapsto b$, $v\mapsto a$ (so $m\equiv m'$); $n\subseteq m$ via $c\mapsto b$; $m\subseteq n$
+fails, since $1$ is not in the image of $n$.
+\item[\ref{wu:subcount}.] $6$ monos, in $3$ classes (one per two-element subset). The poset has
+$2^3=8$ elements.
+\item[\ref{wu:subposet}.] Every arrow of $P$ is monic, so the subobjects of $x$ are the
+elements $y\le x$. $y\subseteq y'$ iff $y\le y'$, and $y\equiv y'$ iff $y=y'$. So $\Sub(x)$ is
+the down-set of $x$, already a poset.
+\item[\ref{wu:subZ}.] Yes, $m_n$ is injective. $m_3\equiv m_{-3}$ via $f=m_{-1}$.
+$m_a\subseteq m_b$ iff $b\mid a$ (then $f=m_{a/b}$). The classes are the subgroups $n\Z$.
+\item[\ref{wu:member}.] $z\in_XM$ (image $\{1,2\}$); $z'\notin_XM$ (it takes the value $3$).
+Criterion: $z\in_XM$ iff $z(Z)\subseteq M$.
+\item[\ref{wu:eqmember}.] $E=\{0,1\}$. The constant $1$: yes. The identity: no. The step
+function: yes, its values lie in $\{0,1\}$.
+\end{itemize}
+\item[Section 2]
+\begin{itemize}
+\item[\ref{wu:pbsets}.] $(1,x),(2,x),(3,y),(3,z),(4,y),(4,z)$.
+\item[\ref{wu:pbinv}.] $[-2,-1]\cup[1,2]$. The pullback is $\{(x,y)\mid x^2=y^2\}$, the union
+of the lines $y=x$ and $y=-x$.
+\item[\ref{wu:pbint}.] $\{(2,2),(3,3)\}\cong\{2,3\}=U\cap V$.
+\item[\ref{wu:pbposet}.] $\gcd(12,18)=6$.
+\item[\ref{wu:pbfibre}.] The fibre $\{n\mid n\equiv2\text{ or }3\pmod5\}$.
+\item[\ref{wu:pbgroups}.] $\{(M,1)\mid\det M=1\}\cong\mathrm{SL}_2(\R)=\ker\det$. Then
+$\{(a,b)\in\Z^2\mid a\equiv b\pmod2\}$, generated by $(1,1)$ and $(2,0)$.
+\item[\ref{wu:kerpair}.] $3^2+1^2=10$.
+\end{itemize}
+\item[Section 3]
+\begin{itemize}
+\item[\ref{wu:twopb}.] $g^{-1}(V)=\{2,-2\}$, $f^{-1}(\{2,-2\})=\{1,-3\}$, and $(x+1)^2=4$ iff
+$x\in\{1,-3\}$. They agree.
+\item[\ref{wu:hstar}.] $(u,a),(u,b),(v,a),(v,b),(w,c)$; fibres of sizes $2,2,1$.
+\item[\ref{wu:char}.] $\chi_U$: $1\mapsto\bot$, $2\mapsto\top$, $3\mapsto\bot$,
+$4\mapsto\top$. $f^{-1}(U)=\{x,z\}$. $\chi_Uf$: $x\mapsto\top$, $y\mapsto\bot$,
+$z\mapsto\top$, which is $\chi_{\{x,z\}}$.
+\item[\ref{wu:reindex}.] $(x,b),(x,c),(y,b),(y,c),(z,a)$.
+\item[\ref{wu:hstarposet}.] $h^*(a)=\gcd(a,12)$: $2$, $3$, $1$; and $1\mid2$, $1\mid3$.
+\item[\ref{wu:twof}.] $2^f(\varphi)$ is the constant function with value $\varphi(a_0)$.
+$f^{-1}(U)=B$ if $a_0\in U$, and $\emptyset$ otherwise.
+\end{itemize}
+\item[Section 4]
+\begin{itemize}
+\item[\ref{wu:eqpb}.] $\{(0,0),(3,1)\}$; the equalizer is $\{0,3\}$.
+\item[\ref{wu:conecount}.] $6$, one per element of $A\times_CB$. Exactly $1$.
+\item[\ref{wu:discrete}.] $24$. In a poset: the greatest lower bound of $D_1,D_2,D_3$.
+\item[\ref{wu:limposet}.] Limit $\gcd=6$; colimit $\operatorname{lcm}=180$.
+\item[\ref{wu:phipsi}.] Codomain $D_1\times D_2\times D_2\times D_2$. $\phi(x,y)=(x,y,y,y)$,
+$\psi(x,y)=(x,y,D_\alpha x,D_\beta x)$. Equalizer
+$\{(x,y)\mid y=D_\alpha x=D_\beta x\}\cong\{x\mid D_\alpha x=D_\beta x\}$.
+\item[\ref{wu:invlim}.] Four: $(1,1,1)$, $(1,1,5)$, $(1,3,3)$, $(1,3,7)$.
+\item[\ref{wu:fixed}.] A cone with vertex $1$ is an element $x\in X$ fixed by the action. The
+limit is $\{3\}$.
+\end{itemize}
+\item[Section 5]
+\begin{itemize}
+\item[\ref{wu:homprod}.] $12^2=144$ and $3^2\cdot4^2=144$.
+\item[\ref{wu:homcoprod}.] $2^5=32$ and $2^2\cdot2^3=32$.
+\item[\ref{wu:forgetmon}.] Yes; yes; no (the initial monoid has one element, the initial set
+none).
+\item[\ref{wu:hom2}.] $\Hom(1,X)\cong X$ and $\Hom(2,X)\cong X\times X$. No:
+$|\Hom(2,1+1)|=4$, but $|\Hom(2,1)+\Hom(2,1)|=2$.
+\item[\ref{wu:contraP}.] $\emptyset\mapsto\emptyset$, $\{a\}\mapsto\{1,2\}$,
+$\{b\}\mapsto\{3\}$, $\{a,b\}\mapsto\{1,2,3\}$. $2^{m+n}=2^m\cdot2^n$.
+\item[\ref{wu:monopres}.] Terminal object: yes, $h(\{1,2\})=1$. Binary products (meets): no,
+$h(\{1\}\cap\{2\})=0$ but $h(\{1\})\wedge h(\{2\})=1$. Binary coproducts (joins): yes,
+$U\cup V\neq\emptyset$ iff $U\neq\emptyset$ or $V\neq\emptyset$.
+\end{itemize}
+\item[Section 6]
+\begin{itemize}
+\item[\ref{wu:pushout}.] Three classes: $\{x,y,u\}$, $\{z\}$, $\{v\}$.
+\item[\ref{wu:pushout2}.] $B+C$. $|B|-|A|+1$ (the image of $A$ and the point of $1$ become
+one point).
+\item[\ref{wu:pushposet}.] $\operatorname{lcm}(4,6)=12$.
+\item[\ref{wu:dirlimZ}.] (i) $\Z[1/2]$, via $[x\in G_n]\mapsto x/2^n$; (ii) the trivial group;
+(iii) $\Z$. In (i), $1\in G_0$ is identified with $2\in G_1$.
+\item[\ref{wu:union}.] $\N$, the union.
+\item[\ref{wu:Vn}.] $0,1,2,4,16,65536$. $V_2=\{\emptyset,\{\emptyset\}\}$. $|V_1(A)|=1+2=3$,
+$|V_2(A)|=1+2^3=9$.
+\item[\ref{wu:fixpt}.] $0,\ 1/4,\ 3/8$; $d_n=(1-2^{-n})/2$; $d_\omega=1/2$, and
+$h(1/2)=1/2$.
+\item[\ref{wu:orbits}.] The set of orbits $\{\{1,2\},\{3\}\}$, two elements.
+\end{itemize}
+\end{description}
+
+\end{document}

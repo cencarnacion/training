@@ -1,0 +1,2336 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz-cd}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\cat}[1]{\mathbf{#1}}
+\newcommand{\bC}{\cat{C}}
+\newcommand{\bD}{\cat{D}}
+\newcommand{\bE}{\cat{E}}
+\newcommand{\bP}{\cat{P}}
+\newcommand{\Sets}{\cat{Sets}}
+\newcommand{\Setsfin}{\cat{Sets}_{\mathrm{fin}}}
+\newcommand{\Rel}{\cat{Rel}}
+\newcommand{\Pos}{\cat{Pos}}
+\newcommand{\Mon}{\cat{Mon}}
+\newcommand{\Cat}{\cat{Cat}}
+\newcommand{\Graphs}{\cat{Graphs}}
+\newcommand{\Groups}{\cat{Groups}}
+\newcommand{\Top}{\cat{Top}}
+\newcommand{\Dis}{\cat{Dis}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\arr}{\rightarrow}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ew}{\text{-}}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\cod}{cod}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\range}{range}
+
+% Awodey numbers his items; the tag of each environment carries the book's number.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Awodey, \emph{Category Theory} (2nd ed., Oxford 2010), Chapter 1\\[2pt]
+\large Categories\\[2pt]
+\normalsize Every definition and claim, with warm-up drills and exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~1 of Awodey (pp.~1--28) defines categories, functors and isomorphisms, lists the standard
+examples, gives four constructions (product, opposite, arrow and slice categories), introduces
+universal mapping properties through the free monoid and the free category, and ends with the
+distinction between small, large and locally small categories. Section~$k$ of these notes is the
+book's \S1.$k$ for $k=1,\dots,8$. The book's \S1.9 is its list of 14 exercises, which are
+distributed over the eight sections here.
+
+\emph{Numbering.} The book numbers thirteen items in this chapter in one sequence: Definitions
+1.1--1.4, Warning~1.5, Theorem~1.6, Remark~1.7, Example~1.8, Propositions 1.9 and 1.10,
+Definitions 1.11 and 1.12, and Warning~1.13. It also numbers two equations, (1.1) and (1.2).
+These numbers are kept. Everything else gets a descriptive tag with its page, such as
+``Claim (composition is associative, p.~3)''. The thirteen examples of \S1.4 and the four
+constructions of \S1.6 are numbered lists in the book, and are cited here as ``Item~$n$ of
+\S1.4'' and ``Item~$n$ of \S1.6''.
+
+After each claim you get the book's argument as an outline. Every step that the book skips,
+asserts (``clearly'', ``easily seen'', ``the reader should verify'', ``proof!''), or leaves to an
+exercise is marked like \gapref{gap:inverse} and points to a numbered \emph{gap exercise} in the
+same section. Doing every gap exercise of a section gives complete proofs of that section's
+claims from earlier material and the standing assumptions below. Most of the chapter's claims
+come with no argument, so most of the work is in the gap exercises.
+
+\emph{Two numberings of exercises.} Gap exercises are numbered by section: Exercise~4.3 of these
+notes belongs to \S1.4. The book's own exercises are numbered 1--14. A book exercise is always
+called ``Exercise~$n$ of the book'' or ``Book Ex.~$n$'', and a bold bracket such as
+\gapref{gap:inverse} always means a gap exercise of these notes. All 14 book exercises appear,
+each stated in full in the section it belongs to and marked ``(= Exercise~$n$ of the book)''.
+The book prints solutions to Exercises 1(a), 2, 3, 6, 9 (two of the four graphs), 10, 11(a) and
+12 in its ``Solutions to selected exercises''; this is noted at each one, and the solutions are
+not reproduced. Parts marked \emph{(not in the book)} are additions made here.
+
+Each section opens with \emph{warm-ups}: computing a composite, counting arrows, listing the
+objects of a small construction (Warm-up~4.2 belongs to \S1.4). They need only the section's
+definitions, which follow the warm-ups. Answers to the warm-ups, and only to those, are in the
+last section.
+
+\subsection*{Standing assumptions}
+The chapter assumes ``a working knowledge'' of sets and functions (p.~3) and uses the following
+without comment.
+\begin{itemize}
+\item \textbf{Sets and functions.} Subsets, cartesian products, powersets, the empty set;
+functions, injections, surjections, bijections, the inverse image $f^{-1}(b)$ of a point; binary
+relations as subsets $R\subseteq A\times B$. A function $f:A\to B$ comes with its domain $A$ and
+its codomain $B$, and $\range(f)\subseteq B$.
+\item \textbf{Order.} Reflexive, transitive, antisymmetric relations; linear orders.
+\item \textbf{Algebra.} Groups, subgroups, group homomorphisms, the direct product of groups;
+vector spaces and linear maps; matrix multiplication, which is associative, and unit matrices.
+\item \textbf{Topology.} Topological spaces, open sets, continuous maps; the separation axioms
+$T_0$ and $T_1$ are recalled where they are used.
+\item \textbf{Induction} on the length of a finite sequence.
+\item \textbf{Naive set theory for \S1.8.} There is no set of all sets. More generally, if every
+set $x$ can be assigned an element $c_x$ of a collection $K$, with $c_x\neq c_y$ for $x\neq y$,
+then $K$ is not a set. For sets $X,Y$ the functions $X\to Y$ form a set $Y^X$.
+\end{itemize}
+Graphs, monoids, posets, preorders and graph homomorphisms are defined in the chapter. The
+examples from logic and computer science (Items 10 and 11 of \S1.4) are illustrations and are
+not used later in the chapter.
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which loses primes, bars and all
+diagrams. Statements and diagrams were restored from the page images. The PDF page is the book
+page $+17$.
+
+\emph{Notation.} Categories are in bold: $\bC,\bD$. Composition is $g\circ f$, also written
+$gf$. The book writes $\bC_0$ or $C_0$ for the objects and $C_1$ for the arrows of $\bC$, and
+$f\in\bC$ for ``$f$ is an arrow of $\bC$'', $C\in\bC$ for ``$C$ is an object of $\bC$''. The
+empty word is written ``$\ew$''. The book's names for some categories vary: $\Graphs$ and
+$\cat{Graph}$, $\Groups$ and $\cat{Group}$, $\Mon$ and $\cat{Monoids}$, $\Pos$ and
+$\cat{Posets}$ denote the same categories; these notes use the first name of each pair. The
+letter $U$ is used for three different forgetful functors ($\Cat\to\Graphs$, $\Cat\to\Sets$,
+$\bC/C\to\bC$).
+
+The slips found in the book are listed in ``Slips in the book'' near the end and are corrected
+where they occur.
+
+%======================================================================
+\section{Introduction (\S1.1, pp.~1--2)}
+%======================================================================
+This section of the book has no definitions or proofs. It makes the following points.
+
+\begin{warmups}
+\begin{warmup}\label{wu:first}
+Let $A=\{1,2,3\}$, $B=\{x,y\}$, $C=\{p,q,r\}$, $f:A\to B$ with $f(1)=x$, $f(2)=y$, $f(3)=x$, and
+$g:B\to C$ with $g(x)=q$, $g(y)=p$. Compute $g\circ f$. Which of $f\circ g$, $f\circ f$,
+$g\circ g$ are defined?
+\end{warmup}
+\begin{warmup}\label{wu:typing}
+Given functions $f:A\to B$, $g:B\to C$, $h:C\to A$, $k:B\to B$ between four sets of which no two
+are equal, decide which of the following are defined, and give domain and codomain:
+$g\circ f$, $f\circ g$, $h\circ g\circ f$, $k\circ f$, $f\circ k$, $g\circ k$, $k\circ k$,
+$f\circ h$, $g\circ f\circ h$.
+\end{warmup}
+\end{warmups}
+
+\begin{remark}[Category theory as abstract algebra of functions, p.~1]
+Category theory is described as the study of abstract algebras of functions. The basic picture
+is the composite of two functions:
+\[
+\begin{tikzcd}
+A \arrow[r,"f"] \arrow[dr,"g\circ f"'] & B \arrow[d,"g"] \\
+ & C
+\end{tikzcd}
+\]
+A category consists of objects $A,B,C,\dots$ and arrows $f:A\to B$, $g:B\to C,\dots$ that are
+closed under composition and satisfy conditions typical of the composition of functions. The
+precise definition is Definition~1.1.
+\end{remark}
+
+\begin{remark}[History and outline, pp.~1--2]
+The subject began with Eilenberg and Mac~Lane's ``General theory of natural equivalences''
+(1945). The first applications were in algebraic topology and abstract algebra (late 1940s),
+then algebraic geometry (Grothendieck, 1950s), logic (Lawvere, 1960s), and computer science,
+linguistics and other fields (1970s). According to the book, the notion of category was
+introduced to define functors, functors to define natural transformations, and natural
+transformations serve to define adjoints. The sequence
+\[
+\text{Category}\quad\text{Functor}\quad\text{Natural transformation}\quad\text{Adjunction}
+\]
+is the outline of the book.
+\end{remark}
+
+\begin{result}{Claim (adjoints in logic and topology, p.~2; not proved in this chapter)}
+The notion of adjoint functor occurs in logic as the existential quantifier and in topology as
+the image operation along a continuous function. From the categorical point of view these are
+essentially the same operation.
+\end{result}
+
+\noindent The claim is only announced here. It is listed under ``Claims stated in Chapter~1 but
+proved elsewhere''. This section has no gap exercises.
+
+%======================================================================
+\section{Functions of sets (\S1.2, pp.~3--4)}
+%======================================================================
+The section isolates the two features of set functions that the definition of a category keeps:
+composition and identities.
+
+\begin{warmups}
+\begin{warmup}\label{wu:mod3}
+Let $X=\{0,1,2\}$ and $f,g:X\to X$ with $f(n)=n+1 \bmod 3$ and $g(0)=0$, $g(1)=0$, $g(2)=2$.
+Tabulate $g\circ f$ and $f\circ g$. Are they equal?
+\end{warmup}
+\begin{warmup}\label{wu:count}
+How many functions are there from a $3$-element set to a $2$-element set? From a $2$-element
+set to a $3$-element set? From $\emptyset$ to a set $B$? From a nonempty set $A$ to $\emptyset$?
+From $\emptyset$ to $\emptyset$?
+\end{warmup}
+\begin{warmup}\label{wu:real}
+Let $f,g,h:\R\to\R$ with $f(x)=x^2$, $g(x)=x+1$, $h(x)=2x$. Compute $(h\circ g)\circ f$ and
+$h\circ(g\circ f)$ at $x$ by applying (1.1) one step at a time. Compute $g\circ f$ and
+$f\circ g$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (function, p.~3)}
+The notions of set and function are assumed. Writing $f:A\to B$ means that $f$ is defined on all
+of $A$ and all the values of $f$ are in $B$, that is, $\range(f)\subseteq B$.
+\end{defn}
+
+\begin{defn}{Definition (composite function, equation (1.1), p.~3)}
+For $f:A\to B$ and $g:B\to C$ the \emph{composite} $g\circ f:A\to C$ is given by
+\[
+(g\circ f)(a)=g(f(a))\qquad a\in A.\tag{1.1}
+\]
+\[
+\begin{tikzcd}
+A \arrow[r,"f"] \arrow[dr,dotted,"g\circ f"'] & B \arrow[d,"g"] \\
+ & C
+\end{tikzcd}
+\]
+\end{defn}
+
+\begin{defn}{Definition (equality of functions, p.~4)}
+Two functions $f,g:A\to B$ are equal when they have the same value for every argument:
+$f(a)=g(a)$ for all $a\in A$.
+\end{defn}
+
+\begin{result}{Claim (composition is associative, p.~3)}
+For $f:A\to B$, $g:B\to C$ and $h:C\to D$,
+\[
+(h\circ g)\circ f=h\circ(g\circ f).
+\]
+\[
+\begin{tikzcd}
+A \arrow[r,"f"] \arrow[dr,"g\circ f"'] & B \arrow[d,"g"] \arrow[dr,"h\circ g"] & \\
+ & C \arrow[r,"h"'] & D
+\end{tikzcd}
+\]
+\end{result}
+
+\begin{outline}
+For any $a\in A$, $((h\circ g)\circ f)(a)=h(g(f(a)))=(h\circ(g\circ f))(a)$, using (1.1)
+\gapref{gap:assoc}(a). Two functions with the same values are equal.
+\end{outline}
+
+\begin{defn}{Definition (identity function, p.~4)}
+Every set $A$ has an \emph{identity function} $1_A:A\to A$, given by $1_A(a)=a$.
+\end{defn}
+
+\begin{result}{Claim (unit laws, p.~4)}
+For any $f:A\to B$,
+\[
+f\circ 1_A=f=1_B\circ f.
+\]
+\[
+\begin{tikzcd}
+A \arrow[r,"1_A"] \arrow[dr,"f\circ 1_A"'] & A \arrow[d,"f"] \arrow[dr,"1_B\circ f"] & \\
+ & B \arrow[r,"1_B"'] & B
+\end{tikzcd}
+\]
+\end{result}
+
+\begin{outline}
+The book states this without proof \gapref{gap:assoc}(b).
+\end{outline}
+
+\begin{remark}[p.~4]
+Composition and identities are all the properties of set functions that the abstract notion
+retains. Everything else is abstracted away by Definition~1.1.
+\end{remark}
+
+\begin{gap}[Associativity and units for functions]\label{gap:assoc}
+\leavevmode
+\begin{enumerate}[(a)]
+\item The book's computation $((h\circ g)\circ f)(a)=h(g(f(a)))=(h\circ(g\circ f))(a)$ uses
+(1.1) four times. Write it out as a chain of five expressions, and name for each step the pair
+of functions to which (1.1) is applied.
+\item Prove $f\circ1_A=f$ and $1_B\circ f=f$ for $f:A\to B$ from (1.1), the definition of the
+identity function and the definition of equality of functions.
+\item \emph{(not in the book)} Let $f:\Z\to\N$ and $f':\Z\to\Z$ both be given by $n\mapsto n^2$.
+They have the same domain and the same values. For $g:\N\to\N$, $g(n)=n+1$, which of $g\circ f$
+and $g\circ f'$ is defined according to the definition on p.~3? Conclude that for composition to
+be defined exactly when $\cod(f)=\dom(g)$, as Definition~1.1 will require, a function must be
+taken together with its codomain, so that $f\neq f'$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Definition of a category (\S1.3, pp.~4--5)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:paren}
+In a category let $f:A\to B$, $g:B\to C$, $h:C\to D$, $k:D\to E$. List all ways of bracketing
+the composite of the four arrows. Show $((k\circ h)\circ g)\circ f=k\circ(h\circ(g\circ f))$ by
+two applications of the associativity law, naming the three arrows to which each is applied.
+\end{warmup}
+\begin{warmup}\label{wu:units}
+For $f:A\to B$ and $g:B\to C$, simplify $(1_C\circ g)\circ\bigl((f\circ1_A)\circ1_A\bigr)$ and
+give its domain and codomain. Which unit law is used at each step?
+\end{warmup}
+\begin{warmup}\label{wu:loops}
+Let $\dom(f)=A$, $\cod(f)=B$, $\dom(g)=B$, $\cod(g)=A$. Which of $f\circ g$, $g\circ f$,
+$f\circ f$, $g\circ f\circ g\circ f$ are defined? Give domains and codomains.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 1.1 (category, pp.~4--5)}
+A \emph{category} consists of the following data:
+\begin{itemize}
+\item \emph{Objects}: $A,B,C,\dots$
+\item \emph{Arrows}: $f,g,h,\dots$
+\item For each arrow $f$, there are given objects $\dom(f)$ and $\cod(f)$, called the
+\emph{domain} and \emph{codomain} of $f$. We write $f:A\to B$ to indicate that $A=\dom(f)$ and
+$B=\cod(f)$.
+\item Given arrows $f:A\to B$ and $g:B\to C$, that is, with $\cod(f)=\dom(g)$, there is given an
+arrow $g\circ f:A\to C$, called the \emph{composite} of $f$ and $g$.
+\item For each object $A$, there is given an arrow $1_A:A\to A$, called the \emph{identity
+arrow} of $A$.
+\end{itemize}
+These data are required to satisfy the following laws:
+\begin{itemize}
+\item \emph{Associativity}: $h\circ(g\circ f)=(h\circ g)\circ f$ for all $f:A\to B$, $g:B\to C$,
+$h:C\to D$.
+\item \emph{Unit}: $f\circ 1_A=f=1_B\circ f$ for all $f:A\to B$.
+\end{itemize}
+\end{defn}
+
+\begin{remark}[p.~5]
+A category is anything that satisfies the definition. The objects need not be sets and the
+arrows need not be functions. A category is an abstract algebra of ``arrows'' (also called
+``morphisms'') with composition as the primitive operation, and can be thought of as a sort of
+generalized group.
+\end{remark}
+
+\begin{remark}[what must be checked]
+To show that something is a category one must (1) say what the objects and arrows are and give
+$\dom$ and $\cod$ for each arrow; (2) define $g\circ f$ for every pair with $\cod(f)=\dom(g)$,
+and check that it is an arrow with domain $\dom(f)$ and codomain $\cod(g)$; (3) give $1_A$ for
+each object and check that it is an arrow $A\to A$; (4) prove associativity; (5) prove both unit
+laws. This checklist is only a rearrangement of Definition~1.1, and is used in the exercises
+below.
+\end{remark}
+
+\begin{gap}[Consequences of the axioms; \emph{not in the book}]\label{gap:axioms}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that the identity arrow of an object is determined by the unit law: if $e:A\to A$
+satisfies $f\circ e=f$ for every arrow $f$ with domain $A$, then $e=1_A$. Show the same if
+instead $e\circ g=g$ for every arrow $g$ with codomain $A$.
+\item Let $f_1,\dots,f_n$ be arrows with $\cod(f_i)=\dom(f_{i+1})$. Show by induction on $n$
+that every bracketing of $f_n\circ\dots\circ f_1$ equals the bracketing
+$f_n\circ(f_{n-1}\circ(\cdots\circ f_1))$. This justifies the book's unbracketed composites such
+as $gfgf$ (p.~8) and $f(a_1)\cdot_N\ldots\cdot_N f(a_i)$ (p.~19).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The one-sorted definition (= Exercise 14 of the book)]\label{gap:onesort}
+The notion of a category can also be defined with just one sort (arrows) rather than two (arrows
+and objects); the domains and codomains are taken to be certain \emph{arrows} that act as units
+under composition, which is partially defined. Read about this definition in section~I.1 of
+Mac~Lane's \emph{Categories for the Working Mathematician}, and do the exercise mentioned there,
+showing that it is equivalent to the usual definition.
+
+\smallskip\noindent\emph{For reference (not in Awodey; recalled from Mac~Lane \S I.1 and to be
+checked against that book).} An arrows-only category consists of arrows, a collection of ordered
+pairs $\langle g,f\rangle$ of arrows called \emph{composable}, and an operation assigning to
+each composable pair an arrow $g\circ f$. An arrow $u$ is an \emph{identity} if $f\circ u=f$
+whenever $f\circ u$ is defined and $u\circ g=g$ whenever $u\circ g$ is defined. The axioms are:
+(i) $(k\circ g)\circ f$ is defined if and only if $k\circ(g\circ f)$ is defined, and when either
+is defined they are equal; (ii) the triple composite $k\circ g\circ f$ is defined whenever both
+$k\circ g$ and $g\circ f$ are defined; (iii) for each arrow $g$ there are identity arrows $u$
+and $u'$ such that $u'\circ g$ and $g\circ u$ are defined.
+\begin{enumerate}[(a)]
+\item From a category in the sense of Definition~1.1, build an arrows-only category and verify
+(i)--(iii).
+\item From an arrows-only category, show that the identities $u,u'$ of (iii) are unique for each
+$g$. Take the identity arrows as objects, put $\dom(g)=u$ and $\cod(g)=u'$, and verify
+Definition~1.1, including that $g\circ f$ is defined exactly when $\cod(f)=\dom(g)$.
+\item Show that the two passages are mutually inverse, up to renaming each object $A$ as the
+arrow $1_A$.
+\end{enumerate}
+The book prints no solution.
+\end{gap}
+
+%======================================================================
+\section{Examples of categories (\S1.4, pp.~5--12)}
+%======================================================================
+The book's section is a list of thirteen numbered items. Definition~1.2 (functor) is inside
+Item~6.
+
+\begin{warmups}
+\begin{warmup}\label{wu:rel}
+In $\Rel$ let $A=\{1,2\}$, $B=\{a,b\}$, $C=\{x,y\}$, $R=\{(1,a),(1,b),(2,b)\}\subseteq A\times B$
+and $S=\{(a,x),(b,y)\}\subseteq B\times C$. Compute $S\circ R$. How many arrows $A\to B$ are
+there in $\Rel$, and how many in $\Sets$?
+\end{warmup}
+\begin{warmup}\label{wu:three}
+Name the objects of $\cat 3$ as $*,\star,\bullet$ and the arrows $f:*\to\star$,
+$g:\star\to\bullet$, $h:*\to\bullet$. List all arrows of $\cat 3$ and all composable pairs of
+non-identity arrows with their composites.
+\end{warmup}
+\begin{warmup}\label{wu:div}
+Order $P=\{1,2,3,4,6,12\}$ by divisibility. How many arrows does $P$ have as a category? How
+many of them are identities?
+\end{warmup}
+\begin{warmup}\label{wu:monotone}
+Regard $\cat 2$ as the poset $\{0\le1\}$ and $\cat 3$ as $\{0\le1\le2\}$. How many functors are
+there $\cat 2\to\cat 2$, $\cat 1\to\cat 3$, $\cat 2\to\cat 3$? (Use Item~8: functors between
+poset categories are monotone maps.)
+\end{warmup}
+\begin{warmup}\label{wu:z3}
+Regard the monoid $(\Z/3,+,0)$ as a category. How many objects and arrows does it have? What is
+the identity arrow? What is the composite $2\circ2$? How many monoid homomorphisms are there
+from $(\N,+,0)$ to $(\Z/3,+,0)$?
+\end{warmup}
+\begin{warmup}\label{wu:matrix}
+In the category of matrices of Item~4 let $|A|=2$, $|B|=3$, $|C|=1$,
+$F=\bigl(\begin{smallmatrix}1&0&2\\0&1&1\end{smallmatrix}\bigr):A\to B$ and
+$G=\Bigl(\begin{smallmatrix}1\\2\\3\end{smallmatrix}\Bigr):B\to C$. Which of the matrix products
+$FG$, $GF$ is defined, and what is the composite arrow $G\circ F:A\to C$?
+\end{warmup}
+\begin{warmup}\label{wu:sierp}
+Let $X=\{a,b\}$ with open sets $\emptyset,\{b\},X$. Determine the specialization preorder of
+Item~9. List the elements of $\mathcal O(X)$ and the arrows of $\mathcal O(X)$ as a poset
+category.
+\end{warmup}
+\begin{warmup}\label{wu:dis}
+How many arrows does $\Dis(\{1,2,3\})$ have? How many functors are there from $\Dis(\{1,2\})$ to
+$\cat 3$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Item 1 of \S1.4 ($\Sets$, $\Setsfin$, restricted categories of sets, pp.~5--6)}
+$\Sets$ is the category of sets and functions. $\Setsfin$ is the category of all finite sets and
+functions between them. More categories arise by restricting the sets that are objects and the
+functions that are arrows. For example, finite sets and injective functions form a category,
+since injective functions compose to give an injective function and identity functions are
+injective. The book asks: do sets, with those $f:A\to B$ such that $f^{-1}(b)\subseteq A$ has at
+most two elements for all $b\in B$, form a category? What if $f^{-1}(b)$ is required to be
+finite? Infinite? \gapref{gap:restricted}
+\end{defn}
+
+\begin{defn}{Item 2 of \S1.4 (categories of structured sets, p.~6)}
+Sets with further structure and the functions that preserve it form categories. The book lists:
+groups and group homomorphisms; vector spaces and linear mappings; graphs and graph
+homomorphisms; the real numbers $\R$ and continuous functions $\R\to\R$; open subsets
+$U\subseteq\R$ and continuous functions $f:U\to V\subseteq\R$ defined on them; topological
+spaces and continuous mappings; differentiable manifolds and smooth mappings; the natural
+numbers $\N$ and all recursive functions $\N\to\N$, or partial recursive functions defined on
+subsets $U\subseteq\N$; posets and monotone functions. \gapref{gap:restricted}(f),(g)
+\end{defn}
+
+\begin{defn}{Item 3 of \S1.4 (poset, monotone function, $\Pos$, pp.~6--7)}
+A \emph{partially ordered set} or \emph{poset} is a set $A$ equipped with a binary relation
+$a\le_A b$ such that for all $a,b,c\in A$:
+\begin{itemize}
+\item reflexivity: $a\le_A a$;
+\item transitivity: if $a\le_A b$ and $b\le_A c$, then $a\le_A c$;
+\item antisymmetry: if $a\le_A b$ and $b\le_A a$, then $a=b$.
+\end{itemize}
+For example $\R$ with its usual ordering is a poset that is also \emph{linearly ordered}:
+$x\le y$ or $y\le x$ for any $x,y$. An arrow from a poset $A$ to a poset $B$ is a function
+$m:A\to B$ that is \emph{monotone}: for all $a,a'\in A$,
+\[
+a\le_A a'\quad\text{implies}\quad m(a)\le_B m(a').
+\]
+\end{defn}
+
+\begin{result}{Claim ($\Pos$ is a category, pp.~6--7)}
+Posets and monotone functions form a category $\Pos$.
+\end{result}
+
+\begin{outline}
+(1) $1_A:A\to A$ is monotone, since $a\le_A a'$ implies $a\le_A a'$. (2) If $f:A\to B$ and
+$g:B\to C$ are monotone, then $a\le a'$ implies $f(a)\le f(a')$ implies $g(f(a))\le g(f(a'))$
+implies $(g\circ f)(a)\le(g\circ f)(a')$, so $g\circ f$ is monotone. (3) The book stops here;
+associativity and the unit laws are not mentioned \gapref{gap:restricted}(a).
+\end{outline}
+
+\begin{defn}{Item 4 of \S1.4 (concrete categories; $\Rel$; matrices, p.~7)}
+Informally, a \emph{concrete category} is one in which the objects are sets, possibly with
+structure, and the arrows are certain, possibly structure-preserving, functions. The book warns
+that the notion is not entirely coherent and refers to Remark~1.7.
+
+$\Rel$ has sets as objects and binary relations as arrows: an arrow $f:A\to B$ is an arbitrary
+subset $f\subseteq A\times B$. The identity arrow on $A$ is the identity relation
+\[
+1_A=\{(a,a)\in A\times A\mid a\in A\}\subseteq A\times A.
+\]
+Given $R\subseteq A\times B$ and $S\subseteq B\times C$, the composite $S\circ R$ is defined by
+\[
+(a,c)\in S\circ R\quad\text{iff}\quad\exists b.\ (a,b)\in R\ \&\ (b,c)\in S,
+\]
+the ``relative product'' of $S$ and $R$. That $\Rel$ is a category is left as an exercise
+\gapref{gap:rel}.
+
+In another category, the objects are finite sets $A,B,C$ and an arrow $F:A\to B$ is a
+rectangular matrix $F=(n_{ij})_{i<a,j<b}$ of natural numbers with $a=|A|$ and $b=|B|$.
+Composition is the usual matrix multiplication and the identity arrows are the usual unit
+matrices \gapref{gap:matrices}. The objects only ensure that the multiplication is defined; the
+matrices are not functions between them.
+\end{defn}
+
+\begin{defn}{Item 5 of \S1.4 (finite categories $\cat 1,\cat 2,\cat 3,\cat 0$, pp.~7--8)}
+The objects of a category need not be sets.
+\begin{itemize}
+\item $\cat 1$ has one object and its identity arrow.
+\item $\cat 2$ has two objects, their identity arrows, and exactly one arrow between the
+objects:
+\[
+\begin{tikzcd} * \arrow[r] & \star \end{tikzcd}
+\]
+\item $\cat 3$ has three objects, their identity arrows, exactly one arrow from the first to the
+second object, exactly one from the second to the third, and exactly one from the first to the
+third, which is therefore the composite of the other two:
+\[
+\begin{tikzcd}
+* \arrow[r] \arrow[dr] & \star \arrow[d] \\
+ & \bullet
+\end{tikzcd}
+\]
+\item $\cat 0$ has no objects or arrows.
+\end{itemize}
+Identity arrows are omitted from pictures of categories from here on. A finite category can be
+specified by drawing objects and arrows, provided the necessary identities and composites are
+put in. If there are loops, they must be cut off by equations to keep the category finite. In
+the specification
+\[
+\begin{tikzcd} A \arrow[r,shift left,"f"] & B \arrow[l,shift left,"g"] \end{tikzcd}
+\]
+unless an equation such as $gf=1_A$ is stipulated there are infinitely many arrows
+$gf,gfgf,gfgfgf,\dots$. This is still a category, but not a finite one
+\gapref{gap:finite}.
+\end{defn}
+
+\begin{defn}{Definition 1.2 (functor; in Item 6 of \S1.4, pp.~8--9)}
+A \emph{functor} $F:\bC\to\bD$ between categories $\bC$ and $\bD$ is a mapping of objects to
+objects and arrows to arrows, in such a way that
+\begin{enumerate}[(a)]
+\item $F(f:A\to B)=F(f):F(A)\to F(B)$,
+\item $F(1_A)=1_{F(A)}$,
+\item $F(g\circ f)=F(g)\circ F(f)$.
+\end{enumerate}
+That is, $F$ preserves domains and codomains, identity arrows, and composition. A functor gives
+a picture, perhaps distorted, of $\bC$ in $\bD$:
+\[
+\begin{tikzcd}
+A \arrow[r,"f"] \arrow[dr,"g\circ f"'] & B \arrow[d,"g"] \\
+ & C
+\end{tikzcd}
+\qquad\overset{F}{\longmapsto}\qquad
+\begin{tikzcd}
+ & F(B) \arrow[d,"F(g)"] \\
+F(A) \arrow[ur,"F(f)"] \arrow[r,"F(g\circ f)"'] & F(C)
+\end{tikzcd}
+\]
+\end{defn}
+
+\begin{result}{Claim ($\Cat$ is a category; Item 6 of \S1.4, p.~9)}
+Functors compose, and every category $\bC$ has an identity functor $1_\bC:\bC\to\bC$. So there
+is a category $\Cat$ of all categories and functors. (On p.~24 the objects of $\Cat$ are
+restricted to small categories; see Definition~1.11.)
+\end{result}
+
+\begin{outline}
+``One can easily see'' is the whole argument \gapref{gap:cat}.
+\end{outline}
+
+\begin{defn}{Item 7 of \S1.4 (preorder; preorders as categories, equation (1.2), p.~9)}
+A \emph{preorder} is a set $P$ equipped with a binary relation $p\le q$ that is reflexive and
+transitive: $a\le a$, and if $a\le b$ and $b\le c$, then $a\le c$. A preorder $P$ is regarded as
+a category by taking the objects to be the elements of $P$ and taking a unique arrow
+\[
+a\to b\quad\text{if and only if}\quad a\le b.\tag{1.2}
+\]
+\end{defn}
+
+\begin{result}{Claim (preorders and categories with at most one arrow, p.~9)}
+Reflexivity and transitivity of $\le$ ensure that (1.2) defines a category. In the other
+direction, any category with at most one arrow between any two objects determines a preorder, by
+defining $\le$ on the objects by (1.2).
+\end{result}
+
+\begin{outline}
+Asserted without further argument \gapref{gap:preorder}(a),(b).
+\end{outline}
+
+\begin{defn}{Item 8 of \S1.4 (poset categories, pp.~9--10)}
+A poset is a preorder that is antisymmetric, so a poset is also a category, called a \emph{poset
+category}. For example, for any set $X$ the powerset $\mathcal P(X)$ is a poset under inclusion
+$U\subseteq V$.
+\end{defn}
+
+\begin{result}{Claim (functors between poset categories, p.~10)}
+A functor $F:P\to Q$ between poset categories is the same thing as a monotone function. So a
+category can be thought of as a generalized poset, and a functor as a generalized monotone map.
+\end{result}
+
+\begin{outline}
+``Clearly'' \gapref{gap:preorder}(c).
+\end{outline}
+
+\begin{defn}{Item 9 of \S1.4 (an example from topology, p.~10)}
+Let $X$ be a topological space with collection of open sets $\mathcal O(X)$. Ordered by
+inclusion, $\mathcal O(X)$ is a poset category. The points of $X$ are preordered by
+\emph{specialization}: $x\le y$ iff $x\in U$ implies $y\in U$ for every open set $U$, that is,
+$y$ is contained in every open set that contains $x$.
+\end{defn}
+
+\begin{result}{Claim (specialization and separation, p.~10)}
+If $X$ is $T_1$, the specialization ordering is trivial. If $X$ is $T_0$, it is a poset.
+\end{result}
+
+\begin{outline}
+Left as an exercise \gapref{gap:special}.
+\end{outline}
+
+\begin{defn}{Item 10 of \S1.4 (an example from logic: the category of proofs, p.~10)}
+Given a deductive system of logic, there is a category in which the objects are formulas
+$\varphi,\psi,\dots$ and an arrow from $\varphi$ to $\psi$ is a deduction of $\psi$ from the
+uncanceled assumption $\varphi$. Composition is given by putting deductions together, which is
+associative. There can be many different arrows $p:\varphi\to\psi$, since there can be many
+different proofs. The book asks what the identity arrows $1_\varphi$ should be
+\gapref{gap:proofs}.
+\end{defn}
+
+\begin{defn}{Item 11 of \S1.4 (an example from computer science, pp.~10--11)}
+Given a functional programming language $L$, there is a category $\bC(L)$ whose objects are the
+data types of $L$ and whose arrows are the computable functions of $L$. The composite of
+$f:X\to Y$ and $g:Y\to Z$ is given by applying $g$ to the output of $f$, also written
+$g\circ f=f;g$. The identity is the ``do nothing'' program. A denotational semantics of $L$ in a
+category $\bD$ of, say, Scott domains is a functor $S:\bC(L)\to\bD$, since $S$ assigns domains
+to the types of $L$ and continuous functions to the programs.
+\end{defn}
+
+\begin{defn}{Item 12 of \S1.4 (discrete categories, p.~11)}
+A set $X$ is regarded as a category $\Dis(X)$ by taking the objects to be the elements of $X$
+and the arrows to be just the identity arrows, one for each $x\in X$. Categories in which the
+only arrows are identities are called \emph{discrete}. Discrete categories are very special
+posets \gapref{gap:preorder}(d).
+\end{defn}
+
+\begin{defn}{Item 13 of \S1.4 (monoid; monoids as categories; $\Mon$, pp.~11--12)}
+A \emph{monoid} is a set $M$ equipped with a binary operation $\cdot:M\times M\to M$ and a
+distinguished unit element $u\in M$ such that for all $x,y,z\in M$,
+\[
+x\cdot(y\cdot z)=(x\cdot y)\cdot z\qquad\text{and}\qquad u\cdot x=x=x\cdot u.
+\]
+A \emph{homomorphism} from a monoid $M$ to a monoid $N$ is a function $h:M\to N$ such that for
+all $m,n\in M$,
+\[
+h(m\cdot_M n)=h(m)\cdot_N h(n)\qquad\text{and}\qquad h(u_M)=u_N.
+\]
+$\Mon$ is the category of monoids and homomorphisms. For objects $X,Y$ of a category $\bC$,
+$\Hom_\bC(X,Y)$ denotes the collection of arrows from $X$ to $Y$ (the notation is first used on
+p.~11 and is defined in Definition~1.12).
+\end{defn}
+
+\begin{result}{Claim (monoids and categories, pp.~11--12)}
+\leavevmode
+\begin{enumerate}[(1)]
+\item A monoid is the same thing as a category with just one object: the arrows are the elements
+of the monoid, the identity arrow is the unit $u$, and composition is the operation.
+\item $\N$, $\Q$, $\R$ are monoids under addition with $0$, and under multiplication with $1$.
+\item For any set $X$, $\Hom_{\Sets}(X,X)$ is a monoid under composition. More generally, for
+any object $C$ of any category $\bC$, $\Hom_\bC(C,C)$ is a monoid under the composition of
+$\bC$.
+\item A monoid homomorphism from $M$ to $N$ is the same thing as a functor from $M$ regarded as
+a category to $N$ regarded as a category.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+All four are stated without argument \gapref{gap:monoid}.
+\end{outline}
+
+\begin{gap}[Restricted and structured categories of sets]\label{gap:restricted}
+\leavevmode
+\begin{enumerate}[(a)]
+\item \emph{(not in the book; it is the principle behind Items 1--3)} Let $\mathcal S$ be a
+collection of sets, possibly with structure, and for $A,B\in\mathcal S$ let $\mathcal F(A,B)$ be
+a collection of functions from $A$ to $B$. Suppose $1_A\in\mathcal F(A,A)$ for all $A$, and
+$g\circ f\in\mathcal F(A,C)$ whenever $f\in\mathcal F(A,B)$ and $g\in\mathcal F(B,C)$. Show that
+$\mathcal S$ and $\mathcal F$ form a category under composition of functions. Where do
+associativity and the unit laws come from? Apply this to complete the book's proof that $\Pos$
+is a category.
+\item Show that finite sets and injective functions form a category, by proving the two facts
+the book quotes.
+\item Take all sets as objects and the functions with $|f^{-1}(b)|\le2$ for all $b$ as arrows.
+Show that the identities qualify, but find $f,g$ that qualify with $g\circ f$ not qualifying. So
+this is not a category.
+\item Do the same analysis for ``$f^{-1}(b)$ is finite for all $b$''. (Express
+$(g\circ f)^{-1}(c)$ as a union of sets $f^{-1}(b)$.)
+\item Do the same for ``$f^{-1}(b)$ is infinite for all $b$''. Which requirement of
+Definition~1.1 fails first?
+\item From the list in Item~2, verify the hypotheses of (a) for groups and homomorphisms, and
+for topological spaces and continuous maps.
+\item The fourth entry of the list, ``the real numbers $\R$ and continuous functions
+$\R\to\R$'', has a single object. Describe it as a monoid in the sense of Item~13. In the fifth
+entry, an arrow is a continuous $f:U\to V$ between open subsets of $\R$; state exactly when two
+such arrows are composable and check that the composite is again an arrow.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\Rel$ (= Exercise 1 of the book)]\label{gap:rel}
+The objects of $\Rel$ are sets, and an arrow $A\to B$ is a relation from $A$ to $B$, that is, a
+subset $R\subseteq A\times B$. The equality relation
+$\{\langle a,a\rangle\in A\times A\mid a\in A\}$ is the identity arrow on a set $A$. Composition
+in $\Rel$ is to be given by
+\[
+S\circ R=\{\langle a,c\rangle\in A\times C\mid\exists b\,(\langle a,b\rangle\in R\ \&\
+\langle b,c\rangle\in S)\}
+\]
+for $R\subseteq A\times B$ and $S\subseteq B\times C$.
+\begin{enumerate}[(a)]
+\item Show that $\Rel$ is a category.
+\item Show also that there is a functor $G:\Sets\to\Rel$ taking objects to themselves and each
+function $f:A\to B$ to its graph,
+\[
+G(f)=\{\langle a,f(a)\rangle\in A\times B\mid a\in A\}.
+\]
+\item Finally, show that there is a functor $C:\Rel^{\op}\to\Rel$ taking each relation
+$R\subseteq A\times B$ to its converse $R^c\subseteq B\times A$, where
+\[
+\langle a,b\rangle\in R^c\Leftrightarrow\langle b,a\rangle\in R.
+\]
+(This part needs the opposite category, Item~2 of \S1.6.)
+\item \emph{(not in the book)} Show that $G(f)=G(g)$ implies $f=g$ for $f,g:A\to B$, and
+characterize the relations $R\subseteq A\times B$ of the form $G(f)$. Is every arrow of $\Rel$
+of this form?
+\end{enumerate}
+The book prints a solution to (a) only.
+\end{gap}
+
+\begin{gap}[The category of matrices]\label{gap:matrices}
+For Item~4, an arrow $F:A\to B$ is an $a\times b$ matrix, with $a=|A|$ rows and $b=|B|$ columns.
+\begin{enumerate}[(a)]
+\item For $F:A\to B$ and $G:B\to C$, only one of the matrix products $FG$, $GF$ is defined in
+general. Which one? Define $G\circ F$ accordingly and verify the checklist after
+Definition~1.1. Which facts about matrices over $\N$ are used?
+\item Two different sets $A\neq A'$ with $|A|=|A'|$ are different objects. Explain why an arrow
+must then be more than a matrix: it is a matrix together with its domain and codomain. (Compare
+Ex.~\ref{gap:assoc}(c).)
+\item \emph{(not in the book)} Let $A=\{0,\dots,a-1\}$, $B=\{0,\dots,b-1\}$. A relation
+$R\subseteq A\times B$ has a matrix $M_R$ with entry $1$ at $(i,j)$ if $(i,j)\in R$ and $0$
+otherwise. Show that $M_{S\circ R}$ is obtained from the product $M_RM_S$ by replacing every
+nonzero entry by $1$. Give $R,S$ for which $M_RM_S$ has an entry $2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Finite categories and loops]\label{gap:finite}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In $\cat 3$, explain the book's ``therefore'': why must the composite of the arrows
+$*\to\star$ and $\star\to\bullet$ be the given arrow $*\to\bullet$? Verify associativity and the
+unit laws for $\cat 2$ and $\cat 3$ without computing: use that there is at most one arrow
+between any two objects.
+\item Consider objects $A,B$ and arrows $f:A\to B$, $g:B\to A$ in some category, with
+$gf=1_A$. Show that every composite of $f$'s and $g$'s equals one of $1_A$, $1_B$, $f$, $g$,
+$fg$. Show $(fg)(fg)=fg$.
+\item Show that the five arrows in (b) can be distinct: take $A=\{0\}$, $B=\{0,1\}$ in $\Sets$
+and find $f,g$ with $gf=1_A$ and $fg\neq1_B$. Conclude that these two objects and five arrows
+form a finite category, and write out its composition table.
+\item If also $fg=1_B$ is stipulated, how many arrows are there?
+\item With no equations, the book says there are infinitely many arrows $gf,gfgf,\dots$. To see
+that these can really be distinct, find a set $A$ and functions $f:A\to A$, $g:A\to A$ in
+$\Sets$ (so $B=A$) such that the composites $(gf)^n$, $n\ge1$, are pairwise different. (The free
+category of \S1.7 is the systematic answer.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Functors and $\Cat$]\label{gap:cat}
+\leavevmode
+\begin{enumerate}[(a)]
+\item For functors $F:\bC\to\bD$ and $G:\bD\to\bE$ define $G\circ F$ on objects and arrows and
+verify conditions (a)--(c) of Definition~1.2.
+\item Define $1_\bC$ and verify that it is a functor.
+\item Show that composition of functors is associative and that the identity functors are units.
+Conclude that categories and functors satisfy Definition~1.1. (The question of how large this
+category is belongs to \S1.8.)
+\item Decide which of the following are functors. (i) $\Sets\to\Sets$, $A\mapsto A\times A$,
+$f\mapsto f\times f$, where $(f\times f)(a,a')=(f(a),f(a'))$. (ii) $\Sets\to\Sets$,
+$A\mapsto\mathcal P(A)$, $f\mapsto(U\mapsto f(U))$, the direct image. (iii) $\Sets\to\Sets$,
+$A\mapsto\mathcal P(A)$, $f\mapsto(V\mapsto f^{-1}(V))$, the inverse image. (iv) For a group $G$
+regarded as a one-object category, $G\to G$ with $g\mapsto g^{-1}$. (v) The same with
+$g\mapsto g^2$. For each failure, name the condition of Definition~1.2 that fails; for (iv) and
+(v) say for which groups the condition holds.
+\item Show that a functor $\cat 1\to\bC$ is the same thing as an object of $\bC$, and a functor
+$\cat 2\to\bC$ is the same thing as an arrow of $\bC$. Describe functors $\cat 3\to\bC$.
+(\emph{Not in the book} in this chapter.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Preorders, posets and discrete categories]\label{gap:preorder}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $P$ be a preorder. Carry out the checklist after Definition~1.1 for the category
+defined by (1.2): say which property of $\le$ provides the identities and which the composites,
+and explain why associativity and the unit laws need no computation.
+\item Let $\bC$ be a category with at most one arrow between any two objects. Show that (1.2)
+defines a reflexive and transitive relation on the objects. If the objects form a set, this is a
+preorder, and the category it determines by (a) is $\bC$ again, up to the names of the arrows.
+\item Let $P,Q$ be posets regarded as categories. Show that a functor $F:P\to Q$ is determined
+by its effect on objects, that this effect is a monotone function, and that every monotone
+function arises from exactly one functor. Which conditions of Definition~1.2 are automatic?
+Does the argument use antisymmetry?
+\item Show that $\Dis(X)$ is the poset category of $X$ ordered by equality. \emph{(Not in the
+book:)} show that functors $\Dis(X)\to\bC$ correspond to functions from $X$ to the objects of
+$\bC$.
+\item Verify that $\mathcal P(X)$ under inclusion and $\mathcal O(X)$ under inclusion are
+posets.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[From categories to preorders (= Exercise 8 of the book)]\label{gap:P}
+Any category $\bC$ determines a preorder $P(\bC)$ by defining a binary relation $\le$ on the
+objects by
+\[
+A\le B\quad\text{if and only if there is an arrow }A\to B.
+\]
+Show that $P$ determines a functor from categories to preorders, by defining its effect on
+functors between categories and checking the required conditions. Show that $P$ is a (one-sided)
+inverse to the evident inclusion functor of preorders into categories.
+
+\smallskip\noindent The book prints no solution. Here ``preorders'' means the category of
+preorders and monotone functions, and the ``evident inclusion'' is given by Item~7 on objects
+and Ex.~\ref{gap:preorder}(c) on arrows. Say which of the two composites of $P$ and the
+inclusion is the identity, and why the other is not.
+\end{gap}
+
+\begin{gap}[Specialization (= Exercise 4 of the book)]\label{gap:special}
+Let $X$ be a topological space and preorder the points by \emph{specialization}: $x\le y$ iff
+$y$ is contained in every open set that contains $x$. Show that this is a preorder, and that it
+is a poset if $X$ is $T_0$ (for any two distinct points, there is some open set containing one
+but not the other). Show that the ordering is trivial if $X$ is $T_1$ (for any two distinct
+points, each is contained in an open set not containing the other).
+
+\smallskip\noindent The book prints no solution. ``Trivial'' means that $x\le y$ only if $x=y$.
+\emph{(Not in the book:)} show also that a continuous map $f:X\to Y$ is monotone for the
+specialization preorders, and that the converses of both implications hold: if the preorder is
+a poset then $X$ is $T_0$, and if it is trivial then $X$ is $T_1$.
+\end{gap}
+
+\begin{gap}[The identity deduction]\label{gap:proofs}
+Answer the book's question in Item~10: which deduction of $\varphi$ from the assumption
+$\varphi$ should $1_\varphi$ be? Explain informally why putting it before or after a deduction
+$p$ of $\psi$ from $\varphi$ gives $p$ back.
+\end{gap}
+
+\begin{gap}[Monoids as categories]\label{gap:monoid}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $\bC$ be a category with exactly one object $C$. Show that the arrows of $\bC$ form a
+monoid under composition. Conversely, given a monoid $(M,\cdot,u)$, define a one-object category
+and verify the checklist after Definition~1.1. Match each monoid axiom with a category axiom.
+\item Show that $\Hom_\bC(C,C)$ is a monoid under composition for any object $C$ of any category
+$\bC$. Why is the composite of two elements always defined?
+\item Show that monoids and homomorphisms form a category $\Mon$. (Use
+Ex.~\ref{gap:restricted}(a).)
+\item Let $M,N$ be monoids regarded as categories. Show that a functor $M\to N$ is exactly a
+monoid homomorphism. To which condition of Definition~1.2 does each condition on a homomorphism
+correspond? What does condition (a) of Definition~1.2 say here?
+\item \emph{(not in the book)} Give a function $h:M\to N$ between monoids with
+$h(m\cdot n)=h(m)\cdot h(n)$ for all $m,n$ but $h(u_M)\neq u_N$. So the second condition on a
+homomorphism is not redundant.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Isomorphisms (\S1.5, pp.~12--14)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:inv}
+In $\Sets$ let $f:\{1,2,3\}\to\{a,b,c\}$, $f(1)=b$, $f(2)=c$, $f(3)=a$. Give $f^{-1}$ and check
+both equations of Definition~1.3 at one argument each.
+\end{warmup}
+\begin{warmup}\label{wu:preiso}
+In a preorder $P$ regarded as a category, when is the arrow $a\to b$ an isomorphism? Which
+arrows of a poset category are isomorphisms?
+\end{warmup}
+\begin{warmup}\label{wu:units6}
+Regard the monoids $(\Z/6,\cdot,1)$ and $(\N,+,0)$ as one-object categories. Which arrows are
+isomorphisms?
+\end{warmup}
+\begin{warmup}\label{wu:cayz3}
+For the group $G=(\Z/3,+)$ write the three permutations $\bar0,\bar1,\bar2$ of the Cayley
+representation as tables. What is $j(\bar2)$? Check $\bar1\circ\bar2=\overline{1+2}$.
+\end{warmup}
+\begin{warmup}\label{wu:cay3}
+For the category $\cat 3$ with arrows named as in Warm-up~\ref{wu:three}, list the sets
+$\bar *$, $\bar\star$, $\bar\bullet$ of the Cayley representation of Theorem~1.6, and tabulate
+the functions $\bar f$, $\bar g$, $\bar h$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 1.3 (isomorphism, p.~12)}
+In any category $\bC$, an arrow $f:A\to B$ is called an \emph{isomorphism} if there is an arrow
+$g:B\to A$ in $\bC$ such that
+\[
+g\circ f=1_A\qquad\text{and}\qquad f\circ g=1_B.
+\]
+Since inverses are unique (``proof!'' \gapref{gap:inverse}(a)), we write $g=f^{-1}$. We say that
+$A$ is \emph{isomorphic} to $B$, written $A\cong B$, if there exists an isomorphism between
+them.
+\end{defn}
+
+\begin{remark}[abstract definitions, p.~12]
+Definition~1.3 uses only the notions of category theory, so it applies in any category. A
+definition of isomorphism as a bijective homomorphism uses the elements of the objects. It is
+equivalent to Definition~1.3 in $\Sets$ and $\Mon$, but in $\Pos$ there are bijective
+homomorphisms between non-isomorphic posets \gapref{gap:isos}. In a monoid regarded as a
+category only the abstract definition makes sense.
+\end{remark}
+
+\begin{defn}{Definition 1.4 (group, p.~12)}
+A \emph{group} $G$ is a monoid with an inverse $g^{-1}$ for every element $g$. Thus $G$ is a
+category with one object, in which every arrow is an isomorphism.
+\end{defn}
+
+\begin{defn}{Definition (automorphisms, groups of permutations, homomorphisms, pp.~12--13)}
+$\N$ is not a group under addition or multiplication, but $\Z$ under addition and the positive
+rationals $\Q^+$ under multiplication are groups. For any set $X$, $\Aut(X)$ is the group of
+\emph{automorphisms} (permutations) of $X$, that is, isomorphisms $f:X\to X$. A \emph{group of
+permutations} is a subgroup $G\subseteq\Aut(X)$ for some set $X$. Thus the set $G$ must satisfy:
+\begin{enumerate}[1.]
+\item The identity function $1_X$ on $X$ is in $G$.
+\item If $g,g'\in G$, then $g\circ g'\in G$.
+\item If $g\in G$, then $g^{-1}\in G$.
+\end{enumerate}
+A \emph{homomorphism of groups} $h:G\to H$ is a homomorphism of monoids. It then necessarily
+preserves inverses (``proof!'' \gapref{gap:groups}(c)). The book asks why $\Aut(X)$ is closed
+under $\circ$ \gapref{gap:inverse}(b).
+\end{defn}
+
+\begin{result}{Theorem (Cayley, p.~13)}
+Every group $G$ is isomorphic to a group of permutations.
+\end{result}
+
+\begin{outline}
+The book calls this a sketch. (1) Define the \emph{Cayley representation} $\bar G$ of $G$: the
+underlying set is $G$ itself, and for each $g\in G$ there is the permutation $\bar g:G\to G$
+defined by $\bar g(h)=g\cdot h$. This is a permutation, since it has the action of $g^{-1}$ as
+an inverse \gapref{gap:cayley}(a). That $\bar G=\{\bar g\mid g\in G\}$ is a group of
+permutations is not checked \gapref{gap:cayley}(b). (2) Define homomorphisms $i:G\to\bar G$ by
+$i(g)=\bar g$ and $j:\bar G\to G$ by $j(\bar g)=\bar g(u)$ \gapref{gap:cayley}(c). (3) Show
+$i\circ j=1_{\bar G}$ and $j\circ i=1_G$ \gapref{gap:cayley}(d).
+\end{outline}
+
+\begin{defn}{Warning 1.5 (p.~13)}
+Two different levels of isomorphism occur in the proof of Cayley's theorem. The permutations of
+the set of elements of $G$ are isomorphisms in $\Sets$. The isomorphism between $G$ and $\bar G$
+is in the category $\Groups$ of groups and group homomorphisms.
+\end{defn}
+
+\begin{result}{Theorem 1.6 (p.~13)}
+Every category $\bC$ with a set of arrows is isomorphic to one in which the objects are sets and
+the arrows are functions.
+\end{result}
+
+\begin{outline}
+Again a sketch. Define the \emph{Cayley representation} $\bar\bC$ of $\bC$ to be the following
+concrete category:
+\begin{itemize}
+\item objects are the sets $\bar C=\{f\in\bC\mid\cod(f)=C\}$, for all $C\in\bC$;
+\item arrows are the functions $\bar g:\bar C\to\bar D$, for $g:C\to D$ in $\bC$, defined for
+any $f:X\to C$ in $\bar C$ by $\bar g(f)=g\circ f$.
+\end{itemize}
+\[
+\begin{tikzcd}
+X \arrow[d,"f"'] \arrow[dr,"g\circ f"] & \\
+C \arrow[r,"g"'] & D
+\end{tikzcd}
+\]
+The book's proof ends here. That $\bar\bC$ is a category, and that $\bC\cong\bar\bC$, are left
+to the reader \gapref{gap:cayleycat}. ``Isomorphic'' is meant in the sense of Definition~1.3
+applied to $\Cat$.
+\end{outline}
+
+\begin{defn}{Remark 1.7 (p.~14)}
+Theorem~1.6 shows what is wrong with the naive notion of a ``concrete'' category of sets and
+functions: not every category has sets and functions as its objects and arrows, but every
+category (with a set of arrows) is isomorphic to such a one. So the only special properties such
+categories can have are categorically irrelevant ones, such as features of the objects that do
+not affect the arrows (like the difference between the real numbers constructed as Dedekind cuts
+or as Cauchy sequences). A better attempt: call a category ``concrete'' when arbitrary arrows
+$f:C\to D$ are completely determined by their composites with arrows $x:T\to C$ from some ``test
+object'' $T$, in the sense that $fx=gx$ for all such $x$ implies $f=g$. A category is then said
+to be concrete when this condition holds for $T$ a terminal object (book \S2.2); other test
+objects are also considered in Awodey Ch.~2. The condition that $\bC$ has a \emph{set} of arrows
+is needed to ensure that the collections $\{f\in\bC\mid\cod(f)=C\}$ are sets
+\gapref{gap:test}.
+\end{defn}
+
+\begin{gap}[Inverses]\label{gap:inverse}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (The book's ``proof!'') Let $f:A\to B$, and let $g,g':B\to A$ both satisfy the equations
+of Definition~1.3. Show $g=g'$ by computing $g\circ f\circ g'$ in two ways. Which axioms of
+Definition~1.1 are used? Show more: if $g\circ f=1_A$ and $f\circ g'=1_B$ then $g=g'$.
+\item Show that $1_A$ is an isomorphism, that $f^{-1}$ is an isomorphism with
+$(f^{-1})^{-1}=f$, and that for isomorphisms $f:A\to B$, $g:B\to C$ the composite $g\circ f$ is
+an isomorphism with $(g\circ f)^{-1}=f^{-1}\circ g^{-1}$. This answers the book's question why
+$\Aut(X)$ is closed under $\circ$. Deduce that $\Aut(X)$ is a group. \emph{(Not stated in the
+book:)} deduce that $\cong$ is reflexive, symmetric and transitive on the objects of any
+category.
+\item \emph{(not in the book)} Let $F:\bC\to\bD$ be a functor and $f$ an isomorphism in $\bC$.
+Show that $F(f)$ is an isomorphism and $F(f)^{-1}=F(f^{-1})$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Isomorphisms in $\Sets$, $\Mon$, $\Pos$ (= Exercise 3 of the book)]\label{gap:isos}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that in $\Sets$, the isomorphisms are exactly the bijections.
+\item Show that in $\cat{Monoids}$, the isomorphisms are exactly the bijective homomorphisms.
+\item Show that in $\cat{Posets}$, the isomorphisms are \emph{not} the same as the bijective
+homomorphisms.
+\end{enumerate}
+The book prints solutions to all three parts. \emph{(Not in the book:)} after (c), characterize
+the isomorphisms of $\Pos$ as the bijections $m$ such that $a\le a'$ if and only if
+$m(a)\le m(a')$.
+\end{gap}
+
+\begin{gap}[Groups]\label{gap:groups}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Check that $(\N,+,0)$ and $(\N,\cdot,1)$ are not groups and that $(\Z,+,0)$ and
+$(\Q^+,\cdot,1)$ are. In each of the two monoids on $\N$, which elements have inverses?
+\item Show that Definition~1.4 agrees with the usual definition of a group, and that the two
+sentences of Definition~1.4 say the same thing: an element $g$ of a monoid has an inverse if and
+only if the arrow $g$ of the one-object category is an isomorphism.
+\item (The book's ``proof!'') Let $h:G\to H$ be a homomorphism of monoids between groups. Show
+$h(g^{-1})=h(g)^{-1}$. Compare with Ex.~\ref{gap:inverse}(c).
+\item Show that a subset $G\subseteq\Aut(X)$ satisfying conditions 1--3 is a group under
+composition, and that the inclusion $G\to\Aut(X)$ is a homomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cayley's theorem]\label{gap:cayley}
+Let $G$ be a group with unit $u$.
+\begin{enumerate}[(a)]
+\item Show $\overline{g^{-1}}\circ\bar g=1_G=\bar g\circ\overline{g^{-1}}$. So
+$\bar g\in\Aut(G)$, where $G$ is regarded as a set.
+\item Show $\bar u=1_G$, $\bar g\circ\bar h=\overline{g\cdot h}$ and
+$(\bar g)^{-1}=\overline{g^{-1}}$. Conclude that $\bar G=\{\bar g\mid g\in G\}$ satisfies
+conditions 1--3 for a group of permutations of the set $G$.
+\item Show that $i$ is a homomorphism. The map $j$ is defined on $\bar G$ by the formula
+$j(p)=p(u)$ for a permutation $p\in\bar G$; show that $j(\bar g)=g$ and that $j$ is a
+homomorphism. Note that $j(p\circ q)=j(p)\cdot j(q)$ has to be proved for $p,q\in\bar G$ only.
+Does the formula $p\mapsto p(u)$ define a homomorphism on all of $\Aut(G)$?
+\item Show $i\circ j=1_{\bar G}$ and $j\circ i=1_G$. In which category is $i$ an isomorphism,
+and in which category is each $\bar g$ an isomorphism (Warning~1.5)?
+\item Where was the existence of inverses in $G$ used? Run the argument for a monoid $M$: show
+that $M$ is isomorphic to a submonoid of $\Hom_{\Sets}(M,M)$. (\emph{Not in the book}; it is the
+one-object case of Theorem~1.6.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Cayley representation of a category (= Exercise 13 of the book)]\label{gap:cayleycat}
+Use the Cayley representation to show that every small category is isomorphic to a ``concrete''
+one, that is, one in which the objects are sets and the arrows are functions between them.
+
+\smallskip\noindent The book prints no solution. The following steps complete the sketch of
+Theorem~1.6. Let $\bC$ be a category with a set of arrows.
+\begin{enumerate}[(a)]
+\item Show that $\bar g$ maps $\bar C$ into $\bar D$ for $g:C\to D$. Show
+$\overline{1_C}=1_{\bar C}$ and $\overline{h\circ g}=\bar h\circ\bar g$ for $g:C\to D$,
+$h:D\to E$. Which axiom of $\bC$ gives each?
+\item Show that the sets $\bar C$ and the functions $\bar g$ form a category $\bar\bC$ under
+composition of functions, and that $F(C)=\bar C$, $F(g)=\bar g$ defines a functor
+$F:\bC\to\bar\bC$.
+\item Show that $F$ is injective on objects ($1_C\in\bar C$, and $\bar C\cap\bar D=\emptyset$
+for $C\neq D$) and injective on arrows (evaluate $\bar g$ at $1_C$). It is surjective on objects
+and arrows by the definition of $\bar\bC$.
+\item \emph{(not stated in the book)} Show that a functor that is bijective on objects and
+bijective on arrows is an isomorphism in $\Cat$: the inverse mappings form a functor. Conclude
+$\bC\cong\bar\bC$.
+\item Where is the hypothesis that $\bC$ has a set of arrows used? Show that a category whose
+arrows form a set also has a set of objects, so that the hypothesis of Theorem~1.6 and
+``small'' in Book Ex.~13 (Definition~1.11) agree.
+\item For a group $G$ regarded as a one-object category, compare $\bar\bC$ with the Cayley
+representation $\bar G$ of Cayley's theorem.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Test objects in Remark 1.7]\label{gap:test}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In $\Sets$ let $T=1=\{*\}$. Show that the arrows $x:1\to C$ correspond to the elements of
+$C$ and that $fx=gx$ for all $x:1\to C$ implies $f=g$, for $f,g:C\to D$.
+\item Show the same in $\Pos$ with $T$ the one-element poset.
+\item In $\Mon$ let $T$ be the one-element monoid. Show that there is exactly one arrow
+$x:T\to C$ for each monoid $C$, and find $f\neq g:C\to D$ with $fx=gx$ for all such $x$. Show
+that the condition of Remark~1.7 does hold in $\Mon$ for the test object $T=(\N,+,0)$. (Use that
+a homomorphism $\N\to C$ is determined by the image of $1$, and that every $c\in C$ is such an
+image; see Ex.~\ref{gap:Nfree}.) That the one-element set, poset and monoid are terminal objects
+is in Awodey Ch.~2.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Constructions on categories (\S1.6, pp.~14--17)}
+%======================================================================
+The book's section is a list of four numbered constructions followed by Example~1.8.
+
+\begin{warmups}
+\begin{warmup}\label{wu:prod22}
+How many objects and arrows does $\cat 2\times\cat 2$ have? Draw it, omitting identities.
+\end{warmup}
+\begin{warmup}\label{wu:op3}
+With the names of Warm-up~\ref{wu:three}, list the non-identity arrows of $\cat 3^{\op}$ with
+their domains and codomains, and compute $f^*\circ g^*$.
+\end{warmup}
+\begin{warmup}\label{wu:setsop}
+How many arrows are there from $\{1,2\}^*$ to $\{1\}^*$ in $\Sets^{\op}$? From $\{1\}^*$ to
+$\{1,2\}^*$? From $\emptyset^*$ to $\{1\}^*$?
+\end{warmup}
+\begin{warmup}\label{wu:arrow2}
+Write $\cat 2$ as $\{0\le1\}$ with arrow $u:0\to1$. List the objects of the arrow category
+$\cat 2^{\arr}$ and all its arrows as pairs $(g_1,g_2)$. Which familiar category is it?
+\end{warmup}
+\begin{warmup}\label{wu:slice3}
+With the names of Warm-up~\ref{wu:three}, list the objects and arrows of the slice categories
+$\cat 3/\bullet$ and $\cat 3/\star$ and of the coslice category $\star/\cat 3$.
+\end{warmup}
+\begin{warmup}\label{wu:slicesets}
+In $\Sets/2$ with $2=\{a,b\}$ let $f:\{1,2,3\}\to2$, $f(1)=f(2)=a$, $f(3)=b$, and
+$f':\{4,5\}\to2$, $f'(4)=a$, $f'(5)=b$. How many arrows are there $f\to f'$? $f'\to f$?
+\end{warmup}
+\begin{warmup}\label{wu:pointed}
+How many arrows are there in $\Sets_*$ from $(\{1,2,3\},1)$ to $(\{a,b\},a)$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Item 1 of \S1.6 (product category, projections, pp.~14--15)}
+The \emph{product} $\bC\times\bD$ of two categories has objects of the form $(C,D)$, for
+$C\in\bC$ and $D\in\bD$, and arrows of the form
+\[
+(f,g):(C,D)\to(C',D')
+\]
+for $f:C\to C'\in\bC$ and $g:D\to D'\in\bD$. Composition and units are defined componentwise:
+\[
+(f',g')\circ(f,g)=(f'\circ f,\ g'\circ g),\qquad 1_{(C,D)}=(1_C,1_D).
+\]
+There are two \emph{projection functors}
+\[
+\begin{tikzcd} \bC & \bC\times\bD \arrow[l,"\pi_1"'] \arrow[r,"\pi_2"] & \bD \end{tikzcd}
+\]
+defined by $\pi_1(C,D)=C$ and $\pi_1(f,g)=f$, and similarly for $\pi_2$.
+\end{defn}
+
+\begin{result}{Claim (product of groups, p.~15)}
+$\bC\times\bD$ is a category and $\pi_1,\pi_2$ are functors (implicit in the book). For groups
+$G$ and $H$, the product category $G\times H$ is the usual direct product of groups.
+\end{result}
+
+\begin{outline}
+None is given \gapref{gap:product}.
+\end{outline}
+
+\begin{defn}{Item 2 of \S1.6 (opposite category, p.~15)}
+The \emph{opposite} (or \emph{dual}) category $\bC^{\op}$ of a category $\bC$ has the same
+objects as $\bC$, and an arrow $f:C\to D$ in $\bC^{\op}$ is an arrow $f:D\to C$ in $\bC$. To
+distinguish an object or arrow of $\bC$ from the same one in $\bC^{\op}$, write
+\[
+f^*:D^*\to C^*
+\]
+in $\bC^{\op}$ for $f:C\to D$ in $\bC$. Composition and units in $\bC^{\op}$ are defined by
+\[
+1_{C^*}=(1_C)^*,\qquad f^*\circ g^*=(g\circ f)^*.
+\]
+Thus a diagram in $\bC$ (left) looks in $\bC^{\op}$ like the diagram on the right:
+\[
+\begin{tikzcd}
+A \arrow[r,"f"] \arrow[dr,"g\circ f"'] & B \arrow[d,"g"] \\
+ & C
+\end{tikzcd}
+\qquad\qquad
+\begin{tikzcd}
+A^* & B^* \arrow[l,"f^*"'] \\
+ & C^* \arrow[u,"g^*"'] \arrow[ul,"f^*\circ g^*"]
+\end{tikzcd}
+\]
+\end{defn}
+
+\begin{remark}[duality, p.~15]
+Many duality theorems express that one category is (a subcategory of) the opposite of another.
+The book's example is that $\Sets$ is dual to the category of complete, atomic Boolean
+algebras. It is not proved in this chapter; see the lists at the end.
+\end{remark}
+
+\begin{outline}
+That $\bC^{\op}$ satisfies Definition~1.1 is not checked in the book \gapref{gap:op}.
+\end{outline}
+
+\begin{defn}{Item 3 of \S1.6 (arrow category, pp.~15--16)}
+The \emph{arrow category} $\bC^{\arr}$ of a category $\bC$ has the arrows of $\bC$ as objects,
+and an arrow $g$ from $f:A\to B$ to $f':A'\to B'$ in $\bC^{\arr}$ is a commutative square
+\[
+\begin{tikzcd}
+A \arrow[r,"g_1"] \arrow[d,"f"'] & A' \arrow[d,"f'"] \\
+B \arrow[r,"g_2"'] & B'
+\end{tikzcd}
+\]
+where $g_1$ and $g_2$ are arrows in $\bC$. That is, such an arrow is a pair of arrows
+$g=(g_1,g_2)$ in $\bC$ such that
+\[
+g_2\circ f=f'\circ g_1.
+\]
+The identity arrow $1_f$ on an object $f:A\to B$ is the pair $(1_A,1_B)$. Composition is done
+componentwise:
+\[
+(h_1,h_2)\circ(g_1,g_2)=(h_1\circ g_1,\ h_2\circ g_2).
+\]
+There are two functors
+\[
+\begin{tikzcd} \bC & \bC^{\arr} \arrow[l,"\mathbf{dom}"'] \arrow[r,"\mathbf{cod}"] & \bC \end{tikzcd}
+\]
+\end{defn}
+
+\begin{outline}
+``The reader should verify that this works out by drawing the appropriate commutative diagram''
+\gapref{gap:arrowcat}. The functors $\mathbf{dom}$ and $\mathbf{cod}$ are named but not
+defined \gapref{gap:arrowcat}(c).
+\end{outline}
+
+\begin{defn}{Item 4 of \S1.6 (slice category, p.~16)}
+The \emph{slice category} $\bC/C$ of a category $\bC$ over an object $C\in\bC$ has
+\begin{itemize}
+\item Objects: all arrows $f\in\bC$ such that $\cod(f)=C$.
+\item Arrows: an arrow $a$ from $f:X\to C$ to $f':X'\to C$ is an arrow $a:X\to X'$ in $\bC$ such
+that $f'\circ a=f$, as indicated in
+\[
+\begin{tikzcd}[column sep=small]
+X \arrow[rr,"a"] \arrow[dr,"f"'] & & X' \arrow[dl,"f'"] \\
+ & C &
+\end{tikzcd}
+\]
+\end{itemize}
+The identity arrows and composites are inherited from those of $\bC$, just as in the arrow
+category.
+\end{defn}
+
+\begin{result}{Claim (functors on slices, pp.~16--17)}
+\leavevmode
+\begin{enumerate}[(1)]
+\item There is a functor $U:\bC/C\to\bC$ that ``forgets about the base object $C$''.
+\item If $g:C\to D$ is any arrow, there is a \emph{composition functor}
+$g_*:\bC/C\to\bC/D$ defined by $g_*(f)=g\circ f$, and similarly for arrows in $\bC/C$.
+\[
+\begin{tikzcd}
+X \arrow[d,"f"'] \arrow[dr,"g\circ f"] & \\
+C \arrow[r,"g"'] & D
+\end{tikzcd}
+\]
+\item The whole construction is a functor $\bC/(-):\bC\to\Cat$.
+\item The Cayley representation is this functor followed by the forgetful functor
+$U:\Cat\to\Sets$ that takes a category to its underlying set of objects.
+\item If $\bC=\bP$ is a poset category and $p\in\bP$, then $\bP/p\cong{\downarrow}(p)$, the
+``principal ideal'' of elements $q\in\bP$ with $q\le p$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(1) is stated \gapref{gap:slice}(b) and is Book Ex.~5 \gapref{gap:forget}. (2) is a definition
+with ``similarly for arrows'' \gapref{gap:slice}(c). (3) is ``as the reader can easily verify''
+\gapref{gap:slice}(d). (4) and (5) are asserted \gapref{gap:slice}(e),(f).
+\end{outline}
+
+\begin{defn}{Definition (coslice category, p.~17)}
+The \emph{coslice category} $C/\bC$ of a category $\bC$ under an object $C$ of $\bC$ has as
+objects all arrows $f$ of $\bC$ such that $\dom(f)=C$, and an arrow from $f:C\to X$ to
+$f':C\to X'$ is an arrow $h:X\to X'$ such that $h\circ f=f'$. The rest of the definition is left
+to the reader, by analogy with the slice category. The book asks how the coslice category can be
+defined in terms of the slice category and the opposite construction \gapref{gap:coslice}.
+\end{defn}
+
+\begin{defn}{Example 1.8 (pointed sets, p.~17)}
+The category $\Sets_*$ of \emph{pointed sets} consists of sets $A$ with a distinguished element
+$a\in A$, and arrows $f:(A,a)\to(B,b)$ are functions $f:A\to B$ that preserve the points,
+$f(a)=b$. This is isomorphic to the coslice category
+\[
+\Sets_*\cong1/\Sets
+\]
+of $\Sets$ under any singleton $1=\{*\}$. Indeed, functions $a:1\to A$ correspond uniquely to
+elements, $a(*)=a\in A$, and arrows $f:(A,a)\to(B,b)$ correspond exactly to commutative
+triangles
+\[
+\begin{tikzcd}
+1 \arrow[r,"a"] \arrow[dr,"b"'] & A \arrow[d,"f"] \\
+ & B
+\end{tikzcd}
+\]
+The details are Ex.~\ref{gap:pointed}.
+\end{defn}
+
+\begin{gap}[Product categories]\label{gap:product}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Verify the checklist after Definition~1.1 for $\bC\times\bD$. In particular give $\dom$
+and $\cod$ of $(f,g)$ and say when $(f',g')\circ(f,g)$ is defined.
+\item Show that $\pi_1$ and $\pi_2$ are functors.
+\item Let $G,H$ be groups regarded as one-object categories. Show that $G\times H$ has one
+object, that all its arrows are isomorphisms, and that its monoid of arrows is the direct
+product group.
+\item \emph{(not in the book)} For posets $P,Q$ regarded as categories, show that $P\times Q$ is
+the poset category of the set $P\times Q$ with $(p,q)\le(p',q')$ iff $p\le p'$ and $q\le q'$.
+\item \emph{(not in the book)} Given functors $F:\bE\to\bC$ and $G:\bE\to\bD$, show that there
+is exactly one functor $H:\bE\to\bC\times\bD$ with $\pi_1\circ H=F$ and $\pi_2\circ H=G$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Opposite categories]\label{gap:op}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Verify the checklist after Definition~1.1 for $\bC^{\op}$. For which pairs is
+$f^*\circ g^*$ defined? Derive associativity in $\bC^{\op}$ from associativity in $\bC$, and
+each unit law in $\bC^{\op}$ from a unit law in $\bC$ (which one?).
+\item \emph{(not in the book)} Show $(\bC^{\op})^{\op}=\bC$ when $f^{**}$ is identified with
+$f$. Show that $f^*$ is an isomorphism in $\bC^{\op}$ iff $f$ is one in $\bC$.
+\item \emph{(not in the book)} Describe $P^{\op}$ for a preorder $P$, and $M^{\op}$ for a monoid
+$M$, as a preorder and a monoid. For a group $G$, show that $g\mapsto(g^{-1})^*$ is an
+isomorphism of categories $G\to G^{\op}$.
+\item \emph{(not in the book)} Show that the inverse image mapping of Ex.~\ref{gap:cat}(d)(iii)
+is a functor $\Sets^{\op}\to\Sets$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Isomorphisms of categories (= Exercise 2 of the book)]\label{gap:dualities}
+Consider the following isomorphisms of categories and determine which hold.
+\begin{enumerate}[(a)]
+\item $\Rel\cong\Rel^{\op}$
+\item $\Sets\cong\Sets^{\op}$
+\item For a fixed set $X$ with powerset $P(X)$, as poset categories $P(X)\cong P(X)^{\op}$ (the
+arrows in $P(X)$ are subset inclusions $A\subseteq B$ for all $A,B\subseteq X$).
+\end{enumerate}
+The book prints solutions to all three parts. For part (b) you will need
+Ex.~\ref{gap:inverse}(c) or an argument of the same kind: an isomorphism of categories
+$F:\bC\to\bD$ induces a bijection between the arrows $A\to B$ and the arrows $F(A)\to F(B)$.
+Prove this first.
+\end{gap}
+
+\begin{gap}[Arrow categories]\label{gap:arrowcat}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (The book's ``the reader should verify''.) Let $(g_1,g_2):f\to f'$ and
+$(h_1,h_2):f'\to f''$ be arrows of $\bC^{\arr}$. Draw the two commutative squares side by side
+and prove that the outer rectangle commutes, that is,
+$(h_2\circ g_2)\circ f=f''\circ(h_1\circ g_1)$. Mark each use of associativity.
+\item Show that $(1_A,1_B)$ is an arrow $f\to f$, and verify associativity and the unit laws in
+$\bC^{\arr}$.
+\item Define $\mathbf{dom}$ and $\mathbf{cod}$ on objects and arrows of $\bC^{\arr}$ and show
+that they are functors $\bC^{\arr}\to\bC$.
+\item \emph{(not in the book)} Show that $C\mapsto1_C$, $h\mapsto(h,h)$ is a functor
+$\bC\to\bC^{\arr}$ whose composites with $\mathbf{dom}$ and $\mathbf{cod}$ are both $1_\bC$.
+\item \emph{(not in the book)} Show that the functors $\cat 2\to\bC$ of Ex.~\ref{gap:cat}(e) are
+the objects of $\bC^{\arr}$, and describe an arrow of $\bC^{\arr}$ as a functor
+$\cat 2\times\cat 2\to\bC$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Slice categories]\label{gap:slice}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\bC/C$ is a category: if $a:f\to f'$ and $a':f'\to f''$ then
+$a'\circ a:f\to f''$; $1_X:f\to f$ for $f:X\to C$; associativity and units. Note that an arrow
+of $\bC/C$ must record its domain and codomain, since the same $a:X\to X'$ may be an arrow
+$f\to f'$ for several $f$. Give an example in $\Sets/2$.
+\item Define $U:\bC/C\to\bC$ on objects and arrows and show it is a functor.
+\item For $g:C\to D$, define $g_*$ on arrows of $\bC/C$ and show that $g_*:\bC/C\to\bC/D$ is a
+functor.
+\item Show $(1_C)_*=1_{\bC/C}$ and $(h\circ g)_*=h_*\circ g_*$ for $g:C\to D$, $h:D\to E$. So
+$C\mapsto\bC/C$, $g\mapsto g_*$ is a functor $\bC/(-):\bC\to\Cat$. (For the slices to be objects
+of $\Cat$ in the sense of \S1.8 take $\bC$ small.)
+\item Let $\bC$ be small. Compare the objects of $\bC/C$ with the set $\bar C$ of Theorem~1.6,
+and the effect of $g_*$ on objects with $\bar g$. Define the functor $\Cat\to\Sets$ that takes a
+small category to its set of objects, and conclude that its composite with $\bC/(-)$ is the
+functor $F$ of Ex.~\ref{gap:cayleycat}(b), regarded as a functor $\bC\to\Sets$.
+\item Let $\bP$ be a poset category and $p\in\bP$. Show that ${\downarrow}(p)=\{q\mid q\le p\}$
+with the induced order is a poset, and that $\bP/p\cong{\downarrow}(p)$ by an isomorphism of
+categories. What are the objects of $\bP/p$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The forgetful functor of a slice (= Exercise 5 of the book)]\label{gap:forget}
+For any category $\bC$, define a functor $U:\bC/C\to\bC$ from the slice category over an object
+$C$ that ``forgets about $C$.'' Find a functor $F:\bC/C\to\bC^{\arr}$ to the arrow category such
+that $\mathbf{dom}\circ F=U$.
+
+\smallskip\noindent The book prints no solution. \emph{(Not in the book:)} describe
+$\mathbf{cod}\circ F$ as well.
+\end{gap}
+
+\begin{gap}[Coslice categories (= Exercise 6 of the book)]\label{gap:coslice}
+Construct the ``coslice category'' $C/\bC$ of a category $\bC$ under an object $C$ from the
+slice category $\bC/C$ and the ``dual category'' operation $-^{\op}$.
+
+\smallskip\noindent The book prints a solution. Before doing this, carry out the book's request
+on p.~17: complete the definition of $C/\bC$ (identities, composites) and verify that it is a
+category. \emph{(Not in the book:)} define a functor $C/\bC\to\bC$ that forgets $C$, and for
+$g:C\to D$ a functor between $D/\bC$ and $C/\bC$; in which direction does it go?
+\end{gap}
+
+\begin{gap}[Pointed sets]\label{gap:pointed}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\Sets_*$ is a category.
+\item Define a functor $\Sets_*\to1/\Sets$ by $(A,a)\mapsto(\tilde a:1\to A)$ with
+$\tilde a(*)=a$, and $f\mapsto f$. Check that it is well defined on arrows: $f(a)=b$ iff
+$f\circ\tilde a=\tilde b$. Show that it is bijective on objects and on arrows, and conclude
+$\Sets_*\cong1/\Sets$ with Ex.~\ref{gap:cayleycat}(d).
+\item The book says ``any singleton''. For two singletons $1=\{*\}$ and $1'=\{\bullet\}$ show
+$1/\Sets\cong1'/\Sets$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\Sets/2$ and $\Sets\times\Sets$ (= Exercise 7 of the book)]\label{gap:sets2}
+Let $2=\{a,b\}$ be any set with exactly $2$ elements $a$ and $b$. Define a functor
+$F:\Sets/2\to\Sets\times\Sets$ with $F(f:X\to2)=(f^{-1}(a),f^{-1}(b))$. Is this an isomorphism of
+categories? What about the analogous situation with a one-element set $1=\{a\}$ instead of $2$?
+
+\smallskip\noindent The book prints no solution. The exercise gives $F$ on objects only; part
+of the task is to define $F$ on arrows and check Definition~1.2. To decide whether $F$ is an
+isomorphism, examine separately whether it is injective and surjective on objects, and whether
+it is bijective from the arrows $f\to f'$ to the arrows $F(f)\to F(f')$.
+\end{gap}
+
+%======================================================================
+\section{Free categories (\S1.7, pp.~18--23)}
+%======================================================================
+The section has two parts with the same shape: the free monoid on a set, and the free category
+on a graph.
+
+\begin{warmups}
+\begin{warmup}\label{wu:words}
+Let $A=\{a,b\}$. List the words over $A$ of length at most $2$. How many words of length $n$ are
+there? Compute $ab*ba$ and $\ew*ab$.
+\end{warmup}
+\begin{warmup}\label{wu:fbar}
+Let $A=\{a,b\}$ and $f(a)=2$, $f(b)=3$. Compute $\bar f(abba)$ and $\bar f(\ew)$ for
+$\bar f:A^*\to N$ as in Proposition~1.9, first for $N=(\N,+,0)$, then for $N=(\N,\cdot,1)$.
+\end{warmup}
+\begin{warmup}\label{wu:length}
+Which function $f:A\to|\N|$ has as its extension $\bar f:A^*\to(\N,+,0)$ the length of a word?
+\end{warmup}
+\begin{warmup}\label{wu:paths}
+Let $G$ be the book's example graph (p.~20), with vertices $A,B,C,D$ and edges $z:A\to B$,
+$x:C\to A$, $y:D\to B$, $u:A\to D$. List all arrows of $\bC(G)$, written in the book's notation
+$e_n\ldots e_1$, with domain and codomain. Between which pairs of objects are there two arrows?
+\end{warmup}
+\begin{warmup}\label{wu:alternate}
+In the free category on the graph with edges $e:A\to B$, $f:B\to A$, give the domain and
+codomain of $efe$ and of $fef$. Is $ee$ an arrow? How many arrows of length $n\ge1$ are there?
+\end{warmup}
+\begin{warmup}\label{wu:graphhom}
+How many graph homomorphisms are there from the graph with two vertices and one edge between
+them to the graph $G$ of Warm-up~\ref{wu:paths}? From the graph with one vertex and no edges to
+$G$?
+\end{warmup}
+\begin{warmup}\label{wu:c2}
+For the category $\cat 3$ give the number of elements of $C_0$, $C_1$ and
+$C_2=\{(f,g)\in C_1\times C_1:\cod(f)=\dom(g)\}$.
+\end{warmup}
+\end{warmups}
+
+\subsection*{Free monoids}
+
+\begin{defn}{Definition (words, $A^*$, insertion of generators, p.~18)}
+Start with an \emph{alphabet} $A$ of \emph{letters}, that is, a set. A \emph{word} over $A$ is a
+finite sequence of letters. The empty word is written ``$\ew$''. The \emph{Kleene closure} of
+$A$ is the set
+\[
+A^*=\{\text{words over }A\}.
+\]
+A binary operation $*$ on $A^*$ is defined by $w*w'=ww'$, concatenation. The elements $a\in A$
+are regarded as words of length one, which gives a function $i:A\to A^*$, $i(a)=a$, called the
+\emph{insertion of generators}.
+\end{defn}
+
+\begin{result}{Claim ($A^*$ is a monoid generated by $A$, p.~18)}
+The operation $*$ is associative and the empty word is a unit, so $A^*$ is a monoid, called the
+\emph{free monoid} on the set $A$. Every $w\in A^*$ is a $*$-product of letters:
+$w=a_1*a_2*\dots*a_n$ for some $a_1,\dots,a_n\in A$.
+\end{result}
+
+\begin{outline}
+Stated as evident \gapref{gap:kleene}.
+\end{outline}
+
+\begin{remark}[``no junk, no noise'', p.~18]
+An informal definition found in algebra books: a monoid $M$ is \emph{freely generated} by a
+subset $A$ of $M$ if (1) every element $m\in M$ can be written as a product of elements of $A$,
+$m=a_1\cdot_M\ldots\cdot_M a_n$ with $a_i\in A$ (``no junk''); and (2) no nontrivial relations
+hold in $M$, that is, if $a_1\ldots a_j=a_1'\ldots a_k'$ then this is required by the axioms for
+monoids (``no noise''). The book objects that the second condition refers to provability and is
+not precise. The universal mapping property below replaces it.
+\end{remark}
+
+\begin{defn}{Definition (forgetful functor on $\Mon$, p.~18)}
+Every monoid $N$ has an underlying set $|N|$, and every monoid homomorphism $f:N\to M$ has an
+underlying function $|f|:|N|\to|M|$. This is a functor $\Mon\to\Sets$, called the
+\emph{forgetful functor} (``easy to see'' \gapref{gap:forgetmon}).
+\end{defn}
+
+\begin{defn}{Definition (universal mapping property of $M(A)$, p.~19)}
+The free monoid $M(A)$ on a set $A$ is by definition ``the'' monoid with the following
+\emph{universal mapping property} (UMP): there is a function $i:A\to|M(A)|$, and given any
+monoid $N$ and any function $f:A\to|N|$, there is a \emph{unique} monoid homomorphism
+$\bar f:M(A)\to N$ such that $|\bar f|\circ i=f$.
+\[
+\text{in }\Mon:\quad
+\begin{tikzcd} M(A) \arrow[r,dotted,"\bar f"] & N \end{tikzcd}
+\qquad\qquad
+\text{in }\Sets:\quad
+\begin{tikzcd}
+{|M(A)|} \arrow[r,"{|\bar f|}"] & {|N|} \\
+A \arrow[u,"i"] \arrow[ur,"f"'] &
+\end{tikzcd}
+\]
+\end{defn}
+
+\begin{result}{Proposition 1.9 (p.~19)}
+$A^*$ has the UMP of the free monoid on $A$.
+\end{result}
+
+\begin{outline}
+(1) Given $f:A\to|N|$, define $\bar f:A^*\to N$ by
+\[
+\bar f(\ew)=u_N,\qquad\bar f(a_1\ldots a_i)=f(a_1)\cdot_N\ldots\cdot_N f(a_i).
+\]
+(2) Then $\bar f$ is ``clearly'' a homomorphism with $\bar f(a)=f(a)$ for all $a\in A$
+\gapref{gap:ump}(a),(b). (3) Uniqueness: if $g:A^*\to N$ is a homomorphism that also satisfies
+$g(a)=f(a)$ for all $a\in A$, then for all $a_1\ldots a_i\in A^*$,
+\begin{align*}
+g(a_1\ldots a_i)&=g(a_1*\ldots*a_i)\\
+&=g(a_1)\cdot_N\ldots\cdot_N g(a_i)\\
+&=f(a_1)\cdot_N\ldots\cdot_N f(a_i)\\
+&=\bar f(a_1)\cdot_N\ldots\cdot_N\bar f(a_i)\\
+&=\bar f(a_1*\ldots*a_i)\\
+&=\bar f(a_1\ldots a_i).
+\end{align*}
+So $g=\bar f$. Each line needs a reason, and the empty word is not covered by the chain
+\gapref{gap:ump}(c).
+\end{outline}
+
+\begin{remark}[the UMP and ``no junk, no noise'', pp.~19--20]
+The existence part of the UMP captures ``no noise'': any equation that holds between algebraic
+combinations of the generators must also hold anywhere they can be mapped to, and thus
+everywhere. The uniqueness part captures ``no junk'': any extra elements not combined from the
+generators would be free to be mapped to different values \gapref{gap:junk}.
+\end{remark}
+
+\begin{result}{Proposition 1.10 (p.~20)}
+Given monoids $M$ and $N$ with functions $i:A\to|M|$ and $j:A\to|N|$, each with the UMP of the
+free monoid on $A$, there is a (unique) monoid isomorphism $h:M\cong N$ such that $|h|i=j$ and
+$|h^{-1}|j=i$.
+\end{result}
+
+\begin{outline}
+(1) From $j$ and the UMP of $M$ there is $\bar j:M\to N$ with $|\bar j|i=j$. From $i$ and the
+UMP of $N$ there is $\bar i:N\to M$ with $|\bar i|j=i$. (2) Composing gives a homomorphism
+$\bar i\circ\bar j:M\to M$ such that $|\bar i\circ\bar j|i=i$ \gapref{gap:unique}(a). (3) Since
+$1_M:M\to M$ also has this property, the uniqueness part of the UMP of $M$ gives
+$\bar i\circ\bar j=1_M$ \gapref{gap:unique}(b). (4) Exchanging the roles of $M$ and $N$ shows
+$\bar j\circ\bar i=1_N$. (5) The book stops here. That $h=\bar j$ has the stated properties, and
+that it is the unique such isomorphism, is not written out \gapref{gap:unique}(c),(d).
+\[
+\text{in }\Mon:\quad
+\begin{tikzcd} M \arrow[r,dotted,"\bar j"] & N \arrow[r,dotted,"\bar i"] & M \end{tikzcd}
+\qquad
+\text{in }\Sets:\quad
+\begin{tikzcd}
+{|M|} \arrow[r,"{|\bar j|}"] & {|N|} \arrow[r,"{|\bar i|}"] & {|M|} \\
+ & A \arrow[ul,"i"] \arrow[u,"j"] \arrow[ur,"i"'] &
+\end{tikzcd}
+\]
+\end{outline}
+
+\begin{result}{Claim ($\N$ is free on one generator, p.~20)}
+The free monoid on any set with a single element is isomorphic to the monoid of natural numbers
+$\N$ under addition; the generator is the number $1$. Thus, as a monoid, $\N$ is determined
+uniquely up to isomorphism by the UMP of free monoids.
+\end{result}
+
+\begin{outline}
+``Easily seen'' \gapref{gap:Nfree}.
+\end{outline}
+
+\subsection*{Free categories}
+
+\begin{defn}{Definition (directed graph, pp.~20--21)}
+A \emph{directed graph} consists of vertices and edges, each of which is directed: each edge has
+a source and a target vertex. The book's example:
+\[
+\begin{tikzcd}
+A \arrow[r,"z"] \arrow[dr,"u"'] & B \\
+C \arrow[u,"x"] & D \arrow[u,"y"']
+\end{tikzcd}
+\]
+Graphs are drawn like categories, but there is no composition of edges and there are no
+identities. Precisely, a graph consists of two sets, $E$ (edges) and $V$ (vertices), and two
+functions $s:E\to V$ (source) and $t:E\to V$ (target). In $\Sets$, a graph is a configuration
+\[
+\begin{tikzcd} E \arrow[r,shift left,"s"] \arrow[r,shift right,"t"'] & V \end{tikzcd}
+\]
+\end{defn}
+
+\begin{defn}{Definition (free category $\bC(G)$ on a graph $G$, p.~21; index range corrected)}
+The \emph{free category} $\bC(G)$ on a graph $G$ has the vertices of $G$ as objects and the
+\emph{paths} in $G$ as arrows, where a path is a finite sequence of edges $e_1,\dots,e_n$ such
+that $t(e_i)=s(e_{i+1})$ for all $i=1,\dots,n-1$. (The book has ``$i=1\ldots n$''; see ``Slips
+in the book''.) The arrows of $\bC(G)$ are written in the form $e_ne_{n-1}\ldots e_1$.
+\[
+\begin{tikzcd}
+v_0 \arrow[r,"e_1"] & v_1 \arrow[r,"e_2"] & v_2 \arrow[r,"e_3"] & \cdots \arrow[r,"e_n"] & v_n
+\end{tikzcd}
+\]
+Put
+\[
+\dom(e_n\ldots e_1)=s(e_1),\qquad\cod(e_n\ldots e_1)=t(e_n),
+\]
+and define composition by concatenation:
+\[
+e_n\ldots e_1\circ e_m'\ldots e_1'=e_n\ldots e_1e_m'\ldots e_1'.
+\]
+For each vertex $v$ there is an \emph{empty path} denoted $1_v$, which is the identity arrow at
+$v$.
+\end{defn}
+
+\begin{result}{Claim (two special cases, p.~21)}
+$\bC(G)$ is a category (implicit). If $G$ has only one vertex, then $\bC(G)$ is the free monoid
+on the set of edges of $G$. If $G$ has only vertices and no edges, then $\bC(G)$ is the discrete
+category on the set of vertices of $G$.
+\end{result}
+
+\begin{outline}
+None is given \gapref{gap:freecat}.
+\end{outline}
+
+\begin{defn}{Definition (the diagram of a category; functors as pairs of functions, pp.~21--22)}
+A category $\bC$ can be described by a diagram
+\[
+\begin{tikzcd}[column sep=large]
+C_2 \arrow[r,"\circ"] & C_1 \arrow[r,shift left=2.5,"\cod"] \arrow[r,shift right=2.5,"\dom"'] &
+C_0 \arrow[l,"i" description]
+\end{tikzcd}
+\]
+where $C_0$ is the collection of objects of $\bC$, $C_1$ the arrows, $i$ is the identity arrow
+operation, and $C_2$ is the collection $\{(f,g)\in C_1\times C_1:\cod(f)=\dom(g)\}$. A functor
+$F:\bC\to\bD$ is then a pair of functions $F_0:C_0\to D_0$, $F_1:C_1\to D_1$ such that each
+similarly labeled square in the following diagram commutes, where
+$F_2(f,g)=(F_1(f),F_1(g))$:
+\[
+\begin{tikzcd}[column sep=large]
+C_2 \arrow[r,"\circ"] \arrow[d,"F_2"'] & C_1 \arrow[r,shift left=2.5,"\cod"]
+\arrow[r,shift right=2.5,"\dom"'] \arrow[d,"F_1"'] & C_0 \arrow[l,"i" description]
+\arrow[d,"F_0"] \\
+D_2 \arrow[r,"\circ"'] & D_1 \arrow[r,shift left=2.5,"\cod"] \arrow[r,shift right=2.5,"\dom"'] &
+D_0 \arrow[l,"i" description]
+\end{tikzcd}
+\]
+That this agrees with Definition~1.2 is Ex.~\ref{gap:underlying}(a).
+\end{defn}
+
+\begin{defn}{Definition (homomorphism of graphs; forgetful functor $U:\Cat\to\Graphs$, pp.~21--23)}
+A \emph{homomorphism of graphs} $h:G\to H$ is a mapping of edges to edges and vertices to
+vertices that preserves sources and targets (``a functor without the conditions on identities
+and composition''). Writing $G_1,G_0$ for the edges and vertices of $G$, it is a pair of
+functions $h_0:G_0\to H_0$, $h_1:G_1\to H_1$ making the two squares (once with $t$'s, once with
+$s$'s) in the following diagram commute:
+\[
+\begin{tikzcd}
+G_1 \arrow[r,shift left,"t"] \arrow[r,shift right,"s"'] \arrow[d,"h_1"'] & G_0 \arrow[d,"h_0"] \\
+H_1 \arrow[r,shift left,"t"] \arrow[r,shift right,"s"'] & H_0
+\end{tikzcd}
+\]
+$\Graphs$ is the category of graphs and graph homomorphisms. The forgetful functor
+$U:\Cat\to\Graphs$ sends the category
+\[
+\begin{tikzcd}[column sep=large]
+C_2 \arrow[r,"\circ"] & C_1 \arrow[r,shift left=2.5,"\cod"] \arrow[r,shift right=2.5,"\dom"'] &
+C_0 \arrow[l,"i" description]
+\end{tikzcd}
+\qquad\text{to the underlying graph}\qquad
+\begin{tikzcd}[column sep=large]
+C_1 \arrow[r,shift left,"\cod"] \arrow[r,shift right,"\dom"'] & C_0
+\end{tikzcd}
+\]
+so the edges are the arrows, the vertices are the objects, $s=\dom$ and $t=\cod$. On functors,
+$U$ erases the corresponding parts of the diagram \gapref{gap:underlying}(b),(c). Write
+$|\bC|=U(\bC)$ for the underlying graph of a category $\bC$.
+\end{defn}
+
+\begin{defn}{Definition (universal mapping property of $\bC(G)$, p.~23)}
+There is a graph homomorphism $i:G\to|\bC(G)|$, and given any category $\bD$ and any graph
+homomorphism $h:G\to|\bD|$, there is a \emph{unique} functor $\bar h:\bC(G)\to\bD$ with
+$|\bar h|\circ i=h$.
+\[
+\text{in }\Cat:\quad
+\begin{tikzcd} \bC(G) \arrow[r,dotted,"\bar h"] & \bD \end{tikzcd}
+\qquad\qquad
+\text{in }\Graphs:\quad
+\begin{tikzcd}
+{|\bC(G)|} \arrow[r,"{|\bar h|}"] & {|\bD|} \\
+G \arrow[u,"i"] \arrow[ur,"h"'] &
+\end{tikzcd}
+\]
+\end{defn}
+
+\begin{result}{Claim (the free category has the UMP, p.~23)}
+The free category $\bC(G)$ on a graph $G$, defined by paths, has the UMP above.
+\end{result}
+
+\begin{outline}
+The book asserts this (``the free category on a graph now has the following UMP'') and gives no
+proof. The proof is Book Ex.~12 \gapref{gap:umpcat}.
+\end{outline}
+
+\begin{result}{Claim (examples of free categories, p.~23)}
+The free category on a graph with just one vertex is a free monoid on the set of edges. The free
+category on a graph with two vertices and one edge between them is the finite category
+$\cat 2$. The free category on a graph of the form
+\[
+\begin{tikzcd} A \arrow[r,shift left,"e"] & B \arrow[l,shift left,"f"] \end{tikzcd}
+\]
+has, in addition to the identity arrows, the infinitely many arrows
+$e,f,ef,fe,efe,fef,efef,\dots$
+\end{result}
+
+\begin{outline}
+None is given \gapref{gap:freecat}(c), \gapref{gap:freeex}.
+\end{outline}
+
+\begin{gap}[$A^*$ is a monoid]\label{gap:kleene}
+Model a word of length $n$ as a sequence $(a_1,\dots,a_n)$ of elements of $A$, with the empty
+sequence for $n=0$.
+\begin{enumerate}[(a)]
+\item Define $*$ on sequences and prove that it is associative and that the empty word is a
+two-sided unit.
+\item Prove by induction on $n$ that $(a_1,\dots,a_n)=i(a_1)*\dots*i(a_n)$ for $n\ge1$. How is
+the empty word a product of letters?
+\item Show that the length of $w*w'$ is the sum of the lengths, and that $w*w'=\ew$ implies
+$w=w'=\ew$. Show that $A^*$ is not a group unless $A=\emptyset$. What is $\emptyset^*$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The forgetful functor $\Mon\to\Sets$]\label{gap:forgetmon}
+Define $|{-}|$ on objects and arrows of $\Mon$ and verify the three conditions of
+Definition~1.2. Show that $|f|=|g|$ implies $f=g$ for homomorphisms $f,g:N\to M$, and give two
+different monoids with the same underlying set.
+\end{gap}
+
+\begin{gap}[Filling in Proposition 1.9]\label{gap:ump}
+Let $f:A\to|N|$ and $\bar f$ as in the outline.
+\begin{enumerate}[(a)]
+\item Prove $\bar f(w*w')=\bar f(w)\cdot_N\bar f(w')$ for all $w,w'\in A^*$. Treat the cases
+where $w$ or $w'$ is empty separately. Which monoid axioms of $N$ are used, and where is
+Ex.~\ref{gap:axioms}(b) (or its monoid version) used?
+\item Show that $|\bar f|\circ i=f$. So $\bar f$ satisfies the existence part of the UMP.
+\item In the uniqueness chain of the outline, give the reason for each of the six equalities:
+which use that $g$ is a homomorphism, which the hypothesis $g(a)=f(a)$, which (b), which (a),
+and which are only notation. The chain is written for a word $a_1\ldots a_i$ with $i\ge1$. Prove
+$g(\ew)=\bar f(\ew)$ separately, and say which property of $g$ this uses.
+\item State precisely what has been shown, in the form of the UMP on p.~19: what is $M(A)$, what
+is $i$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[``No junk'' and ``no noise'' from the UMP; \emph{not in the book}]\label{gap:junk}
+The book asks the reader to ``think about why'' the UMP captures the two conditions. Let $M$ be
+a monoid and $i:A\to|M|$ a function with the UMP of the free monoid on $A$.
+\begin{enumerate}[(a)]
+\item (No junk.) Let $M'\subseteq M$ be the set of all finite products of elements $i(a)$,
+including the empty product $u_M$. Show that $M'$ is a submonoid, so the inclusion $k:M'\to M$
+is a homomorphism, and $i=|k|\circ i'$ for a function $i':A\to|M'|$. Apply the UMP to $i'$ to
+get $r:M\to M'$ with $|r|\circ i=i'$, show $|k\circ r|\circ i=i$, and conclude $k\circ r=1_M$
+from uniqueness. Deduce $M'=M$.
+\item (No noise.) Show that $i$ is injective by mapping to a suitable monoid $N$. Then show that
+if $i(a_1)\cdots i(a_j)=i(a_1')\cdots i(a_k')$ in $M$, then
+$f(a_1)\cdots f(a_j)=f(a_1')\cdots f(a_k')$ in $N$ for every monoid $N$ and every function
+$f:A\to|N|$. Taking $N=A^*$ and $f$ the insertion, conclude $j=k$ and $a_l=a_l'$ for all $l$.
+\item Show that $(\N,\cdot,1)$ does not have the UMP of the free monoid on any set. (Use
+Ex.~\ref{gap:kleene}(c) and Proposition~1.10, or (b).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Proposition 1.10]\label{gap:unique}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show $|\bar i\circ\bar j|\circ i=i$. Which property of the forgetful functor
+(Ex.~\ref{gap:forgetmon}) is used in the first step, and which two equations then?
+\item Show $|1_M|\circ i=i$. State exactly the instance of the UMP of $M$ that is applied to
+conclude $\bar i\circ\bar j=1_M$: which monoid plays the role of $N$, and which function the
+role of $f$?
+\item Write out step (4). Conclude that $h=\bar j$ is an isomorphism in $\Mon$ with
+$h^{-1}=\bar i$, and that $|h|i=j$ and $|h^{-1}|j=i$.
+\item Prove the word ``unique'' in the statement: if $h':M\to N$ is any homomorphism with
+$|h'|i=j$, then $h'=\bar j$.
+\item Find the place where the proof would break down if the UMP asserted only the existence of
+$\bar f$ and not its uniqueness.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\N$ is the free monoid on one generator]\label{gap:Nfree}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Verify the UMP directly for $M=(\N,+,0)$ and $i:\{*\}\to|\N|$, $i(*)=1$: for a monoid $N$
+and an element $x=f(*)\in N$, define $\bar f(n)=x^n$ (with $x^0=u_N$), and prove that it is a
+homomorphism, extends $f$, and is the only such homomorphism.
+\item Deduce from Propositions 1.9 and 1.10 that $\{*\}^*\cong\N$, and write the isomorphism
+explicitly.
+\item Deduce that for any monoid $C$ the homomorphisms $\N\to C$ correspond bijectively to the
+elements of $C$. (This is used in Ex.~\ref{gap:test}(c).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The free monoid functor (= Exercise 11 of the book)]\label{gap:Mfunctor}
+Show that the free monoid functor
+\[
+M:\Sets\to\Mon
+\]
+exists, in two different ways:
+\begin{enumerate}[(a)]
+\item Assume the particular choice $M(X)=X^*$ and define its effect
+$M(f):M(A)\to M(B)$ on a function $f:A\to B$ to be
+\[
+M(f)(a_1\ldots a_k)=f(a_1)\ldots f(a_k),\qquad a_1,\dots,a_k\in A.
+\]
+\item Assume only the UMP of the free monoid and use it to determine $M$ on functions, showing
+the result to be a functor.
+\end{enumerate}
+Reflect on how these two approaches are related.
+
+\smallskip\noindent The book prints a solution to (a) only. For (b), suppose a monoid $M(X)$ and
+a function $i_X:X\to|M(X)|$ with the UMP have been chosen for every set $X$.
+\end{gap}
+
+\begin{gap}[$\bC(G)$ is a category]\label{gap:freecat}
+Let $G$ be a graph with edges $E$, vertices $V$, source $s$ and target $t$.
+\begin{enumerate}[(a)]
+\item A path of length $n\ge1$ is a sequence of edges. Explain why an empty path must be given
+together with a vertex, so that there is one empty path $1_v$ for each $v$, and give its domain
+and codomain. Show that $e_n\ldots e_1\circ e_m'\ldots e_1'$ is a path exactly when
+$\cod(e_m'\ldots e_1')=\dom(e_n\ldots e_1)$. Define the composites involving empty paths.
+\item Verify associativity and the unit laws. So $\bC(G)$ is a category.
+\item Let $G$ have one vertex. Show that $\bC(G)$ has one object and that its monoid of arrows
+is isomorphic to $E^*$. The book writes a path as $e_n\ldots e_1$, in the order of composition,
+and a word as $a_1\ldots a_n$; say how your isomorphism treats the order of the letters.
+\item Let $G$ have no edges. Show $\bC(G)=\Dis(V)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Underlying graphs]\label{gap:underlying}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In the diagram defining a functor as a pair $(F_0,F_1)$ there are four squares: one with
+$\circ$, one with $\cod$, one with $i$, one with $\dom$. Write the equation that each expresses
+and match it with a condition of Definition~1.2. In the square with $\circ$, the map $\circ$
+sends $(f,g)$ to $g\circ f$; check that $F_2$ maps $C_2$ into $D_2$, and say which squares are
+needed for that.
+\item Show that graphs and graph homomorphisms form a category $\Graphs$.
+\item Define $U$ on functors by $U(F)=(F_0,F_1)$. Show that $U(F)$ is a graph homomorphism
+$|\bC|\to|\bD|$ and that $U$ is a functor. Give a graph homomorphism $|\bC|\to|\bD|$ that is not
+of the form $U(F)$.
+\item Check that $i:G\to|\bC(G)|$, which takes vertices and edges to themselves (an edge being a
+path of length one), is a graph homomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The UMP of the free category (= Exercise 12 of the book)]\label{gap:umpcat}
+Verify the UMP for free categories on graphs, defined as above with arrows being sequences of
+edges. Specifically, let $\bC(G)$ be the free category on the graph $G$, so defined, and
+$i:G\to U(\bC(G))$ the graph homomorphism taking vertices and edges to themselves, regarded as
+objects and arrows in $\bC(G)$. Show that for any category $\bD$ and graph homomorphism
+$h:G\to U(\bD)$, there is a unique functor
+\[
+\bar h:\bC(G)\to\bD
+\]
+with
+\[
+U(\bar h)\circ i=h,
+\]
+where $U:\Cat\to\cat{Graph}$ is the underlying graph functor.
+
+\smallskip\noindent The book prints a solution. (The book's statement names the graph
+homomorphism $f$ and then calls it $h$; see ``Slips in the book''.) Follow the proof of
+Proposition~1.9: define $\bar h$ on objects, on empty paths and on paths $e_n\ldots e_1$; check
+that it is a functor, including the cases of composites with empty paths; check
+$U(\bar h)\circ i=h$; prove uniqueness by induction on the length of a path.
+\emph{(Not in the book:)} state and prove the analogue of Proposition~1.10 for categories: two
+categories with graph homomorphisms from $G$ into their underlying graphs, each with the UMP of
+the free category on $G$, are isomorphic in $\Cat$ by a unique isomorphism compatible with the
+two graph homomorphisms.
+\end{gap}
+
+\begin{gap}[Examples of free categories]\label{gap:freeex}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that the free category on the graph with two vertices and one edge between them has
+exactly three arrows and is isomorphic to $\cat 2$.
+\item For the graph with edges $e:A\to B$, $f:B\to A$, show that for each $n\ge1$ there is
+exactly one path of length $n$ starting at $A$ and one starting at $B$, and write them in the
+book's notation. Check the book's list $e,f,ef,fe,efe,fef,efef,\dots$ against this: in the
+notation $e_n\ldots e_1$, is $ef$ a path, and what are its domain and codomain?
+\item Let $\bD$ be the five-arrow category of Ex.~\ref{gap:finite}(c), with its arrows $f:A\to B$
+and $g:B\to A$. Apply the UMP to the graph homomorphism $h$ from the graph in (b) to $|\bD|$
+with $h(e)=f$, $h(f)=g$. Compute $\bar h$ on the paths of length at most $4$. Is $\bar h$
+injective on arrows? Surjective?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Free categories on four graphs (= Exercise 9 of the book)]\label{gap:four}
+Describe the free categories on the following graphs by determining their objects, arrows, and
+composition operations.
+\[
+\text{(a)}\quad
+\begin{tikzcd} a \arrow[r,"e"] & b \end{tikzcd}
+\qquad\qquad
+\text{(b)}\quad
+\begin{tikzcd} a \arrow[r,shift left,"e"] & b \arrow[l,shift left,"f"] \end{tikzcd}
+\]
+\[
+\text{(c)}\quad
+\begin{tikzcd}
+a \arrow[r,"e"] \arrow[dr,"g"'] & b \arrow[d,"f"] \\
+ & c
+\end{tikzcd}
+\qquad\qquad
+\text{(d)}\quad
+\begin{tikzcd}
+a \arrow[r,shift left,"e"] & b \arrow[l,shift left,"h"] \arrow[d,"f"] & d \\
+ & c \arrow[ul,"g"] &
+\end{tikzcd}
+\]
+The book prints solutions for two graphs, of the shapes of (c) and (b), with different edge
+names. In (d) the vertex $d$ has no edges, and $g$ runs from $c$ to $a$.
+\end{gap}
+
+\begin{gap}[Six arrows (= Exercise 10 of the book)]\label{gap:six}
+How many free categories on graphs are there which have exactly six arrows? Draw the graphs that
+generate these categories.
+
+\smallskip\noindent The book prints a solution. Count the identity arrows among the six, and
+count graphs up to isomorphism.
+\end{gap}
+
+%======================================================================
+\section{Foundations: large, small, and locally small (\S1.8, pp.~23--25)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:size}
+Classify each as small, or large but locally small: $\cat 3$; $\Dis(\R)$; a group $G$ regarded
+as a category; $\Sets$; $\Pos$; $\Rel$; $\Cat$; the poset category $\mathcal P(X)$ for a set
+$X$.
+\end{warmup}
+\begin{warmup}\label{wu:homs}
+Let $|X|=3$, $|Y|=2$. How many elements have $\Hom_{\Sets}(X,Y)$ and $\Hom_{\Rel}(X,Y)$? With
+$\cat 2=\{0\le1\}$ and $\cat 3=\{0\le1\le2\}$, how many elements have $\Hom_{\cat 2}(0,1)$,
+$\Hom_{\cat 2}(1,0)$ and $\Hom_{\Pos}(\cat 2,\cat 3)$?
+\end{warmup}
+\end{warmups}
+
+\begin{remark}[two questions about foundations, pp.~23--24]
+The book distinguishes (i) categorical foundations for mathematics from (ii) mathematical
+foundations for category theory. On (i): category theory can serve as a foundation, but that is
+not done here. The axioms of Definition~1.1 are not existence axioms describing a single
+universe, like the axioms of set theory; they are a \emph{definition} of a kind of structure,
+like the axioms for groups or topological spaces. The structures are assumed to exist in some
+background system such as set theory. On (ii): categories are assumed to consist of sets and
+functions in one way or another, but some categories are too big for conventional set theory.
+The Cayley representation of \S1.5 required a set of arrows. That restriction cannot be imposed
+in general, since $\Sets$ itself would then not be a category. The formal devices are in
+Mac~Lane's book.
+\end{remark}
+
+\begin{defn}{Definition 1.11 (small, large, p.~24)}
+A category $\bC$ is called \emph{small} if both the collection $C_0$ of objects of $\bC$ and
+the collection $C_1$ of arrows of $\bC$ are sets. Otherwise, $\bC$ is called \emph{large}.
+\end{defn}
+
+\begin{result}{Claim (examples of small and large categories, p.~24)}
+All finite categories are small, as is the category $\Setsfin$ of finite sets and functions,
+provided the sets are stipulated to be \emph{hereditarily finite}: built from other finite sets,
+all the way down. The categories $\Pos$, $\Groups$ and $\Sets$ are large. $\Cat$ is taken to be
+the category of all \emph{small} categories; it is itself a large category, so $\Cat$ is not an
+object of itself.
+\end{result}
+
+\begin{outline}
+No arguments are given \gapref{gap:small}.
+\end{outline}
+
+\begin{remark}[p.~24]
+Smallness does not resolve all difficulties. For large categories such as $\Groups$ and $\Sets$
+one also wants the category of all functors from one to the other (the functor category, defined
+later in the book). Conventional set theory does not provide this directly; a theory of classes
+is needed (Mac~Lane I.6). The book does not pursue this.
+\end{remark}
+
+\begin{defn}{Definition 1.12 (locally small, hom-set, p.~25)}
+A category $\bC$ is called \emph{locally small} if for all objects $X,Y$ in $\bC$, the
+collection $\Hom_\bC(X,Y)=\{f\in C_1\mid f:X\to Y\}$ is a \emph{set} (called a \emph{hom-set}).
+\end{defn}
+
+\begin{result}{Claim (examples of locally small categories, p.~25)}
+$\Sets$ is locally small, since $\Hom_{\Sets}(X,Y)=Y^X$, the set of all functions from $X$ to
+$Y$. Similarly $\Pos$, $\Top$ and $\Groups$ are locally small. Any small category is locally
+small. The book asks whether $\Cat$ is locally small.
+\end{result}
+
+\begin{outline}
+No arguments are given \gapref{gap:locally}.
+\end{outline}
+
+\begin{defn}{Warning 1.13 (p.~25)}
+Do not confuse the notions \emph{concrete} and \emph{small}. To say that a category is concrete
+is to say that its objects are (structured) sets and its arrows are (certain) functions. To say
+that a category is small is to say that the collection of all objects is a set, as is the
+collection of all arrows. The real numbers $\R$, regarded as a poset category, is small but not
+concrete. The category $\Pos$ of all posets is concrete but not small.
+\end{defn}
+
+\begin{gap}[Small and large]\label{gap:small}
+Use the standing assumption that a collection $K$ is not a set if every set $x$ can be assigned
+an element $c_x\in K$ with $c_x\neq c_y$ for $x\neq y$.
+\begin{enumerate}[(a)]
+\item A finite category is one with finitely many objects and arrows. Show that it is small.
+Show that a category is small if and only if its collection of arrows is a set (compare
+Ex.~\ref{gap:cayleycat}(e)).
+\item Show that $\Sets$ is large. Show that $\Pos$ and $\Groups$ are large by assigning to each
+set $x$ a poset and a group, different for different $x$.
+\item \emph{(not in the book)} Show that the category of \emph{all} finite sets and functions is
+large, by assigning a finite set to each set $x$. This is why the book restricts to hereditarily
+finite sets.
+\item Show that the category of small categories is large: assign a small category to each set.
+Explain the book's remark that $\Cat$ is not an object of itself.
+\item Show that the product of two small categories is small, and that the opposite, arrow and
+slice categories of a small category are small. So these constructions do not lead out of
+$\Cat$.
+\item For a graph $G$ (whose edges and vertices form sets by definition) show that $\bC(G)$ is
+small. So $\bC(G)$ is an object of $\Cat$, as the UMP on p.~23 requires.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Locally small]\label{gap:locally}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that any small category is locally small.
+\item Show that $\Pos$, $\Top$, $\Groups$ and $\Mon$ are locally small by exhibiting
+$\Hom(X,Y)$ as a subset of a set of functions. Show that $\Rel$ is locally small.
+\item (The book's question.) Is $\Cat$ locally small? Use the description of a functor between
+small categories as a pair of functions $(F_0,F_1)$.
+\item Show that if $\bC$ is locally small then so are $\bC^{\op}$, $\bC/C$, and
+$\bC\times\bD$ for $\bD$ locally small.
+\item \emph{(not in the book)} Show that a locally small category with a set of objects is
+small. Give a locally small category with one object and one with a proper class of objects.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Concrete versus small]\label{gap:concrete}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Check the two examples of Warning~1.13: in what sense are the objects of the poset
+category $\R$ not sets with structure and its arrows not functions?
+\item By Theorem~1.6 the poset category $\R$ is isomorphic to a category of sets and functions.
+Describe $\bar x$ for $x\in\R$ and the function $\bar g:\bar x\to\bar y$ for $x\le y$. How does
+this fit with Remark~1.7?
+\item Find the remaining two combinations: a category that is small and concrete, and one that
+is neither. (For the last one, look among the examples of \S1.4 for a large category whose
+arrows are not functions.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions''.
+\item p.~2: adjoint functors occur as the existential quantifier in logic and as the image
+operation in topology (adjoints are the subject of Awodey Ch.~9).
+\item p.~3: sets and functions ``can in fact be defined using category theory''. Not done in
+this chapter.
+\item p.~7 and Remark~1.7: the notion of concrete category in terms of a test object $T$;
+terminal objects and other test objects (Awodey Ch.~2, \S2.2 and after). The ``particular
+representation of the category, determined by $T$'' is promised for ``later'' with no reference.
+\item p.~10: the rich structure of the category of proofs, in connection with the
+$\lambda$-calculus; p.~11: cartesian closed categories, to which Items 10 and 11 of \S1.4 are
+related (``considered later''; no reference is given in the chapter).
+\item p.~11: denotational semantics as a functor into a category of Scott domains is an
+illustration and is not developed.
+\item p.~13: Cayley's theorem and Theorem~1.6 are given as sketches; the details are
+Ex.~\ref{gap:cayley} and \ref{gap:cayleycat} here.
+\item p.~15: $\Sets$ is dual to the category of complete, atomic Boolean algebras (``which we
+prove later''). A text search of the book finds this again only in \S7.10, where the finite case
+is treated and the general statement is made as a remark; see ``Slips in the book''.
+\item p.~17: ``more examples of slice categories soon''.
+\item p.~21: ``later on, we will have a general definition of `free'\,''.
+\item p.~23: the UMP of the free category is asserted in the text and proved in Book Ex.~12.
+\item p.~24: the functor category (``we define this later''); a theory of classes for
+constructions on large categories (Mac~Lane, \emph{Categories for the Working Mathematician},
+I.6).
+\item Book Ex.~14: the one-sorted definition of a category (Mac~Lane I.1).
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+Each of the following was checked on the page image.
+\begin{itemize}
+\item p.~21, definition of a path: ``a finite sequence of edges $e_1,\dots,e_n$ such that
+$t(e_i)=s(e_{i+1})$, for all $i=1\ldots n$''. There is no $e_{n+1}$; the condition is for
+$i=1,\dots,n-1$. The accompanying picture $v_0\to v_1\to\dots\to v_n$ shows what is meant.
+\item p.~27, Exercise~12: ``for any category $\bD$ and graph homomorphism $f:G\to U(\bD)$, there
+is a unique functor $\bar h:\bC(G)\to\bD$ with $U(\bar h)\circ i=h$''. The homomorphism is named
+$f$ and then used as $h$. Read $h:G\to U(\bD)$, as in the statement of the UMP on p.~23 and in
+the printed solution.
+\item p.~15: the duality between $\Sets$ and complete atomic Boolean algebras is announced as
+something ``we prove later''. As far as a text search of the book shows, the only later
+occurrence is the end of \S7.10, where the statement is made as a remark (``Finally, we remark
+that the duality \dots\ extends to \dots'') after the finite case. This is an unfulfilled
+forward reference, not a mathematical error. It was checked by searching the extracted text of
+the whole book, not by reading Chapter~7.
+\end{itemize}
+The following are inconsistencies of notation, not errors: $\cat{Graphs}$ (p.~21) and
+$\cat{Graph}$ (pp.~23, 28); $\cat{Groups}$ (pp.~13, 24) and $\cat{Group}$ (p.~25);
+$\Mon$, $\Pos$ in the text and $\cat{Monoids}$, $\cat{Posets}$ in Exercise~3; $\Cat$ is ``the
+category of all categories'' on p.~9 and is redefined as the category of small categories on
+p.~24. There are also misprints with no mathematical content (``compostion'' p.~9, ``fuctions''
+p.~17, ``We' write'' p.~21).
+
+Two places where the text is incomplete rather than wrong are treated as gaps: the uniqueness
+computation in Proposition~1.9 does not cover the empty word (Ex.~\ref{gap:ump}(c)), and
+Exercise~7 defines its functor on objects only (Ex.~\ref{gap:sets2}).
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Book exercise} & \textbf{Here} & \textbf{Printed solution} & \textbf{Topic} \\ \hline
+1 & \ref{gap:rel} & (a) only & $\Rel$; functors $\Sets\to\Rel$, $\Rel^{\op}\to\Rel$ \\
+2 & \ref{gap:dualities} & yes & $\bC\cong\bC^{\op}$ for $\Rel$, $\Sets$, $P(X)$ \\
+3 & \ref{gap:isos} & yes & isomorphisms in $\Sets$, $\Mon$, $\Pos$ \\
+4 & \ref{gap:special} & no & specialization preorder \\
+5 & \ref{gap:forget} & no & $U:\bC/C\to\bC$, $F:\bC/C\to\bC^{\arr}$ \\
+6 & \ref{gap:coslice} & yes & coslice from slice and $\op$ \\
+7 & \ref{gap:sets2} & no & $\Sets/2\to\Sets\times\Sets$ \\
+8 & \ref{gap:P} & no & $P$ from categories to preorders \\
+9 & \ref{gap:four} & two graphs & free categories on four graphs \\
+10 & \ref{gap:six} & yes & free categories with six arrows \\
+11 & \ref{gap:Mfunctor} & (a) only & free monoid functor \\
+12 & \ref{gap:umpcat} & yes & UMP of the free category \\
+13 & \ref{gap:cayleycat} & no & Cayley representation, Theorem~1.6 \\
+14 & \ref{gap:onesort} & no & one-sorted definition \\
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{ll}
+\textbf{Gap exercise} & \textbf{Fills} \\ \hline
+\ref{gap:assoc} & associativity and unit laws for functions (\S1.2) \\
+\ref{gap:axioms} & uniqueness of identities, unbracketed composites (not in the book) \\
+\ref{gap:restricted} & Items 1--3 of \S1.4: restricted categories of sets, $\Pos$ \\
+\ref{gap:matrices} & Item 4: matrices \\
+\ref{gap:finite} & Item 5: $\cat 2$, $\cat 3$, loops and equations \\
+\ref{gap:cat} & Item 6: functors compose, $\Cat$ \\
+\ref{gap:preorder} & Items 7, 8, 12: preorders, posets, discrete categories \\
+\ref{gap:proofs} & Item 10: identity deductions \\
+\ref{gap:monoid} & Item 13: monoids as categories, $\Mon$ \\
+\ref{gap:inverse} & Definition 1.3: uniqueness of inverses; $\Aut(X)$ closed \\
+\ref{gap:groups} & Definition 1.4; homomorphisms preserve inverses \\
+\ref{gap:cayley} & Cayley's theorem \\
+\ref{gap:test} & Remark 1.7 \\
+\ref{gap:product} & Item 1 of \S1.6: product category \\
+\ref{gap:op} & Item 2 of \S1.6: opposite category \\
+\ref{gap:arrowcat} & Item 3 of \S1.6: arrow category, $\mathbf{dom}$, $\mathbf{cod}$ \\
+\ref{gap:slice} & Item 4 of \S1.6: slices, $g_*$, $\bC/(-)$, $\bP/p$ \\
+\ref{gap:pointed} & Example 1.8 \\
+\ref{gap:kleene} & $A^*$ is a monoid \\
+\ref{gap:forgetmon} & forgetful functor $\Mon\to\Sets$ \\
+\ref{gap:ump} & Proposition 1.9 \\
+\ref{gap:junk} & no junk, no noise (not in the book) \\
+\ref{gap:unique} & Proposition 1.10 \\
+\ref{gap:Nfree} & $\N$ is free on one generator \\
+\ref{gap:freecat} & $\bC(G)$ is a category; two special cases \\
+\ref{gap:underlying} & functors as pairs of functions; $\Graphs$; $U$ \\
+\ref{gap:freeex} & examples of free categories on p.~23 \\
+\ref{gap:small} & Definition 1.11 and its examples \\
+\ref{gap:locally} & Definition 1.12 and its examples; ``is $\Cat$?'' \\
+\ref{gap:concrete} & Warning 1.13 \\
+\end{tabular}
+\end{center}
+
+\noindent Parts marked \emph{(not in the book)} go beyond Awodey's text:
+\ref{gap:assoc}(c), \ref{gap:axioms}, \ref{gap:restricted}(a), \ref{gap:rel}(d),
+\ref{gap:matrices}(c), \ref{gap:cat}(e), \ref{gap:preorder}(d) in part, \ref{gap:monoid}(e),
+\ref{gap:inverse}(b) in part and (c), \ref{gap:cayley}(e), \ref{gap:cayleycat}(d),
+\ref{gap:product}(d),(e), \ref{gap:op}(b)--(d), \ref{gap:arrowcat}(d),(e), \ref{gap:junk},
+\ref{gap:small}(c), \ref{gap:locally}(e), and the additions noted at the end of
+Ex.~\ref{gap:special}, \ref{gap:isos}, \ref{gap:forget}, \ref{gap:coslice} and
+\ref{gap:umpcat}.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}
+\item[Section 1]
+\begin{itemize}
+\item[\ref{wu:first}.] $g\circ f$: $1\mapsto q$, $2\mapsto p$, $3\mapsto q$. None of the other
+three is defined: the codomain of the first function applied is not the domain of the second.
+\item[\ref{wu:typing}.] Defined: $g\circ f:A\to C$; $h\circ g\circ f:A\to A$; $k\circ f:A\to B$;
+$g\circ k:B\to C$; $k\circ k:B\to B$; $f\circ h:C\to B$; $g\circ f\circ h:C\to C$. Not defined:
+$f\circ g$, $f\circ k$.
+\end{itemize}
+\item[Section 2]
+\begin{itemize}
+\item[\ref{wu:mod3}.] $g\circ f$: $0\mapsto0$, $1\mapsto2$, $2\mapsto0$. $f\circ g$:
+$0\mapsto1$, $1\mapsto1$, $2\mapsto0$. Not equal.
+\item[\ref{wu:count}.] $2^3=8$; $3^2=9$; one (the empty function); none; one.
+\item[\ref{wu:real}.] Both are $x\mapsto2(x^2+1)$. $(g\circ f)(x)=x^2+1$,
+$(f\circ g)(x)=(x+1)^2$.
+\end{itemize}
+\item[Section 3]
+\begin{itemize}
+\item[\ref{wu:paren}.] Five: $((kh)g)f$, $(k(hg))f$, $k((hg)f)$, $k(h(gf))$, $(kh)(gf)$.
+Associativity applied to the arrows $f$, $g$, $kh$ gives $((kh)g)f=(kh)(gf)$; applied to $gf$,
+$h$, $k$ it gives $(kh)(gf)=k(h(gf))$.
+\item[\ref{wu:units}.] $g\circ f:A\to C$. $1_C\circ g=g$ (the law $1_B\circ f=f$ applied to
+$g$); $f\circ1_A=f$, used twice.
+\item[\ref{wu:loops}.] $f\circ g:B\to B$; $g\circ f:A\to A$; $g\circ f\circ g\circ f:A\to A$;
+$f\circ f$ is defined only if $A=B$.
+\end{itemize}
+\item[Section 4]
+\begin{itemize}
+\item[\ref{wu:rel}.] $S\circ R=\{(1,x),(1,y),(2,y)\}$. In $\Rel$: $2^4=16$ arrows. In $\Sets$:
+$2^2=4$.
+\item[\ref{wu:three}.] Six arrows: $1_*$, $1_\star$, $1_\bullet$, $f$, $g$, $h$. The only
+composable pair of non-identity arrows is $(f,g)$, with $g\circ f=h$.
+\item[\ref{wu:div}.] $18$ arrows (the pairs $a\mid b$: $6+4+3+2+2+1$), of which $6$ are
+identities.
+\item[\ref{wu:monotone}.] $3$ (the two constants and the identity); $3$; $6$ (the pairs
+$a\le b$ in $\{0,1,2\}$).
+\item[\ref{wu:z3}.] One object, three arrows; the identity arrow is $0$; $2\circ2=2+2=1$. Three
+homomorphisms: $h(n)=n\cdot h(1)$ with $h(1)\in\Z/3$ arbitrary.
+\item[\ref{wu:matrix}.] $FG$ is defined ($2\times3$ times $3\times1$); $GF$ is not. The
+composite $G\circ F$ is $FG=\bigl(\begin{smallmatrix}7\\5\end{smallmatrix}\bigr)$.
+\item[\ref{wu:sierp}.] $a\le b$, and not $b\le a$ (the open set $\{b\}$ contains $b$ but not
+$a$); also $a\le a$, $b\le b$. $\mathcal O(X)=\{\emptyset,\{b\},X\}$, a chain; as a category it
+has $6$ arrows and is isomorphic to $\cat 3$.
+\item[\ref{wu:dis}.] $3$ arrows. $3^2=9$ functors.
+\end{itemize}
+\item[Section 5]
+\begin{itemize}
+\item[\ref{wu:inv}.] $f^{-1}$: $a\mapsto3$, $b\mapsto1$, $c\mapsto2$. For example
+$f^{-1}(f(1))=f^{-1}(b)=1$ and $f(f^{-1}(a))=f(3)=a$.
+\item[\ref{wu:preiso}.] Exactly when also $b\le a$. In a poset category only the identity
+arrows are isomorphisms.
+\item[\ref{wu:units6}.] In $(\Z/6,\cdot,1)$: $1$ and $5$. In $(\N,+,0)$: only $0$.
+\item[\ref{wu:cayz3}.] $\bar0$: $0,1,2\mapsto0,1,2$. $\bar1$: $0,1,2\mapsto1,2,0$. $\bar2$:
+$0,1,2\mapsto2,0,1$. $j(\bar2)=\bar2(0)=2$. $\bar1(\bar2(h))=1+2+h=h$, so
+$\bar1\circ\bar2=\bar0$.
+\item[\ref{wu:cay3}.] $\bar*=\{1_*\}$, $\bar\star=\{1_\star,f\}$,
+$\bar\bullet=\{1_\bullet,g,h\}$. $\bar f:1_*\mapsto f$. $\bar g:1_\star\mapsto g$,
+$f\mapsto h$. $\bar h:1_*\mapsto h$.
+\end{itemize}
+\item[Section 6]
+\begin{itemize}
+\item[\ref{wu:prod22}.] $4$ objects and $3\cdot3=9$ arrows: four identities, the four sides of
+a square, and its diagonal $(0,0)\to(1,1)$, which is the composite along either pair of sides.
+\item[\ref{wu:op3}.] $f^*:\star^*\to *^*$, $g^*:\bullet^*\to\star^*$, $h^*:\bullet^*\to *^*$;
+$f^*\circ g^*=(g\circ f)^*=h^*$.
+\item[\ref{wu:setsop}.] $2$ (functions $\{1\}\to\{1,2\}$); $1$ (functions $\{1,2\}\to\{1\}$);
+$0$ (functions $\{1\}\to\emptyset$).
+\item[\ref{wu:arrow2}.] Objects: $1_0$, $u$, $1_1$. Arrows: the identities $(1_0,1_0)$,
+$(1_0,1_1)$ on $u$, $(1_1,1_1)$, and $(1_0,u):1_0\to u$, $(u,1_1):u\to1_1$, $(u,u):1_0\to1_1$.
+Six arrows; $\cat 2^{\arr}\cong\cat 3$.
+\item[\ref{wu:slice3}.] $\cat 3/\bullet$: objects $h,g,1_\bullet$; non-identity arrows
+$f:h\to g$, $g:g\to1_\bullet$, $h:h\to1_\bullet$; it is isomorphic to $\cat 3$.
+$\cat 3/\star$: objects $f,1_\star$, one non-identity arrow $f:f\to1_\star$; isomorphic to
+$\cat 2$. $\star/\cat 3$: objects $1_\star,g$, one non-identity arrow $g:1_\star\to g$;
+isomorphic to $\cat 2$.
+\item[\ref{wu:slicesets}.] $f\to f'$: one ($1,2\mapsto4$, $3\mapsto5$). $f'\to f$: two
+($4\mapsto1$ or $2$, $5\mapsto3$).
+\item[\ref{wu:pointed}.] $2^2=4$ ($1\mapsto a$ is forced; $2$ and $3$ are free).
+\end{itemize}
+\item[Section 7]
+\begin{itemize}
+\item[\ref{wu:words}.] $\ew$, $a$, $b$, $aa$, $ab$, $ba$, $bb$. There are $2^n$ words of length
+$n$. $ab*ba=abba$; $\ew*ab=ab$.
+\item[\ref{wu:fbar}.] Addition: $\bar f(abba)=2+3+3+2=10$, $\bar f(\ew)=0$. Multiplication:
+$\bar f(abba)=36$, $\bar f(\ew)=1$.
+\item[\ref{wu:length}.] The constant function $f(a)=1$.
+\item[\ref{wu:paths}.] Twelve arrows. Identities $1_A,1_B,1_C,1_D$. Length one: $z:A\to B$,
+$x:C\to A$, $y:D\to B$, $u:A\to D$. Length two: $zx:C\to B$, $ux:C\to D$, $yu:A\to B$. Length
+three: $yux:C\to B$. Two arrows $A\to B$ ($z$ and $yu$) and two arrows $C\to B$ ($zx$ and
+$yux$).
+\item[\ref{wu:alternate}.] $efe:A\to B$ and $fef:B\to A$. $ee$ is not a path, since
+$t(e)=B\neq A=s(e)$. Two arrows of each length $n\ge1$, one starting at $A$ and one at $B$.
+\item[\ref{wu:graphhom}.] $4$ (one for each edge of $G$, which determines the images of both
+vertices). $4$ (one for each vertex).
+\item[\ref{wu:c2}.] $|C_0|=3$, $|C_1|=6$, $|C_2|=10$: for each object count (arrows
+into it) $\times$ (arrows out of it), which gives $1\cdot3+2\cdot2+3\cdot1$.
+\end{itemize}
+\item[Section 8]
+\begin{itemize}
+\item[\ref{wu:size}.] Small: $\cat 3$, $\Dis(\R)$, $G$, $\mathcal P(X)$. Large but locally
+small: $\Sets$, $\Pos$, $\Rel$, $\Cat$.
+\item[\ref{wu:homs}.] $2^3=8$; $2^{6}=64$; $1$; $0$; $6$.
+\end{itemize}
+\end{description}
+
+\end{document}

@@ -1,0 +1,2303 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz-cd}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cC}{\mathbf{C}}
+\newcommand{\cD}{\mathbf{D}}
+\newcommand{\cX}{\mathbf{X}}
+\newcommand{\Sets}{\mathbf{Sets}}
+\newcommand{\Mon}{\mathbf{Mon}}
+\newcommand{\Pos}{\mathbf{Pos}}
+\newcommand{\Top}{\mathbf{Top}}
+\newcommand{\Cat}{\mathbf{Cat}}
+\newcommand{\Grp}{\mathbf{Groups}}
+\newcommand{\Rings}{\mathbf{Rings}}
+\newcommand{\BA}{\mathbf{BA}}
+\newcommand{\Rel}{\mathbf{Rel}}
+\newcommand{\Graphs}{\mathbf{Graphs}}
+\newcommand{\Cl}{\mathbf{C}(\lambda)}
+\newcommand{\two}{\mathbf{2}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\zero}{\mathbf{0}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\pair}[1]{\langle #1\rangle}
+\newcommand{\mono}{\rightarrowtail}
+\newcommand{\epi}{\twoheadrightarrow}
+\newcommand{\fst}{\operatorname{fst}}
+\newcommand{\snd}{\operatorname{snd}}
+\newcommand{\lam}[1]{\lambda #1.\,}
+\DeclareMathOperator{\Hom}{Hom}
+\newcommand{\Pow}{\mathcal{P}}
+\newcommand{\Op}{\mathcal{O}}
+
+% Awodey numbers his items (Definition 2.1, ...); the tag of each item carries the book's number.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+\newenvironment{warmupsfor}[1]{\subsection*{Warm-ups for #1}\noindent\textit{Mechanical drills, a minute or two each. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Awodey, \emph{Category Theory} (2nd ed., Oxford 2010), Chapter 2\\[2pt]
+\large Abstract structures\\[2pt]
+\normalsize Every definition and claim, with warm-up drills and exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~2 of Awodey (pp.~29--52) gives the first ``abstract characterizations'': properties of
+objects and arrows stated only in terms of other objects and arrows. They are monos and epis,
+sections and retractions, initial and terminal objects, generalized elements, and products, the
+last by a universal mapping property (UMP). Section $k$ of these notes is the book's \S2.$k$,
+for $k=1,\dots,7$. Every definition, proposition, corollary, example and substantive remark of the
+book is stated, in the book's order. The book numbers its items in one sequence, from
+Definition~2.1 to Corollary~2.22, and these notes keep those numbers, so that
+``Proposition~2.17'' here is Proposition~2.17 of the book. Claims that the book makes in running
+text without a number get a descriptive tag and a page, such as ``Claim (epis in $\Sets$;
+p.~31)''.
+
+After each result you get the book's proof as an outline. Every step that the book skips,
+asserts, calls clear, or leaves to the reader is marked like \gapref{gap:prop22} and points to a
+numbered \emph{gap exercise} of the same section. Doing every gap exercise of a section gives
+complete proofs of that section's claims from earlier material and the standing assumptions
+below.
+
+\emph{Two numberings.} Gap exercises are numbered by section, so Exercise~4.3 of these notes
+belongs to \S2.4. The book's own exercises (\S2.8) are numbered 1 to 18. To keep the two apart, a
+book exercise is always called ``Exercise~$n$ \emph{of the book}'' or ``Book Ex.~$n$'', and a
+reference in bold brackets such as \gapref{gap:prop22} always means a gap exercise of these
+notes. All 18 book exercises appear, each stated in full in the section it belongs to and marked
+``(= Exercise~$n$ of the book)''. The book prints solutions to nine of them, namely
+1, 4, 5, 6, 9, 10, 11, 13 and 17; this is noted at each one and in the index. The solutions are
+not reproduced. Try each exercise cold first.
+
+Each section opens with \emph{warm-ups}: short drills that need only that section's definitions
+(Warm-up~4.2 belongs to \S2.4). Read the definitions of the section, then do the warm-ups, then
+the rest. Answers to the warm-ups, and only to those, are in the last section. Parts marked
+\emph{(not in the book)} are additions: either a fact needed to make an exercise work, or an
+extra drill on a technique of the chapter.
+
+\subsection*{Standing assumptions}
+The chapter takes Awodey Ch.~1 as known. In particular it uses the following.
+\begin{itemize}
+\item \textbf{Categories and functors} (Awodey \S1.3--1.4, Definitions~1.1 and~1.2). Composition
+is written $g\circ f$ or $gf$, and the identity of $A$ is $1_A$. A functor preserves domains,
+codomains, identities and composites.
+\item \textbf{The standing examples} (Awodey \S1.4). $\Sets$; $\Pos$ (posets and monotone maps);
+$\Mon$ (monoids and homomorphisms); $\Grp$; $\Top$ (spaces and continuous maps); $\Rel$ (sets and
+relations, Awodey \S1.4 and Ch.~1, Exercise~1); $\Graphs$ (a directed graph is a pair of sets
+$E,V$ with functions $s,t:E\to V$, and a homomorphism is a pair of functions $h_E,h_V$ with
+$s\,h_E=h_V\,s$ and $t\,h_E=h_V\,t$; Awodey \S1.7); $\Cat$ (small categories and functors). A
+poset is a category with at most one arrow $p\to q$, which exists iff $p\le q$. A monoid is a
+category with one object. The finite categories $\zero$, $\one$ and $\two=\{0\le1\}$. The
+category of proofs of a deductive system (Awodey \S1.4, example~10).
+\item \textbf{Isomorphisms} (Awodey \S1.5, Definition~1.3). $f:A\to B$ is an isomorphism if there
+is $g:B\to A$ with $gf=1_A$ and $fg=1_B$. Write $A\cong B$.
+\item \textbf{Constructions} (Awodey \S1.6). The product category $\cC\times\cD$ with its two
+projection functors; the opposite category $\cC^{\op}$; the slice category $\cC/C$, whose objects
+are arrows $f:X\to C$ and whose arrows $a:(X,f)\to(X',f')$ are arrows $a:X\to X'$ of $\cC$ with
+$f'a=f$; the coslice category $C/\cC$.
+\item \textbf{Free monoids} (Awodey \S1.7). The forgetful functor $\Mon\to\Sets$ is written
+$|{-}|$ or $U$. The free monoid $M(A)$ on a set $A$ comes with a function $i:A\to|M(A)|$ and has
+the UMP: for every monoid $N$ and function $f:A\to|N|$ there is a unique homomorphism
+$\bar f:M(A)\to N$ with $|\bar f|\circ i=f$. The UMP determines $M(A)$ up to isomorphism
+(Proposition~1.10), and $M(1)\cong\N=(\N,+,0)$ with $i(*)=1$.
+\item \textbf{Size} (Awodey \S1.8, Definitions~1.11 and~1.12). Small and locally small categories.
+\item \textbf{Outside category theory.} Elementary set theory including the axiom of choice;
+groups, rings (commutative with unit, homomorphisms preserve $1$), vector spaces; for
+\S2.5, example~5, the product topology. Nothing about type theory is assumed in \S2.5, example~6:
+the calculus is defined there.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF. The extraction loses primes, $\neq$,
+angle brackets and all diagrams, so every statement and every diagram was restored from the page
+images. The PDF page is the book page $+17$.
+\begin{itemize}
+\item The diagrams are redrawn with the book's conventions: $\mono$ for a monomorphism, $\epi$
+for an epimorphism, a dotted arrow for an arrow whose existence is being asserted.
+\item The book writes $\pair{a,b}$ both for an ordered pair of elements and for the arrow
+$X\to A\times B$ determined by a pair of arrows. In \S2.5, example~6, it writes $\pair{a,b}$ for
+the pairing \emph{term} and $(a,b)$ for the pairing \emph{arrow} of the category of types. The
+notes follow the book in both places.
+\item Three misprints and two imprecise statements were found and checked on the page images.
+They are corrected where they occur and listed under ``Slips in the book'' near the end.
+\item The printed solutions were used only to mark which exercises have one.
+\end{itemize}
+
+%======================================================================
+\section{Epis and monos (\S2.1, pp.~29--33)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:setsclass}
+In $\Sets$, decide for each function whether it is monic, epic, split monic, split epic, an
+isomorphism. (a) $\emptyset\to\{1\}$. (b) $\emptyset\to\emptyset$. (c) $\{1,2\}\to\{1\}$.
+(d) $\N\to\N$, $n\mapsto 2n$. (e) $\N\to\N$, $n\mapsto\lfloor n/2\rfloor$.
+\end{warmup}
+\begin{warmup}\label{wu:witness}
+Let $f:\{1,2,3\}\to\{a,b\}$ with $f(1)=f(2)=a$, $f(3)=b$. Give $g\neq h:\{*\}\to\{1,2,3\}$ with
+$fg=fh$. List all sections of $f$. How many retractions does the inclusion
+$\{1,2\}\to\{1,2,3\}$ have?
+\end{warmup}
+\begin{warmup}\label{wu:posetsplit}
+In the poset $(\N,\le)$ regarded as a category, which arrows are split monos? Which are
+isomorphisms?
+\end{warmup}
+\begin{warmup}\label{wu:monoidcat}
+Regard a monoid as a category with one object. Which arrows are monic, epic, isomorphisms
+(a) in $(\N,+,0)$; (b) in the multiplicative monoid $(\Z/6,\cdot,1)$?
+\end{warmup}
+\begin{warmup}\label{wu:nz2}
+In $\Mon$, let $e:(\N,+,0)\to(\Z/2,+,0)$ be reduction mod $2$. Is $e$ epic? Is it split epic? Is
+it monic? (You may use that a homomorphism is determined by its underlying function.)
+\end{warmup}
+\begin{warmup}\label{wu:topid}
+Let $D$ be the set $\{0,1\}$ with the discrete topology and $I$ the same set with the indiscrete
+topology. The identity function is a continuous map $i:D\to I$. Is $i$ monic, epic, an
+isomorphism in $\Top$?
+\end{warmup}
+\end{warmups}
+
+Recall that a function $f:A\to B$ between sets is \emph{injective} if $f(a)=f(a')$ implies
+$a=a'$ for all $a,a'\in A$, and \emph{surjective} if for every $b\in B$ there is some $a\in A$
+with $f(a)=b$.
+
+\begin{defn}{Definition 2.1 (monomorphism, epimorphism; p.~29)}
+In any category $\cC$, an arrow $f:A\to B$ is called a
+\begin{itemize}
+\item \emph{monomorphism} if, given any $g,h:C\to A$, $fg=fh$ implies $g=h$;
+\[\begin{tikzcd}
+C \arrow[r, shift left, "g"] \arrow[r, shift right, "h"'] & A \arrow[r, "f"] & B
+\end{tikzcd}\]
+\item \emph{epimorphism} if, given any $i,j:B\to D$, $if=jf$ implies $i=j$.
+\[\begin{tikzcd}
+A \arrow[r, "f"] & B \arrow[r, shift left, "i"] \arrow[r, shift right, "j"'] & D
+\end{tikzcd}\]
+\end{itemize}
+One writes $f:A\mono B$ if $f$ is a monomorphism and $f:A\epi B$ if $f$ is an epimorphism.
+``Monic'' and ``mono'' mean monomorphism; ``epic'' and ``epi'' mean epimorphism.
+\end{defn}
+
+\begin{result}{Proposition 2.2 (p.~30)}
+A function $f:A\to B$ between sets is monic just in case it is injective.
+\end{result}
+
+\begin{outline}
+(1) Let $f$ be monic and $a\neq a'$ in $A$. Take a one-element set $\{x\}$ and the functions
+$\bar a,\bar a':\{x\}\to A$ with $\bar a(x)=a$, $\bar a'(x)=a'$. (2) Since $\bar a\neq\bar a'$
+and $f$ is monic, $f\bar a\neq f\bar a'$. (3) Hence $f(a)=(f\bar a)(x)\neq(f\bar a')(x)=f(a')$,
+so $f$ is injective \gapref{gap:prop22}(a). (4) Conversely let $f$ be injective and $g\neq
+h:C\to A$. Then $g(c)\neq h(c)$ for some $c\in C$, so $f(g(c))\neq f(h(c))$, whence $fg\neq fh$
+\gapref{gap:prop22}(b).
+\end{outline}
+
+\begin{defn}{Example 2.3 (monos of monoids; p.~30)}
+In many categories of ``structured sets'' the monos are exactly the injective homomorphisms.
+Precisely: a homomorphism $h:M\to N$ of monoids is monic just if the underlying function
+$|h|:|M|\to|N|$ is monic, that is, injective by Proposition~2.2.
+\[\begin{tikzcd}
+M(1) \arrow[r, shift left, "\bar x"] \arrow[r, shift right, "\bar y"'] & M \arrow[r, "h"] & N
+\end{tikzcd}
+\qquad\qquad
+\begin{tikzcd}
+1 \arrow[r, shift left, "x"] \arrow[r, shift right, "y"'] & {|M|} \arrow[r, "|h|"] & {|N|}
+\end{tikzcd}\]
+\end{defn}
+
+\begin{outline}
+(1) Let $h$ be monic and take two different ``elements'' $x,y:1\to|M|$, where $1=\{*\}$. (2) By
+the UMP of the free monoid $M(1)$ there are distinct corresponding homomorphisms $\bar x,\bar
+y:M(1)\to M$ \gapref{gap:ex23}(a). (3) Since $h$ is monic, the composites $h\bar x,h\bar
+y:M(1)\to N$ are distinct. (4) Thus the corresponding elements $hx,hy:1\to|N|$ are distinct,
+again by the UMP of $M(1)$ \gapref{gap:ex23}(b),(c). (5) Conversely, let $|h|$ be monic and
+$f\neq g:X\to M$ homomorphisms. Then $|f|\neq|g|$, so $|h|\circ|f|\neq|h|\circ|g|$, and since
+$|h\circ f|=|h|\circ|f|\neq|h|\circ|g|=|h\circ g|$ we get $h\circ f\neq h\circ g$
+\gapref{gap:ex23}(d).
+\end{outline}
+
+\begin{remark}[after Example 2.3, p.~30]
+The book adds: ``A completely analogous situation holds, for example, for groups, rings, vector
+spaces, and posets. We shall see that this fact follows from the presence, in each of these
+categories, of certain objects like the free monoid $M(1)$.'' Two of these cases, and $\Top$,
+are Ex.~\ref{gap:ex23}(e),(f). The general statement is deferred by the book.
+\end{remark}
+
+\begin{defn}{Example 2.4 (p.~30)}
+In a poset $\mathbf{P}$, every arrow $p\le q$ is both monic and epic. The book asks ``Why?''
+\gapref{gap:bookex2}.
+\end{defn}
+
+\begin{result}{Claim (epis in $\Sets$; p.~31)}
+The epis in $\Sets$ are exactly the surjective functions. The book leaves this as an exercise
+\gapref{gap:bookex1}. In many other familiar categories the epis are not just the surjective
+homomorphisms (Example~2.5).
+\end{result}
+
+\begin{defn}{Example 2.5 (an epi of monoids that is not surjective; p.~31)}
+In $\Mon$ the inclusion $\N\mono\Z$ of the additive monoid $(\N,+,0)$ into the additive monoid
+$(\Z,+,0)$ is a monic homomorphism. It is also epic in $\Mon$: given monoid homomorphisms
+$f,g:(\Z,+,0)\to(M,*,u)$ whose restrictions to $\N$ are equal, $f|_{\N}=g|_{\N}$, one has $f=g$.
+\end{defn}
+
+\begin{outline}
+(1) For $n\ge1$, $f(-n)=f((-1)+\dots+(-1))=f(-1)*\dots*f(-1)$ with $n$ factors, and similarly for
+$g$. So it suffices to show $f(-1)=g(-1)$ \gapref{gap:ex25}(b). (2) Compute
+\begin{align*}
+f(-1)&=f(-1)*u=f(-1)*g(0)=f(-1)*g(1-1)=f(-1)*g(1)*g(-1)\\
+&=f(-1)*f(1)*g(-1)=f(-1+1)*g(-1)=f(0)*g(-1)=u*g(-1)=g(-1).
+\end{align*}
+Each equality is justified in \gapref{gap:ex25}(c). (3) That the inclusion is monic follows from
+Example~2.3 \gapref{gap:ex25}(a).
+\end{outline}
+
+\begin{remark}[cancellation, p.~31]
+From an algebraic point of view, a morphism $e$ is epic if and only if $e$ cancels on the right:
+$xe=ye$ implies $x=y$. Dually, $m$ is monic if and only if $m$ cancels on the left: $mx=my$
+implies $x=y$. This is Definition~2.1 restated.
+\end{remark}
+
+\begin{result}{Proposition 2.6 (p.~31)}
+Every iso is both monic and epic.
+\end{result}
+
+\begin{outline}
+Consider the diagram
+\[\begin{tikzcd}
+A \arrow[r, shift left, "x"] \arrow[r, shift right, "y"'] & B \arrow[r, "m"] \arrow[dr, "1"'] & C \arrow[d, "e"] & \\
+ & & B \arrow[r, shift left] \arrow[r, shift right] & D
+\end{tikzcd}\]
+(1) If $m$ is an isomorphism with inverse $e$, then $mx=my$ implies $x=emx=emy=y$, so $m$ is
+monic. (2) ``Similarly'' $e$ cancels on the right and thus is epic \gapref{gap:prop26}(a). The
+book stops here; why this proves the proposition for one and the same iso is
+\gapref{gap:prop26}(b).
+\end{outline}
+
+\begin{remark}[mono-epis, p.~32]
+In $\Sets$ the converse of Proposition~2.6 also holds: every mono-epi is iso
+\gapref{gap:bookex1}. This is not true in general, as the inclusion $\N\mono\Z$ in $\Mon$ shows
+\gapref{gap:ex25}(d).
+\end{remark}
+
+\subsection*{Sections and retractions (\S2.1.1, pp.~32--33)}
+
+\begin{result}{Claim (one-sided inverses; p.~32)}
+If an arrow $f:A\to B$ has a left inverse $g:B\to A$, $gf=1_A$, then $f$ is monic and $g$ is
+epic, ``by the same argument'' as Proposition~2.6 \gapref{gap:prop26}(c).
+\end{result}
+
+\begin{defn}{Definition 2.7 (split mono, split epi, section, retraction, retract; p.~32)}
+A \emph{split} mono (epi) is an arrow with a left (right) inverse. Given arrows $e:X\to A$ and
+$s:A\to X$ such that $es=1_A$, the arrow $s$ is called a \emph{section} or \emph{splitting} of
+$e$, and the arrow $e$ is called a \emph{retraction} of $s$. The object $A$ is called a
+\emph{retract} of $X$.
+\end{defn}
+
+\begin{result}{Claim (functors and split arrows; p.~32)}
+Since functors preserve identities, they also preserve split epis and split monos
+\gapref{gap:prop26}(d). By contrast, the forgetful functor $\Mon\to\Sets$ does not preserve the
+epi $\N\to\Z$ of Example~2.5 \gapref{gap:prop26}(e).
+\end{result}
+
+\begin{defn}{Example 2.8 (splitting in $\Sets$ and the axiom of choice; p.~32)}
+In $\Sets$, every mono splits except those of the form $\emptyset\mono A$ with $A$ nonempty.
+(The book omits ``with $A$ nonempty''; see ``Slips in the book''.) The condition that
+\emph{every epi splits} is the categorical version of the axiom of choice.
+\end{defn}
+
+\begin{outline}
+(1) The claim about monos is asserted \gapref{gap:ex28}(a),(b). (2) Let $e:E\epi X$ be an epi.
+The sets $E_x=e^{-1}\{x\}$, $x\in X$, form a family of nonempty sets, and a choice function for
+$(E_x)_{x\in X}$ is exactly a splitting of $e$, that is, a function $s:X\to E$ with $es=1_X$,
+since this means $s(x)\in E_x$ for all $x$ \gapref{gap:ex28}(c). (3) Conversely, given a family
+of nonempty sets $(E_x)_{x\in X}$, take $E=\{(x,y)\mid x\in X,\ y\in E_x\}$ and define the epi
+$e:E\epi X$ by $(x,y)\mapsto x$. A splitting $s$ of $e$ determines a choice function for the
+family \gapref{gap:ex28}(d).
+\end{outline}
+
+\begin{remark}[families as arrows, p.~33]
+The book notes that representing a ``family of objects'' $(E_x)_{x\in X}$ by a single arrow
+$e:E\to X$ with ``fibers'' $e^{-1}(x)$ has much wider application and is taken up in Awodey
+\S7.10.
+\end{remark}
+
+\begin{defn}{Definition (projective object; p.~33)}
+An object $P$ is \emph{projective} if for any epi $e:E\epi X$ and arrow $f:P\to X$ there is some
+(not necessarily unique) arrow $\bar f:P\to E$ such that $e\circ\bar f=f$. One says that $f$
+\emph{lifts across} $e$.
+\[\begin{tikzcd}
+ & E \arrow[d, two heads, "e"] \\
+P \arrow[r, "f"'] \arrow[ur, dotted, "\bar f"] & X
+\end{tikzcd}\]
+\end{defn}
+
+\begin{result}{Claims (projectives; p.~33)}
+\begin{enumerate}[(i),nosep]
+\item Any epi into a projective object splits \gapref{gap:proj}(a).
+\item The axiom of choice implies that all sets are projective \gapref{gap:bookex8}.
+\item In any category, any retract of a projective object is projective
+\gapref{gap:bookex7}.
+\item Free objects in many, but not all, categories of algebras are then also projective. The
+book gives no argument and no reference for (iv); see ``Claims proved elsewhere''.
+\end{enumerate}
+\end{result}
+
+\subsection*{Gap exercises for \S2.1}
+
+\begin{gap}[Auditing Proposition 2.2]\label{gap:prop22}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Step (2) of the outline uses the contrapositive of Definition~2.1. State it. Then rewrite
+steps (1)--(3) as a direct proof: assume $f(a)=f(a')$ and deduce $a=a'$.
+\item Rewrite step (4) as a direct proof: assume $f$ injective and $fg=fh$, and deduce $g=h$.
+\item The proof of (1)--(3) uses the test object $\{x\}$ only. Conclude that a function $f$ is
+monic in $\Sets$ iff $f\bar a=f\bar a'$ implies $\bar a=\bar a'$ for all $\bar a,\bar
+a':1\to A$.
+\item Check Proposition~2.2 directly when $A=\emptyset$: show from Definition~2.1 that
+$\emptyset\to B$ is monic. (Which sets $C$ admit a function $C\to\emptyset$?)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Epis in $\Sets$ (= Exercise 1 of the book; solution printed)]\label{gap:bookex1}
+Show that a function between sets is an epimorphism if and only if it is surjective. Conclude
+that the isos in $\Sets$ are exactly the epi-monos.
+
+\noindent\emph{Parts.}
+\begin{enumerate}[(a)]
+\item Let $f:A\to B$ be surjective and $if=jf$. Show $i=j$.
+\item Let $f$ be not surjective, and $b\in B$ not in the image. Construct two different functions
+$i,j:B\to\{0,1\}$ with $if=jf$.
+\item Show that a bijective function has a two-sided inverse in $\Sets$. With Proposition~2.2,
+Proposition~2.6 and (a), (b), conclude that the isos are exactly the epi-monos.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Example 2.3]\label{gap:ex23}
+Let $i:1\to|M(1)|$ be the function that comes with the free monoid on $1=\{*\}$.
+\begin{enumerate}[(a)]
+\item For a monoid $M$, show that $x\mapsto\bar x$ is a bijection from the set of functions
+$1\to|M|$ to the set of homomorphisms $M(1)\to M$, with inverse $k\mapsto|k|\circ i$. In
+particular $x\neq y$ implies $\bar x\neq\bar y$.
+\item Let $h:M\to N$ be a homomorphism and $x:1\to|M|$. Show that $h\circ\bar x=\overline{|h|\circ
+x}$. (Both are homomorphisms $M(1)\to N$. Compare their underlying functions composed with $i$
+and use uniqueness in the UMP.) This is what the book means by ``the corresponding elements
+$hx,hy$''.
+\item Combine (a) and (b) to complete steps (1)--(4): if $h$ is monic then $|h|$ is injective.
+\item In step (5), where is it used that $|{-}|$ is a functor? Where is it used that two
+homomorphisms with the same underlying function are equal?
+\item Carry out the same argument in $\Pos$ and in $\Top$, with the one-point poset (space) in
+place of $M(1)$: a monotone (continuous) map is monic iff it is injective. Which property of the
+one-point object replaces the UMP of $M(1)$?
+\item Carry out the same argument in $\Grp$ with $\Z$ in place of $M(1)$. \emph{(Not in the
+book: you need that for every group $G$ and $g\in G$ there is a unique homomorphism $\Z\to G$
+with $1\mapsto g$. Check this directly.)}
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Arrows of a poset (= Exercise 2 of the book)]\label{gap:bookex2}
+Show that in a poset category, all arrows are both monic and epic. (How many arrows $C\to A$ are
+there?) Then answer: which arrows of a poset are isomorphisms, and which are split monos?
+Conclude that in a poset with at least one strict inequality $p<q$, mono and epi together do not
+imply iso.
+\end{gap}
+
+\begin{gap}[Filling in Example 2.5]\label{gap:ex25}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that the inclusion $\N\to\Z$ is a monoid homomorphism and, by Example~2.3, monic.
+\item Let $f:(\Z,+,0)\to(M,*,u)$ be a monoid homomorphism. Show $f(-n)=f(-1)^n$ for $n\ge0$, where
+the power is taken in $M$. Deduce: if $f,g$ agree on $\N$ and $f(-1)=g(-1)$, then $f=g$.
+\item Justify each of the nine equalities of step (2). Exactly one of them uses the hypothesis
+$f|_{\N}=g|_{\N}$. Which?
+\item Conclude that the inclusion is epic and monic but not surjective. Show it is not an
+isomorphism in $\Mon$. (Use Ex.~\ref{gap:prop26}(d): an iso of monoids has a bijective underlying
+function.)
+\item \emph{(Not in the book.)} The same computation works elsewhere. Show that the inclusion
+$\Z\to\Q$ is epic in $\Rings$: if ring homomorphisms $f,g:\Q\to R$ agree on $\Z$, compute
+$f(1/n)=f(1/n)\,g(n)\,g(1/n)$ and finish. Show that it is also monic and not an isomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Inverses are unique (= Exercise 3 of the book)]\label{gap:bookex3}
+If an arrow $f:A\to B$ has inverses $g,g':B\to A$ (i.e., $g\circ f=1_A$ and $f\circ g=1_B$, and
+similarly for $g'$), then $g=g'$.
+
+\noindent\emph{Addition (not in the book).} Show more: if $g$ is a left inverse of $f$ and $g'$
+is a right inverse of $f$, then $g=g'$, and $f$ is an isomorphism.
+\end{gap}
+
+\begin{gap}[Filling in Proposition 2.6 and the claims of \S2.1.1]\label{gap:prop26}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write out the ``similarly'' of step (2): if $e$ has inverse $m$ and $ie=je$ for $i,j:B\to
+D$, then $i=j$.
+\item The outline shows that $m$ is monic and that its inverse $e$ is epic. Explain why this
+proves that every iso is both.
+\item Let $gf=1_A$. Show that $f$ is monic and $g$ is epic. Which half of the proof of
+Proposition~2.6 does each statement repeat?
+\item Let $F:\cC\to\cD$ be a functor. Show that if $es=1_A$ in $\cC$ then $F(e)F(s)=1_{FA}$.
+Conclude that $F$ preserves split monos, split epis and isomorphisms.
+\item Show that the underlying function of the inclusion $\N\to\Z$ is not epic in $\Sets$.
+Conclude that functors need not preserve epis, and, using (d), that the inclusion $\N\to\Z$ is
+not a split epi in $\Mon$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Commutative triangles (= Exercise 4 of the book; solution printed)]\label{gap:bookex4}
+With regard to a commutative triangle,
+\[\begin{tikzcd}
+A \arrow[r, "f"] \arrow[dr, "h"'] & B \arrow[d, "g"] \\
+ & C
+\end{tikzcd}\]
+in any category $\cC$, show
+\begin{enumerate}[(a)]
+\item if $f$ and $g$ are isos (resp.\ monos, resp.\ epis), so is $h$;
+\item if $h$ is monic, so is $f$;
+\item if $h$ is epic, so is $g$;
+\item (by example) if $h$ is monic, $g$ need not be.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Characterizing isos (= Exercise 5 of the book; solution printed)]\label{gap:bookex5}
+Show that the following are equivalent for an arrow $f:A\to B$ in any category:
+\begin{enumerate}[(a)]
+\item $f$ is an isomorphism.
+\item $f$ is both a mono and a split epi.
+\item $f$ is both a split mono and an epi.
+\item $f$ is both a split mono and a split epi.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Example 2.8]\label{gap:ex28}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $f:A\to B$ be an injective function with $A\neq\emptyset$. Construct a left inverse.
+\item Show that $\emptyset\to A$ has a left inverse iff $A=\emptyset$. So the exceptions in
+Example~2.8 are the functions $\emptyset\to A$ with $A\neq\emptyset$.
+\item Let $e:E\to X$ be a surjection and $E_x=e^{-1}\{x\}$. Show that a function $s:X\to E$
+satisfies $es=1_X$ iff $s(x)\in E_x$ for all $x\in X$. Conclude that the axiom of choice implies
+that every epi in $\Sets$ splits. (Use Ex.~\ref{gap:bookex1}.)
+\item Conversely, assume every epi in $\Sets$ splits and let $(E_x)_{x\in X}$ be a family of
+nonempty sets. With $E$ and $e$ as in step (3), show that $e$ is epic, and from a splitting $s$
+of $e$ write down a choice function, that is, a function $c$ on $X$ with $c(x)\in E_x$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Monos of graphs (= Exercise 6 of the book; solution printed)]\label{gap:bookex6}
+Show that a homomorphism $h:G\to H$ of graphs is monic just if it is injective on both edges
+and vertices.
+
+\noindent\emph{Hint (not in the book).} Use two test objects, as $M(1)$ was used in Example~2.3:
+the graph with one vertex and no edge, and the graph with two vertices and one edge between
+them. Describe the homomorphisms from each into $G$.
+\end{gap}
+
+\begin{gap}[Projective objects]\label{gap:proj}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that any epi $e:E\epi P$ into a projective object $P$ splits. (Lift $1_P$.)
+\item \emph{(Not in the book.)} Show that if every epi in a category splits, then every object
+is projective. Conclude with (a) and Ex.~\ref{gap:ex28} that ``all sets are projective'' is
+equivalent to the axiom of choice.
+\item \emph{(Not in the book.)} Show that in $\Mon$ the monoid $\Z/2$ is not projective, by
+exhibiting an epi onto it that does not split (Warm-up~\ref{wu:nz2}).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Retracts of projectives (= Exercise 7 of the book)]\label{gap:bookex7}
+Show that in any category, any retract of a projective object is also projective.
+\end{gap}
+
+\begin{gap}[Sets are projective (= Exercise 8 of the book)]\label{gap:bookex8}
+Show that all sets are projective (use the axiom of choice).
+\end{gap}
+
+\begin{gap}[Epis of posets (= Exercise 9 of the book; solution printed)]\label{gap:bookex9}
+Show that the epis among posets are the surjections (on elements), and that the one-element
+poset $\one$ is projective.
+
+\noindent\emph{Hint (not in the book).} If $f:A\to B$ misses $b$, compare the two maps
+$B\to\two$ that are the characteristic functions of $\{x\mid x\ge b\}$ and of $\{x\mid x>b\}$.
+\end{gap}
+
+\begin{gap}[Projective posets (= Exercise 10 of the book; solution printed)]\label{gap:bookex10}
+Show that sets, regarded as discrete posets, are projective in the category of posets (use the
+foregoing exercises). Give an example of a poset that is not projective. Show that every
+projective poset is discrete, that is, a set. Conclude that $\Sets$ is (isomorphic to) the ``full
+subcategory'' of projectives in $\Pos$, consisting of all projective posets and all monotone
+maps between them.
+\end{gap}
+
+\begin{gap}[Drill: mono, epi, split, iso in named categories \emph{(not in the book)}]\label{gap:drill1}
+For each arrow decide whether it is monic, epic, split monic, split epic, an isomorphism, and
+prove each answer.
+\begin{enumerate}[(a)]
+\item In $\Mon$: $d:\N\to\N$, $d(n)=2n$.
+\item In $\Grp$: the quotient $q:\Z\to\Z/n$ for $n\ge2$, and the inclusion $j:2\Z\to\Z$. (For
+$j$, epic is decided by comparing the quotient $\Z\to\Z/2$ with the zero homomorphism.)
+\item In $\Top$: $w:[0,1)\to S^1$, $w(t)=e^{2\pi it}$.
+\item In $\Cat$: the functor $T:\two\to\N$ from $\two=\{0\le1\}$ to the monoid $(\N,+,0)$
+regarded as a one-object category, sending the arrow $0\le1$ to the arrow $1$. Only monic and
+epic are asked. (A functor out of $\N$ is determined by its values on the object and on the
+arrow $1$. So an epi in $\Cat$ need not be surjective on arrows.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Initial and terminal objects (\S2.2, pp.~33--35)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:posetinit}
+Give the initial and the terminal object, if any, of each poset category: $(\N,\le)$; $(\Z,\le)$;
+$(\Pow(\{1,2,3\}),\subseteq)$; the positive integers ordered by divisibility; $\N$ (with $0$)
+ordered by divisibility.
+\end{warmup}
+\begin{warmup}\label{wu:countfun}
+For a set $A$, how many functions are there $\emptyset\to A$, $A\to\emptyset$, $A\to\{x\}$?
+\end{warmup}
+\begin{warmup}\label{wu:monoidinit}
+Does the one-object category of the monoid $(\N,+,0)$ have an initial or a terminal object? Does
+$\two$? Does the discrete category with two objects?
+\end{warmup}
+\begin{warmup}\label{wu:ringhoms}
+In $\Rings$: what is the unique homomorphism $\Z\to\Z/6$, and the unique one $\Z\to\Z\times\Z$?
+How many ring homomorphisms are there $\Z/2\to\Z$? How many from the one-element ring to $\Z$?
+\end{warmup}
+\begin{warmup}\label{wu:slice}
+In the slice category $\Sets/X$ with $X=\{1,2\}$, let $f:A\to X$ be an object. What is the
+unique arrow from $(A,f)$ to $(X,1_X)$? Which object of $\Sets/X$ is initial?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 2.9 (initial, terminal; p.~33)}
+In any category $\cC$, an object
+\begin{itemize}[nosep]
+\item $0$ is \emph{initial} if for any object $C$ there is a unique morphism $0\to C$,
+\item $1$ is \emph{terminal} if for any object $C$ there is a unique morphism $C\to1$.
+\end{itemize}
+\end{defn}
+
+\begin{remark}[duality, p.~33]
+A terminal object in $\cC$ is exactly an initial object in $\cC^{\op}$. The book treats this
+duality systematically in Awodey Ch.~3. Initial and terminal objects are ``simple UMPs'', so
+they are determined up to isomorphism, as the free monoids were.
+\end{remark}
+
+\begin{result}{Proposition 2.10 (p.~33)}
+Initial (terminal) objects are unique up to isomorphism.
+\end{result}
+
+\begin{outline}
+The book proves more: if $C$ and $C'$ are both initial (terminal) in the same category, then
+there is a \emph{unique} isomorphism $C\to C'$. (1) Let $0$ and $0'$ be initial in $\cC$. There
+are unique arrows $u:0\to0'$ and $v:0'\to0$. (2) ``The following diagram makes it clear'' that
+$0$ and $0'$ are uniquely isomorphic \gapref{gap:prop210}(a),(b):
+\[\begin{tikzcd}
+0 \arrow[r, "u"] \arrow[dr, "1_0"'] & 0' \arrow[d, "v"] \arrow[dr, "1_{0'}"] & \\
+ & 0 \arrow[r, "u"'] & 0'
+\end{tikzcd}\]
+(3) For terminal objects, apply the foregoing to $\cC^{\op}$ \gapref{gap:prop210}(c).
+\end{outline}
+
+\begin{defn}{Example 2.11 (pp.~34--35)}
+\begin{enumerate}[1.]
+\item In $\Sets$, the empty set is initial and any singleton set $\{x\}$ is terminal. So $\Sets$
+has just one initial object but many terminal objects, which answers the question of whether
+$\Sets\cong\Sets^{\op}$ \gapref{gap:ex211a}(a),(b).
+\item In $\Cat$, the category $\zero$ (no objects and no arrows) is initial and the category
+$\one$ (one object and its identity arrow) is terminal \gapref{gap:ex211a}(c).
+\item In $\Grp$, the one-element group is \emph{both} initial and terminal. The same holds for
+vector spaces and linear transformations, and for monoids and monoid homomorphisms. But in
+$\Rings$ (commutative with unit), the ring $\Z$ of integers is initial, and the one-element ring
+with $0=1$ is terminal \gapref{gap:ex211a}(d),(e).
+\item A \emph{Boolean algebra} is a poset $B$ equipped with distinguished elements $0,1$, binary
+operations $a\vee b$ of ``join'' and $a\wedge b$ of ``meet'', and a unary operation $\neg b$ of
+``complementation'', satisfying
+\begin{gather*}
+0\le a,\qquad a\le1,\\
+a\le c\ \text{and}\ b\le c\quad\text{iff}\quad a\vee b\le c,\\
+c\le a\ \text{and}\ c\le b\quad\text{iff}\quad c\le a\wedge b,\\
+a\le\neg b\quad\text{iff}\quad a\wedge b=0,\\
+\neg\neg a=a.
+\end{gather*}
+(There is also an equivalent, fully equational characterization, which the book does not give.)
+A typical example is the powerset $\Pow(X)$ of a set $X$, ordered by inclusion, with
+$0=\emptyset$, $1=X$, union and intersection as join and meet, and $\neg A=X-A$. A special case
+is the two-element Boolean algebra $\two=\{0,1\}$, which may be taken to be $\Pow(1)$; its
+elements are also regarded as ``truth values'' with disjunction, conjunction and negation as the
+operations. The category $\BA$ has as arrows the \emph{Boolean homomorphisms}, that is, functors
+$h:B\to B'$ that preserve the additional structure: $h(0)=0$, $h(a\vee b)=h(a)\vee h(b)$, etc.
+The algebra $\two$ is an initial object in $\BA$. The one-element Boolean algebra (i.e.,
+$\Pow(0)$) is terminal \gapref{gap:ba}.
+\item In a poset, an object is initial iff it is the least element, and terminal iff it is the
+greatest element. Thus any Boolean algebra has both. A category need not have either an initial
+object or a terminal object; for example, the poset $(\Z,\le)$ has neither
+\gapref{gap:ex211b}(a).
+\item For any category $\cC$ and any object $X\in\cC$, the identity arrow $1_X:X\to X$ is a
+terminal object in the slice category $\cC/X$ and an initial object in the coslice category
+$X/\cC$ \gapref{gap:ex211b}(b),(c).
+\end{enumerate}
+\end{defn}
+
+\subsection*{Gap exercises for \S2.2}
+
+\begin{gap}[Filling in Proposition 2.10]\label{gap:prop210}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Read the diagram: the left triangle says $vu=1_0$ and the right one says $uv=1_{0'}$.
+Prove both. (How many arrows $0\to0$ are there?)
+\item Show that $u$ is the only isomorphism $0\to0'$, indeed the only arrow.
+\item Write out the proof for terminal objects directly, without mentioning $\cC^{\op}$. Then
+explain in one sentence why ``apply the foregoing to $\cC^{\op}$'' gives the same proof.
+\item Show that an object isomorphic to an initial object is initial.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 2.11, items 1--3]\label{gap:ex211a}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\emptyset$ is initial and every singleton is terminal in $\Sets$. Show
+conversely that every initial object of $\Sets$ is empty and every terminal object is a
+singleton.
+\item Show that an isomorphism of categories $F:\cC\to\cD$ (a functor with an inverse functor)
+restricts to a bijection between the initial objects of $\cC$ and those of $\cD$. Deduce from (a)
+that $\Sets\not\cong\Sets^{\op}$.
+\item Show that $\zero$ is initial and $\one$ is terminal in $\Cat$.
+\item Show that the one-element group is initial and terminal in $\Grp$. Do the same for the
+one-element monoid in $\Mon$ and the zero space in the category of vector spaces over a field.
+\item Show that $\Z$ is initial in $\Rings$ (a homomorphism $f:\Z\to R$ must have $f(1)=1$;
+show this determines $f$ and that the resulting map is a ring homomorphism). Show the
+one-element ring is terminal. Show that $\Z$ is not terminal and the one-element ring is not
+initial.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 2.11, item 4: Boolean algebras]\label{gap:ba}
+Use only the conditions displayed in Example~2.11.4.
+\begin{enumerate}[(a)]
+\item Show that $a\wedge b$ is the greatest lower bound and $a\vee b$ the least upper bound of
+$a,b$. Deduce $1\wedge a=a$, $0\wedge a=0$, $0\vee a=a$, $1\vee a=1$.
+\item Show $a\wedge\neg a=0$. Show that $a\le b$ implies $\neg b\le\neg a$. Since $\neg$ is its
+own inverse, it is an order-reversing bijection of $B$; deduce $\neg0=1$, $\neg1=0$, the De
+Morgan laws $\neg(a\vee b)=\neg a\wedge\neg b$ and $\neg(a\wedge b)=\neg a\vee\neg b$, and
+$a\vee\neg a=1$.
+\item Check that $\Pow(X)$ satisfies the conditions.
+\item Show that $\two$ is initial in $\BA$: a Boolean homomorphism $h:\two\to B$ must have
+$h(0)=0$ and $h(1)=1$, and this function is a Boolean homomorphism by (a) and (b).
+\item Show that a Boolean algebra with $0=1$ has one element, and that it is terminal in $\BA$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 2.11, items 5 and 6]\label{gap:ex211b}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that an object of a poset is initial iff it is the least element, and terminal iff it
+is the greatest. Check that $(\Z,\le)$ has neither.
+\item Show that $1_X$ is terminal in $\cC/X$: for an object $f:A\to X$, determine all arrows
+$(A,f)\to(X,1_X)$ from the definition of the slice category.
+\item Show that $1_X$ is initial in $X/\cC$.
+\item \emph{(Not in the book.)} Show that if $\cC$ has an initial object $0$, then the unique
+arrow $0\to X$ is an initial object of $\cC/X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Free monoids as initial objects (= Exercise 11 of the book; solution printed)]\label{gap:bookex11}
+Let $A$ be a set. Define an \emph{$A$-monoid} to be a monoid $M$ equipped with a function
+$m:A\to U(M)$ (to the underlying set of $M$). A morphism $h:(M,m)\to(N,n)$ of $A$-monoids is to
+be a monoid homomorphism $h:M\to N$ such that $U(h)\circ m=n$ (a commutative triangle). Together
+with the evident identities and composites, this defines a category $A$-$\Mon$ of $A$-monoids.
+
+Show that an initial object in $A$-$\Mon$ is the same thing as a free monoid $M(A)$ on $A$.
+(Hint: compare their respective UMPs.)
+
+\noindent\emph{Follow-up (not in the book).} Deduce from Proposition~2.10 the statement of
+Awodey Proposition~1.10, that the free monoid on $A$ is unique up to a unique isomorphism
+compatible with the functions from $A$.
+\end{gap}
+
+\begin{gap}[Drill: finding initial and terminal objects \emph{(not in the book)}]\label{gap:drill2}
+Find the initial and the terminal objects, or show that there are none, in:
+(a) $\Pos$; (b) $\Top$; (c) $\Graphs$; (d) the category of pointed sets (Awodey Example~1.8);
+(e) $\Rel$; (f) the category of fields and ring homomorphisms. In (f), compare a candidate with
+both $\mathbb{F}_2$ and $\Q$.
+\end{gap}
+
+%======================================================================
+\section{Generalized elements (\S2.3, pp.~35--38)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:points}
+A \emph{point} of $A$ is an arrow $1\to A$ from a terminal object. Count the points of:
+$\{a,b,c\}$ in $\Sets$; the chain $\{a\le b\le c\}$ in $\Pos$; $(\N,+,0)$ in $\Mon$; $\Z/6$ in
+$\Grp$; $\Z$ in $\Rings$; a Boolean algebra $B$ in $\BA$.
+\end{warmup}
+\begin{warmup}\label{wu:hom2}
+Count the monotone maps $\two\to P$ for $P=\two$; the discrete poset on three elements; the
+poset $\Pow(\{1,2\})$; and the posets $X=\{x\le y,\ x\le z\}$ and $A=\{a\le b\le c\}$ of
+Example~2.13.
+\end{warmup}
+\begin{warmup}\label{wu:homN}
+Count the monoid homomorphisms $\N\to M$ for $M=(\Z/4,+,0)$ and for $M=(\{0,1\},\cdot,1)$.
+\end{warmup}
+\begin{warmup}\label{wu:filters}
+List all filters of the Boolean algebra $\Pow(\{1,2,3\})$ (definition below). Which are
+ultrafilters? How many Boolean homomorphisms $\Pow(\{1,2,3\})\to\two$ are there, granted the
+correspondence stated below?
+\end{warmup}
+\begin{warmup}\label{wu:zx}
+Describe all ring homomorphisms $\Z[x]\to\Z$. What is the kernel of the one with $x\mapsto3$?
+\end{warmup}
+\end{warmups}
+
+\begin{remark}[arrows into initial objects, p.~35]
+A set $A$ has an arrow $A\to0$ into the initial object just if it is itself initial, and the
+same is true for posets. In monoids and groups, by contrast, every object has a unique arrow to
+the initial object, since it is also terminal \gapref{gap:intoinit}.
+\end{remark}
+
+\begin{defn}{Definition (filter, ultrafilter; p.~35)}
+A \emph{filter} in a Boolean algebra $B$ is a nonempty subset $F\subseteq B$ that is closed
+upward and under meets:
+\[
+a\in F\text{ and }a\le b\ \text{ implies }\ b\in F,\qquad
+a\in F\text{ and }b\in F\ \text{ implies }\ a\wedge b\in F.
+\]
+The ``improper'' filter is all of $B$. A filter $F$ is \emph{maximal} if it is proper and the
+only strictly larger filter $F\subset F'$ is the improper one. An \emph{ultrafilter} is a maximal
+filter. (The book omits ``it is proper''; see ``Slips in the book''.)
+\end{defn}
+
+\begin{result}{Claim (ultrafilter criterion; p.~35)}
+A filter $F$ is an ultrafilter just if for every element $b\in B$, either $b\in F$ or $\neg b\in
+F$, and not both. The book leaves this as an exercise \gapref{gap:bookex12}(a).
+\end{result}
+
+\begin{result}{Claim (ultrafilters and maps to $\two$; p.~35)}
+The maps $p:B\to\two$ in $\BA$ into the initial Boolean algebra $\two$ correspond uniquely to the
+ultrafilters $U$ in $B$: to $p$ assign $U_p=p^{-1}(1)$, and to $U$ assign $p_U$ with $p_U(b)=1$
+iff $b\in U$. These operations are well defined and mutually inverse. The book calls this easy
+to check \gapref{gap:bookex12}(b)--(d).
+\end{result}
+
+\begin{remark}[p.~35]
+Boolean homomorphisms $B\to\two$ are used in forming truth tables: a row of a truth table
+corresponds to such a homomorphism on a Boolean algebra of formulas. Ring homomorphisms $A\to\Z$
+into the initial ring $\Z$ play an analogous role in algebraic geometry; the book says that they
+``correspond to so-called \emph{prime ideals}, which are the ring-theoretic generalizations of
+ultrafilters''. This is a remark, not a theorem, and the correspondence is looser than the one
+for Boolean algebras \gapref{gap:primes}.
+\end{remark}
+
+\begin{result}{Claim (elements as arrows from $1$; p.~36)}
+For any set $X$ there is an isomorphism $X\cong\Hom_{\Sets}(1,X)$ between elements $x\in X$ and
+arrows $\bar x:1\to X$, determined by $\bar x(*)=x$, from a terminal object $1=\{*\}$. A similar
+situation holds in posets and in topological spaces, where the arrows $1\to P$ correspond to
+elements of the underlying set of $P$ \gapref{gap:points}(a).
+\end{result}
+
+\begin{defn}{Definition (global element, point, constant; p.~36)}
+In any category with a terminal object $1$, arrows $1\to A$ are called \emph{global elements},
+or \emph{points}, or \emph{constants} of $A$.
+\end{defn}
+
+\begin{result}{Claim (when points suffice; p.~36)}
+In sets, posets and spaces, the general arrows $A\to B$ are determined by what they do to the
+points of $A$: two arrows $f,g:A\to B$ are equal if $fa=ga$ for every point $a:1\to A$
+\gapref{gap:points}(b). This is not always the case: a monoid $M$ has exactly one point $1\to M$.
+The book asks how many points a Boolean algebra has \gapref{gap:points}(c).
+\end{result}
+
+\begin{defn}{Definition (generalized element; p.~36)}
+A \emph{generalized element} (or \emph{variable element}) of an object $A$ is an arbitrary arrow
+$x:X\to A$, with arbitrary domain $X$. Computer scientists and logicians sometimes think of
+arrows $1\to A$ as constants or closed terms and of general arrows $X\to A$ as arbitrary terms.
+\end{defn}
+
+\begin{defn}{Example 2.12 (p.~36)}
+\begin{enumerate}[1.]
+\item Consider arrows $f,g:P\to Q$ in $\Pos$. Then $f=g$ iff for all $x:1\to P$ we have $fx=gx$.
+In this sense posets ``have enough points'' to separate the arrows \gapref{gap:points}(b).
+\item By contrast, in $\Mon$, for homomorphisms $h,j:M\to N$ we always have $hx=jx$ for all
+$x:1\to M$, since there is just one such point $x$. Thus monoids do not ``have enough points''
+\gapref{gap:points}(d).
+\item But in any category $\cC$, and for any arrows $f,g:C\to D$, we always have $f=g$ iff for
+all $x:X\to C$ it holds that $fx=gx$. The book asks ``why?'' \gapref{gap:genel}(a). Thus all
+objects have enough generalized elements.
+\item It often happens that it is enough to consider generalized elements of a certain form
+$T\to A$, for certain ``test'' objects $T$ (Examples~2.13 and~2.14).
+\end{enumerate}
+\end{defn}
+
+\begin{result}{Claim (testing with generalized elements; p.~37)}
+Consider diagrams of the shape
+\[\begin{tikzcd}
+X \arrow[r, shift left, "x"] \arrow[r, shift right, "x'"'] & A \arrow[r, "f"] & B
+\end{tikzcd}\]
+The arrow $f$ is monic iff $x\neq x'$ implies $fx\neq fx'$ for all $x,x'$, that is, just if $f$
+is ``injective on generalized elements'' \gapref{gap:genel}(b). Similarly, in any category a
+square
+\[\begin{tikzcd}
+A \arrow[r, "f"] \arrow[d, "g"'] & B \arrow[d, "\alpha"] \\
+D \arrow[r, "\beta"'] & C
+\end{tikzcd}\]
+commutes, $\alpha f=\beta g$, just if $\alpha fx=\beta gx$ for all generalized elements $x:X\to
+A$ (just take $x=1_A:A\to A$) \gapref{gap:genel}(c).
+\end{result}
+
+\begin{defn}{Example 2.13 (generalized elements reveal more structure; pp.~37--38)}
+Consider the posets $X=\{x\le y,\ x\le z\}$ and $A=\{a\le b\le c\}$. There is an order-preserving
+bijection $f:X\to A$ with $f(x)=a$, $f(y)=b$, $f(z)=c$. It is both monic and epic in $\Pos$, but
+it is not an iso. To prove that $X$ and $A$ are not isomorphic at all, one uses
+\emph{invariants}: attributes preserved by isomorphisms. The number of global elements is the
+same for $X$ and $A$, namely three. But with the test object $\two=\{0\le1\}$, $X$ has $5$
+``$\two$-elements'' $\two\to X$, and $A$ has $6$. For any poset $P$ define the numerical
+invariant
+\[
+|\Hom(\two,P)|=\text{the number of elements of }\Hom(\two,P).
+\]
+If $P\cong Q$ then $|\Hom(\two,P)|=|\Hom(\two,Q)|$, so $X\not\cong A$.
+\end{defn}
+
+\begin{outline}
+(1) That $f$ is monic, epic and not iso is called easy and clear \gapref{gap:ex213}(a). (2) The
+counts $5$ and $6$ are asserted \gapref{gap:ex213}(b). (3) Any isomorphism
+$i:P\rightleftarrows Q:j$ gives an iso
+\[\begin{tikzcd}
+P \arrow[r, shift left, "i"] & Q \arrow[l, shift left, "j"]
+\end{tikzcd}
+\qquad\leadsto\qquad
+\begin{tikzcd}
+{\Hom(\two,P)} \arrow[r, shift left, "i_*"] & {\Hom(\two,Q)} \arrow[l, shift left, "j_*"]
+\end{tikzcd}\]
+defined by composition, $i_*(f)=if$ and $j_*(g)=jg$ for $f:\two\to P$ and $g:\two\to Q$
+\gapref{gap:ex213}(c). (4) This is a special case of the general fact that $\Hom(X,-)$ is always
+a functor, and functors always preserve isos \gapref{gap:ex213}(d). (The functor is constructed
+in \S2.7.)
+\end{outline}
+
+\begin{defn}{Example 2.14 (figures of shape $T$; p.~38)}
+Generalized elements $t:T\to A$ ``based at'' certain objects $T$ are especially revealing. One
+can think of them as ``figures of shape $T$ in $A$'', as an arrow $\two\to P$ in posets is a
+figure of shape $p\le p'$ in $P$. In $\Mon$ the arrows from the terminal monoid are entirely
+uninformative, but those from the free monoid on one generator $M(1)$ suffice to distinguish
+homomorphisms: two homomorphisms $f,g:M\to M'$ are equal if their composites with all such
+arrows are equal. Since $M(1)=\N$, generalized elements $M(1)\to M$ are ``figures of shape $\N$''
+in $M$. By the UMP of $M(1)$, the underlying set $|M|$ is (isomorphic to) the collection of all
+such figures:
+\[
+|M|\;\cong\;\Hom_{\Sets}(1,|M|)\;\cong\;\Hom_{\Mon}(\N,M).
+\]
+In this sense, a map from a monoid is determined by its effect on all of the figures of shape
+$\N$ in the monoid \gapref{gap:ex214}.
+\end{defn}
+
+\subsection*{Gap exercises for \S2.3}
+
+\begin{gap}[Arrows into initial objects]\label{gap:intoinit}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that in $\Sets$ and in $\Pos$ there is an arrow $A\to0$ iff $A$ is initial.
+\item Show that in $\Mon$ and $\Grp$ every object has exactly one arrow to the initial object.
+\item \emph{(Not in the book.)} Show that in any category, an arrow $A\to0$ into an initial
+object is a split epi. Show that in $\Rings$ there are rings with no arrow to $\Z$ and rings
+with several (Warm-ups~\ref{wu:ringhoms} and~\ref{wu:zx}).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Ultrafilters (= Exercise 12 of the book)]\label{gap:bookex12}
+Show that for any Boolean algebra $B$, Boolean homomorphisms $h:B\to\two$ correspond exactly to
+ultrafilters in $B$.
+
+\noindent\emph{Parts.} Use Ex.~\ref{gap:ba}(a),(b) freely.
+\begin{enumerate}[(a)]
+\item (The criterion.) Let $F$ be a filter. Show that $F$ is proper iff $0\notin F$. Let $F$ be
+maximal and $b\notin F$. Show that $F'=\{x\mid x\ge f\wedge b\text{ for some }f\in F\}$ is a
+filter containing $F$ and $b$; conclude $f\wedge b=0$ for some $f\in F$, hence $\neg b\in F$.
+Show that $b$ and $\neg b$ are not both in a proper filter. Conversely, show that a filter
+containing exactly one of $b,\neg b$ for every $b$ is maximal.
+\item Let $p:B\to\two$ be a Boolean homomorphism. Show that $U_p=p^{-1}(1)$ is a filter and
+satisfies the criterion.
+\item Let $U$ be an ultrafilter. Show that $p_U$ preserves $0$, $1$, $\wedge$ and $\neg$, and
+then, by De Morgan, $\vee$. Show that it is monotone.
+\item Show that $p\mapsto U_p$ and $U\mapsto p_U$ are mutually inverse.
+\item Show that the improper filter satisfies the book's wording of ``maximal'' (there is no
+strictly larger filter at all) but fails the criterion and is not of the form $p^{-1}(1)$. This
+is why ``proper'' was added to the definition above.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Ring homomorphisms to $\Z$ and prime ideals \emph{(not in the book)}]\label{gap:primes}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that the kernel of a ring homomorphism $A\to\Z$ is a prime ideal of $A$.
+\item Show that the correspondence is not onto the prime ideals: the ideal $(2)\subset\Z$ is
+prime but is not the kernel of any ring homomorphism $\Z\to\Z$.
+\item Show that the analogous statement for Boolean algebras is exact by restating
+Ex.~\ref{gap:bookex12}: for $p:B\to\two$, the set $p^{-1}(0)$ determines $p$, and the sets of
+this form are exactly the complements of ultrafilters.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Points]\label{gap:points}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $x\mapsto\bar x$ is a bijection $X\to\Hom_{\Sets}(1,X)$. Show the same for the
+underlying set of a poset $P$ and $\Hom_{\Pos}(1,P)$, and of a space and $\Hom_{\Top}(1,-)$. What
+has to be checked about $\bar x$ in each case?
+\item Deduce that in $\Sets$, $\Pos$ and $\Top$, two arrows $f,g:A\to B$ with $fa=ga$ for all
+points $a:1\to A$ are equal. This is Example~2.12.1.
+\item Show that a monoid has exactly one point. Answer the book's question: show that a Boolean
+algebra $B$ has no points unless it has one element, and then it has exactly one.
+\item Give two different monoid homomorphisms $h,j:M\to N$. By (c), $hx=jx$ for every point $x$.
+This is Example~2.12.2.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Arguing with generalized elements]\label{gap:genel}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Answer the ``why?'' of Example~2.12.3: if $fx=gx$ for all $x:X\to C$, then $f=g$.
+\item Show that ``$x\neq x'$ implies $fx\neq fx'$ for all generalized elements $x,x'$ of $A$
+with a common domain'' is Definition~2.1 of monic, restated.
+\item Prove the test for a commutative square.
+\item \emph{(Not in the book.)} Call $f:A\to B$ \emph{surjective on generalized elements} if for
+every $y:X\to B$ there is $x:X\to A$ with $fx=y$. Show that this holds iff $f$ is a split epi.
+So ``injective on generalized elements'' is mono, but ``surjective on generalized elements'' is
+stronger than epi. Give an epi that is not surjective on generalized elements.
+\item \emph{(Not in the book.)} Show by generalized elements that the composite of two monos is
+a mono, and that if $gf$ is ``injective on generalized elements'' then so is $f$. Compare with
+Ex.~\ref{gap:bookex4}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Example 2.13]\label{gap:ex213}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $f$ is monotone, monic and epic in $\Pos$ (Ex.~\ref{gap:ex23}(e) and
+Ex.~\ref{gap:bookex9}, or directly), and that its inverse function is not monotone. Why does this
+show that $f$ is not an iso, but not that $X\not\cong A$?
+\item A monotone map $\two\to P$ is a pair $p\le p'$ of elements of $P$. List the five such
+pairs in $X$ and the six in $A$.
+\item Show that $i_*$ and $j_*$ are inverse functions when $i$ and $j$ are inverse monotone
+maps.
+\item Generalize: in any locally small category, if $P\cong Q$ then there is a bijection
+$\Hom(T,P)\cong\Hom(T,Q)$ for every object $T$. Do it directly, as in (c).
+\item \emph{(Not in the book.)} Let $X'=\{y\le x,\ z\le x\}$ be $X$ turned upside down. Show
+that $|\Hom(\one,-)|$ and $|\Hom(\two,-)|$ do not distinguish $X$ from $X'$. Count the monotone
+maps $X\to X$ and $X\to X'$ to show $X\not\cong X'$. \emph{Check:} $11$ and $9$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Example 2.14]\label{gap:ex214}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Make the bijection $|M|\cong\Hom_{\Mon}(\N,M)$ explicit: which homomorphism corresponds to
+$m\in|M|$, and which element to $k:\N\to M$? (Use $M(1)\cong\N$ with $i(*)=1$ and
+Ex.~\ref{gap:ex23}(a).)
+\item Show that homomorphisms $f,g:M\to M'$ are equal if $fk=gk$ for all $k:\N\to M$.
+\item Show that the arrows from the terminal monoid distinguish nothing: $fx=gx$ for all
+$f,g:M\to M'$ and $x:1\to M$.
+\item \emph{(Not in the book.)} Find test objects for $\Grp$ and for $\Graphs$: objects $T$ (two
+of them for graphs) such that two arrows $f,g:A\to B$ are equal as soon as $ft=gt$ for all
+$t:T\to A$. Use Ex.~\ref{gap:ex23}(f) and the hint to Ex.~\ref{gap:bookex6}.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Products (\S2.4, pp.~38--41)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:setprod}
+In $\Sets$ let $A=\{1,2\}$, $B=\{a,b,c\}$ with the cartesian product and its projections. Let
+$X=\{p,q\}$, $x_1$ constant with value $1$, and $x_2(p)=a$, $x_2(q)=c$. Compute the unique $u$
+of Definition~2.15. Count $\Hom(X,A\times B)$, $\Hom(X,A)$ and $\Hom(X,B)$ and compare.
+\end{warmup}
+\begin{warmup}\label{wu:crt}
+Let $P=\{1,2,3,4,5,6\}$, $p_1(n)=n\bmod2\in\{0,1\}$ and $p_2(n)=n\bmod3\in\{0,1,2\}$. Is
+$(P,p_1,p_2)$ a product diagram for $\{0,1\}$ and $\{0,1,2\}$ in $\Sets$? If so, compute $u$ for
+$X=1$, $x_1=1$, $x_2=2$.
+\end{warmup}
+\begin{warmup}\label{wu:notprod}
+Let $P=\{1,2,3,4\}$ and $p_1(n)=p_2(n)=n\bmod2$. Is $(P,p_1,p_2)$ a product diagram for $\{0,1\}$
+and $\{0,1\}$? Which part of the UMP fails, existence or uniqueness?
+\end{warmup}
+\begin{warmup}\label{wu:pairing}
+Let $A\times B$ be a product with projections $p_1,p_2$. Simplify $p_2\pair{f,g}$ and
+$\pair{p_1,p_2}$. Write the arrow $A\times B\to B\times A$ that swaps the factors, and the
+diagonal $A\to A\times A$, as pairings.
+\end{warmup}
+\end{warmups}
+
+\begin{remark}[the model: products of sets, pp.~38--39]
+The categorical definition of a product was first given by Mac Lane in 1950. For sets $A$ and
+$B$, the \emph{cartesian product} is the set of ordered pairs $A\times B=\{(a,b)\mid a\in A,\
+b\in B\}$. There are two coordinate projections $\pi_1:A\times B\to A$ and $\pi_2:A\times B\to
+B$ with $\pi_1(a,b)=a$, $\pi_2(a,b)=b$, and every element $c\in A\times B$ satisfies
+$c=(\pi_1c,\pi_2c)$. The situation is captured in the diagram
+\[\begin{tikzcd}
+ & 1 \arrow[dl, "a"'] \arrow[dr, "b"] \arrow[d, dotted, "{(a,b)}"] & \\
+A & A\times B \arrow[l, "\pi_1"] \arrow[r, "\pi_2"'] & B
+\end{tikzcd}\]
+Replacing elements by generalized elements gives Definition~2.15.
+\end{remark}
+
+\begin{defn}{Definition 2.15 (product diagram; p.~39)}
+In any category $\cC$, a \emph{product diagram} for the objects $A$ and $B$ consists of an
+object $P$ and arrows
+\[\begin{tikzcd}
+A & P \arrow[l, "p_1"'] \arrow[r, "p_2"] & B
+\end{tikzcd}\]
+satisfying the following UMP: given any diagram of the form
+\[\begin{tikzcd}
+A & X \arrow[l, "x_1"'] \arrow[r, "x_2"] & B
+\end{tikzcd}\]
+there exists a unique $u:X\to P$ making the diagram
+\[\begin{tikzcd}
+ & X \arrow[dl, "x_1"'] \arrow[dr, "x_2"] \arrow[d, dotted, "u"] & \\
+A & P \arrow[l, "p_1"] \arrow[r, "p_2"'] & B
+\end{tikzcd}\]
+commute, that is, such that $x_1=p_1u$ and $x_2=p_2u$.
+\end{defn}
+
+\begin{remark}[Remark 2.16, p.~40]
+As in other UMPs, there are two parts.
+\begin{itemize}[nosep]
+\item \emph{Existence:} there is some $u:X\to P$ such that $x_1=p_1u$ and $x_2=p_2u$.
+\item \emph{Uniqueness:} given any $v:X\to P$, if $p_1v=x_1$ and $p_2v=x_2$, then $v=u$.
+\end{itemize}
+(The book prints $X\to U$ in both lines; the codomain is $P$.)
+\end{remark}
+
+\begin{result}{Proposition 2.17 (p.~40)}
+Products are unique up to isomorphism.
+\end{result}
+
+\begin{outline}
+(1) Let $(P,p_1,p_2)$ and $(Q,q_1,q_2)$ be products of $A$ and $B$. Since $Q$ is a product,
+there is a unique $i:P\to Q$ with $q_1i=p_1$ and $q_2i=p_2$. Since $P$ is a product, there is a
+unique $j:Q\to P$ with $p_1j=q_1$ and $p_2j=q_2$.
+\[\begin{tikzcd}
+ & P \arrow[dl, "p_1"'] \arrow[dr, "p_2"] \arrow[d, dotted, "i"] & \\
+A & Q \arrow[l, "q_1"] \arrow[r, "q_2"'] \arrow[d, dotted, "j"] & B \\
+ & P \arrow[ul, "p_1"] \arrow[ur, "p_2"'] &
+\end{tikzcd}\]
+(2) Composing, $p_1ji=p_1$ and $p_2ji=p_2$. (3) Since also $p_11_P=p_1$ and $p_21_P=p_2$, the
+uniqueness condition gives $ji=1_P$ \gapref{gap:prop217}(a). (4) ``Similarly'' $ij=1_Q$
+\gapref{gap:prop217}(b). Thus $i:P\to Q$ is an isomorphism.
+\end{outline}
+
+\begin{defn}{Notation ($A\times B$ and $\pair{x_1,x_2}$; p.~40)}
+If $A$ and $B$ have a product, one writes
+\[\begin{tikzcd}
+A & A\times B \arrow[l, "p_1"'] \arrow[r, "p_2"] & B
+\end{tikzcd}\]
+for one such product. Given $X,x_1,x_2$ as in the definition, one writes $\pair{x_1,x_2}$ for
+$u:X\to A\times B$.
+\end{defn}
+
+\begin{result}{Claim (a pair of objects may have many products; p.~40)}
+Given a product $A\times B,p_1,p_2$ and any iso $h:Q\to A\times B$, the diagram $Q,\ p_1\circ
+h,\ p_2\circ h$ is also a product of $A$ and $B$ \gapref{gap:prop217}(d). (The book writes
+$h:A\times B\to Q$, with which $p_1\circ h$ is not defined; see ``Slips in the book''.)
+\end{result}
+
+\begin{remark}[arrows into and out of a product, pp.~40--41]
+An arrow $f:X\to A\times B$ into a product is ``the same thing'' as a pair of arrows $f_1:X\to
+A$, $f_2:X\to B$ \gapref{gap:paircalc}. Arrows out of a product, $g:A\times B\to Y$, are
+``functions in two variables'': given two generalized elements $f_1:X\to A$ and $f_2:X\to B$,
+there is an element $g\pair{f_1,f_2}:X\to Y$. Such arrows are not reducible to anything more
+basic in the way arrows into products are. They are related to the notion of an exponential
+$Y^B$ via ``currying'' $\lambda f:A\to Y^B$, which the book discusses in Awodey Ch.~6.
+\end{remark}
+
+\subsection*{Gap exercises for \S2.4}
+
+\begin{gap}[The cartesian product is a product]\label{gap:setsprod}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $(A\times B,\pi_1,\pi_2)$ satisfies the UMP of Definition~2.15 in $\Sets$, for
+every set $X$ and not only for $X=1$. Where is $c=(\pi_1c,\pi_2c)$ used?
+\item The book obtains Definition~2.15 by ``replacing elements by generalized elements'' in the
+diagram with apex $1$. In $\Sets$, deduce the UMP for arbitrary $X$ from the UMP for $X=1$
+together with Ex.~\ref{gap:points}(b).
+\item \emph{(Not in the book.)} Show that the deduction of (b) fails in $\Mon$: every diagram
+$(P,p_1,p_2)$ over $A,B$ satisfies the UMP for $X=1$, the terminal monoid.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Proposition 2.17]\label{gap:prop217}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In step (3), state exactly which instance of the UMP is used: the UMP of which product,
+with which $X$, $x_1$, $x_2$, and which two candidates for $u$. Mark where existence and where
+uniqueness are used in the whole proof.
+\item Write out step (4).
+\item Show that $i$ is the only arrow $P\to Q$ with $q_1i=p_1$ and $q_2i=p_2$, hence the only
+such isomorphism. Show by the example $P=Q=A\times A$ in $\Sets$, with $A$ a two-element set,
+that there can be other
+isomorphisms $P\to Q$ that do not commute with the projections.
+\item Prove the corrected claim: if $(A\times B,p_1,p_2)$ is a product and $h:Q\to A\times B$ is
+an iso, then $(Q,p_1h,p_2h)$ is a product. Conversely, use Proposition~2.17 to show that every
+product of $A$ and $B$ arises in this way.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The calculus of pairing]\label{gap:paircalc}
+Let $(A\times B,p_1,p_2)$ be a product. The following are immediate consequences of
+Definition~2.15, used throughout the rest of the chapter; the book does not list them.
+\begin{enumerate}[(a)]
+\item $p_1\pair{x_1,x_2}=x_1$ and $p_2\pair{x_1,x_2}=x_2$. (Existence.)
+\item $\pair{p_1f,p_2f}=f$ for every $f:X\to A\times B$; in particular
+$\pair{p_1,p_2}=1_{A\times B}$. (Uniqueness.)
+\item $\pair{x_1,x_2}\circ h=\pair{x_1h,x_2h}$ for every $h:Y\to X$.
+\item For $f,g:X\to A\times B$: $f=g$ iff $p_1f=p_1g$ and $p_2f=p_2g$. Conclude that
+$f\mapsto(p_1f,p_2f)$ is a bijection from arrows $X\to A\times B$ to pairs of arrows $X\to A$,
+$X\to B$. This is the book's ``the same thing''.
+\item Show that $p_1$ is a split epi whenever there is an arrow $A\to B$. Give sets $A,B$ for
+which $p_1:A\times B\to A$ is not epic.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Products as terminal objects (= Exercise 15 of the book)]\label{gap:bookex15}
+Given a category $\cC$ with objects $A$ and $B$, define the category $\cC_{A,B}$ to have objects
+$(X,x_1,x_2)$, where $x_1:X\to A$, $x_2:X\to B$, and with arrows $f:(X,x_1,x_2)\to(Y,y_1,y_2)$
+being arrows $f:X\to Y$ with $y_1\circ f=x_1$ and $y_2\circ f=x_2$.
+
+Show that $\cC_{A,B}$ has a terminal object just in case $A$ and $B$ have a product in $\cC$.
+
+\noindent\emph{Follow-up (not in the book).} Deduce Proposition~2.17 from Proposition~2.10, and
+compare the two proofs line by line.
+\end{gap}
+
+%======================================================================
+\section{Examples of products (\S2.5, pp.~41--46)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:kuratowski}
+With $\pair{a,b}=\{\{a\},\{a,b\}\}$ and $\pair{a,b}'=\pair{a,\pair{a,b}}$, write out
+$\pair{1,2}$, $\pair{1,1}$ and $\pair{1,2}'$ as sets. What is the isomorphism $A\times B\to
+A\times'B$ that commutes with the projections?
+\end{warmup}
+\begin{warmup}\label{wu:posetprod}
+Compute the product $p\times q$ in each poset, or say that it does not exist: $12\times18$ in
+the positive integers under divisibility; $\{1,2\}\times\{2,3\}$ in $\Pow(\{1,2,3\})$; $3\times5$
+in $(\R,\le)$; $y\times z$ in $X=\{x\le y,\ x\le z\}$; $y\times z$ in $X'=\{y\le x,\ z\le x\}$;
+$a\times a$ in any poset.
+\end{warmup}
+\begin{warmup}\label{wu:groupprod}
+In the group $\Z/2\times\Z/3$ (written additively) compute $\pair{1,2}+\pair{1,2}$, the inverse
+of $\pair{1,2}$, and the order of $\pair{1,1}$.
+\end{warmup}
+\begin{warmup}\label{wu:topprod}
+Let $f=\pair{f_1,f_2}:\R\to\R\times\R$ with $f_1(t)=t$ and $f_2(t)=t^2$. Compute
+$f^{-1}((0,1)\times(0,4))$ by the formula $f^{-1}(U\times V)=f_1^{-1}(U)\cap f_2^{-1}(V)$.
+\end{warmup}
+\begin{warmup}\label{wu:catprod}
+How many arrows (identities included) has the product category $\two\times\two$? And
+$\two\times\mathbf{3}$, where $\mathbf{3}=\{0\le1\le2\}$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Example 1 (sets; p.~41)}
+Cartesian products of sets are products. If one chooses a different definition of ordered pairs
+$\pair{a,b}$, one gets different sets $A\times B$ and $A\times'B$, each of which is (part of) a
+product, and so they are isomorphic. For instance one could set $\pair{a,b}=\{\{a\},\{a,b\}\}$
+or $\pair{a,b}'=\pair{a,\pair{a,b}}$ \gapref{gap:ex1pairs}.
+\end{defn}
+
+\begin{defn}{Example 2 (structured sets; p.~41)}
+Products of ``structured sets'' like monoids or groups can often be constructed as products of
+the underlying sets with \emph{componentwise} operations. If $G$ and $H$ are groups, $G\times H$
+can be constructed by taking the set $\{\pair{g,h}\mid g\in G,\ h\in H\}$ with the binary
+operation $\pair{g,h}\cdot\pair{g',h'}=\pair{g\cdot g',h\cdot h'}$, the unit $u=\pair{u_G,u_H}$
+and inverses $\pair{a,b}^{-1}=\pair{a^{-1},b^{-1}}$. The projection homomorphisms $G\times H\to
+G$ (or $H$) are the evident ones, $\pair{g,h}\mapsto g$ (or $h$). The book does not verify the
+UMP \gapref{gap:ex2groups}.
+\end{defn}
+
+\begin{defn}{Example 3 (categories, posets, monoids; p.~42)}
+For categories $\cC$ and $\cD$, the category $\cC\times\cD$ of pairs of objects and arrows
+(Awodey \S1.6), together with the evident projection functors, is a product in $\Cat$ (when
+$\cC$ and $\cD$ are small). The book says: ``Check this: verify the UMP for the product category
+so defined'' \gapref{gap:ex3cat}(a). As special cases one gets products of posets and of monoids
+as products of categories: ``the projections and unique paired function are always monotone and
+so the product of posets, constructed in $\Cat$, is also a product in $\Pos$, and similarly for
+$\Mon$'' \gapref{gap:ex3cat}(b),(c).
+\end{defn}
+
+\begin{defn}{Example 4 (products in a poset; p.~42)}
+Let $P$ be a poset and consider a product of elements $p,q\in P$. There must be projections
+$p\times q\le p$ and $p\times q\le q$, and if $x\le p$ and $x\le q$ for an element $x$, then
+$x\le p\times q$. This operation is the \emph{greatest lower bound}: $p\times q=p\wedge q$
+\gapref{gap:ex4poset}.
+\end{defn}
+
+\begin{defn}{Example 5 (topological spaces; pp.~42--43)}
+The product of two topological spaces $X,Y$, as usually defined, is a product in $\Top$. Let
+$X\times Y$ be the product space with projections $p_1:X\times Y\to X$ and $p_2:X\times Y\to Y$.
+Recall that $\Op(X\times Y)$ is generated by basic open sets $U\times V$ with $U\in\Op(X)$ and
+$V\in\Op(Y)$, so every $W\in\Op(X\times Y)$ is a union of such basic opens.
+\end{defn}
+
+\begin{outline}
+(1) $p_1$ is continuous, since $p_1^{-1}U=U\times Y$; likewise $p_2$. (2) Given continuous
+$f_1:Z\to X$, $f_2:Z\to Y$, let $f:Z\to X\times Y$ be the function $f=\pair{f_1,f_2}$. ``We just
+need to see that $f$ is continuous'' \gapref{gap:ex5top}(a). (3) For $W=\bigcup_i(U_i\times
+V_i)$, $f^{-1}(W)=\bigcup_if^{-1}(U_i\times V_i)$, so it suffices to show that $f^{-1}(U\times
+V)$ is open. (4) But
+\begin{align*}
+f^{-1}(U\times V)&=f^{-1}((U\times Y)\cap(X\times V))=f^{-1}(U\times Y)\cap f^{-1}(X\times V)\\
+&=f^{-1}\circ p_1^{-1}(U)\cap f^{-1}\circ p_2^{-1}(V)=(f_1)^{-1}(U)\cap(f_2)^{-1}(V),
+\end{align*}
+which is open since $f_1$ and $f_2$ are continuous \gapref{gap:ex5top}(b). (5) The situation is
+captured by the diagram \gapref{gap:ex5top}(c)
+\[\begin{tikzcd}
+ & \Op(Z) & \\
+\Op(X) \arrow[ur, "f_1^{-1}"] \arrow[r, "p_1^{-1}"'] & \Op(X\times Y) \arrow[u, dotted, "f^{-1}"'] & \Op(Y) \arrow[ul, "f_2^{-1}"'] \arrow[l, "p_2^{-1}"]
+\end{tikzcd}\]
+\end{outline}
+
+\subsection*{Example 6: the category of types of the $\lambda$-calculus (pp.~43--45)}
+The book addresses this example to ``those familiar with type theory'', but it is
+self-contained, and it is restated here in full.
+
+\begin{warmupsfor}{Example 6}
+\begin{warmup}\label{wu:lamtypes}
+Give the type of each term, for variables $x:A$, $y:B$, $z:A\times B$, $f:A\to A$. (a)
+$\lam{x}\pair{x,x}$. (b) $\lam{z}\pair{\snd(z),\fst(z)}$. (c) $\lam{x}\lam{y}x$. (d)
+$\lam{f}\lam{x}f(fx)$. (e) $\fst(z)$.
+\end{warmup}
+\begin{warmup}\label{wu:closed}
+Which of the following are closed terms (no free variables)? $\lam{x}x$; $\lam{x}y$; $\fst(z)$;
+$\lam{z}\fst(z)$; $(\lam{x}x)y$. Only closed terms of type $A\to B$ are arrows of $\Cl$.
+\end{warmup}
+\begin{warmup}\label{wu:beta}
+Simplify with the equations, for constants $a:A$, $b:B$.
+(a) $(\lam{x}\pair{x,x})a$. (b) $\fst((\lam{z}\pair{\snd(z),\fst(z)})\pair{a,b})$.
+(c) $((\lam{x}\lam{y}x)a)b$. (d) $(\lam{f}\lam{x}f(fx))(\lam{y}y)$.
+\end{warmup}
+\begin{warmup}\label{wu:subst}
+Compute the substitutions $(x(\lam{y}y))[a/x]$ and $\pair{x,\lam{x}x}[a/x]$. (Only free
+occurrences of $x$ are replaced.) Then simplify $\lam{x}((\lam{y}cy)x)$ for a closed term
+$c:A\to B$, and say why $\lam{x}((fx)x)$ cannot be simplified to $fx$ by the last equation.
+\end{warmup}
+\begin{warmup}\label{wu:twist}
+Let $t=\lam{z}\pair{\snd(z),\fst(z)}:A\times B\to B\times A$ and $t':B\times A\to A\times B$ the
+same term with the types exchanged. Compute the composite $t'\circ t=\lam{x}t'(tx)$ in $\Cl$.
+\end{warmup}
+\end{warmupsfor}
+
+\begin{defn}{Definition (the simply typed $\lambda$-calculus with products; pp.~43--44)}
+The $\lambda$-calculus is a formalism for the specification and manipulation of functions, based
+on the notions of ``binding of variables'' and functional evaluation. For example, from the real
+polynomial expression $x^2+2y$ one writes $\lam{y}x^2+2y$ for the function $y\mapsto x^2+2y$ (for
+each fixed value $x$), and $\lam{x}\lam{y}x^2+2y$ for the function-valued function
+$x\mapsto(y\mapsto x^2+2y)$. Formally, the calculus consists of the following.
+\begin{itemize}
+\item \emph{Types:} $A\times B$, $A\to B$, \dots\ (generated from some basic types).
+\item \emph{Terms:}
+\[\begin{array}{rl}
+x,y,z,\ldots:A & \text{(variables for each type $A$)}\\
+a:A,\ b:B,\ \ldots & \text{(possibly some typed constants)}\\
+\pair{a,b}:A\times B & (a:A,\ b:B)\\
+\fst(c):A & (c:A\times B)\\
+\snd(c):B & (c:A\times B)\\
+ca:B & (c:A\to B,\ a:A)\\
+\lam{x}b:A\to B & (x:A,\ b:B)
+\end{array}\]
+\item \emph{Equations:}
+\[\begin{array}{rcll}
+\fst(\pair{a,b})&=&a\\
+\snd(\pair{a,b})&=&b\\
+\pair{\fst(c),\snd(c)}&=&c\\
+(\lam{x}b)a&=&b[a/x]\\
+\lam{x}cx&=&c&\text{(no $x$ in $c$)}
+\end{array}\]
+\end{itemize}
+Here $b[a/x]$ is the result of substituting $a$ for the free occurrences of $x$ in $b$. The
+relation $a\sim b$ on terms, usually called \emph{$\beta\eta$-equivalence}, is the equivalence
+relation generated by the equations and by renaming of bound variables:
+\[
+\lam{x}b=\lam{y}b[y/x]\qquad\text{(no $y$ in $b$)}.
+\]
+\end{defn}
+
+\begin{remark}[names for the equations; reading of ``generated'']
+These names are not in the book but are standard, and the exercises use them. The first two
+equations are the $\beta$-rules for products, the third is \emph{surjective pairing} (the
+$\eta$-rule for products), the fourth is the $\beta$-rule for functions, the fifth is the
+$\eta$-rule for functions, and the renaming rule is $\alpha$-conversion. The book's phrase
+``the equivalence relation generated by the equations'' must be read as: the least equivalence
+relation that contains all instances of the equations \emph{and is compatible with the
+term-forming operations}, so that $b\sim b'$ implies $\lam{x}b\sim\lam{x}b'$, $cb\sim cb'$,
+$\pair{a,b}\sim\pair{a,b'}$ and so on. Every calculation below rewrites a subterm inside a
+larger term, which is licensed only by this compatibility. Substitution $b[a/x]$ is understood
+to rename bound variables of $b$ where needed so that no free variable of $a$ becomes bound; in
+this chapter $a$ is almost always closed or a variable, and the issue does not arise.
+\end{remark}
+
+\begin{defn}{Definition (the category of types $\Cl$; p.~44)}
+\begin{itemize}[nosep]
+\item \emph{Objects:} the types.
+\item \emph{Arrows $A\to B$:} closed terms $c:A\to B$, identified if $c\sim c'$.
+\item \emph{Identities:} $1_A=\lam{x}x$ (where $x:A$).
+\item \emph{Composition:} $c\circ b=\lam{x}c(bx)$.
+\end{itemize}
+\end{defn}
+
+\begin{result}{Claim ($\Cl$ is a well-defined category; p.~44)}
+The unit laws and associativity hold in $\Cl$.
+\end{result}
+
+\begin{outline}
+\emph{Unit laws.} For $c:B\to C$,
+\begin{align*}
+c\circ1_B&=\lam{x}(c((\lam{y}y)x))=\lam{x}(cx)=c,\\
+1_C\circ c&=\lam{x}((\lam{y}y)(cx))=\lam{x}(cx)=c.
+\end{align*}
+\emph{Associativity.}
+\begin{align*}
+c\circ(b\circ a)&=\lam{x}(c((b\circ a)x))\\
+&=\lam{x}(c((\lam{y}b(ay))x))\\
+&=\lam{x}(c(b(ax)))\\
+&=\lam{x}((\lam{y}c(by))(ax))\\
+&=\lam{x}((c\circ b)(ax))\\
+&=(c\circ b)\circ a.
+\end{align*}
+The book gives the chains without naming the equation used at each step, and does not check
+that the composite is a closed term of the right type or that composition respects $\sim$
+\gapref{gap:lamcat}.
+\end{outline}
+
+\begin{result}{Claim ($\Cl$ has binary products; pp.~44--45)}
+Given types $A$ and $B$, let
+\[
+p_1=\lam{z}\fst(z),\qquad p_2=\lam{z}\snd(z)\qquad(z:A\times B).
+\]
+Then $A\xleftarrow{\ p_1\ }A\times B\xrightarrow{\ p_2\ }B$ is a product diagram in $\Cl$. For
+$a:X\to A$ and $b:X\to B$ the pairing arrow is $(a,b)=\lam{x}\pair{ax,bx}$.
+\[\begin{tikzcd}
+ & X \arrow[dl, "a"'] \arrow[dr, "b"] \arrow[d, dotted, "{(a,b)}"] & \\
+A & A\times B \arrow[l, "p_1"] \arrow[r, "p_2"'] & B
+\end{tikzcd}\]
+\end{result}
+
+\begin{outline}
+\emph{Existence.}
+\begin{align*}
+p_1\circ(a,b)&=\lam{x}(p_1((\lam{y}\pair{ay,by})x))\\
+&=\lam{x}(p_1\pair{ax,bx})\\
+&=\lam{x}(ax)\\
+&=a.
+\end{align*}
+Similarly $p_2\circ(a,b)=b$ \gapref{gap:lamprod}(a),(b). \emph{Uniqueness.} If $c:X\to A\times
+B$ also has $p_1\circ c=a$ and $p_2\circ c=b$, then
+\begin{align*}
+(a,b)&=\lam{x}\pair{ax,bx}\\
+&=\lam{x}\pair{(p_1\circ c)x,(p_2\circ c)x}\\
+&=\lam{x}\pair{(\lam{y}(p_1(cy)))x,(\lam{y}(p_2(cy)))x}\\
+&=\lam{x}\pair{(\lam{y}((\lam{z}\fst(z))(cy)))x,(\lam{y}((\lam{z}\snd(z))(cy)))x}\\
+&=\lam{x}\pair{(\lam{y}\fst(cy))x,(\lam{y}\snd(cy))x}\\
+&=\lam{x}\pair{\fst(cx),\snd(cx)}\\
+&=\lam{x}(cx)\\
+&=c.
+\end{align*}
+The equation used at each step is not named \gapref{gap:lamprod}(c),(d).
+\end{outline}
+
+\begin{remark}[Remark 2.18: the Curry--Howard correspondence, pp.~45--46]
+The $\lambda$-calculus has another interpretation, as a system of notation for proofs in
+propositional calculus. One interprets types as propositions, with $A\times B$ being conjunction
+and $A\to B$ implication, and terms $a:A$ as proofs of the proposition $A$. The term-forming
+rules, such as
+\[
+\frac{a:A\qquad b:B}{\pair{a,b}:A\times B}
+\]
+can then be read as annotated rules of inference, showing how to build up labels for proofs
+inductively. For instance, the natural deduction proof on the left, with square brackets
+indicating cancellation of premisses, is labelled as on the right:
+\[
+\dfrac{\dfrac{\dfrac{[A]\qquad[B]}{A\times B}}{B\to(A\times B)}}{A\to(B\to(A\times B))}
+\qquad\qquad
+\dfrac{\dfrac{\dfrac{[x:A]\qquad[y:B]}{\pair{x,y}:A\times B}}{\lam{y}\pair{x,y}:B\to(A\times B)}}{\lam{x}\lam{y}\pair{x,y}:A\to(B\to(A\times B))}
+\]
+The final ``proof term'' $\lam{x}\lam{y}\pair{x,y}$ records the given proof of the
+``proposition'' $A\to(B\to(A\times B))$, and a different proof of the same proposition would give
+a different term \gapref{gap:ch}. Although one often speaks of an ``isomorphism'' between logic
+and type theory, what one has is a functor from the category of proofs in the propositional
+calculus with conjunction and implication (Awodey \S1.4, example~10) into the category of types
+of the $\lambda$-calculus. The functor will not generally be an isomorphism unless one imposes
+some further equations between proofs. The book states this without proof.
+\end{remark}
+
+\subsection*{Gap exercises for \S2.5}
+
+\begin{gap}[Example 1: two definitions of ordered pair]\label{gap:ex1pairs}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\{\{a\},\{a,b\}\}=\{\{c\},\{c,d\}\}$ iff $a=c$ and $b=d$. Deduce the same
+property for $\pair{a,b}'$.
+\item Let $A\times'B=\{\pair{a,b}'\mid a\in A,b\in B\}$ with projections $\pi_1',\pi_2'$. Why is
+it a product (Ex.~\ref{gap:setsprod})? Write down the unique $i:A\times B\to A\times'B$ with
+$\pi_1'i=\pi_1$, $\pi_2'i=\pi_2$ given by Proposition~2.17, and its inverse.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 2: products of groups and monoids]\label{gap:ex2groups}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Check that $G\times H$ with the componentwise operations is a group and that the
+projections are homomorphisms.
+\item Verify the UMP in $\Grp$: for homomorphisms $x_1:X\to G$, $x_2:X\to H$, the function
+$u=\pair{x_1,x_2}$ of $\Sets$ is a homomorphism, and it is the only homomorphism with $p_1u=x_1$
+and $p_2u=x_2$. Which of the two parts is inherited from $\Sets$ without further work?
+\item Do the same for $\Mon$.
+\item \emph{(Not in the book.)} Decide which of the following are product diagrams for $\Z/2$
+and $\Z/3$, respectively for $\Z/2$ and $\Z/2$, in $\Grp$: $(\Z/6,\ \bmod2,\ \bmod3)$;
+$(\Z/4,\ \bmod2,\ \bmod2)$; $(\Z/2\times\Z/2,\ p_1,\ p_1+p_2)$. (For the third use
+Ex.~\ref{gap:prop217}(d).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3: products in $\Cat$, $\Pos$ and $\Mon$]\label{gap:ex3cat}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Verify the UMP for $\cC\times\cD$ in $\Cat$: for functors $F:\cX\to\cC$ and
+$G:\cX\to\cD$, define $\pair{F,G}:\cX\to\cC\times\cD$ on objects and arrows, check that it is a
+functor, that it commutes with the projection functors, and that it is the only such functor.
+\item Let $P,Q$ be posets, regarded as categories. Show that the category $P\times Q$ is again a
+poset, with $(p,q)\le(p',q')$ iff $p\le p'$ and $q\le q'$. Recall that functors between posets
+are exactly the monotone maps, so that $\Pos$ is a full subcategory of $\Cat$. Conclude that
+$P\times Q$ with its projections is a product in $\Pos$. (State the general principle: a product
+diagram in $\cD$ all of whose objects lie in a full subcategory $\cC$ is a product diagram in
+$\cC$.)
+\item Do the same for monoids regarded as one-object categories, and compare the result with
+Ex.~\ref{gap:ex2groups}(c).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 4: products in a poset]\label{gap:ex4poset}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that in a poset $P$, an element $r$ with the arrows $r\le p$, $r\le q$ is a product
+of $p$ and $q$ iff $r$ is the greatest lower bound of $p,q$. Which half of the UMP is automatic
+in a poset?
+\item What does Proposition~2.17 say in a poset?
+\item Describe binary products in: a linearly ordered set; $\Pow(X)$; the positive integers
+under divisibility; the poset of subgroups of a group; the poset $\Op(X)$ of open sets of a
+space. Give a poset in which some pair of elements has no product.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 5: products in $\Top$]\label{gap:ex5top}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Explain why ``we just need to see that $f$ is continuous'': why does $f$ exist as a
+function, commute with the projections, and why is it unique among continuous maps with that
+property?
+\item Justify the four equalities of step (4) and the reduction of step (3). Which properties of
+$f^{-1}$ on subsets are used?
+\item In the last diagram, each arrow $g^{-1}$ is the function $\Op(\text{codomain of
+}g)\to\Op(\text{domain of }g)$ given by inverse image. Check that the two triangles commute, and
+say which fact about inverse images this expresses.
+\item \emph{(Not in the book.)} Show that the product topology is the only topology on the set
+$X\times Y$ for which $(X\times Y,p_1,p_2)$ is a product in $\Top$. (Apply Proposition~2.17 to
+two such topologies and identify the function underlying the isomorphism.)
+\item \emph{(Not in the book.)} Show that $\R\times\R$ with the discrete topology and the usual
+projections is not a product of $\R$ and $\R$ in $\Top$: existence fails. Show that with the
+indiscrete topology the projections are not even continuous.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 6: $\Cl$ is a category]\label{gap:lamcat}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Typing.) Let $b:A\to B$ and $c:B\to C$ be closed terms and $x:A$ a variable. Derive the
+types of $bx$, $c(bx)$ and $\lam{x}c(bx)$ from the term-forming rules, and check that
+$c\circ b$ is a closed term of type $A\to C$. Check that $1_A:A\to A$ is closed.
+\item (Well-definedness.) Arrows are $\sim$-classes. Show that $c\sim c'$ and $b\sim b'$ imply
+$c\circ b\sim c'\circ b'$, using the compatibility of $\sim$ with the term-forming operations
+(see the remark after the definition of the calculus).
+\item (Unit laws.) Name the equation used at each of the three steps of each unit law. Where is
+it used that $c$ is closed?
+\item (Associativity.) Name the equation used at each of the six steps. Two steps unfold the
+definition of composition, one applies the $\beta$-rule left to right, one applies it right to
+left, and two fold the definition of composition. Identify them.
+\item Observe that the proofs of (c) and (d) never use the equations for $\fst$, $\snd$ and
+pairing. Conclude that the types and closed terms of the calculus with $\to$ alone also form a
+category.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 6: products in $\Cl$]\label{gap:lamprod}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Typing.) Check that $p_1:A\times B\to A$, $p_2:A\times B\to B$ and $(a,b):X\to A\times B$
+are closed terms of these types when $a:X\to A$ and $b:X\to B$ are.
+\item (Existence.) Name the equation used at each of the four steps of $p_1\circ(a,b)=a$. Note
+that the second step uses the $\beta$-rule and the third step uses two equations at once:
+unfold $p_1$, apply the $\beta$-rule, then the equation for $\fst$. Write out the computation of
+$p_2\circ(a,b)=b$.
+\item (Uniqueness.) Name the equation used at each of the eight steps of the chain
+$(a,b)=\dots=c$. Which step uses the hypotheses $p_1\circ c=a$ and $p_2\circ c=b$? Which single
+step uses surjective pairing, and which uses the $\eta$-rule for functions?
+\item Summarize: existence uses the $\beta$-rules for products and functions and the
+$\eta$-rule for functions; uniqueness needs, in addition, surjective pairing. Compare with the
+role of $c=(\pi_1c,\pi_2c)$ in $\Sets$ (Ex.~\ref{gap:setsprod}(a)).
+\item Verify the identities of Ex.~\ref{gap:paircalc}(b),(c) directly by terms in $\Cl$:
+$(p_1,p_2)\sim1_{A\times B}$ and $(a,b)\circ h\sim(a\circ h,b\circ h)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 6: computing in $\Cl$ \emph{(not in the book)}]\label{gap:lamdrill}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write the swap $A\times B\to B\times A$, which is $(p_2,p_1)$, and the diagonal $A\to
+A\times A$, which is $(1_A,1_A)$, as $\lambda$-terms, simplified as far as possible. Show that
+the swap is an isomorphism (Warm-up~\ref{wu:twist}).
+\item Write a closed term $\alpha:(A\times B)\times C\to A\times(B\times C)$ and a closed term
+$\alpha'$ in the other direction, and verify $\alpha'\circ\alpha\sim1$ with the equations.
+\emph{Check:} $\alpha=\lam{w}\pair{\fst(\fst(w)),\pair{\snd(\fst(w)),\snd(w)}}$.
+\item (Generalized elements are open terms.) Fix a variable $x:X$. Show that $c\mapsto cx$ and
+$b\mapsto\lam{x}b$ are mutually inverse, up to $\sim$, between closed terms $c:X\to A$ and terms
+$b:A$ whose only free variable is $x$. Which equation gives each of the two round trips? This
+makes precise, for $\Cl$, the remark of \S2.3 that general arrows $X\to A$ are ``arbitrary
+terms''.
+\item Under the correspondence of (c), which term in the free variable $x$ corresponds to
+$c\circ b$, for $b:X\to A$ and $c:A\to B$? Which corresponds to $(a,b)$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Remark 2.18: proof terms]\label{gap:ch}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Check the labelled proof in Remark~2.18: at each inference say which term-forming rule is
+used and which bracketed assumption (variable) is cancelled (bound).
+\item \emph{(Not in the book.)} Give a closed term, hence a proof, of each proposition:
+$A\times B\to B\times A$; $A\to(B\to A)$; $(A\to(B\to C))\to((A\times B)\to C)$;
+$((A\times B)\to C)\to(A\to(B\to C))$. For the first, draw the labelled natural deduction proof.
+\item Give two closed terms of type $A\to(A\to A)$ that are not identical, and describe the two
+proofs they record. (That they are not $\beta\eta$-equivalent is true but is not proved here.)
+\item Read the product diagram of $\Cl$ under the correspondence: what do $p_1$, $p_2$ and the
+pairing $(a,b)$ say about conjunction?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Categories with products (\S2.6, pp.~46--48)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:ftimes}
+In $\Sets$ let $f:\{1,2\}\to\{a\}$ and $f':\{x\}\to\{u,v\}$ with $f'(x)=v$. Compute $f\times f'$
+on every element of its domain.
+\end{warmup}
+\begin{warmup}\label{wu:ftimesposet}
+In a poset with binary meets, what statement is ``$f\times f'$ exists'' for arrows $f:p\le q$
+and $f':p'\le q'$?
+\end{warmup}
+\begin{warmup}\label{wu:ftimespair}
+Simplify $q_1\circ(f\times f')$ and $(f\times f')\circ\pair{x,x'}$, for $x:X\to A$, $x':X\to
+A'$.
+\end{warmup}
+\begin{warmup}\label{wu:nary}
+In $\Sets$: how many elements has the product of the family $(X_i)_{i\in\{1,2,3\}}$ with
+$X_i=\{0,1\}$? The product of the empty family? A product in which some $X_i$ is empty?
+\end{warmup}
+\begin{warmup}\label{wu:posetnary}
+Compute the product of each family in the given poset, or say that it does not exist:
+$\{4,6,10\}$ in $\N$ under divisibility; the empty family in $\N$ (with $0$) under divisibility;
+$(1/n)_{n\ge1}$ in $([0,1],\le)$; $(1/n)_{n\ge1}$ in $((0,1],\le)$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (the arrow $f\times f'$; pp.~46--47)}
+Let $\cC$ be a category that has a product diagram for every pair of objects. Given arrows
+$f:A\to B$ and $f':A'\to B'$ and products
+\[\begin{tikzcd}
+A \arrow[d, "f"'] & A\times A' \arrow[l, "p_1"'] \arrow[r, "p_2"] & A' \arrow[d, "f'"] \\
+B & B\times B' \arrow[l, "q_1"] \arrow[r, "q_2"'] & B'
+\end{tikzcd}\]
+one writes $f\times f':A\times A'\to B\times B'$ for $f\times f'=\pair{f\circ p_1,f'\circ
+p_2}$. Thus both squares in the following diagram commute:
+\[\begin{tikzcd}
+A \arrow[d, "f"'] & A\times A' \arrow[l, "p_1"'] \arrow[r, "p_2"] \arrow[d, dotted, "f\times f'"] & A' \arrow[d, "f'"] \\
+B & B\times B' \arrow[l, "q_1"] \arrow[r, "q_2"'] & B'
+\end{tikzcd}\]
+\end{defn}
+
+\begin{result}{Claim (the product functor; p.~47)}
+If one chooses a product for each pair of objects, one gets a functor
+\[
+\times:\cC\times\cC\to\cC,
+\]
+``as the reader can easily check, using the UMP of the product'' \gapref{gap:timesfunctor}.
+\end{result}
+
+\begin{defn}{Definition (binary products; p.~47)}
+A category which has a product for every pair of objects is said to \emph{have binary products}.
+\end{defn}
+
+\begin{defn}{Definition (ternary products; p.~47)}
+A \emph{ternary product} $A_1\times A_2\times A_3$ has three projections $p_i:A_1\times
+A_2\times A_3\to A_i$, and for any object $X$ and three arrows $x_i:X\to A_i$ there is a unique
+arrow $u:X\to A_1\times A_2\times A_3$ such that $p_iu=x_i$ for each of the three $i$. Such a
+condition can be formulated for any number of factors.
+\end{defn}
+
+\begin{result}{Claim (binary products give all finite products of two or more factors; p.~47)}
+If a category has binary products, then it has all finite products with two or more factors. For
+instance one can set $A\times B\times C=(A\times B)\times C$ to satisfy the UMP for ternary
+products \gapref{gap:ternary}(a). One could instead have taken $A\times(B\times C)$. This shows
+that the binary product operation is associative up to isomorphism,
+\[
+(A\times B)\times C\cong A\times(B\times C),
+\]
+``by the UMP of ternary products'' \gapref{gap:ternary}(b)--(d), \gapref{gap:bookex13}.
+\end{result}
+
+\begin{remark}[nullary and unary products, p.~47]
+A terminal object is a ``nullary'' product, that is, a product of no objects: given no objects,
+there is an object $1$ with no maps, and given any other object $X$ and no maps, there is a
+unique arrow $!:X\to1$ making nothing further commute. Similarly, any object $A$ is the
+\emph{unary product} of $A$ with itself one time \gapref{gap:nullary}.
+\end{remark}
+
+\begin{defn}{Definition ($I$-ary products; p.~47)}
+One can define the product of a family of objects $(C_i)_{i\in I}$ indexed by \emph{any} set $I$
+by giving a UMP for ``$I$-ary products'' analogous to those for nullary, unary, binary and
+$n$-ary products. The book leaves the precise formulation as an exercise
+\gapref{gap:bookex14}.
+\end{defn}
+
+\begin{defn}{Definition 2.19 (finite products, small products; p.~48)}
+A category $\cC$ is said to \emph{have all finite products} if it has a terminal object and all
+binary products (and therewith products of any finite cardinality)
+\gapref{gap:def219}(a). The category $\cC$ \emph{has all (small) products} if every set of
+objects in $\cC$ has a product.
+\end{defn}
+
+\subsection*{Gap exercises for \S2.6}
+
+\begin{gap}[The product functor]\label{gap:timesfunctor}
+Fix a chosen product $(A\times A',p_1,p_2)$ for every pair of objects of $\cC$.
+\begin{enumerate}[(a)]
+\item Show that both squares in the diagram defining $f\times f'$ commute, and that $f\times f'$
+is the only arrow $A\times A'\to B\times B'$ making them commute.
+\item Show $1_A\times1_{A'}=1_{A\times A'}$.
+\item Show $(g\times g')\circ(f\times f')=(g\circ f)\times(g'\circ f')$ for $g:B\to C$,
+$g':B'\to C'$. (Show that both sides make the same two squares commute and use (a).)
+\item Conclude that $\times$ is a functor $\cC\times\cC\to\cC$. What are its values on objects
+and on arrows of the product category $\cC\times\cC$?
+\item Show $(f\times f')\circ\pair{x,x'}=\pair{fx,f'x'}$.
+\item Describe $\times$ when $\cC$ is a poset with binary meets, and when $\cC=\Sets$ with
+cartesian products.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Ternary products from binary ones]\label{gap:ternary}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $(A\times B,p_1,p_2)$ and $((A\times B)\times C,r_1,r_2)$ be binary products. Show
+that $(A\times B)\times C$ with the three arrows $p_1r_1$, $p_2r_1$, $r_2$ satisfies the UMP for
+a ternary product of $A,B,C$.
+\item State and prove the same for $A\times(B\times C)$.
+\item Prove the analogue of Proposition~2.17 for ternary products: any two ternary products of
+$A,B,C$ are isomorphic by a unique isomorphism commuting with the three projections.
+\item Deduce $(A\times B)\times C\cong A\times(B\times C)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Associativity directly (= Exercise 13 of the book; solution printed)]\label{gap:bookex13}
+In any category with binary products, show directly that
+\[
+A\times(B\times C)\cong(A\times B)\times C.
+\]
+(``Directly'' means: write down the two arrows as pairings and check that the composites are
+identities with the calculus of Ex.~\ref{gap:paircalc}, without passing through ternary
+products.)
+\end{gap}
+
+\begin{gap}[Nullary and unary products; units and symmetry]\label{gap:nullary}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write out the UMP of a product of the empty family and check that it is the definition of
+a terminal object.
+\item Show that $(A,1_A)$ is a product of the one-member family $(A)$.
+\item \emph{(Not in the book.)} Let $1$ be terminal. Show that $(A,\ 1_A,\ !:A\to1)$ is a
+product diagram for $A$ and $1$. Hence $A\times1\cong A$ for any product $A\times1$.
+\item \emph{(Not in the book.)} Show $A\times B\cong B\times A$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$I$-ary products (= Exercise 14 of the book)]\label{gap:bookex14}
+\leavevmode
+\begin{enumerate}[(a)]
+\item For any index set $I$, define the product $\prod_{i\in I}X_i$ of an $I$-indexed family of
+objects $(X_i)_{i\in I}$ in a category, by giving a UMP generalizing that for binary products
+(the case $I=2$).
+\item Show that in $\Sets$, for any set $X$ the set $X^I$ of all functions $f:I\to X$ has this
+UMP, with respect to the ``constant family'' where $X_i=X$ for all $i\in I$, and thus
+\[
+X^I\cong\prod_{i\in I}X.
+\]
+\end{enumerate}
+\noindent\emph{Follow-up (not in the book).} State and prove uniqueness up to isomorphism for
+$I$-ary products. Describe $I$-ary products in a poset.
+\end{gap}
+
+\begin{gap}[Definition 2.19]\label{gap:def219}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Justify ``and therewith products of any finite cardinality'': show by induction on $n$
+that a category with a terminal object and binary products has a product of every family
+$(A_1,\dots,A_n)$, $n\ge0$.
+\item \emph{(Not in the book.)} Decide for each category whether it has binary products, all
+finite products, all small products: $\Sets$; the category of finite sets; $(\N,\le)$;
+$(\N\cup\{\infty\},\le)$; $(\Z,\le)$; the category of fields. (For finite sets and an infinite
+family, apply the UMP with $X=1$. For fields, try $\mathbb{F}_2$ and $\Q$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Functors on $\Cl$ (= Exercise 16 of the book)]\label{gap:bookex16}
+In the category of types $\Cl$ of the $\lambda$-calculus, determine the product functor
+$A,B\mapsto A\times B$ explicitly. Also show that, for any fixed type $A$, there is a functor
+$A\to(-):\Cl\to\Cl$, taking any type $X$ to $A\to X$.
+
+\noindent\emph{Parts (not in the book).}
+\begin{enumerate}[(a)]
+\item For closed $f:A\to B$ and $f':A'\to B'$, unfold $f\times f'=(f\circ p_1,f'\circ p_2)$ to a
+term and simplify. \emph{Check:} $f\times f'\sim\lam{z}\pair{f(\fst(z)),f'(\snd(z))}$.
+\item Verify $1_A\times1_{A'}\sim1_{A\times A'}$ on terms. Which equations are needed?
+\item For closed $f:X\to Y$, define a closed term $(A\to f):(A\to X)\to(A\to Y)$ and verify the
+two functor laws. \emph{Check:} $\lam{g}\lam{x}f(gx)$; the identity law needs the $\eta$-rule.
+\item Under the Curry--Howard reading, what do the arrow parts of the two functors say about
+conjunction and implication?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The graph of an arrow (= Exercise 17 of the book; solution printed)]\label{gap:bookex17}
+In any category $\cC$ with products, define the \emph{graph} of an arrow $f:A\to B$ to be the
+monomorphism
+\[
+\Gamma(f)=\pair{1_A,f}:A\mono A\times B
+\]
+(Why is this monic?). Show that for $\cC=\Sets$ this determines a functor $\Gamma:\Sets\to\Rel$
+to the category $\Rel$ of relations, as defined in the exercises to Chapter~1. (To get an actual
+relation $R(f)\subseteq A\times B$, take the image of $\Gamma(f):A\mono A\times B$.)
+\end{gap}
+
+%======================================================================
+\section{Hom-sets (\S2.7, pp.~48--50)}
+%======================================================================
+In this section all categories are assumed to be locally small.
+
+\begin{warmups}
+\begin{warmup}\label{wu:homg}
+In $\Sets$ let $A=\{1,2\}$ and $g:\{a,b,c\}\to\{0,1\}$ with $g(a)=g(b)=0$, $g(c)=1$. What are the
+sizes of the domain and codomain of $\Hom(A,g)$? Compute $g_*(f)$ for $f(1)=a$, $f(2)=c$. How
+many $f$ have $g_*(f)$ equal to the constant function $0$? Is $g_*$ surjective?
+\end{warmup}
+\begin{warmup}\label{wu:homposet}
+In a poset $P$, what is the set $\Hom(a,b)$? What does Proposition~2.20 say for elements
+$a,b,p$ with $p\le a$ and $p\le b$?
+\end{warmup}
+\begin{warmup}\label{wu:hommonoid}
+In the monoid $(\N,+,0)$ regarded as a category with one object $*$, what is $\Hom(*,n)$ as a
+function $\N\to\N$? Use Proposition~2.20 to decide whether $*$ and $*$ have a product in this
+category.
+\end{warmup}
+\begin{warmup}\label{wu:homNprod}
+How many monoid homomorphisms are there from $\N$ to $\Z/2\times\Z/3$ (additive)? Answer once by
+Example~2.14 and once by Corollary~2.22.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (Hom-sets and $\Hom(A,g)$; p.~48)}
+In any category $\cC$, given objects $A$ and $B$, one writes
+\[
+\Hom(A,B)=\{f\in\cC\mid f:A\to B\}
+\]
+and calls such a set of arrows a \emph{Hom-set}. Any arrow $g:B\to B'$ in $\cC$ induces a
+function
+\[
+\Hom(A,g):\Hom(A,B)\to\Hom(A,B'),\qquad (f:A\to B)\mapsto(g\circ f:A\to B\to B').
+\]
+Thus $\Hom(A,g)(f)=g\circ f$. One sometimes writes $g_*$ instead of $\Hom(A,g)$, so
+$g_*(f)=g\circ f$. (The book prints ``$\Hom(A,g)=g\circ f$''.)
+\end{defn}
+
+\begin{result}{Claim and definition (the representable functor; p.~48)}
+This determines a functor
+\[
+\Hom(A,-):\cC\to\Sets,
+\]
+called the (covariant) \emph{representable functor} of $A$.
+\end{result}
+
+\begin{outline}
+One must show $\Hom(A,1_X)=1_{\Hom(A,X)}$ and $\Hom(A,g\circ f)=\Hom(A,g)\circ\Hom(A,f)$. Taking
+an argument $x:A\to X$,
+\begin{align*}
+\Hom(A,1_X)(x)&=1_X\circ x=x=1_{\Hom(A,X)}(x),\\
+\Hom(A,g\circ f)(x)&=(g\circ f)\circ x=g\circ(f\circ x)=\Hom(A,g)(\Hom(A,f)(x)).
+\end{align*}
+Which axiom of a category is used at each step is \gapref{gap:homfunctor}(a). The book says
+that representable functors are studied much more carefully later.
+\end{outline}
+
+\begin{defn}{Construction (the function $\vartheta_X$; p.~49)}
+For any object $P$, a pair of arrows $p_1:P\to A$ and $p_2:P\to B$ determines an element
+$(p_1,p_2)$ of the set $\Hom(P,A)\times\Hom(P,B)$. Given any arrow $x:X\to P$, composing with
+$p_1$ and $p_2$ gives a pair of arrows $x_1=p_1\circ x:X\to A$ and $x_2=p_2\circ x:X\to B$:
+\[\begin{tikzcd}
+ & X \arrow[dl, "x_1"'] \arrow[dr, "x_2"] \arrow[d, "x"] & \\
+A & P \arrow[l, "p_1"] \arrow[r, "p_2"'] & B
+\end{tikzcd}\]
+In this way one has a function
+\[
+\vartheta_X=(\Hom(X,p_1),\Hom(X,p_2)):\Hom(X,P)\to\Hom(X,A)\times\Hom(X,B)
+\]
+defined by
+\[
+\vartheta_X(x)=(x_1,x_2).\tag{2.1}
+\]
+\end{defn}
+
+\begin{result}{Proposition 2.20 (p.~49)}
+A diagram of the form
+\[\begin{tikzcd}
+A & P \arrow[l, "p_1"'] \arrow[r, "p_2"] & B
+\end{tikzcd}\]
+is a product for $A$ and $B$ iff for every object $X$, the canonical function $\vartheta_X$
+given in (2.1) is an isomorphism,
+\[
+\vartheta_X:\Hom(X,P)\cong\Hom(X,A)\times\Hom(X,B).
+\]
+\end{result}
+
+\begin{outline}
+Examine the UMP of the product: it says exactly that for every element
+$(x_1,x_2)\in\Hom(X,A)\times\Hom(X,B)$ there is a unique $x\in\Hom(X,P)$ such that
+$\vartheta_X(x)=(x_1,x_2)$, that is, $\vartheta_X$ is bijective \gapref{gap:prop220}(a).
+\end{outline}
+
+\begin{defn}{Definition 2.21 (preserving binary products; pp.~49--50)}
+Let $\cC,\cD$ be categories with binary products. A functor $F:\cC\to\cD$ is said to
+\emph{preserve binary products} if it takes every product diagram
+\[\begin{tikzcd}
+A & A\times B \arrow[l, "p_1"'] \arrow[r, "p_2"] & B
+\end{tikzcd}\qquad\text{in }\cC\]
+to a product diagram
+\[\begin{tikzcd}
+FA & F(A\times B) \arrow[l, "Fp_1"'] \arrow[r, "Fp_2"] & FB
+\end{tikzcd}\qquad\text{in }\cD.\]
+\end{defn}
+
+\begin{result}{Claim (the comparison arrow; p.~50)}
+It follows that $F$ preserves products just if $F(A\times B)\cong FA\times FB$ ``canonically'',
+that is, iff the canonical ``comparison arrow''
+\[
+\pair{Fp_1,Fp_2}:F(A\times B)\to FA\times FB
+\]
+in $\cD$ is an iso \gapref{gap:comparison}. For example, the forgetful functor
+$U:\Mon\to\Sets$ preserves binary products \gapref{gap:Upreserves}(a).
+\end{result}
+
+\begin{result}{Corollary 2.22 (p.~50)}
+For any object $X$ in a category $\cC$ with products, the (covariant) representable functor
+\[
+\Hom_{\cC}(X,-):\cC\to\Sets
+\]
+preserves products.
+\end{result}
+
+\begin{outline}
+For any $A,B\in\cC$, Proposition~2.20 says that there is a canonical isomorphism
+\[
+\Hom_{\cC}(X,A\times B)\cong\Hom_{\cC}(X,A)\times\Hom_{\cC}(X,B).
+\]
+That this isomorphism is the comparison arrow of the functor $\Hom_{\cC}(X,-)$ is left unsaid
+\gapref{gap:cor222}(a).
+\end{outline}
+
+\subsection*{Gap exercises for \S2.7}
+
+\begin{gap}[The representable functor]\label{gap:homfunctor}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In the two computations of the outline, name the axiom of a category (Awodey
+Definition~1.1) used at each equality. Why does it suffice to check the two equations of
+functions on an arbitrary argument $x$?
+\item Show that $g:B\to B'$ is monic iff $\Hom(A,g)$ is injective for every object $A$.
+\item \emph{(Not in the book.)} Show that $\Hom(A,g)$ is surjective for every $A$ iff $g$ is a
+split epi (compare Ex.~\ref{gap:genel}(d)). Show that $P$ is projective iff $\Hom(P,e)$ is
+surjective for every epi $e$.
+\item Use Ex.~\ref{gap:prop26}(d) to give a second proof of Ex.~\ref{gap:ex213}(d): $P\cong Q$
+implies $\Hom(T,P)\cong\Hom(T,Q)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Proposition 2.20]\label{gap:prop220}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write the proof as two implications. Which part of the UMP (Remark~2.16) is surjectivity
+of $\vartheta_X$, and which is injectivity?
+\item Show that for $h:Y\to X$ one has $\vartheta_Y(x\circ h)=(x_1h,x_2h)$ when
+$\vartheta_X(x)=(x_1,x_2)$.
+\item \emph{(Not in the book.)} Use Proposition~2.20 to redo Ex.~\ref{gap:ex4poset}(a): in a
+poset, $(p,\ p\le a,\ p\le b)$ is a product iff, for all $x$, $x\le p$ holds exactly when $x\le
+a$ and $x\le b$.
+\item \emph{(Not in the book.)} Use Proposition~2.20 to show that in the one-object category of
+a group $G$, the object has a product with itself iff $G$ is trivial. (For which $p_1,p_2\in G$
+is $x\mapsto(p_1x,p_2x)$ a bijection $G\to G\times G$?)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The comparison arrow]\label{gap:comparison}
+Let $F:\cC\to\cD$ be a functor between categories with binary products, and choose products
+$(A\times B,p_1,p_2)$ in $\cC$ and $(FA\times FB,q_1,q_2)$ in $\cD$.
+\begin{enumerate}[(a)]
+\item Show that if $(F(A\times B),Fp_1,Fp_2)$ is a product diagram, then $\pair{Fp_1,Fp_2}$ is
+an iso. (It is the arrow $i$ of Proposition~2.17.)
+\item Show conversely that if $\pair{Fp_1,Fp_2}$ is an iso then $(F(A\times B),Fp_1,Fp_2)$ is a
+product diagram. (Ex.~\ref{gap:prop217}(d).)
+\item Definition~2.21 speaks of \emph{every} product diagram of $A$ and $B$, the claim of one
+chosen product. Show that if $F$ takes one product diagram of $A,B$ to a product diagram, it
+takes every product diagram of $A,B$ to one. (Use Proposition~2.17 and Ex.~\ref{gap:prop26}(d).)
+\item \emph{(Not in the book.)} ``Canonically'' matters. Let $F:\Sets\to\Sets$ be
+$F(X)=X\times\N$, $F(f)=f\times1_{\N}$. Show that $F(A\times B)\cong FA\times FB$ for all sets
+$A,B$, by counting, but that the comparison arrow is not surjective when $A,B$ are nonempty. So
+$F$ does not preserve binary products.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Functors that do and do not preserve products]\label{gap:Upreserves}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $U:\Mon\to\Sets$ preserves binary products, using Ex.~\ref{gap:ex2groups}(c) and
+Ex.~\ref{gap:comparison}(c).
+\item \emph{(Not in the book.)} Show that the free monoid functor $M:\Sets\to\Mon$ (Awodey
+Ch.~1, Exercise~11) does not preserve binary products: compare $M(1\times1)$ with
+$M(1)\times M(1)$. (Show that $\N\times\N$ is not generated by one element.)
+\item \emph{(Not in the book.)} Show that the forgetful functor $\Top\to\Sets$ preserves binary
+products, and that the functor $\Sets\to\Top$ giving a set the discrete topology preserves
+binary products.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Corollary 2.22]\label{gap:cor222}
+\leavevmode
+\begin{enumerate}[(a)]
+\item For $F=\Hom_{\cC}(X,-)$ and the cartesian product in $\Sets$, show that the comparison
+arrow $\pair{Fp_1,Fp_2}$ is the function $\vartheta_X$ of (2.1). Conclude the corollary from
+Proposition~2.20 and Ex.~\ref{gap:comparison}(b).
+\item Show that $\Hom_{\cC}(X,1)$ is a one-element set when $1$ is terminal. So
+$\Hom_{\cC}(X,-)$ also preserves the nullary product.
+\item State and prove the $I$-ary version: $\Hom(X,\prod_iA_i)\cong\prod_i\Hom(X,A_i)$ by the
+function $x\mapsto(p_ix)_{i\in I}$. (This is needed for Ex.~\ref{gap:bookex18}.)
+\item \emph{(Not in the book.)} Show that $\Hom_{\Sets}(X,-)$ does not in general preserve
+initial objects, and that $\Hom_{\cC}(X,-)$ preserves epis iff $X$ is projective
+(Ex.~\ref{gap:homfunctor}(c)).
+\item \emph{(Not in the book.)} Count with the corollary: the number of monotone maps from
+$\two$ to $\two\times\two$, and from $X=\{x\le y,\ x\le z\}$ to $A\times A$ with $A=\{a\le b\le
+c\}$. \emph{Check:} $9$ and $196$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The forgetful functor is representable (= Exercise 18 of the book)]\label{gap:bookex18}
+Show that the forgetful functor $U:\Mon\to\Sets$ from monoids to sets is representable. Infer
+that $U$ preserves all (small) products.
+
+\noindent\emph{Reading (not in the book).} The chapter defines ``the representable functor of
+$A$'' but not ``representable''. The notion of an isomorphism of functors comes in Awodey
+Ch.~7. For this exercise, read ``$U$ is representable'' as: there are an object $R$ of $\Mon$ and
+bijections $\varphi_M:\Hom_{\Mon}(R,M)\to U(M)$, one for each monoid $M$, such that
+$U(h)\circ\varphi_M=\varphi_N\circ\Hom_{\Mon}(R,h)$ for every homomorphism $h:M\to N$.
+\begin{enumerate}[(a)]
+\item Find $R$ and $\varphi_M$ (Example~2.14, Ex.~\ref{gap:ex214}(a)) and check the
+compatibility with $h$ (Ex.~\ref{gap:ex23}(b)).
+\item Show that $\Mon$ has all small products, constructed componentwise.
+\item Combine (a), (b) and Ex.~\ref{gap:cor222}(c) to show that for a product $\prod_iM_i$ in
+$\Mon$ with projections $p_i$, the function $m\mapsto(U(p_i)(m))_{i\in I}$ is a bijection
+$U(\prod_iM_i)\to\prod_iU(M_i)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 2 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these, and they get no gap exercise here beyond the ones cited.
+\begin{itemize}
+\item The facts under ``Standing assumptions'', in particular the UMP of the free monoid and
+$M(1)\cong\N$ (Awodey \S1.7).
+\item \emph{Duality.} That a statement about initial objects yields one about terminal objects
+by passing to $\cC^{\op}$ is treated systematically in Awodey Ch.~3. Here the dual proofs are
+written out (Ex.~\ref{gap:prop210}(c)).
+\item That monos are the injective homomorphisms in groups, rings, vector spaces and posets
+``follows from the presence, in each of these categories, of certain objects like the free
+monoid $M(1)$'' (p.~30). The book promises this for later without a reference.
+Ex.~\ref{gap:ex23}(e),(f) do three cases by hand.
+\item The representation of a family of objects by a single arrow and its fibers: Awodey
+\S7.10.
+\item ``Free objects in many (but not all!) categories of algebras then are also projective''
+(p.~33): no argument and no reference.
+\item The ``equivalent, fully equational characterization'' of Boolean algebras (p.~34) is not
+given.
+\item The remarks on truth tables, and on ring homomorphisms $A\to\Z$ and prime ideals in
+algebraic geometry (p.~35), are illustrations without proof; see Ex.~\ref{gap:primes} for what
+is true of the second.
+\item That $\Hom(X,-)$ is a functor is used on p.~38 and proved in \S2.7. Representable functors
+``will be studied much more carefully later''; the chapter gives no reference.
+\item Exponentials $Y^B$ and currying: Awodey Ch.~6.
+\item ``Many other order-theoretic notions are also special cases of categorical ones, as we
+shall see later'' (p.~42).
+\item The treatment of substitution, of the renaming of bound variables and of the compatibility
+of $\sim$ with the term-forming operations in the $\lambda$-calculus (pp.~43--44): assumed
+known ``for those familiar with type theory''.
+\item Remark~2.18: that proof-labelling is a functor from the category of proofs to $\Cl$, and
+that it is not an isomorphism without further equations between proofs. Stated without proof.
+The $\lambda$-calculus returns in Awodey Ch.~6.
+\item The historical attribution of the definition of products to Mac Lane (1950).
+\item The book's exercises 1--18 are not proved in the text; nine have printed solutions.
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+Each of the following was confirmed on the page image. The first three are misprints. The last
+two are statements that are false as literally written and true with an obvious qualification.
+\begin{itemize}
+\item \textbf{p.~40, Remark~2.16.} ``There is some $u:X\to U$'' and ``Given any $v:X\to U$''.
+The codomain is the object $P$ of Definition~2.15; no object $U$ has been introduced. Read
+$u:X\to P$ and $v:X\to P$.
+\item \textbf{p.~40, after Proposition~2.17.} ``given a product $A\times B,p_1,p_2$, and any iso
+$h:A\times B\to Q$, the diagram $Q,p_1\circ h,p_2\circ h$ is also a product''. With $h:A\times
+B\to Q$ the composite $p_1\circ h$ is not defined, since $p_1$ has domain $A\times B$. Read
+$h:Q\to A\times B$, or keep $h$ and use $p_1\circ h^{-1}$, $p_2\circ h^{-1}$
+(Ex.~\ref{gap:prop217}(d)).
+\item \textbf{p.~48, \S2.7.} ``Thus, $\Hom(A,g)=g\circ f$''. The left side is a function and the
+right side an arrow depending on $f$. Read $\Hom(A,g)(f)=g\circ f$, as the next display
+$g_*(f)=g\circ f$ confirms.
+\item \textbf{p.~32, Example~2.8.} ``In $\Sets$, every mono splits except those of the form
+$\emptyset\mono A$.'' The mono $\emptyset\to\emptyset$ is an identity and splits. The exceptions
+are the monos $\emptyset\mono A$ with $A\neq\emptyset$ (Ex.~\ref{gap:ex28}(b)).
+\item \textbf{p.~35, definition of ultrafilter.} ``A filter $F$ is maximal if the only strictly
+larger filter $F\subset F'$ is the `improper' filter''. As written, the improper filter $B$ is
+itself maximal, since no filter is strictly larger; but it does not satisfy the stated
+criterion (it contains both $b$ and $\neg b$) and is not $p^{-1}(1)$ for any homomorphism $p$.
+The definition needs ``$F$ is proper'' (Ex.~\ref{gap:bookex12}(e)).
+\end{itemize}
+Three places are not slips but need care. On p.~35 the sentence that ring homomorphisms
+$A\to\Z$ ``correspond to so-called prime ideals'' is not a bijection (Ex.~\ref{gap:primes}). On
+p.~44 the phrase ``the equivalence relation generated by the equations'' has to include
+compatibility with the term-forming operations (remark after the definition of the calculus).
+On p.~50, Corollary~2.22 says ``preserves products'' for what Definition~2.21 calls preserving
+\emph{binary} products; the $I$-ary statement is true as well (Ex.~\ref{gap:cor222}(c)).
+Notational variations such as $\mathbf{Set}$ for $\Sets$ on p.~32, and italic $N$, $Z$ for $\N$,
+$\Z$ on p.~31, are not listed.
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}\small
+\begin{tabular}{p{0.16\textwidth}p{0.09\textwidth}p{0.11\textwidth}p{0.5\textwidth}}
+\textbf{Book exercise} & \textbf{Here} & \textbf{Solution printed} & \textbf{Technique drilled} \\ \hline
+Exercise 1 & \ref{gap:bookex1} & yes & epis in $\Sets$; two-valued test maps \\
+Exercise 2 & \ref{gap:bookex2} & no & mono and epi in a poset \\
+Exercise 3 & \ref{gap:bookex3} & no & uniqueness of inverses \\
+Exercise 4 & \ref{gap:bookex4} & yes & cancellation in a triangle \\
+Exercise 5 & \ref{gap:bookex5} & yes & iso from mono/epi plus a splitting \\
+Exercise 6 & \ref{gap:bookex6} & yes & monos via test objects in $\Graphs$ \\
+Exercise 7 & \ref{gap:bookex7} & no & lifting through a retraction \\
+Exercise 8 & \ref{gap:bookex8} & no & projectives and choice \\
+Exercise 9 & \ref{gap:bookex9} & yes & epis in $\Pos$; projectivity of $\one$ \\
+Exercise 10 & \ref{gap:bookex10} & yes & projective posets are the discrete ones \\
+Exercise 11 & \ref{gap:bookex11} & yes & a UMP as an initial object \\
+Exercise 12 & \ref{gap:bookex12} & no & ultrafilters and maps to $\two$ \\
+Exercise 13 & \ref{gap:bookex13} & yes & pairing calculus; associativity \\
+Exercise 14 & \ref{gap:bookex14} & no & $I$-ary products; $X^I$ \\
+Exercise 15 & \ref{gap:bookex15} & no & a product as a terminal object \\
+Exercise 16 & \ref{gap:bookex16} & no & functors on $\Cl$ by $\beta\eta$-computation \\
+Exercise 17 & \ref{gap:bookex17} & yes & split monos from pairing; a functor to $\Rel$ \\
+Exercise 18 & \ref{gap:bookex18} & no & representability; preservation of products \\
+\end{tabular}
+\end{center}
+
+The gap exercises that fill steps of the text are, by section:
+\S2.1: \ref{gap:prop22}, \ref{gap:ex23}, \ref{gap:ex25}, \ref{gap:prop26}, \ref{gap:ex28},
+\ref{gap:proj};
+\S2.2: \ref{gap:prop210}, \ref{gap:ex211a}, \ref{gap:ba}, \ref{gap:ex211b};
+\S2.3: \ref{gap:intoinit}, \ref{gap:points}, \ref{gap:genel}, \ref{gap:ex213}, \ref{gap:ex214};
+\S2.4: \ref{gap:setsprod}, \ref{gap:prop217}, \ref{gap:paircalc};
+\S2.5: \ref{gap:ex1pairs}, \ref{gap:ex2groups}, \ref{gap:ex3cat}, \ref{gap:ex4poset},
+\ref{gap:ex5top}, \ref{gap:lamcat}, \ref{gap:lamprod}, \ref{gap:ch};
+\S2.6: \ref{gap:timesfunctor}, \ref{gap:ternary}, \ref{gap:nullary}, \ref{gap:def219};
+\S2.7: \ref{gap:homfunctor}, \ref{gap:prop220}, \ref{gap:comparison}, \ref{gap:Upreserves},
+\ref{gap:cor222}.
+The exercises that are entirely additions to the book are \ref{gap:drill1}, \ref{gap:drill2},
+\ref{gap:primes} and \ref{gap:lamdrill}; single added parts are marked \emph{(not in the book)}
+where they occur. The type-theory thread consists of Warm-ups~\ref{wu:lamtypes}--\ref{wu:twist}
+and Exercises~\ref{gap:lamcat}, \ref{gap:lamprod}, \ref{gap:lamdrill}, \ref{gap:ch} and
+\ref{gap:bookex16}.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+The counts of monotone maps in \ref{wu:hom2} and in the ``Check'' lines of
+Ex.~\ref{gap:ex213}(e) and Ex.~\ref{gap:cor222}(e) were confirmed by enumeration on a machine;
+everything else was checked by hand.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S2.1]
+\begin{itemize}
+\item[\ref{wu:setsclass}.] (a) Monic, not epic, not split monic (there is no function
+$\{1\}\to\emptyset$). (b) The identity of $\emptyset$: an isomorphism, so all five. (c) Epic and
+split epic (two sections), not monic. (d) Monic and split monic (a left inverse is
+$n\mapsto\lfloor n/2\rfloor$), not epic. (e) Epic and split epic (a section is $n\mapsto2n$),
+not monic.
+\item[\ref{wu:witness}.] $g(*)=1$, $h(*)=2$. Sections: $s(b)=3$ and $s(a)\in\{1,2\}$, so two.
+Retractions of the inclusion: $r(1)=1$, $r(2)=2$, $r(3)\in\{1,2\}$, so two.
+\item[\ref{wu:posetsplit}.] Only the identities, in both cases: a left inverse of $p\le q$ is an
+arrow $q\le p$, which forces $p=q$.
+\item[\ref{wu:monoidcat}.] (a) Every arrow $n$ is monic and epic, because $n+x=n+y$ implies
+$x=y$; only $0$ is an isomorphism. (b) The arrow $a$ is monic iff multiplication by $a$ is
+injective on $\Z/6$, iff $a$ is a unit: $a\in\{1,5\}$. The same for epic, as the monoid is
+commutative. Both are isomorphisms ($5\cdot5=1$).
+\item[\ref{wu:nz2}.] Epic: $e$ is surjective, so $ie=je$ implies $i=j$ as functions. Not split:
+a homomorphism $s:\Z/2\to\N$ has $s(1)+s(1)=s(0)=0$, so $s=0$ and $es\neq1$. Not monic:
+$e$ is not injective (Example~2.3); for instance the homomorphisms $\N\to\N$, $n\mapsto 2n$ and
+$n\mapsto0$, have the same composite with $e$.
+\item[\ref{wu:topid}.] Monic and epic: the underlying function is a bijection, so it cancels on
+both sides already as a function. Not an isomorphism: the inverse function $I\to D$ is not
+continuous.
+\end{itemize}
+\item[\S2.2]
+\begin{itemize}
+\item[\ref{wu:posetinit}.] $(\N,\le)$: initial $0$, no terminal. $(\Z,\le)$: neither.
+$\Pow(\{1,2,3\})$: initial $\emptyset$, terminal $\{1,2,3\}$. Positive integers under
+divisibility: initial $1$, no terminal. $\N$ under divisibility: initial $1$, terminal $0$
+(every $n$ divides $0$).
+\item[\ref{wu:countfun}.] One; none if $A\neq\emptyset$ and one if $A=\emptyset$; one.
+\item[\ref{wu:monoidinit}.] The monoid $\N$: neither, since there are infinitely many arrows
+$*\to*$. $\two$: $0$ is initial and $1$ is terminal. The discrete category on two objects:
+neither, since there is no arrow between the two objects.
+\item[\ref{wu:ringhoms}.] $n\mapsto n\bmod6$; $n\mapsto(n,n)$. None from $\Z/2$ (the image of
+$1+1=0$ would be $2\neq0$). None from the one-element ring (its element would have to go to
+both $0$ and $1$).
+\item[\ref{wu:slice}.] The arrow is $f$ itself: an arrow $(A,f)\to(X,1_X)$ is a function $a:A\to
+X$ with $1_X\circ a=f$. The initial object is $\emptyset\to X$.
+\end{itemize}
+\item[\S2.3]
+\begin{itemize}
+\item[\ref{wu:points}.] $3$; $3$; $1$; $1$; $0$ (the terminal ring is the one-element ring,
+which has no homomorphism to $\Z$); $0$ unless $B$ has one element, and then $1$.
+\item[\ref{wu:hom2}.] A monotone map $\two\to P$ is a pair $p\le p'$. $\two$: $3$. Discrete on
+three elements: $3$. $\Pow(\{1,2\})$: pairs $S\subseteq T$, $9$. $X$: $5$. $A$: $6$.
+\item[\ref{wu:homN}.] A homomorphism $\N\to M$ is determined by the image of $1$, which is
+arbitrary: $4$ and $2$.
+\item[\ref{wu:filters}.] In a finite Boolean algebra a filter is closed under the meet of all
+its elements, so the filters are the sets $\{T\mid S\subseteq T\}$, one for each
+$S\subseteq\{1,2,3\}$: eight filters, with $S=\emptyset$ giving the improper one. The
+ultrafilters are the three with $S$ a singleton. So there are three Boolean homomorphisms to
+$\two$, namely $T\mapsto[k\in T]$ for $k=1,2,3$.
+\item[\ref{wu:zx}.] One for each integer $n$, namely evaluation $p(x)\mapsto p(n)$. The kernel of
+evaluation at $3$ is the ideal $(x-3)$.
+\end{itemize}
+\item[\S2.4]
+\begin{itemize}
+\item[\ref{wu:setprod}.] $u(p)=(1,a)$, $u(q)=(1,c)$. $|\Hom(X,A\times B)|=6^2=36$,
+$|\Hom(X,A)|=4$, $|\Hom(X,B)|=9$, and $36=4\cdot9$.
+\item[\ref{wu:crt}.] Yes: $n\mapsto(n\bmod2,n\bmod3)$ is a bijection $P\to\{0,1\}\times\{0,1,2\}$
+($1\mapsto(1,1)$, $2\mapsto(0,2)$, $3\mapsto(1,0)$, $4\mapsto(0,1)$, $5\mapsto(1,2)$,
+$6\mapsto(0,0)$), so $(P,p_1,p_2)$ is a product by Ex.~\ref{gap:prop217}(d). $u(*)=5$.
+\item[\ref{wu:notprod}.] No. Both parts fail: for $X=1$, $(x_1,x_2)=(0,1)$ there is no $u$, and
+for $(x_1,x_2)=(0,0)$ both $u(*)=2$ and $u(*)=4$ work.
+\item[\ref{wu:pairing}.] $p_2\pair{f,g}=g$; $\pair{p_1,p_2}=1_{A\times B}$. Swap:
+$\pair{p_2,p_1}$. Diagonal: $\pair{1_A,1_A}$.
+\end{itemize}
+\item[\S2.5]
+\begin{itemize}
+\item[\ref{wu:kuratowski}.] $\pair{1,2}=\{\{1\},\{1,2\}\}$; $\pair{1,1}=\{\{1\}\}$;
+$\pair{1,2}'=\pair{1,\pair{1,2}}=\{\{1\},\{1,\{\{1\},\{1,2\}\}\}\}$. The isomorphism is
+$\pair{a,b}\mapsto\pair{a,b}'$.
+\item[\ref{wu:posetprod}.] $\gcd(12,18)=6$; $\{2\}$; $3$; $x$; does not exist ($y$ and $z$ have
+no common lower bound in $X'$); $a$.
+\item[\ref{wu:groupprod}.] $\pair{0,1}$; $\pair{1,1}$; $6$.
+\item[\ref{wu:topprod}.] $f_1^{-1}(0,1)=(0,1)$ and $f_2^{-1}(0,4)=(-2,0)\cup(0,2)$; the
+intersection is $(0,1)$.
+\item[\ref{wu:catprod}.] An arrow of a product of posets is a pair of arrows: $3\cdot3=9$ and
+$3\cdot6=18$.
+\item[\ref{wu:lamtypes}.] (a) $A\to A\times A$. (b) $A\times B\to B\times A$. (c)
+$A\to(B\to A)$. (d) $(A\to A)\to(A\to A)$. (e) $A$.
+\item[\ref{wu:closed}.] Closed: $\lam{x}x$ and $\lam{z}\fst(z)$. Not closed: $\lam{x}y$ and
+$(\lam{x}x)y$ ($y$ is free), $\fst(z)$ ($z$ is free).
+\item[\ref{wu:beta}.] (a) $\pair{a,a}$. (b) $\fst(\pair{\snd\pair{a,b},\fst\pair{a,b}})
+=\snd\pair{a,b}=b$. (c) $(\lam{y}a)b=a$. (d) $\lam{x}(\lam{y}y)((\lam{y}y)x)=\lam{x}x$.
+\item[\ref{wu:subst}.] $a(\lam{y}y)$; $\pair{a,\lam{x}x}$ (the $x$ under $\lambda x$ is bound).
+$\lam{x}((\lam{y}cy)x)=\lam{x}cx=c$, by the $\beta$-rule and then the $\eta$-rule; one can also
+apply the $\eta$-rule twice. In $\lam{x}((fx)x)$ the term $fx$ applied to $x$ contains $x$, so
+the side condition ``no $x$ in $c$'' fails.
+\item[\ref{wu:twist}.] $tx=\pair{\snd(x),\fst(x)}$ by the $\beta$-rule, then
+$t'(tx)=\pair{\snd(tx),\fst(tx)}=\pair{\fst(x),\snd(x)}=x$ by the equations for $\snd$, $\fst$
+and surjective pairing. So $t'\circ t=\lam{x}x=1_{A\times B}$.
+\end{itemize}
+\item[\S2.6]
+\begin{itemize}
+\item[\ref{wu:ftimes}.] $(1,x)\mapsto(a,v)$ and $(2,x)\mapsto(a,v)$.
+\item[\ref{wu:ftimesposet}.] If $p\le q$ and $p'\le q'$ then $p\wedge p'\le q\wedge q'$.
+\item[\ref{wu:ftimespair}.] $q_1\circ(f\times f')=f\circ p_1$; $(f\times
+f')\circ\pair{x,x'}=\pair{fx,f'x'}$.
+\item[\ref{wu:nary}.] $8$; one element (the product of the empty family is terminal); none.
+\item[\ref{wu:posetnary}.] $\gcd(4,6,10)=2$; $0$, the greatest element under divisibility; $0$;
+does not exist, since the family has no lower bound in $(0,1]$.
+\end{itemize}
+\item[\S2.7]
+\begin{itemize}
+\item[\ref{wu:homg}.] $9$ and $4$. $g_*(f)$ is $1\mapsto0$, $2\mapsto1$. Four functions ($f(1)$,
+$f(2)\in\{a,b\}$). Yes: $g$ has a section $s$, and $g_*(s\circ k)=k$.
+\item[\ref{wu:homposet}.] A one-element set if $a\le b$, empty otherwise. Proposition~2.20: $p$
+is the product of $a$ and $b$ iff for every $x$, $x\le p$ exactly when $x\le a$ and $x\le b$.
+\item[\ref{wu:hommonoid}.] $\Hom(*,n)$ is $m\mapsto n+m$. A product $(*,p_1,p_2)$ would make
+$x\mapsto(p_1+x,p_2+x)$ a bijection $\N\to\N\times\N$; it is never surjective, since every
+value $(s,t)$ has $s-t=p_1-p_2$. So there is no product.
+\item[\ref{wu:homNprod}.] $6$. By Example~2.14 the homomorphisms correspond to the elements of
+the underlying set, of which there are $6$. By Corollary~2.22,
+$|\Hom(\N,\Z/2)|\cdot|\Hom(\N,\Z/3)|=2\cdot3$.
+\end{itemize}
+\end{description}
+
+\end{document}

@@ -1,0 +1,2074 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz-cd}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\cat}[1]{\mathbf{#1}}
+\newcommand{\CC}{\cat{C}}
+\newcommand{\Sets}{\cat{Sets}}
+\newcommand{\Mon}{\cat{Mon}}
+\newcommand{\Grp}{\cat{Groups}}
+\newcommand{\Ab}{\cat{Ab}}
+\newcommand{\Top}{\cat{Top}}
+\newcommand{\Pos}{\cat{Pos}}
+\newcommand{\op}{^{\mathrm{op}}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\pw}{\mathcal{P}}
+\newcommand{\CT}{\mathrm{CT}}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\cod}{cod}
+
+% Book items keep the book's numbers; unnumbered claims get descriptive tags.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Awodey, \emph{Category Theory} (2nd ed., Oxford 2010), Chapter 3\\[2pt]
+\large Duality\\[2pt]
+\normalsize Every definition, example and claim, with warm-up drills and exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~3 (pp.~53--74) has four sections of text and fifteen exercises. It states the duality
+principle, then introduces coproducts as the dual of products, equalizers, and coequalizers as the
+dual of equalizers. Sections 1 to 4 of these notes are the book's \S3.1 to \S3.4, and the
+book's exercises (\S3.5) are distributed over them.
+
+\emph{Two numberings.} The book numbers its items 3.1 to 3.24 in one sequence
+(Proposition~3.1, Definition~3.3, Example~3.4, \dots). These numbers are kept, so
+``Proposition~3.16'' here is Proposition~3.16 of the book. Claims that the book makes in running
+text get a descriptive tag, such as ``Claim (coequalizers in $\Sets$, p.~67)'', and no number.
+Warm-ups and gap exercises are numbered by section of these notes: Warm-up~2.4 is the fourth
+warm-up of Section~2 (the book's \S3.2), and Exercise~4.7 is the seventh gap exercise of
+Section~4. The book's own exercises are numbered 1 to 15; a book exercise is always called
+``Exercise~$n$ of the book'' or ``Book Ex.~$n$''. A reference in bold brackets such as
+\gapref{gap:selfdual} always means a gap exercise of these notes. So ``Exercise~3.2'' is a gap
+exercise of Section~3, while ``Example~3.4'' and ``Proposition~3.2'' are items of the book.
+
+After each result you get the book's argument as an outline. Every step that the book skips,
+asserts, calls evident, or leaves to the reader is marked with a bold reference and points to a
+\emph{gap exercise} in the same section. Doing every gap exercise of a section gives complete
+proofs of that section's claims from earlier material and the standing assumptions below. All 15
+book exercises appear, each stated in full in the section it belongs to and marked
+``(= Exercise~$n$ of the book)''. The book prints solutions to Exercises 1, 2, 5, 6 and 14; this
+is noted where they occur, and the solutions are not reproduced. The index at the end says where
+each book exercise is.
+
+Each section opens with \emph{warm-ups}: short computations that need only that section's
+definitions. The warm-ups are all written for these notes; none is from the book. Answers to the warm-ups, and only to those, are in the last section. Parts marked
+\emph{(beyond the book)} are not in Awodey; they are added as drills or to make an exercise
+work, and each can be solved from the material before it.
+
+\subsection*{Standing assumptions}
+The chapter assumes Awodey Ch.~1--2. It uses the following without comment.
+\begin{itemize}
+\item Categories and functors (Definitions 1.1, 1.2); the categories $\Sets$, $\Pos$, $\Mon$,
+$\Grp$, $\Ab$, $\Top$; a poset regarded as a category (at most one arrow $p\to q$, present iff
+$p\le q$); a monoid regarded as a category with one object; the opposite category $\CC\op$
+(Awodey \S1.6: same objects, an arrow $f:C\to D$ of $\CC\op$ is an arrow $f:D\to C$ of $\CC$, and
+composition is reversed); isomorphisms (Definition~1.3).
+\item The free monoid $M(A)$ on a set $A$, the insertion of generators $\eta_A:A\to|M(A)|$, and
+its universal mapping property (UMP): for every monoid $N$ and function $f:A\to|N|$ there is a
+unique homomorphism $\bar f:M(A)\to N$ with $|\bar f|\circ\eta_A=f$ (Awodey \S1.7,
+Propositions~1.9, 1.10). Here $|N|$ is the underlying set, and $|{-}|:\Mon\to\Sets$ the forgetful
+functor. The elements of $M(A)$ are the words $a_1\dots a_n$ over $A$; the unit is the empty word,
+written $-$.
+\item Monos and epis (Definition~2.1). In $\Sets$ the monos are the injective functions
+(Proposition~2.2), and in $\Mon$ the monos are the injective homomorphisms (Example~2.3). The
+inclusion $\N\to\Z$ of additive monoids is monic and epic in $\Mon$ but not an iso (Example~2.5).
+Every iso is monic and epic (Proposition~2.6). Split monos and split epis (Definition~2.7).
+Projective objects (Awodey \S2.1): $P$ is projective if for every epi $e:E\twoheadrightarrow X$
+and arrow $f:P\to X$ there is some $\bar f:P\to E$ with $e\circ\bar f=f$.
+\item Initial and terminal objects (Definition~2.9), unique up to isomorphism
+(Proposition~2.10). Generalized elements (Awodey \S2.3).
+\item Products (Definition~2.15, restated below as Definition~3.3), the pairing $\gen{f,g}$,
+uniqueness up to isomorphism (Proposition~2.17), the product $f\times f'$ of arrows, the terminal
+object as empty product, associativity of $\times$ up to isomorphism (Awodey \S2.4--2.6);
+products in $\Sets$, $\Mon$, $\Top$ and in a poset (the meet).
+\item Hom-sets and Proposition~2.20: $A\xleftarrow{p_1}P\xrightarrow{p_2}B$ is a product iff for
+every $X$ the function $\Hom(X,P)\to\Hom(X,A)\times\Hom(X,B)$, $x\mapsto(p_1x,p_2x)$, is a
+bijection.
+\item The category of proofs of a deductive system (Awodey \S1.4, example~10) and the category of
+types of the $\lambda$-calculus (Awodey \S2.5, Remark~2.18). These are used only in Example~3.8.
+\item From outside the book: equivalence relations; subgroups, normal subgroups and quotient
+groups; the subspace and quotient topologies; the symmetric group $S_3$.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which mangles commutative diagrams, primes
+and angle brackets. Every diagram of the chapter was redrawn here, and every diagram, displayed formula and
+exercise statement was checked against the page images of pp.~53--73. The PDF page is the book page $+17$. Composition is
+written $g\circ f$ or $gf$. The book writes the free product of groups $A\oplus B$ (Example~3.9);
+this is kept, although the usual notation is $A*B$ and $\oplus$ is usually reserved for the
+coproduct in $\Ab$. The slips found in the chapter are corrected where they occur and listed under
+``Slips in the book''.
+
+%======================================================================
+\section{The duality principle (\S3.1, pp.~53--55)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:dualsent}
+Using the replacement rule of this section ($f\circ g$ for $g\circ f$, $\cod$ for $\dom$, $\dom$
+for $\cod$), write the dual of each sentence, and say what it expresses.
+\begin{enumerate}[(a)]
+\item $\dom(g\circ f)=\dom(f)$.
+\item $f\circ 1_{\dom(f)}=f$.
+\item For all $g,h$: $f\circ g=f\circ h$ implies $g=h$.
+\item For every object $X$ there is exactly one arrow $t$ with $\dom(t)=X$ and $\cod(t)=T$.
+\item $g\circ f=1_{\dom(f)}$ and $f\circ g=1_{\cod(f)}$.
+\end{enumerate}
+\end{warmup}
+\begin{warmup}\label{wu:axpairs}
+Group the seven axioms (3.1) into dual pairs. Which axiom is its own dual?
+\end{warmup}
+\begin{warmup}\label{wu:dualnotions}
+Give the dual notion of each: monomorphism; split epi; isomorphism; terminal object; ``$s$ is a
+section of $r$'' ($r\circ s=1$); ``$f$ factors as $f=g\circ h$''; product diagram.
+\end{warmup}
+\begin{warmup}\label{wu:opcats}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Describe the category $(\N,\le)\op$. Does it have a terminal object? An initial object?
+\item Let $P$ be the positive integers ordered by divisibility. What is the product of $4$ and
+$6$ in $P$? In $P\op$?
+\item A monoid $(M,\cdot,u)$ is a category with one object. Describe $M\op$ as a monoid. When is
+$M\op=M$?
+\end{enumerate}
+\end{warmup}
+\begin{warmup}\label{wu:dualsquare}
+A statement says that the square with sides $f:A\to B$, $g:A\to C$, $h:B\to D$, $k:C\to D$
+commutes: $h\circ f=k\circ g$. Write the dual equation and describe the dual square.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (the elementary language of category theory; axioms (3.1), p.~53)}
+There are two kinds of things, objects $A,B,C,\dots$ and arrows $f,g,h,\dots$; four operations
+$\dom(f)$, $\cod(f)$, $1_A$, $g\circ f$; and seven axioms:
+\begin{equation*}\tag{3.1}
+\begin{aligned}
+\dom(1_A)&=A & \cod(1_A)&=A\\
+f\circ 1_{\dom(f)}&=f & 1_{\cod(f)}\circ f&=f\\
+\dom(g\circ f)&=\dom(f) & \cod(g\circ f)&=\cod(g)\\
+&&\hspace{-6em}h\circ(g\circ f)=(h\circ g)\circ f&
+\end{aligned}
+\end{equation*}
+The operation $g\circ f$ is defined only where $\dom(g)=\cod(f)$, so a suitable form of this
+condition belongs to each equation containing $\circ$, as in
+$\dom(g)=\cod(f)\Rightarrow\dom(g\circ f)=\dom(f)$. Write $\CT$ for these axioms.
+\end{defn}
+
+\begin{defn}{Definition (dual statement $\Sigma^*$, p.~53)}
+For a sentence $\Sigma$ in the elementary language of category theory, the \emph{dual statement}
+$\Sigma^*$ is obtained by making the replacements
+\[
+f\circ g\ \text{ for }\ g\circ f,\qquad \cod\ \text{ for }\ \dom,\qquad \dom\ \text{ for }\ \cod.
+\]
+\end{defn}
+
+\begin{result}{Claim (three facts about $\Sigma^*$, pp.~53--54)}
+\begin{enumerate}[(i)]
+\item $\Sigma^*$ is again a well-formed sentence.
+\item If $\Sigma$ entails $\Delta$ without using any of the category axioms, then
+$\Sigma^*\Rightarrow\Delta^*$, because the substituted terms are treated as undefined constants.
+\item The axioms (3.1) are self-dual: $\CT^*=\CT$.
+\end{enumerate}
+\end{result}
+
+\begin{result}{Proposition 3.1 (formal duality)}
+For any sentence $\Sigma$ in the language of category theory, if $\Sigma$ follows from the axioms
+for categories, then so does its dual $\Sigma^*$:
+\[
+\CT\Rightarrow\Sigma\quad\text{implies}\quad\CT\Rightarrow\Sigma^*.
+\]
+\end{result}
+
+\begin{outline}
+(1) $\Sigma^*$ is well formed (``easy to see'') \gapref{gap:selfdual}(a). (2) An entailment
+$\Sigma\Rightarrow\Delta$ that uses no axioms dualizes to $\Sigma^*\Rightarrow\Delta^*$
+(``clearly'') \gapref{gap:formal}(a). (3) $\CT^*=\CT$ (``observe'') \gapref{gap:selfdual}(b),(c).
+(4) Hence $\CT\Rightarrow\Sigma$ gives $\CT^*\Rightarrow\Sigma^*$, which is
+$\CT\Rightarrow\Sigma^*$ \gapref{gap:formal}(b).
+\end{outline}
+
+\begin{remark}[diagrams, p.~54]
+If a statement $\Sigma$ involves a diagram of objects and arrows, then $\Sigma^*$ involves the
+diagram obtained by reversing the direction of the arrows and the order of the compositions:
+\[
+\begin{tikzcd}[column sep=large]
+A \arrow[r,"f"] \arrow[dr,"g\circ f"'] & B \arrow[d,"g"]\\
+& C
+\end{tikzcd}
+\qquad\qquad
+\begin{tikzcd}[column sep=large]
+A & B \arrow[l,"f"']\\
+& C \arrow[u,"g"'] \arrow[ul,"f\circ g"]
+\end{tikzcd}
+\]
+\end{remark}
+
+\begin{result}{Claim (interpretation in $\CC\op$; equation (3.2), p.~54)}
+An interpretation of a statement $\Sigma$ in a category $\CC$ gives an interpretation of
+$\Sigma^*$ in $\CC\op$. For every category $\CC$,
+\begin{equation*}\tag{3.2}
+(\CC\op)\op=\CC.
+\end{equation*}
+\end{result}
+
+\begin{result}{Proposition 3.2 (conceptual duality)}
+For any statement $\Sigma$ about categories, if $\Sigma$ holds for all categories, then so does
+the dual statement $\Sigma^*$.
+\end{result}
+
+\begin{outline}
+(1) Suppose $\Sigma$ holds in all categories $\CC$. Then it holds in all categories $\CC\op$.
+(2) So $\Sigma^*$ holds in all categories $(\CC\op)\op$ \gapref{gap:concept}(b). (3) By (3.2),
+$\Sigma^*$ holds in all categories $\CC$ \gapref{gap:concept}(a),(c).
+\end{outline}
+
+\begin{remark}[dual of a definition, p.~55]
+Duality applies also to the abstract definition of a structure or property of objects and arrows,
+such as ``being a product diagram'', and not only to statements about all categories. The dual
+structure or property is obtained by reversing the order of composition and exchanging the words
+``domain'' and ``codomain''. Equivalently, it is the original property interpreted in the opposite
+category. The book compares this with the duality between points and lines in projective
+geometry: each proof gives two theorems.
+\end{remark}
+
+\subsection*{Gap exercises}
+
+\begin{gap}[The axioms are self-dual]\label{gap:selfdual}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\Sigma^*$ is well formed whenever $\Sigma$ is: by induction on the way terms are
+built, the dual of a term denoting an object denotes an object, and the dual of a term denoting an
+arrow denotes an arrow. Show $(\Sigma^*)^*=\Sigma$.
+\item Write the dual of each of the seven axioms (3.1), including the condition
+$\dom(g)=\cod(f)$ under which $g\circ f$ is defined. Show that each dual is again one of the seven
+axioms after renaming the variables (for example, exchanging the names $f$ and $g$).
+\item For associativity, the dual of $h\circ(g\circ f)=(h\circ g)\circ f$ is
+$(f\circ g)\circ h=f\circ(g\circ h)$. Say exactly which renaming of variables turns this back into
+the original axiom, and check that the definedness conditions correspond. Conclude $\CT^*=\CT$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proof of Proposition 3.1]\label{gap:formal}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Suppose $\Delta$ is derived from $\Sigma$ by logic alone, treating $\circ$, $\dom$, $\cod$,
+$1$ as symbols with no assumed properties. Explain why replacing, in every line of the derivation,
+each formula by its dual gives a derivation of $\Delta^*$ from $\Sigma^*$. (The replacement is a
+renaming of the symbols $\dom$, $\cod$ and of the argument order of $\circ$; a logical rule does
+not look inside the symbols.)
+\item Apply (a) with the conjunction of the seven axioms in the role of the hypothesis, and use
+Ex.~\ref{gap:selfdual} to finish the proof of Proposition~3.1. Why is it legitimate to apply (a)
+to a derivation that ``uses the axioms''?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Opposite categories and Proposition 3.2]\label{gap:concept}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Recall the definition of $\CC\op$ and verify (3.2): $(\CC\op)\op$ has the same objects,
+arrows, domains, codomains, identities and composites as $\CC$.
+\item Show that a statement $\Sigma$ holds in $\CC\op$ iff $\Sigma^*$ holds in $\CC$. (Compare
+$\dom$, $\cod$ and $\circ$ in $\CC\op$ with those in $\CC$.)
+\item Write out the proof of Proposition~3.2 from (a) and (b). Where is it used that $\Sigma$
+holds in \emph{all} categories?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) Dualizing a statement together with its proof]\label{gap:dualproof}
+The statements are from Awodey Ch.~2 or are standard; the drill is not in the book. In each part a statement is given with a proof. Write the dual statement in ordinary language,
+then write the dual proof line by line by applying the replacement rule to each line. Do not
+reprove the dual from scratch.
+\begin{enumerate}[(a)]
+\item \emph{If $g\circ f$ is monic, then $f$ is monic.} Proof: suppose $f\circ x=f\circ y$. Then
+$g\circ(f\circ x)=g\circ(f\circ y)$, so $(g\circ f)\circ x=(g\circ f)\circ y$, so $x=y$.
+\item \emph{A split mono is monic.} Proof: let $r\circ s=1$ and suppose $s\circ x=s\circ y$. Then
+$x=1\circ x=(r\circ s)\circ x=r\circ(s\circ x)=r\circ(s\circ y)=(r\circ s)\circ y=y$.
+\item \emph{Initial objects are unique up to isomorphism.} Proof: let $0$ and $0'$ be initial.
+There are unique arrows $u:0\to0'$ and $v:0'\to0$. Then $v\circ u:0\to0$ and $1_0:0\to0$ are
+arrows out of the initial object $0$, so $v\circ u=1_0$. In the same way $u\circ v=1_{0'}$.
+\item \emph{If $f$ is monic and a split epi, then $f$ is an iso.} Proof: let $f\circ s=1$. Then
+$f\circ(s\circ f)=(f\circ s)\circ f=1\circ f=f\circ1$, and $f$ is monic, so $s\circ f=1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) What duality does not say]\label{gap:notdual}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $\Sigma$ be the statement ``every arrow whose codomain is an initial object is an
+isomorphism''. Show that $\Sigma$ holds in $\Sets$.
+\item Write $\Sigma^*$ and show that it fails in $\Sets$.
+\item Explain why (a) and (b) do not contradict Proposition~3.2. In which category does (a) show
+that $\Sigma^*$ holds?
+\item Show that for every category $\CC$: $f$ is monic in $\CC$ iff $f$ is epic in $\CC\op$; an
+object is initial in $\CC$ iff it is terminal in $\CC\op$; $f$ is an iso in $\CC$ iff it is an iso
+in $\CC\op$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Injective objects (= Exercise 8 of the book)]\label{gap:injective}
+Dualize the notion of projectivity to define an \emph{injective} object in a category. Show that a
+map of posets is monic iff it is injective on elements. Give examples of a poset that is injective
+and one that is not injective.
+
+\emph{Remarks.} The book prints no solution. ``Injective'' is used here in two senses: an
+injective \emph{object} of $\Pos$, and a monotone map that is an injective \emph{function}. For
+the examples, test a candidate poset $I$ against the monotone bijection from the discrete poset
+on two points to the chain with two elements; this is a mono by the middle part of the exercise.
+\end{gap}
+
+%======================================================================
+\section{Coproducts (\S3.2, pp.~55--61)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:setsum}
+Let $A=\{a,b\}$ and $B=\{b,c\}$. List the elements of $A+B$ in the construction of Example~3.4,
+and compare its size with that of $A\cup B$. Let $f:A\to\N$, $f(a)=1$, $f(b)=2$, and $g:B\to\N$,
+$g(b)=5$, $g(c)=7$. Compute $[f,g]$ on every element of $A+B$.
+\end{warmup}
+\begin{warmup}\label{wu:count}
+Let $|A|=2$, $|B|=3$, $|Z|=4$. Count the functions $A+B\to Z$ in two ways.
+\end{warmup}
+\begin{warmup}\label{wu:posetsum}
+Using Example~3.7, find the coproduct $p+q$, or say that there is none: $4$ and $6$ in the
+positive integers ordered by divisibility; $U$ and $V$ in $\pw(X)$ ordered by inclusion; $x$ and
+$y$ in $(\R,\le)$; the two elements of the discrete poset $\{a,b\}$ (only $a\le a$ and $b\le b$).
+\end{warmup}
+\begin{warmup}\label{wu:freesum}
+By Example~3.5, $M(\{a\})+M(\{b\})\cong M(\{a,b\})$. Let $f:M(\{a\})\to(\N,+,0)$ and
+$g:M(\{b\})\to(\N,+,0)$ be the homomorphisms with $f(a)=2$ and $g(b)=3$. Compute $[f,g](abba)$.
+Give an element of $M(\{a,b\})$ that is in the image of neither coproduct injection.
+\end{warmup}
+\begin{warmup}\label{wu:reduce}
+Let $A=\{u_A,a\}$ and $B=\{u_B,b\}$ be two copies of the two-element group, so $a\cdot_Aa=u_A$
+and $b\cdot_Bb=u_B$. Using the four kinds of equation of Example~3.9, reduce each word over
+$|A|+|B|$ to a shortest equivalent word: $aababbab$; $ababa$; $abbabaa$.
+\end{warmup}
+\begin{warmup}\label{wu:absum}
+In $\Ab$, with the construction of Example~3.10, let $f,g:\Z\to\Z$ be $f(n)=2n$ and $g(n)=3n$.
+Give a formula for $[f,g]:\Z+\Z\to\Z$, and find its image and its kernel. How many elements has
+the coproduct of $\Z/2$ and $\Z/3$ in $\Ab$?
+\end{warmup}
+\begin{warmup}\label{wu:topsum}
+By Example~3.6 the coproduct in $\Top$ is the disjoint union. Is $[0,1]+[2,3]$ homeomorphic to
+the subspace $[0,1]\cup[2,3]$ of $\R$? Is $[0,1)+[1,2]$ homeomorphic to $[0,2]$?
+\end{warmup}
+\begin{warmup}\label{wu:dualeq}
+Each equation holds for products. Write the dual equation for coproducts, with the types of the
+arrows: $p_1\circ\gen{f,g}=f$; $\gen{p_1,p_2}=1_{A\times B}$;
+$\gen{f,g}\circ h=\gen{f\circ h,g\circ h}$; $f\times f'=\gen{f\circ p_1,f'\circ p_2}$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 3.3 (product, recalled)}
+A diagram $A\xleftarrow{p_1}P\xrightarrow{p_2}B$ is a \emph{product} of $A$ and $B$ if for any
+$Z$ and $A\xleftarrow{z_1}Z\xrightarrow{z_2}B$ there is a unique $u:Z\to P$ with $p_i\circ u=z_i$,
+as indicated in
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+& Z \arrow[dl,"z_1"'] \arrow[dr,"z_2"] \arrow[d,dotted,"u"] &\\
+A & P \arrow[l,"p_1"] \arrow[r,"p_2"'] & B
+\end{tikzcd}
+\]
+\end{defn}
+
+\begin{defn}{Definition (coproduct, p.~55)}
+A diagram $A\xrightarrow{q_1}Q\xleftarrow{q_2}B$ is a ``dual-product'' of $A$ and $B$ if for any
+$Z$ and $A\xrightarrow{z_1}Z\xleftarrow{z_2}B$ there is a unique $u:Q\to Z$ with
+$u\circ q_i=z_i$, as indicated in
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+& Z &\\
+A \arrow[ur,"z_1"] \arrow[r,"q_1"'] & Q \arrow[u,dotted,"u"'] & B \arrow[ul,"z_2"'] \arrow[l,"q_2"]
+\end{tikzcd}
+\]
+These are called \emph{coproducts}; the prefix ``co-'' indicates the dual notion. One writes
+$A\xrightarrow{i_1}A+B\xleftarrow{i_2}B$ for the coproduct and $[f,g]$ for the uniquely
+determined arrow $u:A+B\to Z$. The ``coprojections'' $i_1:A\to A+B$ and $i_2:B\to A+B$ are usually
+called \emph{injections}, although they need not be injective in any sense.
+\end{defn}
+
+\begin{result}{Claim (coproducts are products in the opposite category, p.~56)}
+A coproduct of two objects in $\CC$ is exactly their product in $\CC\op$.
+\end{result}
+
+\begin{outline}
+This is the definition, read through the Remark on duals of definitions in Section~1
+\gapref{gap:coprodop}.
+\end{outline}
+
+\begin{defn}{Example 3.4 (coproducts in $\Sets$)}
+The coproduct $A+B$ of two sets is their disjoint union, which can be constructed as
+\[
+A+B=\{(a,1)\mid a\in A\}\cup\{(b,2)\mid b\in B\},\qquad i_1(a)=(a,1),\quad i_2(b)=(b,2).
+\]
+Given functions $f:A\to Z$ and $g:B\to Z$, as in
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+& Z &\\
+A \arrow[ur,"f"] \arrow[r,"i_1"'] & A+B \arrow[u,dotted,"{[f,g]}"'] & B \arrow[ul,"g"'] \arrow[l,"i_2"]
+\end{tikzcd}
+\]
+define
+\[
+[f,g](x,\delta)=\begin{cases}f(x)&\delta=1\\ g(x)&\delta=2.\end{cases}
+\]
+If $h\circ i_1=f$ and $h\circ i_2=g$, then $h(x,\delta)=[f,g](x,\delta)$ for every
+$(x,\delta)\in A+B$.
+
+Every finite set $A$ is a coproduct in $\Sets$: for $n=\operatorname{card}(A)$,
+\[
+A\cong\{a_1\}+\{a_2\}+\dots+\{a_n\}\cong1+1+\dots+1\quad(n\text{ times}),
+\]
+because a function $f:A\to Z$ is uniquely determined by its values $f(a)$ for $a\in A$. One writes
+$2=1+1$, $3=1+1+1$, and so on. (The book's display has $\{a_n\}$ for the second summand; see
+``Slips in the book''.)
+\end{defn}
+
+\begin{outline}
+(1) $[f,g]\circ i_1=f$ and $[f,g]\circ i_2=g$ by the definition of $[f,g]$. (2) Uniqueness ``can
+be easily calculated'' \gapref{gap:setsum}(a). (3) The claim about finite sets
+\gapref{gap:setsum}(c).
+\end{outline}
+
+\begin{defn}{Example 3.5 (coproducts of free monoids)}
+If $M(A)$ and $M(B)$ are free monoids on sets $A$ and $B$, then in $\Mon$ their coproduct can be
+constructed as
+\[
+M(A)+M(B)\cong M(A+B).
+\]
+This can be seen directly by considering words over $A+B$. It also follows abstractly from the
+diagram
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+& N &\\
+M(A) \arrow[ur] \arrow[r] & M(A+B) \arrow[u,dotted] & M(B) \arrow[ul] \arrow[l]\\
+A \arrow[u,"\eta_A"] \arrow[r] & A+B \arrow[u,"\eta_{A+B}"'] & B \arrow[u,"\eta_B"'] \arrow[l]
+\end{tikzcd}
+\]
+in which the $\eta$'s are the insertions of generators: the UMPs of $M(A)$, $M(B)$, $A+B$ and
+$M(A+B)$ imply that $M(A+B)$ has the UMP of $M(A)+M(B)$.
+\end{defn}
+
+\begin{outline}
+The book gives only the diagram and the sentence above. The verification is Exercise~2 of the
+book \gapref{gap:freesum}.
+\end{outline}
+
+\begin{remark}[after Example 3.5, p.~57]
+The set of elements of $M(A)+M(B)$ is not the coproduct of the underlying sets of $M(A)$ and
+$M(B)$; it is only \emph{generated by} the coproduct $A+B$ of the generators
+\gapref{gap:freesum}(e). The example says that the free monoid functor $M:\Sets\to\Mon$ preserves
+coproducts. The book calls this an instance of a general phenomenon considered later, related to
+the fact that the forgetful functor $U:\Mon\to\Sets$ is representable and so preserves products.
+\end{remark}
+
+\begin{defn}{Example 3.6 (coproducts in $\Top$; power sets; posets; rooted posets)}
+In $\Top$ the coproduct $X+Y$ of two spaces is their disjoint union with the topology
+$O(X+Y)\cong O(X)\times O(Y)$. This follows the pattern of discrete spaces, for which
+$O(X)=P(X)\cong2^X$, so that
+\[
+O(X+Y)\cong2^{X+Y}\cong2^X\times2^Y\cong O(X)\times O(Y).
+\]
+A related fact: the product of two powerset Boolean algebras is the powerset of the coproduct of
+the sets,
+\[
+\pw(A)\times\pw(B)\cong\pw(A+B).
+\]
+The book leaves the verification as an exercise (Exercise~4 of the book,
+Ex.~\ref{gap:powerset}).
+
+Coproducts of posets are constructed from the coproducts of the underlying sets, by ``putting
+them side by side''. A \emph{rooted} poset is a poset with a distinguished initial element $0$;
+$\Pos_0$ is the category of rooted posets and monotone maps that preserve $0$. The coproduct in
+$\Pos_0$ of $A$ and $B$ is constructed from the coproduct $A+B$ in $\Pos$ by identifying the two
+$0$s:
+\[
+A+_{\Pos_0}B=(A+_{\Pos}B)/\text{``}0_A=0_B\text{''}.
+\]
+Such identifications are described as coequalizers in \S3.4 (Example~3.21).
+\end{defn}
+
+\begin{outline}
+The book gives no argument for any of the four claims. They are Ex.~\ref{gap:topsum} (spaces),
+Ex.~\ref{gap:powerset} (power sets), Ex.~\ref{gap:possum}(a) (posets) and
+Ex.~\ref{gap:possum}(d) with Ex.~\ref{gap:rooted} (rooted posets).
+\end{outline}
+
+\begin{defn}{Example 3.7 (coproducts in a poset)}
+In a fixed poset $P$, a coproduct of two elements $p,q\in P$ satisfies
+\[
+p\le p+q\quad\text{and}\quad q\le p+q,\qquad\text{and if}\quad p\le z\ \text{and}\ q\le
+z\quad\text{then}\quad p+q\le z.
+\]
+So $p+q=p\vee q$ is the \emph{join}, or least upper bound, of $p$ and $q$.
+\end{defn}
+
+\begin{outline}
+Translate the definition of coproduct into a category with at most one arrow between two objects
+\gapref{gap:possum}(b).
+\end{outline}
+
+\begin{defn}{Example 3.8 (coproducts in the category of proofs; sum types)}
+In the category of proofs of a deductive system of logic (Awodey \S1.4, example~10), the natural
+deduction rules of disjunction introduction and elimination give rise to coproducts. The
+introduction rules,
+\[
+\frac{\varphi}{\varphi\vee\psi}\qquad\qquad\frac{\psi}{\varphi\vee\psi}
+\]
+determine arrows $i_1:\varphi\to\varphi\vee\psi$ and $i_2:\psi\to\varphi\vee\psi$. The
+elimination rule,
+\[
+\frac{\varphi\vee\psi\qquad\begin{matrix}[\varphi]\\ \vdots\\ \vartheta\end{matrix}\qquad
+\begin{matrix}[\psi]\\ \vdots\\ \vartheta\end{matrix}}{\vartheta}
+\]
+turns a pair of arrows $p:\varphi\to\vartheta$ and $q:\psi\to\vartheta$ into an arrow
+$[p,q]:\varphi\vee\psi\to\vartheta$. The required equations
+\begin{equation*}\tag{3.3}
+[p,q]\circ i_1=p\qquad[p,q]\circ i_2=q
+\end{equation*}
+do not hold, since identity of proofs is taken as identity of arrows. To get coproducts one passes
+to equivalence classes of proofs under the equivalence relation generated by (3.3) together with
+\begin{equation*}\tag{3.4}
+[r\circ i_1,r\circ i_2]=r
+\end{equation*}
+for any $r:\varphi\vee\psi\to\vartheta$ (the book writes $r:A+B\to C$). The intuition is that
+proofs are equated when they become the same after such ``detours'' are omitted. In the new
+category, whose arrows are equivalence classes of proofs, $[p,q]$ is the unique arrow satisfying
+(3.3), so $\varphi\vee\psi$ is a coproduct.
+
+Closely related, via the Curry--Howard correspondence of Remark~2.18, are the sum types of the
+$\lambda$-calculus, as usually formulated using \texttt{case} terms; these are coproducts in the
+category of types of Awodey \S2.5.
+\end{defn}
+
+\begin{outline}
+(1) Existence of $[p,q]$ with (3.3) holds in the quotient by construction. (2) Uniqueness follows
+from (3.4) \gapref{gap:proofs}. The statement about sum types is not argued; it is listed under
+``Claims proved elsewhere''.
+\end{outline}
+
+\begin{defn}{Example 3.9 (coproducts of monoids)}
+Two monoids $A$, $B$ have a coproduct of the form
+\[
+A+B=M(|A|+|B|)/{\sim},
+\]
+where $M(|A|+|B|)$ is the free monoid of words over the disjoint union $|A|+|B|$ of the underlying
+sets, and $v\sim w$ is the least equivalence relation containing all instances of the equations
+\begin{align*}
+(\dots x\,u_A\,y\dots)&=(\dots x\,y\dots) & (\dots a\,a'\dots)&=(\dots a\cdot_Aa'\dots)\\
+(\dots x\,u_B\,y\dots)&=(\dots x\,y\dots) & (\dots b\,b'\dots)&=(\dots b\cdot_Bb'\dots).
+\end{align*}
+The unit is the equivalence class $[-]$ of the empty word, which is the same as $[u_A]$ and
+$[u_B]$. Multiplication of classes is
+\[
+[x\dots y]\cdot[x'\dots y']=[x\dots y\,x'\dots y'].
+\]
+The coproduct injections $i_A:A\to A+B$ and $i_B:B\to A+B$ are $i_A(a)=[a]$ and $i_B(b)=[b]$,
+which are homomorphisms. Given homomorphisms $f:A\to M$ and $g:B\to M$ into a monoid $M$, the
+unique homomorphism $[f,g]:A+B\to M$ is defined by first extending the function
+$[|f|,|g|]:|A|+|B|\to|M|$ to a homomorphism $[f,g]'$ on the free monoid,
+\[
+\begin{tikzcd}[column sep=huge]
+{|A|+|B|} \arrow[r,"{[|f|,|g|]}"] & {|M|}\\[-12pt]
+M(|A|+|B|) \arrow[r,"{[f,g]'}"] \arrow[d,two heads] & M\\
+M(|A|+|B|)/{\sim} \arrow[ur,dotted,"{[f,g]}"'] &
+\end{tikzcd}
+\]
+and then observing that $[f,g]'$ respects $\sim$: if $v\sim w$ then $[f,g]'(v)=[f,g]'(w)$. So
+$[f,g]'$ extends to the quotient and gives $[f,g]$. Summarizing,
+$A+B\cong M(|A|+|B|)/{\sim}$.
+
+The same construction gives coproducts in $\Grp$, where it is called the \emph{free product} of
+$A$ and $B$ and written $A\oplus B$, and in many other categories of ``algebras'' (sets equipped
+with operations). As in the free case, the underlying set of $A+B$ is not the coproduct of $A$
+and $B$ as sets: the forgetful functor $\Mon\to\Sets$ does not preserve coproducts.
+\end{defn}
+
+\begin{outline}
+(1) Multiplication of classes is well defined (``as expected'') \gapref{gap:monsum}(a),(b).
+(2) $i_A$, $i_B$ are homomorphisms (``easily seen'') \gapref{gap:monsum}(c). (3) $[f,g]'$ exists
+by the UMP of the free monoid and respects $\sim$ (``observing'') \gapref{gap:monsum}(d).
+(4) $[f,g]$ is the unique homomorphism $h$ with $hi_A=f$ and $hi_B=g$; the book asks ``Why?''
+\gapref{gap:monsum}(e). (5) The statements about $\Grp$ and about the forgetful functor
+\gapref{gap:freeprod}.
+\end{outline}
+
+\begin{defn}{Example 3.10 (coproducts in $\Ab$)}
+For abelian groups $A$, $B$ the free product $A\oplus B$ need not be abelian. One could take a
+further quotient of $A\oplus B$ to get a coproduct in $\Ab$, but there is a more convenient
+presentation. The words in the free product must be forced to satisfy the further commutativity
+conditions
+\[
+(a_1b_1b_2a_2\dots)\sim(a_1a_2\dots b_1b_2\dots),
+\]
+so all the $a$'s can be shuffled to the front and all the $b$'s to the back. Furthermore
+$(a_1a_2\dots b_1b_2\dots)\sim(a_1+a_2+\cdots,\ b_1+b_2+\cdots)$, a word with one letter from $A$
+and one from $B$. So in effect one has pairs $(a,b)$, and one can take the product set as the
+underlying set of the coproduct, $|A+B|=|A\times B|$, with the inclusions
+\[
+i_A(a)=(a,0_B),\qquad i_B(b)=(0_A,b).
+\]
+Given homomorphisms $A\xrightarrow{f}X\xleftarrow{g}B$, define $[f,g]:A+B\to X$ by
+\[
+[f,g](a,b)=f(a)+_Xg(b).
+\]
+\end{defn}
+
+\begin{outline}
+The shuffling paragraph is a heuristic. The proof is that $(A\times B,i_A,i_B)$ has the UMP,
+which ``can easily be seen to do the trick (exercise!)'' \gapref{gap:absum}.
+\end{outline}
+
+\begin{result}{Proposition 3.11}
+In the category $\Ab$ of abelian groups, there is a canonical isomorphism between the binary
+coproduct and product,
+\[
+A+B\cong A\times B.
+\]
+\end{result}
+
+\begin{outline}
+(1) An arrow $\vartheta:A+B\to A\times B$ is given by arrows $A\to A\times B$ and
+$B\to A\times B$, hence by arrows $A\to A$, $A\to B$, $B\to A$, $B\to B$. (2) Take $1_A$, the zero
+homomorphism $0_B:A\to B$, $0_A:B\to A$, and $1_B$:
+\[
+\vartheta=[\gen{1_A,0_B},\gen{0_A,1_B}]:A+B\to A\times B.
+\]
+(3) For $(a,b)\in A+B$, in the construction of Example~3.10,
+\begin{align*}
+\vartheta(a,b)&=\gen{1_A,0_B}(a)+\gen{0_A,1_B}(b)=(1_A(a),0_B(a))+(0_A(b),1_B(b))\\
+&=(a,0_B)+(0_A,b)=(a+0_A,0_B+b)=(a,b).
+\end{align*}
+(4) The book stops here. That $\vartheta$ is therefore an isomorphism, and in what sense it is
+canonical, is \gapref{gap:biprod}(a),(b).
+\end{outline}
+
+\begin{remark}[after Proposition 3.11, p.~61]
+The book reports, without proof, that this fact was first observed by Mac~Lane, and that it leads
+to a binary operation of addition on parallel arrows $f,g:A\to B$ between abelian groups (and
+modules, vector spaces) \gapref{gap:biprod}(c). The group structure of an abelian group $A$ can be
+recovered from this operation on arrows into $A$. The existence of such an addition on arrows is
+the basis of the abstract description of ``abelian categories'', which are suitable for axiomatic
+homology theory.
+\end{remark}
+
+\begin{result}{Claim (facts that follow by duality, p.~61)}
+As with products: the empty coproduct is an initial object $0$; there are coproducts of several
+factors; two arrows $f:A\to B$ and $f':A'\to B'$ have a coproduct
+\[
+f+f':A+A'\to B+B';
+\]
+and in a category $\CC$ with binary coproducts this gives a coproduct functor
+$+:\CC\times\CC\to\CC$. All of these follow by duality, by considering the dual notions in the
+opposite category.
+\end{result}
+
+\begin{outline}
+Dualize the corresponding facts about products from Awodey \S2.4--2.6 \gapref{gap:coprodduality}.
+\end{outline}
+
+\begin{result}{Proposition 3.12}
+Coproducts are unique up to isomorphism.
+\end{result}
+
+\begin{outline}
+Use duality (Proposition~2.17 applied in $\CC\op$) and the fact that the dual of ``isomorphism''
+is ``isomorphism'' \gapref{gap:coprodunique}.
+\end{outline}
+
+\begin{result}{Claim (associativity, p.~61)}
+In the same way, binary coproducts are associative up to isomorphism:
+$(A+B)+C\cong A+(B+C)$.
+\end{result}
+
+\begin{outline}
+Dualize the proof for products \gapref{gap:coprodduality}(d).
+\end{outline}
+
+\begin{remark}[p.~61]
+From now on it suffices to introduce a notion once and then observe that the dual notion has the
+analogous dual properties. \S3.3 and \S3.4 are another example.
+\end{remark}
+
+\subsection*{Gap exercises}
+
+\begin{gap}[Coproducts are products in $\CC\op$]\label{gap:coprodop}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write Definition~3.3 as a sentence in the elementary language: quantify over $Z$, $z_1$,
+$z_2$ and $u$, and spell out the conditions on domains and codomains. Apply the replacement rule
+of Section~1 and check that the result is the definition of coproduct, word for word.
+\item Show that $A\xrightarrow{q_1}Q\xleftarrow{q_2}B$ is a coproduct in $\CC$ iff it is a
+product diagram in $\CC\op$. (Use Ex.~\ref{gap:concept}(b).)
+\item What is a coproduct in $\CC\op$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Hom-sets and coproducts (= Exercise 1 of the book)]\label{gap:homcoprod}
+In any category $\CC$, show that
+\[
+\begin{tikzcd}
+A \arrow[r,"c_1"'] & C & B \arrow[l,"c_2"]
+\end{tikzcd}
+\]
+is a coproduct diagram just if for every object $Z$, the map
+\[
+\Hom(C,Z)\longrightarrow\Hom(A,Z)\times\Hom(B,Z),\qquad f\longmapsto\gen{f\circ c_1,f\circ c_2}
+\]
+is an isomorphism. Do this by using duality, taking the corresponding fact about products as
+given.
+
+\emph{Remarks.} The book prints a solution. The fact about products is Proposition~2.20. Write
+down what $\Hom_{\CC\op}(Z,C)$ is before you start.
+\end{gap}
+
+\begin{gap}[Example 3.4: coproducts in $\Sets$]\label{gap:setsum}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Do the calculation that the book calls easy: if $h\circ i_1=f$ and $h\circ i_2=g$, then
+$h=[f,g]$. Which property of the pair $i_1,i_2$ does the calculation use?
+\item \emph{(beyond the book)} Show that $A+\emptyset\cong A$, and that if $A\cap B=\emptyset$ then $A\cup B$ with the two
+inclusions is a coproduct of $A$ and $B$. Show that if $A\cap B\neq\emptyset$ then $A\cup B$ with
+the two inclusions is not a coproduct.
+\item Let $A=\{a_1,\dots,a_n\}$ have $n$ elements. Show that the $n$ functions $1\to A$ picking
+out the elements have the UMP of an $n$-fold coproduct: for any $Z$ and arrows $z_k:1\to Z$,
+$k=1,\dots,n$, there is a unique $u:A\to Z$ with $u\circ a_k=z_k$. What is the case $n=0$?
+\item \emph{(beyond the book)} Show that $i_1$ and $i_2$ are monic in $\Sets$, and that every $x:1\to A+B$ factors through
+exactly one of them. (The second statement fails in most categories: see
+Warm-up~\ref{wu:freesum}.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.5: $M$ preserves coproducts (= Exercise 2 of the book)]\label{gap:freesum}
+Show in detail that the free monoid functor $M$ preserves coproducts: for any sets $A$, $B$,
+\[
+M(A)+M(B)\cong M(A+B)\qquad\text{(canonically)}.
+\]
+Do this as indicated in the text by using the UMPs of the coproducts $A+B$ and $M(A)+M(B)$ and
+of free monoids.
+
+\emph{Remarks.} The book prints a solution. The following parts follow the diagram of
+Example~3.5, which goes the other way round from the printed solution: it shows that $M(A+B)$ has
+the UMP of the coproduct.
+\begin{enumerate}[(a)]
+\item Name the unlabelled arrows of the diagram. The bottom ones are $i_1,i_2$; what are the
+horizontal arrows in the middle row, and why do the two squares commute?
+\item Given homomorphisms $f:M(A)\to N$ and $g:M(B)\to N$, use the UMPs of $A+B$ and of
+$M(A+B)$, in that order, to construct a homomorphism $u:M(A+B)\to N$.
+\item Show that $u\circ M(i_1)=f$ and $u\circ M(i_2)=g$, using the uniqueness part of the UMPs of
+$M(A)$ and $M(B)$.
+\item Show that $u$ is the only such homomorphism.
+\item Describe the elements of $M(A+B)$ that are in the image of $M(i_1)$ or of $M(i_2)$.
+Conclude that $|M(A)+M(B)|$ is not $|M(A)|+|M(B)|$ unless $A$ or $B$ is empty.
+\item In what sense is the isomorphism canonical? (Compare Proposition~1.10.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.6: coproducts in $\Top$]\label{gap:topsum}
+Let $X$, $Y$ be spaces and let $X+Y$ be the disjoint union of the underlying sets, with
+$W\subseteq X+Y$ open iff $i_1^{-1}(W)$ is open in $X$ and $i_2^{-1}(W)$ is open in $Y$.
+\begin{enumerate}[(a)]
+\item Show that this is a topology, that $i_1$, $i_2$ are continuous, and that
+$W\mapsto(i_1^{-1}(W),i_2^{-1}(W))$ is an isomorphism of posets $O(X+Y)\cong O(X)\times O(Y)$.
+\item Show that for continuous $f:X\to Z$ and $g:Y\to Z$, the function $[f,g]$ of Example~3.4 is
+continuous, and conclude that $X+Y$ is a coproduct in $\Top$.
+\item For discrete $X$ and $Y$, verify the chain
+$O(X+Y)\cong2^{X+Y}\cong2^X\times2^Y\cong O(X)\times O(Y)$ by giving each bijection. Which of the
+three is an instance of Ex.~\ref{gap:homcoprod}?
+\item \emph{(beyond the book)} Show that a space $Z$ is disconnected iff $Z\cong X+Y$ in $\Top$
+for some nonempty spaces $X$, $Y$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Power sets (= Exercise 4 of the book)]\label{gap:powerset}
+Show that the product of two powerset Boolean algebras $\pw(A)$ and $\pw(B)$ is also a powerset,
+namely of the coproduct of the sets $A$ and $B$,
+\[
+\pw(A)\times\pw(B)\cong\pw(A+B).
+\]
+(Hint: determine the projections $\pi_1:\pw(A+B)\to\pw(A)$ and $\pi_2:\pw(A+B)\to\pw(B)$, and
+check that they have the UMP of the product.)
+
+\emph{Remark.} The book prints no solution.
+\end{gap}
+
+\begin{gap}[Examples 3.6 and 3.7: posets]\label{gap:possum}
+\leavevmode
+\begin{enumerate}[(a)]
+\item For posets $A$, $B$ order the disjoint union $A+B$ by: $x\le y$ iff both are in $A$ and
+$x\le_Ay$, or both are in $B$ and $x\le_By$. Show that this is a coproduct in $\Pos$.
+\item Prove Example~3.7: in a poset $P$ regarded as a category, an object $c$ with arrows
+$p\to c\leftarrow q$ is a coproduct of $p$ and $q$ iff $c$ is the least upper bound of $p$ and
+$q$. Why is the uniqueness clause of the UMP automatic?
+\item \emph{(beyond the book)} What is an initial object of a poset? Give a poset in which some pair of elements has an
+upper bound but no coproduct.
+\item \emph{(beyond the book)} Let $A$, $B$ be rooted posets. Let $A+_0B$ be the set $(A+B)/(0_A\sim0_B)$, ordered by:
+$[x]\le[y]$ iff $x\le y$ in $A+B$, or $x$ is $0_A$ or $0_B$. Show that $A+_0B$ is a rooted poset
+and that it is a coproduct of $A$ and $B$ in $\Pos_0$. (Section~4 gives the same poset as a
+coequalizer: Ex.~\ref{gap:rooted}.)
+\item \emph{(beyond the book)} Show that $A+B$ of part (a) is not a rooted poset when $A$ and $B$ are, and that $\Pos_0$
+has an object that is both initial and terminal. Deduce that the forgetful functor
+$\Pos_0\to\Pos$ preserves neither binary coproducts nor the initial object.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.8: proofs (= Exercise 5 of the book)]\label{gap:proofs}
+Consider the category of proofs of a natural deduction system with disjunction introduction and
+elimination rules. Identify proofs under the equations
+\[
+[p,q]\circ i_1=p,\qquad[p,q]\circ i_2=q,\qquad[r\circ i_1,r\circ i_2]=r
+\]
+for any $p:A\to C$, $q:B\to C$, and $r:A+B\to C$. By passing to equivalence classes of proofs
+with respect to the equivalence relation generated by these equations (i.e., two proofs are
+equivalent if you can get one from the other by removing all such ``detours''), show that the
+resulting category does indeed have coproducts.
+
+\emph{Remarks.} The book prints a solution. Two parts, added here \emph{(beyond the book)}, are purely formal and worth doing first.
+\begin{enumerate}[(a)]
+\item In any category, suppose $i_1:A\to S$ and $i_2:B\to S$ are given together with an operation
+taking $p:A\to C$, $q:B\to C$ to an arrow $[p,q]:S\to C$ such that (3.3) and (3.4) hold. Show that
+$S$ is a coproduct of $A$ and $B$.
+\item Conversely, show that (3.3) and (3.4) hold in any category for a coproduct $A+B$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.9: coproducts of monoids (= Exercise 3 of the book)]\label{gap:monsum}
+Verify that the construction given in the text of the coproduct of monoids $A+B$ as a quotient of
+the free monoid $M(|A|+|B|)$ really is a coproduct in the category of monoids.
+
+\emph{Remarks.} The book prints no solution. The parts below are the steps of the text. Write
+$W=M(|A|+|B|)$ and call a pair $(v,w)$ of words an \emph{instance} if it is an instance of one of
+the four kinds of equation of Example~3.9.
+\begin{enumerate}[(a)]
+\item Show that if $(v,w)$ is an instance then so is $(xvy,xwy)$ for all words $x,y$. Deduce that
+$v\sim w$ implies $xvy\sim xwy$. (Consider the relation $v\approx w$ iff $xvy\sim xwy$ for all
+$x,y$; show that it is an equivalence relation that contains the instances and is contained in
+$\sim$.)
+\item Deduce that $v\sim v'$ and $w\sim w'$ imply $vw\sim v'w'$, so that $[v]\cdot[w]=[vw]$ is
+well defined, and that $W/{\sim}$ is a monoid with unit $[-]$. Show $[-]=[u_A]=[u_B]$.
+\item Show that $i_A$ and $i_B$ are monoid homomorphisms. Which of the four kinds of equation
+does each property need?
+\item Let $f:A\to M$ and $g:B\to M$ be homomorphisms and $[f,g]':W\to M$ the homomorphism
+extending $[|f|,|g|]$. Show that $[f,g]'(v)=[f,g]'(w)$ for every instance $(v,w)$, and deduce the
+same for all $v\sim w$. (The set of pairs with equal image is an equivalence relation.) Conclude
+that $[f,g]([v])=[f,g]'(v)$ is a well-defined homomorphism with $[f,g]i_A=f$ and $[f,g]i_B=g$.
+\item Answer the book's question: why is $[f,g]$ the unique homomorphism $h:W/{\sim}\to M$ with
+$hi_A=f$ and $hi_B=g$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) Computing in a coproduct of monoids or groups]\label{gap:freeprod}
+None of these parts is in the book; all follow from the UMP of $A+B$ and Ex.~\ref{gap:monsum}.
+\begin{enumerate}[(a)]
+\item Let $A$, $B$ be monoids. Using the trivial homomorphism $B\to A$, $b\mapsto u_A$, show that
+$i_A:A\to A+B$ is a split mono in $\Mon$. So the coproduct injections of monoids are injective
+functions.
+\item Show that $A+1\cong A$ in $\Mon$ for the one-element monoid $1$, and explain this by the
+Claim on facts that follow by duality.
+\item Show that if $A$ and $B$ are groups then the monoid $A+B$ is a group, and that it is a
+coproduct of $A$ and $B$ in $\Grp$. (Every homomorphism of monoids between groups is a
+homomorphism of groups.)
+\item Let $A=\{u_A,a\}$ and $B=\{u_B,b\}$ be two copies of the two-element group. Let $G$ be the
+group of bijections $\Z\to\Z$ under composition, and $\sigma(x)=-x$, $\tau(x)=1-x$. Show that
+there are homomorphisms $f:A\to G$, $g:B\to G$ with $f(a)=\sigma$, $g(b)=\tau$, and compute
+$[f,g]([ab])$. Deduce that $[ab]$ has infinite order in $A+B$, so that $A+B$ is infinite and not
+abelian.
+\item Deduce from (d) that the forgetful functor $\Mon\to\Sets$ does not preserve coproducts,
+and that the inclusion functor $\Ab\to\Grp$ does not preserve coproducts (use Example~3.10).
+\item Let $A=\Z/2$, $B=\Z/3$. Show that $A\times B$ with $i_A(a)=(a,0)$, $i_B(b)=(0,b)$ is not a
+coproduct in $\Grp$: find homomorphisms $f:A\to S_3$, $g:B\to S_3$ for which no homomorphism
+$h:A\times B\to S_3$ has $hi_A=f$ and $hi_B=g$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.10: coproducts in $\Ab$]\label{gap:absum}
+This is the ``exercise!'' of Example~3.10. Let $A$, $B$, $X$ be abelian groups and
+$f:A\to X$, $g:B\to X$ homomorphisms.
+\begin{enumerate}[(a)]
+\item Show that $i_A$ and $i_B$ are homomorphisms into the product group $A\times B$.
+\item Show that $[f,g](a,b)=f(a)+g(b)$ is a homomorphism. Mark the step that uses that $X$ is
+abelian.
+\item Show $[f,g]i_A=f$ and $[f,g]i_B=g$, and that $[f,g]$ is the only homomorphism with this
+property. (Write $(a,b)$ in terms of $i_A(a)$ and $i_B(b)$.)
+\item \emph{(beyond the book)} Compute: for $f:\Z/4\to\Z/4$, $f(x)=2x$, and $g:\Z/2\to\Z/4$, $g(y)=2y$, find the image
+and the kernel of $[f,g]:\Z/4+\Z/2\to\Z/4$.
+\item \emph{(beyond the book)} Show that the homomorphisms $\Z+\Z\to X$ in $\Ab$ correspond to
+pairs of elements of $X$, and that $\Z+\Z$ is not a coproduct of $\Z$ and $\Z$ in $\Grp$ (compare
+Ex.~\ref{gap:freeprod}(f)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 3.11 and addition of arrows]\label{gap:biprod}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In step (3) of the outline, justify each equality. Which one uses the formula for $[f,g]$
+from Example~3.10, and which one the description of $\gen{f,g}$ in a product of groups? Conclude
+that $\vartheta$ is a bijective homomorphism, hence an isomorphism in $\Ab$.
+\item The definition $\vartheta=[\gen{1_A,0_B},\gen{0_A,1_B}]$ makes sense for any choice of
+coproduct $A+B$ and product $A\times B$ in $\Ab$, not only for the constructions of
+Example~3.10. Show that $\vartheta$ is an isomorphism for every choice. (Use Propositions 2.17 and
+3.12.) This is the sense of ``canonical''.
+\item \emph{(beyond the book)} For homomorphisms $f,g:A\to B$ of abelian groups, show that the
+composite
+\[
+A\xrightarrow{\ \gen{1_A,1_A}\ }A\times A\xrightarrow{\ \vartheta^{-1}\ }A+A\xrightarrow{\
+[f,g]\ }B
+\]
+is $a\mapsto f(a)+g(a)$. This is the addition of parallel arrows mentioned in the Remark.
+\item \emph{(beyond the book)} Let $m_{11},m_{12},m_{21},m_{22}\in\Z$ and let $f_{jk}:\Z\to\Z$ be
+multiplication by $m_{jk}$. Compute $h=[\gen{f_{11},f_{21}},\gen{f_{12},f_{22}}]:\Z+\Z\to
+\Z\times\Z$ on $(a,b)$. Show that every homomorphism $\Z+\Z\to\Z\times\Z$ has this form for
+exactly one matrix $(m_{jk})$, and that composition (using $\vartheta$ to identify $\Z\times\Z$
+with $\Z+\Z$) is matrix multiplication.
+\item \emph{(beyond the book)} Show that in $\Sets$ the analogous statement fails: $A+B$ and
+$A\times B$ are not isomorphic in general, and in $\Mon$ the arrow
+$\vartheta=[\gen{1_A,u_B},\gen{u_A,1_B}]:A+B\to A\times B$ exists and is surjective but is not
+injective for $A=B=(\N,+,0)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 3.12 by duality, and by hand]\label{gap:coprodunique}
+\leavevmode
+\begin{enumerate}[(a)]
+\item State precisely what ``coproducts are unique up to isomorphism'' means: given two
+coproducts $A\xrightarrow{i_1}Q\xleftarrow{i_2}B$ and $A\xrightarrow{j_1}Q'\xleftarrow{j_2}B$,
+there is a unique isomorphism $h:Q\to Q'$ with $hi_1=j_1$ and $hi_2=j_2$.
+\item Prove it by duality: apply Proposition~2.17 in $\CC\op$ and translate back, using
+Ex.~\ref{gap:coprodop}(b) and Ex.~\ref{gap:notdual}(d).
+\item Prove it again without mentioning $\CC\op$, by writing out the dual of the proof of
+Proposition~2.17 line by line. Start: by the UMP of $Q$ there is a unique $h:Q\to Q'$ with
+$hi_1=j_1$ and $hi_2=j_2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The facts that follow by duality]\label{gap:coprodduality}
+In a category with binary coproducts and an initial object $0$:
+\begin{enumerate}[(a)]
+\item State and prove the dual of $A\times1\cong A$. Why is an initial object called the empty
+coproduct? (State the UMP of a coproduct of no objects.)
+\item Define $f+f'=[i_1\circ f,i_2\circ f']$ for $f:A\to B$, $f':A'\to B'$, and draw the
+diagram, which is the dual of the one for $f\times f'$. Show $1_A+1_{A'}=1_{A+A'}$ and
+$(g+g')\circ(f+f')=(g\circ f)+(g'\circ f')$, using only the uniqueness part of the UMP. This is
+the statement that $+$ is a functor $\CC\times\CC\to\CC$.
+\item \emph{(beyond the book)} Show $h\circ[f,g]=[h\circ f,h\circ g]$ and $[f,g]\circ(k+k')=[f\circ k,g\circ k']$.
+\item Prove $(A+B)+C\cong A+(B+C)$ by showing that both objects, with suitable arrows from $A$,
+$B$, $C$, have the UMP of a ternary coproduct. State that UMP first.
+\item \emph{(beyond the book)} In $\Sets$, describe $f+f'$ on elements. In a poset, what does the existence of $f+f'$
+say?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Coproducts of projectives (= Exercise 7 of the book)]\label{gap:projective}
+Show that in any category with coproducts, the coproduct of two projectives is again projective.
+
+\emph{Remarks.} The book prints no solution. \emph{(beyond the book)} Then dualize: state the corresponding fact for
+injective objects (Ex.~\ref{gap:injective}) and products, and say why it needs no new proof.
+\end{gap}
+
+%======================================================================
+\section{Equalizers (\S3.3, pp.~62--65)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:eqsets}
+In $\Sets$, let $A=\{1,2,3,4,5,6\}$ and $f,g:A\to\{0,1,2\}$, $f(x)=x\bmod2$, $g(x)=x\bmod3$. Find
+the equalizer of $f$ and $g$.
+\end{warmup}
+\begin{warmup}\label{wu:eqreal}
+Find the equalizer in $\Sets$ of $f,g:\R\to\R$, $f(x)=x^2$, $g(x)=x+2$.
+\end{warmup}
+\begin{warmup}\label{wu:chi}
+Let $A=\{1,2,3\}$ and $U=\{1,3\}$. Write the characteristic function $\chi_U:A\to2$. For
+$\varphi:A\to2$ with $\varphi(1)=\bot$, $\varphi(2)=\varphi(3)=\top$, find $V_\varphi$. How many
+functions $A\to2$ are there?
+\end{warmup}
+\begin{warmup}\label{wu:eqab}
+In $\Ab$, let $f,g:\Z\times\Z\to\Z$ be $f(x,y)=x+y$ and $g(x,y)=3x-y$. Find the equalizer as
+the kernel of a single homomorphism.
+\end{warmup}
+\begin{warmup}\label{wu:eqmon}
+In $\Mon$: (a) find the equalizer of $f,g:(\N,+,0)\to(\Z/6,+,0)$, $f(n)=2n\bmod6$,
+$g(n)=5n\bmod6$. (b) Let $f,g:M(\{a,b\})\to(\N,+,0)$ be the homomorphisms with $f(a)=f(b)=1$ and
+$g(a)=2$, $g(b)=0$. Describe the equalizer.
+\end{warmup}
+\begin{warmup}\label{wu:eqgrp}
+In $\Grp$, let $f=1_{S_3}$ and let $g:S_3\to S_3$ be conjugation by the transposition $(1\,2)$,
+$g(x)=(1\,2)x(1\,2)$. Find the equalizer of $f$ and $g$.
+\end{warmup}
+\begin{warmup}\label{wu:eqposet}
+What is an equalizer of a parallel pair of arrows in a poset regarded as a category?
+\end{warmup}
+\begin{warmup}\label{wu:circle}
+In Example~3.14, decide for each generalized element $z:[0,1]\to\R^2$ whether it factors through
+the inclusion $S\hookrightarrow\R^2$: $z(t)=(\cos t,\sin t)$; $z(t)=(t,t)$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 3.13 (equalizer)}
+In any category $\CC$, given parallel arrows
+\[
+\begin{tikzcd}
+A \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & B
+\end{tikzcd}
+\]
+an \emph{equalizer} of $f$ and $g$ consists of an object $E$ and an arrow $e:E\to A$, universal
+such that
+\[
+f\circ e=g\circ e.
+\]
+That is, given any $z:Z\to A$ with $f\circ z=g\circ z$, there is a \emph{unique} $u:Z\to E$ with
+$e\circ u=z$, all as in the diagram
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+E \arrow[r,"e"] & A \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & B\\
+Z \arrow[u,dotted,"u"] \arrow[ur,"z"'] &&
+\end{tikzcd}
+\]
+\end{defn}
+
+\begin{defn}{Example 3.14 (the unit circle as an equalizer in $\Top$)}
+Let $f,g:\R^2\rightrightarrows\R$, $f(x,y)=x^2+y^2$, $g(x,y)=1$. Their equalizer in $\Top$ is the
+subspace
+\[
+S=\{(x,y)\in\R^2\mid x^2+y^2=1\}\hookrightarrow\R^2,
+\]
+the unit circle. For, given a generalized element $z:Z\to\R^2$, composing with the two
+projections gives $z_1,z_2:Z\to\R$ with $z=\gen{z_1,z_2}$, and
+\[
+f(z)=g(z)\quad\text{iff}\quad z_1^2+z_2^2=1\quad\text{iff}\quad\text{``}\gen{z_1,z_2}=z\in
+S\text{''},
+\]
+where the last condition means that there is a factorization $z=i\circ\bar z$ of $z$ through the
+inclusion $i:S\hookrightarrow\R^2$ (the book prints $z=\bar z\circ i$):
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+S \arrow[r,hook,"i"] & \R^2 \arrow[r,shift left,"x^2+y^2"] \arrow[r,shift right,"1"'] & \R\\
+Z \arrow[u,dotted,"\bar z"] \arrow[ur,"z"'] &&
+\end{tikzcd}
+\]
+Since $i$ is monic, such a factorization is unique if it exists, so $S\hookrightarrow\R^2$ is
+the equalizer of $f$ and $g$.
+\end{defn}
+
+\begin{outline}
+(1) $f\circ i=g\circ i$ by the definition of $S$. (2) If $fz=gz$ then $z$ takes its values in
+$S$, and the corestriction $\bar z:Z\to S$ is continuous \gapref{gap:circle}(a). (3) Uniqueness
+of $\bar z$ because $i$ is monic \gapref{gap:circle}(b).
+\end{outline}
+
+\begin{defn}{Example 3.15 (equalizers in $\Sets$; every subset is an equalizer)}
+In $\Sets$, the equalizer of $f,g:A\rightrightarrows B$ is the inclusion into $A$ of the
+equationally defined subset
+\[
+\{x\in A\mid f(x)=g(x)\}\hookrightarrow A.
+\]
+Conversely every subset $U\subseteq A$ is of this form. Put $2=\{\top,\bot\}$, the set of
+``truth values'', and let the \emph{characteristic function} $\chi_U:A\to2$ be
+\[
+\chi_U(x)=\begin{cases}\top&x\in U\\ \bot&x\notin U.\end{cases}
+\]
+Then $U=\{x\in A\mid\chi_U(x)=\top\}$, so the following is an equalizer:
+\[
+\begin{tikzcd}[column sep=large]
+U \arrow[r,hook] & A \arrow[r,shift left,"\top!"] \arrow[r,shift right,"\chi_U"'] & 2
+\end{tikzcd}
+\]
+where $\top!=\top\circ{!}:A\xrightarrow{\ !\ }1\xrightarrow{\ \top\ }2$ (the book prints
+$U\to1\to2$).
+
+For every function $\varphi:A\to2$ one can form the ``variety'' (equational subset)
+\[
+V_\varphi=\{x\in A\mid\varphi(x)=\top\}
+\]
+as an equalizer in the same way. (Thinking of $\varphi$ as a propositional function on $A$,
+$V_\varphi$ is the extension of $\varphi$ provided by the axiom of separation.) The operations
+$\chi_U$ and $V_\varphi$ are mutually inverse:
+\[
+V_{\chi_U}=\{x\in A\mid\chi_U(x)=\top\}=\{x\in A\mid x\in U\}=U,
+\]
+and
+\[
+\chi_{V_\varphi}(x)=\begin{cases}\top&x\in V_\varphi\\ \bot&x\notin V_\varphi\end{cases}
+=\begin{cases}\top&\varphi(x)=\top\\ \bot&\varphi(x)=\bot\end{cases}=\varphi(x).
+\]
+Thus there is the familiar isomorphism
+\[
+\Hom(A,2)\cong P(A),
+\]
+mediated by taking equalizers.
+\end{defn}
+
+\begin{outline}
+(1) The equalizer in $\Sets$: ``the argument is essentially the same as the one just given''
+\gapref{gap:eqsets}(a). (2) $U\hookrightarrow A$ is an equalizer of $\top!$ and $\chi_U$
+\gapref{gap:eqsets}(b). (3) The two computations displayed above show that $\chi$ and $V$ are
+mutually inverse \gapref{gap:eqsets}(c).
+\end{outline}
+
+\begin{result}{Proposition 3.16}
+In any category, if $e:E\to A$ is an equalizer of some pair of arrows, then $e$ is monic.
+\end{result}
+
+\begin{outline}
+Consider the diagram
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+E \arrow[r,"e"] & A \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & B\\
+Z \arrow[u,shift left,"x"] \arrow[u,shift right,"y"'] \arrow[ur,"z"'] &&
+\end{tikzcd}
+\]
+in which $e$ is the equalizer of $f$ and $g$. (1) Suppose $ex=ey$; we want $x=y$. (2) Put
+$z=ex=ey$. (3) Then $fz=fex=gex=gz$ \gapref{gap:eqmonic}(a). (4) So there is a unique $u:Z\to E$
+with $eu=z$. (5) From $ex=z$ and $ey=z$ it follows that $x=u=y$ \gapref{gap:eqmonic}(a).
+\end{outline}
+
+\begin{defn}{Example 3.17 (equalizers in posets, spaces, monoids, abelian groups; kernels)}
+In many other categories, such as posets and monoids, the equalizer of $f,g:A\rightrightarrows B$
+can be constructed by taking the equalizer of the underlying functions, that is, the subset
+\[
+A(f=g)=\{x\in A\mid f(x)=g(x)\}\subseteq A,
+\]
+and restricting the structure of $A$ to it. In posets one takes the ordering of $A$ restricted
+to $A(f=g)$, and in topological spaces the subspace topology.
+
+In monoids, $A(f=g)$ is a monoid with the operations of $A$, and the inclusion is a
+homomorphism, because $f(u_A)=u_B=g(u_A)$, and if $f(a)=g(a)$ and $f(a')=g(a')$ then
+$f(a\cdot a')=f(a)\cdot f(a')=g(a)\cdot g(a')=g(a\cdot a')$. So $A(f=g)$ contains the unit and is
+closed under the product.
+
+In abelian groups there is an alternate description, since
+\[
+f(x)=g(x)\quad\text{iff}\quad(f-g)(x)=0.
+\]
+The equalizer of $f$ and $g$ is the same as that of the homomorphism $f-g$ and the zero
+homomorphism $0:A\to B$, so it suffices to consider equalizers of the special form
+$A(h,0)\rightarrowtail A$ for arbitrary homomorphisms $h:A\to B$. This subgroup of $A$ is the
+\emph{kernel} of $h$, written $\ker(h)$. Thus there is the equalizer
+\[
+\begin{tikzcd}[column sep=large]
+\ker(f-g) \arrow[r,hook] & A \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & B.
+\end{tikzcd}
+\]
+The kernel of a homomorphism is considered further in Awodey Ch.~4.
+\end{defn}
+
+\begin{outline}
+(1) $A(f=g)$ with the restricted structure is an object and the inclusion is an arrow (shown for
+monoids only). (2) It has the UMP of the equalizer: not argued \gapref{gap:eqconcrete}. (3) In
+$\Ab$, $f-g$ is a homomorphism and $A(f=g)=\ker(f-g)$ \gapref{gap:eqconcrete}(d).
+\end{outline}
+
+\subsection*{Gap exercises}
+
+\begin{gap}[Example 3.14: the circle]\label{gap:circle}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $z:Z\to\R^2$ be continuous with $fz=gz$. Show that $z(t)\in S$ for all $t\in Z$, and
+that the function $\bar z:Z\to S$, $\bar z(t)=z(t)$, is continuous for the subspace topology on
+$S$. Would the argument work if $S$ were given the discrete topology? At which step does it
+fail?
+\item Show that $i$ is monic in $\Top$ and deduce that $\bar z$ is the only continuous map with
+$i\bar z=z$.
+\item The book phrases the condition $fz=gz$ as $z_1^2+z_2^2=1$. Here $z_1^2+z_2^2$ and $1$ are
+maps $Z\to\R$. Write them as composites of $z$ with maps $\R^2\to\R$.
+\item \emph{(beyond the book)} Describe in the same way the equalizer in $\Top$ of $f,g:\R^3\to\R^2$,
+$f(x,y,z)=(x^2+y^2+z^2,z)$ and $g(x,y,z)=(1,0)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.15: equalizers and subsets in $\Sets$]\label{gap:eqsets}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Prove that the inclusion $\{x\in A\mid f(x)=g(x)\}\hookrightarrow A$ is an equalizer of
+$f,g:A\to B$ in $\Sets$: existence and uniqueness of the factorization.
+\item Deduce that $U\hookrightarrow A$ is an equalizer of $\top!$ and $\chi_U$. What is the
+equalizer of $\chi_U$ and the constant function $\bot!$?
+\item Check the two displayed computations $V_{\chi_U}=U$ and $\chi_{V_\varphi}=\varphi$, and
+conclude that $U\mapsto\chi_U$ is a bijection $P(A)\to\Hom(A,2)$ with inverse
+$\varphi\mapsto V_\varphi$.
+\item \emph{(beyond the book)} Let $m:E\to A$ be an injective function, not necessarily an inclusion. Show that $m$ is an
+equalizer of some pair of functions $A\rightrightarrows2$. So in $\Sets$ every mono is an
+equalizer. (Compare Ex.~\ref{gap:eqmonic}(f).)
+\item \emph{(beyond the book)} Show that for $A=\{x\in\R\mid x>0\}$ the subsets $\{1\}$ and $\{1,2\}$ are equalizers of
+pairs of polynomial functions $A\to\R$, and give such pairs.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 3.16 and its relatives]\label{gap:eqmonic}
+Let $e:E\to A$ be an equalizer of $f,g:A\to B$.
+\begin{enumerate}[(a)]
+\item Justify step (3) of the outline, and step (5): why do $ex=z$ and $ey=z$ give $x=u$ and
+$y=u$? Which half of the UMP does the proof use, and which half does it not use?
+\item \emph{(beyond the book)} Show that equalizers are unique up to isomorphism: if $e':E'\to A$
+is another equalizer of $f,g$, there is a unique iso $h:E\to E'$ with $e'h=e$. (Imitate the proof
+of Proposition~2.17.)
+\item \emph{(beyond the book)} Show that $1_A$ is an equalizer of $f,g$ iff $f=g$.
+\item \emph{(beyond the book)} Show that if $e$ is epic, then $e$ is an iso. (First show $f=g$;
+then use (b) and (c), or factor $1_A$ through $e$ directly.)
+\item \emph{(beyond the book)} Let $s:A\to B$ be a split mono with $r\circ s=1_A$. Show that $s$
+is an equalizer of $s\circ r$ and $1_B$.
+\item \emph{(beyond the book)} Deduce from (d) and Example~2.5 that the inclusion $\N\to\Z$ is a
+mono in $\Mon$ that is not an equalizer of any pair of arrows. Give a mono in a poset category
+that is not an equalizer. So the converse of Proposition~3.16 fails.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.17: concrete categories]\label{gap:eqconcrete}
+\leavevmode
+\begin{enumerate}[(a)]
+\item $\Pos$: for monotone $f,g:A\to B$, show that $A(f=g)$ with the restricted order and the
+inclusion is an equalizer in $\Pos$.
+\item $\Top$: the same with the subspace topology. Where is the subspace topology used?
+\emph{(beyond the book)} Deduce that if $B$ is Hausdorff then $A(f=g)$ is closed in $A$. (This is the
+standard fact that the diagonal of a Hausdorff space is closed.)
+\item $\Mon$: complete the book's argument by showing that $A(f=g)$ with the inclusion has the
+UMP of the equalizer in $\Mon$.
+\item $\Ab$: show that $f-g$ is a homomorphism (where is commutativity of $B$ used?), that
+$A(f=g)=\ker(f-g)$, and that $\ker(h)\hookrightarrow A$ is an equalizer of $h$ and $0$.
+\item \emph{(beyond the book)} $\Grp$: show that $A(f=g)$ is a subgroup and an equalizer in
+$\Grp$, and that the equalizer of $f$ and the trivial homomorphism is the normal subgroup
+$\ker(f)$. Using Warm-up~\ref{wu:eqgrp}, show that an equalizer in $\Grp$ need not be a normal
+subgroup. Why does the reduction ``$f(x)=g(x)$ iff $(f-g)(x)=0$'' fail for non-abelian $B$?
+\item \emph{(beyond the book)} Compute: the equalizer in $\Ab$ of $f,g:\Z^2\to\Z^2$ given by the
+matrices $\begin{psmallmatrix}2&1\\4&3\end{psmallmatrix}$ and
+$\begin{psmallmatrix}1&0\\2&1\end{psmallmatrix}$; the equalizer in $\Grp$ of $1_{S_3}$ and
+conjugation by $(1\,2\,3)$; the equalizer in $\Mon$ of the two homomorphisms $M(\{a,b\})\to
+M(\{a,b\})$ given by $1$ and by the exchange $a\leftrightarrow b$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Equalizers and products in $\Mon$ and $\Ab$ (= Exercise 6 of the
+book)]\label{gap:bookex6}
+Verify that the category of monoids has all equalizers and finite products, then do the same for
+abelian groups.
+
+\emph{Remarks.} The book prints a solution for one part only: equalizers in $\Ab$. The equalizers
+are Ex.~\ref{gap:eqconcrete}(c),(d). For finite products recall Definition~2.19: binary products
+and a terminal object are enough.
+\end{gap}
+
+%======================================================================
+\section{Coequalizers (\S3.4, pp.~65--71)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:gener}
+On $B=\{1,2,3,4,5,6\}$, find the classes of the least equivalence relation containing the pairs
+$(1,2)$, $(2,3)$, $(5,6)$.
+\end{warmup}
+\begin{warmup}\label{wu:coeqsets}
+In $\Sets$, let $A=\{a,b,c\}$, $B=\{1,2,3,4,5\}$, and $f,g:A\to B$ with $f(a)=1$, $f(b)=2$,
+$f(c)=4$ and $g(a)=2$, $g(b)=3$, $g(c)=4$. Using the construction stated after Example~3.20
+(quotient $B$ by the equivalence relation generated by $f(x)\sim g(x)$), find the coequalizer.
+\end{warmup}
+\begin{warmup}\label{wu:coeqinf}
+The same in $\Sets$ for: (a) $f,g:\Z\to\Z$, $f(n)=n$, $g(n)=n+3$; (b) $f,g:\N_{>0}\to\N_{>0}$,
+$f(n)=n$, $g(n)=2n$; (c) the two projections $p_1,p_2:\R\times\R\to\R$; (d) $f=g$.
+\end{warmup}
+\begin{warmup}\label{wu:respect}
+Let $x\sim y$ on $\Z$ mean $4\mid x-y$. Which of the functions $\Z\to\Z/8$, $x\mapsto x^2\bmod8$
+and $x\mapsto x\bmod8$, extends along the quotient map $q:\Z\to\Z/{\sim}$?
+\end{warmup}
+\begin{warmup}\label{wu:pres}
+In $\Mon$, identify the monoid presented by: (a) generator $x$, relation $x^2=1$; (b) generator
+$x$, relation $x^3=x$ (list its elements and its multiplication); (c) the book's presentation
+(3.5) with the generator $z$ eliminated: generators $x,y$, relation $y^2=1$.
+\end{warmup}
+\begin{warmup}\label{wu:lr}
+For the presentation with generators $a,b$ and relations $ab=ba$, $a^3=1$, write the parallel
+pair $l,r:F(m)\rightrightarrows F(n)$ of (3.6): give $m$, $n$, and $l$, $r$ in the bracket
+notation.
+\end{warmup}
+\begin{warmup}\label{wu:TM}
+In the proof of Proposition~3.24 let $M=\{1,s\}$ be the two-element group written
+multiplicatively. Compute $\pi(s,s,1,s)$. For $w=((s,s),(1),(s,1))\in T^2M$ compute
+$\varepsilon(w)$, $\mu(w)$, and $\pi$ of each.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (equivalence relation, equivalence class, quotient; pp.~65--66)}
+An \emph{equivalence relation} on a set $X$ is a binary relation $x\sim y$ which is
+\emph{reflexive}: $x\sim x$; \emph{symmetric}: $x\sim y$ implies $y\sim x$; and
+\emph{transitive}: $x\sim y$ and $y\sim z$ implies $x\sim z$. The \emph{equivalence class} of
+$x\in X$ is
+\[
+[x]=\{y\in X\mid x\sim y\}.
+\]
+The set of all equivalence classes, $X/{\sim}=\{[x]\mid x\in X\}$, is the \emph{quotient} of $X$
+by $\sim$. The \emph{quotient mapping} is $q:X\to X/{\sim}$, $q(x)=[x]$.
+\end{defn}
+
+\begin{result}{Claim (three facts about quotients, pp.~65--66)}
+\begin{enumerate}[(i)]
+\item The equivalence classes form a partition of $X$: every element $y$ is in exactly one of
+them, namely $[y]$ (``prove this!'').
+\item $[x]=[y]$ iff $x\sim y$.
+\item A map $f:X\to Y$ extends along $q$,
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+X \arrow[r,"q"] \arrow[dr,"f"'] & X/{\sim} \arrow[d,dotted]\\
+& Y
+\end{tikzcd}
+\]
+just in case $f$ respects the equivalence relation, in the sense that $x\sim y$ implies
+$f(x)=f(y)$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+The book proves none of the three \gapref{gap:quot}.
+\end{outline}
+
+\begin{remark}[definition by abstraction, pp.~65--66]
+An equivalence relation is sometimes thought of as arising from the equivalent elements having a
+property in common (such as being the same colour). The classes $[x]$ are then regarded as the
+properties, and in that sense as abstract objects (the colours themselves). This is how the real
+numbers are constructed from Cauchy sequences of rationals, and the finite cardinal numbers from
+finite sets. The quotient is used in place of $X$ when one wants to abstract away the difference
+between equivalent elements: in $X/{\sim}$ such elements, and only such, are identified.
+\end{remark}
+
+\begin{defn}{Definition 3.18 (coequalizer)}
+For any parallel arrows $f,g:A\to B$ in a category $\CC$, a \emph{coequalizer} consists of $Q$
+and $q:B\to Q$, universal with the property $qf=qg$, as in
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+A \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & B \arrow[r,"q"] \arrow[dr,"z"'] & Q
+\arrow[d,dotted,"u"]\\
+&& Z
+\end{tikzcd}
+\]
+That is, given any $Z$ and $z:B\to Z$, if $zf=zg$, then there exists a unique $u:Q\to Z$ such
+that $uq=z$.
+\end{defn}
+
+\begin{result}{Proposition 3.19}
+If $q:B\to Q$ is a coequalizer of some pair of arrows, then $q$ is epic.
+\end{result}
+
+\begin{outline}
+(1) By duality, a coequalizer $q$ in $\CC$ is an equalizer in $\CC\op$
+\gapref{gap:coeqepic}(a). (2) Hence $q$ is monic in $\CC\op$ by Proposition~3.16. (3) So $q$ is
+epic in $\CC$ \gapref{gap:coeqepic}(a).
+\end{outline}
+
+\begin{remark}[coequalizers as collapses, p.~67]
+A coequalizer $q:B\twoheadrightarrow Q$ can be thought of as a ``collapse'' of $B$ by
+identifying all pairs $f(a)=g(a)$ (speaking as if there were such elements $a\in A$). This is
+done in the minimal way, disturbing $B$ as little as possible: one can always map $Q$ to
+anything else $Z$ in which all such identifications hold.
+\end{remark}
+
+\begin{defn}{Example 3.20 (the quotient by an equivalence relation is a coequalizer)}
+Let $R\subseteq X\times X$ be an equivalence relation on a set $X$, and consider the diagram
+\[
+\begin{tikzcd}
+R \arrow[r,shift left,"r_1"] \arrow[r,shift right,"r_2"'] & X
+\end{tikzcd}
+\]
+where the $r$'s are the two projections of the inclusion $R\subseteq X\times X$:
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+& R \arrow[dl,"r_1"'] \arrow[dr,"r_2"] \arrow[d,hook] &\\
+X & X\times X \arrow[l,"p_1"] \arrow[r,"p_2"'] & X
+\end{tikzcd}
+\]
+The quotient projection $\pi:X\to X/R$, $x\mapsto[x]$, is then a coequalizer of $r_1$ and $r_2$.
+For, given $f:X\to Y$ as in
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+R \arrow[r,shift left,"r_1"] \arrow[r,shift right,"r_2"'] & X \arrow[r,"\pi"] \arrow[dr,"f"'] &
+X/R \arrow[d,dotted,"\bar f"]\\
+&& Y
+\end{tikzcd}
+\]
+there exists a function $\bar f$ with $\bar f\pi(x)=f(x)$ whenever $f$ respects $R$, in the
+sense that $(x,x')\in R$ implies $f(x)=f(x')$. This condition says just that
+$f\circ r_1=f\circ r_2$, since $f\circ r_1(x,x')=f(x)$ and $f\circ r_2(x,x')=f(x')$ for all
+$(x,x')\in R$. If it exists, $\bar f$ is unique, since $\pi$ is an epimorphism.
+\end{defn}
+
+\begin{outline}
+(1) $\pi r_1=\pi r_2$ \gapref{gap:coeqrel}(a). (2) Existence of $\bar f$ is fact (iii) about
+quotients, ``as already noted''. (3) The condition is $fr_1=fr_2$. (4) Uniqueness, since $\pi$
+is epic \gapref{gap:coeqrel}(b).
+\end{outline}
+
+\begin{result}{Claim (coequalizers in $\Sets$, p.~67)}
+The coequalizer in $\Sets$ of an arbitrary parallel pair of functions $f,g:A\rightrightarrows B$
+can be constructed by quotienting $B$ by the equivalence relation generated by the equations
+$f(x)=g(x)$ for all $x\in A$.
+\end{result}
+
+\begin{outline}
+``We leave the details as an exercise'': Exercise~11 of the book \gapref{gap:coeqsets}.
+\end{outline}
+
+\begin{defn}{Example 3.21 (rooted posets; gluing in $\Top$)}
+In Example~3.6 the coproduct of rooted posets $P$ and $Q$ was made by first forming $P+Q$ in
+posets and then identifying the two different $0$-elements $0_P$ and $0_Q$ (the images of these
+under the coproduct inclusions). This identification is a coequalizer, taken in posets,
+\[
+\begin{tikzcd}[column sep=large]
+1 \arrow[r,shift left,"0_P"] \arrow[r,shift right,"0_Q"'] & P+Q \arrow[r] & P+Q/(0_P=0_Q).
+\end{tikzcd}
+\]
+This ``clearly has the right UMP'' to be the coproduct in rooted posets.
+
+In topology one often makes identifications of points (making the circle out of the interval by
+identifying the endpoints) or of subspaces (making the torus from a region in the plane). These
+and many similar ``gluing'' constructions can be described as coequalizers. In $\Top$, the
+coequalizer of a parallel pair of maps $f,g:X\to Y$ can be constructed as a \emph{quotient space}
+of $Y$.
+\end{defn}
+
+\begin{outline}
+Neither statement is argued. The first is Exercise~12 of the book \gapref{gap:rooted}, the
+second Exercise~15 \gapref{gap:coeqtop}.
+\end{outline}
+
+\begin{defn}{Example 3.22 (presentations of algebras)}
+Consider any category of ``algebras'', that is, sets equipped with operations of finite arity,
+such as monoids or groups. Such a category has free algebras for all sets and coequalizers for
+all parallel pairs of arrows; the book shows this later (for monoids, coequalizers are
+Exercise~13 of the book). These determine the notion of a \emph{presentation} of an algebra by
+\emph{generators} and \emph{relations}. For example, suppose we are given
+\begin{equation*}\tag{3.5}
+\text{Generators: }x,\ y,\ z\qquad\qquad\text{Relations: }xy=z,\ y^2=1.
+\end{equation*}
+Start with the free algebra $F(3)=F(x,y,z)$, and force the relation $xy=z$ to hold by taking a
+coequalizer of the maps
+\[
+\begin{tikzcd}[column sep=large]
+F(1) \arrow[r,shift left,"xy"] \arrow[r,shift right,"z"'] & F(3) \arrow[r,"q"] & Q.
+\end{tikzcd}
+\]
+Here one uses that maps $F(1)\to A$ correspond to elements $a\in A$ by $v\mapsto a$, where $v$
+is the single generator of $F(1)$. Similarly, for the equation $y^2=1$, take the coequalizer
+\[
+\begin{tikzcd}[column sep=large]
+F(1) \arrow[r,shift left,"q(y^2)"] \arrow[r,shift right,"q(1)"'] & Q \arrow[r] & Q'.
+\end{tikzcd}
+\]
+The two steps can be done simultaneously. Let $F(2)=F(1)+F(1)$ and
+\[
+\begin{tikzcd}[column sep=large]
+F(2) \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & F(3)
+\end{tikzcd}
+\qquad\text{where } f=[xy,y^2],\quad g=[z,1].
+\]
+The coequalizer $q:F(3)\to Q$ of $f$ and $g$ forces both equations to hold, in the sense that in
+$Q$,
+\[
+q(x)q(y)=q(z),\qquad q(y)^2=1.
+\]
+Moreover, no other relations among the generators hold in $Q$ except those required by the
+stipulated equations. Precisely: given any algebra $A$ and elements $a,b,c\in A$ with $ab=c$ and
+$b^2=1$, by the UMP of $Q$ there is a unique homomorphism $u:Q\to A$ such that
+\[
+u(x)=a,\qquad u(y)=b,\qquad u(z)=c
+\]
+(the book writes $x$ for $q(x)\in Q$, and so on). Thus any other equation that holds among the
+generators in $Q$ also holds in every algebra in which the equations (3.5) hold, since $u$
+preserves equations. In this sense $Q$ is the universal algebra with three generators satisfying
+the stipulated equations, written
+\[
+Q\cong F(x,y,z)/(xy=z,\ y^2=1).
+\]
+Generally, given a finite presentation
+\begin{equation*}\tag{3.6}
+\text{Generators: }g_1,\dots,g_n\qquad\qquad\text{Relations: }l_1=r_1,\ \dots,\ l_m=r_m
+\end{equation*}
+(where the $l_i$ and $r_i$ are arbitrary terms built from the generators and the operations),
+the algebra determined by that presentation is the coequalizer
+\[
+\begin{tikzcd}[column sep=large]
+F(m) \arrow[r,shift left,"l"] \arrow[r,shift right,"r"'] & F(n) \arrow[r] & Q=F(n)/(l=r)
+\end{tikzcd}
+\]
+where $l=[l_1,\dots,l_m]$ and $r=[r_1,\dots,r_m]$. Conversely any such coequalizer between
+finite free algebras can be regarded as a finite presentation by generators and relations.
+Algebras that can be given in this way are said to be \emph{finitely presented}.
+\end{defn}
+
+\begin{outline}
+(1) Maps $F(1)\to A$ correspond to elements of $A$ \gapref{gap:present}(a). (2) $F(2)=F(1)+F(1)$
+\gapref{gap:present}(b). (3) The two-step and the simultaneous coequalizers agree
+\gapref{gap:present}(c). (4) The equations hold in $Q$ and $u$ exists uniquely
+\gapref{gap:present}(d). (5) ``No other relations hold'' \gapref{gap:present}(e).
+\end{outline}
+
+\begin{remark}[Warning 3.23]
+Presentations are not unique. One may well have two different presentations $F(n)/(l=r)$ and
+$F(n')/(l'=r')$ by generators and relations of the same algebra,
+\[
+F(n)/(l=r)\cong F(n')/(l'=r').
+\]
+For instance, given $F(n)/(l=r)$, add a new generator $g_{n+1}$ and the new relation
+$g_n=g_{n+1}$ \gapref{gap:nonunique}. In general there are many different ways of presenting a
+given algebra, just as there are many ways of axiomatizing a logical theory.
+\end{remark}
+
+\begin{result}{Claim (arbitrary presentations, p.~70)}
+The finiteness condition was not really used. Any sets of generators $G$ and relations $R$ give
+rise to an algebra in the same way, by taking the coequalizer
+\[
+\begin{tikzcd}[column sep=large]
+F(R) \arrow[r,shift left,"r_1"] \arrow[r,shift right,"r_2"'] & F(G) \arrow[r] & F(G)/(r_1=r_2).
+\end{tikzcd}
+\]
+In fact every algebra can be ``presented'' by generators and relations in this sense, that is,
+as a coequalizer of maps between free algebras. The book proves this for monoids
+(Proposition~3.24) and states that an analogous version holds for groups and other algebras.
+\end{result}
+
+\begin{result}{Proposition 3.24}
+For every monoid $M$ there are sets $R$ and $G$ and a coequalizer diagram,
+\[
+\begin{tikzcd}[column sep=large]
+F(R) \arrow[r,shift left,"r_1"] \arrow[r,shift right,"r_2"'] & F(G) \arrow[r] & M
+\end{tikzcd}
+\]
+with $F(R)$ and $F(G)$ free; thus $M\cong F(G)/(r_1=r_2)$.
+\end{result}
+
+\begin{outline}
+(1) For any monoid $N$ write $TN=M(|N|)$ for the free monoid on the set of elements of $N$; $T$
+is a functor \gapref{gap:TM}(a). Elements of $TN$ are written as tuples $(x_1,\dots,x_n)$.
+(2) There is a homomorphism
+\[
+\pi:TN\to N,\qquad\pi(x_1,\dots,x_n)=x_1\cdot\ldots\cdot x_n,
+\]
+induced by the identity $1_{|N|}:|N|\to|N|$ on the generators \gapref{gap:TM}(a). (3) Applying
+this twice to $M$ gives $\pi$ and $\varepsilon$ in
+\begin{equation*}\tag{3.7}
+\begin{tikzcd}[column sep=large]
+T^2M \arrow[r,shift left,"\varepsilon"] \arrow[r,shift right,"\mu"'] & TM \arrow[r,"\pi"] & M
+\end{tikzcd}
+\end{equation*}
+where $T^2M=TTM$ and $\mu=T\pi$. The elements of $T^2M$ are tuples of tuples of elements of $M$,
+and
+\begin{align*}
+\varepsilon((x_1,\dots,x_n),\dots,(z_1,\dots,z_m))&=(x_1,\dots,x_n,\dots,z_1,\dots,z_m)\\
+\mu((x_1,\dots,x_n),\dots,(z_1,\dots,z_m))&=(x_1\cdot\ldots\cdot x_n,\dots,z_1\cdot\ldots\cdot
+z_m).
+\end{align*}
+So $\varepsilon$ uses the multiplication in $TM$ and $\mu$ uses that in $M$
+\gapref{gap:TM}(b). (4) ``Clearly'' $\pi\circ\varepsilon=\pi\circ\mu$ \gapref{gap:TM}(c).
+(5) Claim: (3.7) is a coequalizer of monoids. Let $N$ be a monoid and $h:TM\to N$ a homomorphism
+with $h\varepsilon=h\mu$. Then for any tuple $(x,\dots,z)$,
+\begin{equation*}\tag{3.8}
+h(x,\dots,z)=h\varepsilon((x,\dots,z))=h\mu((x,\dots,z))=h(x\cdot\ldots\cdot z)
+\end{equation*}
+\gapref{gap:TM}(d). (6) Define $\bar h=h\circ i$, where $i:|M|\to|TM|$ is the insertion of
+generators:
+\[
+\begin{tikzcd}[column sep=large,row sep=large]
+T^2M \arrow[r,shift left,"\varepsilon"] \arrow[r,shift right,"\mu"'] & TM \arrow[r,shift
+left,"\pi"] \arrow[dr,"h"'] & M \arrow[l,shift left,dotted,"i"] \arrow[d,"h\circ i"]\\
+&& N
+\end{tikzcd}
+\]
+(7) Then $\bar h\pi(x,\dots,z)=hi\pi(x,\dots,z)=h(x\cdot\ldots\cdot z)=h(x,\dots,z)$ by (3.8).
+(8) That $\bar h$ is a homomorphism is left as ``an easy exercise'': Exercise~9 of the book
+\gapref{gap:bookex9}. (9) The book does not mention the uniqueness of $\bar h$
+\gapref{gap:TM}(e), nor does it say what $R$ and $G$ are \gapref{gap:TM}(f).
+\end{outline}
+
+\subsection*{Gap exercises}
+
+\begin{gap}[Quotients of sets]\label{gap:quot}
+Let $\sim$ be an equivalence relation on $X$ and $q:X\to X/{\sim}$ the quotient mapping.
+\begin{enumerate}[(a)]
+\item (``prove this!'') Show that $y\in[y]$, and that $y\in[x]$ implies $[x]=[y]$. Conclude that
+every element is in exactly one class. Mark where each of reflexivity, symmetry and transitivity
+is used.
+\item Show $[x]=[y]$ iff $x\sim y$.
+\item Show that $f:X\to Y$ factors as $f=\bar f\circ q$ for some $\bar f:X/{\sim}\to Y$ iff $f$
+respects $\sim$, and that $\bar f$ is then unique. Which property of $q$ gives uniqueness?
+\item \emph{(beyond the book)} Show that every surjection $e:X\to Y$ is, up to a unique bijection of the codomain, the
+quotient mapping of exactly one equivalence relation on $X$. (Part (a) of Exercise~14 of the
+book, Ex.~\ref{gap:kernelpair}, names this relation.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 3.19: coequalizers are epic]\label{gap:coeqepic}
+Let $q:B\to Q$ be a coequalizer of $f,g:A\to B$ in $\CC$.
+\begin{enumerate}[(a)]
+\item Apply the replacement rule of Section~1 to Definition~3.13 and check that the result is
+Definition~3.18. Conclude that $q$ is an equalizer of $f,g$ regarded as arrows $B\to A$ of
+$\CC\op$, and finish the book's proof with Ex.~\ref{gap:notdual}(d).
+\item Give the direct proof: write the dual of the outline of Proposition~3.16 line by line,
+with the dual diagram. Start: suppose $xq=yq$ for $x,y:Q\to Z$; put $z=xq=yq$.
+\item \emph{(beyond the book)} Dualize Ex.~\ref{gap:eqmonic}(b)--(e): state the four dual results for coequalizers. For
+one of them, write the dual proof in full.
+\item \emph{(beyond the book)} Show that the inclusion $\N\to\Z$ is an epi in $\Mon$ that is not
+a coequalizer of any pair of arrows.
+\item \emph{(beyond the book)} In $\Sets$, show that every epi is a coequalizer. (Use
+Ex.~\ref{gap:quot}(d) and Example~3.20.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.20]\label{gap:coeqrel}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show $\pi r_1=\pi r_2$. Which fact about quotients is this?
+\item The book derives the uniqueness of $\bar f$ from ``$\pi$ is an epimorphism''. Why is $\pi$
+epic in $\Sets$? (Do not quote Proposition~3.19: that $\pi$ is a coequalizer is what is being
+proved.)
+\item Which of the three properties of an equivalence relation does the proof that $\pi$ is a
+coequalizer of $r_1,r_2$ use, and where? Compare with part (c) of Exercise~14 of the book
+(Ex.~\ref{gap:kernelpair}).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Coequalizers in $\Sets$ (= Exercise 11 of the book)]\label{gap:coeqsets}
+Prove that $\Sets$ has all coequalizers by constructing the coequalizer of a parallel pair of
+functions,
+\[
+\begin{tikzcd}[column sep=large]
+A \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & B \arrow[r] & Q=B/(f=g)
+\end{tikzcd}
+\]
+by quotienting $B$ by a suitable equivalence relation $R$ on $B$, generated by the pairs
+$(f(x),g(x))$ for all $x\in A$. (Define $R$ to be the intersection of all equivalence relations
+on $B$ containing all such pairs.)
+
+\emph{Remarks.} The book prints no solution. Two additions \emph{(beyond the book)}:
+\begin{enumerate}[(a)]
+\item Show that an intersection of equivalence relations on $B$ is an equivalence relation, so
+that $R$ is the least equivalence relation containing the pairs.
+\item Show that $b\mathrel Rb'$ iff there is a chain $b=b_0,b_1,\dots,b_n=b'$ with $n\ge0$ such
+that for each $k<n$ there is $x\in A$ with $\{b_k,b_{k+1}\}=\{f(x),g(x)\}$. Use this to redo
+Warm-ups~\ref{wu:coeqsets} and~\ref{wu:coeqinf}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Kernels and generated equivalence relations (= Exercise 14 of the
+book)]\label{gap:kernelpair}
+Consider the category of sets. (The book's sentence reads ``Consider the following category of
+sets:''.)
+\begin{enumerate}[(a)]
+\item Given a function $f:A\to B$, describe the equalizer of the functions
+$f\circ p_1,f\circ p_2:A\times A\to B$ as a (binary) relation on $A$ and show that it is an
+equivalence relation (called the \emph{kernel} of $f$).
+\item Show that the kernel of the quotient $A\to A/R$ by an equivalence relation $R$ is $R$
+itself.
+\item Given any binary relation $R\subseteq A\times A$, let $\gen R$ be the equivalence relation
+on $A$ generated by $R$ (the least equivalence relation on $A$ containing $R$). Show that the
+quotient $A\to A/\gen R$ is the coequalizer of the two projections $R\rightrightarrows A$.
+\item Using the foregoing, show that for any binary relation $R$ on a set $A$, one can
+characterize the equivalence relation $\gen R$ generated by $R$ as the kernel of the coequalizer
+of the two projections of $R$.
+\end{enumerate}
+\emph{Remark.} The book prints a solution.
+\end{gap}
+
+\begin{gap}[Rooted posets (= Exercise 12 of the book)]\label{gap:rooted}
+Verify the coproduct--coequalizer construction mentioned in the text for coproducts of rooted
+posets, that is, posets with a least element $0$ and monotone maps preserving $0$. Specifically,
+show that the coproduct $P+_0Q$ of two such posets can be constructed as a coequalizer in
+posets,
+\[
+\begin{tikzcd}[column sep=large]
+1 \arrow[r,shift left,"0_P"] \arrow[r,shift right,"0_Q"'] & P+Q \arrow[r] & P+_0Q.
+\end{tikzcd}
+\]
+(You may assume as given the fact that the category of posets has all coequalizers.)
+
+\emph{Remarks.} The book prints no solution. The exercise can be done from the UMPs alone,
+without knowing what the coequalizer looks like. \emph{(beyond the book)} Afterwards compare with the explicit poset of
+Ex.~\ref{gap:possum}(d), and show that it is this coequalizer.
+\end{gap}
+
+\begin{gap}[Coequalizers in $\Top$ (= Exercise 15 of the book)]\label{gap:coeqtop}
+Construct coequalizers in $\Top$ as follows. Given a parallel pair of maps
+$f,g:X\rightrightarrows Y$, make a quotient space $q:Y\to Q$ by (i) taking the coequalizer of
+$|f|$ and $|g|$ in $\Sets$ to get the function $|q|:|Y|\to|Q|$, then (ii) equip $|Q|$ with the
+quotient topology, under which a set $V\subseteq Q$ is open iff $q^{-1}(V)\subseteq Y$ is open.
+This is plainly the finest topology on $|Q|$ that makes the projection $|q|$ continuous.
+
+\emph{Remarks.} The book prints no solution. Two additions \emph{(beyond the book)}:
+\begin{enumerate}[(a)]
+\item Let $f,g:1\to[0,1]$ pick out $0$ and $1$. Show that the coequalizer in $\Top$ is
+homeomorphic to the unit circle $S$ of Example~3.14, by showing that $t\mapsto(\cos2\pi
+t,\sin2\pi t)$ has the UMP. (A continuous bijection from a compact space to a Hausdorff space is
+a homeomorphism.)
+\item Describe the torus as a coequalizer in $\Top$ of two maps into the square $[0,1]^2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3.22: presentations]\label{gap:present}
+Work in $\Mon$, with $F=M$ the free monoid functor and $F(n)$ the free monoid on $n$ generators.
+\begin{enumerate}[(a)]
+\item Show that $h\mapsto h(v)$ is a bijection from the homomorphisms $F(1)\to A$ to the
+elements of $A$. What are the homomorphisms $xy,z:F(1)\to F(3)$ on a word $v^k$?
+\item Show that $F(2)\cong F(1)+F(1)$, by Example~3.5, and that for $f=[xy,y^2]$, $g=[z,1]$ a
+homomorphism $k:F(3)\to A$ satisfies $kf=kg$ iff $k(x)k(y)=k(z)$ and $k(y)^2=1$.
+\item Let $q:F(3)\to Q$ and $q':Q\to Q'$ be the two successive coequalizers of the text. Show
+that $q'q:F(3)\to Q'$ is a coequalizer of $f$ and $g$.
+\item Show that $q(x)q(y)=q(z)$ and $q(y)^2=1$ in $Q$, and that for $a,b,c\in A$ with $ab=c$,
+$b^2=1$ there is a unique homomorphism $u:Q\to A$ with $uq(x)=a$, $uq(y)=b$, $uq(z)=c$.
+\item Make precise ``no other relations hold'': for words $s,t\in F(3)$, show that $q(s)=q(t)$
+iff for every monoid $A$ and all $a,b,c\in A$ with $ab=c$ and $b^2=1$, the words $s$ and $t$
+evaluate to the same element of $A$ under $x\mapsto a$, $y\mapsto b$, $z\mapsto c$.
+\item \emph{(beyond the book)} Identify $Q$: show that $Q\cong M(1)+\Z/2$, the coproduct in $\Mon$ of the free monoid on
+one generator and the two-element group, by checking that $M(1)+\Z/2$ with a suitable
+$q:F(3)\to M(1)+\Z/2$ has the UMP of (d).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) Identifying presented monoids]\label{gap:presdrill}
+In each part, show that the stated homomorphism $q$ out of a free monoid is a coequalizer of the
+pair $l,r$ belonging to the presentation, by verifying the UMP: $ql=qr$, and every homomorphism
+$k$ with $kl=kr$ factors uniquely through $q$. Uniqueness is automatic when $q$ is surjective.
+\begin{enumerate}[(a)]
+\item Generator $a$, relation $a^n=1$ ($n\ge1$): $q:M(\{a\})\to(\Z/n,+,0)$, $q(a)=1$.
+\item Generators $a,b$, relation $ab=ba$: $q:M(\{a,b\})\to(\N\times\N,+,0)$, $q(a)=(1,0)$,
+$q(b)=(0,1)$.
+\item Generators $a,b$, relation $aba=1$: $q:M(\{a,b\})\to(\Z,+,0)$, $q(a)=1$, $q(b)=-2$. (If
+$\alpha\beta\alpha=1$ in a monoid, show first that $\alpha$ is invertible and
+$\beta=\alpha^{-2}$.)
+\item Generators $a,b$, relations $a^2=1$, $b^2=1$: the coproduct $A+B$ of
+Ex.~\ref{gap:freeprod}(d), with $q(a)=[a]$, $q(b)=[b]$.
+\item Generalize (d): if $A\cong F(G)/(r_1=r_2)$ and $B\cong F(G')/(r_1'=r_2')$, show that the
+coproduct $A+B$ in $\Mon$ is presented by the generators $G+G'$ and the relations of both. (Use
+Example~3.5 and the UMPs.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Warning 3.23]\label{gap:nonunique}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $Q=F(n)/(l=r)$ in $\Mon$, and let $Q^+$ be presented by the generators
+$g_1,\dots,g_{n+1}$, the relations $l=r$ and the new relation $g_n=g_{n+1}$. Construct
+homomorphisms $Q\to Q^+$ and $Q^+\to Q$ from the UMPs of the two coequalizers and of the free
+monoids, and show by the uniqueness parts that they are mutually inverse.
+\item \emph{(beyond the book)} Give two presentations of $(\Z/6,+,0)$ as a monoid, one with one generator and one with
+two generators and no redundant generator. (Use Ex.~\ref{gap:presdrill} and $\Z/6\cong\Z/2\times
+\Z/3$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 3.24: the steps of the proof]\label{gap:TM}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Define $T$ on arrows by $Tf=M(|f|)$ and show that $T:\Mon\to\Mon$ is a functor. Show that
+the homomorphism $\pi_N:TN\to N$ induced by $1_{|N|}$ through the UMP of the free monoid is
+given by the formula $\pi(x_1,\dots,x_n)=x_1\cdot\ldots\cdot x_n$. What is $\pi$ of the empty
+tuple?
+\item Show that $\varepsilon=\pi_{TM}$ and $\mu=T\pi_M$ are given by the two displayed formulas.
+\item Show $\pi\circ\varepsilon=\pi\circ\mu$. Which monoid law for $M$ does this express?
+\item Explain (3.8). In it $((x,\dots,z))$ is the element of $T^2M$ that is a tuple of length
+one, whose single entry is the tuple $(x,\dots,z)\in TM$. Compute $\varepsilon$ and $\mu$ of
+this element.
+\item Show that $\pi$ is surjective, and deduce that $\bar h$ is the only function, and so the
+only homomorphism, with $\bar h\pi=h$. Together with Ex.~\ref{gap:bookex9} this completes the
+proof that (3.7) is a coequalizer.
+\item Read off the sets $R$ and $G$ and the maps $r_1,r_2$ of the Proposition from (3.7).
+Describe the presentation of $M$ in words: what are the generators, and what does a relation
+say?
+\item \emph{(beyond the book)} For $M=\Z/2$, written $\{1,s\}$ as in Warm-up~\ref{wu:TM}, the presentation of (f) has two
+generators and infinitely many relations. Find two of the relations that generate all the
+others, in the sense that the monoid with generators $(1)$, $(s)$ and these two relations is
+already $\Z/2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\bar h$ is a homomorphism (= Exercise 9 of the book)]\label{gap:bookex9}
+Complete the proof of Proposition~3.24 in the text by showing that $\bar h$ is indeed a
+homomorphism.
+
+\emph{Remarks.} The book prints no solution. Apply (3.8) to a tuple of length two and to the
+empty tuple.
+\end{gap}
+
+\begin{gap}[The forgetful functor and the canonical presentation (= Exercise 10 of the
+book)]\label{gap:bookex10}
+In the proof of Proposition~3.24 in the text it is shown that any monoid $M$ has a specific
+presentation $T^2M\rightrightarrows TM\to M$ as a coequalizer of free monoids. Show that
+coequalizers of this particular form are preserved by the forgetful functor $\Mon\to\Sets$.
+
+\emph{Remarks.} The book prints no solution. The claim is that
+$|T^2M|\rightrightarrows|TM|\to|M|$ is a coequalizer in $\Sets$. Besides $i:|M|\to|TM|$, use the
+insertion of generators $j:|TM|\to|T^2M|$, and compute $\varepsilon j$, $\mu j$ and $\pi i$.
+Contrast with Ex.~\ref{gap:coeqalg}(d).
+\end{gap}
+
+\begin{gap}[Coequalizers in $\Mon$ (= Exercise 13 of the book)]\label{gap:coeqmon}
+Show that the category of monoids has all coequalizers as follows.
+\begin{enumerate}[1.]
+\item Given any pair of monoid homomorphisms $f,g:M\to N$, show that the following equivalence
+relations on $N$ agree:
+\begin{enumerate}[(a)]
+\item $n\sim n'\Leftrightarrow$ for all monoids $X$ and homomorphisms $h:N\to X$, one has
+$hf=hg$ implies $hn=hn'$,
+\item the intersection of all equivalence relations $\sim$ on $N$ satisfying $fm\sim gm$ for all
+$m\in M$ as well as
+\[
+n\sim n'\ \text{and}\ m\sim m'\ \Rightarrow\ n\cdot m\sim n'\cdot m'.
+\]
+\end{enumerate}
+\item Taking $\sim$ to be the equivalence relation defined in (1), show that the quotient set
+$N/{\sim}$ is a monoid under $[n]\cdot[m]=[n\cdot m]$, and the projection $N\to N/{\sim}$ is the
+coequalizer of $f$ and $g$.
+\end{enumerate}
+\emph{Remarks.} The book prints no solution. In the displayed condition of (b), $m$ and $m'$ are
+elements of $N$, although in the line before it $m$ ranges over $M$.
+\end{gap}
+
+\begin{gap}[(beyond the book) Coequalizers in $\Ab$, $\Grp$ and $\Mon$: computations]
+\label{gap:coeqalg}
+These are the duals of Example~3.17; none is in the book.
+\begin{enumerate}[(a)]
+\item $\Ab$: for homomorphisms $f,g:A\to B$ show that the quotient map $B\to B/\operatorname{im}
+(f-g)$ is a coequalizer. Compute it for $f,g:\Z\to\Z$, $f(n)=5n$, $g(n)=2n$, and for
+$f,g:\Z^2\to\Z^2$, $f(x,y)=(2x,3y)$, $g=0$.
+\item $\Grp$: for homomorphisms $f,g:A\to B$ let $N$ be the smallest normal subgroup of $B$
+containing all $f(a)g(a)^{-1}$. Show that $B\to B/N$ is a coequalizer.
+\item Compute the coequalizer in $\Grp$ of $f,g:\Z\to S_3$ in three cases: $f(1)=(1\,2\,3)$ and
+$g$ trivial; $f(1)=(1\,2)$ and $g$ trivial; $f(1)=(1\,2)$ and $g(1)=(1\,3)$.
+\item $\Mon$: let $f,g:(\N,+,0)\to(\N,+,0)$ be $f(n)=2n$ and $g(n)=0$. Show that the coequalizer
+in $\Mon$ is the parity map $\N\to\Z/2$ (verify the UMP directly, or use
+Ex.~\ref{gap:coeqmon}). Compute the coequalizer of the underlying functions in $\Sets$ and
+conclude that the forgetful functor $\Mon\to\Sets$ does not preserve coequalizers in general.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 3 but proved elsewhere}
+\addcontentsline{toc}{section}{Claims stated in Chapter 3 but proved elsewhere}
+%======================================================================
+\begin{itemize}
+\item The facts listed under ``Standing assumptions'' (Awodey Ch.~1--2), in particular
+Propositions 2.17 and 2.20, which Propositions 3.12 and Exercise~1 of the book dualize.
+\item p.~57: that the free monoid functor preserves coproducts ``is an instance of a much more
+general phenomenon, which we consider later'', related to the forgetful functor
+$U:\Mon\to\Sets$ being representable and so preserving products. The general statement is not in
+Chapter~3. That $U$ preserves binary products is stated in Awodey \S2.7; that $U$ is
+representable is an exercise of Awodey Ch.~2.
+\item p.~59: the sum types of the $\lambda$-calculus are coproducts in the category of types.
+Stated, not proved.
+\item p.~60: the construction of Example~3.9 gives coproducts in $\Grp$ and in ``many other
+categories of algebras''. For groups this is Ex.~\ref{gap:freeprod}(c) here; the general
+statement is not proved in the chapter.
+\item p.~61: Mac~Lane's observation, the addition of parallel arrows, the recovery of the group
+structure of $A$ from arrows into $A$, and abelian categories. Reported, not proved. The addition
+itself is Ex.~\ref{gap:biprod}(c) here.
+\item p.~65: the kernel of a homomorphism of groups is taken up in Awodey Ch.~4.
+\item p.~68: every category of algebras has free algebras for all sets and coequalizers for all
+parallel pairs (``we shall show later''). In the chapter this is done only for monoids
+(Exercise~13 of the book).
+\item p.~70: the analogue of Proposition~3.24 ``also holds for groups and other algebras''.
+Stated, not proved.
+\item Exercise~12 of the book lets you assume that $\Pos$ has all coequalizers. This is not
+proved in the chapter.
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+Each of these was checked against the page image.
+\begin{itemize}
+\item p.~56, Example~3.4: the display $A\cong\{a_1\}+\{a_n\}+\dots+\{a_n\}$ should read
+$\{a_1\}+\{a_2\}+\dots+\{a_n\}$.
+\item p.~60, Example~3.10: in $(a_1a_2\dots b_1b_2\dots)\sim(a_1+a_2+\dots+b_1+b_2+\cdots)$ the
+right-hand side, read literally, adds elements of $A$ to elements of $B$. What is meant is the
+two-letter word with letters $a_1+a_2+\cdots\in A$ and $b_1+b_2+\cdots\in B$, as the next
+sentence (``pairs of elements $(a,b)$'') shows.
+\item p.~61: ``Thus is general'' should be ``Thus in general''.
+\item p.~63, Example~3.14: ``a factorization $z=\bar z\circ i$'' should be $z=i\circ\bar z$; the
+diagram beside it is correct.
+\item p.~63, Example~3.15: ``$\top!=\top\circ{!}:U\to1\to2$'' should have domain $A$. The arrow
+$\top!$ is parallel to $\chi_U:A\to2$ in the equalizer diagram.
+\item p.~67: ``parallel pair of functions $f\cdot g:A\rightrightarrows B$'' should be $f,g$.
+\item p.~68, Example~3.21: the parenthesis opened at ``(i.e., the images of these \dots'' is not
+closed.
+\item p.~71, proof of Proposition~3.24: the diagram labels the first object $T^2$; it is $T^2M$.
+The proof also omits the uniqueness of $\bar h$ (Ex.~\ref{gap:TM}(e)); this is an omission and
+not an error.
+\item p.~73, Exercise~13(1)(b): the letter $m$ is used twice. In ``$fm\sim gm$ for all $m\in M$''
+it is an element of $M$; in the condition ``$n\sim n'$ and $m\sim m'\Rightarrow n\cdot m\sim
+n'\cdot m'$'' that follows, $m$ and $m'$ are elements of $N$.
+\item p.~73, Exercise~14: the opening sentence ``Consider the following category of sets:'' is
+garbled; the four parts are about the category of sets.
+\end{itemize}
+Two points of notation that are not slips: in (3.4) and in Exercise~5 the book writes
+$r:A+B\to C$ where the surrounding text has formulas $\varphi\vee\psi$ and $\vartheta$; and in
+Example~3.22 it writes $u(x)=a$ for $u(q(x))=a$. No mathematical error was found in the chapter.
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index: gap exercises and book exercises}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Book exercise} & \textbf{Here} & \textbf{Printed solution} & \textbf{Used in} \\ \hline
+1 & \ref{gap:homcoprod} & yes & coproducts and Hom-sets \\
+2 & \ref{gap:freesum} & yes & Example 3.5 \\
+3 & \ref{gap:monsum} & no & Example 3.9 \\
+4 & \ref{gap:powerset} & no & Example 3.6 \\
+5 & \ref{gap:proofs} & yes & Example 3.8 \\
+6 & \ref{gap:bookex6} & equalizers in $\Ab$ only & Example 3.17 \\
+7 & \ref{gap:projective} & no & coproducts \\
+8 & \ref{gap:injective} & no & duality (\S3.1) \\
+9 & \ref{gap:bookex9} & no & Proposition 3.24 \\
+10 & \ref{gap:bookex10} & no & Proposition 3.24 \\
+11 & \ref{gap:coeqsets} & no & Claim after Example 3.20 \\
+12 & \ref{gap:rooted} & no & Examples 3.6, 3.21 \\
+13 & \ref{gap:coeqmon} & no & Example 3.22 \\
+14 & \ref{gap:kernelpair} & yes & Example 3.20 \\
+15 & \ref{gap:coeqtop} & no & Example 3.21 \\
+\end{tabular}
+\end{center}
+
+The other gap exercises fill steps that the text calls easy, clear or evident, asks the reader
+to do (``prove this!'', ``exercise!'', ``Why?''), or omits:
+\begin{center}
+\begin{tabular}{ll}
+\textbf{Here} & \textbf{Fills} \\ \hline
+\ref{gap:selfdual}, \ref{gap:formal} & Proposition 3.1 \\
+\ref{gap:concept} & (3.2), Proposition 3.2 \\
+\ref{gap:dualproof} & drill: dualizing proofs \\
+\ref{gap:coprodop} & coproduct $=$ product in $\CC\op$ \\
+\ref{gap:setsum} & Example 3.4 \\
+\ref{gap:topsum}, \ref{gap:possum} & Examples 3.6, 3.7 \\
+\ref{gap:absum} & Example 3.10 \\
+\ref{gap:biprod} & Proposition 3.11 \\
+\ref{gap:coprodunique} & Proposition 3.12 \\
+\ref{gap:coprodduality} & facts that follow by duality, associativity \\
+\ref{gap:circle} & Example 3.14 \\
+\ref{gap:eqsets} & Example 3.15 \\
+\ref{gap:eqmonic} & Proposition 3.16 \\
+\ref{gap:eqconcrete} & Example 3.17 \\
+\ref{gap:quot} & quotients of sets \\
+\ref{gap:coeqepic} & Proposition 3.19 \\
+\ref{gap:coeqrel} & Example 3.20 \\
+\ref{gap:present} & Example 3.22 \\
+\ref{gap:nonunique} & Warning 3.23 \\
+\ref{gap:TM} & Proposition 3.24 \\
+\end{tabular}
+\end{center}
+
+Entirely beyond the book: Ex.~\ref{gap:dualproof}, \ref{gap:notdual}, \ref{gap:freeprod},
+\ref{gap:presdrill}, \ref{gap:coeqalg}, and all the warm-ups. Parts marked
+\emph{(beyond the book)} occur in Ex.~\ref{gap:setsum}, \ref{gap:topsum}, \ref{gap:possum},
+\ref{gap:proofs}, \ref{gap:absum}, \ref{gap:biprod}, \ref{gap:coprodduality},
+\ref{gap:projective}, \ref{gap:circle}, \ref{gap:eqsets}, \ref{gap:eqmonic},
+\ref{gap:eqconcrete}, \ref{gap:quot}, \ref{gap:coeqepic}, \ref{gap:coeqsets},
+\ref{gap:rooted}, \ref{gap:coeqtop}, \ref{gap:present}, \ref{gap:nonunique} and \ref{gap:TM}.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}
+\item[Section 1]
+\begin{itemize}
+\item[\ref{wu:dualsent}.] (a) $\cod(f\circ g)=\cod(f)$; after exchanging the names $f$ and $g$
+this is the axiom $\cod(g\circ f)=\cod(g)$. (b) $1_{\cod(f)}\circ f=f$, the other unit axiom.
+(c) For all $g,h$: $g\circ f=h\circ f$ implies $g=h$; $f$ is epic. (d) For every object $X$
+there is exactly one arrow $t$ with $\cod(t)=X$ and $\dom(t)=T$; $T$ is initial.
+(e) $f\circ g=1_{\cod(f)}$ and $g\circ f=1_{\dom(f)}$: the same statement, so ``$g$ is inverse
+to $f$'' is self-dual.
+\item[\ref{wu:axpairs}.] The two axioms in each of the first three rows of (3.1) are dual to
+each other. Associativity is its own dual, after renaming $f\leftrightarrow h$.
+\item[\ref{wu:dualnotions}.] Epimorphism; split mono; isomorphism; initial object; ``$s$ is a
+retraction of $r$'' ($s\circ r=1$); ``$f=h\circ g$''; coproduct diagram.
+\item[\ref{wu:opcats}.] (a) The poset $(\N,\ge)$: there is an arrow $m\to n$ iff $m\ge n$. Its
+terminal object is $0$; it has no initial object. (b) In $P$ the product is the greatest common
+divisor $2$; in $P\op$ it is the least common multiple $12$. (c) The same set and unit with
+$x*y=y\cdot x$; $M\op=M$ iff $M$ is commutative.
+\item[\ref{wu:dualsquare}.] $f\circ h=g\circ k$, with $f:B\to A$, $g:C\to A$, $h:D\to B$,
+$k:D\to C$: the same square with all four arrows reversed.
+\end{itemize}
+\item[Section 2]
+\begin{itemize}
+\item[\ref{wu:setsum}.] $A+B=\{(a,1),(b,1),(b,2),(c,2)\}$ has $4$ elements; $A\cup B$ has $3$.
+$[f,g]$ takes the values $1,2,5,7$ in that order.
+\item[\ref{wu:count}.] $4^5=1024$ directly; and $4^2\cdot4^3=16\cdot64=1024$ as pairs $(f,g)$.
+\item[\ref{wu:posetsum}.] $12$ (least common multiple); $U\cup V$; $\max(x,y)$; none, since
+$a$ and $b$ have no upper bound.
+\item[\ref{wu:freesum}.] $[f,g](abba)=2+3+3+2=10$. The word $ab$ (any word containing both
+letters) is in neither image.
+\item[\ref{wu:reduce}.] $aababbab\sim babbab\sim baab\sim bb\sim-$ (the empty word); $ababa$ is
+already shortest; $abbabaa\sim aabaa\sim baa\sim b$.
+\item[\ref{wu:absum}.] $[f,g](a,b)=2a+3b$. The image is $\Z$ (as $3-2=1$) and the kernel is
+$\{(3k,-2k)\mid k\in\Z\}$. The coproduct of $\Z/2$ and $\Z/3$ in $\Ab$ has $6$ elements (it is
+$\Z/2\times\Z/3\cong\Z/6$).
+\item[\ref{wu:topsum}.] Yes: both pieces are open in the subspace $[0,1]\cup[2,3]$. No:
+$[0,2]$ is connected and $[0,1)+[1,2]$ is not. (The map $[0,1)+[1,2]\to[0,2]$ induced by the
+inclusions is a continuous bijection, not a homeomorphism.)
+\item[\ref{wu:dualeq}.] $[f,g]\circ i_1=f$ for $f:A\to Z$, $g:B\to Z$;
+$[i_1,i_2]=1_{A+B}$; $h\circ[f,g]=[h\circ f,h\circ g]$ for $h:Z\to Z'$;
+$f+f'=[i_1\circ f,i_2\circ f']$ for $f:A\to B$, $f':A'\to B'$.
+\end{itemize}
+\item[Section 3]
+\begin{itemize}
+\item[\ref{wu:eqsets}.] The inclusion of $\{1,6\}$.
+\item[\ref{wu:eqreal}.] The inclusion of $\{-1,2\}$.
+\item[\ref{wu:chi}.] $\chi_U(1)=\top$, $\chi_U(2)=\bot$, $\chi_U(3)=\top$; $V_\varphi=\{2,3\}$;
+$2^3=8$ functions, one for each subset.
+\item[\ref{wu:eqab}.] $(f-g)(x,y)=-2x+2y$, with kernel $\{(t,t)\mid t\in\Z\}$.
+\item[\ref{wu:eqmon}.] (a) $2n\equiv5n\pmod6$ iff $3n\equiv0\pmod6$ iff $n$ is even: the
+submonoid $2\N$. (b) The submonoid of words with as many $a$'s as $b$'s.
+\item[\ref{wu:eqgrp}.] The centralizer of $(1\,2)$, which is $\{e,(1\,2)\}$.
+\item[\ref{wu:eqposet}.] A parallel pair in a poset consists of two equal arrows $p\le q$, and
+the equalizer is the identity $1_p$.
+\item[\ref{wu:circle}.] The first factors, since $\cos^2t+\sin^2t=1$ for all $t$. The second
+does not: $2t^2=1$ only at $t=1/\sqrt2$.
+\end{itemize}
+\item[Section 4]
+\begin{itemize}
+\item[\ref{wu:gener}.] $\{1,2,3\}$, $\{4\}$, $\{5,6\}$.
+\item[\ref{wu:coeqsets}.] The generating pairs are $(1,2)$, $(2,3)$, $(4,4)$. So
+$Q=\{\{1,2,3\},\{4\},\{5\}\}$ has three elements and $q$ sends each element to its class.
+\item[\ref{wu:coeqinf}.] (a) The three residue classes mod $3$. (b) One class
+$\{m\cdot2^k\mid k\ge0\}$ for each odd $m$; $Q$ is countably infinite. (c) One point, since
+every pair $(x,y)$ gives $x\sim y$. (d) $Q=B$ and $q=1_B$.
+\item[\ref{wu:respect}.] The first: $(x+4k)^2=x^2+8kx+16k^2\equiv x^2\pmod8$. The second does
+not: $0\sim4$ but $0\not\equiv4\pmod8$.
+\item[\ref{wu:pres}.] (a) The two-element group $\Z/2$. (b) Three elements $1,x,x^2$, with
+$x\cdot x^2=x$ and $x^2\cdot x^2=x^2$. (c) The same monoid as (3.5), since $z$ is determined as
+$xy$; it is the coproduct $M(1)+\Z/2$ in $\Mon$ (Ex.~\ref{gap:present}(f)).
+\item[\ref{wu:lr}.] $m=2$, $n=2$, $l=[ab,a^3]$, $r=[ba,1]:F(2)\rightrightarrows F(2)$.
+\item[\ref{wu:TM}.] $\pi(s,s,1,s)=s\cdot s\cdot1\cdot s=s$. $\varepsilon(w)=(s,s,1,s,1)$ and
+$\mu(w)=(s\cdot s,\,1,\,s\cdot1)=(1,1,s)$. Both have $\pi=s$.
+\end{itemize}
+\end{description}
+
+\end{document}
