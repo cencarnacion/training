@@ -119,6 +119,9 @@ concatMap f = concat . map f
 until :: (a -> Bool) -> (a -> a) -> a -> a
 until p f x = if p x then x else until p f (f x)
 \end{lstlisting}
+To load these definitions in GHC, hide the Prelude names they redefine and add
+\lstinline|infixr 5 ++|; without the fixity declaration a user-defined \lstinline|++| is
+\lstinline|infixl 9|, which the listings in these notes happen to tolerate.
 For timing, \lstinline|concat| is \lstinline|concat1|. On finite lists
 \lstinline|concat1 xss = concat2 xss|, because $\mathbin{+\!\!+}$ is associative with identity
 \lstinline|[]| (book Exercise~1.10). The two permutation generators of \S1.3:
@@ -720,8 +723,11 @@ many, which is harmless.
 and a rule of thumb for guessing running times: run the function on inputs of sizes $n$, $2n$,
 $4n$, \dots; if the elapsed time doubles at each run the function takes linear time, if it grows by
 a factor of four it probably takes quadratic time, by a factor of eight cubic time, and so on.
-\gapref{gap:doubling} (GHC is not installed where these notes were written; the figures are the
-book's.)
+\gapref{gap:doubling} The figures are the book's. With the definitions of these notes, GHCi 9.10.3
+on the machine where the notes were checked gave $11.41$ secs and $32.3\times10^9$ bytes for
+\lstinline|concat2| against $0.02$ secs and $29.3\times10^6$ bytes for \lstinline|concat1|; doubling
+$m$ to $4000$ multiplied the time by $4.3$ for \lstinline|concat2| and by $2$ for
+\lstinline|concat1|.
 \end{remark}
 
 \begin{gap}[Claim (cost of \texttt{++})]\label{gap:append}
@@ -846,9 +852,13 @@ With the corrected terms $T_2(n)=n\,T_2(n-1)+\Theta(n!)$ and $T_2(n)=\Theta(n\cd
 (Ex.~\ref{gap:recount}). The same overcount appears in the analysis of \lstinline|perms1|
 (``$\Theta(n^2)$ to concatenate them'' should be $\Theta(n)$ per permutation), where it does no
 harm because $I(n)=\Theta(n^2)$ dominates. The book's $\Theta((n+2)!)$ remains a valid \emph{upper}
-bound for \lstinline|perms2|. An exact count of steps for $n\le9$ under the counting convention
-agrees with the correction: for $6\le n\le9$, $T_2(n)/n!$ grows by $2.0$ for each unit of $n$ and
-$T_1(n)/n!$ by $0.3$ to $0.4$, while $T_2(n)/(n^2\,n!)$ falls steadily.
+bound for \lstinline|perms2|. An exact count of steps for $n\le10$ under the counting convention, made with
+instrumented Haskell definitions under GHC 9.10.3, agrees with the correction: for $7\le n\le10$,
+$T_2(n)/n!$ grows by $2.0$ for each unit of $n$ and $T_1(n)/n!$ by $0.3$ to $0.4$, while
+$T_2(n)/(n^2\,n!)$ falls steadily ($0.81$, $0.65$, $0.54$, $0.46$). As an observation outside the
+model: compiled with GHC 9.10.3 (\texttt{-O0}), full evaluation of \lstinline|perms2| allocates
+$3.0$ times as much as \lstinline|perms1| for each of $n=8,\dots,11$ ($3.3$ times with
+\texttt{-O1}); the ratio does not grow with $n$.
 \end{remark}
 
 \begin{gap}[Claim (cost of \hs{inserts})]\label{gap:insertscost}
@@ -1040,9 +1050,13 @@ The book displays the chain as the list
 \begin{lstlisting}
 [[], map (1:) [[]], map (1:) (map (2:) [[]]), ...]
 \end{lstlisting}
-As a list this is not well typed
-(its first element is a list, its second a list of lists), so it is a picture, not an expression.
-What is actually left unevaluated is described in Ex.~\ref{gap:lengthinits}(c).
+This is a picture, not the list that \lstinline|inits| builds. Read as a Haskell expression
+(without the dots) it is well typed, but at type \lstinline|[[[Integer]]]|, and its value is
+\lstinline|[[],[[1]],[[1,2]]]|: each prefix is wrapped in an extra list. What is actually left
+unevaluated is described in Ex.~\ref{gap:lengthinits}(c). The book's observation is easy to
+reproduce: with the definitions above, GHCi 9.10.3 reports $2.4\times10^6$ bytes for
+\lstinline|length $ tails [1..10000]| and $11.2\times10^9$ bytes ($4.7$ secs) for
+\lstinline|length $ inits [1..10000]|, and doubling the length multiplies the second by $4$.
 \end{remark}
 
 \begin{result}{Claim (\hs{length} after \hs{perms1})}
@@ -1079,6 +1093,17 @@ insertions, so $L(n+1)=L(n)+\Theta((n+1)!)$, with solution $L(n)=\Theta(n!)$. Th
 $T_1(n)$ of \lstinline|perms1| is not affected by the change.
 \end{result}
 \gapref{gap:helpfn}, \gapref{gap:lengthperms}
+
+\begin{remark}
+``Not affected'' is a statement about the order of growth when the work of the sections
+\lstinline|(y:)| is counted, as Ex.~\ref{gap:helpfn}(c) does. The counting convention of the drills
+does not charge for sections, and under it the new \lstinline|inserts| takes $n+1$ steps instead
+of $\Theta(n^2)$, so the count for the whole of \lstinline|perms1| drops from $\Theta(n\cdot n!)$ to
+$\Theta(n!)$ (at $n=9$: $956956$ steps against $2929678$). The work has moved into the sections,
+not disappeared: in GHCi 9.10.3, full evaluation of \lstinline|perms1 [1..10]| allocates
+$4.3\times10^9$ bytes with the new \lstinline|inserts| against $6.6\times10^9$ with the old, a
+constant factor.
+\end{remark}
 
 \begin{gap}[Claim (\hs{head} after \hs{concat1})]\label{gap:headc1}
 \begin{enumerate}[(a)]
@@ -1639,8 +1664,10 @@ steps, because of garbage collection.
 \section*{Slips in the book}
 \addcontentsline{toc}{section}{Slips in the book}
 %======================================================================
-Each was checked against the page image and verified by hand as described. Page numbers are the
-book's.
+Each was checked against the page image and verified by hand as described; items 1--4, 6, 7 and
+9--11 were also confirmed with GHC 9.10.3 (exact step counts, exhaustive enumeration of small
+cases, or evaluation of the recurrence), and items 5 and 8 are misprints that need no computation.
+Page numbers are the book's.
 \begin{enumerate}
 \item \textbf{p.~29, unfolding of (2.1).} The last term is printed as $2^n\,c\,T(0)$ in the
 unfolding and in all three lines of the following display. It should be $2^n\,T(0)$: one unfolding
@@ -1660,17 +1687,22 @@ claims $T_2(n)=\Theta((n+2)!)$ and ``the running time of \lstinline|perms2| is a
 greater than the running time of \lstinline|perms1|'' do not hold in the step-counting model; both
 functions take $\Theta((n+1)!)$ steps, and $(n+2)!$ is true of \lstinline|perms2| only as an
 upper bound. Verification: the recurrence by hand (Ex.~\ref{gap:recount}), and an exact count of
-steps under the counting convention for $n\le9$ (a short Python script that mirrors the
-definitions), which gives $T_2(n)/n!\approx33.1$, $35.5$, $37.5$, $39.5$, $41.5$, $43.5$ for
-$n=4,\dots,9$: linear in $n$, not quadratic. The same overcount in the analysis of
+steps under the counting convention for $n\le10$, made in Haskell under GHC 9.10.3 in two
+independent ways that agree (definitions instrumented with a counter and fully evaluated; explicit
+cost-returning functions). It gives $T_2(n)/n!\approx33.1$, $35.5$, $37.5$, $39.5$, $41.5$, $43.5$,
+$45.5$ for $n=4,\dots,10$: linear in $n$, not quadratic. ($T_2(10)=165262649$ and
+$T_1(10)=30871441$ steps; the ratio $T_2/T_1$ is $5.4$ at $n=8$, $9$ and $10$.) Real GHC agrees in
+kind: compiled with \texttt{-O0}, \lstinline|perms2| allocates $3.0$ times as much as \lstinline|perms1| at each of
+$n=8,\dots,11$, where a factor of $n$ would make the ratio grow by $38\%$ over that range. The same overcount in the analysis of
 \lstinline|perms1| on p.~31 (``it takes $\Theta(n^2)$ to concatenate them''; it is $\Theta(n)$ per
 permutation) is harmless, because $I(n)=\Theta(n^2)$ dominates. The text is also inconsistent with
 the book's own Answer~2.10, which charges $\Theta((n-1)!)$ for the corresponding
 \lstinline|map|.
 \item \textbf{p.~34, the ``chain of maps''.} The displayed list, which begins \lstinline|[[], map (1:) [[]],|
-\lstinline|map (1:) (map (2:) [[]]), ...|, is not well typed as a list: its
-first element has type \lstinline|[a]| and the others type \lstinline|[[a]]|. The unevaluated
-elements are \lstinline|(1:) []|, then \lstinline|(1:) ((2:) [])|, and so on, and the $j$-th cell of the
+\lstinline|map (1:) (map (2:) [[]]), ...|, is a picture and not the list that \lstinline|inits|
+builds. As a Haskell expression it is well typed, but at type \lstinline|[[[Integer]]]|, and GHC
+evaluates its first three elements to \lstinline|[[],[[1]],[[1,2]]]|: every prefix is wrapped in an
+extra list. The unevaluated elements are \lstinline|(1:) []|, then \lstinline|(1:) ((2:) [])|, and so on, and the $j$-th cell of the
 spine has passed through $j$ applications of \lstinline|map| (Ex.~\ref{gap:lengthinits}). The
 point the book makes about time and space stands.
 \item \textbf{p.~36.} ``The inequality (2.2) can be summed'' should refer to (2.3); (2.2) is the
@@ -1692,8 +1724,8 @@ read $\Theta(m^2+n^2)$.
 \dots\ such that $D\le f(n)\le C$'' should read $f(n)=\Theta(1)$.
 \item \textbf{Answer 2.10.} The same overcount as in item~3: the last term $\Theta((n+1)!)$ for the
 concatenations should be $\Theta(n!)$, and then $T(n)=n\,T(n-1)+\Theta(n!)$ gives
-$T(n)=\Theta((n+1)!)$, not $\Theta((n+2)!)$. The exact count for $n\le9$ behaves as for
-\lstinline|perms2| ($T(n)/n!$ grows by $2.0$ per unit of $n$).
+$T(n)=\Theta((n+1)!)$, not $\Theta((n+2)!)$. The exact count for $n\le10$ behaves as for
+\lstinline|perms2| ($T(n)/n!$ grows by $2.0$ per unit of $n$; $T(10)=149163248$ steps).
 \item \textbf{Answer 2.13.} The average is given as $\sum_{k=0}^{n}k/2^k$, ``which is $2$''. The sum
 omits the sequences with no digit $\ge5$ (probability $2^{-n}$, all $n$ digits examined), and it is
 not $2$: $\sum_{k=0}^{n}k/2^k=2-(n+2)/2^n$. The exact average is
@@ -1762,9 +1794,11 @@ omits, or leaves to the reader.
 \section*{Answers to the warm-ups}
 \addcontentsline{toc}{section}{Answers to the warm-ups}
 %======================================================================
-Step counts use the counting convention of the standing assumptions. All numbers were computed by
-hand; the step counts and cost traces were checked with a Python script that mirrors the
-definitions.
+Step counts use the counting convention of the standing assumptions. Every answer below was
+recomputed with GHC 9.10.3: values by evaluating the code of these notes, step counts with
+instrumented copies of the definitions (lazy counts by demanding only what is needed, eager counts
+by evaluating arguments completely first), and cost traces by simulation. Only the reasons given
+for the true-or-false answers rest on hand proof.
 \begin{description}[style=nextline,font=\normalfont\bfseries]
 \item[\S2.1]
 \begin{itemize}
