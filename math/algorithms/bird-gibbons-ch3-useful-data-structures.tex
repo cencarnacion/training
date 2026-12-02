@@ -1,0 +1,1949 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\lstset{language=Haskell,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,xleftmargin=2em,aboveskip=4pt,belowskip=4pt,
+  literate={->}{{$\to$}}2 {<=}{{$\le$}}2 {>=}{{$\ge$}}2 {/=}{{$\ne$}}2}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\hs}[1]{\texttt{#1}}
+\newcommand{\f}[1]{\mathit{#1}}
+\newcommand{\cat}{\mathbin{+\!\!+}}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\len}[1]{\lvert #1\rvert}
+
+% The book numbers almost nothing; results and definitions get descriptive tags.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's argument, step by step.}\ }{\par\smallskip}
+
+% Random-access lists: a row of digits, each One carrying a perfect tree.
+\tikzset{
+  dg/.style={draw,semithick,minimum width=9mm,minimum height=5mm,inner sep=1pt,font=\ttfamily\footnotesize},
+  nd/.style={circle,draw,semithick,inner sep=0pt,minimum size=4.6mm,font=\scriptsize},
+  lf/.style={draw,semithick,inner sep=1pt,minimum size=4mm,font=\ttfamily\footnotesize},
+  wt/.style={font=\scriptsize,text=black!60},
+}
+\newcommand{\RZero}[1]{\node[dg] at (#1,0) {Zero};}
+\newcommand{\ROne}[2]{\begin{scope}[shift={(#1,0)}]
+  \node[dg] (d) at (0,0) {One}; \node[lf] (a) at (0,-0.8) {#2}; \draw (d)--(a);\end{scope}}
+\newcommand{\RTwo}[3]{\begin{scope}[shift={(#1,0)}]
+  \node[dg] (d) at (0,0) {One}; \node[nd] (r) at (0,-0.8) {2};
+  \node[lf] (a) at (-0.3,-1.6) {#2}; \node[lf] (b) at (0.3,-1.6) {#3};
+  \draw (d)--(r) (r)--(a) (r)--(b);\end{scope}}
+\newcommand{\RFour}[5]{\begin{scope}[shift={(#1,0)}]
+  \node[dg] (d) at (0,0) {One}; \node[nd] (r) at (0,-0.8) {4};
+  \node[nd] (p) at (-0.6,-1.6) {2}; \node[nd] (q) at (0.6,-1.6) {2};
+  \node[lf] (a) at (-0.9,-2.4) {#2}; \node[lf] (b) at (-0.3,-2.4) {#3};
+  \node[lf] (c) at (0.3,-2.4) {#4}; \node[lf] (e) at (0.9,-2.4) {#5};
+  \draw (d)--(r) (r)--(p) (r)--(q) (p)--(a) (p)--(b) (q)--(c) (q)--(e);\end{scope}}
+\newcommand{\REight}[9]{\begin{scope}[shift={(#1,0)}]
+  \node[dg] (d) at (0,0) {One}; \node[nd] (r) at (0,-0.8) {8};
+  \node[nd] (s) at (-1.2,-1.6) {4}; \node[nd] (t) at (1.2,-1.6) {4};
+  \node[nd] (p) at (-1.8,-2.4) {2}; \node[nd] (q) at (-0.6,-2.4) {2};
+  \node[nd] (u) at (0.6,-2.4) {2}; \node[nd] (v) at (1.8,-2.4) {2};
+  \node[lf] (a) at (-2.1,-3.2) {#2}; \node[lf] (b) at (-1.5,-3.2) {#3};
+  \node[lf] (c) at (-0.9,-3.2) {#4}; \node[lf] (e) at (-0.3,-3.2) {#5};
+  \node[lf] (g) at (0.3,-3.2) {#6}; \node[lf] (h) at (0.9,-3.2) {#7};
+  \node[lf] (i) at (1.5,-3.2) {#8}; \node[lf] (j) at (2.1,-3.2) {#9};
+  \draw (d)--(r) (r)--(s) (r)--(t) (s)--(p) (s)--(q) (t)--(u) (t)--(v)
+    (p)--(a) (p)--(b) (q)--(c) (q)--(e) (u)--(g) (u)--(h) (v)--(i) (v)--(j);\end{scope}}
+
+\title{Bird \& Gibbons, \emph{Algorithm Design with Haskell} (CUP 2020), Chapter 3\\[2pt]
+\large Useful data structures\\[2pt]
+\normalsize Every definition, invariant, function and claim, with warm-up drills and exercises that
+fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+The book numbers almost nothing in Chapter~3: the only numbered items are inequality (3.1) and
+Exercises 3.1--3.15. So every definition, type, invariant, function and claim gets a descriptive
+tag here: ``Definition (symmetric list)'', ``Invariant (SL)'', ``Claim (amortised $O(1)$)''.
+Section $k$ of these notes is the book's \S3.$k$. Gap exercises are numbered by section, so the
+gap exercise headed ``Exercise~2.5'' belongs to \S3.2. The numbers of the gap exercises of
+Section~3 therefore collide with the book's Exercises 3.1--3.7. To keep them apart: a
+cross-reference of the form ``Ex.~3.2'' or \textbf{[Ex.~3.2]} always points to a gap exercise of
+these notes; a book exercise is always called ``book Exercise~3.$n$'' or appears in the mark
+``(= Exercise 3.$n$)'' at the start of the gap exercise that states it.
+
+After each definition or claim you get the book's argument as an outline, when the book gives one.
+Every step the book skips, asserts or leaves to the reader is marked \gapref{gap:snoc} and points to
+a numbered \emph{gap exercise}. The recurring kinds of gap are: an operation preserves a
+representation invariant; an operation satisfies its abstraction-function equation; a running-time
+claim, with an explicit cost and size function where the claim is amortised. Doing every gap
+exercise in a section gives complete proofs of that section's claims from earlier material and the
+facts under ``Standing assumptions''.
+
+All 15 book exercises appear, stated in full, in the section they belong to, each marked
+``(= Exercise 3.$n$)''; the index at the end
+says where. The book prints answers to all of them. They are not reproduced: where the book's
+answer hinges on a trick you get a one-line hint, and where an exercise has a definite value a
+\emph{check} is stated so you can test your definition by hand.
+
+Each section opens with \emph{warm-ups}: operations run by hand on small inputs (Warm-up~2.3
+belongs to \S3.2). They need only the section's definitions. Complete answers are in the last
+section.
+
+\emph{Code.} Displayed code is plain Haskell that GHC accepts; the book's $\bot$ is written
+\hs{undefined}. Laws and asymptotic statements are in ordinary mathematics, with $\cdot$ for
+function composition as in the book, $\cat$ for list concatenation and $\len{xs}$ for
+$\f{length}\;xs$.
+
+\subsection*{Standing assumptions}
+From Chapters 1 and 2. Used without comment.
+\begin{itemize}
+\item \textbf{Types and list functions.} \lstinline|type Nat = Int|, used only for natural numbers.
+The Prelude functions \hs{head}, \hs{tail}, \hs{last}, \hs{init}, \hs{null}, \hs{length},
+\hs{reverse}, \hs{take}, \hs{drop}, \hs{splitAt}, \hs{map}, \hs{concat}, \hs{concatMap},
+\hs{zip}, \hs{replicate}, \hs{repeat}, \hs{fst}, \hs{snd}, \hs{flip}, and
+\lstinline|single :: [a] -> Bool|, the test for a singleton list (book Exercise~1.3).
+\item \textbf{Laws} (finite lists). $\cat$ is associative with unit $[\,]$;
+$\len{xs\cat ys}=\len{xs}+\len{ys}$;
+$\f{reverse}\,(xs\cat ys)=\f{reverse}\,ys\cat\f{reverse}\,xs$; $\f{reverse}\,[x]=[x]$;
+$\f{reverse}\cdot\f{reverse}=\f{id}$; $\len{\f{reverse}\,xs}=\len{xs}$;
+$\f{splitAt}\;n\;xs=(\f{take}\;n\;xs,\f{drop}\;n\;xs)$ with
+$\f{take}\;n\;xs\cat\f{drop}\;n\;xs=xs$ and $\len{\f{take}\;n\;xs}=\min(n,\len{xs})$ for $n\ge0$.
+\item \textbf{Folds and scans.} \hs{foldr}, \hs{foldl} and
+\begin{lstlisting}
+scanl :: (b -> a -> b) -> b -> [a] -> [b]
+scanl f e []     = [e]
+scanl f e (x:xs) = e : scanl f (f e x) xs
+\end{lstlisting}
+with $\f{map}\,(\f{foldl}\;f\;e)\cdot\f{inits}=\f{scanl}\;f\;e$ (book Exercise~1.12) and
+$\f{foldl}\;f\;e\;(xs\cat[x])=f\,(\f{foldl}\;f\;e\;xs)\,x$. The fusion law of \hs{foldl}
+(book Exercise~1.18): $h\,(\f{foldl}\;f\;e\;xs)=\f{foldl}\;g\;(h\,e)\;xs$ for finite $xs$, provided
+$h\,(f\,y\,x)=g\,(h\,y)\,x$ for all $x$, $y$.
+\item \textbf{\hs{inits} and \hs{tails}} (\S2.3).
+\begin{lstlisting}
+inits, tails :: [a] -> [[a]]
+inits []     = [[]]
+inits (x:xs) = [] : map (x:) (inits xs)
+tails []     = [[]]
+tails (x:xs) = (x:xs) : tails xs
+\end{lstlisting}
+On a list of length $n$, $\f{length}\cdot\f{tails}$ takes $\Theta(n)$ steps and
+$\f{length}\cdot\f{inits}$ takes $\Theta(n^2)$, because of the chain of \hs{map}s.
+\item \textbf{Timing} (\S2.1--2.2). $O$, $\Omega$, $\Theta$. Running time is the number of
+reduction steps under \emph{eager} evaluation; an upper bound obtained this way also holds under
+lazy evaluation. Constant time: \hs{(:)}, \hs{head}, \hs{tail}, \hs{null}, \hs{single}. On a list
+of length $n$: \hs{length}, \hs{reverse}, \hs{last}, \hs{init} take $\Theta(n)$ steps;
+$xs\cat ys$ takes $\Theta(\len{xs})$; $\f{splitAt}\;k$ takes $\Theta(\min(k,n))$.
+\item \textbf{Amortised running times, the size method} (\S2.4). A sequence of $n$ operations
+produces values $x_0,x_1,\dots,x_n$, where $x_{i+1}$ is the result of the operation applied to
+$x_i$. With $C(x_i)$ the cost of that operation, in definite integer units, the aim is
+\[
+\sum_{i=0}^{n-1}C(x_i)\le\sum_{i=0}^{n-1}A(x_i).\tag{2.2}
+\]
+It suffices to find a \emph{size function} $S$ with non-negative integer values and $S(x_0)=0$
+such that
+\[
+C(x_i)\le S(x_i)-S(x_{i+1})+A(x_i)\qquad(0\le i<n),\tag{2.3}
+\]
+because the sum telescopes to $\sum C(x_i)\le S(x_0)-S(x_n)+\sum A(x_i)$. $A(x_i)$ is the
+\emph{amortised cost}. ($S$ is what other books call a potential.)
+\item \textbf{The binary counter} (\S2.4). Binary numbers are lists of bits, least significant bit
+first. With \lstinline|type Bit = Int|:
+\begin{lstlisting}
+inc :: [Bit] -> [Bit]
+inc []     = [1]
+inc (0:bs) = 1 : bs
+inc (1:bs) = 0 : inc bs
+\end{lstlisting}
+The cost of \hs{inc} on a list that begins with exactly $t$ ones is $t+1$. With $S(bs)$ the number
+of ones in $bs$, $C(bs_i)=S(bs_i)-S(bs_{i+1})+2$, so $n$ increments from $[\,]$ cost at most $2n$.
+\item \textbf{$\bot$.} The undefined value; \hs{head []} and a failed pattern match are $\bot$.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF and checked against the page images. The
+extraction drops the wildcard pattern \hs{\_} (so \hs{Node \_ t1 t2} appears as ``Node t1 t2''),
+flattens superscripts (``2p'' is $2^p$) and prints $\ne$ as $=$ in one place on p.~46. The PDF page
+is the book page $+17$.
+
+The chapter has \emph{no figures}: the book writes its example random-access lists as Haskell
+terms. The tree diagrams in Section~\ref{sec:ra} are mine, drawn from those terms and from the
+definitions.
+
+Every trace in the warm-ups and every ``check'' value was computed by hand and then confirmed with
+a small Python transcription of the book's definitions (GHC was not available). The same
+transcription checked the invariant, the six abstraction equations and inequality (3.1) on every
+symmetric list reachable from the empty one in at most nine operations, and the random-access list
+operations on all lengths below $70$.
+
+The book has four genuine slips and a few imprecise statements. They are flagged where they occur
+and collected under ``Slips in the book'' near the end.
+
+%======================================================================
+\section{Symmetric lists (\S3.1)}\label{sec:sl}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:slrep}
+Read the definitions of \hs{SymList}, \hs{fromSL} and Invariant (SL) below. For each pair say
+whether it satisfies (SL), and give the list it represents:
+\lstinline|("ab","dc")|, \lstinline|("","cba")|, \lstinline|("a","")|, \lstinline|("","a")|,
+\lstinline|("","")|, \lstinline|("abc","")|, \lstinline|("a","edcb")|.
+\end{warmup}
+\begin{warmup}\label{wu:snoc}
+Let $x_0=$ \lstinline|([],[])| and $x_i=\f{snocSL}\;c_i\;x_{i-1}$, where $c_1\dots c_6$ are the
+characters of \lstinline|"abcdef"|. Write down $x_1,\dots,x_6$, and for each give
+$\f{lastSL}\;x_i$ and $S(x_i)=\bigl|\,\len{xs}-\len{ys}\,\bigr|$.
+\end{warmup}
+\begin{warmup}\label{wu:tail}
+Continue from $x_6$ of Warm-up~\ref{wu:snoc}: apply \hs{tailSL} six times, giving
+$x_7,\dots,x_{12}$. For each step say which clause of \hs{tailSL} fires and, for the second
+clause, give \hs{us} and \hs{vs}. What does a seventh \hs{tailSL} return?
+\end{warmup}
+\begin{warmup}\label{wu:tail2}
+Evaluate \lstinline|tailSL ("","a")|, \lstinline|tailSL ("a","b")|,
+\lstinline|tailSL ("ab","dc")| and \lstinline|tailSL ("a","gfedcb")|.
+\end{warmup}
+\begin{warmup}\label{wu:cost}
+For the twelve operations of Warm-ups \ref{wu:snoc} and \ref{wu:tail}, tabulate the book's cost
+$C(x_i)$ (1 for \hs{snocSL} and for a \hs{tailSL} that does not reorganise; $k=\len{ys}$ for a
+\hs{tailSL} that takes its second clause), and $S(x_i)-S(x_{i+1})+2$. Check (3.1) in every row.
+Where is it tight? Compare the total cost with $2\cdot12$.
+\end{warmup}
+\begin{warmup}\label{wu:revtails}
+Evaluate $\f{map}\;\f{reverse}\cdot\f{reverse}\cdot\f{tails}\cdot\f{reverse}$ on
+\lstinline|"abc"|, one stage at a time.
+\end{warmup}
+\begin{warmup}\label{wu:scan}
+Evaluate \lstinline|scanl (flip snocSL) ([],[]) "abc"| and then map \hs{fromSL} over the result.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (the six list operations)}
+On standard lists,
+\begin{lstlisting}
+cons, snoc :: a -> [a] -> [a]
+cons x xs = x : xs
+snoc x xs = xs ++ [x]
+\end{lstlisting}
+and \hs{head}, \hs{tail}, \hs{last}, \hs{init} are the Prelude functions. \hs{cons}, \hs{head},
+\hs{tail} take constant time; \hs{snoc}, \hs{last}, \hs{init} take linear time.
+\end{defn}
+
+\begin{defn}{Definition (symmetric list, abstraction function)}
+A symmetric list is a pair of lists:
+\begin{lstlisting}
+type SymList a = ([a], [a])
+
+fromSL :: SymList a -> [a]
+fromSL (xs, ys) = xs ++ reverse ys
+\end{lstlisting}
+The symmetric list \hs{(xs, ys)} \emph{represents} the standard list \hs{xs ++ reverse ys}. A
+function such as \hs{fromSL}, which converts a representation back into the structure it
+represents, is an \emph{abstraction function}.
+\end{defn}
+
+\begin{defn}{Invariant (SL)}
+A symmetric list \hs{(xs, ys)} is required to satisfy
+\begin{align*}
+\f{null}\;xs&\;\Rightarrow\;\f{null}\;ys\lor\f{single}\;ys,\\
+\f{null}\;ys&\;\Rightarrow\;\f{null}\;xs\lor\f{single}\;xs.
+\end{align*}
+In words: if one component is empty, the other is empty or a singleton. From here on ``symmetric
+list'' means a pair that satisfies (SL) \gapref{gap:slinv}.
+\end{defn}
+
+\begin{defn}{Specification (the six equations)}
+The operations \hs{consSL}, \hs{snocSL}, \hs{headSL}, \hs{lastSL}, \hs{tailSL}, \hs{initSL} are
+designed to satisfy, on symmetric lists,
+\begin{align*}
+\f{cons}\;x\cdot\f{fromSL}&=\f{fromSL}\cdot\f{consSL}\;x, &
+\f{snoc}\;x\cdot\f{fromSL}&=\f{fromSL}\cdot\f{snocSL}\;x,\\
+\f{tail}\cdot\f{fromSL}&=\f{fromSL}\cdot\f{tailSL}, &
+\f{init}\cdot\f{fromSL}&=\f{fromSL}\cdot\f{initSL},\\
+\f{head}\cdot\f{fromSL}&=\f{headSL}, &
+\f{last}\cdot\f{fromSL}&=\f{lastSL}.
+\end{align*}
+Each operation that returns a symmetric list must also \emph{maintain} (SL): applied to a pair
+satisfying (SL) it returns a pair satisfying (SL).
+\end{defn}
+
+\begin{remark}
+The book states the equations without the proviso ``on symmetric lists''. They are false for
+pairs that violate (SL) \gapref{gap:slinv}. So each correctness proof has two parts, and the first
+feeds the second: the invariant is maintained; given the invariant, the equation holds.
+\end{remark}
+
+\begin{gap}[The invariant]\label{gap:slinv}
+Write $m=\len{xs}$, $n=\len{ys}$.
+\begin{enumerate}[(a)]
+\item Show that (SL) is equivalent to: if $m+n\ge2$ then $m\ge1$ and $n\ge1$. List all the pairs
+$(m,n)$ with $m+n\le1$ that (SL) allows.
+\item Show that \hs{fromSL} is not injective on symmetric lists, so a symmetric list is not
+determined by the list it represents.
+\item For the definitions of \hs{lastSL} and \hs{snocSL} below, give a pair violating (SL) on which
+$\f{last}\cdot\f{fromSL}=\f{lastSL}$ fails, and a pair satisfying (SL) on which the naive
+\lstinline|snocSL x (xs, ys) = (xs, x:ys)| returns a pair violating (SL).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Representations of a list]\label{gap:reps}
+(= Exercise 3.1) Write down all the ways \lstinline|"abcd"| can be represented as a symmetric
+list. Give examples to show how each of these representations can be generated.
+
+\smallskip\noindent Then generalise: (a) how many symmetric lists represent a given list of length
+$n$, for each $n\ge0$? (b) Show that every one of them is \emph{reachable}: it is the value of some
+expression built from \hs{nilSL}, \hs{consSL} and \hs{snocSL}. (Do this after
+Ex.~\ref{gap:cons}.)
+\end{gap}
+
+\begin{defn}{Definition (\texttt{snocSL}, \texttt{lastSL})}
+The two operations at the rear:
+\begin{lstlisting}
+snocSL :: a -> SymList a -> SymList a
+snocSL x (xs, ys) = if null xs then (ys, [x]) else (xs, x : ys)
+
+lastSL :: SymList a -> a
+lastSL (xs, ys) = if null ys then head xs else head ys
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (\texttt{snocSL} and \texttt{lastSL} are correct)}
+\hs{snocSL} maintains (SL), and on symmetric lists
+$\f{snoc}\;x\cdot\f{fromSL}=\f{fromSL}\cdot\f{snocSL}\;x$ and $\f{last}\cdot\f{fromSL}=\f{lastSL}$.
+\end{result}
+
+\begin{outline}
+\emph{snocSL.} If \hs{xs} is not empty, adding $x$ to the front of \hs{ys} is correct and keeps
+(SL). If \hs{xs} is empty, $(xs,x:ys)$ could break (SL), namely when \hs{ys} is a singleton. But
+then (SL) says \hs{ys} is empty or a singleton, so \hs{(ys, [x])} is a symmetric list, and it is
+the right one because
+\begin{align*}
+[\,]\cat\f{reverse}\,[\,]\cat[x]&=[\,]\cat\f{reverse}\,[x],\\
+[\,]\cat\f{reverse}\,[y]\cat[x]&=[y]\cat\f{reverse}\,[x].
+\end{align*}
+\emph{lastSL.} If \hs{ys} is not empty, the last element of $xs\cat\f{reverse}\;ys$ is
+$\f{head}\;ys$. If \hs{ys} is empty then \hs{xs} is empty or a singleton, and in the second case
+its sole member is the last element. The details are \gapref{gap:snoc}.
+\end{outline}
+
+\begin{gap}[\texttt{snocSL} and \texttt{lastSL}]\label{gap:snoc}
+Assume \hs{(xs, ys)} satisfies (SL).
+\begin{enumerate}[(a)]
+\item Prove that \lstinline|snocSL x (xs, ys)| satisfies (SL). Treat the two branches separately
+and say where the hypothesis is used.
+\item Prove $\f{fromSL}\,(\f{snocSL}\;x\;(xs,ys))=\f{fromSL}\,(xs,ys)\cat[x]$ by a calculation in
+each branch. Name each law of $\cat$ and \hs{reverse} that you use.
+\item Prove $\f{lastSL}\,(xs,ys)=\f{last}\,(xs\cat\f{reverse}\;ys)$ when the list is not empty.
+What do both sides give on \lstinline|([],[])|?
+\item \hs{snocSL} and \hs{lastSL} take constant time. Which facts from ``Standing assumptions''
+justify this?
+\end{enumerate}
+\end{gap}
+
+\begin{remark}[Error messages]
+On the empty symmetric list \hs{lastSL} fails with the Prelude's ``head of empty list'' message.
+The book notes that a serviceable version would test \hs{null xs} inside the \hs{null ys} branch
+and call \lstinline|error "lastSL of empty list"|; it then keeps the code simple and writes
+$\bot$ for every such failure. These notes do the same, with \hs{undefined}.
+\end{remark}
+
+\begin{defn}{Definition (\texttt{nilSL}, \texttt{nullSL}, \texttt{singleSL}, \texttt{lengthSL})}
+\hs{nilSL} is the empty symmetric list; the book's analysis on p.~46 names it as
+\lstinline|([],[])|. \hs{nullSL} and \hs{singleSL} test whether a symmetric list is empty or a
+singleton, and \hs{lengthSL} returns its length. The book leaves all four as an exercise
+\gapref{gap:nil}.
+\end{defn}
+
+\begin{gap}[The small operations]\label{gap:nil}
+(= Exercise 3.2) Define the value \hs{nilSL} that returns an empty symmetric list, and the two
+functions \hs{nullSL} and \hs{singleSL} for testing whether a symmetric list is empty or a
+singleton. Also, define \hs{lengthSL}.
+
+\smallskip\noindent For each, state and prove its abstraction equation (for example
+$\f{null}\cdot\f{fromSL}=\f{nullSL}$). Which of your definitions rely on (SL), and which hold for
+arbitrary pairs? Give the running time of each. How would you change the representation so that
+\hs{lengthSL} takes constant time, and what does each of the six operations then have to do?
+\end{gap}
+
+\begin{defn}{Definition (\texttt{consSL}, \texttt{headSL})}
+The duals of \hs{snocSL} and \hs{lastSL}, with types
+\begin{lstlisting}
+consSL :: a -> SymList a -> SymList a
+headSL :: SymList a -> a
+\end{lstlisting}
+The book leaves the definitions as an exercise \gapref{gap:cons}.
+\end{defn}
+
+\begin{gap}[\texttt{consSL} and \texttt{headSL}]\label{gap:cons}
+(= Exercise 3.3) Define the functions \hs{consSL} and \hs{headSL}.
+
+\smallskip\noindent Then prove that \hs{consSL} maintains (SL) and that both satisfy their
+equations, directly as in Ex.~\ref{gap:snoc}. \emph{Check:} \lstinline|foldr consSL nilSL "abcde"|
+passes through \lstinline|("e","")|, \lstinline|("d","e")|, \lstinline|("cd","e")|,
+\lstinline|("bcd","e")| and ends at \lstinline|("abcd","e")|.
+\end{gap}
+
+\begin{gap}[Duality made precise]\label{gap:swap}
+The book calls \hs{consSL}, \hs{headSL} and \hs{initSL} ``entirely dual'' to \hs{snocSL},
+\hs{lastSL} and \hs{tailSL}. Let
+\begin{lstlisting}
+swapSL :: SymList a -> SymList a
+swapSL (xs, ys) = (ys, xs)
+\end{lstlisting}
+\begin{enumerate}[(a)]
+\item Prove $\f{fromSL}\cdot\f{swapSL}=\f{reverse}\cdot\f{fromSL}$, and that \hs{swapSL}
+maintains (SL). So symmetric lists can be reversed in constant time.
+\item Prove, for finite lists: $\f{cons}\;x\cdot\f{reverse}=\f{reverse}\cdot\f{snoc}\;x$;
+$\f{head}\cdot\f{reverse}=\f{last}$ and $\f{init}\cdot\f{reverse}=\f{reverse}\cdot\f{tail}$ on
+non-empty lists.
+\item \emph{Define} $\f{consSL}\;x=\f{swapSL}\cdot\f{snocSL}\;x\cdot\f{swapSL}$,
+$\f{headSL}=\f{lastSL}\cdot\f{swapSL}$ and
+$\f{initSL}=\f{swapSL}\cdot\f{tailSL}\cdot\f{swapSL}$. Derive the three equations for these
+functions from the equations for \hs{snocSL}, \hs{lastSL}, \hs{tailSL} and parts (a), (b), by
+calculation at the function level. No case analysis is needed.
+\item Unfold the three definitions of (c) into explicit ones without \hs{swapSL}, and compare
+with your answers to Ex.~\ref{gap:cons} and Ex.~\ref{gap:init}.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (\texttt{tailSL})}
+Removing the first element may force a reorganisation:
+\begin{lstlisting}
+tailSL :: SymList a -> SymList a
+tailSL (xs, ys)
+  | null xs   = if null ys then undefined else nilSL
+  | single xs = (reverse vs, us)
+  | otherwise = (tail xs, ys)
+  where (us, vs) = splitAt (length ys `div` 2) ys
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (\texttt{tailSL} is correct)}
+\hs{tailSL} maintains (SL), and $\f{tail}\cdot\f{fromSL}=\f{fromSL}\cdot\f{tailSL}$ on symmetric
+lists.
+\end{result}
+
+\begin{outline}
+\emph{First clause,} \hs{xs} empty. By (SL), \hs{ys} is empty or a singleton. If empty, the result
+is $\bot$, as it should be (a suitable error message would be better). If a singleton, the result
+is the empty symmetric list, correctly.
+\emph{Third clause,} $\len{xs}\ge2$. Dropping the first element of \hs{xs} is correct and cannot
+destroy the invariant.
+\emph{Second clause,} \hs{xs} a singleton; \hs{ys} can have any length. Split \hs{ys} into halves
+\hs{us} and \hs{vs} and return \hs{(reverse vs, us)}. That is correct because
+\[
+[\,]\cat\f{reverse}\,(us\cat vs)=\f{reverse}\;vs\cat\f{reverse}\;us.
+\]
+That the result satisfies (SL), for every length of \hs{ys}, is not argued in the book
+\gapref{gap:tail}.
+\end{outline}
+
+\begin{remark}
+The book says ``two equal halves''. Precisely, $\len{us}=\floor{k/2}$ and $\len{vs}=\ceil{k/2}$
+where $k=\len{ys}$; they are equal only for even $k$. The edge cases $k=0$ and $k=1$ go through
+the second clause as well and need a look \gapref{gap:tail}.
+\end{remark}
+
+\begin{gap}[\texttt{tailSL}]\label{gap:tail}
+Assume \hs{(xs, ys)} satisfies (SL) and let $k=\len{ys}$.
+\begin{enumerate}[(a)]
+\item In the second clause, show $\len{\f{reverse}\;vs}=\ceil{k/2}$ and $\len{us}=\floor{k/2}$,
+and deduce that the result satisfies (SL) for every $k\ge0$. Work out the result explicitly for
+$k=0,1,2,3$.
+\item Show that the result satisfies (SL) in the first and third clauses. In the third clause,
+which hypothesis keeps the new first component non-empty?
+\item Prove $\f{fromSL}\,(\f{tailSL}\,(xs,ys))=\f{tail}\,(\f{fromSL}\,(xs,ys))$ in each clause.
+In the second clause start from $\f{tail}\,([x]\cat\f{reverse}\;ys)$ and use $ys=us\cat vs$.
+\item Running time: show that the second clause takes $\Theta(k)$ steps and the others $O(1)$.
+The \hs{where} clause is shared by all three guards. Under which evaluation order is the third
+clause $O(1)$? (The book times programs under eager evaluation; this is one of the places where
+the claim relies on the binding being evaluated only when it is used.)
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (\texttt{initSL})}
+The dual of \hs{tailSL}, of type \lstinline|SymList a -> SymList a|. The book leaves it as an
+exercise \gapref{gap:init}.
+\end{defn}
+
+\begin{gap}[\texttt{initSL}]\label{gap:init}
+(= Exercise 3.4) Define the function \hs{initSL}.
+
+\smallskip\noindent Then prove that it maintains (SL) and satisfies
+$\f{init}\cdot\f{fromSL}=\f{fromSL}\cdot\f{initSL}$, either directly as in Ex.~\ref{gap:tail} or
+by Ex.~\ref{gap:swap}. \emph{Checks:} \lstinline|initSL ("abcde","f") = ("ab","edc")|,
+\lstinline|initSL ("a","b") = ("","a")|, \lstinline|initSL ("ab","dc") = ("ab","c")|.
+\end{gap}
+
+\begin{gap}[Why split in the middle]\label{gap:split}
+Replace \lstinline|length ys `div` 2| in \hs{tailSL} by the constant \hs{1}, and make the dual
+change in \hs{initSL} (so that it splits \hs{xs} after its first element). Call the results
+\hs{tailSL'} and \hs{initSL'}.
+\begin{enumerate}[(a)]
+\item Show that \hs{tailSL'} still maintains (SL) and still satisfies its equation. So correctness
+does not depend on where the split is made, as long as both parts are non-empty when $k\ge2$.
+\item Start from \lstinline|("a", ys)| with $\len{ys}=k$ and apply \hs{tailSL'}, \hs{initSL'},
+\hs{tailSL'}, \dots\ alternately until the list is empty. Give the component lengths after each
+step and show that the total cost is $\Theta(k^2)$ for $k$ operations.
+\item Which step of the amortised analysis below fails for \hs{tailSL'}?
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (running times; amortised $O(1)$)}
+\hs{consSL}, \hs{snocSL}, \hs{headSL}, \hs{lastSL} take constant time. \hs{tailSL} and \hs{initSL}
+can take linear time in the worst case, but both take amortised constant time: any sequence of $n$
+symmetric-list operations starting from the empty symmetric list takes $O(n)$ steps in total.
+\end{result}
+
+\begin{outline}
+Use the size method. Let the $n$ operations produce symmetric lists $x_0,x_1,\dots,x_n$ with
+$x_0=$ \lstinline|([],[])|, and write $x_i=(xs_i,ys_i)$. We need $C$, $S$ and $A$ with
+\[
+C(x_i)\le S(x_i)-S(x_{i+1})+A(x_i).\tag{3.1}
+\]
+\begin{enumerate}[1.]
+\item Choose $S(x_i)=\bigl|\,\len{xs_i}-\len{ys_i}\,\bigr|$ and $A(x_i)=2$.
+\item Charge cost $1$ to each of \hs{headSL}, \hs{lastSL}, \hs{consSL}, \hs{snocSL}.
+\item \hs{headSL} and \hs{lastSL} do not change the symmetric list, so (3.1) holds for them.
+\item \hs{snocSL} takes component lengths $(m,n)$ to $(n,1)$ if $m=0$ and to $(m,n+1)$ if
+$m\ne0$. So $S$ increases or decreases by $1$ and (3.1) holds. The same argument holds for
+\hs{consSL}.
+\item Except in one case, \hs{tailSL} and \hs{initSL} also change $S$ by at most $1$.
+\item The exceptional case is when one of \hs{xs}, \hs{ys} is a singleton and the other has length
+$k$. Then $S$ is $k-1$ before the operation and at most $1$ afterwards. Since $k\le k-1-1+2$, we
+can charge $k$ units for the operation, and (3.1) holds again.
+\end{enumerate}
+Steps 4--6 are assertions about lengths; the verification, clause by clause, is
+\gapref{gap:amort}. Step 6 is off for $k=0$, where $S$ is $1$ before the operation and not
+$k-1$; the conclusion survives \gapref{gap:amort}. The choice of units in step 6 is examined in
+\gapref{gap:honest}.
+\end{outline}
+
+\begin{gap}[The size method for symmetric lists]\label{gap:amort}
+Write $(m,n)$ for the component lengths of the argument and $(m',n')$ for those of the result.
+\begin{enumerate}[(a)]
+\item For each branch of \hs{snocSL} and \hs{consSL}, and each clause of \hs{tailSL} and
+\hs{initSL}, give $(m',n')$ in terms of $(m,n)$, together with the constraints on $(m,n)$ that
+(SL) and the guard impose. (For \hs{tailSL}: $(0,1)\mapsto(0,0)$; $(1,k)\mapsto(\ceil{k/2},
+\floor{k/2})$; $(m,n)\mapsto(m-1,n)$ with $m\ge2$, $n\ge1$.)
+\item From (a), show that $S$ changes by exactly $1$ in every case except the reorganising clause
+of \hs{tailSL} and \hs{initSL}. In that clause show $S=\len{k-1}$ before and $S=k\bmod 2\le1$
+after.
+\item Verify (3.1) with $A=2$ in every case, with the book's costs: $1$ for each
+non-reorganising operation and $k$ for a reorganising one. Do $k=0$ and $k=1$ separately. For
+which cases is (3.1) an equality?
+\item Conclude: $n$ operations starting from \hs{nilSL} cost at most $2n$ units. What is the bound
+if the sequence starts from an arbitrary symmetric list $x_0$?
+\item Show that the worst case of a single \hs{tailSL} really is linear: exhibit, for each
+$k\ge1$, a sequence of $k+2$ operations from \hs{nilSL} whose last operation costs $k$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Honest units, and what the bound does not say]\label{gap:honest}
+\begin{enumerate}[(a)]
+\item The book charges $k$ units for a reorganising \hs{tailSL}, which is $0$ when $k=0$,
+although the operation still takes at least one step. Charge $k+1$ instead. Show that (3.1) holds
+with the same $S$ and $A=3$, and that $A=2$ no longer works.
+\item More generally, suppose a reorganising operation costs at most $ck+1$ for a constant
+$c\ge1$ (count the steps of \hs{length}, \hs{splitAt} and \hs{reverse} to see that some such $c$
+is right). Find a size function and a constant $A$ for which (3.1) holds. \emph{Hint:} scale $S$.
+\item \emph{Persistence.} Let $x$ be the result of $n$ \hs{snocSL} operations on \hs{nilSL}, and
+evaluate \lstinline|lastSL (tailSL (snocSL i x))| for $i=1,\dots,m$. How many operations is that
+in all, and what is the total cost? Why does this not contradict the Claim? Point to the
+hypothesis of the size method that fails.
+\item Explain why the amortised bound gives no guarantee for any single operation, and name one
+setting where that matters.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[\texttt{dropWhileSL}]\label{gap:dropwhile}
+(= Exercise 3.5) Implement \hs{dropWhileSL} so that
+\[
+\f{dropWhile}\cdot\f{fromSL}=\f{fromSL}\cdot\f{dropWhileSL}.
+\]
+\emph{As printed the equation does not type-check}: the predicate is missing. Read it as
+\[
+\f{dropWhile}\;p\cdot\f{fromSL}=\f{fromSL}\cdot\f{dropWhileSL}\;p
+\]
+(see ``Slips in the book'').
+
+\smallskip\noindent Use only the operations of this section, not the representation. Prove the
+corrected equation by induction on the length of the represented list. Show that
+\hs{dropWhileSL p} takes $O(d+1)$ amortised steps when it drops $d$ elements and $p$ takes constant
+time, in the sense that its operations fit into the accounting of Ex.~\ref{gap:amort}.
+\emph{Check:} \lstinline|dropWhileSL odd ([1],[9,7,6,5,3]) = ([6],[9,7])|.
+\end{gap}
+
+\begin{result}{Claim (three definitions of \texttt{inits})}
+\begin{enumerate}[(i)]
+\item With the recursive definition of \S2.3, $\f{length}\cdot\f{inits}$ takes quadratic time.
+\item $\f{inits}=\f{map}\;\f{reverse}\cdot\f{reverse}\cdot\f{tails}\cdot\f{reverse}$ on finite
+lists. With this definition $\f{length}\cdot\f{inits}$ takes linear time, but the definition is
+not \emph{online}: applied to an infinite list it returns nothing, because an infinite list
+cannot be reversed.
+\item $\f{inits}=\f{map}\;\f{fromSL}\cdot\f{scanl}\;(\f{flip}\;\f{snocSL})\;\f{nilSL}$. This
+definition is online: given an infinite list it returns the infinite list of its finite
+prefixes. It takes quadratic time to print all the prefixes of a list of length $n$, but
+$\f{length}\cdot\f{inits}$ takes linear time.
+\end{enumerate}
+\end{result}
+
+\begin{remark}
+The linear bounds in (ii) and (iii) depend on lazy evaluation: \hs{length} does not demand the
+prefixes themselves, so the \hs{reverse}s of (ii) and the \hs{fromSL}s of (iii) are never
+performed. Under the eager model that the book adopts for timing, both would cost $\Theta(n^2)$
+\gapref{gap:inits}.
+\end{remark}
+
+\begin{outline}
+The book asserts all three parts. (i) is \S2.3. For (ii) and (iii) neither the equations nor the
+running times are argued \gapref{gap:inits}. The book adds that (iii) is the definition in
+\hs{Data.List} ``in all essential details'', and that there is another definition, without
+symmetric lists, for which $\f{length}\cdot\f{inits}$ is linear \gapref{gap:initsonline}.
+\end{outline}
+
+\begin{gap}[The three definitions of \texttt{inits}]\label{gap:inits}
+\begin{enumerate}[(a)]
+\item Prove $\f{inits}\,(xs\cat[x])=\f{inits}\;xs\cat[xs\cat[x]]$ by induction on $xs$, from the
+recursive definition.
+\item Prove (ii) for finite lists, by induction on the length of the list, taking a non-empty
+list in the form $xs\cat[x]$. Use (a) and the definition of \hs{tails}.
+\item Show that with (ii), $\f{length}\cdot\f{inits}$ takes $\Theta(n)$ steps under lazy
+evaluation and $\Theta(n^2)$ under eager evaluation. What does \lstinline|take 3 (inits [1..])|
+do with (ii)?
+\item \emph{A fusion law for} \hs{scanl}. Let $P$ be a predicate with $P\,e$ and
+$P\,y\Rightarrow P\,(f\,y\,x)$, and suppose $h\,(f\,y\,x)=g\,(h\,y)\,x$ whenever $P\,y$. Prove
+$\f{map}\;h\,(\f{scanl}\;f\;e\;xs)=\f{scanl}\;g\;(h\,e)\;xs$ for all finite lists $xs$.
+(Generalise $e$ to any value satisfying $P$ before the induction.) Then argue that for an infinite
+$xs$ the two sides have the same first $j$ elements, for every $j$.
+\item Show $\f{foldl}\;(\f{flip}\;\f{snoc})\;[\,]=\f{id}$ on finite lists, and deduce
+$\f{inits}=\f{scanl}\;(\f{flip}\;\f{snoc})\;[\,]$ from the law of book Exercise~1.12 in ``Standing
+assumptions''.
+\item Prove (iii) from (d) and (e). What are $P$, $h$, $f$, $g$? Which results of this section
+supply the two hypotheses on $P$ and the fusion condition? Why can $P$ not be dropped?
+\item Running times for (iii) on a list of length $n$: show that $\f{length}\cdot\f{inits}$ is
+$\Theta(n)$ under lazy evaluation and that producing every prefix in full is $\Theta(n^2)$. Which
+subexpressions does \hs{length} never evaluate? Is the amortised analysis needed here, or only the
+worst-case bound for \hs{snocSL}?
+\item Evaluate \lstinline|take 3 (inits [1..])| with (iii), showing which elements of the
+\hs{scanl} are demanded.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[\texttt{initsSL}]\label{gap:initssl}
+(= Exercise 3.6) Define \hs{initsSL} with the type
+\begin{lstlisting}
+initsSL :: SymList a -> SymList (SymList a)
+\end{lstlisting}
+Write down the equation that expresses the relationship between \hs{fromSL}, \hs{initsSL}, and
+\hs{inits}.
+
+\smallskip\noindent\emph{Hint:} in the equation \hs{fromSL} occurs at two different types, once
+under a \hs{map}. Then: (a) prove your equation; (b) show that your \hs{initsSL} returns a pair
+satisfying (SL) whose elements all satisfy (SL); (c) bound its running time on a symmetric list
+$x$ of length $n$, using Ex.~\ref{gap:amort}(d) for a sequence that does not start from
+\hs{nilSL}.
+\end{gap}
+
+\begin{gap}[An online \texttt{inits} without symmetric lists]\label{gap:initsonline}
+(= Exercise 3.7) Give an online definition of \hs{inits} that does not use symmetric lists for
+which $\f{length}\cdot\f{inits}$ takes linear time.
+
+\smallskip\noindent\emph{Hint:} keep each prefix in reverse. Then: (a) prove that your definition
+equals \hs{inits}, using Ex.~\ref{gap:inits}(d),(e); (b) compare the cost of producing the $k$th
+prefix in full with that of definition (iii); (c) the book's answer to its Exercise~2.12 was
+\begin{lstlisting}
+inits = help id
+  where help f []     = f [] : []
+        help f (x:xs) = f [] : help (f . (x:)) xs
+\end{lstlisting}
+Is this definition online? Is $\f{length}\cdot\f{inits}$ linear for it? So in what sense is the
+definition asked for here ``another'' one?
+\end{gap}
+
+\begin{remark}[\texttt{Data.Sequence}]
+The library \hs{Data.Sequence} supports these operations and more. It does not represent a list
+by two lists; it is based on 2-3 finger trees, which the book does not discuss.
+\end{remark}
+
+%======================================================================
+\section{Random-access lists (\S3.2)}\label{sec:ra}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:fetch}
+Unfold \lstinline|fetch 3 "abcde"| call by call. How many calls of \hs{fetch} does
+\lstinline|fetch k xs| make?
+\end{warmup}
+\begin{warmup}\label{wu:trees}
+Let
+\begin{lstlisting}
+t = Node 4 (Node 2 (Leaf 'a') (Leaf 'b')) (Node 2 (Leaf 'c') (Leaf 'd'))
+\end{lstlisting}
+Give \hs{size t}, \hs{fromT t} and \hs{node t t}, and unfold \lstinline|fetchT 2 t|. Which of
+the following are perfect, and which carry correct size information?
+(i) \lstinline|Node 2 (Leaf 'a') (Leaf 'b')|;
+(ii) \lstinline|Node 3 (Leaf 'a') (Node 2 (Leaf 'b') (Leaf 'c'))|;
+(iii) \lstinline|Node 4 (Leaf 'a') (Leaf 'b')|.
+\end{warmup}
+\begin{warmup}\label{wu:incdec}
+With bits written least significant first, compute \hs{inc} of $1101$ and \hs{dec} of $0001$,
+$1$, $011$ and $00101$, and check each against the numbers they denote. Starting from $[\,]$,
+apply \hs{inc} eight times; give each result and its cost $t+1$, and the total.
+\end{warmup}
+\begin{warmup}\label{wu:shapes}
+Write the random-access lists that represent \lstinline|"abc"|, \lstinline|"abcd"| and
+\lstinline|"abcdefg"|. For lists of length $10$, $13$, $16$ and $100$, give the digits and the
+sizes of the trees.
+\end{warmup}
+\begin{warmup}\label{wu:cons}
+Starting from \hs{nilRA}, apply \lstinline|consRA 'c'|, \lstinline|consRA 'b'|,
+\lstinline|consRA 'a'|, unfolding \hs{consT}. Then apply \lstinline|consRA 'z'| to the
+random-access list for \lstinline|"abcdefg"|. How many calls of \hs{consT} and of \hs{node} does
+that take?
+\end{warmup}
+\begin{warmup}\label{wu:fetchra}
+Let \hs{xs} be the random-access list for \lstinline|"abcdef"| (Figure~\ref{fig:six}, left).
+Unfold \lstinline|fetchRA 0 xs|, \lstinline|fetchRA 3 xs|, \lstinline|fetchRA 5 xs| and
+\lstinline|fetchRA 6 xs|.
+\end{warmup}
+\begin{warmup}\label{wu:uncons}
+Unfold \hs{unconsT} on the random-access lists for \lstinline|"abcdef"| and for
+\lstinline|"abcdefghijkl"|, and \hs{unconsRA} on \lstinline|[One (Leaf 'a')]|. In each case
+compare the digits before and after with \hs{dec}.
+\end{warmup}
+\begin{warmup}\label{wu:update}
+\hs{updateRA k x} replaces the element at position $k$ by $x$. Write the random-access list that
+results from replacing position $3$ of the list for \lstinline|"abcdef"| by \lstinline|'X'|.
+Which trees and subtrees of the old list can the new one share, and which nodes must be new?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (\texttt{fetch})}
+List indexing, Haskell's \hs{(!!)} with its arguments flipped:
+\begin{lstlisting}
+fetch :: Nat -> [a] -> a
+fetch k xs = if k == 0 then head xs else fetch (k - 1) (tail xs)
+\end{lstlisting}
+Fetching the $k$th element of a list takes $\Theta(k)$ steps \gapref{gap:fetchlist}.
+\end{defn}
+
+\begin{result}{Claim (what random-access lists offer)}
+With random-access lists each of \hs{cons}, \hs{head}, \hs{tail} and \hs{fetch} takes $O(\log n)$
+steps for a list of length $n$. So does updating the element at a given position, which takes
+linear time with standard lists. The first three operations get slower; \hs{fetch} and update get
+faster.
+\end{result}
+
+\begin{gap}[\texttt{fetch} on standard lists]\label{gap:fetchlist}
+\begin{enumerate}[(a)]
+\item Prove that \lstinline|fetch k xs| takes $\Theta(k)$ steps for $0\le k<\len{xs}$. What is
+its value for $k\ge\len{xs}$?
+\item Prove, for $0\le k<\len{us}+\len{vs}$:
+\[
+\f{fetch}\;k\;(us\cat vs)=\begin{cases}\f{fetch}\;k\;us&\text{if }k<\len{us},\\
+\f{fetch}\;(k-\len{us})\;vs&\text{otherwise.}\end{cases}
+\]
+This is the only property of \hs{fetch} the rest of the section uses.
+\item Define the list-level update
+\begin{lstlisting}
+update :: Nat -> a -> [a] -> [a]
+update k x xs = take k xs ++ [x] ++ drop (k + 1) xs
+\end{lstlisting}
+Show that it takes $\Theta(k)$ steps and state the analogue of (b) for
+$\f{update}\;k\;x\;(us\cat vs)$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (\texttt{Tree}, \texttt{size}, the smart constructor \texttt{node})}
+A binary tree with values at the leaves and the size cached in each node:
+\begin{lstlisting}
+data Tree a = Leaf a | Node Nat (Tree a) (Tree a)
+
+size :: Tree a -> Nat
+size (Leaf x)     = 1
+size (Node n _ _) = n
+
+node :: Tree a -> Tree a -> Tree a
+node t1 t2 = Node (size t1 + size t2) t1 t2
+\end{lstlisting}
+The \emph{size} of a tree is its number of leaves. (The book first gives the type without the
+\hs{Nat} field and \hs{size} as a recursive function, then installs the size so that \hs{size} is
+a selector.) \hs{node} is a \emph{smart constructor}: it builds a \hs{Node} with the size
+information correctly installed. Say that a tree has \emph{correct sizes} if every \hs{Node n t1
+t2} in it has $n$ equal to the number of leaves below it.
+\end{defn}
+
+\begin{defn}{Definition (perfect tree)}
+A binary tree is \emph{perfect} if all its leaves have the same depth. For example
+\begin{lstlisting}
+t = Node 4 (Node 2 (Leaf 'a') (Leaf 'b')) (Node 2 (Leaf 'c') (Leaf 'd'))
+\end{lstlisting}
+is a perfect tree of size $4$. Call the common depth of the leaves the \emph{depth} of the tree;
+a \hs{Leaf} has depth $0$.
+\end{defn}
+
+\begin{result}{Claim (sizes of perfect trees)}
+All perfect trees have sizes of the form $2^p$ for some $p\ge0$. The book asserts this, and says
+that ``we will see in due course how this perfection is guaranteed''; it is guaranteed because
+trees are built only by \hs{node} applied to two perfect trees of the same size
+\gapref{gap:perfect}, \gapref{gap:const}.
+\end{result}
+
+\begin{gap}[Perfect trees]\label{gap:perfect}
+\begin{enumerate}[(a)]
+\item Prove by induction on $p$: a perfect tree of depth $p$ has exactly $2^p$ leaves and
+$2^p-1$ \hs{Node} constructors.
+\item Prove: if $t_1$, $t_2$ are perfect with correct sizes and $\f{size}\;t_1=\f{size}\;t_2$,
+then \hs{node t1 t2} is perfect with correct sizes, and its depth is one more than theirs.
+Conversely, both subtrees of a perfect tree of depth $p\ge1$ are perfect of depth $p-1$.
+\item Prove: in a perfect tree \hs{Node n t1 t2} with correct sizes,
+$\f{size}\;t_1=\f{size}\;t_2=n\;\mathrm{div}\;2$.
+\item Prove $\len{\f{fromT}\;t}=\f{size}\;t$ for every tree with correct sizes (\hs{fromT} is
+defined below), and that a perfect tree with correct sizes is determined by its depth and the list \hs{fromT t}.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (\texttt{Digit}, \texttt{RAList})}
+The second ingredient is a sequence of digits:
+\begin{lstlisting}
+data Digit a = Zero | One (Tree a)
+type RAList a = [Digit a]
+\end{lstlisting}
+A \emph{random-access list} is a sequence of digits that mirrors the binary representation,
+least significant bit first, of the length of the list it represents: digit $i$ is \hs{Zero}, or
+\hs{One t} with \hs{t} a perfect tree of size $2^i$. For example $6$ is $011$ and $5$ is $101$,
+and \lstinline|"abcdef"| and \lstinline|"abcde"| are represented by
+\begin{lstlisting}
+[Zero,
+ One (Node 2 (Leaf 'a') (Leaf 'b')),
+ One (Node 4 (Node 2 (Leaf 'c') (Leaf 'd'))
+             (Node 2 (Leaf 'e') (Leaf 'f')))]
+
+[One (Leaf 'a'),
+ Zero,
+ One (Node 4 (Node 2 (Leaf 'b') (Leaf 'c'))
+             (Node 2 (Leaf 'd') (Leaf 'e')))]
+\end{lstlisting}
+(Figure~\ref{fig:six}). The empty list is represented by \hs{[]}. Trailing zeros are not allowed.
+\end{defn}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\node[wt] at (0,0.5) {$2^0$}; \node[wt] at (1.3,0.5) {$2^1$}; \node[wt] at (3.2,0.5) {$2^2$};
+\RZero{0} \RTwo{1.3}{a}{b} \RFour{3.2}{c}{d}{e}{f}
+\node[wt] at (7,0.5) {$2^0$}; \node[wt] at (8.3,0.5) {$2^1$}; \node[wt] at (10.2,0.5) {$2^2$};
+\ROne{7}{a} \RZero{8.3} \RFour{10.2}{b}{c}{d}{e}
+\end{tikzpicture}
+\caption{The random-access lists for \texttt{"abcdef"} (digits $011$) and \texttt{"abcde"}
+(digits $101$). Boxes in the top row are the digits; circles are \texttt{Node}s, labelled with
+their cached size; squares are \texttt{Leaf}s.}\label{fig:six}
+\end{figure}
+
+\begin{defn}{Invariant (RA)}
+The book states the conditions in prose. Made explicit, a list of digits $[d_0,\dots,d_{m-1}]$ is
+a (well-formed) random-access list if
+\begin{enumerate}[label=(RA\arabic*),leftmargin=*]
+\item each $d_j$ is \hs{Zero}, or \hs{One t} with $t$ a perfect tree of depth $j$ with correct
+sizes;
+\item if $m>0$ then $d_{m-1}\ne{}$\hs{Zero} (no trailing zeros).
+\end{enumerate}
+For the proofs it helps to shift the weights: say that $[d_0,\dots,d_{m-1}]$ satisfies
+(RA)$_i$ if (RA2) holds and each $d_j$ is \hs{Zero} or \hs{One t} with $t$ perfect of depth $i+j$
+with correct sizes. Then (RA) is (RA)$_0$, and the tail of a non-empty list satisfying (RA)$_i$
+satisfies (RA)$_{i+1}$.
+\end{defn}
+
+\begin{defn}{Definition (abstraction function \texttt{fromRA}, \texttt{fromT})}
+Random-access lists are converted to standard lists by
+\begin{lstlisting}
+fromRA :: RAList a -> [a]
+fromRA = concatMap from
+  where from Zero    = []
+        from (One t) = fromT t
+
+fromT :: Tree a -> [a]
+fromT (Leaf x)       = [x]
+fromT (Node _ t1 t2) = fromT t1 ++ fromT t2
+\end{lstlisting}
+The book remarks that \hs{fromT} can be made more efficient \gapref{gap:fromt}.
+\end{defn}
+
+\begin{result}{Claim (representations are unique)}
+``We will not allow trailing zeros in random-access lists, so the representations are unique'':
+for each finite list $ws$ there is exactly one list of digits $xs$ satisfying (RA) with
+$\f{fromRA}\;xs=ws$. The book gives no argument \gapref{gap:binary}.
+\end{result}
+
+\begin{gap}[The binary-number correspondence]\label{gap:binary}
+Let
+\begin{lstlisting}
+bits :: RAList a -> [Bit]
+bits = map bit where bit Zero = 0; bit (One _) = 1
+
+val :: [Bit] -> Nat
+val = foldr (\b n -> b + 2 * n) 0
+\end{lstlisting}
+\begin{enumerate}[(a)]
+\item Prove: if $xs$ satisfies (RA)$_i$ then $\len{\f{fromRA}\;xs}=2^i\cdot\f{val}\,(\f{bits}\;xs)$.
+In particular, for (RA), the length of the represented list is the number that the digits denote.
+\item Prove that every $n\ge0$ is \hs{val bs} for exactly one list of bits $bs$ without a
+trailing $0$, and that for $n\ge1$ this $bs$ has $\floor{\log_2n}+1$ bits. So a random-access
+list of length $n\ge1$ has $\floor{\log_2n}+1$ digits and its last tree has depth
+$\floor{\log_2n}$.
+\item Prove uniqueness: if $xs$ and $xs'$ satisfy (RA) and $\f{fromRA}\;xs=\f{fromRA}\;xs'$ then
+$xs=xs'$. Use (a), (b) and Ex.~\ref{gap:perfect}(d). Where exactly is (RA2) needed? Give two
+different digit lists satisfying (RA1) that represent \lstinline|"a"|.
+\item Existence follows from Ex.~\ref{gap:tora}; say how.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Flattening a tree]\label{gap:fromt}
+(= Exercise 3.8) Estimate the running time of \hs{fromT} when applied to a perfect tree of size
+$2^p$, where \hs{fromT} was defined by
+\begin{lstlisting}
+fromT :: Tree a -> [a]
+fromT (Leaf x)       = [x]
+fromT (Node _ t1 t2) = fromT t1 ++ fromT t2
+\end{lstlisting}
+One way to reduce the running time is to introduce a function
+\begin{lstlisting}
+fromTs :: [Tree a] -> [a]
+\end{lstlisting}
+and define \lstinline|fromT t = fromTs [t]|. Give an efficient definition of \hs{fromTs}.
+Variations of this particular optimisation for flattening a tree will be used a number of times in
+the rest of the book.
+
+\smallskip\noindent Then: (a) write the recurrence for the first estimate and solve it, as a
+function of $p$ and as a function of $n=2^p$; (b) state the specification of \hs{fromTs} as an
+equation in terms of \hs{fromT} and \hs{concatMap}, and derive your definition from it by cases on
+the head of the list; (c) prove that your \hs{fromTs} takes $\Theta(2^p)$ steps on a singleton
+perfect tree, by counting how often each clause fires (Ex.~\ref{gap:perfect}(a)); (d) hence give
+the running time of \hs{fromRA} on a list of length $n$, before and after.
+\end{gap}
+
+\begin{defn}{Definition (\texttt{fetchRA}, \texttt{fetchT})}
+Lookup skips over whole trees:
+\begin{lstlisting}
+fetchRA :: Nat -> RAList a -> a
+fetchRA k (Zero : xs)  = fetchRA k xs
+fetchRA k (One t : xs) = if k < size t then fetchT k t else fetchRA (k - size t) xs
+
+fetchT :: Nat -> Tree a -> a
+fetchT 0 (Leaf x) = x
+fetchT k (Node n t1 t2) = if k < m then fetchT k t1 else fetchT (k - m) t2
+  where m = n `div` 2
+\end{lstlisting}
+\hs{fetchRA} skips over the trees whose elements have positions that are too small, subtracting
+the number of elements skipped. When it reaches the tree that holds the position, \hs{fetchT}
+descends to it, using the cached sizes to choose the left or right subtree.
+\end{defn}
+
+\begin{result}{Claim (\texttt{fetchRA} is correct)}
+If $xs$ is a random-access list representing a list of $n$ elements and $0\le k<n$, then
+\[
+\f{fetch}\;k\,(\f{fromRA}\;xs)=\f{fetchRA}\;k\;xs.
+\]
+The book states this without proof \gapref{gap:fetchra}.
+\end{result}
+
+\begin{gap}[Correctness of \texttt{fetchRA}]\label{gap:fetchra}
+\begin{enumerate}[(a)]
+\item Prove $\f{fetchT}\;k\;t=\f{fetch}\;k\,(\f{fromT}\;t)$ for every perfect tree $t$ with
+correct sizes and $0\le k<\f{size}\;t$, by induction on the depth of $t$. Use
+Ex.~\ref{gap:fetchlist}(b) and Ex.~\ref{gap:perfect}(c),(d).
+\item Prove $\f{fetchRA}\;k\;xs=\f{fetch}\;k\,(\f{fromRA}\;xs)$ for every $xs$ satisfying
+(RA)$_i$ and $0\le k<\len{\f{fromRA}\;xs}$, by induction on $xs$. Why is the statement for
+(RA)$_i$, and not just for (RA), the right induction hypothesis?
+\item Which parts of the invariant does the proof use: perfection, correct sizes, the depths
+$i+j$, (RA2)? Give a tree with correct sizes that is not perfect on which \hs{fetchT} returns the
+wrong element.
+\item What is \lstinline|fetchRA k xs| when $k\ge n$? (See Warm-up~\ref{wu:fetchra}.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Claim (running time of \texttt{fetchRA}), as printed}
+``\hs{fetchRA} takes $O(\log k)$ steps. To see this, suppose $2^p\le k<2^{p+1}$. The computation
+of \hs{fetchRA} skips over $p$ elements in $O(p)$ steps, and then searches a perfect binary tree
+of size $2^p$ in a further $O(p)$ steps.''
+\end{result}
+
+\begin{remark}[The claim is wrong as printed]
+The position $k$ need not lie in the tree at digit $p$: it lies in the first tree whose
+elements reach past position $k$, and that depends on the length $n$ of the list, not only on
+$k$. In the list for \lstinline|"abcd"|, digits $001$, position $0$ lies in the tree of size
+$4$. The correct statement, which is also the one the book uses at the start and the end of the
+section, is: \emph{\hs{fetchRA} takes $O(\log n)$ steps on a list of length $n$}. More precisely,
+if position $k$ lies in the tree at digit $j$, the computation makes $j+1$ calls of \hs{fetchRA}
+and $j+1$ calls of \hs{fetchT}, and $\floor{\log_2(k+1)}\le j\le\floor{\log_2n}$
+\gapref{gap:fetchtime}.
+\end{remark}
+
+\begin{gap}[Running time of \texttt{fetchRA}]\label{gap:fetchtime}
+Let $xs$ satisfy (RA), represent a list of length $n$, and let $0\le k<n$. Let $j$ be the index of
+the digit whose tree contains position $k$.
+\begin{enumerate}[(a)]
+\item Show that \lstinline|fetchRA k xs| makes exactly $j+1$ calls of \hs{fetchRA} and $j+1$ calls
+of \hs{fetchT}.
+\item Show $\floor{\log_2(k+1)}\le j\le\floor{\log_2n}$. \emph{Hint:} the trees at digits below
+$j$ hold at most $2^j-1$ elements in all.
+\item Show that both bounds are attained: the lower one for every $k$ when $n=2^q-1$, the upper
+one for $k=0$ when $n=2^q$. Conclude that \hs{fetchRA 0} takes $\Theta(\log n)$ steps on lists of
+length $2^q$, so ``$O(\log k)$'' is false, and that $O(\log n)$ is correct.
+\item Which step of the book's argument (quoted above) fails for $n=4$, $k=0$? Describe the
+lengths $n$ for which the conclusion $O(\log k)$ is nevertheless true for every $k\ge1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[An error message for \texttt{fetchRA}]\label{gap:fetcherr}
+(= Exercise 3.9) What change to the definition of \hs{fetchRA} is needed to produce a suitable
+error message when the index is too large?
+
+\smallskip\noindent Prove that with your change the message is produced for \emph{every} $k\ge n$
+on every random-access list of length $n$, and for no $k<n$. (The text asks for the message
+``if $n\le k$''.)
+\end{gap}
+
+\begin{defn}{Definition (the remaining operations)}
+Five more operations are supported:
+\begin{lstlisting}
+nullRA   :: RAList a -> Bool
+nilRA    :: RAList a
+consRA   :: a -> RAList a -> RAList a
+unconsRA :: RAList a -> (a, RAList a)
+updateRA :: Nat -> a -> RAList a -> RAList a
+\end{lstlisting}
+\hs{nullRA} tests whether a list is empty and \hs{nilRA} is the empty list. The book gives no
+code for them; since the empty list is represented by \hs{[]} and (RA2) forbids \hs{[Zero]}, they
+are \lstinline|nullRA = null| and \lstinline|nilRA = []|. \hs{updateRA} updates the element at a
+given position; its definition is left as an exercise \gapref{gap:update}.
+\end{defn}
+
+\begin{defn}{Definition (\texttt{consRA}, \texttt{consT})}
+The definition follows \hs{inc}:
+\begin{lstlisting}
+consRA :: a -> RAList a -> RAList a
+consRA x xs = consT (Leaf x) xs
+
+consT :: Tree a -> RAList a -> RAList a
+consT t1 []            = [One t1]
+consT t1 (Zero : xs)   = One t1 : xs
+consT t1 (One t2 : xs) = Zero : consT (node t1 t2) xs
+\end{lstlisting}
+(The book gives no type signatures for \hs{consRA}'s helper or for \hs{inc} and \hs{dec}.)
+\end{defn}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\ROne{0}{a} \RTwo{1.3}{b}{c} \RFour{3.2}{d}{e}{f}{g}
+\node at (5.5,-0.5) {$\xrightarrow{\ \f{consRA}\;\texttt{'z'}\ }$};
+\RZero{7} \RZero{8.1} \RZero{9.2} \REight{11.9}{z}{a}{b}{c}{d}{e}{f}{g}
+\end{tikzpicture}
+\caption{A carry through every digit: $111$ becomes $0001$. Three calls of \texttt{node} build
+the tree of size $8$ out of the new leaf and the three old trees, which are shared, not copied.}
+\label{fig:carry}
+\end{figure}
+
+\begin{result}{Claim (\texttt{consRA} is correct)}
+If $xs$ satisfies (RA) then so does \hs{consRA x xs}, and
+\[\f{fromRA}\,(\f{consRA}\;x\;xs)=x:\f{fromRA}\;xs.\]
+The book takes this as evident from the
+analogy with \hs{inc} \gapref{gap:const}.
+\end{result}
+
+\begin{gap}[\texttt{consT} and \texttt{inc}]\label{gap:const}
+Let $t$ be a perfect tree of depth $i$ with correct sizes, and let $xs$ satisfy (RA)$_i$. Prove by
+induction on $xs$:
+\begin{enumerate}[(a)]
+\item \hs{consT t xs} satisfies (RA)$_i$. Where is Ex.~\ref{gap:perfect}(b) used, and why is its
+hypothesis of equal sizes met? This is how ``perfection is guaranteed''.
+\item $\f{fromRA}\,(\f{consT}\;t\;xs)=\f{fromT}\;t\cat\f{fromRA}\;xs$.
+\item $\f{bits}\,(\f{consT}\;t\;xs)=\f{inc}\,(\f{bits}\;xs)$, with \hs{bits} as in
+Ex.~\ref{gap:binary}.
+\item Deduce the Claim. Deduce also from (b), (c) and Ex.~\ref{gap:binary}(a) that
+$\f{val}\,(\f{inc}\;bs)=\f{val}\;bs+1$ for lists of bits without trailing zeros, or prove that
+directly.
+\item Show that \hs{consRA x xs} makes $t+1$ calls of \hs{consT} and $t$ calls of \hs{node},
+where $t$ is the number of leading \hs{One}s of $xs$. Hence \hs{consRA} takes $O(\log n)$ steps,
+and $\Theta(\log n)$ when $n=2^q-1$.
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (\texttt{dec}, \texttt{unconsRA}, \texttt{unconsT})}
+\hs{dec} decrements a binary counter, and \hs{unconsRA} follows it:
+\begin{lstlisting}
+dec :: [Bit] -> [Bit]
+dec [1]    = []
+dec (1:ds) = 0 : ds
+dec (0:ds) = 1 : dec ds
+
+unconsRA :: RAList a -> (a, RAList a)
+unconsRA xs = (x, ys) where (Leaf x, ys) = unconsT xs
+
+unconsT :: RAList a -> (Tree a, RAList a)
+unconsT (One t : xs) = if null xs then (t, []) else (t, Zero : xs)
+unconsT (Zero : xs)  = (t1, One t2 : ys) where (Node _ t1 t2, ys) = unconsT xs
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (\texttt{unconsRA} is correct)}
+If $xs$ is a non-empty random-access list then $\f{unconsRA}\;xs=(x,ys)$, where $ys$ is a
+random-access list and $x:\f{fromRA}\;ys=\f{fromRA}\;xs$. In particular \hs{unconsT xs} always
+returns a \emph{leaf} as its first component when $xs$ is well formed.
+\end{result}
+
+\begin{outline}
+The book calls the code ``a little subtle'' and illustrates it on one example instead of a proof.
+Let \lstinline|tree "abcd"| stand for the perfect tree \hs{t} of size $4$ displayed above, and
+similarly for other strings.
+\begin{enumerate}[1.]
+\item By the second clause, \lstinline|unconsT [Zero, Zero, One (tree "abcd")]| is
+\begin{lstlisting}
+(t1, One t2 : ys) where (Node _ t1 t2, ys) = unconsT [Zero, One (tree "abcd")]
+\end{lstlisting}
+\item By the second clause again, the right-hand side is
+\begin{lstlisting}
+(t3, One t4 : zs) where (Node _ t3 t4, zs) = unconsT [One (tree "abcd")]
+\end{lstlisting}
+\item By the first clause,
+\begin{lstlisting}
+unconsT [One (tree "abcd")] = (tree "abcd", [])
+\end{lstlisting}
+\item So \lstinline|t3 = tree "ab"|, \lstinline|t4 = tree "cd"|, \lstinline|zs = []|; hence
+\lstinline|t1 = Leaf 'a'|, \lstinline|t2 = Leaf 'b'|, \lstinline|ys = [One (tree "cd")]|, and
+\begin{lstlisting}
+unconsT [Zero, Zero, One (tree "abcd")]
+  = (Leaf 'a', [One (Leaf 'b'), One (tree "cd")])
+\end{lstlisting}
+\end{enumerate}
+The general statement, and the reason the two pattern bindings \lstinline|(Node _ t1 t2, ys)| and
+\lstinline|(Leaf x, ys)| cannot fail, are \gapref{gap:unconst}.
+(In step 4 the book prints ``$ys=[\,]$''; that is the $zs$ of step 2. The $ys$ of step 1 is
+\lstinline|[One (tree "cd")]|, as the book's final line shows.)
+\end{outline}
+
+\begin{gap}[\texttt{unconsT} and \texttt{dec}]\label{gap:unconst}
+Let $xs$ be non-empty and satisfy (RA)$_i$. Prove by induction on $xs$ that
+$\f{unconsT}\;xs=(t,ys)$ where
+\begin{enumerate}[(a)]
+\item $t$ is a perfect tree of depth $i$ with correct sizes, and $ys$ satisfies (RA)$_i$;
+\item $\f{fromT}\;t\cat\f{fromRA}\;ys=\f{fromRA}\;xs$;
+\item $\f{bits}\;ys=\f{dec}\,(\f{bits}\;xs)$.
+\end{enumerate}
+Then:
+\begin{enumerate}[(a),resume]
+\item In the second clause, why does the pattern \lstinline|Node _ t1 t2| match the tree returned
+by the recursive call? Why does \lstinline|Leaf x| match in \hs{unconsRA}? Deduce the Claim.
+\item Where does the proof use (RA2)? What is \lstinline|unconsT [Zero]|, and what would go wrong
+later if the first clause returned \lstinline|(t, Zero : xs)| unconditionally?
+\item Prove that \hs{consRA} and \hs{unconsRA} are mutually inverse on random-access lists:
+\[\f{unconsRA}\,(\f{consRA}\;x\;xs)=(x,xs),\qquad
+\f{unconsRA}\;xs=(x,ys)\;\Rightarrow\;\f{consRA}\;x\;ys=xs.\] \emph{Hint:} uniqueness (Ex.~\ref{gap:binary}(c)) makes this short.
+\item Show that \hs{unconsRA xs} makes $t+1$ calls of \hs{unconsT}, where $t$ is the number of
+leading \hs{Zero}s of $xs$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[\texttt{headRA} and \texttt{tailRA}]\label{gap:headtail}
+(= Exercise 3.13) Define \hs{headRA} and \hs{tailRA}.
+
+\smallskip\noindent State and prove their abstraction equations from the Claim. Show that
+\hs{headRA} takes $\Theta(\log n)$ steps on a list of length $2^q$, even under lazy evaluation.
+\end{gap}
+
+\begin{gap}[\texttt{toRA}]\label{gap:tora}
+(= Exercise 3.10) Give a definition of the function \lstinline|toRA :: [a] -> RAList a| that
+converts a list into a random-access list.
+
+\smallskip\noindent Prove $\f{fromRA}\cdot\f{toRA}=\f{id}$ on finite lists and that \hs{toRA xs}
+satisfies (RA). Deduce $\f{toRA}\cdot\f{fromRA}=\f{id}$ on random-access lists from uniqueness.
+Show that your \hs{toRA} takes $\Theta(n)$ steps (Ex.~\ref{gap:ratime}(a)).
+\emph{Check:} \hs{toRA} of \lstinline|"abcdef"| is the left list of Figure~\ref{fig:six}.
+\end{gap}
+
+\begin{gap}[\texttt{updateRA}]\label{gap:update}
+(= Exercise 3.11) Give a definition of \hs{updateRA}.
+
+\smallskip\noindent The book says the definition is ``similar to that of \hs{fetchRA}''; follow
+that shape, with a helper on trees. Then, with \hs{update} from Ex.~\ref{gap:fetchlist}(c):
+(a) prove $\f{fromRA}\,(\f{updateRA}\;k\;x\;xs)=\f{update}\;k\;x\,(\f{fromRA}\;xs)$ for
+$0\le k<n$; (b) prove that \hs{updateRA} maintains (RA), including the cached sizes;
+(c) show that it takes $O(\log n)$ steps and builds $O(\log n)$ new constructors, the rest of
+the structure being shared with the argument (Warm-up~\ref{wu:update}); (d) say what your
+definition does when $k\ge n$. \emph{Check:}
+\lstinline|fromRA (updateRA 3 'X' (toRA "abcdef")) = "abcXef"|.
+\end{gap}
+
+\begin{gap}[A sequence of updates]\label{gap:updates}
+(= Exercise 3.12) Following on from the previous exercise, give a one-line definition of a
+function
+\begin{lstlisting}
+(//) :: RAList a -> [(Nat, a)] -> RAList a
+\end{lstlisting}
+so that \hs{xs // kxs} is the result of carrying out a sequence of updates \hs{kxs} on a
+random-access list \hs{xs}. The updates should be applied from left to right. Hint: both \hs{flip}
+and the standard Haskell function
+\begin{lstlisting}
+uncurry :: (a -> b -> c) -> (a, b) -> c
+uncurry f (x, y) = f x y
+\end{lstlisting}
+will be useful.
+
+\smallskip\noindent\emph{Check:}
+\lstinline|fromRA (toRA [0..3] // [(1,7),(2,3),(3,4),(2,8)]) = [0,7,8,4]|. Then give the running
+time for $m$ updates on a list of length $n$. The book's answer says $\Theta(m\log n)$. Show that
+$O(m\log n)$ is right and that $\Theta$ is not, by exhibiting $n$ and $m$ updates that take
+$\Theta(m)$ steps in all. (This operator clashes with \hs{Data.Array}'s \hs{(//)} of
+Section~\ref{sec:arr}; hide one of them if you load both.)
+\end{gap}
+
+\begin{result}{Claim (running times of \texttt{consRA} and \texttt{unconsRA})}
+A sequence of $n$ cons operations, or of $n$ uncons operations, takes $O(n)$ steps, so considered
+separately they take amortised constant time. When they are mixed, the best one can say is that
+each takes $O(\log n)$ steps. Lookup and update also take $O(\log n)$ steps.
+\end{result}
+
+\begin{outline}
+For cons the book appeals to the analysis of \hs{inc} in \S2.4. For uncons it says ``as we have
+seen in the previous chapter'', but Chapter~2 analyses only \hs{inc}; the argument for \hs{dec}
+has to be supplied. The book also says ``$n$ uncons operations, on an initially empty list'',
+which cannot be meant literally: read ``$n$ uncons operations on a list of length $n$''. The
+statement about mixed sequences is asserted. All of this is \gapref{gap:ratime}.
+\end{outline}
+
+\begin{gap}[Amortised analysis of \texttt{consRA} and \texttt{unconsRA}]\label{gap:ratime}
+Charge one unit per call of \hs{consT} or \hs{unconsT} (Ex.~\ref{gap:const}(e),
+\ref{gap:unconst}(g)).
+\begin{enumerate}[(a)]
+\item \emph{Cons only.} With $S(xs)$ the number of \hs{One} digits, show (3.1) with $A=2$ for
+\hs{consRA}. Conclude that $n$ cons operations starting from a list of length $N$ cost at most
+$2n+\floor{\log_2N}+1$ units ($2n$ if $N=0$).
+\item \emph{Uncons only.} Find a size function for which (3.1) holds with $A=2$ for \hs{unconsRA}.
+Check both cases of the first clause of \hs{unconsT}. Conclude that $n$ uncons operations starting
+from a list of length $N\ge n$ cost at most $2n+\floor{\log_2N}$ units, hence $O(n)$ when $N=n$.
+\item Show that the hypothesis $N=n$ (or $N=O(2^n)$) in (b) cannot be dropped: a single uncons
+on a list of length $2^q$ costs $q+1$.
+\item \emph{Mixed.} Starting from a list of length $2^q-1$, alternate \hs{consRA} and
+\hs{tailRA}. Show that every operation costs $q+1$ units. Conclude that there are no $S$ and
+constant $A$ satisfying (3.1) for both operations at once.
+\item Show that each of \hs{consRA}, \hs{unconsRA}, \hs{fetchRA}, \hs{updateRA} takes $O(\log n)$
+steps in the worst case, from Ex.~\ref{gap:binary}(b).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Arrays (\S3.3)}\label{sec:arr}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:array}
+Let \lstinline|a = array (1,3) [(3,'c'),(1,'a'),(2,'b')]|. Give \lstinline|a ! 2|,
+\hs{bounds a}, \hs{elems a} and \hs{assocs a}. Give \lstinline|listArray (0,4) "hello" ! 1| and
+\lstinline|elems (listArray (1,3) [10,20,30,40])|.
+\end{warmup}
+\begin{warmup}\label{wu:range}
+Evaluate:
+\begin{lstlisting}
+range (2,5)
+range ('a','d')
+range ((0,0),(1,2))
+listArray ((0,0),(1,1)) "abcd" ! (1,0)
+\end{lstlisting}
+\end{warmup}
+\begin{warmup}\label{wu:accum}
+Evaluate, as association lists in index order:
+\begin{enumerate}[(i)]
+\item \lstinline|accumArray (+) 0 (0,3) [(0,5),(3,1),(0,2),(3,3),(1,7)]|
+\item \lstinline|accumArray (flip (:)) [] (1,3) [(1,'a'),(2,'b'),(1,'c'),(3,'d'),(1,'e')]|
+\item \lstinline|accumArray (-) 10 (0,1) [(0,1),(0,2),(1,3)]|
+\item \lstinline|accumArray (\_ v -> v) 0 (0,2) [(1,5),(1,6)]|
+\item \lstinline|accumArray max 0 (1,3) [(1,4),(3,2),(1,9),(3,1)]|
+\item \lstinline|accumArray (+) 0 (0,2) [(3,1)]|
+\end{enumerate}
+\end{warmup}
+\begin{warmup}\label{wu:sort}
+Run \lstinline|sort 5 [3,1,4,1,5,2,3]| (the \hs{sort} of this section): give the array \hs{a},
+then the result.
+\end{warmup}
+\begin{warmup}\label{wu:upd}
+Give \lstinline|elems (listArray (0,3) "abcd" // [(1,'x'),(3,'y')])|. For $n=4$, how many array
+cells are written by \lstinline|foldl update (array (1,n) []) (zip [1..n] xs)|, and how many by
+\lstinline|array (1,n) (zip [1..n] xs)|?
+\end{warmup}
+\begin{warmup}\label{wu:fib}
+Give \hs{elems a} for
+\begin{lstlisting}
+a :: Array Int Integer
+a = listArray (0,6) [if i < 2 then toInteger i else a ! (i-1) + a ! (i-2)
+                    | i <- [0..6]]
+\end{lstlisting}
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (persistent, immutable, monolithic)}
+In functional programming data structures are \emph{persistent}: any named structure may be
+referred to later in the computation, so it has to continue to exist. An update of an array, even
+at one index, therefore has to make a new copy of the whole array. Arrays that can only be copied
+and not changed are \emph{immutable}. \emph{Wholesale} or \emph{monolithic} operations change
+many entries in one go and copy the array only once. (Procedural array updates are
+\emph{destructive}: the old array is lost. Mutable arrays can be had in Haskell inside a suitable
+monad; the book does not introduce monads.)
+\end{defn}
+
+\begin{defn}{Definition (\texttt{Array}, \texttt{array}, \texttt{listArray})}
+From the library \hs{Data.Array}. The type \hs{Array i e} consists of arrays with indices of type
+\hs{i} and elements of type \hs{e}. The basic constructor is
+\begin{lstlisting}
+array :: Ix i => (i, i) -> [(i, e)] -> Array i e
+\end{lstlisting}
+The class \hs{Ix} restricts the index type to types that can be mapped to a contiguous range of
+values, usually integers or characters. The first argument is a pair of bounds, the lowest and
+highest indices; the second is an association list of index--value pairs. A variant takes just
+the list of elements:
+\begin{lstlisting}
+listArray :: Ix i => (i, i) -> [e] -> Array i e
+listArray (l, r) xs = array (l, r) (zip [l .. r] xs)
+\end{lstlisting}
+\end{defn}
+
+\begin{remark}[Facts about the library that the book leaves out]
+(1) The book's equation for \hs{listArray} needs \hs{Enum i} for \lstinline|[l .. r]|; the
+library uses \lstinline|range (l, r)|, which also works for tuples of indices
+(Warm-up~\ref{wu:range}). Read the equation as a specification for integer and character indices.
+(2) By the Haskell report, an index of the bounds that is missing from the association list has
+an undefined element (the array itself is defined); an index that occurs twice has an undefined
+element too, though GHC takes the last association; an index outside the bounds makes the array
+undefined. (3) \hs{array} and \hs{listArray} are not strict in the elements, which is what makes
+recursive definitions such as Warm-up~\ref{wu:fib} legitimate. \hs{accumArray} is strict in each
+result of the accumulating function, so accumulated arrays should not in general be recursive.
+These are statements about \hs{Data.Array}, taken from its documentation, not from the book.
+\end{remark}
+
+\begin{result}{Claim (cost of \texttt{array})}
+Building an array with \hs{array} takes linear time in the length of the association list and
+the size of the array: $\Theta(m+n)$ for $m$ associations and $n$ indices. This is a property of
+the library's implementation, which the book states and does not derive.
+\end{result}
+
+\begin{defn}{Definition (\texttt{accumArray})}
+A third way of building arrays:
+\begin{lstlisting}
+accumArray :: Ix i => (e -> v -> e) -> e -> (i, i) -> [(i, v)] -> Array i e
+\end{lstlisting}
+The arguments are: an accumulating function that turns an array entry and a new value into a new
+entry; an initial entry for each index; a pair of bounds; an association list of index--value
+pairs. The result of \lstinline|accumArray f e (l, r) ivs| is the array with bounds $(l,r)$ and
+initial entries $e$ everywhere, built by processing \hs{ivs} from left to right, combining old
+entries and values into new entries with $f$. In symbols,
+\begin{lstlisting}
+accumArray f e (l, r) ivs =
+  array (l, r) [(j, foldl f e [v | (i, v) <- ivs, i == j]) | j <- [l .. r]]
+\end{lstlisting}
+\emph{provided} every index in \hs{ivs} lies in the range $(l,r)$. If not, the left-hand side is
+an error while the right-hand side is not.
+\end{defn}
+
+\begin{result}{Claim (cost of \texttt{accumArray})}
+``The process takes linear time in the length of the association list, assuming that the
+accumulating function take constant time.'' The size of the array has to be counted as well:
+the cost is $\Theta(m+n)$ for $m$ associations and $n$ indices, as the book itself assumes when it
+times \hs{sort} below. Again this is a property of the implementation; executing the displayed
+specification literally is slower \gapref{gap:accum}.
+\end{result}
+
+\begin{defn}{Examples (\texttt{accumArray})}
+The book's two examples:
+\begin{lstlisting}
+accumArray (+) 0 (1,3) [(1,20),(2,30),(1,40),(2,50)]
+  = array (1,3) [(1,60),(2,80),(3,0)]
+
+accumArray (flip (:)) [] ('A','C') [('A',"Apple"),('A',"Apricot")]
+  = array ('A','C') [('A',["Apricot","Apple"]),('B',[]),('C',[])]
+\end{lstlisting}
+\end{defn}
+
+\begin{gap}[\texttt{accumArray}: left to right, and its cost]\label{gap:accum}
+Work from the displayed specification, with all indices in range. Write
+$a=\f{accumArray}\;f\;e\;(l,r)\;ivs$.
+\begin{enumerate}[(a)]
+\item Verify both examples from the specification, writing out the list comprehension for each
+index.
+\item Show that $\f{accumArray}\;f\;e\;(l,r)\;[\,]$ has entry $e$ at every index, and that
+\[\f{accumArray}\;f\;e\;(l,r)\;(ivs\cat[(i,v)])\]
+agrees with $a$ at every index except $i$, where its entry is $f\,(a\mathbin{!}i)\,v$. Which law of \hs{foldl} from ``Standing assumptions'' do you
+use? This is the precise content of ``processing from left to right''.
+\item Deduce
+\[a=\f{foldl}\;\f{step}\;(\f{accumArray}\;f\;e\;(l,r)\;[\,])\;ivs\]
+where \lstinline|step b (i, v) = b // [(i, f (b ! i) v)]|, with \hs{(//)} as specified later in
+this section. What does this expression cost if it is executed as written?
+\item How many steps does the right-hand side of the specification take if executed as written,
+for $m$ associations and $n$ indices?
+\item Give the running time of \lstinline|accumArray (+) 0 (0, n) []| and compare with ``linear
+in the length of the association list''.
+\item Give \hs{ivs} for which the left-hand side of the specification is an error and the
+right-hand side is a perfectly good array.
+\item Show that \lstinline|accumArray (\_ v -> v) e (l, r) ivs| agrees with
+\lstinline|array (l, r) ivs| at every index that occurs exactly once in \hs{ivs}. Where do they
+differ?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (\texttt{sort} by counting)}
+For a list of $n$ natural numbers, all in the range $(0,m)$:
+\begin{lstlisting}
+sort :: Nat -> [Nat] -> [Nat]
+sort m xs = concatMap copy (assocs a)
+  where a = accumArray (+) 0 (0, m) (zip xs (repeat 1))
+        copy (x, k) = replicate k x
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (counting sort)}
+\hs{sort m xs} sorts \hs{xs} in $\Theta(m+n)$ steps. The book states the running time and takes
+correctness as evident \gapref{gap:csort}.
+\end{result}
+
+\begin{gap}[Counting sort]\label{gap:csort}
+\begin{enumerate}[(a)]
+\item From the specification of \hs{accumArray}, show that $a\mathbin{!}j$ is the number of
+occurrences of $j$ in \hs{xs}. Why is \lstinline|zip xs (repeat 1)| finite?
+\item Deduce that \hs{sort m xs} is in ascending order and is a permutation of \hs{xs}.
+\item Account for the $\Theta(m+n)$: give the cost of \hs{zip}, of \hs{accumArray}, of
+\hs{assocs} and of the \hs{concatMap}. Why is the last one $\Theta(m+n)$ and not $\Theta(n)$ or
+$\Theta(mn)$?
+\item Sorting by comparisons needs $\Omega(n\log n)$ comparisons. Why is there no contradiction?
+For which $m$, as a function of $n$, is \hs{sort} linear in $n$?
+\item What happens if some element of \hs{xs} exceeds $m$?
+\item \emph{Beyond the book.} Use \lstinline|accumArray (flip (:)) []| to write
+\begin{lstlisting}
+sortOnKey :: Nat -> (a -> Nat) -> [a] -> [a]
+\end{lstlisting}
+that sorts records by a key in the range
+$(0,m)$ in $\Theta(m+n)$ steps and is \emph{stable} (records with equal keys keep their order).
+Where does the second example above tell you that a \hs{reverse} is needed?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (\texttt{assocs}, \texttt{elems}, lookup, \texttt{bounds}, \texttt{range})}
+Converting back to lists:
+\begin{lstlisting}
+assocs :: Ix i => Array i e -> [(i, e)]
+elems  :: Ix i => Array i e -> [e]
+elems = map snd . assocs
+\end{lstlisting}
+\hs{assocs} returns the list of index--value pairs in index order, and \hs{elems} the list of
+elements in index order. \hs{elems} is the \emph{abstraction function} from arrays back to
+standard lists. \hs{(!)} is the lookup function, \hs{bounds} returns the bounds of an array, and
+\hs{range} enumerates the indices between a lower and an upper bound:
+\begin{lstlisting}
+assocs xa = [(i, xa ! i) | i <- range (bounds xa)]
+\end{lstlisting}
+\end{defn}
+
+\begin{result}{Claim (lookup is constant time)}
+\hs{(!)} takes constant time. Hence \hs{assocs} as defined above takes time proportional to the
+size of the array. The first statement is a property of the implementation; the second follows
+from it \gapref{gap:arr}.
+\end{result}
+
+\begin{gap}[Arrays as lists]\label{gap:arr}
+Take arrays with bounds $(0,n-1)$.
+\begin{enumerate}[(a)]
+\item From the equations for \hs{listArray}, \hs{assocs} and \hs{elems}, prove
+$\f{elems}\,(\f{listArray}\;(0,n-1)\;xs)=xs$ when $\len{xs}=n$. What do the equations give when
+$\len{xs}>n$, and when $\len{xs}<n$? You may use: $\f{array}\;b\;ivs\mathbin{!}i=v$ when $(i,v)$
+is the only association for $i$ in $ivs$.
+\item Prove $\f{fetch}\;k\cdot\f{elems}=(\mathbin{!}\,k)$ for $0\le k<n$. This is the
+abstraction equation for lookup; compare it with the one for \hs{fetchRA}.
+\item Show that \hs{assocs} and \hs{elems} take $\Theta(n)$ steps, given the Claim.
+\item Why does the book's equation for \hs{listArray} not make sense for the array of
+Warm-up~\ref{wu:range}, whose bounds are \lstinline|((0,0),(1,1))|, and what does the library do instead?
+\end{enumerate}
+\end{gap}
+
+\begin{defn}{Definition (update, \texttt{(//)})}
+The update function has type
+\begin{lstlisting}
+(//) :: Ix i => Array i e -> [(i, e)] -> Array i e
+\end{lstlisting}
+\hs{xa // ies} is the array \hs{xa} updated with the associations in \hs{ies}: it has the bounds
+of \hs{xa}, the entry $v$ at each index $i$ with $(i,v)$ in \hs{ies}, and the entry of \hs{xa}
+elsewhere. (Take the indices in \hs{ies} to be distinct.)
+\end{defn}
+
+\begin{result}{Claim (update is linear in the size of the array)}
+An update takes linear time in the size of the array, even for one association. For example,
+with $\len{xs}=n$,
+\begin{lstlisting}
+foldl update (array (1,n) []) (zip [1..n] xs)
+  where update xa (i, x) = xa // [(i, x)]
+\end{lstlisting}
+builds an array in $\Theta(n^2)$ steps, while the equivalent expression
+\begin{lstlisting}
+array (1,n) (zip [1..n] xs)
+\end{lstlisting}
+takes $\Theta(n)$ steps. In summary: indexing and wholesale operations are efficient for arrays,
+individual updates are not.
+\end{result}
+
+\begin{outline}
+The linear cost of \hs{(//)} is the cost of copying, by the discussion of persistence. The
+$\Theta(n^2)$ and the word ``equivalent'' are asserted \gapref{gap:upd}.
+\end{outline}
+
+\begin{gap}[Single updates against wholesale ones]\label{gap:upd}
+\begin{enumerate}[(a)]
+\item Show that the first expression takes $\Theta(n^2)$ steps and the second $\Theta(n)$, from
+the Claims of this section.
+\item Prove that the two expressions denote the same array. \emph{Hint:} show by induction on
+$j$ that after the first $j$ updates the entry at index $i\le j$ is the $i$th element of \hs{xs},
+using the specification of \hs{(//)} and the law for \hs{foldl} on $ies\cat[ie]$.
+\item Give a third expression, with one use of \hs{(//)}, that builds the same array from
+\lstinline|array (1,n) []| in $\Theta(n)$ steps. State the cost of \hs{xa // ies} for $m$
+associations and an array of size $n$.
+\item For $m$ single updates of a sequence of length $n$, each followed by one lookup, compare
+the total cost for a standard list, a random-access list and an array. For which is a
+\emph{batch} of $m$ updates cheaper than $m$ single ones?
+\item State the abstraction equation for a single update on arrays with bounds $(0,n-1)$, in
+terms of \hs{elems} and \hs{update} of Ex.~\ref{gap:fetchlist}(c), and prove it from the
+specification of \hs{(//)}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A table of factorials]\label{gap:fact}
+(= Exercise 3.14) Suppose you want to define an array \hs{fa} with bounds $(0,n)$ whose $k$th
+entry is $k!$, the factorial of $k$. Complete the definition
+\begin{lstlisting}
+fa = listArray (0, n) ????
+\end{lstlisting}
+in two different ways, one using \hs{scanl} and one not. (Hint: for the second definition use the
+fact that \lstinline|fa ! i = i * fa ! (i - 1)|.)
+
+\smallskip\noindent\emph{Check:} for $n=5$, \lstinline|elems fa = [1,1,2,6,24,120]|. Then: (a)
+check that each of your lists has exactly $n+1$ elements; (b) explain why the second definition
+is not circular nonsense, and which property of \hs{listArray} it relies on (see the Remark on
+the library); (c) show that both take $\Theta(n)$ multiplications; (d) what would the second
+definition cost if \hs{fa} were a list and \hs{!} were \hs{!!}?
+\end{gap}
+
+\begin{gap}[\texttt{accumArray} from \texttt{accum}]\label{gap:accumfn}
+(= Exercise 3.15) There is another function \hs{accum} in \hs{Data.Array} with the type
+\begin{lstlisting}
+accum :: Ix i => (e -> v -> e) -> Array i e -> [(i, v)] -> Array i e
+\end{lstlisting}
+This function takes an accumulating function, an array, and an association list. It computes new
+array entries by combining elements from the association list with the accumulating function.
+More precisely,
+\begin{lstlisting}
+(accum f a ivs) ! j = foldl f (a ! j) [v | (i, v) <- ivs, i == j]
+\end{lstlisting}
+Define \hs{accumArray} in terms of \hs{accum}.
+
+\smallskip\noindent Prove from the two specifications that your definition is right. Conversely,
+can \hs{accum} be defined in terms of \hs{accumArray}? Express \hs{xa // ies}, for distinct
+indices, with \hs{accum}.
+\end{gap}
+
+\begin{gap}[Summary table]\label{gap:table}
+Fill in the table with the best bound established in this chapter for a sequence of length $n$:
+worst case unless you mark it ``amortised''. For every entry cite the claim or exercise that
+proves it. \hs{update k} means replacing the element at position $k$.
+\begin{center}
+\begin{tabular}{l|cccc}
+ & standard list & symmetric list & random-access list & array\\ \hline
+\hs{cons}, \hs{head}, \hs{tail} &&&&\\
+\hs{snoc}, \hs{last}, \hs{init} &&&&\\
+\hs{fetch k} &&&&\\
+\hs{update k} &&&&\\
+build from a list of length $n$ &&&&\\
+\end{tabular}
+\end{center}
+For the entries the chapter does not address (for instance \hs{fetch} on a symmetric list, or
+\hs{snoc} on a random-access list or an array), give the cost of the obvious implementation
+through the abstraction function.
+\end{gap}
+
+%======================================================================
+\section{Chapter notes (\S3.4)}\label{sec:notes}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:onetwo}
+A number can also be written with digits $1$ and $2$ in place of $0$ and $1$, still with digit
+$i$ weighing $2^i$ and least significant digit first: $[d_0,d_1,\dots]$ denotes
+$\sum_i d_i2^i$ with each $d_i\in\{1,2\}$. Write $1,2,\dots,10$ in this notation.
+\end{warmup}
+\end{warmups}
+
+The notes attribute the pair-of-lists model of a symmetric list (a \emph{double-ended queue} or
+\emph{deque}) to Gries and to Hood and Melville, by way of Okasaki's book; the representation
+invariant (SL) is Hoogerwoord's. Random-access lists (\emph{one-sided flexible arrays}) are in
+Chapter~9 of Okasaki. The monolithic array operations of \hs{Data.Array} were proposed by
+Wadler. The Haskell Platform has further array libraries: unboxed, mutable and storable arrays.
+
+\begin{result}{Claim (a constant-time \texttt{headRA})}
+Okasaki's Chapter~9 presents other number representations, including binary numbers built from
+the digits $1$ and $2$ in place of $0$ and $1$. With such a representation \hs{headRA} can be
+implemented to run in $O(1)$ worst-case time. The book states this and gives no details
+\gapref{gap:onetwo}.
+\end{result}
+
+\begin{gap}[Digits $1$ and $2$]\label{gap:onetwo}
+\emph{Beyond the book; it makes the Claim concrete.}
+\begin{enumerate}[(a)]
+\item Prove that every $n\ge0$ has exactly one representation $\sum_id_i2^i$ with all
+$d_i\in\{1,2\}$ (the empty sequence for $n=0$). \emph{Hint:} $d_0$ is forced by the parity of
+$n$.
+\item Write \hs{inc} for this notation and prove $\f{val}\,(\f{inc}\;ds)=\f{val}\;ds+1$.
+\item With the types
+\begin{lstlisting}
+data Digit a = One (Tree a) | Two (Tree a) (Tree a)
+type RAList a = [Digit a]
+\end{lstlisting}
+state the invariant, and define \hs{fromRA}, \hs{consRA}
+and \hs{headRA}. Why is \hs{headRA} now $O(1)$ in the worst case, where the \hs{headRA} of
+Ex.~\ref{gap:headtail} is $\Theta(\log n)$ on lists of length $2^q$?
+\item Is \hs{fetchRA} still $O(\log n)$? How many digits does a list of length $n$ have?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Mastery check]\label{gap:mastery}
+With the notes closed:
+\begin{enumerate}[(a)]
+\item Write the type, the abstraction function, the invariant and all six operations of symmetric
+lists, with \hs{nilSL}. Prove that \hs{tailSL} maintains the invariant and satisfies its equation.
+State the size function and verify (3.1) for the reorganising clause.
+\item Write the types, the invariant and \hs{fromRA}, \hs{fetchRA}, \hs{consRA}, \hs{unconsRA},
+\hs{updateRA} for random-access lists. Prove that \hs{consT} preserves the invariant and
+corresponds to \hs{inc}. Give a sequence of operations showing that cons and uncons mixed are not
+amortised $O(1)$.
+\item State the specification of \hs{accumArray}, write counting sort with it, and derive its
+running time. Explain in two sentences why $n$ single updates of an array cost $\Theta(n^2)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 3 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter asserts these without proof; apart from the cross-references given, they need no gap
+exercise here.
+\begin{itemize}
+\item The facts under ``Standing assumptions'': the list laws, the size method and the analysis
+of \hs{inc} (\S2.4), the quadratic cost of $\f{length}\cdot\f{inits}$ (\S2.3), the fusion laws
+(\S1.4 and book Exercises 1.12, 1.18).
+\item The running times of the \hs{Data.Array} primitives: \hs{array} and \hs{accumArray} linear
+in the association list and the size of the array, \hs{(!)} constant, \hs{(//)} linear in the
+size of the array. These are properties of the library's implementation by contiguous blocks of
+memory, which the book does not describe. Everything else in \S3.3 is derived from them
+(Ex.~\ref{gap:accum}, \ref{gap:csort}, \ref{gap:arr}, \ref{gap:upd}).
+\item That \hs{Data.List} defines \hs{inits} ``in all essential details'' as definition (iii),
+and that \hs{Data.Sequence}, based on 2-3 finger trees, supports all the symmetric-list
+operations efficiently.
+\item That mutable arrays can be had by encapsulating the operations in a suitable monad.
+\item That a representation with digits $1$ and $2$ gives a worst-case $O(1)$ \hs{headRA}
+(Okasaki, Chapter~9); Ex.~\ref{gap:onetwo} sketches it.
+\item That variations of the \hs{fromTs} optimisation of book Exercise~3.8 ``will be used a number of
+times in the rest of the book'', and that binary search trees, heaps and queues are postponed to
+the chapters whose algorithms need them.
+\item That $n$ uncons operations take $O(n)$ steps is said to have been ``seen in the previous
+chapter''. Chapter~2 treats only \hs{inc}; the argument for \hs{dec} is Ex.~\ref{gap:ratime}(b).
+\item The attributions in \S3.4.
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+Each of these was checked against the page image and verified by hand; the first was also
+confirmed by counting calls in a transcription of the book's code.
+
+\begin{enumerate}[1.]
+\item \textbf{p.~49, running time of \hs{fetchRA}.} ``\hs{fetchRA} takes $O(\log k)$ steps \dots\
+suppose $2^p\le k<2^{p+1}$. The computation of \hs{fetchRA} skips over $p$ elements in $O(p)$
+steps, and then searches a perfect binary tree of size $2^p$.'' This is false. Position $k$ is not
+in general in the tree at digit $p$. For a list of length $n=2^q$ the digits are $q$ \hs{Zero}s
+and one tree of size $2^q$, and \hs{fetchRA 0} makes $q+1$ calls of \hs{fetchRA} and $q+1$ of
+\hs{fetchT}: $\Theta(\log n)$ steps for $k=0$. (For $n=1024$, $k=0$: $11+11=22$ calls; for
+$n=1023$, $k=0$: $1+1$.) \emph{Fix:} ``$O(\log n)$ steps, where $n$ is the length of the list'',
+which is what pp.~47 and 51 say. The quantity $\floor{\log_2(k+1)}$ is a \emph{lower} bound on
+the index of the digit reached, attained when all lower digits are \hs{One}
+(Ex.~\ref{gap:fetchtime}).
+\item \textbf{p.~51, ``$n$ uncons operations, on an initially empty list''.} No uncons can be
+applied to an empty list, so the phrase ``a sequence of $n$ cons operations, or $n$ uncons
+operations, on an initially empty list takes $O(n)$ steps'' is wrong for uncons as it stands.
+\emph{Fix:} ``$n$ uncons operations on a list of length $n$''. The starting length matters: one
+uncons on a list of length $2^q$ costs $q+1$ calls, so $n$ uncons operations from length $N$ cost
+$O(n+\log N)$, not $O(n)$ (Ex.~\ref{gap:ratime}(b),(c)). The same sentence says this was ``seen
+in the previous chapter'', which analyses only \hs{inc}.
+\item \textbf{p.~54, book Exercise 3.5.} The equation
+$\f{dropWhile}\cdot\f{fromSL}=\f{fromSL}\cdot\f{dropWhileSL}$ is ill-typed: \hs{dropWhile} takes
+a predicate first, so $\f{dropWhile}\cdot\f{fromSL}$ would apply \hs{fromSL} to the predicate.
+The book's own answer defines \hs{dropWhileSL p xs}. \emph{Fix:}
+$\f{dropWhile}\;p\cdot\f{fromSL}=\f{fromSL}\cdot\f{dropWhileSL}\;p$ (Ex.~\ref{gap:dropwhile}).
+\item \textbf{p.~58, the book's Answer 3.14.} The second definition ends in
+``\lstinline!| i <- [1 .. 10]!''. For bounds $(0,n)$ the list must have $n+1$ elements, so the
+generator has to be \lstinline|i <- [1 .. n]|; as printed the definition is right only for
+$n\le10$ (for $n<10$ the surplus elements are ignored, and for $n>10$ the entries beyond index
+$10$ are undefined).
+\end{enumerate}
+
+\noindent\emph{Imprecise statements}, harmless once noticed:
+\begin{enumerate}[1.,resume]
+\item p.~46: in the exceptional case of \hs{tailSL}, ``$S$ has the value $k-1$ before the
+operation''. For $k=0$ (the symmetric list \lstinline|([x],[])|) the value is $1=\len{k-1}$.
+Charging ``$k$ units'' also gives the operation cost $0$ when $k=0$. Inequality (3.1) holds
+anyway (Ex.~\ref{gap:amort}(c), \ref{gap:honest}(a)).
+\item p.~45: \hs{tailSL} splits \hs{ys} ``into two equal halves''; the parts have lengths
+$\floor{k/2}$ and $\ceil{k/2}$.
+\item p.~52: \hs{accumArray} ``takes linear time in the length of the association list''. The
+size of the array must be added, as for \hs{array} on the same page and as the $\Theta(m+n)$ for
+\hs{sort} presupposes (Ex.~\ref{gap:accum}(e)).
+\item p.~52: the equation for \hs{listArray} uses \lstinline|[l .. r]|, which needs \hs{Enum} and
+fails for tuple indices; the library uses \hs{range}.
+\item p.~58, the book's Answer 3.12: ``the running time of \hs{//} is $\Theta(m\log n)$''. It is
+$O(m\log n)$; with $n=2^q-1$ and every update at position $0$ the first digit is a \hs{Leaf} and
+the $m$ updates take $\Theta(m)$ steps (Ex.~\ref{gap:updates}).
+\item p.~51: in the worked example of \hs{unconsT} the text says ``$ys=[\,]$'' where the list
+that is empty is $zs$; the final line of the example is right.
+\end{enumerate}
+
+%======================================================================
+\section*{Index: book exercises and gap exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}\small
+\begin{tabular}{lll}
+\textbf{Book exercise} & \textbf{Here} & \textbf{Fills the gap} \\ \hline
+3.1 & Ex.~\ref{gap:reps} & non-injectivity of \hs{fromSL} \\
+3.2 & Ex.~\ref{gap:nil} & \hs{nilSL}, \hs{nullSL}, \hs{singleSL}, \hs{lengthSL} ``left as exercises'' \\
+3.3 & Ex.~\ref{gap:cons} & \hs{consSL}, \hs{headSL} ``entirely dual'' \\
+3.4 & Ex.~\ref{gap:init} & \hs{initSL} ``entirely dual'' \\
+3.5 & Ex.~\ref{gap:dropwhile} & (statement corrected) \\
+3.6 & Ex.~\ref{gap:initssl} & \hs{inits} on symmetric lists \\
+3.7 & Ex.~\ref{gap:initsonline} & ``another definition of \hs{inits}'' \\
+3.8 & Ex.~\ref{gap:fromt} & ``possible to make \hs{fromT} more efficient'' \\
+3.9 & Ex.~\ref{gap:fetcherr} & ``index too large'' message \\
+3.10 & Ex.~\ref{gap:tora} & existence of representations \\
+3.11 & Ex.~\ref{gap:update} & \hs{updateRA} ``left as an exercise'' \\
+3.12 & Ex.~\ref{gap:updates} & sequences of updates \\
+3.13 & Ex.~\ref{gap:headtail} & \hs{headRA}, \hs{tailRA} ``see the exercises'' \\
+3.14 & Ex.~\ref{gap:fact} & recursive arrays \\
+3.15 & Ex.~\ref{gap:accumfn} & \hs{accum} \\
+\end{tabular}
+\end{center}
+
+\noindent Gap exercises that are not book exercises, by what they supply:
+\begin{itemize}
+\item \emph{An operation maintains its invariant and satisfies its abstraction equation:}
+\ref{gap:slinv}, \ref{gap:snoc}, \ref{gap:swap}, \ref{gap:tail} (symmetric lists);
+\ref{gap:perfect}, \ref{gap:binary}, \ref{gap:fetchra}, \ref{gap:const}, \ref{gap:unconst}
+(random-access lists); \ref{gap:arr}, \ref{gap:upd}(b),(e) (arrays).
+\item \emph{Running times:} \ref{gap:amort}, \ref{gap:honest} (the size method for (3.1));
+\ref{gap:fetchlist}, \ref{gap:fetchtime}, \ref{gap:ratime}; \ref{gap:accum}, \ref{gap:csort},
+\ref{gap:upd}.
+\item \emph{Equations between programs:} \ref{gap:inits} (the three definitions of \hs{inits}).
+\item \emph{Beyond the book:} \ref{gap:reps}(a),(b), \ref{gap:split}, \ref{gap:honest}(b)--(d),
+\ref{gap:csort}(f), \ref{gap:table}, \ref{gap:onetwo}, \ref{gap:mastery}, and the parts added
+after the statement of each book exercise.
+\end{itemize}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+Pairs of strings such as \lstinline|("a","cb")| abbreviate pairs of lists of characters.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S3.1]
+\begin{itemize}
+\item[\ref{wu:slrep}.] \lstinline|("ab","dc")|: yes, \lstinline|"abcd"|.
+\lstinline|("","cba")|: no (first component empty, second of length $3$); it would denote
+\lstinline|"abc"|. \lstinline|("a","")|: yes, \lstinline|"a"|. \lstinline|("","a")|: yes,
+\lstinline|"a"|. \lstinline|("","")|: yes, the empty list. \lstinline|("abc","")|: no; it would
+denote \lstinline|"abc"|. \lstinline|("a","edcb")|: yes, \lstinline|"abcde"|.
+\item[\ref{wu:snoc}.]
+$x_1=$ \lstinline|("","a")| (first branch: \hs{xs} and \hs{ys} both empty);
+$x_2=$ \lstinline|("a","b")| (first branch: the old \hs{ys} becomes the new \hs{xs});
+$x_3=$ \lstinline|("a","cb")|; $x_4=$ \lstinline|("a","dcb")|; $x_5=$ \lstinline|("a","edcb")|;
+$x_6=$ \lstinline|("a","fedcb")| (second branch each time). \hs{lastSL} gives
+\hs{a}, \hs{b}, \hs{c}, \hs{d}, \hs{e}, \hs{f}; for $x_1$ that is \hs{head ys}, as for the others.
+$S(x_0),\dots,S(x_6)=0,1,0,1,2,3,4$.
+\item[\ref{wu:tail}.]
+$x_7=$ \lstinline|("bcd","fe")|: second clause, $k=5$, \lstinline|splitAt 2 "fedcb"| gives
+\hs{us} $=$ \lstinline|"fe"|, \hs{vs} $=$ \lstinline|"dcb"|, and \hs{reverse vs} $=$
+\lstinline|"bcd"|.
+$x_8=$ \lstinline|("cd","fe")|: third clause.
+$x_9=$ \lstinline|("d","fe")|: third clause.
+$x_{10}=$ \lstinline|("e","f")|: second clause, $k=2$, \hs{us} $=$ \lstinline|"f"|, \hs{vs} $=$
+\lstinline|"e"|.
+$x_{11}=$ \lstinline|("f","")|: second clause, $k=1$, \hs{us} $=$ \lstinline|""|, \hs{vs} $=$
+\lstinline|"f"|.
+$x_{12}=$ \lstinline|("","")|: second clause, $k=0$, \hs{us} $=$ \hs{vs} $=$ \lstinline|""|.
+The represented lists are \lstinline|"bcdef"|, \lstinline|"cdef"|, \lstinline|"def"|,
+\lstinline|"ef"|, \lstinline|"f"|, \lstinline|""|. A seventh \hs{tailSL} takes the first clause
+with both components empty and returns $\bot$.
+\item[\ref{wu:tail2}.] \lstinline|("","")| (first clause, \hs{ys} a singleton);
+\lstinline|("b","")| (second clause, $k=1$); \lstinline|("b","dc")| (third clause);
+\lstinline|("bcd","gfe")| (second clause, $k=6$, \hs{us} $=$ \lstinline|"gfe"|, \hs{vs} $=$
+\lstinline|"dcb"|).
+\item[\ref{wu:cost}.]
+\begin{center}\small
+\begin{tabular}{r|cccccc|cccccc}
+operation $i\to i+1$ & 0&1&2&3&4&5&6&7&8&9&10&11\\ \hline
+kind & \multicolumn{6}{c|}{\hs{snocSL}} & \multicolumn{6}{c}{\hs{tailSL}}\\
+$C(x_i)$ & 1&1&1&1&1&1&5&1&1&2&1&0\\
+$S(x_i)$ & 0&1&0&1&2&3&4&1&0&1&0&1\\
+$S(x_{i+1})$ & 1&0&1&2&3&4&1&0&1&0&1&0\\
+$S(x_i)-S(x_{i+1})+2$ & 1&3&1&1&1&1&5&3&1&3&1&3\\
+\end{tabular}
+\end{center}
+(3.1) holds in every row. It is tight whenever $S$ grows by $1$ at cost $1$ (operations
+$0,2,3,4,5,8$), at the big reorganisation (operation $6$, $k=5$: $5\le4-1+2$) and at operation
+$10$ ($k=1$: $1\le0-1+2$). Operation $11$ is the case $k=0$: the book's charge is $0$, and $S$
+before is $1$, not $k-1$. Total cost $6+10=16\le24$.
+\item[\ref{wu:revtails}.] \hs{reverse}: \lstinline|"cba"|. \hs{tails}:
+\lstinline|["cba","ba","a",""]|. \hs{reverse}: \lstinline|["","a","ba","cba"]|.
+\hs{map reverse}: \lstinline|["","a","ab","abc"]|, which is \lstinline|inits "abc"|.
+\item[\ref{wu:scan}.] The scan gives \lstinline|[("",""),("","a"),("a","b"),("a","cb")]|, and
+mapping \hs{fromSL} over it gives \lstinline|["","a","ab","abc"]|.
+\end{itemize}
+\item[\S3.2]
+\begin{itemize}
+\item[\ref{wu:fetch}.] \lstinline|fetch 3 "abcde"| $=$ \lstinline|fetch 2 "bcde"| $=$
+\lstinline|fetch 1 "cde"| $=$ \lstinline|fetch 0 "de"| $=$ \lstinline|head "de"| $=$
+\lstinline|'d'|. In general $k+1$ calls (for $k<\len{xs}$).
+\item[\ref{wu:trees}.] \hs{size t} $=4$; \hs{fromT t} $=$ \lstinline|"abcd"|;
+\hs{node t t} $=$ \lstinline|Node 8 t t|. \lstinline|fetchT 2 t|: $m=2$, $2<2$ fails, so
+\lstinline|fetchT 0 (Node 2 (Leaf 'c') (Leaf 'd'))|; $m=1$, $0<1$, so
+\lstinline|fetchT 0 (Leaf 'c')| $=$ \lstinline|'c'|. (i) perfect, sizes correct. (ii) sizes
+correct, not perfect (leaf depths $1,2,2$). (iii) perfect (both leaves at depth $1$), size wrong:
+it has $2$ leaves.
+\item[\ref{wu:incdec}.] \hs{inc} $1101=0011$ ($11\to12$). \hs{dec} $0001=111$ ($8\to7$);
+\hs{dec} $1=[\,]$ ($1\to0$); \hs{dec} $011=101$ ($6\to5$); \hs{dec} $00101=11001$ ($20\to19$).
+Eight increments: $[\,]\to1\to01\to11\to001\to101\to011\to111\to0001$, with costs
+$1,2,1,3,1,2,1,4$; total $15=2\cdot8-1$.
+\item[\ref{wu:shapes}.] \lstinline|"abc"| ($3=11$):
+\lstinline|[One (Leaf 'a'), One (Node 2 (Leaf 'b') (Leaf 'c'))]|.
+\lstinline|"abcd"| ($4=001$):
+\lstinline|[Zero, Zero, One t]| with \hs{t} the tree of Warm-up~\ref{wu:trees}.
+\lstinline|"abcdefg"| ($7=111$): the left list of Figure~\ref{fig:carry}, that is
+\lstinline|[One (Leaf 'a'), One (Node 2 (Leaf 'b') (Leaf 'c')), One u]| with \hs{u} the perfect
+tree of size $4$ on \lstinline|"defg"|.
+Length $10=0101$: \hs{Zero}, a tree of size $2$, \hs{Zero}, a tree of size $8$.
+$13=1011$: sizes $1$, \hs{Zero}, $4$, $8$.
+$16=00001$: four \hs{Zero}s and a tree of size $16$.
+$100=0010011$: \hs{Zero}, \hs{Zero}, $4$, \hs{Zero}, \hs{Zero}, $32$, $64$.
+\item[\ref{wu:cons}.] Write \hs{bc} for \lstinline|Node 2 (Leaf 'b') (Leaf 'c')|.
+\begin{lstlisting}
+consRA 'c' []               = consT (Leaf 'c') []
+                            = [One (Leaf 'c')]                 -- clause 1
+consRA 'b' [One (Leaf 'c')] = consT (Leaf 'b') [One (Leaf 'c')]
+                            = Zero : consT bc []               -- clause 3
+                            = [Zero, One bc]                   -- clause 1
+consRA 'a' [Zero, One bc]   = [One (Leaf 'a'), One bc]         -- clause 2
+\end{lstlisting}
+Consing \lstinline|'z'|
+onto the list for \lstinline|"abcdefg"|: the third clause fires three times and the first once,
+giving \lstinline|[Zero, Zero, Zero, One w]| with \hs{w} the perfect tree of size $8$ on
+\lstinline|"zabcdefg"| (Figure~\ref{fig:carry}). Four calls of \hs{consT}, three of \hs{node}.
+\item[\ref{wu:fetchra}.] Write \hs{t2} and \hs{t4} for the two trees.
+\lstinline|fetchRA 0 xs|: skip \hs{Zero}; $0<2$, so \lstinline|fetchT 0 t2|: $m=1$, $0<1$,
+\lstinline|fetchT 0 (Leaf 'a')| $=$ \lstinline|'a'|.
+\lstinline|fetchRA 3 xs|: skip \hs{Zero}; $3<2$ fails, so \lstinline|fetchRA 1 [One t4]|;
+$1<4$, so \lstinline|fetchT 1 t4|: $m=2$, $1<2$, left; $m=1$, $1<1$ fails, right with index $0$:
+\lstinline|'d'|.
+\lstinline|fetchRA 5 xs|: \lstinline|fetchRA 3 [One t4]|, \lstinline|fetchT 3 t4|: $m=2$, right
+with index $1$; $m=1$, right with index $0$: \lstinline|'f'|.
+\lstinline|fetchRA 6 xs|: \lstinline|fetchRA 4 [One t4]|; $4<4$ fails, so
+\lstinline|fetchRA 0 []|, for which no clause matches: $\bot$ (a pattern-match failure).
+\item[\ref{wu:uncons}.] Write \lstinline|tree "ab"| for the perfect tree on that string, as
+the book does. For \lstinline|"abcdef"| the second clause recurses on the tail, where the first
+clause applies with a non-empty rest:
+\begin{lstlisting}
+unconsT [One (tree "ab"), One (tree "cdef")]
+  = (tree "ab", [Zero, One (tree "cdef")])
+unconsT [Zero, One (tree "ab"), One (tree "cdef")]
+  = (Leaf 'a', [One (Leaf 'b'), Zero, One (tree "cdef")])
+\end{lstlisting}
+Digits $011\to101$, and \hs{dec} $011=101$. For \lstinline|"abcdefghijkl"|, with \hs{u} $=$
+\lstinline|tree "efghijkl"|:
+\begin{lstlisting}
+unconsT [One (tree "abcd"), One u]
+  = (tree "abcd", [Zero, One u])
+unconsT [Zero, One (tree "abcd"), One u]
+  = (tree "ab", [One (tree "cd"), Zero, One u])
+unconsT [Zero, Zero, One (tree "abcd"), One u]
+  = (Leaf 'a', [One (Leaf 'b'), One (tree "cd"), Zero, One u])
+\end{lstlisting}
+Digits $0011\to1101$, and \hs{dec} $0011=1101$ ($12\to11$).
+\lstinline|unconsRA [One (Leaf 'a')]| $=$ \lstinline|('a', [])|: the first clause with
+\hs{null xs}, so no trailing \hs{Zero} is left; \hs{dec} $1=[\,]$.
+\item[\ref{wu:update}.] With \hs{t2} the tree on \lstinline|"ab"|:
+\begin{lstlisting}
+[Zero, One t2,
+ One (Node 4 (Node 2 (Leaf 'c') (Leaf 'X'))
+             (Node 2 (Leaf 'e') (Leaf 'f')))]
+\end{lstlisting}
+Position $3$ is index $1$ of the tree of size $4$, in its left subtree, on the right. New: the
+nodes on the path to the leaf, namely the \hs{Node 4}, the left \hs{Node 2} and the leaf
+\lstinline|Leaf 'X'|, together with the \hs{One} and the list cells in front of it. Shared with
+the old list: the whole tree \hs{t2} on \lstinline|"ab"|, the subtree on \lstinline|"ef"|, and
+\lstinline|Leaf 'c'|.
+\end{itemize}
+\item[\S3.3]
+\begin{itemize}
+\item[\ref{wu:array}.] \lstinline|a ! 2 = 'b'|; \hs{bounds a} $=$ \lstinline|(1,3)|; \hs{elems a}
+$=$ \lstinline|"abc"|; \hs{assocs a} is the association list sorted by index, namely
+\lstinline|[(1,'a'),(2,'b'),(3,'c')]|.
+\lstinline|listArray (0,4) "hello" ! 1 = 'e'|. The \hs{zip} with \lstinline|[1..3]| drops the
+fourth element: \lstinline|[10,20,30]|.
+\item[\ref{wu:range}.] \lstinline|[2,3,4,5]|; \lstinline|"abcd"|;
+\lstinline|[(0,0),(0,1),(0,2),(1,0),(1,1),(1,2)]| (the last component varies fastest).
+The indices in order are $(0,0),(0,1),(1,0),(1,1)$, so the entry at $(1,0)$ is \lstinline|'c'|.
+\item[\ref{wu:accum}.]
+(i) \lstinline|[(0,7),(1,7),(2,0),(3,4)]|.
+(ii) \lstinline|[(1,"eca"),(2,"b"),(3,"d")]|: \lstinline|flip (:)| puts each new value in front.
+(iii) \lstinline|[(0,7),(1,7)]|: $(10-1)-2=7$ and $10-3=7$.
+(iv) \lstinline|[(0,0),(1,6),(2,0)]|: the last value for an index wins.
+(v) \lstinline|[(1,9),(2,0),(3,2)]|.
+(vi) An error: index $3$ is outside $(0,2)$. (The right-hand side of the book's specification
+would give \lstinline|[(0,0),(1,0),(2,0)]|.)
+\item[\ref{wu:sort}.] \hs{a} has entries $0,2,1,2,1,1$ at indices $0,\dots,5$ (the number of
+occurrences of each index). The result is \lstinline|[1,1,2,3,3,4,5]|.
+\item[\ref{wu:upd}.] \lstinline|"axcy"|. The fold performs $4$ updates, each making a new array
+of $4$ cells: $16$ cell writes (and $4$ more if the initial array is counted). The single
+\hs{array} writes $4$.
+\item[\ref{wu:fib}.] \lstinline|[0,1,1,2,3,5,8]|.
+\end{itemize}
+\item[\S3.4]
+\begin{itemize}
+\item[\ref{wu:onetwo}.] $1=1$, $2=2$, $3=11$, $4=21$, $5=12$, $6=22$, $7=111$, $8=211$,
+$9=121$, $10=221$. For instance $10=2\cdot1+2\cdot2+1\cdot4$.
+\end{itemize}
+\end{description}
+
+\end{document}
