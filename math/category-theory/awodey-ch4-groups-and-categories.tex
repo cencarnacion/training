@@ -1,0 +1,1706 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{tikz-cd}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\CC}{\mathbf{C}}
+\newcommand{\DD}{\mathbf{D}}
+\newcommand{\EE}{\mathbf{E}}
+\newcommand{\Sets}{\mathbf{Sets}}
+\newcommand{\Grp}{\mathbf{Groups}}
+\newcommand{\Ab}{\mathbf{Ab}}
+\newcommand{\Mon}{\mathbf{Mon}}
+\newcommand{\Top}{\mathbf{Top}}
+\newcommand{\Pos}{\mathbf{Pos}}
+\newcommand{\Cat}{\mathbf{Cat}}
+\newcommand{\Vect}{\mathbf{Vect}}
+\newcommand{\Ordfin}{\mathbf{Ord}_{\mathrm{fin}}}
+\newcommand{\two}{\mathbf{2}}
+\newcommand{\three}{\mathbf{3}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Cx}{\mathbb{C}}
+\newcommand{\pair}[1]{\langle #1\rangle}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\cir}{\circ}
+\newcommand{\str}{\star}
+\newcommand{\uc}{1^{\circ}}
+\newcommand{\us}{1^{\star}}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\dom}{dom}
+\DeclareMathOperator{\cod}{cod}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Group}{Group}
+\DeclareMathOperator{\coker}{coker}
+
+% Numbered items keep the book's numbers; unnumbered claims get descriptive tags.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Awodey, \emph{Category Theory} (2nd ed., Oxford 2010), Chapter 4\\[2pt]
+\large Groups and categories\\[2pt]
+\normalsize Every definition and claim, with warm-up drills and exercises that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~4 of Awodey (book pp.~75--88) relates groups and categories in three ways: groups
+\emph{in} a category (\S4.1), the category \emph{of} groups with its kernels and quotients
+(\S4.2), and groups \emph{as} one-object categories, which leads to congruences and quotient
+categories (\S4.3) and to categories presented by generators and relations (\S4.4). Section~$k$
+of these notes is the book's \S4.$k$, for $k=1,\dots,4$. The book's exercises (\S4.5) are
+distributed over these four sections.
+
+Every definition, proposition, theorem, corollary, example and substantive remark of the chapter
+is stated, in the book's order. The book numbers fifteen items, Definition~4.1 to Example~4.15,
+and three equations, (4.1) to (4.3), all in \S4.1; these numbers are kept, so
+``Proposition~4.5'' here is Proposition~4.5 of the book. Statements the book makes without a
+number get a descriptive tag and a page, for example ``Claim (the quotient is a coequalizer),
+p.~81''.
+
+After each result you get the book's argument as an outline, when the book gives one. Every step
+the book skips, asserts or leaves to the reader is marked like \gapref{gap:genel} and points to a
+numbered \emph{gap exercise} in the same section. Doing every gap exercise of a section gives
+complete proofs of that section's claims from earlier material and the standing assumptions
+below.
+
+\emph{Two numberings.} Gap exercises are numbered by section of these notes, so Exercise~3.4 is
+the fourth gap exercise of Section~3 (\S4.3). The book's own eight exercises are always called
+``Exercise~$n$ \emph{of the book}'' or ``Book Ex.~$n$''. A reference in bold brackets always
+means a gap exercise of these notes. All eight book exercises appear, each stated in full in the
+section it belongs to and marked ``(= Exercise~$n$ of the book)''. The book prints solutions to
+Exercises 1, 6, 7 and 8 in its ``Solutions to selected exercises''; this is noted at each, and
+the solutions are not reproduced. Try each one cold first.
+
+Each section opens with \emph{warm-ups} (Warm-up~2.3 belongs to Section~2). They need only the
+section's definitions. Answers to the warm-ups, and only to those, are in the last section.
+Parts marked \emph{(beyond the book)} are not in Awodey; they are there to drill the techniques
+and are not needed for the book's claims unless an outline cites them.
+
+\subsection*{Standing assumptions}
+The chapter takes Awodey Ch.~1--3 as known, and basic group theory.
+\begin{itemize}
+\item \emph{Awodey Ch.~1.} Categories, functors, isomorphisms; the collections $\CC_0$ of objects
+and $\CC_1$ of arrows; monoids and groups as one-object categories, and posets as categories;
+$\Cat$; the slice category $\CC/C$; the underlying graph $|\CC|$ of a category; the free category
+$\CC(G)$ on a graph $G$, whose arrows are the paths in $G$ (the empty path at a vertex being its
+identity), with its UMP: there is a graph homomorphism $i:G\to|\CC(G)|$, and for every category
+$\DD$ and graph homomorphism $h:G\to|\DD|$ there is a unique functor $\bar h:\CC(G)\to\DD$ with
+$|\bar h|\circ i=h$; Cayley's theorem.
+\item \emph{Awodey Ch.~2.} Monos and epis; initial and terminal objects, the unique arrow
+$!:A\to1$; generalized elements $x:Z\to A$; binary and finite products, the pairing
+$\pair{f,g}$, the product arrow $f\times g$, the identities $\pair{f,g}\circ t=\pair{ft,gt}$ and
+$(f\times g)\circ\pair{a,b}=\pair{fa,gb}$; functors that preserve products; Hom-sets.
+\item \emph{Awodey Ch.~3.} Duality; coproducts; equalizers (Definition~3.13) and coequalizers
+(Definition~3.18); every equalizer is monic and every coequalizer is epic (Propositions 3.16 and
+3.19); the equalizer of two homomorphisms is the subset where they agree, with the kernel
+$\ker(f-g)$ as the abelian case (Example~3.17); presentations of algebras as coequalizers of
+free algebras (Example~3.22).
+\item \emph{Group theory.} Subgroups, cosets, normal subgroups, Lagrange's theorem, the
+symmetric groups. Permutations are composed right to left, so $(12)(13)=(132)$.
+\end{itemize}
+In a category with finite products, a product $A\times B$ with its projections is taken as
+chosen; $1$ is the terminal object. Composites are written $g\circ f$ or $gf$.
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which mangles diagrams; every diagram was
+redrawn from the page images. The PDF page is the book page $+17$. Points where the notes are
+more explicit than the book, or depart from its wording:
+\begin{itemize}
+\item \S4.1 writes $u$ both for the unit $u:1\to G$ and for the ``constant arrow''
+$u\,!:G\to1\to G$. Here the second is written $u\,!$ or $u\,!_Z$ when the domain matters.
+\item Definition~4.9 states the equations (4.2) and (4.3) for objects. For a strict monoidal
+category to be a monoid in $\Cat$ they must hold for arrows as well (as equations of functors).
+The notes say so in the statement.
+\item \S4.4 writes relations as equations between nonempty paths, but Example~4.15 uses
+relations such as $gf=1_A$ whose right side is an identity, that is, an empty path. Here a
+relation is a pair of parallel arrows of $\CC(G)$, so identities are allowed.
+\item \S4.4 says the one-vertex case ``specializes to'' finite presentations of groups. With one
+vertex, $\CC(G)$ is the free \emph{monoid} on the edges, so what one gets is a finitely presented
+monoid. A group presentation is the case where each generator has a formal inverse among the
+generators \gapref{gap:presdrill}(e).
+\item The book writes $\Group(\CC)$ in \S4.1 and $\mathbf{Groups}(\Sets/I)$ in Exercise~2; they
+mean the same.
+\item Three small slips in the chapter and three in its printed solutions are listed under ``Slips
+in the book''.
+\end{itemize}
+
+%======================================================================
+\section{Groups in a category (\S4.1, pp.~75--80)}
+%======================================================================
+Throughout this section $\CC$ is a category with finite products.
+
+\begin{warmups}
+\begin{warmup}\label{wu:chase}
+Let $G=S_3$, a group in $\Sets$. Chase $(((12),(13)),(23))\in(G\times G)\times G$ both ways around
+the associativity diagram of Definition~4.1, and chase $(12)$ around the left square of the
+inverse diagram.
+\end{warmup}
+\begin{warmup}\label{wu:interchange}
+Decide whether the interchange law (4.1),
+$(g_1\cir h_1)\str(g_2\cir h_2)=(g_1\str g_2)\cir(h_1\str h_2)$, holds:
+(a) on $\Z$ with $\cir=\str=+$;
+(b) on $\Z$ with $\cir=+$ and $\str=\cdot$;
+(c) on $\Q$ with $\cir=+$ and $x\str y=(x+y)/2$;
+(d) on $S_3$ with $\cir=\str=$ composition;
+(e) on $\N$ with $\cir=\str=\max$.
+In each case say whether both operations have units.
+\end{warmup}
+\begin{warmup}\label{wu:topgroups}
+Which of these are groups in $\Top$ (with the usual topologies)? $(\R,+)$; $(\R\setminus\{0\},\cdot)$;
+$(\R,\cdot)$; $(\Q,+)$; the unit circle $S^1\subseteq\Cx$ under multiplication.
+\end{warmup}
+\begin{warmup}\label{wu:homs}
+Let $G$ be a group in $\Sets$, with $m(x,y)=xy$, $i(x)=x^{-1}$ and $u:1\to G$ the unit. Which of
+$m:G\times G\to G$, $i:G\to G$, $u:1\to G$ are group homomorphisms for every $G$? For $G=S_3$
+give elements showing that the others are not.
+\end{warmup}
+\begin{warmup}\label{wu:monposet}
+A poset $P$ with a monotone associative operation $\otimes:P\times P\to P$ and a unit $I$ is a
+strict monoidal category. Which of these qualify? $(\N,\le,+,0)$; $(\N,\le,\cdot,1)$;
+$(\Z,\le,+,0)$; $(\Z,\le,\cdot,1)$; $(\N,\le,\max,0)$.
+\end{warmup}
+\begin{warmup}\label{wu:ordfin}
+In $\Ordfin$, how many arrows are there $2\to3$, $0\to n$, and $n\to0$? For $f:m\to n$ and
+$g:m'\to n'$ define $f+g:m+m'\to n+n'$ by $(f+g)(k)=f(k)$ for $k<m$ and $(f+g)(k)=n+g(k-m)$ for
+$k\ge m$. Compute $f+g$ for $f:2\to3$, $f(0)=2$, $f(1)=0$, and $g:1\to2$, $g(0)=1$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 4.1 (group in $\CC$), pp.~75--76}
+A \emph{group in $\CC$} consists of objects and arrows
+\[
+\begin{tikzcd}
+G\times G \arrow[r,"m"] & G & G \arrow[l,"i"'] \\
+& 1 \arrow[u,"u"]
+\end{tikzcd}
+\]
+satisfying the following conditions.
+\begin{enumerate}
+\item $m$ is associative, that is, the following commutes, where $\cong$ is the canonical
+associativity isomorphism for products:
+\[
+\begin{tikzcd}[column sep=small]
+(G\times G)\times G \arrow[rr,"\cong"] \arrow[d,"m\times 1"'] && G\times(G\times G) \arrow[d,"1\times m"] \\
+G\times G \arrow[dr,"m"'] && G\times G \arrow[dl,"m"] \\
+& G
+\end{tikzcd}
+\]
+\item $u$ is a unit for $m$, that is, both triangles in the following commute, where $u$ on the
+arrows out of $G$ stands for the constant arrow $u\,!:G\to1\to G$:
+\[
+\begin{tikzcd}[column sep=large]
+G \arrow[r,"{\pair{u,1_G}}"] \arrow[d,"{\pair{1_G,u}}"'] \arrow[dr,"1_G" description] & G\times G \arrow[d,"m"] \\
+G\times G \arrow[r,"m"'] & G
+\end{tikzcd}
+\]
+\item $i$ is an inverse with respect to $m$, that is, both squares of the following commute,
+where $\Delta=\pair{1_G,1_G}$ and the middle arrow is again $u\,!$:
+\[
+\begin{tikzcd}
+G\times G \arrow[d,"1_G\times i"'] & G \arrow[l,"\Delta"'] \arrow[r,"\Delta"] \arrow[d,"u"] & G\times G \arrow[d,"i\times 1_G"] \\
+G\times G \arrow[r,"m"'] & G & G\times G \arrow[l,"m"]
+\end{tikzcd}
+\]
+\end{enumerate}
+\end{defn}
+
+\begin{result}{Remark (generalized elements), pp.~76--77}
+The three diagrams of Definition~4.1 commute if and only if, for every object $Z$ and all
+generalized elements $x,y,z:Z\to G$,
+\begin{gather*}
+m(m(x,y),z)=m(x,m(y,z)),\\
+m(x,u)=x=m(u,x),\\
+m(x,ix)=u=m(ix,x).
+\end{gather*}
+Here $m(x,y)$ means $m\circ\pair{x,y}$, $ix$ means $i\circ x$, and $u$ means $u\,!_Z:Z\to1\to G$.
+\end{result}
+
+\begin{outline}
+The book states the equivalence without proof \gapref{gap:genel}.
+\end{outline}
+
+\begin{defn}{Definition 4.2 (homomorphism of groups in $\CC$; $\Group(\CC)$), p.~77}
+A \emph{homomorphism} $h:G\to H$ of groups in $\CC$ is an arrow $h:G\to H$ of $\CC$ such that (1) $h$ preserves $m$, (2) $h$ preserves $u$, and (3) $h$ preserves $i$; that is, the
+following three diagrams commute, in this order:
+\[
+\begin{tikzcd}
+G\times G \arrow[r,"h\times h"] \arrow[d,"m"'] & H\times H \arrow[d,"m"] \\
+G \arrow[r,"h"'] & H
+\end{tikzcd}
+\qquad
+\begin{tikzcd}
+G \arrow[r,"h"] & H \\
+1 \arrow[u,"u"] \arrow[ur,"u"']
+\end{tikzcd}
+\qquad
+\begin{tikzcd}
+G \arrow[r,"h"] \arrow[d,"i"'] & H \arrow[d,"i"] \\
+G \arrow[r,"h"'] & H
+\end{tikzcd}
+\]
+With the evident identities and composites, the groups in $\CC$ and their homomorphisms form a
+category, written $\Group(\CC)$.
+\end{defn}
+
+\begin{outline}
+That identities and composites of homomorphisms are homomorphisms is left as ``evident''
+\gapref{gap:groupcat}(a). Conditions 2 and 3 follow from condition 1; the book does not say this
+\gapref{gap:groupcat}(c).
+\end{outline}
+
+\begin{result}{Example 4.3 (groups with additional structure), pp.~77--78}
+\leavevmode
+\begin{itemize}
+\item A group in the usual sense is a group in $\Sets$.
+\item A topological group is a group in $\Top$.
+\item A (partially) ordered group is a group in the category $\Pos$ of posets; in this case the
+inverse is usually required to be order-\emph{reversing}, that is, of the form $i:G^{\op}\to G$.
+\end{itemize}
+The real numbers $\R$ under addition are a topological and an ordered group: $x+y$ and $-x$ are
+continuous, and order-preserving and order-reversing respectively. Under multiplication $\R$ is a
+topological ``semigroup'', but $1/x$ is not continuous, or even defined, at $0$.
+\end{result}
+
+\begin{outline}
+No argument is given \gapref{gap:ex43}.
+\end{outline}
+
+\begin{result}{Example 4.4 (a group in $\Grp$; the interchange law), p.~78}
+Let $G$ be a group in $\Grp$: a group $(G,\cir)$ with group homomorphisms $m:G\times G\to G$,
+$u:1\to G$ and $i:G\to G$ as in Definition~4.1. Write $x\str y=m(x,y)$. That $m$ is a
+homomorphism from the product group says $m(g\cir h)=m(g)\cir m(h)$ for $g=(g_1,g_2)$ and
+$h=(h_1,h_2)$ in $G\times G$; since $\cir$ on $G\times G$ is pointwise, this is
+\begin{equation}
+(g_1\cir h_1)\str(g_2\cir h_2)=(g_1\str g_2)\cir(h_1\str h_2).\tag{4.1}
+\end{equation}
+Write $\uc$ for the unit of $\cir$ and $\us$ for the unit of $\str$.
+\end{result}
+
+\begin{result}{Proposition 4.5 (Eckmann--Hilton argument), p.~78}
+Let $G$ be a set with two binary operations $\cir,\str:G\times G\to G$ with units $\uc$ and
+$\us$ respectively, satisfying \textup{(4.1)}. Then
+\begin{enumerate}
+\item $\uc=\us$;
+\item $\cir=\str$;
+\item the operation $\cir=\str$ is commutative.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(1) $\uc=\uc\cir\uc=(\uc\str\us)\cir(\us\str\uc)=(\uc\cir\us)\str(\us\cir\uc)=\us\str\us=\us$.
+Write $1$ for the common unit. (2)
+$x\cir y=(x\str1)\cir(1\str y)=(x\cir1)\str(1\cir y)=x\str y$. Write $x\cdot y$ for the common
+operation. (3) $x\cdot y=(1\cdot x)\cdot(y\cdot1)=(1\cdot y)\cdot(x\cdot1)=y\cdot x$. The book
+does not name the law used at each equality \gapref{gap:eh}(a),(b). Associativity is not among
+the hypotheses and is not used \gapref{gap:eh}(c).
+\end{outline}
+
+\begin{result}{Corollary 4.6, p.~79}
+The groups in the category of groups are exactly the abelian groups.
+\end{result}
+
+\begin{outline}
+By Example~4.4 and Proposition~4.5, a group in $\Grp$ is abelian and its internal multiplication
+is its own \gapref{gap:ex44}. Conversely, any abelian group admits homomorphic group operations;
+the book leaves this as ``an easy exercise'', namely Exercise~3 of the book
+\gapref{gap:bookex3}.
+\end{outline}
+
+\begin{result}{Remark 4.7, p.~79}
+The full group structure was not needed in this argument. The same result holds for monoids in
+the category of monoids: these are exactly the commutative monoids.
+\end{result}
+
+\begin{outline}
+No further argument is given \gapref{gap:rem47}.
+\end{outline}
+
+\begin{result}{Example 4.8, p.~79}
+A further example of an internal algebraic structure in a category is the notion of a (strict)
+monoidal category.
+\end{result}
+
+\begin{defn}{Definition 4.9 (strict monoidal category), p.~79}
+A \emph{strict monoidal category} is a category $\CC$ equipped with a binary operation
+$\otimes:\CC\times\CC\to\CC$ which is functorial and associative,
+\begin{equation}
+A\otimes(B\otimes C)=(A\otimes B)\otimes C,\tag{4.2}
+\end{equation}
+together with a distinguished object $I$ that acts as a unit,
+\begin{equation}
+I\otimes C=C=C\otimes I.\tag{4.3}
+\end{equation}
+(Both equations are required for arrows as well as objects, with $1_I$ in place of $I$; see
+``Text notes''.)
+\end{defn}
+
+\begin{result}{Claims about strict monoidal categories, pp.~79--80}
+\leavevmode
+\begin{enumerate}[(a)]
+\item A strict monoidal category is exactly the same thing as a monoid in $\Cat$.
+\item A poset $P$ with meets $x\wedge y$ and terminal object $1$, or with joins $x\vee y$ and
+initial object $0$, is strict monoidal with these as $\otimes$ and unit. So is the poset
+$\End(P)$ of monotone maps $f:P\to P$, ordered pointwise, with composition $g\circ f$ as
+$\otimes$ and $1_P$ as unit.
+\item A discrete monoidal category (one whose underlying category is discrete) is just a monoid
+in $\Sets$.
+\item A monoidal category with only one object is a ``monoidal monoid'', and thus exactly a
+commutative monoid, by Remark~4.7.
+\item Strict monoidal categories with many objects and arrows are less common because (4.2) and
+(4.3) typically hold only up to isomorphism: so for products $A\times B$, coproducts $A+B$,
+tensor products of vector spaces, modules and algebras. The non-strict notion is taken up in
+Awodey Ch.~7, once natural isomorphisms are available.
+\item The category $\Ordfin$ of finite ordinals $0=\emptyset$, $n+1=\{0,\dots,n\}$, with all
+functions as arrows, is strict monoidal with $m\otimes n=m+n$ and unit $0$. In a sense that can
+be made precise it is ``the free monoidal category''.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+None of (a)--(d), (f) is argued in the book \gapref{gap:monoidal}. Claim~(e) and the last
+sentence of (f) are not proved in the chapter; see ``Claims stated in Chapter~4 but proved
+elsewhere''.
+\end{outline}
+
+\begin{remark}[categorical semantics, p.~80]
+The notion of an internal group expresses that one can ``model the theory of groups'' in any
+category with finite products, not only $\Sets$; for instance in the category of types of the
+$\lambda$-calculus, which has finite products. The same holds for other algebraic theories given
+by operations and equations, such as monoids and rings. Theories that use negation, implication
+or quantifiers can be modelled in categories with more structure than finite products. Such
+semantics is useful for theories that are not complete with respect to models in $\Sets$, such
+as certain theories in intuitionistic logic. Nothing here is proved or used later in the chapter.
+\end{remark}
+
+\begin{gap}[Generalized elements and Definition 4.1]\label{gap:genel}
+Let $m:G\times G\to G$, $u:1\to G$, $i:G\to G$ be arrows of $\CC$.
+\begin{enumerate}[(a)]
+\item For $x,y,z:Z\to G$ show $m\circ(m\times1)\circ\pair{\pair{x,y},z}=m(m(x,y),z)$ and
+$m\circ(1\times m)\circ\pair{x,\pair{y,z}}=m(x,m(y,z))$. Show that the canonical isomorphism
+$\alpha:(G\times G)\times G\to G\times(G\times G)$ satisfies
+$\alpha\circ\pair{\pair{x,y},z}=\pair{x,\pair{y,z}}$. (Write $\alpha$ in terms of projections.)
+\item Deduce that if the associativity diagram commutes, then $m(m(x,y),z)=m(x,m(y,z))$ for all
+$Z$ and all $x,y,z$. For the converse take $Z=(G\times G)\times G$ and the three projections
+$x=\pi_1\pi_1$, $y=\pi_2\pi_1$, $z=\pi_2$, and show $\pair{\pair{x,y},z}=1_Z$.
+\item Show that $u\,!_G\circ x=u\,!_Z$ for $x:Z\to G$. Prove that the unit diagram commutes iff
+$m(x,u\,!_Z)=x=m(u\,!_Z,x)$ for all $x:Z\to G$. (For the converse take $x=1_G$.)
+\item Prove that the inverse diagram commutes iff $m(x,ix)=u\,!_Z=m(ix,x)$ for all $x:Z\to G$.
+\item Conclude: $(G,m,u,i)$ is a group in $\CC$ iff for every object $Z$ the set $\Hom(Z,G)$ is a
+group under $x\cdot y=m\circ\pair{x,y}$, with unit $u\,!_Z$ and inverse $x\mapsto i\circ x$. Show
+that for every $t:Z'\to Z$, precomposition $t^*:\Hom(Z,G)\to\Hom(Z',G)$ is then a group
+homomorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The category $\Group(\CC)$]\label{gap:groupcat}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $1_G$ is a homomorphism and that the composite of two homomorphisms is one. (Use
+$(k\times k)\circ(h\times h)=kh\times kh$.) Conclude that $\Group(\CC)$ is a category.
+\item Let $h:G\to H$ be an arrow of $\CC$ between groups in $\CC$. Show that $h$ preserves $m$
+iff for every $Z$ the map $h_*:\Hom(Z,G)\to\Hom(Z,H)$, $x\mapsto hx$, is a homomorphism of the
+groups of Ex.~\ref{gap:genel}(e).
+\item \emph{(beyond the book)} Deduce that condition~1 of Definition~4.2 implies conditions 2
+and 3. (A homomorphism of ordinary groups preserves the unit and inverses. Apply $h_*$ with
+$Z=1$ to the unit $u_G$ of $\Hom(1,G)$, and with $Z=G$ to the inverse $i_G$ of $1_G$ in
+$\Hom(G,G)$; the inverse of $h$ in $\Hom(G,H)$ is $i_H\circ h$.)
+\item \emph{(beyond the book)} Show that the unit and the inverse of a group in $\CC$ are
+determined by $m$: if $(G,m,u,i)$ and $(G,m,u',i')$ are groups in $\CC$ then $u=u'$ and $i=i'$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Checking Example 4.3]\label{gap:ex43}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that a group in $\Sets$ is a group in the usual sense and conversely, by reading the
+three diagrams on elements.
+\item Show that $(\R,+)$ is a group in $\Top$: say what the product $\R\times\R$ and the
+terminal object are in $\Top$, and why $m$, $u$, $i$ are continuous. Show that
+$(\R,\cdot,1)$ satisfies conditions 1 and 2 of Definition~4.1 in $\Top$ but that no $i$ satisfies
+condition~3.
+\item Show that $+:\R\times\R\to\R$ is monotone for the product order and that $x\mapsto-x$ is
+monotone as a map $\R^{\op}\to\R$ but not as a map $\R\to\R$.
+\item \emph{(beyond the book)} This explains the parenthesis in Example~4.3. Let $(G,m,u,i)$ be
+a group in $\Pos$ in the literal sense of Definition~4.1, so that $m$ and $i$ are monotone. Show
+that the order on $G$ is discrete: if $x\le y$, then $x^{-1}\le y^{-1}$ because $i$ is monotone,
+and $y^{-1}=x^{-1}xy^{-1}\le x^{-1}yy^{-1}=x^{-1}$ because $m$ is monotone.
+\item \emph{(beyond the book)} Let $P$ be a poset with finite meets, regarded as a category with
+finite products. Show that the only group in $P$ is the top element $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Unpacking Example 4.4]\label{gap:ex44}
+Let $(G,\cir)$ be a group, and $m$, $u$, $i$ functions as in Definition~4.1 for the set $G$;
+write $x\str y=m(x,y)$.
+\begin{enumerate}[(a)]
+\item Show that $m:G\times G\to G$ is a homomorphism for $\cir$ iff (4.1) holds for all
+$g_1,g_2,h_1,h_2\in G$.
+\item Show that $u:1\to G$ is a homomorphism iff $\us=\uc$. (This gives part~1 of
+Proposition~4.5 for free when $u$ is known to be a homomorphism; the proposition does not assume
+it.)
+\item Suppose $(G,m,u,i)$ is a group in $\Grp$. Apply Proposition~4.5 to conclude that
+$\str=\cir$, that $(G,\cir)$ is abelian, and that $i(x)$ is the $\cir$-inverse of $x$.
+\item Conclude: an ordinary group $(G,\cir)$ carries at most one structure of a group in
+$\Grp$, and carries one only if it is abelian.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Auditing the Eckmann--Hilton argument]\label{gap:eh}
+Assume the hypotheses of Proposition~4.5.
+\begin{enumerate}[(a)]
+\item In the chain for $\uc=\us$, name for each of the five equalities the law used (unit law
+for $\cir$, unit law for $\str$, or (4.1)), and for the use of (4.1) give the values of
+$g_1,h_1,g_2,h_2$.
+\item Do the same for the chains proving $x\cir y=x\str y$ and $x\cdot y=y\cdot x$.
+\item \emph{(beyond the book)} Check that associativity was never used. Then prove it: the
+common operation is associative. (Put a unit into (4.1) in the right place.)
+\item Show by the example of Warm-up~\ref{wu:interchange}(c) that the conclusion fails if $\str$
+has no unit, and by Warm-up~\ref{wu:interchange}(e) that the conclusion cannot be strengthened to
+``$G$ is a group''.
+\item \emph{(beyond the book; the original use in homotopy theory)} Let $G$ be a topological
+group with unit $e$. On the set $\pi_1(G,e)$ of homotopy classes of loops at $e$, let $\cir$ be
+concatenation and let $[a]\str[b]=[t\mapsto a(t)b(t)]$. Show that $\str$ is well defined, that
+the class of the constant loop is a unit for both, and that (4.1) holds (it holds for the loops
+themselves). Conclude that $\pi_1(G,e)$ is abelian.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Abelian groups are groups in $\Grp$ (= Exercise 3 of the book)]\label{gap:bookex3}
+\emph{Book Ex.~3.} Complete the proof that the groups in the category of groups are exactly the
+abelian groups by showing that any abelian group admits homomorphic group operations.
+
+\smallskip\noindent No solution is printed. Suggested steps: for an abelian group $(A,+)$ show
+that $m(x,y)=x+y$, $u(*)=0$ and $i(x)=-x$ are homomorphisms $A\times A\to A$, $1\to A$, $A\to A$;
+note which of the three needs commutativity; and observe that the diagrams of Definition~4.1
+commute in $\Grp$ because they commute in $\Sets$ and the forgetful functor is faithful.
+\end{gap}
+
+\begin{gap}[Monoids in $\Grp$ (= Exercise 4 of the book)]\label{gap:bookex4}
+\emph{Book Ex.~4.} Use the Eckmann--Hilton argument to prove that every monoid in the category of
+groups is an internal group.
+
+\smallskip\noindent No solution is printed. A \emph{monoid in $\CC$} is $(M,m,u)$ satisfying
+conditions 1 and 2 of Definition~4.1.
+\end{gap}
+
+\begin{gap}[Remark 4.7]\label{gap:rem47}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $(M,\cir,\uc)$ be a monoid and $(M,m,u)$ a monoid in $\Mon$ on it. Show that
+Example~4.4 and Proposition~4.5 apply verbatim, so $m=\cir$ and $M$ is commutative.
+\item Conversely, show that for a commutative monoid $M$ the multiplication $M\times M\to M$ and
+the unit $1\to M$ are monoid homomorphisms, so $M$ is a monoid in $\Mon$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Strict monoidal categories]\label{gap:monoidal}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write out what it means for $\otimes:\CC\times\CC\to\CC$ to be a functor:
+$1_A\otimes1_B=1_{A\otimes B}$ and $(f'\otimes g')\circ(f\otimes g)=(f'\circ f)\otimes(g'\circ
+g)$ whenever the composites exist. Compare the second equation with (4.1).
+\item Prove claim~(a): in $\Cat$ the product is the product category and the terminal object is
+the one-object, one-arrow category; a functor $I:1\to\CC$ is an object $I$; and conditions 1 and
+2 of Definition~4.1 for $(\CC,\otimes,I)$ are (4.2) and (4.3) on objects and on arrows.
+\item Prove claim~(b) for meets: $\wedge$ is monotone, and (4.2), (4.3) hold strictly (not
+merely up to isomorphism) because isomorphic elements of a poset are equal. For $\End(P)$, show
+that $g\le g'$ and $f\le f'$ imply $g\circ f\le g'\circ f'$, and say where monotonicity of the
+maps is used.
+\item Prove claim~(c).
+\item Prove claim~(d): if $\CC$ has one object $I$, then the arrows form a set with two
+operations $\circ$ and $\otimes$, both with unit $1_I$, and by (a) they satisfy (4.1). Apply
+Proposition~4.5. Conversely, make any commutative monoid into a one-object strict monoidal
+category.
+\item Prove the first sentence of claim~(f): with $f+g$ as in Warm-up~\ref{wu:ordfin}, $+$ is a
+functor $\Ordfin\times\Ordfin\to\Ordfin$, strictly associative on objects and arrows, with unit
+$0$. (The definition of $f+g$ is not in the book, which gives $\otimes$ only on objects.)
+\item \emph{(beyond the book)} In any strict monoidal category, show that the monoid
+$\Hom(I,I)$ is commutative. (For $a,b:I\to I$ both $a\circ b$ and $a\otimes b$ are defined;
+check the units and use (a).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Groups in $\Sets/I$ (= Exercise 2 of the book)]\label{gap:bookex2}
+\emph{Book Ex.~2.} Consider the definition of a group in a category as applied to the category
+$\Sets/I$ of sets sliced over a set $I$. Show that such a group $G$ determines an $I$-indexed
+family of (ordinary) groups $G_i$ by setting $G_i=G^{-1}(i)$ for each $i\in I$. Show that this
+determines a functor $\mathbf{Groups}(\Sets/I)\to\Grp^I$ into the category of $I$-indexed
+families of groups and $I$-indexed families of homomorphisms.
+
+\smallskip\noindent No solution is printed. Here $G$ denotes both the object $G:X\to I$ of
+$\Sets/I$ and, loosely, its domain. A preliminary step not spelled out in the book:
+\begin{enumerate}[(a)]
+\item Show that $\Sets/I$ has finite products: the terminal object is $1_I:I\to I$, and the
+product of $p:X\to I$ and $q:Y\to I$ is $\{(x,y)\in X\times Y: p(x)=q(y)\}\to I$,
+$(x,y)\mapsto p(x)$, with the two coordinate projections.
+\item Then do the exercise: describe $m$, $u$, $i$ fibre by fibre.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) More drills on group objects]\label{gap:grpdrill}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that the terminal object $1$ is a group in $\CC$ in exactly one way, and that for
+every group $G$ in $\CC$ the arrows $!:G\to1$ and $u:1\to G$ are homomorphisms.
+\item Let $G$ and $H$ be groups in $\CC$. Make $G\times H$ a group in $\CC$ so that both
+projections are homomorphisms, and show that it is the product of $G$ and $H$ in $\Group(\CC)$.
+(Work with generalized elements: $\Hom(Z,G\times H)\cong\Hom(Z,G)\times\Hom(Z,H)$.)
+\item Let $F:\CC\to\DD$ preserve finite products (binary products and the terminal object). Show
+that $F$ sends groups in $\CC$ to groups in $\DD$ and homomorphisms to homomorphisms. Which
+facts does this give for the forgetful functor $\Top\to\Sets$ and for $\Hom(Z,-):\CC\to\Sets$?
+\item Let $G$ be a group in $\CC$ whose multiplication $m$ is a homomorphism
+$G\times G\to G$ in $\Group(\CC)$, with $G\times G$ as in (b). Show that $G$ is commutative, in
+the sense that $m\circ\pair{\pi_2,\pi_1}=m$. (Apply Proposition~4.5 to each $\Hom(Z,G)$.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The category of groups (\S4.2, pp.~80--83)}
+%======================================================================
+In this section groups are groups in $\Sets$, written multiplicatively with unit $u$; for groups
+$G$, $H$ the constant homomorphism $G\to1\to H$ is written $u\,!$ (the book often writes just
+$u$).
+
+\begin{warmups}
+\begin{warmup}\label{wu:ker1}
+Let $h:\Z\to\Z/6$, $h(n)=2n\bmod6$. Find $\ker(h)$ and $\im(h)$, and write down
+$\bar h:\Z/\ker(h)\to\Z/6$.
+\end{warmup}
+\begin{warmup}\label{wu:ker2}
+For the sign homomorphism $S_3\to\{\pm1\}$ list the kernel and its cosets. For
+$h:\Z/12\to\Z/12$, $h(x)=4x$, find the kernel, the image, the order of $G/\ker(h)$, and the
+quotient of $\Z/12$ by $\im(h)$.
+\end{warmup}
+\begin{warmup}\label{wu:notnormal}
+Let $N=\{e,(12)\}\subseteq S_3$ and $g\sim h$ iff $gh^{-1}\in N$. List the equivalence classes.
+Find $x\sim u$ and $y\sim v$ with $xy\not\sim uv$.
+\end{warmup}
+\begin{warmup}\label{wu:factor}
+Let $f:\Z\to\Z/4$ be reduction mod $4$. Through which of $\Z/8\Z$, $\Z/6\Z$, $\Z/2\Z$ does $f$
+factor (via the quotient map from $\Z$)?
+\end{warmup}
+\begin{warmup}\label{wu:count}
+Using Theorem~4.10 with $G=\Z$ and $N=n\Z$, count the homomorphisms $\Z/6\to\Z/4$ and
+$\Z/6\to\Z/9$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (kernel), p.~80}
+Let $h:G\to H$ be a group homomorphism. The \emph{kernel} of $h$ is defined by the equalizer
+\[
+\begin{tikzcd}
+\ker(h)=\{g\in G\mid h(g)=u\} \arrow[r] & G \arrow[r,shift left,"h"] \arrow[r,shift right,"u"'] & H
+\end{tikzcd}
+\]
+where the lower arrow is the constant homomorphism $u\,!=G\xrightarrow{!}1\xrightarrow{u}H$.
+\end{defn}
+
+\begin{result}{Claim (the kernel is an equalizer and a normal subgroup), p.~80}
+The diagram above is an equalizer in $\Grp$. The kernel $\ker(h)$ is a subgroup of $G$, and it is
+\emph{normal}: for any $k\in\ker(h)$, $g\cdot k\cdot g^{-1}\in\ker(h)$ for all $g\in G$.
+\end{result}
+
+\begin{outline}
+For the equalizer the book says ``we have already seen'' it (Awodey \S3.3, Example~3.17, which
+treats monoids and abelian groups) \gapref{gap:kereq}(a),(b). Subgroup and normality are
+``observed'' \gapref{gap:kereq}(c).
+\end{outline}
+
+\begin{defn}{Construction (factor group $G/N$), pp.~80--81}
+Let $i:N\rightarrowtail G$ be a normal subgroup. Define $g\sim h$ iff $g\cdot h^{-1}\in N$. This
+is an equivalence relation; its classes $[g]$ are the \emph{cosets of $N$}, and they are the
+elements of the \emph{factor group} $G/N$, with multiplication
+\[
+[x]\cdot[y]=[x\cdot y].
+\]
+Write $\pi:G\to G/N$ for $g\mapsto[g]$.
+\end{defn}
+
+\begin{result}{Claim (the multiplication of $G/N$ is well defined), p.~81}
+If $x\sim u$ and $y\sim v$ then $x\cdot y\sim u\cdot v$.
+\end{result}
+
+\begin{outline}
+(1) $\sim$ is an equivalence relation (``Prove that this is an equivalence relation!'') \gapref{gap:factor}(a). (2)
+$x\cdot y\sim u\cdot v$ iff $(x\cdot y)\cdot(u\cdot v)^{-1}\in N$. (3)
+$(x\cdot y)\cdot(u\cdot v)^{-1}=x\cdot y\cdot v^{-1}\cdot u^{-1}
+=x\cdot(u^{-1}\cdot u)\cdot y\cdot v^{-1}\cdot u^{-1}
+=(x\cdot u^{-1})\cdot(u\cdot(y\cdot v^{-1})\cdot u^{-1})$, which is ``evidently'' in $N$
+\gapref{gap:factor}(c). (4) That $G/N$ is then a group and $\pi$ a homomorphism is not mentioned
+\gapref{gap:factor}(d).
+\end{outline}
+
+\begin{result}{Claim (the factor group is a coequalizer), pp.~80--81}
+For a normal subgroup $i:N\rightarrowtail G$,
+\[
+\begin{tikzcd}
+N \arrow[r,shift left,"i"] \arrow[r,shift right,"u"'] & G \arrow[r,"\pi"] & G/N
+\end{tikzcd}
+\]
+is a coequalizer in $\Grp$, where the lower arrow is the constant homomorphism $u\,!$. The
+quotient $\pi$ sends $g\in G$ to $u$ iff $g\in N$.
+\end{result}
+
+\begin{outline}
+(1) $\pi\circ i=\pi\circ u\,!$, since $[n]=[u]$ for $n\in N$ \gapref{gap:coeq}(a). (2) Let
+$f:G\to H$ kill $N$, that is, $f(n)=u$ for all $n\in N$; this is what $f\circ i=f\circ u\,!$
+means \gapref{gap:coeq}(b). Define $\bar f[g]=f(g)$:
+\[
+\begin{tikzcd}
+G \arrow[r,"f"] \arrow[d,"\pi"'] & H \\
+G/N \arrow[ur,dotted,"\bar f"']
+\end{tikzcd}
+\]
+(3) $\bar f$ is well defined: if $x\sim y$ then $f(x\cdot y^{-1})=u$, so
+$f(x)=f(x\cdot y^{-1}\cdot y)=f(x\cdot y^{-1})\cdot f(y)=u\cdot f(y)=f(y)$. That $\bar f$ is a
+homomorphism is not mentioned \gapref{gap:coeq}(c). (4) $\bar f$ is unique with
+$\bar f\circ\pi=f$, since $\pi$ is epic \gapref{gap:coeq}(d). (5) $\pi(g)=u$ iff $g\in N$
+\gapref{gap:factor}(d).
+\end{outline}
+
+\begin{result}{Theorem 4.10 (homomorphism theorem for groups), p.~82}
+Every group homomorphism $h:G\to H$ has a kernel $\ker(h)=h^{-1}(u)$, which is a normal subgroup
+of $G$ with the property that, for any normal subgroup $N\subseteq G$,
+\[
+N\subseteq\ker(h)
+\]
+iff there is a (necessarily unique) homomorphism $\bar h:G/N\to H$ with $\bar h\circ\pi=h$, as
+indicated in the following diagram.
+\[
+\begin{tikzcd}
+G \arrow[r,"h"] \arrow[d,"\pi"'] & H \\
+G/N \arrow[ur,dotted,"\bar h"']
+\end{tikzcd}
+\]
+\end{result}
+
+\begin{outline}
+(1) The kernel is a normal subgroup (first Claim of this section). (2) If $N\subseteq\ker(h)$
+then $h$ kills $N$, and the coequalizer property gives a unique $\bar h$ with $\bar h\circ\pi=h$
+\gapref{gap:thm410}(a). (3) Conversely, if such a factorization $\bar h$ exists, then
+$\pi(N)=\{[u_G]\}$, so $h(n)=\bar h\pi(n)=\bar h([n])=u_H$ and $N\subseteq\ker(h)$
+\gapref{gap:thm410}(b).
+\end{outline}
+
+\begin{result}{Claim ($\bar h$ is injective when $N=\ker(h)$), p.~82}
+For $N=\ker(h)$ in Theorem~4.10, the homomorphism $\bar h:G/\ker(h)\to H$ is injective.
+\end{result}
+
+\begin{outline}
+For $[x],[y]\in G/\ker(h)$:
+$\bar h[x]=\bar h[y]\Rightarrow h(x)=h(y)\Rightarrow h(xy^{-1})=u\Rightarrow
+xy^{-1}\in\ker(h)\Rightarrow x\sim y\Rightarrow[x]=[y]$. Each implication is immediate from a
+definition \gapref{gap:cor411}(a).
+\end{outline}
+
+\begin{result}{Corollary 4.11, p.~82}
+Every group homomorphism $h:G\to H$ factors as a quotient followed by an injective homomorphism,
+\[
+\begin{tikzcd}
+G \arrow[r,"h"] \arrow[d,two heads,"\pi"'] & H \\
+G/\ker(h) \arrow[ur,tail,"\bar h"']
+\end{tikzcd}
+\]
+Thus $\bar h:G/\ker(h)\xrightarrow{\ \sim\ }\im(h)\subseteq H$ is an isomorphism onto the
+subgroup $\im(h)$ that is the image of $h$. In particular, a homomorphism $h$ is injective if and
+only if its kernel is ``trivial'', in the sense that $\ker(h)=\{u\}$.
+\end{result}
+
+\begin{outline}
+The factorization is Theorem~4.10 with $N=\ker(h)$, and $\bar h$ is injective by the preceding
+Claim. The statements about $\im(h)$ and about injectivity of $h$ are not argued
+\gapref{gap:cor411}(b),(c).
+\end{outline}
+
+\begin{remark}[cokernels, p.~83]
+Dual to the kernel of $h:G\to H$ there is a \emph{cokernel} $c:H\to C$, the universal way of
+``killing off $h$'' in the sense that $c\circ h=u\,!$. Cokernels are special coequalizers in just
+the way that kernels are special equalizers. The book leaves the details as an exercise: for
+abelian groups this is Exercise~5 of the book \gapref{gap:bookex5}; for arbitrary groups see
+\gapref{gap:cokergrp}.
+\end{remark}
+
+\begin{gap}[The kernel as an equalizer]\label{gap:kereq}
+Let $h:G\to H$ be a group homomorphism and $K=\{g\in G\mid h(g)=u\}$.
+\begin{enumerate}[(a)]
+\item Show that $K$ is a subgroup, so the inclusion $e:K\to G$ is a homomorphism, and that
+$h\circ e=u\,!\circ e$.
+\item Let $z:Z\to G$ be a homomorphism with $h\circ z=u\,!\circ z$. Show that $z$ factors
+uniquely through $e$ by a homomorphism. Conclude that $e$ is an equalizer of $h$ and $u\,!$ in
+$\Grp$.
+\item Show that $K$ is normal.
+\item \emph{(beyond the book)} Show that the equalizer in $\Grp$ of an arbitrary pair
+$f,g:G\to H$ is the subgroup $\{x\mid f(x)=g(x)\}$, and that it need not be normal: take
+$G=H=S_3$, $f=1$, and $g$ conjugation by $(12)$. So kernels are special among equalizers. Why
+does the reduction of Awodey Example~3.17 (replace $f,g$ by $f-g$ and $0$) not work in $\Grp$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The factor group]\label{gap:factor}
+Let $N\subseteq G$ be a subgroup and $g\sim h$ iff $gh^{-1}\in N$.
+\begin{enumerate}[(a)]
+\item Prove that $\sim$ is an equivalence relation. Which subgroup axiom gives which property?
+\item Show that $[g]=Ng=\{ng\mid n\in N\}$, and that $Ng=gN$ for all $g$ iff $N$ is normal.
+\item Assume $N$ normal. In the book's computation of $(x\cdot y)\cdot(u\cdot v)^{-1}$, say why
+each of the two factors $(x\cdot u^{-1})$ and $(u\cdot(y\cdot v^{-1})\cdot u^{-1})$ lies in
+$N$, and where normality is used.
+\item Assume $N$ normal. Show that $G/N$ with $[x]\cdot[y]=[x\cdot y]$ is a group, that $\pi$ is
+a surjective homomorphism, and that $\ker(\pi)=N$.
+\item \emph{(beyond the book)} Conversely, show that if $[x]\cdot[y]=[x\cdot y]$ is well defined
+for a subgroup $N$, then $N$ is normal. Compare Warm-up~\ref{wu:notnormal}.
+\item Conclude that the normal subgroups of $G$ are exactly the kernels of homomorphisms out of
+$G$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The coequalizer property of $G/N$]\label{gap:coeq}
+Let $N\subseteq G$ be normal, $i:N\to G$ the inclusion, $u\,!:N\to G$ the constant homomorphism.
+\begin{enumerate}[(a)]
+\item Show $\pi\circ i=\pi\circ u\,!$.
+\item For a homomorphism $f:G\to H$ show that $f\circ i=f\circ u\,!$ iff $f(n)=u$ for all
+$n\in N$.
+\item For such $f$ show that $\bar f[g]=f(g)$ is a homomorphism (it is well defined by the
+book's argument) and $\bar f\circ\pi=f$.
+\item Show that $\pi$ is epic in $\Grp$ because it is surjective, and deduce that $\bar f$ is the
+only homomorphism with $\bar f\circ\pi=f$. Conclude that $\pi$ is a coequalizer of $i$ and
+$u\,!$.
+\item \emph{(beyond the book)} Let $N\subseteq G$ be a subgroup that is not assumed normal, and
+let $\bar N$ be the intersection of all normal subgroups of $G$ containing $N$. Show that
+$G\to G/\bar N$ is a coequalizer of $i,u\,!:N\rightrightarrows G$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Assembling Theorem 4.10]\label{gap:thm410}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $N\subseteq\ker(h)$ be normal in $G$. Obtain $\bar h$ with $\bar h\circ\pi=h$ from
+Ex.~\ref{gap:coeq}, and say why it is unique.
+\item Write out the converse (step~3 of the outline), justifying $\pi(N)=\{[u_G]\}$.
+\item Restate the theorem as a bijection: for a normal subgroup $N$ and any group $H$,
+composition with $\pi$ is a bijection from the homomorphisms $G/N\to H$ to the homomorphisms
+$G\to H$ that kill $N$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Corollary 4.11]\label{gap:cor411}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Justify each of the five implications in the proof that $\bar h$ is injective.
+\item Show that $\im(h)$ is a subgroup of $H$ and that $\bar h$, with codomain restricted to
+$\im(h)$, is a bijective homomorphism. Show that a bijective homomorphism is an isomorphism in
+$\Grp$.
+\item Prove that $h$ is injective iff $\ker(h)=\{u\}$.
+\item \emph{(beyond the book)} Show that the factorization is unique: if $h=j\circ q$ with
+$q:G\to Q$ a surjective homomorphism and $j:Q\to H$ an injective one, then there is a unique
+isomorphism $t:G/\ker(h)\to Q$ with $t\circ\pi=q$ and $j\circ t=\bar h$. (Compute $\ker(q)$ and
+use Theorem~4.10 twice.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) Drills with the homomorphism theorem]\label{gap:homdrill}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that the homomorphisms $\Z/n\to\Z/m$ correspond to the $x\in\Z/m$ with $nx=0$, and
+that there are $\gcd(n,m)$ of them.
+\item Count the homomorphisms $S_3\to\Z/3$, $S_3\to\Z/2$ and $\Z/2\times\Z/2\to\Z/2$, by
+listing the possible kernels.
+\item Let $N\subseteq K$ be normal subgroups of $G$. Use Theorem~4.10 to construct a surjective
+homomorphism $G/N\to G/K$, find its kernel, and deduce $(G/N)/(K/N)\cong G/K$ from
+Corollary~4.11.
+\item Let $[G,G]$ be the subgroup generated by the commutators $xyx^{-1}y^{-1}$. Show that it is
+normal, that $G/[G,G]$ is abelian, and that every homomorphism from $G$ to an abelian group
+factors uniquely through $G\to G/[G,G]$.
+\item Let $H,K$ be subgroups of $G$ with $K$ normal. Apply Corollary~4.11 to the composite
+$H\to G\to G/K$ to get $H/(H\cap K)\cong HK/K$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cokernels of abelian groups (= Exercise 5 of the book)]\label{gap:bookex5}
+\emph{Book Ex.~5.} Given a homomorphism of abelian groups $f:A\to B$, define the cokernel
+$c:B\to C$ to be the quotient of $B$ by the subgroup $\im(f)\subseteq B$.
+\begin{enumerate}[(a)]
+\item Show that the cokernel has the following UMP: $c\circ f=0$, and if $g:B\to G$ is any
+homomorphism with $g\circ f=0$, then $g$ factors uniquely through $c$ as $g=u\circ c$.
+\item Show that the cokernel is a particular kind of coequalizer, and use cokernels to construct
+arbitrary coequalizers.
+\item Take the kernel of the cokernel, and show that $f:A\to B$ factors through it. Show,
+moreover, that this kernel is (isomorphic to) the image of $f:A\to B$. Infer that the
+factorization of $f:A\to B$ determined by cokernels agrees with that determined by taking the
+kernels.
+\end{enumerate}
+No solution is printed. In (a) the letter $u$ is a homomorphism $C\to G$, not a unit. In (b)
+``arbitrary coequalizers'' means coequalizers of arbitrary parallel pairs in $\Ab$; compare
+Awodey Example~3.17 for the dual statement. In (c) ``the factorization determined by taking the
+kernels'' is that of Corollary~4.11.
+\end{gap}
+
+\begin{gap}[Cokernels in $\Grp$]\label{gap:cokergrp}
+This fills in the Remark on cokernels for groups that need not be abelian. Let $h:G\to H$ be a
+group homomorphism. A \emph{cokernel} of $h$ is a homomorphism $c:H\to C$ with $c\circ h=u\,!$
+such that every $g:H\to K$ with $g\circ h=u\,!$ factors uniquely through $c$.
+\begin{enumerate}[(a)]
+\item Show that a cokernel of $h$ is the same thing as a coequalizer of $h$ and
+$u\,!:G\to H$.
+\item Let $\bar N$ be the smallest normal subgroup of $H$ containing $\im(h)$. Show that
+$H\to H/\bar N$ is a cokernel of $h$. (Use Ex.~\ref{gap:coeq}(e).)
+\item Give an example where $\im(h)$ is not normal, so that $C$ is not ``$H/\im(h)$''.
+\item Show that the kernel of the cokernel of $h$ is $\bar N$, and that the cokernel of the
+inclusion $\ker(h)\to G$ is $\pi:G\to G/\ker(h)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Groups as categories (\S4.3, pp.~83--85)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:gsets}
+A functor $R:G\to\Sets$ from a group $G$ is determined by the set $X=R(*)$ and the homomorphism
+$G\to\Aut(X)$. Count the functors with $R(*)=\{1,2,3\}$ for $G=\Z/2$ and for $G=\Z/3$, and those
+with $R(*)=\{1,2,3,4\}$ for $G=\Z/2$.
+\end{warmup}
+\begin{warmup}\label{wu:functgroups}
+Count the functors $\Z/3\to\Z/6$, $S_3\to\Z/2$, $\Z/2\to S_3$ and $\Z\to S_3$ between these
+groups regarded as categories.
+\end{warmup}
+\begin{warmup}\label{wu:linrep}
+Count the functors $R:\Z/4\to\Vect_{\R}$ with $R(*)=\R$, and the functors
+$R:\Z/4\to\Vect_{\Cx}$ with $R(*)=\Cx$. Give a functor $\Z/4\to\Vect_{\R}$ with $R(*)=\R^2$ that
+is injective on arrows.
+\end{warmup}
+\begin{warmup}\label{wu:congN}
+Regard the monoid $(\N,+,0)$ as a one-object category. Which of these relations on its arrows
+are congruences? For those that are, describe the quotient.
+(a) $m\sim n$ iff $m\equiv n\pmod 3$;
+(b) $m\sim n$ iff $m=n$ or both $m,n\ge2$;
+(c) $m\sim n$ iff $m=n$ or $\{m,n\}=\{1,2\}$;
+(d) $m\sim n$ iff $m=n=0$ or both $m,n\ge1$.
+\end{warmup}
+\begin{warmup}\label{wu:congposet}
+What are the congruences on a poset regarded as a category?
+\end{warmup}
+\begin{warmup}\label{wu:kerF}
+Describe $\sim_F$ and $\CC/{\sim_F}$ for (a) $F:\N\to\Z/3$, reduction mod $3$, as a functor of
+one-object categories; (b) the unique functor $F:\CC\to\mathbf 1$ to the terminal category.
+\end{warmup}
+\begin{warmup}\label{wu:congcat}
+For the congruence of Warm-up~\ref{wu:congN}(a), describe the congruence category $\N^{\sim}$:
+its objects, arrows, composition, and the functors $p_1,p_2$.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Claim (groups and their homomorphisms as categories and functors), p.~83}
+A group is a category with one object in which every arrow is an iso. If $G$ and $H$ are groups
+regarded as categories, a functor $f:G\to H$ is exactly the same thing as a group homomorphism.
+\end{result}
+
+\begin{outline}
+The first sentence is recalled from Awodey \S1.5; the second is called ``obvious''
+\gapref{gap:functgrp}(a).
+\end{outline}
+
+\begin{defn}{Definition (representation of a group in a category), p.~83}
+A functor $R:G\to\CC$ from a group $G$ to a category $\CC$ is a \emph{representation of $G$ in
+$\CC$}: the elements of $G$ become automorphisms of some object of $\CC$. If $\CC$ is the
+category of (finite-dimensional) vector spaces and linear transformations, $R$ is a \emph{linear
+representation} of $G$, which describes the group elements as matrices and the group operation as
+matrix multiplication. A \emph{permutation representation} is a functor $G\to\Sets$.
+\end{defn}
+
+\begin{outline}
+That $R$ amounts to an object $X$ with a homomorphism $G\to\Aut(X)$ is not argued
+\gapref{gap:functgrp}(b); the two special cases are \gapref{gap:gsets} and \gapref{gap:linrep}.
+\end{outline}
+
+\begin{defn}{Definition 4.12 (congruence), p.~83}
+A \emph{congruence} on a category $\CC$ is an equivalence relation $f\sim g$ on arrows such that
+\begin{enumerate}
+\item $f\sim g$ implies $\dom(f)=\dom(g)$ and $\cod(f)=\cod(g)$,
+\[
+\begin{tikzcd}
+\bullet \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & \bullet
+\end{tikzcd}
+\]
+\item $f\sim g$ implies $bfa\sim bga$ for all arrows $a:A\to X$ and $b:Y\to B$, where
+$\dom(f)=X=\dom(g)$ and $\cod(f)=Y=\cod(g)$,
+\[
+\begin{tikzcd}
+\bullet \arrow[r,"a"] & \bullet \arrow[r,shift left,"f"] \arrow[r,shift right,"g"'] & \bullet \arrow[r,"b"] & \bullet
+\end{tikzcd}
+\]
+\end{enumerate}
+\end{defn}
+
+\begin{defn}{Definition (congruence category $\CC^{\sim}$), p.~84}
+Let $\sim$ be a congruence on $\CC$. The \emph{congruence category} $\CC^{\sim}$ is defined by
+\begin{align*}
+(\CC^{\sim})_0&=\CC_0, & (\CC^{\sim})_1&=\{\pair{f,g}\mid f\sim g\},\\
+\tilde1_C&=\pair{1_C,1_C}, & \pair{f',g'}\circ\pair{f,g}&=\pair{f'f,g'g}.
+\end{align*}
+There are two projection functors $p_1,p_2:\CC^{\sim}\rightrightarrows\CC$, the identity on
+objects, with $p_1\pair{f,g}=f$ and $p_2\pair{f,g}=g$.
+\end{defn}
+
+\begin{outline}
+``One easily checks that this composition is well defined, using the congruence conditions''
+\gapref{gap:congcat}; the check rests on Exercise~7 of the book \gapref{gap:bookex7}.
+\end{outline}
+
+\begin{defn}{Definition (quotient category $\CC/{\sim}$), p.~84}
+The \emph{quotient category} $\CC/{\sim}$ has
+\[
+(\CC/{\sim})_0=\CC_0,\qquad(\CC/{\sim})_1=(\CC_1)/{\sim}.
+\]
+Its arrows have the form $[f]$ for $f\in\CC_1$, with $1_{[C]}=[1_C]$ and
+$[g]\circ[f]=[g\circ f]$. The \emph{quotient functor} $\pi:\CC\to\CC/{\sim}$ is the identity on
+objects and sends $f$ to $[f]$.
+\end{defn}
+
+\begin{outline}
+``As is easily checked, again using the congruence conditions'' \gapref{gap:quotcat}.
+\end{outline}
+
+\begin{result}{Claim (the quotient category is a coequalizer), p.~84}
+The following is a coequalizer of categories (that is, in $\Cat$):
+\[
+\begin{tikzcd}
+\CC^{\sim} \arrow[r,shift left,"p_1"] \arrow[r,shift right,"p_2"'] & \CC \arrow[r,"\pi"] & \CC/{\sim}
+\end{tikzcd}
+\]
+\end{result}
+
+\begin{outline}
+``This is proved much as for groups'' \gapref{gap:quotcoeq}. The book adds that an exercise shows
+how to use this construction to make coequalizers for certain functors: that is Exercise~8 of
+the book \gapref{gap:bookex8}.
+\end{outline}
+
+\begin{defn}{Definition (the congruence $\sim_F$; kernel category), p.~84}
+A functor $F:\CC\to\DD$ determines a congruence $\sim_F$ on $\CC$ by
+\[
+f\sim_F g\quad\text{iff}\quad\dom(f)=\dom(g),\ \cod(f)=\cod(g),\ F(f)=F(g).
+\]
+The congruence category $\ker(F)=\CC^{\sim_F}\rightrightarrows\CC$ is the \emph{kernel category}
+of $F$.
+\end{defn}
+
+\begin{outline}
+``That this is a congruence is easily checked'' \gapref{gap:kerF}(a).
+\end{outline}
+
+\begin{result}{Theorem 4.13 (homomorphism theorem for categories), p.~85}
+Every functor $F:\CC\to\DD$ has a kernel category $\ker(F)$, determined by a congruence $\sim_F$
+on $\CC$, such that given any congruence $\sim$ on $\CC$ one has
+\[
+f\sim g\ \Rightarrow\ f\sim_F g
+\]
+if and only if there is a factorization $\widetilde F:\CC/{\sim}\to\DD$, as indicated in
+\[
+\begin{tikzcd}
+\CC \arrow[r,"F"] \arrow[d,"\pi"'] & \DD \\
+\CC/{\sim} \arrow[ur,dotted,"\widetilde F"']
+\end{tikzcd}
+\]
+\end{result}
+
+\begin{outline}
+The book gives no proof; it presents the theorem as the UMP of the quotient category, by analogy
+with Theorem~4.10 \gapref{gap:thm413}. The factorization $\widetilde F$ is unique
+\gapref{gap:thm413}(c).
+\end{outline}
+
+\begin{result}{Corollary 4.14, p.~85}
+Every functor $F:\CC\to\DD$ factors as $F=\widetilde F\circ\pi$,
+\[
+\begin{tikzcd}
+\CC \arrow[r,"F"] \arrow[d,"\pi"'] & \DD \\
+\CC/\ker(F) \arrow[ur,"\widetilde F"']
+\end{tikzcd}
+\]
+where $\pi$ is bijective on objects and surjective on Hom-sets, and $\widetilde F$ is injective
+on Hom-sets (i.e., ``faithful''):
+\[
+\widetilde F_{A,B}:\Hom(A,B)\rightarrowtail\Hom(FA,FB)\qquad\text{for all }A,B\in\CC/\ker(F).
+\]
+Here $\CC/\ker(F)$ means $\CC/{\sim_F}$.
+\end{result}
+
+\begin{outline}
+``Just as in the case of groups, applying the theorem to the case $\CC^{\sim}=\ker(F)$ gives a
+factorization theorem.'' The properties of $\pi$ and $\widetilde F$ are not argued
+\gapref{gap:cor414}.
+\end{outline}
+
+\begin{gap}[Functors out of a group]\label{gap:functgrp}
+Let $G$ be a group regarded as a category with one object $*$.
+\begin{enumerate}[(a)]
+\item Show that a functor $f:G\to H$ between groups is the same thing as a group homomorphism.
+(Which functor axioms give which homomorphism properties? Why is nothing needed for inverses?)
+\item Let $R:G\to\CC$ be a functor and $X=R(*)$. Show that each $R(g)$ is an automorphism of $X$
+and that $g\mapsto R(g)$ is a group homomorphism $G\to\Aut(X)$. Conversely, show that an object
+$X$ of $\CC$ and a homomorphism $\rho:G\to\Aut(X)$ determine a unique functor $R$ with $R(*)=X$
+and $R(g)=\rho(g)$.
+\item Show that for a monoid $M$ a functor $M\to\CC$ is an object $X$ with a monoid homomorphism
+$M\to\End(X)=\Hom(X,X)$. Deduce from the UMP of the free monoid (Awodey \S1.7) that a functor
+$\N\to\CC$ is an object with an endomorphism, and show that a functor $\Z\to\CC$ is an object
+with an automorphism.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) Permutation representations: $G$-sets]\label{gap:gsets}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that a functor $R:G\to\Sets$ is the same thing as a set $X$ with a left action
+$G\times X\to X$, $(g,x)\mapsto g\cdot x$, satisfying $u\cdot x=x$ and
+$(gh)\cdot x=g\cdot(h\cdot x)$. What is a functor $G^{\op}\to\Sets$?
+\item Show that the Cayley representation of $G$ (Awodey \S1.5) is the functor with $R(*)=|G|$
+and $R(g)(x)=gx$, and that it is injective on arrows.
+\item For a subgroup $H\subseteq G$ let $R_H(*)=\{xH\mid x\in G\}$ and $R_H(g)(xH)=gxH$. Show
+that this is a functor. Show that $R_H(g)=R_H(g')$ iff $g^{-1}g'\in\bigcap_{x\in G}xHx^{-1}$.
+\item Describe the factorization of Corollary~4.14 for $R_H$: identify the congruence
+$\sim_{R_H}$ with a normal subgroup $N$ of $G$ (Exercise~1 of the book,
+Ex.~\ref{gap:bookex1}), so that $R_H$ factors as $G\to G/N\to\Sets$ with the second functor
+faithful.
+\item For $G=S_3$ and $H=\{e,(12)\}$, compute $N$ and write $R_H((123))$ and $R_H((12))$ as
+permutations of the three cosets.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(beyond the book) Linear representations]\label{gap:linrep}
+Let $k$ be a field and $\Vect_k$ the category of finite-dimensional $k$-vector spaces.
+\begin{enumerate}[(a)]
+\item Show that a functor $R:G\to\Vect_k$ with $R(*)=k^n$ is the same thing as a homomorphism
+$G\to GL_n(k)$.
+\item Show that the functors $\Z/n\to\Vect_{\Cx}$ with $R(*)=\Cx$ correspond to the $n$th roots
+of unity. (Use Theorem~4.10 for $\Z\to\Z/n$.)
+\item Let $L:\Sets\to\Vect_k$ send a finite set $X$ to the vector space with basis $X$, and a
+function to its linear extension. Check that $L$ is a functor on finite sets. For the action of
+$S_3$ on $\{1,2,3\}$, write the matrices of $(L\circ R)((12))$ and $(L\circ R)((123))$.
+\item Let $R:G\to\Vect_k$ be a functor and $c:G\to k^{\times}$ a homomorphism. Show that
+$g\mapsto c(g)R(g)$ is again a functor $G\to\Vect_k$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Composites of congruent arrows (= Exercise 7 of the book)]\label{gap:bookex7}
+\emph{Book Ex.~7.} Given a congruence $\sim$ on a category $\CC$ and arrows in $\CC$ as follows:
+\[
+\begin{tikzcd}
+A \arrow[r,shift left,"f"] \arrow[r,shift right,"f'"'] & B \arrow[r,shift left,"g"] \arrow[r,shift right,"g'"'] & C
+\end{tikzcd}
+\]
+show that $f\sim f'$ and $g\sim g'$ implies $g\circ f\sim g'\circ f'$.
+
+\smallskip\noindent A solution is printed in the book.
+\begin{enumerate}[(a)]
+\item Do the exercise.
+\item \emph{(beyond the book)} Conversely, let $\sim$ be an equivalence relation on the arrows
+of $\CC$ satisfying condition~1 of Definition~4.12 and the conclusion of Book Ex.~7. Show that
+it is a congruence. So condition~2 may be replaced by ``$\sim$ is compatible with composition''.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The congruence category]\label{gap:congcat}
+Let $\sim$ be a congruence on $\CC$.
+\begin{enumerate}[(a)]
+\item Give the domain and codomain of an arrow $\pair{f,g}$ of $\CC^{\sim}$; where is
+condition~1 of Definition~4.12 used?
+\item Show that if $\pair{f,g}$ and $\pair{f',g'}$ are composable arrows of $\CC^{\sim}$ then
+$f'f\sim g'g$, so the composite is an arrow of $\CC^{\sim}$. Show that $\pair{1_C,1_C}$ is an
+arrow, and verify the category axioms.
+\item Show that $p_1$ and $p_2$ are functors, and that $\CC^{\sim}$ is a subcategory of
+$\CC\times\CC$ only after identifying its object $C$ with $(C,C)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The quotient category]\label{gap:quotcat}
+Let $\sim$ be a congruence on $\CC$.
+\begin{enumerate}[(a)]
+\item Show that $\dom[f]=\dom f$, $\cod[f]=\cod f$ and $[g]\circ[f]=[g\circ f]$ are well
+defined, and that $\CC/{\sim}$ is a category.
+\item Show that $\pi$ is a functor, bijective on objects, and that each
+$\pi_{A,B}:\Hom_{\CC}(A,B)\to\Hom_{\CC/{\sim}}(A,B)$ is surjective.
+\item Show that $\sim_{\pi}$ is $\sim$. So every congruence is the kernel of a functor.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The coequalizer property of $\CC/{\sim}$]\label{gap:quotcoeq}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show $\pi\circ p_1=\pi\circ p_2$.
+\item For a functor $H:\CC\to\DD$ show that $H\circ p_1=H\circ p_2$ iff $f\sim g$ implies
+$H(f)=H(g)$.
+\item For such $H$ define $\bar H:\CC/{\sim}\to\DD$ by $\bar H(C)=H(C)$, $\bar H[f]=H(f)$. Show
+that it is a well-defined functor with $\bar H\circ\pi=H$.
+\item Show that a functor that is surjective on objects and on arrows is epic in $\Cat$, and
+conclude that $\bar H$ is unique and that $\pi$ is a coequalizer of $p_1,p_2$.
+\item Set this beside Ex.~\ref{gap:coeq}: which step there corresponds to which step here? What
+replaces the pair $i,u\,!:N\rightrightarrows G$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Kernels of functors]\label{gap:kerF}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\sim_F$ is a congruence on $\CC$.
+\item Show that the intersection of any nonempty family of congruences on $\CC$ is a congruence,
+and that ``$f\sim g$ iff $f$ and $g$ are parallel'' is the largest congruence and equality the
+smallest. (The first statement is used in \S4.4.)
+\item \emph{(beyond the book)} Let $\sim$ be the largest congruence. Show that $\CC/{\sim}$ is a
+preorder, and that every functor from $\CC$ to a preorder factors uniquely through $\pi$.
+\item \emph{(beyond the book)} Show that homotopy of continuous maps is a congruence on $\Top$.
+(The quotient is the homotopy category.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proof of Theorem 4.13]\label{gap:thm413}
+Let $F:\CC\to\DD$ be a functor and $\sim$ a congruence on $\CC$.
+\begin{enumerate}[(a)]
+\item Suppose $f\sim g\Rightarrow f\sim_F g$. Obtain $\widetilde F$ with
+$\widetilde F\circ\pi=F$ from Ex.~\ref{gap:quotcoeq}.
+\item Conversely, suppose $\widetilde F\circ\pi=F$ for some functor $\widetilde F$. Show that
+$f\sim g\Rightarrow f\sim_F g$.
+\item Show that $\widetilde F$ is unique.
+\item Restate the theorem as a bijection between functors $\CC/{\sim}\to\DD$ and functors
+$\CC\to\DD$ that identify $\sim$-related arrows.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Corollary 4.14]\label{gap:cor414}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Apply Theorem~4.13 with $\sim\;=\;\sim_F$ to get $F=\widetilde F\circ\pi$.
+\item Show that $\widetilde F$ is faithful: if $[f],[g]:A\to B$ and
+$\widetilde F[f]=\widetilde F[g]$ then $[f]=[g]$. Compare with the proof that $\bar h$ is
+injective in \S4.2.
+\item \emph{(beyond the book)} Show by examples that $\widetilde F$ need not be injective on
+objects, nor injective on the set of all arrows, nor surjective on Hom-sets. (Take $\CC$
+discrete with two objects and $\DD=\mathbf1$; take $\CC=\mathbf1$ and $\DD$ a nontrivial
+group.) So ``faithful'' is weaker than the injectivity of Corollary~4.11.
+\item Show that when $\CC$ and $\DD$ are groups, Corollary~4.14 is Corollary~4.11, given
+Exercise~1 of the book.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Congruences on a group (= Exercise 1 of the book)]\label{gap:bookex1}
+\emph{Book Ex.~1.} Regarding a group $G$ as a category with one object and every arrow an
+isomorphism, show that a categorical congruence $\sim$ on $G$ is the same thing as (the
+equivalence relation on $G$ determined by) a normal subgroup $N\subseteq G$, that is, show that
+the two kinds of things are in isomorphic correspondence.
+
+Show further that the quotient category $G/{\sim}$ and the factor group $G/N$ coincide. Conclude
+that the homomorphism theorem for groups is a special case of the one for categories.
+
+\smallskip\noindent A solution is printed in the book (it has a misprint; see ``Slips in the
+book''). A further part:
+\begin{enumerate}[(a)]
+\item Do the exercise. For the last sentence, derive Theorem~4.10 from Theorem~4.13.
+\item \emph{(beyond the book)} Inverses are essential. On the monoid $(\N,+)$ find two different
+congruences for which the class of $0$ is the same. (See Warm-up~\ref{wu:congN}.) So a congruence
+on a monoid is not determined by a submonoid.
+\item \emph{(beyond the book)} Using (a), list all congruences on $\Z/6$ and on $S_3$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Coequalizers of functors that agree on objects (= Exercise 8 of the book)]\label{gap:bookex8}
+\emph{Book Ex.~8.} Given functors $F,G:\CC\to\DD$ such that for all $C\in\CC$, $FC=GC$, define a
+congruence on $\DD$ by the condition
+\begin{align*}
+f\sim g\quad\text{iff}\quad&\dom(f)=\dom(g)\ \&\ \cod(f)=\cod(g)\\
+&\&\ \forall\,\EE\ \forall H:\DD\to\EE:\ HF=HG\Rightarrow H(f)=H(g).
+\end{align*}
+Prove that this is indeed a congruence. Prove, moreover, that $\DD/{\sim}$ is the coequalizer of
+$F$ and $G$.
+
+\smallskip\noindent A solution is printed in the book (two of its sentences are worded
+backwards; see ``Slips in the book''). Further parts:
+\begin{enumerate}[(a)]
+\item Do the exercise. Say where the hypothesis $FC=GC$ is used.
+\item \emph{(beyond the book)} Show that $\sim$ is the smallest congruence on $\DD$ with
+$F(c)\sim G(c)$ for every arrow $c$ of $\CC$. (Apply the definition to $H=\pi$ for the quotient
+by that smallest congruence.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Finitely presented categories (\S4.4, pp.~85--87)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:onevertex}
+Let $G$ be the graph with one vertex and one edge $f$. List the arrows of $\CC(G)$, and count the
+arrows of $\CC(G,\Sigma)$ for $\Sigma=\{f^3=1\}$, for $\Sigma=\{f^2=f\}$ and for
+$\Sigma=\{f^3=f\}$. Which of the three is a group?
+\end{warmup}
+\begin{warmup}\label{wu:countfree}
+Count the arrows of the free category on $A\to B\to C$. Count the arrows of the free category on
+the square graph with edges $a:A\to B$, $b:B\to D$, $c:A\to C$, $d:C\to D$, and of the category
+presented by this graph with the relation $ba=dc$.
+\end{warmup}
+\begin{warmup}\label{wu:reduce}
+In the category of Example~4.15, with $gf=1_A$ and $fg=1_B$, which of the arrows
+$1_A,1_B,f,g$ are $fgfgf$ and $gfg$ equal to?
+\end{warmup}
+\begin{warmup}\label{wu:retract}
+List the arrows of the category presented by the graph $f:A\to B$, $g:B\to A$ with the single
+relation $gf=1_A$.
+\end{warmup}
+\begin{warmup}\label{wu:legit}
+For the graph $f:A\to B$, $g:B\to A$, which of these are admissible relations (equations between
+parallel arrows of $\CC(G)$)? $gf=fg$; $fgf=f$; $gf=1_A$; $f=g$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (finitely presented category $\CC(G,\Sigma)$), pp.~85--86}
+Let $G$ be a finite graph and $\CC(G)$ the free category on it. Let $\Sigma$ be a finite set of
+relations of the form
+\[
+(g_1\circ\dots\circ g_n)=(g_1'\circ\dots\circ g_m')
+\]
+with all $g_i,g_j'\in G$, $\dom(g_n)=\dom(g_m')$ and $\cod(g_1)=\cod(g_1')$. Such a relation
+identifies two paths in $\CC(G)$ with the same endpoints and direction. Let $\sim_\Sigma$ be the
+smallest congruence $\sim$ on $\CC(G)$ such that $g\sim g'$ for each equation $g=g'$ in
+$\Sigma$. The \emph{finitely presented category} with generators $G$ and relations $\Sigma$ is
+\[
+\CC(G,\Sigma)=\CC(G)/{\sim_\Sigma}.
+\]
+\end{defn}
+
+\begin{result}{Claim (the smallest congruence exists), pp.~85--86}
+The congruence $\sim_\Sigma$ exists, because the intersection of a family of congruences is
+again a congruence.
+\end{result}
+
+\begin{outline}
+The intersection statement is asserted \gapref{gap:kerF}(b). That the family of congruences
+containing $\Sigma$ is nonempty, and a description of $\sim_\Sigma$ from below, are not given
+\gapref{gap:least}.
+\end{outline}
+
+\begin{result}{Claim (relation to presentations of groups), p.~86}
+The notion is completely analogous to that of a finite presentation for groups, and specializes
+to it for a graph with only one vertex.
+\end{result}
+
+\begin{outline}
+Not argued. For one vertex one gets a presentation of a monoid (see ``Text notes''); the case of
+a group is \gapref{gap:presdrill}(e).
+\end{outline}
+
+\begin{result}{Claim (UMP of $\CC(G,\Sigma)$), p.~86}
+In $\CC(G,\Sigma)$ there is a ``diagram of type $G$'', that is, a graph homomorphism
+$i:G\to|\CC(G,\Sigma)|$, satisfying all the conditions $i(g)=i(g')$ for $g=g'$ in $\Sigma$.
+Moreover, given any category $\DD$ with a diagram of type $G$, say $h:G\to|\DD|$, that satisfies
+all the conditions $h(g)=h(g')$ for $g=g'$ in $\Sigma$, there is a unique functor
+$\bar h:\CC(G,\Sigma)\to\DD$ with $|\bar h|\circ i=h$.
+\[
+\begin{tikzcd}
+G \arrow[r] \arrow[dr] & \CC(G) \arrow[d,two heads] \\
+& \CC(G,\Sigma)
+\end{tikzcd}
+\]
+(Here $i(g)$ for a path $g=g_1\circ\dots\circ g_n$ means $i(g_1)\circ\dots\circ i(g_n)$, and
+likewise for $h$. In the diagram the arrows out of $G$ are graph homomorphisms into the
+underlying graphs.)
+\end{result}
+
+\begin{outline}
+Called ``an obvious variant of that already given for groups''; no proof
+\gapref{gap:umppres}.
+\end{outline}
+
+\begin{result}{Claim (a quotient by one relation is a coequalizer), p.~86}
+Let $f,f'$ be parallel arrows of a category $\CC$ and $\sim$ the least congruence on $\CC$ with
+$f\sim f'$. Then in
+\[
+\begin{tikzcd}
+\CC(\two) \arrow[r,shift left,"f"] \arrow[r,shift right,"f'"'] & \CC \arrow[r,"q"] & \CC/{\sim}
+\end{tikzcd}
+\]
+$q$ is a coequalizer of $f$ and $f'$. Here $\two$ is the graph with two vertices and one edge
+$x$ between them, $f$ and $f'$ also denote the unique functors $\CC(\two)\to\CC$ taking the
+generating edge $x$ to the arrows of the same names, and $q$ is the canonical functor to the
+quotient.
+\end{result}
+
+\begin{outline}
+(1) The functors $f,f'$ exist and are unique by the UMP of the free category
+\gapref{gap:onerel}(a). (2) Take any $d:\CC\to\DD$ with $df=df'$ (an equation of functors). Since
+$f(x)=f$ and $f'(x)=f'$, we get $d(f)=d(f(x))=d(f'(x))=d(f')$ (an equation of arrows). (3) Thus
+$\pair{f,f'}\in\ker(d)$, so ${\sim}\subseteq\ker(d)$, since $\sim$ is minimal with $f\sim f'$.
+(4) So there is a functor $\bar d:\CC/{\sim}\to\DD$ with $d=\bar d\circ q$, by the homomorphism
+theorem (Theorem~4.13). The book omits that $qf=qf'$ and that $\bar d$ is unique
+\gapref{gap:onerel}(b),(c).
+\end{outline}
+
+\begin{result}{Claim (several relations), p.~86}
+For several equations rather than one, in analogy with finitely presented algebras (Awodey
+Example~3.22), one replaces $\two$ by the graph $n\times\two$, and $\CC(\two)$ by
+\[
+\CC(n\times\two)=n\times\CC(\two)=\CC(\two)+\dots+\CC(\two).
+\]
+\end{result}
+
+\begin{outline}
+Not argued \gapref{gap:several}. Here $n\times\two$ is the graph consisting of $n$ disjoint
+copies of $\two$, and $n\times\CC(\two)$ is the $n$-fold coproduct in $\Cat$.
+\end{outline}
+
+\begin{result}{Example 4.15, p.~87}
+\leavevmode
+\begin{enumerate}[(a)]
+\item The category with two uniquely isomorphic objects is not free on any graph, since it is
+finite but has ``loops'' (cycles). It is finitely presented, with graph
+\[
+\begin{tikzcd}
+A \arrow[r,shift left,"f"] & B \arrow[l,shift left,"g"]
+\end{tikzcd}
+\]
+and relations $gf=1_A$, $fg=1_B$.
+\item There are finitely presented categories with just one nonidentity arrow
+$f:\cdot\to\cdot$ and either $f\circ f=1$ or $f\circ f=f$. The first is the group $\Z/2\Z$; the
+second is an ``idempotent'' (but not a group).
+\item Any cyclic group $\Z_n\cong\Z/\Z n$ occurs in this way, with the graph $f:\star\to\star$
+and the relation $f^n=1$.
+\item There are finitely presented categories with many objects as well. They are always given
+by a finite graph, whose vertices are the objects and whose edges generate the arrows, together
+with finitely many equations among paths of edges.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+All four parts are asserted \gapref{gap:ex415}.
+\end{outline}
+
+\begin{gap}[The least congruence]\label{gap:least}
+Let $\CC$ be a category and $\Sigma$ a set of pairs $(l,r)$ of parallel arrows of $\CC$.
+\begin{enumerate}[(a)]
+\item Show that there is at least one congruence containing $\Sigma$, and, using
+Ex.~\ref{gap:kerF}(b), that there is a smallest one, $\sim_\Sigma$. Where is ``parallel'' used?
+\item \emph{(beyond the book)} Let $R$ be the set of pairs $(b\circ l\circ a,\ b\circ r\circ a)$
+with $(l,r)\in\Sigma$ and $a,b$ arrows for which the composites exist. Show that $\sim_\Sigma$
+is the equivalence relation generated by $R$: two arrows are related iff they are joined by a
+finite chain in which consecutive arrows form a pair of $R$ in one order or the other.
+\item Use (b) to describe $\sim_\Sigma$ on the free monoid on $\{f\}$ for $\Sigma=\{f^3=f\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The UMP of $\CC(G,\Sigma)$]\label{gap:umppres}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Define $i$ as the composite of $G\to|\CC(G)|$ with $|\pi|$, and show that $i(g)=i(g')$ for
+each relation $g=g'$ in $\Sigma$.
+\item Let $h:G\to|\DD|$ satisfy the relations, and let $h^\sharp:\CC(G)\to\DD$ be the functor
+given by the UMP of $\CC(G)$. Show that ${\sim_\Sigma}\subseteq{\sim_{h^\sharp}}$ and apply
+Theorem~4.13 to get $\bar h$.
+\item Prove that $\bar h$ is unique.
+\item Conclude that $\CC(G,\Sigma)$ is determined up to isomorphism by this UMP.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[One relation as a coequalizer]\label{gap:onerel}
+Let $f,f':A\to B$ be parallel arrows of $\CC$.
+\begin{enumerate}[(a)]
+\item Show that $\CC(\two)$ is the category with two objects and one nonidentity arrow $x$, and
+that functors $\CC(\two)\to\CC$ correspond to arrows of $\CC$. Show that the two functors $f,f'$
+agree on objects. What would go wrong if the arrows $f,f'$ were not parallel?
+\item Show that $q\circ f=q\circ f'$ as functors.
+\item Show that the functor $\bar d$ of step~(4) of the outline is unique.
+\item Compare with Exercise~8 of the book: show that the congruence defined there, for the
+functors $f,f':\CC(\two)\to\CC$, is the least congruence with $f\sim f'$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Several relations: a coequalizer of free categories]\label{gap:several}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\Cat$ has finite coproducts given by disjoint union, and that the free category
+on a disjoint union of graphs is the coproduct of the free categories. Conclude
+$\CC(n\times\two)=\CC(\two)+\dots+\CC(\two)$.
+\item Let $\Sigma=\{l_1=r_1,\dots,l_n=r_n\}$ be relations on a graph $G$. Define functors
+$l=[l_1,\dots,l_n]$ and $r=[r_1,\dots,r_n]:\CC(n\times\two)\to\CC(G)$ and show that
+\[
+\begin{tikzcd}
+\CC(n\times\two) \arrow[r,shift left,"l"] \arrow[r,shift right,"r"'] & \CC(G) \arrow[r,"\pi"] & \CC(G,\Sigma)
+\end{tikzcd}
+\]
+is a coequalizer in $\Cat$. (Imitate the outline for one relation.)
+\item Check that (b) still works when some $l_j$ or $r_j$ is an identity arrow, as in
+Example~4.15.
+\item Write down $n$, $l$ and $r$ for Example~4.15(a).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Checking Example 4.15]\label{gap:ex415}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In a free category $\CC(G)$ let the \emph{length} of an arrow be the number of edges in the
+path. Show that length is additive under composition and that the identities are the arrows of
+length $0$. Deduce that in a free category no nonidentity arrow has a left or right inverse, and
+that a free category with a nonidentity endomorphism is infinite. Conclude that the category
+with two uniquely isomorphic objects is not free.
+\item Let $\mathbf I$ be the category with two objects and exactly one arrow between any two
+objects. Show that the category presented in Example~4.15(a) has at most four arrows (reduce
+every path), and use the UMP of Ex.~\ref{gap:umppres} to get a functor to $\mathbf I$ showing
+that the four are distinct. Conclude that the presented category is isomorphic to $\mathbf I$.
+\item Do the same for Example~4.15(b),(c): the monoid presented by $f^n=1$ is $\Z/n$, and the
+one presented by $f\circ f=f$ has two elements and is not a group.
+\item Show that the idempotent monoid of (b) is isomorphic to $(\{0,1\},\cdot,1)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Presentations of $\three$ (= Exercise 6 of the book)]\label{gap:bookex6}
+\emph{Book Ex.~6.} Give four different presentations by generators and relations of the category
+$\three$, pictured:
+\[
+\begin{tikzcd}
+1 \arrow[r] \arrow[dr] & 2 \arrow[d] \\
+& 3
+\end{tikzcd}
+\]
+Is $\three$ free?
+
+\smallskip\noindent A solution is printed in the book (its last diagram is mislabelled; see
+``Slips in the book''). For each presentation you give, prove that it presents $\three$ by the
+method of Ex.~\ref{gap:ex415}(b): bound the number of arrows from above by reducing paths, and
+from below by a functor to $\three$.
+\end{gap}
+
+\begin{gap}[(beyond the book) Drills on presentations]\label{gap:presdrill}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that the monoid presented by one generator $f$ and the relation $f^{m+k}=f^m$
+($m\ge0$, $k\ge1$) has exactly $m+k$ elements. For which $m,k$ is it a group?
+\item Let $G$ have one vertex and edges $a,b$, and $\Sigma=\{a^2=1,\ b^3=1,\ aba=b^2\}$. Show
+that $ba=ab^2$ in $\CC(G,\Sigma)$, that every arrow equals some $a^ib^j$ with $i<2$, $j<3$, and
+that $\CC(G,\Sigma)\cong S_3$.
+\item Present the ``walking equalizer fork'': the graph $e:E\to A$, $f,g:A\rightrightarrows B$
+with the relation $fe=ge$. Count its arrows, and describe the functors from it to a category
+$\DD$.
+\item Show that every finite category $\CC$ is finitely presented: take $G=|\CC|$, and as
+relations $g\cdot f=(g\circ f)$ for each composable pair (a path of length $2$ equals an edge)
+and $1_A=()$ for each object (the edge $1_A$ equals the empty path).
+\item Let a group $\Gamma$ be given by a finite group presentation with generators
+$x_1,\dots,x_k$ and relators $w_1,\dots,w_r$ (words in the $x_j^{\pm1}$). Let $G$ have one vertex
+and edges $x_j,\bar x_j$, and let $\Sigma$ consist of $x_j\bar x_j=1$, $\bar x_jx_j=1$ and
+$w_s=1$ with each $x_j^{-1}$ replaced by $\bar x_j$. Show that $\CC(G,\Sigma)$ is a group and
+that it has the universal property of $\Gamma$: homomorphisms from it to a group $H$ correspond
+to $k$-tuples in $H$ satisfying the relators.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 4 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions'': in particular the UMP of the free category
+(Awodey \S1.7), products and generalized elements (Awodey Ch.~2), and that equalizers are monic
+and coequalizers epic (Awodey \S3.3--3.4).
+\item ``We have already seen that this specification makes the above an equalizer'' (p.~80)
+refers to Awodey Example~3.17, which treats monoids and abelian groups; the case of arbitrary
+groups is Ex.~\ref{gap:kereq}.
+\item The Eckmann--Hilton argument ``was first used in homotopy theory'' (p.~78): a historical
+remark. Ex.~\ref{gap:eh}(e) gives one such use; it is not in the book.
+\item Non-strict monoidal categories, and the sense in which products, coproducts and tensor
+products are associative ``up to isomorphism'' (p.~79): deferred to Awodey Ch.~7. The category of
+proofs in linear logic is mentioned without details.
+\item $\Ordfin$ is ``the free monoidal category'' (p.~80): the book says the sense can be made
+precise but does not do so in this chapter. These notes do not use the statement
+and do not attempt to make it precise.
+\item The category of types of the $\lambda$-calculus has finite products (p.~80): Awodey
+\S2.5. Categorical semantics, and incompleteness of some intuitionistic theories with respect to
+models in $\Sets$: not treated in this chapter.
+\item Presentations of algebras as coequalizers of free algebras, cited at p.~86: Awodey
+Example~3.22 and Proposition~3.24.
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+Each of the following was checked on the page image.
+\begin{itemize}
+\item p.~81: ``$\bar f$ is unique with $\pi\bar f=f$'' should read $\bar f\pi=f$ (that is,
+$\bar f\circ\pi=f$); the composite $\pi\bar f$ is not defined in general.
+\item p.~85, last paragraph: ``let $\sim_\Sigma$ be the smallest congruence $\sim$ on $\CC$''
+should read ``on $\CC(G)$''; no category $\CC$ is in play at that point.
+\item p.~81: ``since $n\cdot u=n$ implies $[n]=[u]$''. By the definition of $\sim$ the relevant
+element is $n\cdot u^{-1}$. This is harmless since $u^{-1}=u$.
+\end{itemize}
+Imprecisions that are not misprints (relations with an identity on one side, ``presentation of
+groups'' for one-vertex graphs, equations (4.2)--(4.3) stated only for objects, and the arrows
+$f,f'$ of p.~86 not being said to be parallel) are listed under ``Text notes''.
+
+In the printed solutions for Chapter~4 (pp.~288--289):
+\begin{itemize}
+\item Solution~1, last paragraph: two elements $g,h$ are in the same coset of $N$ precisely when
+$gh^{-1}\in N$, not ``$gh^{-1}=e$''.
+\item Solution~6(d): the diagram labels two vertices ``2'' and none ``3''.
+\item Solution~8: the sentences ``any arrows that $H$ identifies are $\sim$-equivalent'' and
+``$q$ identifies at least as many arrows as $H$'' are the wrong way round. What the definition
+of $\sim$ gives, and what the argument needs, is that $\sim$-equivalent arrows are identified by
+$H$, so that $H$ identifies at least as many arrows as $q$.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{llll}
+\textbf{Book exercise} & \textbf{Here} & \textbf{Printed solution} & \textbf{Used in} \\ \hline
+1 & \ref{gap:bookex1} & yes & \S4.3; Theorem 4.10 from 4.13 \\
+2 & \ref{gap:bookex2} & no & Definition 4.1 \\
+3 & \ref{gap:bookex3} & no & Corollary 4.6 \\
+4 & \ref{gap:bookex4} & no & Proposition 4.5 \\
+5 & \ref{gap:bookex5} & no & Remark on cokernels, \S4.2 \\
+6 & \ref{gap:bookex6} & yes & \S4.4 \\
+7 & \ref{gap:bookex7} & yes & congruence and quotient categories \\
+8 & \ref{gap:bookex8} & yes & coequalizer claims, \S4.3--4.4 \\
+\end{tabular}
+\end{center}
+
+\begin{center}
+\begin{tabular}{ll}
+\textbf{Book item} & \textbf{Gap exercises} \\ \hline
+Definition 4.1, Remark on generalized elements & \ref{gap:genel} \\
+Definition 4.2 & \ref{gap:groupcat} \\
+Example 4.3 & \ref{gap:ex43} \\
+Example 4.4 & \ref{gap:ex44} \\
+Proposition 4.5 & \ref{gap:eh} \\
+Corollary 4.6 & \ref{gap:ex44}, \ref{gap:bookex3} \\
+Remark 4.7 & \ref{gap:rem47} \\
+Example 4.8, Definition 4.9 and claims & \ref{gap:monoidal} \\
+Kernel as equalizer; normality (p.~80) & \ref{gap:kereq} \\
+Factor group (pp.~80--81) & \ref{gap:factor} \\
+Coequalizer $N\rightrightarrows G\to G/N$ (p.~81) & \ref{gap:coeq} \\
+Theorem 4.10 & \ref{gap:thm410} \\
+Corollary 4.11 & \ref{gap:cor411} \\
+Cokernels (p.~83) & \ref{gap:bookex5}, \ref{gap:cokergrp} \\
+Groups as categories; representations (p.~83) & \ref{gap:functgrp}, \ref{gap:gsets}, \ref{gap:linrep} \\
+Definition 4.12; $\CC^{\sim}$ and $\CC/{\sim}$ (p.~84) & \ref{gap:bookex7}, \ref{gap:congcat}, \ref{gap:quotcat}, \ref{gap:quotcoeq} \\
+$\sim_F$ and $\ker(F)$ (p.~84) & \ref{gap:kerF} \\
+Theorem 4.13 & \ref{gap:thm413} \\
+Corollary 4.14 & \ref{gap:cor414} \\
+$\CC(G,\Sigma)$ and its UMP (pp.~85--86) & \ref{gap:least}, \ref{gap:umppres} \\
+Coequalizer of free categories (p.~86) & \ref{gap:onerel}, \ref{gap:several} \\
+Example 4.15 & \ref{gap:ex415} \\
+\end{tabular}
+\end{center}
+
+Gap exercises and parts that go beyond Awodey: \ref{gap:groupcat}(c),(d);
+\ref{gap:ex43}(d),(e); \ref{gap:eh}(c),(e); \ref{gap:monoidal}(g) and the definition of $f+g$ in
+\ref{gap:monoidal}(f); \ref{gap:grpdrill}; \ref{gap:kereq}(d); \ref{gap:factor}(e);
+\ref{gap:coeq}(e); \ref{gap:cor411}(d); \ref{gap:homdrill}; \ref{gap:gsets}; \ref{gap:linrep};
+\ref{gap:bookex7}(b); \ref{gap:kerF}(c),(d); \ref{gap:cor414}(c); \ref{gap:bookex1}(b),(c);
+\ref{gap:bookex8}(b); \ref{gap:least}(b); \ref{gap:presdrill}. The statement that conditions 2
+and 3 of Definition~4.2 follow from condition~1, and the product description in
+\ref{gap:bookex2}(a), are also not in the book.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}
+\item[Section 1]
+\begin{itemize}
+\item[\ref{wu:chase}.] Left and down: $((12)(13),(23))=((132),(23))\mapsto(132)(23)=(13)$. Across
+and down: $((12),(13)(23))=((12),(132))\mapsto(12)(132)=(13)$. Inverse square:
+$(12)\mapsto((12),(12))\mapsto((12),(12)^{-1})=((12),(12))\mapsto e$, and $u\,!(12)=e$.
+\item[\ref{wu:interchange}.] (a) Holds; both units are $0$. (b) Fails:
+$(1+1)(1+1)=4\ne2=1\cdot1+1\cdot1$; units $0$ and $1$. (c) Holds:
+both sides are $(g_1+h_1+g_2+h_2)/2$; $+$ has unit $0$ but $\str$ has none. (d) Fails:
+with $g_1=h_2=e$, $h_1=(12)$, $g_2=(13)$ the two sides are $(12)(13)=(132)$ and
+$(13)(12)=(123)$. (e) Holds; both units are $0$.
+\item[\ref{wu:topgroups}.] $(\R,+)$, $(\R\setminus\{0\},\cdot)$, $(\Q,+)$ and $S^1$ are;
+$(\R,\cdot)$ is not a group, since $0$ has no inverse.
+\item[\ref{wu:homs}.] $u$ always. $m$ and $i$ are homomorphisms iff $G$ is abelian. In $S_3$:
+$i((12)(13))=(13)(12)=(123)$ but $i(12)\,i(13)=(12)(13)=(132)$; and
+$m\bigl((e,(13))\cdot((12),e)\bigr)=m((12),(13))=(132)$ but
+$m(e,(13))\cdot m((12),e)=(13)(12)=(123)$.
+\item[\ref{wu:monposet}.] All except $(\Z,\le,\cdot,1)$: there $-1\le0$ but
+$(-1)(-1)=1\not\le0=0\cdot(-1)$, so $\cdot$ is not monotone.
+\item[\ref{wu:ordfin}.] $3^2=9$; one (the empty function); none for $n>0$ and one for $n=0$.
+$f+g:3\to5$ is $0\mapsto2$, $1\mapsto0$, $2\mapsto4$.
+\end{itemize}
+\item[Section 2]
+\begin{itemize}
+\item[\ref{wu:ker1}.] $\ker(h)=3\Z$, $\im(h)=\{0,2,4\}$, $\bar h[n]=2n\bmod6$, an isomorphism
+$\Z/3\Z\to\{0,2,4\}$.
+\item[\ref{wu:ker2}.] Kernel $A_3=\{e,(123),(132)\}$; the other coset is
+$\{(12),(13),(23)\}$. For $x\mapsto4x$: kernel $\{0,3,6,9\}$, image $\{0,4,8\}$,
+$|G/\ker(h)|=3$, and $(\Z/12)/\{0,4,8\}\cong\Z/4$.
+\item[\ref{wu:notnormal}.] The classes are the right cosets $Ng$: $\{e,(12)\}$,
+$\{(13),(132)\}$, $\{(23),(123)\}$. Take $x=u=(13)$, $y=e$, $v=(12)$: then $xy=(13)$ and
+$uv=(13)(12)=(123)$, which lie in different classes.
+\item[\ref{wu:factor}.] Through $\Z/8\Z$ only: $8\Z\subseteq4\Z=\ker(f)$, but $6\notin4\Z$ and
+$2\notin4\Z$.
+\item[\ref{wu:count}.] Homomorphisms $\Z/6\to H$ correspond to $x\in H$ with $6x=0$. In $\Z/4$:
+$x\in\{0,2\}$, two. In $\Z/9$: $x\in\{0,3,6\}$, three.
+\end{itemize}
+\item[Section 3]
+\begin{itemize}
+\item[\ref{wu:gsets}.] Elements of $S_3$ of order dividing $2$: $4$. Of order dividing $3$:
+$3$. Elements of $S_4$ of order dividing $2$: $1+6+3=10$.
+\item[\ref{wu:functgroups}.] $3$ (send $1$ to $0,2,4$); $2$ (trivial and sign); $4$; $6$ (any
+element of $S_3$).
+\item[\ref{wu:linrep}.] $2$ (send the generator to $\pm1$); $4$ (to $\pm1,\pm i$). Send the
+generator to the rotation $\left(\begin{smallmatrix}0&-1\\1&0\end{smallmatrix}\right)$.
+\item[\ref{wu:congN}.] (a) Yes; the quotient is $\Z/3$. (b) Yes; the quotient has three elements
+$[0],[1],[2]$ with $[1]+[1]=[2]$ and $[2]+x=[2]$. (c) No: $1\sim2$ but $1+1=2\not\sim3=2+1$. (d)
+Yes; the quotient is the two-element monoid $\{[0],[1]\}$ with $[1]+[1]=[1]$.
+\item[\ref{wu:congposet}.] Only equality: parallel arrows in a poset are equal, and congruent
+arrows are parallel.
+\item[\ref{wu:kerF}.] (a) $m\sim_F n$ iff $m\equiv n\pmod3$; $\N/{\sim_F}\cong\Z/3$ and
+$\widetilde F$ is an isomorphism. (b) $f\sim_F g$ iff $f$ and $g$ are parallel; the quotient has
+the objects of $\CC$ and at most one arrow between any two (a preorder).
+\item[\ref{wu:congcat}.] One object; arrows the pairs $(m,n)\in\N\times\N$ with
+$m\equiv n\pmod3$; composition $(m',n')\circ(m,n)=(m'+m,n'+n)$; identity $(0,0)$;
+$p_1(m,n)=m$, $p_2(m,n)=n$. It is a submonoid of $\N\times\N$.
+\end{itemize}
+\item[Section 4]
+\begin{itemize}
+\item[\ref{wu:onevertex}.] $\CC(G)$ has arrows $f^n$, $n\ge0$ (the monoid $\N$). The quotients
+have $3$ arrows ($1,f,f^2$; the group $\Z/3$), $2$ arrows ($1,f$), and $3$ arrows ($1,f,f^2$ with
+$f^3=f$, $f^4=f^2$). Only the first is a group.
+\item[\ref{wu:countfree}.] $3+2+1=6$. For the square: $4$ identities, $4$ edges and the two
+paths $ba$, $dc$, so $10$; with $ba=dc$, $9$.
+\item[\ref{wu:reduce}.] $fgfgf=f(gf)(gf)=f$ and $gfg=(gf)g=g$.
+\item[\ref{wu:retract}.] Five: $1_A$, $1_B$, $f$, $g$ and $fg$, where $fg$ is an idempotent on
+$B$ since $fgfg=f(gf)g=fg$. They are distinct: in $\Sets$ take $A=\{0\}$, $B=\{0,1\}$, $f$ the
+inclusion and $g$ constant.
+\item[\ref{wu:legit}.] $fgf=f$ and $gf=1_A$ are admissible. $gf=fg$ is not ($gf:A\to A$,
+$fg:B\to B$), nor is $f=g$.
+\end{itemize}
+\end{description}
+
+\end{document}
