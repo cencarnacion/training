@@ -1,0 +1,2035 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{bussproofs}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\imp}{\Rightarrow}
+\newcommand{\bimp}{\Leftrightarrow}
+\newcommand{\eqdf}{\equiv_{df}}
+% rule names, as in the book
+\newcommand{\cI}{{\land}I}
+\newcommand{\cEa}{{\land}E_1}
+\newcommand{\cEb}{{\land}E_2}
+\newcommand{\iI}{{\imp}I}
+\newcommand{\iE}{{\imp}E}
+\newcommand{\dIa}{{\lor}I_1}
+\newcommand{\dIb}{{\lor}I_2}
+\newcommand{\dE}{{\lor}E}
+\newcommand{\fE}{{\bot}E}
+\newcommand{\nI}{{\lnot}I}
+\newcommand{\nE}{{\lnot}E}
+\newcommand{\uI}{{\forall}I}
+\newcommand{\uE}{{\forall}E}
+\newcommand{\xI}{{\exists}I}
+\newcommand{\xE}{{\exists}E}
+\newcommand{\EM}{EM}
+\newcommand{\DN}{DN}
+\newcommand{\CC}{CC}
+% right label of an inference in a proof tree
+\newcommand{\rl}[1]{\RightLabel{\scriptsize$#1$}}
+
+% Thompson numbers only his definitions (Definition 1.1, ...); rules have names; other items get a
+% descriptive tag and a page.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\renewcommand{\thegap}{G\thesection.\arabic{gap}}
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's derivation, step by step.}\ }{\par\smallskip}
+
+\title{Thompson, \emph{Type Theory and Functional Programming} (1991; online ed.\ 1999), Chapter 1\\[2pt]
+\large Introduction to Logic\\[2pt]
+\normalsize Every definition, rule and example derivation, with warm-up drills and exercises that fill the gaps}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~1 of Thompson (pp.~7--28; p.~28 is blank) fixes the logic used in the rest of the book:
+natural deduction for propositional logic (\S1.1) and for predicate logic (\S1.2). The system is
+intuitionistic; three equivalent classical extensions are stated at the end of \S1.1. The
+sections of these notes follow the book as follows.
+\begin{center}\small
+\begin{tabular}{lll}
+\textbf{Section here} & \textbf{Book} & \textbf{Pages}\\ \hline
+1. Propositional Logic & chapter opening and \S1.1 & 7--15\\
+2. Predicate Logic: the language & \S1.2 up to \S1.2.1 & 16--18\\
+3. Variables and substitution & \S1.2.1 & 18--21\\
+4. Quantifier rules & \S1.2.2 & 21--24\\
+5. Examples & \S1.2.3 & 24--27
+\end{tabular}
+\end{center}
+Every definition, rule, convention, example derivation and claim of the book is stated, in the
+book's order. The book numbers only its definitions (Definition~1.1 to Definition~1.6), and
+these notes keep those numbers. The deduction rules have names in the book, such as $(\cI)$,
+$(\iE)$, $(\xE)$, and these names are kept. Everything else gets a descriptive tag and a page,
+such as ``Example (associativity of $\land$; p.~10)''.
+
+Each example derivation of the book is reproduced as a proof tree and followed by an outline
+that names the rule applied at each step and says where each assumption is discharged. Every
+step that the book skips, asserts, abbreviates by dots, or leaves to the reader is marked like
+\gapref{gap:assoc} and points to a numbered \emph{gap exercise} of the same section.
+
+\emph{Two numberings.} The book's own exercises are numbered 1.1 to 1.15. To keep the two
+sequences apart, the exercises of these notes carry a letter G: Exercise~G1.3 is the third
+exercise of Section~1 of these notes, and a reference in bold brackets such as
+\gapref{gap:assoc} always means an exercise of these notes. A book exercise is always called
+``Exercise~1.$n$ \emph{of the book}'' or ``Book Ex.~1.$n$''. All 15 book exercises appear, each
+stated in full in the section it belongs to and marked ``(= Exercise~1.$n$ of the book)''. The
+book prints no solutions, and these notes give none; some exercises carry hints.
+
+Each section opens with \emph{warm-ups}: short drills that need only that section's definitions
+and rules (Warm-up~4.2 belongs to Section~4). Read the rules of the section, then do the
+warm-ups, then the rest. Answers to the warm-ups, and only to those, are in the last section.
+Parts marked \emph{(not in the book)} are additions: a standard name, a derived rule, or an
+extra drill. The drills that are entirely additions are Exercises~\ref{gap:drillprop},
+\ref{gap:drillneg}, \ref{gap:sortprop}, \ref{gap:errorprop}, \ref{gap:formalize},
+\ref{gap:substdrill}, \ref{gap:errorquant}, \ref{gap:drillquant} and \ref{gap:sortquant}.
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item \textbf{Background.} The book assumes that the reader is ``already familiar with the
+basics of logic'' and cites [Lem65, Hod77]. Nothing from those texts is used in the chapter
+except the informal meaning of the connectives and quantifiers.
+\item \textbf{The two systems.} \emph{The intuitionistic system} means the system with the
+Assumption Rule and the rules $(\cI)$, $(\cEa)$, $(\cEb)$, $(\iI)$, $(\iE)$, $(\dIa)$, $(\dIb)$,
+$(\dE)$, $(\fE)$ of \S1.1, and from Section~4 on also $(\uI)$, $(\uE)$, $(\xI)$, $(\xE)$.
+Negation and bi-implication are defined: $\lnot A\eqdf(A\imp\bot)$ and
+$(A\bimp B)\eqdf(A\imp B)\land(B\imp A)$. \emph{A classical system} means the intuitionistic
+system together with one of the rules $(\EM)$, $(\DN)$, $(\CC)$ of p.~15. Unless an exercise
+says otherwise, ``derive'' and ``prove'' mean: in the intuitionistic system. An exercise that
+allows a classical rule says so.
+\item \textbf{Derived rules.} The rules $(\nI)$ and $(\nE)$ are not primitive. They may be used
+after Exercise~\ref{gap:bookex16}, where they are derived. The trees printed in these notes use
+primitive rules only, reading $\lnot A$ as $A\imp\bot$.
+\item \textbf{Semantics.} The chapter gives no semantics and proves nothing \emph{about} the
+systems. Where these notes say that a formula is not derivable, the reason is a truth-table or
+other semantic argument resting on a soundness theorem that the book does not state; each such
+claim is marked as stated without proof.
+\item \textbf{Trees.} A derivation is a tree of formulas with the conclusion at the bottom. Its
+leaves are assumptions. A leaf in square brackets is discharged; the superscript on the brackets
+matches the subscript on the rule that discharges it. The \emph{open} assumptions of a
+derivation are the leaves not discharged by any rule in it.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF. The extraction mangles the proof trees,
+the rule displays and the discharge brackets, so every display was restored from the page
+images; all of PDF pages 20--41 (book pages 7--28) were read as images. The PDF page is the
+book page $+13$.
+\begin{itemize}
+\item Rule names are written as in the book, to the right of the inference line, with the
+discharge label as a subscript: $(\iI)_1$ discharges the leaves marked $[\ \cdot\ ]^1$.
+\item The book writes $\imp$ for implication, $\bimp$ for bi-implication, $\eqdf$ for
+definitional equality and $\equiv$ for syntactic identity. The notes do the same. The book does
+not use a turnstile in this chapter, and neither do the notes.
+\item The book omits brackets ``when no ambiguity can result'' and states no precedence rules.
+From its usage: $\lnot$ applies to the shortest formula that follows it, and a quantifier prefix
+$\forall x.$ or $\exists x.$ applies to the shortest formula that follows it, so
+$\exists x.\lnot A(x)\imp\lnot\forall x.A(x)$ is
+$(\exists x.(\lnot A(x)))\imp(\lnot(\forall x.A(x)))$ (p.~27). This reading is not stated in the
+book.
+\item Four misprints and one imprecise definition were found and checked on the page images.
+They are corrected where they occur and listed under ``Slips in the book''. Two of the
+misprints are in the statements of Exercises~1.4 and~1.5 of the book and change what can be
+proved.
+\end{itemize}
+
+%======================================================================
+\section{Propositional Logic (\S1.1, pp.~8--15)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:main}
+Name the top-level connective and the immediate subformulas of each formula.
+(a) $(A\land B)\imp C$. (b) $A\land(B\imp C)$. (c) $\lnot(A\lor B)$. (d) $\lnot A\lor B$.
+(e) $((A\imp B)\imp A)\imp A$.
+\end{warmup}
+\begin{warmup}\label{wu:unfold}
+Rewrite without $\lnot$ and $\bimp$, using the definitions of p.~14.
+(a) $\lnot\lnot A$. (b) $\lnot(A\land\lnot B)$. (c) $A\bimp\lnot A$.
+\end{warmup}
+\begin{warmup}\label{wu:namerule}
+Each line is meant as a single inference. Name the rule, or say that no single rule gives it.
+(a) From $A\land B$ infer $B$. (b) From $A$ infer $B\lor A$. (c) From $B$ infer $A\imp B$.
+(d) From $A$ and $A\imp\bot$ infer $\bot$. (e) From $\bot$ infer $A\imp B$. (f) From $A\land B$
+infer $A\lor B$. (g) From $\lnot\lnot A$ infer $A$.
+\end{warmup}
+\begin{warmup}\label{wu:open}
+For each tree, list the open assumptions and say which rule discharges each discharged leaf.
+\begin{center}
+\AxiomC{$[A\land B]^1$}\rl{(\cEb)}\UnaryInfC{$B$}
+\AxiomC{$[A\land B]^1$}\rl{(\cEa)}\UnaryInfC{$A$}
+\rl{(\cI)}\BinaryInfC{$B\land A$}
+\rl{(\iI)_1}\UnaryInfC{$(A\land B)\imp(B\land A)$}
+\DisplayProof
+\qquad\qquad
+\AxiomC{$A$}\AxiomC{$[B]^1$}
+\rl{(\cI)}\BinaryInfC{$A\land B$}
+\rl{(\iI)_1}\UnaryInfC{$B\imp(A\land B)$}
+\DisplayProof
+\end{center}
+\end{warmup}
+\begin{warmup}\label{wu:fill}
+Name the rule at each of the three inferences marked $(?)$.
+\begin{prooftree}
+\AxiomC{$[A]^2$}\AxiomC{$[A\imp B]^1$}
+\rl{(?)}\BinaryInfC{$B$}
+\rl{(?)_1}\UnaryInfC{$(A\imp B)\imp B$}
+\rl{(?)_2}\UnaryInfC{$A\imp((A\imp B)\imp B)$}
+\end{prooftree}
+\end{warmup}
+\begin{warmup}\label{wu:ordischarge}
+An application of $(\dE)$ has premises $A\lor B$, $C$ and $C$. (a) In which of the three
+subderivations may the rule discharge $A$, and in which $B$? (b) Suppose $A$ is also a leaf of
+the third subderivation, the one for the case $B$. Is that leaf discharged? (c) Is an assumption
+of the first subderivation, the one of $A\lor B$, ever discharged by this application?
+\end{warmup}
+\begin{warmup}\label{wu:whichsystem}
+Say for each rule whether it is a primitive rule of the intuitionistic system, a derived rule of
+the intuitionistic system, or a classical rule: $(\fE)$, $(\nI)$, $(\DN)$, $(\dE)$, $(\nE)$,
+$(\CC)$, $(\EM)$.
+\end{warmup}
+\begin{warmup}\label{wu:errprop}
+Neither of the following is a derivation of its conclusion from no assumptions. Say what is
+wrong in each.
+\begin{center}
+\AxiomC{$[A]^1$}\AxiomC{$[A\imp B]^2$}
+\rl{(\iE)}\BinaryInfC{$B$}
+\rl{(\iI)_2}\UnaryInfC{$(A\imp B)\imp B$}
+\DisplayProof
+\qquad\qquad
+\AxiomC{$[A]^1$}
+\rl{(\iI)_1}\UnaryInfC{$A\imp A$}
+\AxiomC{$[A]^1$}
+\rl{(\cI)}\BinaryInfC{$(A\imp A)\land A$}
+\DisplayProof
+\end{center}
+\end{warmup}
+\end{warmups}
+
+\begin{remark}[chapter opening, pp.~7--8]
+The chapter is ``a short introduction to formal logic, which will establish notation and
+terminology used throughout the book''. The book gives three purposes of formalization: a clear
+characterisation of the valid proofs of a system, against which informal arguments can be
+judged; the possibility of checking arguments mechanically, which matters when the arguments
+concern formal systems such as programs; and the study of a theory as a whole, for example its
+expressive strength or its semantics, which is mathematical logic [Men87a]. The aim is ``a
+formal system in which arguments for the validity of particular sentences can be expressed'',
+and the style chosen is natural deduction, first for propositional and then for predicate
+logic. The remark that \emph{Principia Mathematica} [RW10] contains many incorrect formal proofs
+is made without evidence.
+\end{remark}
+
+Propositional logic formalises arguments which involve the \emph{connectives} such as ``and'',
+``or'', ``not'', ``implies''. Complex propositions are built from the propositional variables,
+or atomic propositions.
+
+\begin{defn}{Definition 1.1 (formula; p.~8)}
+A \emph{formula} is either
+\begin{itemize}[nosep]
+\item a \emph{propositional variable} $X_0,X_1,X_2,\ldots$, or
+\item a \emph{compound} formula of the form
+\[
+(A\land B)\qquad(A\imp B)\qquad(A\lor B)\qquad\bot\qquad(A\bimp B)\qquad(\lnot A)
+\]
+where $A$ and $B$ are formulas.
+\end{itemize}
+The compound formulas are intended to represent the informal combinations ``$A$ and $B$'',
+``$A$ implies $B$'', ``$A$ or $B$'', ``False'', ``$A$ if and only if $B$'', ``not $A$''.
+\end{defn}
+
+\begin{defn}{Conventions (metavariables, brackets; p.~8)}
+Capital italic letters $A,B,\ldots$ stand for arbitrary formulas. They are variables of the
+\emph{metalanguage}, which is used to discuss the \emph{object language} given by
+Definition~1.1. Brackets are omitted from formulas when no ambiguity can result.
+\end{defn}
+
+\begin{defn}{Terminology (proofs, assumptions, deduction rules; p.~8)}
+A logical system has two parts: the language in which the assertions, or \emph{propositions},
+are written, and the description of the valid arguments. The valid arguments are called the
+\emph{proofs} or \emph{derivations} of the system. The general form of an argument is to infer a
+conclusion on the basis of some (or possibly no) \emph{assumptions}. Larger derivations are
+built up inductively from smaller ones by the application of \emph{deduction rules}.
+\end{defn}
+
+\begin{defn}{Assumption Rule (p.~9)}
+Any formula $A$ can be derived from the assumption of $A$ itself: the proof
+\[A\]
+is a proof of the formula $A$ from the assumption $A$.
+\end{defn}
+
+\begin{defn}{$\land$ Introduction (p.~9)}
+From proofs of $A$ and $B$ we can infer $A\land B$ by the rule of conjunction introduction.
+\begin{prooftree}
+\AxiomC{$A$}\AxiomC{$B$}\rl{(\cI)}\BinaryInfC{$A\land B$}
+\end{prooftree}
+The assumptions upon which the proof of $A\land B$ depends are those of the proofs of $A$ and
+$B$ combined.
+\end{defn}
+
+\begin{defn}{Example (three uses of $(\cI)$; p.~9)}
+\begin{prooftree}
+\AxiomC{$A$}\AxiomC{$B$}\rl{(\cI)}\BinaryInfC{$(A\land B)$}
+\AxiomC{$A$}\AxiomC{$C$}\rl{(\cI)}\BinaryInfC{$(A\land C)$}
+\rl{(\cI)}\BinaryInfC{$((A\land B)\land(A\land C))$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) The four leaves are instances of the Assumption Rule: $A$ twice, $B$ once and $C$ once.
+(2) $(\cI)$ on the leaves $A$, $B$ gives $A\land B$. (3) $(\cI)$ on the leaves $A$, $C$ gives
+$A\land C$. (4) $(\cI)$ on the results of (2) and (3) gives the conclusion. Nothing is
+discharged. The derivation depends on the assumptions $A$, $B$, $C$ \gapref{gap:assoc}(a).
+\end{outline}
+
+\begin{remark}[introduction and elimination, p.~9]
+The rule $(\cI)$ is called an \emph{introduction} rule because it shows how a formula whose
+top-level connective is a conjunction can be introduced. Conversely, an \emph{elimination} rule
+states what we can infer on the basis of a conjunction.
+\end{remark}
+
+\begin{defn}{$\land$ Elimination (pp.~9--10)}
+From a proof of $A\land B$ we can infer both $A$ and $B$ by the rules of conjunction
+elimination.
+\begin{center}
+\AxiomC{$A\land B$}\rl{(\cEa)}\UnaryInfC{$A$}\DisplayProof
+\qquad\qquad
+\AxiomC{$A\land B$}\rl{(\cEb)}\UnaryInfC{$B$}\DisplayProof
+\end{center}
+The assumptions upon which the proofs of $A$ and $B$ depend are those of the proof of
+$A\land B$.
+\end{defn}
+
+\begin{defn}{Example (associativity of $\land$; p.~10)}
+From the assumption $(A\land B)\land C$ we have
+\begin{center}
+\AxiomC{$(A\land B)\land C$}\rl{(\cEa)}\UnaryInfC{$A\land B$}\rl{(\cEa)}\UnaryInfC{$A$}
+\DisplayProof
+\qquad and\qquad
+\AxiomC{$(A\land B)\land C$}\rl{(\cEa)}\UnaryInfC{$A\land B$}\rl{(\cEb)}\UnaryInfC{$B$}
+\AxiomC{$(A\land B)\land C$}\rl{(\cEb)}\UnaryInfC{$C$}
+\rl{(\cI)}\BinaryInfC{$B\land C$}
+\DisplayProof
+\end{center}
+Putting these proofs together we have
+\begin{prooftree}
+\AxiomC{$(A\land B)\land C$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$A$}
+\AxiomC{$(A\land B)\land C$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B\land C$}
+\rl{(\cI)}\BinaryInfC{$A\land(B\land C)$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) Left tree: $(\cEa)$ on the assumption gives $A\land B$, and $(\cEa)$ again gives $A$.
+(2) Right tree: $(\cEa)$ then $(\cEb)$ gives $B$; $(\cEb)$ on a second copy of the assumption
+gives $C$; $(\cI)$ gives $B\land C$. (3) $(\cI)$ on the two trees gives $A\land(B\land C)$. The
+vertical dots stand for the two trees above \gapref{gap:assoc}(b). Nothing is discharged. The
+single assumption on which the proof depends is $(A\land B)\land C$, which appears at three
+leaves. The book says that the proof ``exhibits the associativity of the conjunction
+operation''; only one direction is derived \gapref{gap:assoc}(c).
+\end{outline}
+
+\begin{remark}[a second reading of the elimination rules, p.~10]
+The introduction rule states that we can infer $A\land B$ from $A$ and $B$. The elimination
+rules state that this is (essentially) the \emph{only} way we can infer it, since if we can
+prove $A\land B$ then we can prove each of the component formulae. This is an informal remark;
+the book proves nothing here \gapref{gap:assoc}(d).
+\end{remark}
+
+\begin{remark}[the meaning of $\imp$, p.~10]
+We would like to conclude $A\imp B$ when we have a deduction of $B$ \emph{assuming} $A$. The new
+proof of $A\imp B$ depends on all the assumptions on which the proof of $B$ depends,
+\emph{except} the assumption $A$ itself, because $A$ has become the hypothesis in the formula
+$A\imp B$.
+\end{remark}
+
+\begin{defn}{$\imp$ Introduction (p.~11)}
+From a proof of the formula $B$, which may depend upon the assumption $A$ amongst others, we can
+infer the formula $A\imp B$ from the same set of assumptions \emph{with $A$ removed}.
+\begin{prooftree}
+\AxiomC{$[A]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B$}
+\rl{(\iI)}\UnaryInfC{$A\imp B$}
+\end{prooftree}
+The square brackets around the $A$ indicate that all occurrences of the assumption $A$ in the
+proof of $B$ are to be discharged. The proof of the formula $B$ \emph{need not} contain the
+assumption $A$ for this rule to be applied.
+\end{defn}
+
+\begin{defn}{Convention (discharge labels; p.~11)}
+To make the link between a discharged assumption and the instance of the rule discharging it,
+labels are used, as in the schematic
+\begin{prooftree}
+\AxiomC{$[A]^1$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B$}
+\rl{(\iI)_1}\UnaryInfC{$A\imp B$}
+\end{prooftree}
+\end{defn}
+
+\begin{defn}{$\imp$ Elimination (p.~11)}
+From proofs of the formulas $A$ and $A\imp B$ we can infer the formula $B$. The assumptions upon
+which the proof of $B$ depends are those of the proofs of $A$ and $A\imp B$ combined.
+\begin{prooftree}
+\AxiomC{$A$}\AxiomC{$A\imp B$}\rl{(\iE)}\BinaryInfC{$B$}
+\end{prooftree}
+\end{defn}
+
+\begin{defn}{Example ($((A\land B)\imp C)\imp(A\imp(B\imp C))$; pp.~11--12)}
+First, with three open assumptions,
+\begin{prooftree}
+\AxiomC{$A$}\AxiomC{$B$}\rl{(\cI)}\BinaryInfC{$A\land B$}
+\AxiomC{$(A\land B)\imp C$}
+\rl{(\iE)}\BinaryInfC{$C$}
+\end{prooftree}
+We can discharge the three assumptions $B$, $A$ and $(A\land B)\imp C$ in turn, giving first
+\begin{prooftree}
+\AxiomC{$A$}\AxiomC{$[B]^1$}\rl{(\cI)}\BinaryInfC{$A\land B$}
+\AxiomC{$(A\land B)\imp C$}
+\rl{(\iE)}\BinaryInfC{$C$}
+\rl{(\iI)_1}\UnaryInfC{$B\imp C$}
+\end{prooftree}
+and finally
+\begin{prooftree}
+\AxiomC{$[A]^2$}\AxiomC{$[B]^1$}\rl{(\cI)}\BinaryInfC{$A\land B$}
+\AxiomC{$[(A\land B)\imp C]^3$}
+\rl{(\iE)}\BinaryInfC{$C$}
+\rl{(\iI)_1}\UnaryInfC{$B\imp C$}
+\rl{(\iI)_2}\UnaryInfC{$A\imp(B\imp C)$}
+\rl{(\iI)_3}\UnaryInfC{$((A\land B)\imp C)\imp(A\imp(B\imp C))$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) Leaves $A$, $B$ and $(A\land B)\imp C$ by the Assumption Rule. (2) $(\cI)$ gives
+$A\land B$. (3) $(\iE)$ with $(A\land B)\imp C$ gives $C$; the open assumptions are $A$, $B$,
+$(A\land B)\imp C$. (4) $(\iI)_1$ discharges $B$ and gives $B\imp C$. (5) $(\iI)_2$ discharges
+$A$ and gives $A\imp(B\imp C)$. (6) $(\iI)_3$ discharges $(A\land B)\imp C$ and gives the
+conclusion, which depends on no assumptions. The order of the three discharges determines the
+formula derived \gapref{gap:curry}.
+\end{outline}
+
+\begin{defn}{Example ($A\imp A$; p.~12)}
+\begin{prooftree}
+\AxiomC{$[A]$}\rl{(\iI)}\UnaryInfC{$A\imp A$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) The leaf $A$ is, by the Assumption Rule, a proof of $A$ from $A$. (2) $(\iI)$ discharges it
+and gives $A\imp A$. The book prints no label here \gapref{gap:trivial}(a).
+\end{outline}
+
+\begin{defn}{Example ($B\imp(A\imp B)$; p.~12)}
+``If $B$ is true then it is a consequence of any formula $A$.''
+\begin{prooftree}
+\AxiomC{$[B]^2$}\rl{(\iI)_1}\UnaryInfC{$A\imp B$}
+\rl{(\iI)_2}\UnaryInfC{$B\imp(A\imp B)$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) Introduce the assumption $B$. (2) $(\iI)_1$ gives $A\imp B$ and discharges the assumption
+$A$. There is no occurrence of an assumption labelled $1$: the discharge of $A$ is trivial,
+which the rule allows because the proof of $B$ need not contain the assumption $A$. (3)
+$(\iI)_2$ discharges $B$ \gapref{gap:trivial}(b),(c).
+\end{outline}
+
+\begin{defn}{$\lor$ Introduction (pp.~12--13)}
+We can introduce $A\lor B$ if we have either a proof of $A$ or a proof of $B$. The assumptions
+of the proof of $A\lor B$ are those of the proof of $A$ or $B$.
+\begin{center}
+\AxiomC{$A$}\rl{(\dIa)}\UnaryInfC{$A\lor B$}\DisplayProof
+\qquad\qquad
+\AxiomC{$B$}\rl{(\dIb)}\UnaryInfC{$A\lor B$}\DisplayProof
+\end{center}
+\end{defn}
+
+\begin{defn}{$\lor$ Elimination (p.~13)}
+If we have a proof of $A\lor B$, a proof of $C$ from $A$ (that is, a proof of $C$ which might
+have $A$ amongst its assumptions) and a proof of $C$ from $B$, then we can infer $C$. The
+assumption of $A$ in the first proof of $C$, and the assumption of $B$ in the second, are
+discharged.
+\begin{prooftree}
+\AxiomC{$A\lor B$}
+\AxiomC{$[A]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$C$}
+\AxiomC{$[B]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$C$}
+\rl{(\dE)}\TrinaryInfC{$C$}
+\end{prooftree}
+The book does not say on which assumptions the conclusion depends. By analogy with the other
+rules: on those of the proof of $A\lor B$, those of the first proof of $C$ apart from $A$, and
+those of the second proof of $C$ apart from $B$.
+\end{defn}
+
+\begin{defn}{Example ($((A\imp C)\land(B\imp C))\imp((A\lor B)\imp C)$; pp.~13--14)}
+Assume $A\lor B$ and $(A\imp C)\land(B\imp C)$. From the assumption $A$, and in an analogous way
+from the assumption $B$,
+\begin{center}
+\AxiomC{$A$}
+\AxiomC{$(A\imp C)\land(B\imp C)$}\rl{(\cEa)}\UnaryInfC{$(A\imp C)$}
+\rl{(\iE)}\BinaryInfC{$C$}
+\DisplayProof
+\qquad
+\AxiomC{$B$}
+\AxiomC{$(A\imp C)\land(B\imp C)$}\rl{(\cEb)}\UnaryInfC{$(B\imp C)$}
+\rl{(\iE)}\BinaryInfC{$C$}
+\DisplayProof
+\end{center}
+Using disjunction elimination, we have (the hypotheses of each subproof are listed vertically)
+\begin{prooftree}
+\AxiomC{$A\lor B$}
+\AxiomC{$[A]^1$}\noLine\UnaryInfC{$(A\imp C)\land(B\imp C)$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$C$}
+\AxiomC{$[B]^1$}\noLine\UnaryInfC{$(A\imp C)\land(B\imp C)$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$C$}
+\rl{(\dE)_1}\TrinaryInfC{$C$}
+\end{prooftree}
+and now we discharge the remaining assumptions to give
+\begin{prooftree}
+\AxiomC{$[A\lor B]^2\ ,\ [(A\imp C)\land(B\imp C)]^3$}
+\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$C$}
+\rl{(\iI)_2}\UnaryInfC{$((A\lor B)\imp C)$}
+\rl{(\iI)_3}\UnaryInfC{$((A\imp C)\land(B\imp C))\imp((A\lor B)\imp C)$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) Case $A$: $(\cEa)$ on $(A\imp C)\land(B\imp C)$ gives $A\imp C$, and $(\iE)$ with the
+assumption $A$ gives $C$. (2) Case $B$: $(\cEb)$ gives $B\imp C$, and $(\iE)$ with the
+assumption $B$ gives $C$. (3) $(\dE)_1$ with major premise the assumption $A\lor B$ gives $C$
+and discharges $A$ in the first subproof and $B$ in the second; both carry the label $1$. The
+open assumptions are now $A\lor B$ and $(A\imp C)\land(B\imp C)$, the latter at two leaves.
+(4) $(\iI)_2$ discharges $A\lor B$. (5) $(\iI)_3$ discharges both leaves
+$(A\imp C)\land(B\imp C)$. The book abbreviates the tree by dots at steps (3)--(5)
+\gapref{gap:orfull}.
+\end{outline}
+
+\begin{remark}[absurdity, p.~14]
+The final connective is ``absurdity'', or ``the false proposition'', $\bot$. Since $\bot$ means
+contradiction, there is no way of introducing it, and so there is no introduction rule. The
+elimination rule is sometimes known as \emph{ex falso quodlibet}.
+\end{remark}
+
+\begin{defn}{$\bot$ Elimination (p.~14)}
+From a proof of $\bot$ we can infer any formula $A$. The assumptions of the latter proof are
+those of the former.
+\begin{prooftree}
+\AxiomC{$\bot$}\rl{(\fE)}\UnaryInfC{$A$}
+\end{prooftree}
+\end{defn}
+
+\begin{defn}{Definition (negation; p.~14)}
+The \emph{negation} of $A$ is defined by
+\[\lnot A\eqdf(A\imp\bot).\]
+\end{defn}
+
+\begin{result}{Claim (derived rules for $\lnot$; p.~14)}
+The standard introduction and elimination rules for $\lnot$,
+\begin{center}
+\AxiomC{$[A]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B$}
+\AxiomC{$[A]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$\lnot B$}
+\rl{(\nI)}\BinaryInfC{$\lnot A$}
+\DisplayProof
+\qquad\qquad
+\AxiomC{$A$}\AxiomC{$\lnot A$}\rl{(\nE)}\BinaryInfC{$B$}
+\DisplayProof
+\end{center}
+can be derived from the definition and the rules given above. The book leaves this as an
+exercise \gapref{gap:bookex16}.
+\end{result}
+
+\begin{defn}{Definition (bi-implication; p.~14)}
+The \emph{bi-implication} $A\bimp B$ is defined by
+\[(A\bimp B)\eqdf(A\imp B)\land(B\imp A).\]
+\end{defn}
+
+\begin{result}{Claim (rules for $\bimp$; p.~14)}
+``We can derive rules for $A\bimp B$ from this.'' The book does not state the rules
+\gapref{gap:iffrules}.
+\end{result}
+
+\begin{remark}[Definition~1.1 and the two definitions]
+Definition~1.1 lists $(A\bimp B)$ and $(\lnot A)$ among the compound formulas, and p.~14 then
+introduces both by $\eqdf$. The second reading is the one used: $\lnot A$ \emph{is} the formula
+$A\imp\bot$, so that $(\iI)$ and $(\iE)$ apply to it directly. The primitive connectives are
+$\land$, $\imp$, $\lor$ and $\bot$.
+\end{remark}
+
+\begin{remark}[intuitionistic and classical, p.~15]
+The system introduced above is \emph{intuitionistic}, constructive. Such systems are the main
+focus of the book. Classical logic is based on a truth-functional theory of meaning, in which
+every proposition is considered to be either true or false, so that for every proposition $A$,
+$A\lor\lnot A$ is true: the law of the excluded middle. The book states three ways of extending
+the system to a \emph{classical} one, and that they are equivalent \gapref{gap:bookex17}. That
+the intuitionistic system does not already derive these rules is implicit in the word
+``extension''; the chapter does not prove it.
+\end{remark}
+
+\begin{defn}{Classical rules $(\EM)$, $(\DN)$, $(\CC)$ (p.~15)}
+The law of the excluded middle is a rule with no hypotheses:
+\begin{prooftree}
+\AxiomC{}\rl{(\EM)}\UnaryInfC{$A\lor\lnot A$}
+\end{prooftree}
+Alternative rules which characterise classical logic, as an extension of the intuitionistic
+logic above, are the rule of double negation and the (classical) rule of proof by contradiction:
+\begin{center}
+\AxiomC{$\lnot\lnot A$}\rl{(\DN)}\UnaryInfC{$A$}\DisplayProof
+\qquad\qquad
+\AxiomC{$[\lnot A]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B$}
+\AxiomC{$[\lnot A]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$\lnot B$}
+\rl{(\CC)}\BinaryInfC{$A$}
+\DisplayProof
+\end{center}
+\end{defn}
+
+\begin{remark}[$(\nI)$ against $(\CC)$; not in the book]
+The two rules have the same shape and differ in what is discharged and concluded. $(\nI)$
+discharges $A$ and concludes $\lnot A$; it is derivable in the intuitionistic system. $(\CC)$
+discharges $\lnot A$ and concludes $A$; it is classical. Applying the pattern of $(\nI)$ to the
+assumption $\lnot A$ gives $\lnot\lnot A$, not $A$.
+\end{remark}
+
+\subsection*{Gap exercises for \S1.1}
+
+\begin{gap}[Auditing the conjunction examples]\label{gap:assoc}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In the example of p.~9, how many leaves are there, and how many distinct assumptions? Why
+is the count of leaves irrelevant to the statement ``the proof depends on $A$, $B$, $C$''?
+\item Write the derivation of $A\land(B\land C)$ from $(A\land B)\land C$ as a single tree,
+with no dots. Count the applications of each rule.
+\item Derive $(A\land B)\land C$ from the assumption $A\land(B\land C)$. Then give
+assumption-free derivations of both implications.
+\item Let $\mathcal{D}$ be a derivation of $A\land B$. Build from it, with $(\cEa)$, $(\cEb)$
+and $(\cI)$, another derivation of $A\land B$ with the same open assumptions. This is the
+formal content of ``the only way to infer it''.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Order of discharge in the example of pp.~11--12]\label{gap:curry}
+\leavevmode
+\begin{enumerate}[(a)]
+\item List the open assumptions at each of the six nodes of the final tree that are not leaves.
+\item Start again from the tree with conclusion $C$ and discharge in the order $A$, $B$,
+$(A\land B)\imp C$. Which formula is derived? Do the same for the order $(A\land B)\imp C$,
+$B$, $A$.
+\item How many assumption-free formulas can be obtained from that tree by three applications
+of $(\iI)$? Write them all.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Labels and trivial discharge]\label{gap:trivial}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Add labels to the book's derivation of $A\imp A$. In the schematic of $(\iI)$, which
+formula plays the part of $B$, and what is ``the proof of $B$''?
+\item In the derivation of $B\imp(A\imp B)$, state the open assumptions after each inference.
+Why would the tree be wrong if the leaf were written $[B]^1$?
+\item Derive $A\imp(A\imp A)$. The rule $(\iI)$ discharges \emph{all} occurrences of the
+assumption. Which of your two applications of $(\iI)$ discharges the leaf, and which is
+trivial?
+\item Derive $A\imp(B\imp(A\land A))$. How many leaves does one label mark?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The $\lor$-elimination example in full]\label{gap:orfull}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write the derivation of $((A\imp C)\land(B\imp C))\imp((A\lor B)\imp C)$ as a single
+tree with no dots and with all labels.
+\item The label $1$ marks the two different formulas $A$ and $B$. Explain this from the
+statement of $(\dE)$. The label $3$ marks two leaves. Explain this from the statement of
+$(\iI)$.
+\item Discharge the two open assumptions in the other order. Which formula is derived?
+\item The leaf $(A\imp C)\land(B\imp C)$ occurs in the second and third subproofs of $(\dE)$.
+Why is it not discharged by $(\dE)$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Transitivity of implication (= Exercise 1.1 of the book)]\label{gap:bookex11}
+Give a proof of the transitivity of implication, by showing that we can derive $A\imp C$ from
+the assumptions $A\imp B$ and $B\imp C$.
+\end{gap}
+
+\begin{gap}[(= Exercise 1.2 of the book)]\label{gap:bookex12}
+Give a proof of $((A\lor B)\imp C)\imp((A\imp C)\land(B\imp C))$.
+
+\noindent\emph{Remark.} This is the converse of the example of pp.~13--14.
+\end{gap}
+
+\begin{gap}[(= Exercise 1.3 of the book)]\label{gap:bookex13}
+Give a proof of $(A\imp(B\imp C))\imp((A\land B)\imp C)$.
+
+\noindent\emph{Remark.} This is the converse of the example of pp.~11--12.
+\end{gap}
+
+\begin{gap}[(= Exercise 1.4 of the book)]\label{gap:bookex14}
+Give proofs of $(A\imp B)\imp(B\imp A)$ and $A\imp\lnot\lnot A$.
+
+\noindent\emph{Correction.} The first formula is printed as shown, and it is not derivable; see
+``Slips in the book''. The intended formula is almost certainly the contrapositive
+$(A\imp B)\imp(\lnot B\imp\lnot A)$.
+\begin{enumerate}[(a)]
+\item Find truth values for $A$ and $B$ that make $(A\imp B)\imp(B\imp A)$ false. Given that
+every formula derivable from no assumptions, even in a classical system, is true under every
+assignment of truth values (a fact the book does not state), conclude that the printed formula
+has no proof.
+\item Give a proof of $(A\imp B)\imp(\lnot B\imp\lnot A)$.
+\item Give a proof of $A\imp\lnot\lnot A$.
+\end{enumerate}
+Use primitive rules only: read $\lnot A$ as $A\imp\bot$.
+\end{gap}
+
+\begin{gap}[(= Exercise 1.5 of the book)]\label{gap:bookex15}
+From the assumption $(B\lor C)$ prove $\lnot(\lnot A\land\lnot B)$.
+
+\noindent\emph{Correction.} The statement is printed as shown, and it cannot be done; see
+``Slips in the book''. The letters do not match. The intended statement is presumably: from the
+assumption $(A\lor B)$ prove $\lnot(\lnot A\land\lnot B)$.
+\begin{enumerate}[(a)]
+\item Find truth values for $A$, $B$, $C$ that make $B\lor C$ true and
+$\lnot(\lnot A\land\lnot B)$ false.
+\item From the assumption $A\lor B$ derive $\lnot(\lnot A\land\lnot B)$. (Assume
+$\lnot A\land\lnot B$ and use $(\dE)$ with conclusion $\bot$.)
+\item From the assumption $B\lor C$ derive $\lnot(\lnot B\land\lnot C)$, by relettering (b).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The rules $(\nI)$ and $(\nE)$ (= Exercise 1.6 of the book)]\label{gap:bookex16}
+Give derivations of the rules $(\nI)$ and $(\nE)$ given above. In other words:
+\begin{itemize}
+\item Show that from proofs of $B$ and $\lnot B$ from the assumption $A$ among others, we can
+find a proof of $\lnot A$ without the assumption $A$.
+\item Show that from proofs of $A$ and $\lnot A$ we can find a proof of any proposition $B$.
+\end{itemize}
+\emph{Parts.} (a) For $(\nI)$, which rule combines the proofs of $B$ and $\lnot B$, and which
+rule then discharges $A$? (b) For $(\nE)$, name the two rules used. (c) Which of the two
+derived rules uses $(\fE)$?
+\end{gap}
+
+\begin{gap}[Rules for $\bimp$]\label{gap:iffrules}
+The book says that rules for $A\bimp B$ can be derived, without stating them. \emph{(Not in the
+book: the rules below are the standard ones.)}
+\begin{center}
+\AxiomC{$[A]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B$}
+\AxiomC{$[B]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$A$}
+\rl{({\bimp}I)}\BinaryInfC{$A\bimp B$}
+\DisplayProof
+\qquad
+\AxiomC{$A$}\AxiomC{$A\bimp B$}\rl{({\bimp}E_1)}\BinaryInfC{$B$}
+\DisplayProof
+\qquad
+\AxiomC{$B$}\AxiomC{$A\bimp B$}\rl{({\bimp}E_2)}\BinaryInfC{$A$}
+\DisplayProof
+\end{center}
+\begin{enumerate}[(a)]
+\item Derive each of the three rules from the definition of $\bimp$ and the primitive rules.
+\item Derive $A\bimp A$, and derive $B\bimp A$ from the assumption $A\bimp B$.
+\item Derive $\lnot(A\bimp\lnot A)$. (Assume $A\bimp\lnot A$; first derive $\lnot A$, then
+$A$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Three characterisations of classical logic (= Exercise 1.7 of the book)]\label{gap:bookex17}
+Show that the three characterisations of classical logic (as an extension of the intuitionistic
+system above) are equivalent.
+
+\noindent\emph{Parts.} ``Equivalent'' means: in the intuitionistic system with any one of the
+rules $(\EM)$, $(\DN)$, $(\CC)$ added, the other two are derivable. A cycle suffices.
+\begin{enumerate}[(a)]
+\item $(\CC)$ from $(\DN)$. Given proofs of $B$ and of $\lnot B$ from $\lnot A$, derive
+$\lnot\lnot A$ without the assumption $\lnot A$, then apply $(\DN)$.
+\item $(\DN)$ from $(\CC)$. Given a proof of $\lnot\lnot A$, apply $(\CC)$ with $\lnot A$ in
+the part of $B$. One of the two discharges is trivial. Say which.
+\item $(\EM)$ from $(\DN)$. The following is a derivation in the intuitionistic system
+\emph{(not in the book)}; check each step, then finish.
+\begin{prooftree}
+\AxiomC{$[A]^1$}\rl{(\dIa)}\UnaryInfC{$A\lor\lnot A$}
+\AxiomC{$[\lnot(A\lor\lnot A)]^2$}
+\rl{(\iE)}\BinaryInfC{$\bot$}
+\rl{(\iI)_1}\UnaryInfC{$\lnot A$}
+\rl{(\dIb)}\UnaryInfC{$A\lor\lnot A$}
+\AxiomC{$[\lnot(A\lor\lnot A)]^2$}
+\rl{(\iE)}\BinaryInfC{$\bot$}
+\rl{(\iI)_2}\UnaryInfC{$\lnot\lnot(A\lor\lnot A)$}
+\end{prooftree}
+\item $(\DN)$ from $(\EM)$. Given a proof of $\lnot\lnot A$, use $(\dE)$ on $A\lor\lnot A$
+with conclusion $A$. Which case needs $(\fE)$?
+\item Which of (a)--(d) form a cycle through all three rules?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Peirce's Law (= Exercise 1.8 of the book)]\label{gap:bookex18}
+Using one of the classical systems, give a derivation of the formula
+$((A\imp B)\imp A)\imp A$, which is known as Peirce's Law.
+
+\noindent\emph{Hint.} With $(\EM)$, argue by $(\dE)$ on $A\lor\lnot A$ with conclusion $A$. In
+the case $\lnot A$, first derive $A\imp B$. Then do it again with $(\CC)$ in place of $(\EM)$.
+\end{gap}
+
+\begin{gap}[Drill: derivations without negation (not in the book)]\label{gap:drillprop}
+Give assumption-free derivations in the intuitionistic system. Write full trees with labels.
+\begin{enumerate}[(a)]
+\item $(A\land B)\imp(B\land A)$.
+\item $(A\lor B)\imp(B\lor A)$.
+\item $(A\imp B)\imp((B\imp C)\imp(A\imp C))$.
+\item $(A\imp(B\imp C))\imp((A\imp B)\imp(A\imp C))$.
+\item $(A\land(B\lor C))\imp((A\land B)\lor(A\land C))$.
+\item $((A\land B)\lor(A\land C))\imp(A\land(B\lor C))$.
+\item $(A\lor(B\land C))\imp((A\lor B)\land(A\lor C))$.
+\item $(\bot\lor A)\imp A$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Drill: negation in the intuitionistic system (not in the book)]\label{gap:drillneg}
+Give assumption-free derivations in the intuitionistic system. No classical rule is needed for
+any of them.
+\begin{enumerate}[(a)]
+\item $\lnot(A\land\lnot A)$.
+\item $\lnot\lnot\lnot A\imp\lnot A$.
+\item $\lnot(A\lor B)\imp(\lnot A\land\lnot B)$.
+\item $(\lnot A\land\lnot B)\imp\lnot(A\lor B)$.
+\item $(\lnot A\lor\lnot B)\imp\lnot(A\land B)$.
+\item $(\lnot A\lor B)\imp(A\imp B)$.
+\item $(A\imp B)\imp(\lnot\lnot A\imp\lnot\lnot B)$.
+\item $\lnot\lnot(\lnot\lnot A\imp A)$. (Assume $\lnot(\lnot\lnot A\imp A)$. First derive
+$\lnot A$ by a trivial discharge.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Sorting: intuitionistic or classical (not in the book)]\label{gap:sortprop}
+For each formula, decide whether it has a derivation in the intuitionistic system. If it has,
+give one. If not, give a derivation in a classical system and name the classical rule you used
+and the step at which you used it.
+\begin{enumerate}[(a)]
+\item $\lnot\lnot A\imp A$.
+\item $A\imp\lnot\lnot A$.
+\item $(\lnot B\imp\lnot A)\imp(A\imp B)$.
+\item $(A\imp B)\imp(\lnot B\imp\lnot A)$.
+\item $\lnot(A\land B)\imp(\lnot A\lor\lnot B)$.
+\item $\lnot(A\lor B)\imp(\lnot A\land\lnot B)$.
+\item $(A\imp B)\imp(\lnot A\lor B)$.
+\item $(A\imp B)\lor(B\imp A)$.
+\item $(\lnot A\imp A)\imp A$.
+\item $(\lnot A\imp A)\imp\lnot\lnot A$.
+\item $\lnot\lnot(A\lor\lnot A)$.
+\end{enumerate}
+\emph{Key (classification only).} Intuitionistic: (b), (d), (f), (j), (k). Classical rule
+needed: (a), (c), (e), (g), (h), (i). That the formulas of the second group have no derivation
+in the intuitionistic system is stated here without proof; the book does not prove it, and the
+chapter has no tools for proving it.
+\end{gap}
+
+\begin{gap}[Find the error (not in the book)]\label{gap:errorprop}
+Each tree claims to derive its conclusion from no assumptions in the intuitionistic system.
+Each is wrong. Find the faulty inference or the leaf that is wrongly marked as discharged, and
+say what the tree does establish, if anything.
+\begin{enumerate}[(a)]
+\item
+\begin{prooftree}
+\AxiomC{$[A\lor B]^2$}
+\AxiomC{$[A]^1$}
+\AxiomC{$[A]^1$}
+\rl{(\dE)_1}\TrinaryInfC{$A$}
+\rl{(\iI)_2}\UnaryInfC{$(A\lor B)\imp A$}
+\end{prooftree}
+\item
+\begin{prooftree}
+\AxiomC{$[A]^1$}\rl{(\dIa)}\UnaryInfC{$A\lor\lnot A$}
+\AxiomC{$[\lnot(A\lor\lnot A)]^2$}
+\rl{(\iE)}\BinaryInfC{$\bot$}
+\rl{(\iI)_1}\UnaryInfC{$\lnot A$}
+\rl{(\dIb)}\UnaryInfC{$A\lor\lnot A$}
+\AxiomC{$[\lnot(A\lor\lnot A)]^2$}
+\rl{(\iE)}\BinaryInfC{$\bot$}
+\rl{(\nI)_2}\UnaryInfC{$A\lor\lnot A$}
+\end{prooftree}
+\item
+\begin{prooftree}
+\AxiomC{$[\lnot\lnot A]^1$}
+\rl{(\fE)}\UnaryInfC{$A$}
+\rl{(\iI)_1}\UnaryInfC{$\lnot\lnot A\imp A$}
+\end{prooftree}
+\item
+\begin{prooftree}
+\AxiomC{$[A]^1$}
+\AxiomC{$[A]^1$}\AxiomC{$[A\imp B]^2$}
+\rl{(\iE)}\BinaryInfC{$B$}
+\rl{(\iI)_1}\UnaryInfC{$A\imp B$}
+\rl{(\iE)}\BinaryInfC{$B$}
+\rl{(\iI)_2}\UnaryInfC{$(A\imp B)\imp B$}
+\end{prooftree}
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Predicate Logic: the language (\S1.2, pp.~16--18)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:classify}
+Let $f$ be a binary and $g$ a unary function symbol, $c$ a constant, $P$ a unary and $R$ a
+binary predicate symbol. Say of each expression whether it is a term, an atomic formula, a
+formula that is not atomic, or none of these.
+(a) $f(x,c)$. (b) $P(g(x))$. (c) $g(P(x))$. (d) $x=g(y)$. (e) $\forall x.g(x)$.
+(f) $\exists x.(x=x)$. (g) $P(x)\land y$. (h) $R(f(x,y),c)\imp P(c)$.
+\end{warmup}
+\begin{warmup}\label{wu:subterms}
+List all terms that occur inside $f(g(x),c)$, including the term itself.
+\end{warmup}
+\begin{warmup}\label{wu:scope}
+Restore all brackets, using the reading of quantifier prefixes described under ``Text notes''.
+(a) $\exists y.\forall x.A(x,y)\imp\forall x.\exists y.A(x,y)$.
+(b) $\exists x.\lnot A(x)\imp\lnot\forall x.A(x)$.
+(c) Is $\forall x.(A(x)\imp B)$ the same formula as $\forall x.A(x)\imp B$?
+\end{warmup}
+\begin{warmup}\label{wu:truth}
+The domain of discourse is the natural numbers $0,1,2,\ldots$ and $x<y$ expresses ``$y$ is
+greater than $x$''. True or false? (a) $\forall x.\exists y.(y<x)$.
+(b) $\exists y.\forall x.(y<x\lor y=x)$. (c) $\exists x.\forall y.(x<y)$.
+(d) $\forall x.\forall y.(x<y\imp\exists z.(x<z\land z<y))$.
+\end{warmup}
+\end{warmups}
+
+Predicate logic is the logic of properties, or \emph{predicates}. In propositional logic the
+simplest propositions were atomic, or unanalysed. Here the propositions are built up from
+statements to the effect that certain objects have certain properties, or that certain objects
+are equal. The language has two syntactic categories, formulas and \emph{terms}.
+
+\begin{defn}{Definition 1.2 (terms; p.~16)}
+\emph{Terms} are intended to denote objects, and have one of the forms below.
+\begin{description}[nosep]
+\item[individual variables] or simply \emph{variables}, $v_0,v_1,v_2,\ldots$. The letters
+$x,y,z,u,v,\ldots$ stand for arbitrary individual variables.
+\item[individual constants] $c_0,c_1,c_2,\ldots$. The letters $a,b,c,\ldots$ stand for
+arbitrary constants.
+\item[composite terms] These are formed by applying function symbols to other terms. Each
+function symbol has an \emph{arity}, $1,2,\ldots$; an $n$-ary function symbol $f_{n,m}$ takes
+$n$ argument terms $t_1,\ldots,t_n$ in forming the term
+\[f_{n,m}(t_1,\ldots,t_n).\]
+The letters $f,g,h,\ldots$ denote arbitrary function symbols.
+\end{description}
+The letters $s,t,t_1,\ldots$ are a notation for arbitrary terms.
+\end{defn}
+
+\begin{remark}[p.~16]
+Constants can be thought of as $0$-ary function symbols. The variables introduced here are
+intended to stand for \emph{objects}, and not for propositions as the propositional variables
+did.
+\end{remark}
+
+\begin{defn}{Definition 1.3 (formulas; pp.~16--17)}
+\leavevmode
+\begin{description}[nosep]
+\item[Atomic formulas] are of two forms. The first is
+\[P_{n,m}(t_1,\ldots,t_n)\]
+where $P_{n,m}$ is an $n$-ary \emph{predicate symbol} and $t_1,\ldots,t_n$ are terms. This
+formula is intended to express the fact that the relation represented by the predicate symbol
+$P_{n,m}$ holds of the sequence of values denoted by $t_1,\ldots,t_n$. The letters
+$P,Q,R,\ldots$ stand for arbitrary predicate symbols. Equality is taken to be a primitive of
+the system, so another class of formulas are the equalities
+\[t_1=t_2\]
+where $t_1$ and $t_2$ are terms.
+\item[Propositional combinations] of formulas under the propositional connectives
+$\lor,\land,\imp,\bimp,\lnot$.
+\item[Quantified formulas]
+\[\forall x.A\qquad\qquad\exists x.B\]
+where, as in the propositional case, $A,B,\ldots$ stand for arbitrary formulas and $x$ for an
+arbitrary variable.
+\end{description}
+\end{defn}
+
+\begin{remark}[what Definition~1.3 leaves out]
+The list of connectives omits $\bot$, which is needed, since $\lnot A$ is $A\imp\bot$. Read the
+definition as including $\bot$. Equality is called a primitive, but the chapter gives no
+deduction rules for $=$; equalities occur only in the examples of formalisation on
+pp.~17--18. The examples also use the infix symbols $\le$, $>$, $\ge$ and $+$ without comment
+(the last is acknowledged on p.~19) \gapref{gap:lang}.
+\end{remark}
+
+\begin{remark}[intended meaning of the quantifiers, p.~17]
+The quantifiers $\forall$, ``for all'', and $\exists$, ``there exists'', are intended to
+express the assertions that a particular formula holds \emph{for all} objects and \emph{for
+some} object, respectively. In each particular case there is an intended domain of application
+of the quantifiers. In the examples that follow the domain of discourse is the natural numbers,
+so that the quantifiers range over $0,1,2,\ldots$, and the infix predicate symbol $<$ is chosen
+so that $x<y$ expresses ``$y$ is greater than $x$''.
+\end{remark}
+
+\begin{defn}{Example (the maximum of the range of $f$; pp.~17--18)}
+Let $f$ be a function. A value is in the range of $f$ if it is the value of $f$ at some
+argument. That $m$ is in the range is expressed by $\exists i.(f(i)=m)$. That $m$ is greater
+than or equal to every element in the range is expressed by $\forall j.(f(j)\le m)$. That $m$
+is the \emph{maximum} value in the range is expressed by the conjunction
+\[\exists i.(f(i)=m)\ \land\ \forall j.(f(j)\le m).\]
+\gapref{gap:lang}(b),(c)
+\end{defn}
+
+\begin{defn}{Example (the order of quantifiers; p.~18)}
+The formula
+\[\forall x.\exists y.(x<y)\]
+expresses: for every $x$ there is a $y$ greater than $x$. It is true, since given $x$ we can
+choose $y$ to be $x+1$. The $y$s asserted to exist can, and in general will, be
+\emph{different} for different $x$s; $y$ can be thought of as a function of $x$. On the other
+hand
+\[\exists y.\forall x.(x<y)\]
+asserts that there is a single number $y$ with the property $\forall x.(x<y)$, so that this $y$
+is greater than every number, including itself. This is false \gapref{gap:order}.
+\end{defn}
+
+\subsection*{Gap exercises for \S1.2 (language)}
+
+\begin{gap}[Auditing Definitions 1.2 and 1.3]\label{gap:lang}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write the formation clauses of Definition~1.3 for propositional combinations in full,
+one for each of $\land$, $\lor$, $\imp$, $\bot$. Why are no clauses needed for $\lnot$ and
+$\bimp$?
+\item The examples use $f(j)\le m$. Express it with $<$ and $=$ only. Do the same for $x>y$
+and $z\ge0$.
+\item Let $f(n)=5$ for $n\le 3$ and $f(n)=2$ for $n>3$. For which $m$ is
+$\exists i.(f(i)=m)$ true? For which $m$ is $\forall j.(f(j)\le m)$ true? For which $m$ the
+conjunction?
+\item Give a function $f$ from natural numbers to natural numbers for which no $m$ satisfies
+the conjunction. Write a formula, without the letter $m$ free, that says ``the range of $f$
+has a maximum''.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The order of quantifiers]\label{gap:order}
+\leavevmode
+\begin{enumerate}[(a)]
+\item The book says $\forall x.(x<y)$ would make $y$ greater than itself. Which instance of
+the quantifier is used?
+\item Read $x<y$ as ``$x\le y$'' and take the domain to be $\{0,1,2\}$. Are
+$\forall x.\exists y.(x<y)$ and $\exists y.\forall x.(x<y)$ true?
+\item Keep the reading of (b) and take the domain to be the natural numbers. Which of the two
+formulas is true now?
+\item Explain informally, in terms of ``$y$ as a function of $x$'', why
+$\exists y.\forall x.A(x,y)$ should imply $\forall x.\exists y.A(x,y)$ whatever $A$ is. The
+derivation is the third example of \S1.2.3.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(= Exercise 1.9 of the book)]\label{gap:bookex19}
+With the same interpretation for the predicate $x<y$ as above, express the property that
+``between every distinct pair of numbers there is a number''.
+
+\noindent\emph{Remark.} Decide whether ``distinct'' is to be expressed with $=$ and $\lnot$ or
+with $<$, and whether the formula you wrote is true in the natural numbers. Compare
+Warm-up~\ref{wu:truth}(d).
+\end{gap}
+
+\begin{gap}[(= Exercise 1.10 of the book)]\label{gap:bookex110}
+How would you express the following properties of the function $f$ (from natural numbers to
+natural numbers, for example)?
+\begin{itemize}[nosep]
+\item $f$ is a one-to-one function;
+\item $f$ is an onto function;
+\item the function $f$ respects the relation $<$.
+\end{itemize}
+\end{gap}
+
+\begin{gap}[Drill: formalisation (not in the book)]\label{gap:formalize}
+With the domain the natural numbers, the predicate symbols $<$ and $=$, a unary function symbol
+$f$ and a unary predicate symbol $P$, write formulas for the following. Say which have free
+variables.
+\begin{enumerate}[(a),nosep]
+\item There is a least number.
+\item There is no greatest number.
+\item The function $f$ is bounded.
+\item The function $f$ is constant from some point on.
+\item At least two numbers have the property $P$.
+\item Exactly one number has the property $P$.
+\item $x$ is the least number with the property $P$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Variables and substitution (\S1.2.1, pp.~18--21)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:freebound}
+For each formula, list the variables that occur free, and say which quantifier binds each bound
+occurrence. (a) $\forall x.P(x,y)$. (b) $P(x)\land\forall x.Q(x)$.
+(c) $\forall x.\exists y.(R(x,y)\land\forall x.S(x,z))$. (d) $\exists y.(y>x)$.
+\end{warmup}
+\begin{warmup}\label{wu:substterm}
+Compute by Definition~1.5. (a) $f(x,g(y,x))[h(y)/x]$. (b) $x[t/y]$, where $y\not\equiv x$.
+(c) $g(y,y)[x/y]$.
+\end{warmup}
+\begin{warmup}\label{wu:substform}
+Compute by Definition~1.6, choosing a new variable where the definition calls for one.
+(a) $(P(x)\land\forall x.Q(x))[c/x]$. (b) $(\forall y.R(x,y))[f(z)/x]$.
+(c) $(\forall y.R(x,y))[f(y)/x]$. (d) $(\exists y.(y>x))[y+1/x]$.
+(e) $(\forall y.P(y))[y/x]$.
+\end{warmup}
+\begin{warmup}\label{wu:freefor}
+\emph{(Not in the book: the term ``free for'' is standard and the book does not use it.)} A
+term $t$ is \emph{free for} $x$ in $A$ if no free occurrence of $x$ in $A$ lies inside a
+subformula $\forall y.B$ or $\exists y.B$ with $y$ a variable of $t$. Then replacing the free
+occurrences of $x$ by $t$ captures nothing, and no renaming is needed. Is $t$ free for $x$ in
+$A$? (a) $t\equiv y$, $A\equiv\exists y.(y>x)$. (b) $t\equiv z$, same $A$.
+(c) $t\equiv y$, $A\equiv\forall y.P(y)\land Q(x)$. (d) $t\equiv f(x)$,
+$A\equiv\forall y.R(x,y)$. (e) $t\equiv y$, $A\equiv\forall x.\exists y.R(x,y)$.
+\end{warmup}
+\begin{warmup}\label{wu:alpha}
+Which of the following are the same as $\forall x.\exists y.R(x,y,z)$ after change of bound
+variables? (a) $\forall u.\exists v.R(u,v,z)$. (b) $\forall y.\exists x.R(y,x,z)$.
+(c) $\forall x.\exists z.R(x,z,z)$. (d) $\forall x.\exists x.R(x,x,z)$.
+(e) $\forall x.\exists y.R(x,y,w)$.
+\end{warmup}
+\end{warmups}
+
+\begin{remark}[bound variables are dummies, pp.~18--19]
+The formal parameters of a procedure in a programming language like Pascal are ``dummies'': all
+the occurrences of a formal parameter can be replaced by any other variable, so long as that
+variable is not already in use in the program. Quantified variables have a similar property.
+For instance, $\forall x.\forall y.(P(x,y)\imp P(y,x))$ expresses exactly the same property as
+$\forall w.\forall q.(P(w,q)\imp P(q,w))$.
+\end{remark}
+
+\begin{defn}{Definition 1.4 (bound and free occurrences; p.~19)}
+An occurrence of a variable $x$ within a sub-formula $\forall x.A$ or $\exists x.A$ is
+\emph{bound}; all other occurrences are \emph{free}. A variable $x$ \emph{occurs free} in a
+formula $A$ if \emph{some} occurrence of $x$ is free in $A$. A variable $x$ is bound by the
+syntactically \emph{innermost} enclosing quantifier $\forall x$ or $\exists x$, if one exists,
+just as in any block-structured programming language.
+\end{defn}
+
+\begin{defn}{Example (bound and free in one formula; p.~19)}
+The same variable may occur both bound and free in a single formula. In
+\[\forall y.(x>y\land\forall x.(P(x)\imp P(y))\land Q(y,x))\]
+the second occurrence of $x$ is bound, whilst the first and third occurrences are free
+\gapref{gap:def14}.
+\end{defn}
+
+\begin{remark}[substitution and variable capture, pp.~19--20]
+We need to \emph{substitute} arbitrary terms $t$ for variables $x$ in formulas $A$. If $A$ is
+without quantifiers, every occurrence of $x$ is replaced by $t$. In general only the
+\emph{free} occurrences of $x$ are replaced: the bound variable $x$ is a dummy, used to express
+a universal or existential property, not a property of the object named $x$. The term $t$ may
+contain variables, and these may become bound by the quantifiers in $A$. This is called
+\emph{variable capture}. For example, $\exists y.(y>x)$ asserts that for $x$ we can find a
+value of $y$ so that $x<y$ holds. Substituting the term $y+1$ for $x$ naively gives
+\[\exists y.(y>y+1),\]
+in which the $y$ of $y+1$ has been \emph{captured} by the quantifier $\exists y$. (Here $+$ is
+an infix function symbol.) To avoid capture, the bound variable is renamed first. One
+substitutes a \emph{new} variable, $z$ say, for the bound variable $y$, giving
+$\exists z.(z>x)$, and then substitutes $y+1$ for $x$, giving
+\[\exists z.(z>y+1).\]
+The book adds that substitution ``has not always been defined correctly by even the most
+respected of logicians'', without a reference.
+\end{remark}
+
+\begin{defn}{Notation (p.~20)}
+$A[t/x]$ is the formula $A$ with the term $t$ substituted for $x$, and $s[t/x]$ is the term
+$s$ with $t$ substituted for $x$. The symbol $\equiv$ means ``is identical with''.
+\end{defn}
+
+\begin{defn}{Definition 1.5 (substitution in a term; p.~20)}
+The \emph{substitution} $s[t/x]$ is defined thus.
+\begin{itemize}[nosep]
+\item $x[t/x]\eqdf t$, and for a variable $y\not\equiv x$, $y[t/x]\eqdf y$.
+\item For composite terms,
+\[(f_{n,m}(t_1,\ldots,t_n))[t/x]\eqdf f_{n,m}(t_1[t/x],\ldots,t_n[t/x]).\]
+\end{itemize}
+\end{defn}
+
+\begin{defn}{Definition 1.6 (substitution in a formula; pp.~20--21)}
+The \emph{substitution} $A[t/x]$ is defined as follows.
+\begin{itemize}[nosep]
+\item For atomic formulas,
+\begin{align*}
+(P_{n,m}(t_1,\ldots,t_n))[t/x]&\eqdf P_{n,m}(t_1[t/x],\ldots,t_n[t/x]),\\
+(t_1=t_2)[t/x]&\eqdf(t_1[t/x]=t_2[t/x]).
+\end{align*}
+\item Substitution commutes with propositional combinations, so that
+\[(A\land B)[t/x]\eqdf(A[t/x]\land B[t/x])\]
+and so on.
+\item If $A\equiv\forall x.B$ then $A[t/x]\eqdf A$.
+
+If $y\not\equiv x$ and $A\equiv\forall y.B$ then
+\begin{itemize}[nosep]
+\item if $y$ does not appear in $t$, $A[t/x]\eqdf\forall y.(B[t/x])$;
+\item if $y$ does appear in $t$,
+\[A[t/x]\eqdf\forall z.(B[z/y][t/x])\]
+where $z$ is a variable which does not appear in $t$ nor $B$. (There is an infinite collection
+of variables, so such a $z$ can always be found.)
+\end{itemize}
+\item Substitution into $A\equiv\exists x.B$ is defined in an analogous way to $\forall x.B$.
+\end{itemize}
+\end{defn}
+
+\begin{remark}[two points about Definitions 1.5 and 1.6]
+Definition~1.5 has no clause for individual constants; read $c[t/x]\eqdf c$, which is also what
+the composite clause gives if constants are $0$-ary function symbols. In Definition~1.6 the
+new variable $z$ must also be different from $x$. As printed, $z\equiv x$ is allowed whenever
+$x$ appears neither in $t$ nor in $B$, and then the definition gives a wrong result
+\gapref{gap:def16}(d). See ``Slips in the book''.
+\end{remark}
+
+\begin{result}{Claim (p.~21)}
+In general, it is easy to see that if $x$ is not free in $A$ then $A[t/x]$ is $A$. The book
+gives no argument \gapref{gap:def16}(e).
+\end{result}
+
+\begin{defn}{Conventions ($A(t)$; change of bound variables; p.~21)}
+The notation $A(t)$ means $A[t/x]$ where the variable $x$ should be understood from the
+context. Writing $A(x)$ means neither that $x$ occurs in the formula $A$ nor that it is the
+only variable occurring in $A$ if it occurs; it only indicates sufficient contextual
+information. Throughout the book, formulas which are the same after change of bound variables
+are identified.
+\end{defn}
+
+\subsection*{Gap exercises for \S1.2.1}
+
+\begin{gap}[Auditing Definition 1.4]\label{gap:def14}
+In $\forall y.(x>y\land\forall x.(P(x)\imp P(y))\land Q(y,x))$:
+\begin{enumerate}[(a)]
+\item The book counts three occurrences of $x$. Which symbol $x$ of the formula is not
+counted, and why is that consistent with Definition~1.4?
+\item Which quantifier binds the bound occurrence of $x$? List the occurrences of $y$ and the
+quantifier that binds each.
+\item Does $x$ occur free in the formula? Does $y$?
+\item Rename bound variables so that no variable is both free and bound and no two quantifiers
+bind the same variable.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Auditing Definitions 1.5 and 1.6]\label{gap:def16}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write the clauses of Definition~1.6 covered by ``and so on'': for $\lor$, $\imp$ and
+$\bot$. Deduce the result of $(\lnot A)[t/x]$ and $(A\bimp B)[t/x]$ from the definitions of
+$\lnot$ and $\bimp$.
+\item Write the clauses for $\exists$ in full.
+\item Apply the definition, clause by clause, to the example of pp.~19--20: compute
+$(\exists y.(y>x))[y+1/x]$ and name the clause used at each step.
+\item Let $A\equiv\forall y.P(y)$ and $t\equiv y$. Compute $A[t/x]$ by the second sub-clause,
+once with the choice $z\equiv x$, which the printed condition allows, and once with a variable
+$z$ different from $x$ and $y$. Which variables are free in the two results? Which result is
+wrong, and why? State the corrected condition on $z$.
+\item Prove the claim of p.~21 by induction on $A$: if $x$ is not free in $A$, then $A[t/x]$
+is $A$. Use (d) to show that with Definition~1.6 as stated (and corrected) the result is in
+general only the same as $A$ after change of bound variables, and point to the convention that
+makes the claim true.
+\item Show by induction on $s$ that if $x$ does not occur in the term $s$ then
+$s[t/x]\equiv s$. Where is this used in (e)?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(= Exercise 1.11 of the book)]\label{gap:bookex111}
+Identify the free and bound variables in the formula
+\[\forall x.(x<y\land\forall z.(y>z\imp\exists x.(x>z)))\]
+and show to which quantifier each bound variable is bound.
+\end{gap}
+
+\begin{gap}[(= Exercise 1.12 of the book)]\label{gap:bookex112}
+Suppose we want to rename as $y$ the variable $z$ in the formula
+\[\forall z.\exists y.(z<y\land y<z);\]
+explain how you would change names of bound variables to avoid variable capture by one of the
+quantifiers.
+\end{gap}
+
+\begin{gap}[Drill: substitution with capture (not in the book)]\label{gap:substdrill}
+Compute by Definition~1.6. Say at each quantifier which sub-clause applies.
+\begin{enumerate}[(a)]
+\item $(\forall y.(x<y\imp\exists x.(y<x)))[y+1/x]$.
+\item $(\exists z.(x<z\land\forall x.(x<z)))[z/x]$.
+\item $(\forall y.\exists z.R(x,y,z))[f(y,z)/x]$.
+\item $P(x,y)[y/x][x/y]$ and $P(x,y)[x/y][y/x]$. Are they equal? What does this say about
+substitutions performed one after the other?
+\item $(\forall x.R(x,y))[x/y]$ and then $((\forall x.R(x,y))[x/y])[y/x]$. Is the final result
+the formula you started from, after change of bound variables?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Quantifier rules (\S1.2.2, pp.~21--24)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:allIside}
+A derivation has conclusion $P(x)$ and the open assumptions listed. May $(\uI)$ be applied to
+infer $\forall x.P(x)$? (a) $Q(y)$. (b) $P(x)$. (c) $\forall x.P(x)$.
+(d) $Q(x)\land\forall x.P(x)$. (e) No open assumptions. (f) $\exists x.Q(x)$ and $R(y,z)$.
+\end{warmup}
+\begin{warmup}\label{wu:allEinst}
+Write the conclusion of $(\uE)$ applied to $\forall x.(P(x)\imp\exists y.R(x,y))$ with the term
+(a) $c$; (b) $x$; (c) $f(y)$.
+\end{warmup}
+\begin{warmup}\label{wu:exIinst}
+Which of the following can be inferred from $R(c,c)$ by one application of $(\xI)$? For each
+that can, give $A$ and $t$ with $A[t/x]\equiv R(c,c)$.
+(a) $\exists x.R(x,c)$. (b) $\exists x.R(c,x)$. (c) $\exists x.R(x,x)$.
+(d) $\exists x.R(c,c)$. (e) $\exists x.R(x,y)$.
+\end{warmup}
+\begin{warmup}\label{wu:exEside}
+An application of $(\xE)$ has major premise $\exists x.P(x)$ and a subderivation of $B$ whose
+open assumptions are $P(x)$ and those listed. Is the side condition satisfied?
+(a) $B\equiv\exists y.P(y)$; no others. (b) $B\equiv P(x)$; no others.
+(c) $B\equiv Q(c)$; also $P(x)\imp Q(c)$. (d) $B\equiv Q(c)$; also
+$\forall x.(P(x)\imp Q(c))$. (e) $B\equiv\exists x.P(x)$; also $R(y)$.
+\end{warmup}
+\begin{warmup}\label{wu:errquant}
+Both trees claim to derive $\exists x.P(x)\imp\forall x.P(x)$ from no assumptions. In each,
+exactly one inference violates a side condition. Find it and state the violated condition.
+\begin{center}
+\AxiomC{$[\exists x.P(x)]^2$}
+\AxiomC{$[P(x)]^1$}
+\rl{(\xE)_1}\BinaryInfC{$P(x)$}
+\rl{(\uI)}\UnaryInfC{$\forall x.P(x)$}
+\rl{(\iI)_2}\UnaryInfC{$\exists x.P(x)\imp\forall x.P(x)$}
+\DisplayProof
+\qquad
+\AxiomC{$[\exists x.P(x)]^2$}
+\AxiomC{$[P(x)]^1$}
+\rl{(\uI)}\UnaryInfC{$\forall x.P(x)$}
+\rl{(\xE)_1}\BinaryInfC{$\forall x.P(x)$}
+\rl{(\iI)_2}\UnaryInfC{$\exists x.P(x)\imp\forall x.P(x)$}
+\DisplayProof
+\end{center}
+\end{warmup}
+\end{warmups}
+
+\begin{remark}[two modes of use of variables, pp.~21--22]
+First, variables are used in stating theorems. Free variables are intended to be
+\emph{arbitrary} values, as in the trigonometrical formula $\sin^2x+\cos^2x=1$, for which we
+could equally well state $\forall x.(\sin^2x+\cos^2x=1)$. If $x$ is arbitrary we should be
+able to make the inference from $A$ to $\forall x.A$. Second, in the process of proving a
+theorem, variables are used differently. If we make an \emph{assumption} with a free $x$,
+$x>0$ say, and then prove a result like
+\[\forall z.(z\le x\lor z\ge0),\]
+then this result is \emph{not} true for all $x$ (the book suggests trying $x=-1$), because $x$
+is not arbitrary: something has been assumed about it. So $x$ is arbitrary if and only if $x$
+does not appear free in any of the assumptions of the proof of the result
+\gapref{gap:arbitrary}.
+\end{remark}
+
+\begin{defn}{$\forall$ Introduction (p.~22)}
+For any formula $A$, which may or may not involve the free variable $x$, we can from a proof of
+$A$ infer $\forall x.A$ if $x$ is arbitrary, that is, if $x$ does not occur free in any of the
+assumptions of the proof of $A(x)$. This is called the \emph{side condition} of the rule.
+\begin{prooftree}
+\AxiomC{$A$}\rl{(\uI)}\UnaryInfC{$\forall x.A$}
+\end{prooftree}
+The assumptions of the proof derived are the same as those of the proof of $A$. The formula
+$A$ may or may not involve the free variable $x$, and may involve free variables other than
+$x$.
+\end{defn}
+
+\begin{remark}[which assumptions; not in the book]
+``The assumptions of the proof of $A$'' are its open assumptions at the point where $(\uI)$ is
+applied. Leaves already discharged above that point do not count. The book's third example
+(p.~27) and its phrase ``$x$ is not free in the assumptions'' there confirm this reading.
+\end{remark}
+
+\begin{defn}{$\forall$ Elimination (p.~22)}
+A universally quantified formula is true for an arbitrary object, and so is true of any term.
+From a proof of $\forall x.A(x)$ we can infer $A(t)$ for any term $t$.
+\begin{center}
+\AxiomC{$\forall x.A(x)$}\rl{(\uE)}\UnaryInfC{$A(t)$}\DisplayProof
+\qquad or, with the notation for substitution,\qquad
+\AxiomC{$\forall x.A$}\rl{(\uE)}\UnaryInfC{$A[t/x]$}\DisplayProof
+\end{center}
+There is no side condition. The substitution is that of Definition~1.6, which renames bound
+variables of $A$ where $t$ would be captured.
+\end{defn}
+
+\begin{defn}{$\exists$ Introduction (p.~23)}
+If for a particular term $t$ we can prove $A(t)$ then we have demonstrated that there is some
+object for which $A$ is provable.
+\begin{center}
+\AxiomC{$A(t)$}\rl{(\xI)}\UnaryInfC{$\exists x.A(x)$}\DisplayProof
+\qquad or\qquad
+\AxiomC{$A[t/x]$}\rl{(\xI)}\UnaryInfC{$\exists x.A$}\DisplayProof
+\end{center}
+There is no side condition.
+\end{defn}
+
+\begin{remark}[towards $\exists$ elimination, p.~23]
+The force of an assumption such as $x>0$ is to assume the \emph{existence} of an object greater
+than zero, and to name it $x$. Suppose that on the basis of this we can prove some $B$ which
+does not mention $x$. If we also know that the existential assumption is valid, that is, that
+$\exists x.(x>0)$, then we can infer $B$ outright, discharging the assumption.
+\end{remark}
+
+\begin{defn}{$\exists$ Elimination (p.~23)}
+\begin{prooftree}
+\AxiomC{$\exists x.A$}
+\AxiomC{$[A]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B$}
+\rl{(\xE)}\BinaryInfC{$B$}
+\end{prooftree}
+where $x$ is not free in $B$ or any of the assumptions of the proof of $B$, except for $A$
+itself, in which it may be free. This stipulation is the \emph{side condition} for the
+application of the rule. The assumption $A$ is discharged by the application of this rule, so
+that the assumptions of the resulting proof are those of the proof of $\exists x.A$ together
+with all those from the proof of $B$ apart from $A$.
+\end{defn}
+
+\begin{remark}[the scope of the side condition; not in the book]
+The side condition restricts $B$ and the open assumptions of the \emph{second} subderivation
+other than $A$. It does not restrict the assumptions of the subderivation of $\exists x.A$, in
+which $x$ may be free. In the book's first example (p.~25) the major premise is itself an
+assumption, $\exists x.P(x)$, in which $x$ is bound.
+\end{remark}
+
+\begin{remark}[programming reading; duality, pp.~23--24]
+In programming terms, $(\xE)$ introduces a temporary, or local, name $x$ for the object
+asserted to exist by the formula $\exists x.A$. There is a duality between the two quantifiers
+in their treatment of formulas with free variables.
+\begin{itemize}[nosep]
+\item The formula $A$ involving the free variable $x$ has \emph{universal} content when $x$ is
+arbitrary, that is, when it occurs in the conclusion of an argument and not in the assumptions.
+\item The formula $A$ has \emph{existential} content when it occurs as an assumption,
+introducing a name for the object assumed to have the property $A$.
+\end{itemize}
+\end{remark}
+
+\begin{remark}[quantifiers as infinite conjunction and disjunction, p.~24]
+If the objects in the domain of discourse are $a,b,\ldots$, then informally
+\[\forall x.A(x)\ \equiv\ A(a)\land A(b)\land\ldots\qquad\qquad
+\exists x.A(x)\ \equiv\ A(a)\lor A(b)\lor\ldots\]
+The rules $(\uE)$ and $(\xI)$ agree with this analogy immediately. To introduce
+$A(a)\land A(b)\land\ldots$ we need proofs of $A(a),A(b),\ldots$, that is, a proof for
+\emph{arbitrary} $x$, which is what $(\uI)$ states. The rule $(\dE)$ suggests the following
+for existential elimination:
+\begin{prooftree}
+\AxiomC{$\exists x.A(x)$}
+\AxiomC{$[A(a)]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B$}
+\AxiomC{$[A(b)]$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$B$}
+\AxiomC{$\ldots$}
+\QuaternaryInfC{$B$}
+\end{prooftree}
+The rule $(\xE)$ is obtained by replacing all the individual proofs of $B$ from $A(a)$, $A(b)$
+and so forth by a proof from $A(x)$ for an arbitrary $x$. This is a heuristic, not a rule of
+the system \gapref{gap:analogy}.
+\end{remark}
+
+\subsection*{Gap exercises for \S1.2.2}
+
+\begin{gap}[``Arbitrary'' and the example of p.~22]\label{gap:arbitrary}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Argue informally that $\forall z.(z\le x\lor z\ge0)$ follows from $x>0$.
+\item The book offers $x=-1$ as a value for which the result fails. Find a $z$ that shows
+this when the domain is the real numbers. Is there such a $z$ when the domain is the integers?
+What does this say about the intended domain of the example?
+\item From a derivation of $\forall z.(z\le x\lor z\ge0)$ with open assumption $x>0$, why can
+$(\uI)$ not be applied to $x$? Which two rules, applied in which order, give a correct
+conclusion in which $x$ is universally quantified? Write that conclusion.
+\item The book writes the side condition of $(\uI)$ with the words ``the proof of $A(x)$''.
+Why is this compatible with ``$A$ may or may not involve the free variable $x$''?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Using the universal rules]\label{gap:alluse}
+Derive the second formula from the first as assumption. At each $(\uI)$ list the open
+assumptions and check the side condition.
+\begin{enumerate}[(a)]
+\item $\forall x.P(x)$; $\forall y.P(y)$. (The two formulas are identified by the convention
+of p.~21; derive one from the other all the same, by $(\uE)$ with a variable and $(\uI)$.)
+\item $\forall x.\forall y.R(x,y)$; $\forall y.\forall x.R(x,y)$.
+\item $\forall x.(P(x)\land Q(x))$; $\forall x.P(x)\land\forall x.Q(x)$. Then the converse.
+\item $\forall x.P(x)\lor\forall x.Q(x)$; $\forall x.(P(x)\lor Q(x))$.
+\item $\forall x.\forall y.R(x,y)$; $\forall x.R(x,x)$.
+\item $\forall x.P(x)$; $\exists x.P(x)$. (Which term do you use? The system has no rule that
+could fail for an empty domain; the book does not discuss this.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Using the existential rules]\label{gap:exuse}
+Derive the second formula from the first as assumption. At each $(\xE)$ name $A$, $B$ and the
+open assumptions of the subderivation, and check both parts of the side condition.
+\begin{enumerate}[(a)]
+\item $\exists x.P(x)$; $\exists y.P(y)$.
+\item $\exists x.\exists y.R(x,y)$; $\exists y.\exists x.R(x,y)$.
+\item $\exists x.(P(x)\land Q(x))$; $\exists x.P(x)\land\exists x.Q(x)$.
+\item $\exists x.P(x)\lor\exists x.Q(x)$; $\exists x.(P(x)\lor Q(x))$. Then the converse.
+\item $\exists x.R(x,x)$; $\exists x.\exists y.R(x,y)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The analogy with $\land$ and $\lor$]\label{gap:analogy}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Complete the table: which propositional rule corresponds to each of $(\uI)$, $(\uE)$,
+$(\xI)$, $(\xE)$ under the reading of p.~24?
+\item In the scheme with one subproof for each object, what corresponds to the two parts of
+the side condition of $(\xE)$: that $x$ is not free in $B$, and that $x$ is not free in the
+other assumptions?
+\item For a language with exactly two constants $a$, $b$ and no function symbols, compare:
+from $\forall x.A(x)$ derive $A(a)\land A(b)$. Can $\forall x.A(x)$ be derived from
+$A(a)\land A(b)$ in the system? Why does the analogy not give a derivation?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Find the violated side condition (not in the book)]\label{gap:errorquant}
+Some of the following trees are correct derivations of their conclusion from the open
+assumptions shown, and some are not. For each incorrect one, name the inference that violates
+a side condition and state the condition. For each correct one, check every side condition
+explicitly.
+\begin{enumerate}[(a)]
+\item
+\begin{prooftree}
+\AxiomC{$[P(x)]^1$}\rl{(\uI)}\UnaryInfC{$\forall x.P(x)$}
+\rl{(\iI)_1}\UnaryInfC{$P(x)\imp\forall x.P(x)$}
+\end{prooftree}
+\item
+\begin{prooftree}
+\AxiomC{$[P(x)]^1$}\rl{(\iI)_1}\UnaryInfC{$P(x)\imp P(x)$}
+\rl{(\uI)}\UnaryInfC{$\forall x.(P(x)\imp P(x))$}
+\end{prooftree}
+\item
+\begin{prooftree}
+\AxiomC{$\exists x.Q(x)$}
+\AxiomC{$\exists x.P(x)$}
+\AxiomC{$[P(x)]^1$}\AxiomC{$[Q(x)]^2$}
+\rl{(\cI)}\BinaryInfC{$P(x)\land Q(x)$}
+\rl{(\xI)}\UnaryInfC{$\exists x.(P(x)\land Q(x))$}
+\rl{(\xE)_1}\BinaryInfC{$\exists x.(P(x)\land Q(x))$}
+\rl{(\xE)_2}\BinaryInfC{$\exists x.(P(x)\land Q(x))$}
+\end{prooftree}
+\item
+\begin{prooftree}
+\AxiomC{$\forall x.(P(x)\lor Q(x))$}\rl{(\uE)}\UnaryInfC{$P(x)\lor Q(x)$}
+\AxiomC{$[P(x)]^1$}\rl{(\uI)}\UnaryInfC{$\forall x.P(x)$}
+\rl{(\dIa)}\UnaryInfC{$\forall x.P(x)\lor\forall x.Q(x)$}
+\AxiomC{$[Q(x)]^1$}\rl{(\uI)}\UnaryInfC{$\forall x.Q(x)$}
+\rl{(\dIb)}\UnaryInfC{$\forall x.P(x)\lor\forall x.Q(x)$}
+\rl{(\dE)_1}\TrinaryInfC{$\forall x.P(x)\lor\forall x.Q(x)$}
+\end{prooftree}
+\item
+\begin{prooftree}
+\AxiomC{$\exists x.P(x)$}
+\AxiomC{$[P(x)]^1$}
+\AxiomC{$\forall x.(P(x)\imp Q)$}\rl{(\uE)}\UnaryInfC{$P(x)\imp Q$}
+\rl{(\iE)}\BinaryInfC{$Q$}
+\rl{(\xE)_1}\BinaryInfC{$Q$}
+\end{prooftree}
+Here $Q$ is a formula in which $x$ is not free.
+\item
+\begin{prooftree}
+\AxiomC{$\forall x.R(x,x)$}\rl{(\uE)}\UnaryInfC{$R(y,y)$}
+\rl{(\xI)}\UnaryInfC{$\exists x.R(x,y)$}
+\rl{(\uI)}\UnaryInfC{$\forall y.\exists x.R(x,y)$}
+\end{prooftree}
+\item
+\begin{prooftree}
+\AxiomC{$\forall x.\exists y.R(x,y)$}\rl{(\uE)}\UnaryInfC{$\exists y.R(x,y)$}
+\AxiomC{$[R(x,y)]^1$}\rl{(\xI)}\UnaryInfC{$\exists x.R(x,y)$}
+\rl{(\xE)_1}\BinaryInfC{$\exists x.R(x,y)$}
+\rl{(\uI)}\UnaryInfC{$\forall y.\exists x.R(x,y)$}
+\end{prooftree}
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Examples (\S1.2.3, pp.~24--27)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:ex1side}
+In the final tree of the first example below: (a) which rule discharges $[P(x)]^1$? (b) For
+that application of $(\xE)$, what are $A$, $B$ and the open assumptions of the subderivation of
+$B$ other than $A$? (c) Check the side condition.
+\end{warmup}
+\begin{warmup}\label{wu:ex1early}
+In the first example, suppose $(\xE)$ were applied directly to the derivation of $Q(x)$ from
+$P(x)$ and $\forall x.(P(x)\imp Q(x))$, before $(\xI)$. Which part of the side condition
+fails?
+\end{warmup}
+\begin{warmup}\label{wu:ex3open}
+In the final tree of the third example below, list the open assumptions at each of the six
+formulas, from the leaf $[\forall x.A(x,y)]^1$ down to the conclusion.
+\end{warmup}
+\begin{warmup}\label{wu:backwards}
+Reading the rules backwards: say which rule you would plan to apply \emph{last} when (a) the
+goal is $A\imp B$; (b) the goal is $\forall x.A$; (c) an assumption $A\lor B$ is to be used;
+(d) an assumption $\exists x.A$ is to be used; (e) the goal is $\lnot A$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Example 1 (from $\forall x.(P(x)\imp Q(x))$ and $\exists x.P(x)$ to $\exists x.Q(x)$; pp.~24--25)}
+Assume $\theta\eqdf\forall x.(P(x)\imp Q(x))$ and $\exists x.P(x)$. We prove $\exists x.Q(x)$.
+The rule of universal elimination tells us that we can use any instance $P(x)\imp Q(x)$ of
+$\theta$. (The book prints the instance as $P(x)\imp P(x)$, a misprint.) A \emph{backwards}
+reading of existential elimination tells us how to use an existential assumption:
+\begin{quote}
+To use an existential assumption $\exists x.P(x)$, use the instance $P(x)$ and finally
+discharge this using the rule $(\xE)$.
+\end{quote}
+Proceeding thus we have
+\begin{prooftree}
+\AxiomC{$P(x)$}
+\AxiomC{$\forall x.(P(x)\imp Q(x))$}\rl{(\uE)}\UnaryInfC{$(P(x)\imp Q(x))$}
+\rl{(\iE)}\BinaryInfC{$Q(x)$}
+\end{prooftree}
+From this we can infer $\exists x.Q(x)$, even though $x$ is free in one of the assumptions,
+since there are no restrictions on the rule $(\xI)$. Finally, by existential elimination,
+\begin{prooftree}
+\AxiomC{$\exists x.P(x)$}
+\AxiomC{$[P(x)]^1$}
+\AxiomC{$\forall x.(P(x)\imp Q(x))$}\rl{(\uE)}\UnaryInfC{$(P(x)\imp Q(x))$}
+\rl{(\iE)}\BinaryInfC{$Q(x)$}
+\rl{(\xI)}\UnaryInfC{$\exists x.Q(x)$}
+\rl{(\xE)_1}\BinaryInfC{$\exists x.Q(x)$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) $(\uE)$ on the assumption $\forall x.(P(x)\imp Q(x))$ with the term $x$ gives
+$P(x)\imp Q(x)$. (2) $(\iE)$ with the assumption $P(x)$ gives $Q(x)$. (3) $(\xI)$, with
+$A\equiv Q(x)$ and $t\equiv x$, gives $\exists x.Q(x)$. (4) $(\xE)_1$ with major premise the
+assumption $\exists x.P(x)$ discharges $P(x)$ and gives $\exists x.Q(x)$. The book does not
+check the side condition \gapref{gap:ex1}. The open assumptions of the result are
+$\exists x.P(x)$ and $\forall x.(P(x)\imp Q(x))$.
+\end{outline}
+
+\begin{defn}{Example 2 (everything is tasty; pp.~25--26)}
+Assume that every object is either an apple or a banana, $\forall x.(A(x)\lor B(x))$, and that
+both apples and bananas are tasty, $\forall x.(A(x)\imp T(x))$ and
+$\forall x.(B(x)\imp T(x))$. We show that everything is tasty, $\forall x.T(x)$. Applying the
+universal elimination rule three times we have $(A(y)\lor B(y))$, $(A(y)\imp T(y))$ and
+$(B(y)\imp T(y))$. We can infer $T(y)$ on the basis of the second of these and the assumption
+$A(y)$:
+\begin{prooftree}
+\AxiomC{$A(y)$}
+\AxiomC{$\forall x.(A(x)\imp T(x))$}\rl{(\uE)}\UnaryInfC{$(A(y)\imp T(y))$}
+\rl{(\iE)}\BinaryInfC{$T(y)$}
+\end{prooftree}
+We can similarly infer $T(y)$ from $B(y)$ and the universal statement, and then apply $(\dE)$.
+In the diagram the hypotheses of the central proof are listed vertically.
+\begin{prooftree}
+\AxiomC{$\forall x.(A(x)\lor B(x))$}\rl{(\uE)}\UnaryInfC{$(A(y)\lor B(y))$}
+\AxiomC{$[A(y)]^1$}\noLine\UnaryInfC{$\forall x.(A(x)\imp T(x))$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$T(y)$}
+\AxiomC{$[B(y)]^1$}\noLine\UnaryInfC{$\ldots$}\noLine\UnaryInfC{$\vdots$}\noLine\UnaryInfC{$T(y)$}
+\rl{(\dE)_1}\TrinaryInfC{$T(y)$}
+\end{prooftree}
+$\forall$ introduction is then applied, giving
+\begin{prooftree}
+\AxiomC{$\vdots$}\rl{(\uI)}\UnaryInfC{$\forall x.T(x)$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) $(\uE)$ with the term $y$ on each of the three assumptions. (2) Case $A(y)$: $(\iE)$ with
+$A(y)\imp T(y)$ gives $T(y)$. (3) Case $B(y)$: ``similarly'', with $B(y)\imp T(y)$; the book
+prints dots \gapref{gap:ex2}(a). (4) $(\dE)_1$ with major premise $A(y)\lor B(y)$ gives $T(y)$
+and discharges $A(y)$ in the first case and $B(y)$ in the second. (5) $(\uI)$. The book does
+not check its side condition \gapref{gap:ex2}(b). As stated, the rule applied to $T(y)$ gives
+$\forall y.T(y)$, and the book writes $\forall x.T(x)$ \gapref{gap:ex2}(c).
+\end{outline}
+
+\begin{defn}{Example 3 ($\exists y.\forall x.A(x,y)\imp\forall x.\exists y.A(x,y)$; pp.~26--27)}
+By the rule of implication introduction, it is sufficient to prove $\forall x.\exists y.A(x,y)$
+on the assumption of $\exists y.\forall x.A(x,y)$. We have an existential assumption, so,
+stripping off the quantifier, we can by the rule $(\xE)$ use instead the assumption
+$\forall x.A(x,y)$. Using $(\uE)$ we have $A(x,y)$, by $(\xI)$ we have $\exists y.A(x,y)$, and
+we can deduce $\forall x.\exists y.A(x,y)$ using $(\uI)$, since $x$ is not free in the
+assumptions (and therefore arbitrary). We complete the proof with applications of $(\xE)$ and
+$(\iI)$:
+\begin{prooftree}
+\AxiomC{$[\exists y.\forall x.A(x,y)]^2$}
+\AxiomC{$[\forall x.A(x,y)]^1$}
+\rl{(\uE)}\UnaryInfC{$A(x,y)$}
+\rl{(\xI)}\UnaryInfC{$\exists y.A(x,y)$}
+\rl{(\uI)}\UnaryInfC{$\forall x.\exists y.A(x,y)$}
+\rl{(\xE)_1}\BinaryInfC{$\forall x.\exists y.A(x,y)$}
+\rl{(\iI)_2}\UnaryInfC{$\exists y.\forall x.A(x,y)\imp\forall x.\exists y.A(x,y)$}
+\end{prooftree}
+\end{defn}
+
+\begin{outline}
+(1) Leaf $\forall x.A(x,y)$ by the Assumption Rule. (2) $(\uE)$ with the term $x$ gives
+$A(x,y)$. (3) $(\xI)$ with the term $y$ gives $\exists y.A(x,y)$. (4) $(\uI)$ gives
+$\forall x.\exists y.A(x,y)$; the only open assumption is $\forall x.A(x,y)$, in which $x$ is
+not free. (5) $(\xE)_1$ with major premise the assumption $\exists y.\forall x.A(x,y)$
+discharges $\forall x.A(x,y)$; here the variable of the rule is $y$. The book does not check
+the side condition \gapref{gap:ex3}(b). (6) $(\iI)_2$ discharges $\exists y.\forall x.A(x,y)$.
+Whether steps (4) and (5) can be exchanged is \gapref{gap:ex3}(c).
+\end{outline}
+
+\subsection*{Gap exercises for \S1.2.3}
+
+\begin{gap}[Auditing Example 1]\label{gap:ex1}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Which term is used in the application of $(\uE)$? Write the instance obtained with the
+term $c$ instead. Why would that instance be useless here?
+\item In step (3), verify that the premise $Q(x)$ has the form $A[t/x]$ required by $(\xI)$.
+\item Check the side condition of $(\xE)$ in step (4): name $B$ and each open assumption of
+the subderivation other than $P(x)$, and say why $x$ is not free in them.
+\item The same $x$ is bound in $\exists x.P(x)$, free in the leaf $P(x)$ and bound in
+$\forall x.(P(x)\imp Q(x))$. Redo the derivation with the leaf $P(y)$ for a variable $y$ other
+than $x$. Which formula is the major premise of $(\xE)$ now, and by which convention is it the
+assumption $\exists x.P(x)$?
+\item Extend the tree to an assumption-free derivation of
+$\forall x.(P(x)\imp Q(x))\imp(\exists x.P(x)\imp\exists x.Q(x))$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Auditing Example 2]\label{gap:ex2}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Write the derivation of $T(y)$ as a single tree, with no dots, including the case
+$B(y)$.
+\item List the open assumptions of that tree and check the side condition of $(\uI)$ for the
+variable $y$.
+\item The rule $(\uI)$ applied to $T(y)$ and the variable $y$ gives $\forall y.T(y)$. Justify
+the book's conclusion $\forall x.T(x)$ in two ways: by the convention of p.~21, and by redoing
+the derivation with the term $x$ in the three applications of $(\uE)$. Is the side condition
+of $(\uI)$ still satisfied in the second version?
+\item Why could $(\uI)$ not be applied inside the case $A(y)$, to the conclusion $T(y)$ of the
+first small tree?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Auditing Example 3]\label{gap:ex3}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In step (3), name the formula $A'$ and the term $t$ for which the premise $A(x,y)$ is
+$A'[t/y]$ and the conclusion is $\exists y.A'$.
+\item Check the side condition of $(\xE)_1$: the variable is $y$. Name $B$ and say why $y$ is
+not free in it. Which open assumptions other than $\forall x.A(x,y)$ does the subderivation
+have?
+\item Exchange steps (4) and (5): apply $(\xE)$ to the derivation of $\exists y.A(x,y)$ and
+then $(\uI)$. Write the tree. Check both side conditions. Is it a correct derivation?
+\item Now delay $(\uI)$ until after $(\iI)_2$: apply $(\xI)$, $(\xE)$, $(\iI)$, $(\uI)$ in
+that order. Is the tree a correct derivation? Which formula does it derive, and is it the
+formula of the example?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[(= Exercise 1.13 of the book)]\label{gap:bookex113}
+Explain how the side conditions in the proof rules prevent the construction of a proof of
+\[\forall x.\exists y.A(x,y)\imp\exists y.\forall x.A(x,y)\]
+analogous to the proof of
+\[\exists y.\forall x.A(x,y)\imp\forall x.\exists y.A(x,y)\]
+above.
+
+\noindent\emph{Parts.} (a) Write the analogous attempt: from the assumption
+$\forall x.\exists y.A(x,y)$ use $(\uE)$, then the instance $A(x,y)$ of the existential
+formula, then $(\uI)$, $(\xI)$ and $(\xE)$. (b) Name the first inference whose side condition
+fails, and the condition. (c) Reorder the last three inferences in every possible way and show
+that some side condition fails each time. (d) This shows that the analogous attempts fail. It
+does not show that the formula has no proof. For that, compare the example of p.~18; the book
+proves nothing of the kind.
+\end{gap}
+
+\begin{gap}[(= Exercise 1.14 of the book)]\label{gap:bookex114}
+Assuming that the variable $x$ is not free in $B$, prove that the following formulas are
+equivalent, i.e.\ each can be proved on the assumption of the other:
+\[\forall x.(A(x)\imp B)\qquad\qquad((\exists x.A(x))\imp B).\]
+
+\noindent\emph{Parts.} (a) From the first to the second: which rule discharges the instance
+$A(x)$, and where is the hypothesis on $B$ used? (b) From the second to the first: where is
+the hypothesis on $B$ used? (c) Give a formula $B$ with $x$ free for which the second formula
+does not follow from the first, by an informal counterexample in the natural numbers.
+\end{gap}
+
+\begin{gap}[(= Exercise 1.15 of the book)]\label{gap:bookex115}
+Using the previous exercise, or otherwise, argue that the following formulas are equivalent:
+\[\lnot(\exists x.A(x))\qquad\qquad\forall x.\lnot A(x)\]
+and show that
+\[\exists x.\lnot A(x)\imp\lnot\forall x.A(x).\]
+Would you expect the converse of the final result to be provable?
+
+\noindent\emph{Parts.} (a) Which formula $B$ makes the first claim an instance of Exercise~1.14
+of the book? (b) Derive $\exists x.\lnot A(x)\imp\lnot\forall x.A(x)$ in the intuitionistic
+system; the conclusion of the application of $(\xE)$ is $\bot$. (c) \emph{(Not in the book.)}
+The converse, $\lnot\forall x.A(x)\imp\exists x.\lnot A(x)$, has no derivation in the
+intuitionistic system; this is stated without proof, and the book only asks what you would
+expect. Derive it in the classical system with $(\CC)$. \emph{Hint.} Assume
+$\lnot\forall x.A(x)$ and $\lnot\exists x.\lnot A(x)$. From the further assumption
+$\lnot A(x)$ derive $\exists x.\lnot A(x)$, so that $(\CC)$ gives $A(x)$ and discharges
+$\lnot A(x)$. Check the side condition of $(\uI)$, obtain $\forall x.A(x)$, and apply $(\CC)$
+a second time. (d) In terms of the informal reading of p.~23, what would a proof of
+$\exists x.\lnot A(x)$ have to supply that $\lnot\forall x.A(x)$ does not?
+\end{gap}
+
+\begin{gap}[Drill: quantifier derivations (not in the book)]\label{gap:drillquant}
+Give assumption-free derivations in the intuitionistic system. In (f)--(h) the variable $x$ is
+not free in $B$; say where you use this.
+\begin{enumerate}[(a)]
+\item $\forall x.(P(x)\imp Q(x))\imp(\forall x.P(x)\imp\forall x.Q(x))$.
+\item $(\exists x.P(x)\imp\forall x.Q(x))\imp\forall x.(P(x)\imp Q(x))$.
+\item $\lnot\exists x.P(x)\imp\forall x.\lnot P(x)$, directly, without Exercise~1.14 of the
+book.
+\item $\lnot\lnot\forall x.P(x)\imp\forall x.\lnot\lnot P(x)$.
+\item $\exists x.(P(x)\imp Q(x))\imp(\forall x.P(x)\imp\exists x.Q(x))$.
+\item $(B\lor\forall x.A(x))\imp\forall x.(B\lor A(x))$.
+\item $\exists x.(B\land A(x))\imp(B\land\exists x.A(x))$, and the converse.
+\item $\exists x.(A(x)\imp B)\imp(\forall x.A(x)\imp B)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Sorting: intuitionistic or classical, with quantifiers (not in the book)]\label{gap:sortquant}
+For each formula, decide whether it has a derivation in the intuitionistic system. If it has,
+give one. If not, give a derivation in a classical system, and name the classical rule and the
+step where it is used. The variable $x$ is not free in $B$.
+\begin{enumerate}[(a)]
+\item $\forall x.\lnot A(x)\imp\lnot\exists x.A(x)$.
+\item $\lnot\forall x.A(x)\imp\exists x.\lnot A(x)$.
+\item $\forall x.\lnot\lnot A(x)\imp\lnot\lnot\forall x.A(x)$.
+\item $\forall x.(B\lor A(x))\imp(B\lor\forall x.A(x))$.
+\item $(B\imp\exists x.A(x))\imp\exists x.(B\imp A(x))$.
+\item $\exists x.(B\imp A(x))\imp(B\imp\exists x.A(x))$.
+\item $(\forall x.A(x)\imp B)\imp\exists x.(A(x)\imp B)$.
+\item $\exists x.(P(x)\imp\forall y.P(y))$.
+\end{enumerate}
+\emph{Key (classification only).} Intuitionistic: (a), (f). Classical rule needed: (b), (c),
+(d), (e), (g), (h). That the formulas of the second group have no derivation in the
+intuitionistic system is stated here without proof; the book does not prove it.
+\emph{Hints for the classical ones.} (d), (e): cases on $B\lor\lnot B$ by $(\EM)$.
+(c): assume $\forall x.\lnot\lnot A(x)$; apply $(\DN)$ to an instance and then $(\uI)$.
+(g), (h): use (b), or argue by $(\CC)$.
+\end{gap}
+
+%======================================================================
+\section*{Claims stated in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+The chapter does not prove these, and they get no gap exercise here beyond the ones cited.
+\begin{itemize}
+\item \emph{Background.} Familiarity with ``the basics of logic'' is assumed, with reference to
+[Lem65, Hod77]. Mathematical logic as the study of a theory as a whole: [Men87a].
+\item The remark that \emph{Principia Mathematica} [RW10] contains many incorrect formal
+proofs (p.~7): no evidence is given.
+\item \emph{No semantics.} The chapter defines no notion of truth for formulas. Soundness and
+completeness of the classical system for truth tables, used in these notes only to show that
+the printed forms of Exercises~1.4 and~1.5 of the book cannot be done, are neither stated nor
+proved.
+\item \emph{The system is intuitionistic} (p.~15). That $(\EM)$, $(\DN)$ and $(\CC)$ are not
+derivable in the system of pp.~9--14 is implicit in calling the classical systems extensions.
+It is not proved. The classifications in Exercises~\ref{gap:sortprop} and~\ref{gap:sortquant}
+and in Exercise~\ref{gap:bookex115}(c) rest on the same kind of unproved fact.
+\item The derivability of $(\nI)$ and $(\nE)$ (p.~14) is Exercise~1.6 of the book
+(Ex.~\ref{gap:bookex16}). The rules for $\bimp$ (p.~14) are not even stated
+(Ex.~\ref{gap:iffrules}).
+\item The equivalence of the three characterisations of classical logic (p.~15) is
+Exercise~1.7 of the book (Ex.~\ref{gap:bookex17}).
+\item \emph{Equality} is ``a primitive of the system'' (p.~17), but the chapter gives no rules
+for it.
+\item That substitution ``has not always been defined correctly by even the most respected of
+logicians'' (p.~19): no reference.
+\item ``If $x$ is not free in $A$ then $A[t/x]$ is $A$'' (p.~21): ``easy to see''
+(Ex.~\ref{gap:def16}(e)).
+\item The identification of formulas that are the same after change of bound variables
+(p.~21) is a convention. That the deduction rules respect it is not discussed.
+\item The readings of the quantifiers as infinite conjunction and disjunction (p.~24), and the
+programming analogies (formal parameters, block structure, local names), are heuristics.
+\item That $\forall x.\exists y.A(x,y)\imp\exists y.\forall x.A(x,y)$ has no proof is suggested
+by the example of p.~18 and by Exercise~1.13 of the book, which only asks why one attempt
+fails.
+\item The book's Introduction announces the identification of propositions with types, the
+Curry--Howard isomorphism, as the central theme of the book. Chapter~1 does not mention it;
+the rules of this chapter are the ones that are later read as typing rules, in Chapter~4
+(\S4.3, the rules for propositional calculus; \S4.4, the Curry--Howard isomorphism; \S4.6,
+quantifiers), according to the book's table of contents.
+\item The book's Exercises 1.1--1.15 are not solved in the text.
+\end{itemize}
+
+%======================================================================
+\section*{Slips in the book}
+\addcontentsline{toc}{section}{Slips in the book}
+%======================================================================
+Each of the following was confirmed on the page image. The first four are misprints. The fifth
+is a definition that is wrong as literally written and right with one added condition.
+\begin{itemize}
+\item \textbf{p.~15, Exercise 1.4.} ``Give proofs of $(A\imp B)\imp(B\imp A)$ and
+$A\imp\lnot\lnot A$.'' The first formula is false when $A$ is false and $B$ is true, so it has
+no proof, even classically (given soundness, which the book does not state). The intended
+formula is almost certainly $(A\imp B)\imp(\lnot B\imp\lnot A)$: the negation signs are
+missing (Ex.~\ref{gap:bookex14}).
+\item \textbf{p.~15, Exercise 1.5.} ``From the assumption $(B\lor C)$ prove
+$\lnot(\lnot A\land\lnot B)$.'' With $A$ and $B$ false and $C$ true the assumption is true and
+the conclusion false, so this cannot be done. The letters are shifted: read ``from $(A\lor B)$
+prove $\lnot(\lnot A\land\lnot B)$'' or ``from $(B\lor C)$ prove
+$\lnot(\lnot B\land\lnot C)$'' (Ex.~\ref{gap:bookex15}).
+\item \textbf{p.~25, Example 1.} ``we can use any instance $P(x)\imp P(x)$ of $\theta$''. Since
+$\theta\eqdf\forall x.(P(x)\imp Q(x))$, the instance is $P(x)\imp Q(x)$, as in the tree that
+follows.
+\item \textbf{p.~15, Exercise 1.8.} ``Pierce's Law''. The law is named after C.~S.~Peirce.
+\item \textbf{p.~20, Definition 1.6.} In the clause for $A\equiv\forall y.B$ with $y$
+appearing in $t$, the new variable is required only to be ``a variable which does not appear
+in $t$ nor $B$''. It must also be different from $x$. For $A\equiv\forall y.P(y)$ and
+$t\equiv y$ the printed condition allows $z\equiv x$, and then
+$A[y/x]\equiv\forall x.(P(y)[x/y][y/x])\equiv\forall x.P(y)$, in which $y$ is free, although
+$A$ has no free variables (Ex.~\ref{gap:def16}(d)).
+\end{itemize}
+Several places are not slips but need care. Definition~1.1 lists $\bimp$ and $\lnot$ as
+formula-forming operations, and p.~14 defines both; the definitions are what the rules use.
+Definition~1.3 omits $\bot$ from the connectives. Definition~1.5 has no clause for constants.
+The claim of p.~21 that $A[t/x]$ ``is'' $A$ when $x$ is not free in $A$ holds only after change
+of bound variables. On p.~22 the counterexample $x=-1$ works over the real numbers and not
+over the integers, although the examples of pp.~17--18 use the natural numbers. On p.~23 the
+discussion ``we started on page 21'' has its assumption $x>0$ on p.~22. On p.~26, $(\uI)$
+applied to $T(y)$ gives $\forall y.T(y)$, which the book writes as $\forall x.T(x)$ by its
+convention on bound variables. The rule $(\dE)$ is stated without saying on which assumptions
+its conclusion depends. Small typographical faults (``a proofs'' on p.~13, a doubled comma on
+p.~14, missing spaces after $\imp$ and $\bot$) are not listed.
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}\small
+\begin{tabular}{p{0.16\textwidth}p{0.09\textwidth}p{0.62\textwidth}}
+\textbf{Book exercise} & \textbf{Here} & \textbf{Technique drilled} \\ \hline
+Exercise 1.1 & \ref{gap:bookex11} & $(\iE)$ twice and one discharge \\
+Exercise 1.2 & \ref{gap:bookex12} & $(\dIa)$, $(\dIb)$ under $(\iI)$; one assumption used twice \\
+Exercise 1.3 & \ref{gap:bookex13} & uncurrying: $(\cEa)$, $(\cEb)$, $(\iE)$ twice \\
+Exercise 1.4 & \ref{gap:bookex14} & contraposition; $A\imp\lnot\lnot A$ (statement corrected) \\
+Exercise 1.5 & \ref{gap:bookex15} & $(\dE)$ with conclusion $\bot$ (statement corrected) \\
+Exercise 1.6 & \ref{gap:bookex16} & deriving $(\nI)$ and $(\nE)$ \\
+Exercise 1.7 & \ref{gap:bookex17} & $(\EM)$, $(\DN)$, $(\CC)$ from one another \\
+Exercise 1.8 & \ref{gap:bookex18} & Peirce's Law by cases or by contradiction \\
+Exercise 1.9 & \ref{gap:bookex19} & formalising with nested quantifiers \\
+Exercise 1.10 & \ref{gap:bookex110} & one-to-one, onto, order-preserving \\
+Exercise 1.11 & \ref{gap:bookex111} & free and bound occurrences; binding quantifier \\
+Exercise 1.12 & \ref{gap:bookex112} & renaming without capture \\
+Exercise 1.13 & \ref{gap:bookex113} & locating a failed side condition \\
+Exercise 1.14 & \ref{gap:bookex114} & $(\xE)$ and $(\uI)$ with $x$ not free in $B$ \\
+Exercise 1.15 & \ref{gap:bookex115} & negation and quantifiers; the classical converse \\
+\end{tabular}
+\end{center}
+
+The gap exercises that fill steps of the text are, by section:
+Section~1 (\S1.1): \ref{gap:assoc}, \ref{gap:curry}, \ref{gap:trivial}, \ref{gap:orfull},
+\ref{gap:iffrules};
+Section~2 (\S1.2): \ref{gap:lang}, \ref{gap:order};
+Section~3 (\S1.2.1): \ref{gap:def14}, \ref{gap:def16};
+Section~4 (\S1.2.2): \ref{gap:arbitrary}, \ref{gap:alluse}, \ref{gap:exuse},
+\ref{gap:analogy};
+Section~5 (\S1.2.3): \ref{gap:ex1}, \ref{gap:ex2}, \ref{gap:ex3}.
+The exercises that are entirely additions to the book are \ref{gap:drillprop},
+\ref{gap:drillneg}, \ref{gap:sortprop}, \ref{gap:errorprop}, \ref{gap:formalize},
+\ref{gap:substdrill}, \ref{gap:errorquant}, \ref{gap:drillquant} and \ref{gap:sortquant};
+single added parts are marked \emph{(not in the book)} where they occur. By technique:
+building propositional derivations, \ref{gap:bookex11}--\ref{gap:bookex13} and
+\ref{gap:drillprop}; negation, \ref{gap:bookex14}--\ref{gap:bookex16} and \ref{gap:drillneg};
+intuitionistic against classical, \ref{gap:bookex17}, \ref{gap:bookex18}, \ref{gap:sortprop},
+\ref{gap:bookex115} and \ref{gap:sortquant}; side conditions of the quantifier rules,
+\ref{gap:alluse}, \ref{gap:exuse}, \ref{gap:bookex113}, \ref{gap:bookex114} and
+\ref{gap:drillquant}; finding errors, Warm-ups~\ref{wu:errprop} and~\ref{wu:errquant} and
+Exercises~\ref{gap:errorprop} and~\ref{gap:errorquant}.
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+All answers were checked by hand against the rules as stated in the sections above.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[Section 1 (\S1.1)]
+\begin{itemize}
+\item[\ref{wu:main}.] (a) $\imp$; $A\land B$ and $C$. (b) $\land$; $A$ and $B\imp C$.
+(c) $\lnot$; $A\lor B$. With the definition of $\lnot$ the formula is $(A\lor B)\imp\bot$,
+with top-level connective $\imp$. (d) $\lor$; $\lnot A$ and $B$. (e) $\imp$;
+$(A\imp B)\imp A$ and $A$.
+\item[\ref{wu:unfold}.] (a) $(A\imp\bot)\imp\bot$. (b) $(A\land(B\imp\bot))\imp\bot$.
+(c) $(A\imp(A\imp\bot))\land((A\imp\bot)\imp A)$.
+\item[\ref{wu:namerule}.] (a) $(\cEb)$. (b) $(\dIb)$. (c) $(\iI)$, with a trivial discharge of
+$A$. (d) $(\iE)$; with the derived rule $(\nE)$ one could infer any formula, in particular
+$\bot$. (e) $(\fE)$. (f) No single rule: $(\cEa)$ then $(\dIa)$, or $(\cEb)$ then $(\dIb)$.
+(g) No rule of the intuitionistic system; it is the classical rule $(\DN)$.
+\item[\ref{wu:open}.] Left tree: no open assumptions; both leaves $A\land B$ are discharged by
+$(\iI)_1$. Right tree: $A$ is open; the leaf $B$ is discharged by $(\iI)_1$.
+\item[\ref{wu:fill}.] From the top: $(\iE)$, $(\iI)$, $(\iI)$.
+\item[\ref{wu:ordischarge}.] (a) $A$ in the second subderivation only, $B$ in the third only.
+(b) No. It stays open, and the conclusion depends on it. (c) No.
+\item[\ref{wu:whichsystem}.] Primitive intuitionistic: $(\fE)$, $(\dE)$. Derived
+intuitionistic: $(\nI)$, $(\nE)$. Classical: $(\DN)$, $(\CC)$, $(\EM)$.
+\item[\ref{wu:errprop}.] Left: every inference is a correct rule application, but no rule
+carries the label $1$, so the leaf $A$ is not discharged. The tree derives $(A\imp B)\imp B$
+from the assumption $A$. Right: the right-hand leaf $A$ is not above the inference $(\iI)_1$,
+so that inference cannot discharge it; a rule discharges assumptions only in the subderivation
+of its premise. The tree derives $(A\imp A)\land A$ from the assumption $A$.
+\end{itemize}
+\item[Section 2 (\S1.2)]
+\begin{itemize}
+\item[\ref{wu:classify}.] (a) Term. (b) Atomic formula. (c) None: a function symbol is applied
+to a formula. (d) Atomic formula (an equality). (e) None: a quantifier is applied to a term.
+(f) Formula, not atomic. (g) None: $y$ is a term, not a formula. (h) Formula, not atomic.
+\item[\ref{wu:subterms}.] $f(g(x),c)$, $g(x)$, $x$, $c$.
+\item[\ref{wu:scope}.] (a) $(\exists y.(\forall x.A(x,y)))\imp(\forall x.(\exists y.A(x,y)))$.
+(b) $(\exists x.(\lnot A(x)))\imp(\lnot(\forall x.A(x)))$. (c) No: the second is
+$(\forall x.A(x))\imp B$.
+\item[\ref{wu:truth}.] (a) False: take $x=0$. (b) True: take $y=0$. (c) False: for any $x$
+take $y=x$. (d) False: take $x=0$, $y=1$.
+\end{itemize}
+\item[Section 3 (\S1.2.1)]
+\begin{itemize}
+\item[\ref{wu:freebound}.] (a) Free: $y$. The occurrence of $x$ is bound by $\forall x$.
+(b) Free: $x$ (the occurrence in $P(x)$). The occurrence in $Q(x)$ is bound by $\forall x$.
+(c) Free: $z$. In $R(x,y)$, $x$ is bound by the outer $\forall x$ and $y$ by $\exists y$; in
+$S(x,z)$, $x$ is bound by the inner $\forall x$. (d) Free: $x$. The occurrence of $y$ is bound
+by $\exists y$.
+\item[\ref{wu:substterm}.] (a) $f(h(y),g(y,h(y)))$. (b) $x$. (c) $g(x,x)$.
+\item[\ref{wu:substform}.] (a) $P(c)\land\forall x.Q(x)$. (b) $\forall y.R(f(z),y)$.
+(c) $\forall w.R(f(y),w)$ for a new variable $w$. (d) $\exists z.(z>y+1)$ for a new variable
+$z$. (e) $y$ appears in $t$, so the second sub-clause applies and gives $\forall z.P(z)$ for a
+new variable $z$. This is the original formula after change of bound variables.
+\item[\ref{wu:freefor}.] (a) No: the free $x$ lies under $\exists y$. (b) Yes. (c) Yes: the
+free $x$ is outside the scope of $\forall y$. (d) Yes: $y$ is not a variable of $f(x)$.
+(e) Yes: $x$ has no free occurrence.
+\item[\ref{wu:alpha}.] (a) Yes. (b) Yes. (c) No: the free $z$ has been captured. (d) No: both
+places of $R$ are now bound by $\exists x$. (e) No: a free variable has been changed.
+\end{itemize}
+\item[Section 4 (\S1.2.2)]
+\begin{itemize}
+\item[\ref{wu:allIside}.] (a) Yes. (b) No: $x$ is free in the open assumption $P(x)$.
+(c) Yes: $x$ is bound in $\forall x.P(x)$. (d) No: $x$ is free in $Q(x)$. (e) Yes. (f) Yes.
+\item[\ref{wu:allEinst}.] (a) $P(c)\imp\exists y.R(c,y)$. (b) $P(x)\imp\exists y.R(x,y)$.
+(c) $P(f(y))\imp\exists z.R(f(y),z)$ for a new variable $z$; the bound $y$ is renamed to avoid
+capture.
+\item[\ref{wu:exIinst}.] (a) Yes: $A\equiv R(x,c)$, $t\equiv c$. (b) Yes: $A\equiv R(c,x)$,
+$t\equiv c$. (c) Yes: $A\equiv R(x,x)$, $t\equiv c$. (d) Yes: $A\equiv R(c,c)$ and any $t$,
+since $x$ is not free in $A$. (e) No: $R(x,y)[t/x]$ is $R(t,y)$, which is never $R(c,c)$.
+\item[\ref{wu:exEside}.] (a) Yes. (b) No: $x$ is free in $B$. (c) No: $x$ is free in the other
+assumption $P(x)\imp Q(c)$. (d) Yes. (e) Yes: $x$ is bound in $B$ and does not occur in
+$R(y)$.
+\item[\ref{wu:errquant}.] Left tree: the inference $(\xE)_1$. Its conclusion $B$ is $P(x)$, in
+which $x$ is free. The $(\uI)$ below it is then in order, since its only open assumption is
+$\exists x.P(x)$. Right tree: the inference $(\uI)$. At that point the open assumption is
+$P(x)$, in which $x$ is free. The $(\xE)_1$ below it would be in order, since $x$ is not free
+in $\forall x.P(x)$.
+\end{itemize}
+\item[Section 5 (\S1.2.3)]
+\begin{itemize}
+\item[\ref{wu:ex1side}.] (a) $(\xE)_1$. (b) $A\equiv P(x)$, $B\equiv\exists x.Q(x)$; the other
+open assumption is $\forall x.(P(x)\imp Q(x))$. (c) $x$ is bound in both, so it is free in
+neither.
+\item[\ref{wu:ex1early}.] The conclusion $B$ would be $Q(x)$, in which $x$ is free. The part
+about the other assumptions is satisfied.
+\item[\ref{wu:ex3open}.] At $[\forall x.A(x,y)]^1$, $A(x,y)$, $\exists y.A(x,y)$ and the upper
+$\forall x.\exists y.A(x,y)$: the assumption $\forall x.A(x,y)$. At the lower
+$\forall x.\exists y.A(x,y)$: the assumption $\exists y.\forall x.A(x,y)$. At the conclusion:
+none.
+\item[\ref{wu:backwards}.] (a) $(\iI)$: assume $A$, aim at $B$. (b) $(\uI)$: aim at $A$ with
+$x$ not free in the open assumptions. (c) $(\dE)$, with the current goal as $C$. (d) $(\xE)$,
+with the current goal as $B$; the goal must not have the variable free. (e) $(\iI)$: assume
+$A$, aim at $\bot$; this is $(\nI)$ unfolded.
+\end{itemize}
+\end{description}
+
+\end{document}
