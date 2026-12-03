@@ -1,0 +1,2112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cX}{\mathcal{X}}
+\newcommand{\cY}{\mathcal{Y}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\at}{\widetilde{\alpha}}
+\newcommand{\bt}{\widetilde{\beta}}
+\newcommand{\Xinf}{X_\infty}
+\newcommand{\hX}{\widehat{\mathcal{X}}}
+\newcommand{\gapref}[1]{\textbf{[P~\ref{#1}]}}
+\newcommand{\bex}[1]{Conway Ex.~#1}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\cl}{cl}
+\DeclareMathOperator{\intr}{int}
+\DeclareMathOperator{\spt}{spt}
+\DeclareMathOperator{\ball}{ball}
+\DeclareMathOperator{\sgn}{sgn}
+
+\renewcommand{\thesection}{1.\arabic{section}}
+
+% Conway numbers his results; each is tagged with the book's own label.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Problem}[section]
+\renewcommand{\thegap}{\thesection.\Alph{gap}}
+\newtheorem{warmup}{Warm-up}[section]
+\renewcommand{\thewarmup}{\thesection(\arabic{warmup})}
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the problems. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Conway, \emph{A Course in Abstract Analysis} (2012), Chapter 1\\[2pt]
+\large Setting the Stage\\[2pt]
+\normalsize Every definition and result, with warm-up drills and problems that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~1 of Conway is 40 pages of preliminaries for the rest of the book: the Riemann--Stieltjes
+integral, two basic facts about metric spaces and some constructions of continuous functions,
+normed and Banach spaces, locally compact spaces and the one-point compactification, and bounded
+linear functionals. It has five sections and 55 exercises. Conway numbers everything
+(Proposition~1.1.6, Theorem~1.4.6, \dots), so the book's own labels are kept here, with page
+numbers. The sections below follow the book's sections 1.1--1.5.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped,
+called ``routine'' or ``easy'', marked ``(Why?)'', or left to the reader is marked
+\gapref{gap:varbasics} and points to a numbered \emph{problem}. Problems are lettered within a
+section (Problem~1.4.C is the third problem of Section~1.4) so they cannot be confused with the
+book's exercises, which are cited as ``\bex{1.4.3}'' (Exercise~3 of Section~1.4; this is also how
+the book cites them). Doing every problem in a section gives complete proofs of that section's
+results, using only earlier material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short computations that drill the definitions (Warm-up
+1.4(2) belongs to Section~1.4). Answers are collected at the end.
+
+Where a problem is one of the book's exercises, that is noted as ``(= \bex{$n$})''. All 55 book
+exercises appear, and the index at the end says where. The book has no solutions. Parts marked
+\emph{(beyond the book)} are not in Conway; they are either a proof the book omits (the Tietze
+extension theorem and the completion of a metric space) or a standard technique that the chapter
+sets up but does not state (integration by parts for Stieltjes integrals, closed kernels, the dual
+of $\ell^1$).
+
+\subsection*{Standing assumptions}
+The chapter assumes a first course in real analysis and in metric spaces. It uses the following
+without comment.
+\begin{itemize}
+\item Sup, inf, limits and Cauchy sequences in $\R$ and $\C$; $\R$ is complete; a bounded
+monotone sequence converges; a series of nonnegative terms may be summed in any order.
+\item Countable unions of countable sets are countable; $\Q$ is countable and dense in $\R$; $\R$
+and the set of all subsets of $\N$ are uncountable.
+\item The Riemann integral of a continuous function on $[a,b]$ as a limit of Riemann sums with
+arbitrary tags; the Mean Value Theorem; the Fundamental Theorem of Calculus.
+\item Metric spaces: open and closed sets, closure $\cl A$, interior $\intr A$, limit points,
+convergence, continuity by sequences and by open sets, uniform continuity, homeomorphism,
+connectedness and components, product metrics. A closed subset of a compact set is compact; a
+compact subset of a metric space is closed and bounded; a continuous image of a compact set is
+compact; a continuous real function on a compact set attains its maximum and minimum; a uniform
+limit of continuous functions is continuous. In $\R^d$ the compact sets are the closed bounded
+sets.
+\item Linear algebra: vector spaces over $\F=\R$ or $\C$, subspaces, linear maps, linear
+independence, dimension, bases. The existence of an algebraic (Hamel) basis for every vector
+space, which needs Zorn's Lemma, is used only in \bex{1.5.5}.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the AMS PDF, which drops $\epsilon$, primes, tildes,
+norm bars and most sub/superscripts. Statements were restored from the page images. Page numbers
+are the book's. The book has a few slips, each confirmed on the page image or forced by the
+mathematics. They are corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~4: the Riemann existence theorem is quoted for ``$f:F\to\R$''; it should be $f:J\to\R$.
+\item p.~5, proof of Lemma~1.1.7: the opening observation ``when $P\subseteq Q$, then
+$S_\alpha(f,P)\le S_\alpha(f,Q)$'' is false (Problem~\ref{gap:lemma117}(a) has a counterexample;
+it is the \emph{variation} sums $\sum\abs{\alpha(x_j)-\alpha(x_{j-1})}$ that grow under
+refinement). It is also not what the next paragraph uses: the reduction to $P\subseteq Q$ comes
+from $P\cup Q$, not from this inequality. Nothing is lost by deleting it.
+\item p.~6: ``$S(\alpha,P)$'' should be $S_\alpha(f,P)$.
+\item p.~7, Proposition~1.1.9(c): the right side is printed $s\int f\,d\alpha+t\int f\,d\alpha$;
+the second integral should be $\int f\,d\beta$.
+\item p.~8, Example~1.1.12: ``$f(s_0)[\alpha(s_0)-\alpha(s)]$'' should have $\alpha_s$.
+\item p.~11, Case~2 of Proposition~1.1.17: ``$\at(t)=\alpha(t-)+[\alpha(b)-\alpha(b-)]\alpha_b$''
+and ``$\bt(t)=\alpha(t-)$'' both drop the term $-\alpha(a)$ of definition (1.1.16). The omission
+is consistent, so the argument survives (Problem~\ref{gap:normalization}(d)).
+\item p.~11, \bex{1.1.1}(d): printed as ``$f_{2k}$ is $k-1$ differentiable on $[0,1]$, but
+$f_{2k}^{(k-1)}$ is not continuous at $0$ and hence $f_{2k}$ is not $k$-times differentiable''.
+For $k=1$ this contradicts part~(c). The correct statement is: $f_{2k}$ is $k$ times
+differentiable, $f_{2k}^{(k)}$ is not continuous at $0$, so $f_{2k}$ is not $k+1$ times
+differentiable (Problem~\ref{gap:tnsin}).
+\item p.~12, \bex{1.1.11}: ``$\alpha(b)=1$'' holds only if $b$ is irrational (if $b=r_m$ then
+$\alpha(b)=1-2^{-m}$), and since $\alpha$ is left-continuous it is continuous at $b$, so
+``discontinuous at all the rational numbers in $J$'' holds only on $[a,b)$.
+\item p.~13, Theorem~1.2.1: the sets $F_n$ must be \emph{non-empty}. p.~14, the converse:
+``$F_n\subseteq F_{n+1}$'' should be $F_{n+1}\subseteq F_n$, and
+``$\diam F_n\le\sup\{d(x_n,x_m):m\ge n\}$'' should be $\sup\{d(x_k,x_m):k,m\ge n\}$.
+\item p.~14, Theorem~1.2.2(e): ``$X=\bigcup_{k=1}^nB(x_k;r)$'' should be $K\subseteq$ (with
+$x_k\in K$). The proof of (c)$\Rightarrow$(d) treats only sequences of distinct points
+(Problem~\ref{gap:cpt1}(d)).
+\item p.~21, \bex{1.2.7}: with $d_i(x,y)=\abs{x-y}$ and $d=1$ between different copies, $d$ is
+\emph{not} a metric (two points of one copy at distance $100$ are each at distance $1$ from a
+point of another copy). Use $d_i(x,y)=\min\{\abs{x-y},1\}$, which gives the same topology on each
+copy; everything else in the exercise, and \bex{1.4.10}, then works.
+\item p.~23: ``$\ball\cX=\{X\in\cX:\norm x\le1\}$'' should be $x\in\cX$.
+\item p.~30--31, Proposition~1.4.5: part~(b) is stated for every locally compact $X$ but proved
+from part~(d), which assumes $\sigma$-compactness. Problem~\ref{gap:ccdense} gives a proof with
+no such assumption. In the proof of~(d), ``$K=\bigcup_nK_n$'' should be $X$ and
+``$\phi_nC_c(X)$'' should be $\phi_n\in C_c(X)$.
+\item p.~33, proof of (b)$\Rightarrow$(c) in Theorem~1.4.6: for $\F=\C$ the coefficients must
+come from $\Q+i\Q$, not $\Q$.
+\item p.~34: ``so that it is a metric on $X$'' should be $\Xinf$.
+\item p.~35, third claim: $K_n$ is printed as $\{x:\abs{f_k(x)}\ge\frac1n$ for $1\le k\le n\}$.
+The next line needs ``$x_n\notin K_n$ implies $\abs{f_k(x_n)}<\frac1n$ for \emph{all}
+$k\le n$'', so $K_n$ must be $\{x:\abs{f_k(x)}\ge\frac1n$ for \emph{some} $k\le n\}$, a finite
+union of compact sets. The final paragraph then writes $X=\bigcup_jK_j$ ``with
+$K_j\subseteq\intr K_{j+1}$'', which is statement~(b), not yet available in a proof of
+(c)$\Rightarrow$(a); the claim just proved supplies such sets
+(Problem~\ref{gap:ca}(f)).
+\item p.~36, \bex{1.4.10}(b): ``not $\sigma$-compact'' needs $I$ uncountable.
+\item p.~38, proof of Proposition~1.5.4: ``$\abs{L(x/\norm x)}\le M$'' should be $\le\norm L$.
+\item p.~40, \bex{1.5.5}: the right side is printed $\sum_nna_ne_n$, a vector; it should be the
+scalar $\sum_nna_n$.
+\end{itemize}
+
+%======================================================================
+\section{Riemann--Stieltjes integrals (pp.~1--12; \bex{1.1.1--1.1.13})}
+%======================================================================
+
+Throughout, $J=[a,b]$ is a closed bounded interval. A \emph{partition} of $J$ is a finite ordered
+set $P=\{a=x_0<x_1<\dots<x_n=b\}$; $P$ is a \emph{refinement} of $Q$ if $Q\subseteq P$.
+
+\begin{warmups}
+\begin{warmup}\label{wu:var}
+Compute $\Var(\alpha)$ for (a) $\alpha(t)=\sin t$ on $[0,2\pi]$; (b) $\alpha(t)=\abs{t-1}$ on
+$[0,3]$.
+\end{warmup}
+\begin{warmup}\label{wu:jordan}
+For $\alpha(t)=t^2$ on $[-1,2]$ compute $\Var(\alpha,[-1,t])$ and the functions $\alpha_\pm$ of
+Proposition~1.1.6. Check that both are increasing.
+\end{warmup}
+\begin{warmup}\label{wu:modulus}
+Compute the modulus of continuity $\omega(f,\delta)$ of $f(x)=x^2$ on $[0,1]$ for $0<\delta\le1$.
+Is the supremum attained?
+\end{warmup}
+\begin{warmup}\label{wu:rs1}
+Compute $\int_0^1t\,d(t^2)$ and $\int_0^\pi\cos t\,d(\sin t)$.
+\end{warmup}
+\begin{warmup}\label{wu:rs2}
+Compute $\int_0^3t^2\,d\lfloor t\rfloor$. (Use Example~1.1.12 and Proposition~1.1.17.)
+\end{warmup}
+\begin{warmup}\label{wu:normal}
+On $[0,2]$ let $\alpha(t)=t$ for $t<1$, $\alpha(1)=5$, $\alpha(t)=t+2$ for $t>1$. Find the
+normalization $\at$ and compute $\int_0^2t\,d\alpha(t)$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 1.1.1 (bounded variation, total variation; pp.~1--2)}
+$\alpha:J\to\R$ is of \emph{bounded variation} if there is a constant $M$ with
+$\sum_{j=1}^n\abs{\alpha(x_j)-\alpha(x_{j-1})}\le M$ for every partition of $J$. The \emph{total
+variation} of $\alpha$ over $J$ is
+\[
+\Var(\alpha)=\Var(\alpha,J)=\sup\Bigl\{\sum_{j=1}^n\abs{\alpha(x_j)-\alpha(x_{j-1})}:
+P\text{ is a partition of }J\Bigr\}.
+\]
+$BV[a,b]$, or $BV(J)$, is the set of all functions of bounded variation on $[a,b]$.
+\end{defn}
+
+\begin{defn}{Example 1.1.2 (p.~2)}
+(a) $\alpha(x)=x$. (b) If $\alpha$ is continuously differentiable with $\abs{\alpha'}\le M$ on
+$[a,b]$, the Mean Value Theorem gives $\alpha(x_j)-\alpha(x_{j-1})=\alpha'(t_j)(x_j-x_{j-1})$, so
+$\sum_j\abs{\alpha(x_j)-\alpha(x_{j-1})}\le M(b-a)$ and $\alpha\in BV[a,b]$.
+\end{defn}
+
+\begin{defn}{Definition (increasing, decreasing, $\vee$, $\wedge$; pp.~2--3)}
+$\alpha$ is \emph{increasing} if $\alpha(s)\le\alpha(t)$ whenever $s\le t$, and \emph{decreasing}
+if $\alpha(s)\ge\alpha(t)$ whenever $s\le t$. (Conway avoids ``non-decreasing''; ``strictly'' is
+said when meant.) $\alpha$ is decreasing iff $\beta(s)=\alpha(-s)$ is increasing on $[-b,-a]$, so
+results are stated for increasing functions only. For $f,g:X\to\R$ on any set $X$,
+$(f\vee g)(x)=\max\{f(x),g(x)\}$ and $(f\wedge g)(x)=\min\{f(x),g(x)\}$.
+\end{defn}
+
+\begin{defn}{Example 1.1.3 (p.~2)}
+(a) If $f\ge0$ is continuous on $[a,b]$ then $\alpha(t)=\int_a^tf(x)\,dx$ is increasing; so is any
+continuously differentiable function with nonnegative derivative. (b) If $\alpha\in BV(J)$ then
+$\beta(t)=\Var(\alpha,[a,t])$ is increasing \gapref{gap:varbasics}.
+\end{defn}
+
+\begin{result}{Proposition 1.1.4 (p.~3)}
+If $\alpha,\beta$ are increasing on $J$, so are $\alpha\vee\beta$ and $\alpha\wedge\beta$.
+\end{result}
+
+\begin{result}{Proposition 1.1.5 (p.~3)}
+(a) Every increasing function on a bounded interval is of bounded variation. (b) $BV[a,b]$ is a
+vector space over $\R$ (operations defined pointwise).
+\end{result}
+Both are ``routine and left to the reader'' \gapref{gap:bvspace}. So every linear combination of
+increasing functions is of bounded variation. The converse is the first real result.
+
+\begin{result}{Proposition 1.1.6 (p.~3)}
+If $\alpha:[a,b]\to\R$ is of bounded variation, then $\alpha=\alpha_+-\alpha_-$ with $\alpha_\pm$
+increasing.
+\end{result}
+\begin{outline}
+Put $\alpha_\pm(t)=\frac12[\Var(\alpha,[a,t])\pm\alpha(t)]$; clearly $\alpha=\alpha_+-\alpha_-$.
+Let $t>s$, $\eps>0$, and take a partition $a=x_0<\dots<x_n=s$ with
+$\sum_j\abs{\alpha(x_j)-\alpha(x_{j-1})}>\Var(\alpha,[a,s])-\eps$. Adjoining $t$ gives a partition
+of $[a,t]$, so
+\begin{align*}
+\Var(\alpha,[a,t])\pm\alpha(t)&\ge\sum_{j=1}^n\abs{\alpha(x_j)-\alpha(x_{j-1})}
++\abs{\alpha(t)-\alpha(s)}\pm[\alpha(t)-\alpha(s)]\pm\alpha(s)\\
+&\ge\Var(\alpha,[a,s])-\eps\pm\alpha(s),
+\end{align*}
+using $\abs u\pm u\ge0$ with $u=\alpha(t)-\alpha(s)$ (one consistent sign throughout). Let
+$\eps\to0$ \gapref{gap:jordan}.
+\end{outline}
+
+\begin{defn}{Definition (Riemann--Stieltjes sums, mesh, modulus of continuity; p.~4)}
+For $\alpha\in BV(J)$, $f:J\to\R$ and a partition $P$,
+\[
+S_\alpha(f,P)=\sum_{j=1}^nf(t_j)[\alpha(x_j)-\alpha(x_{j-1})],
+\]
+where $t_j\in[x_{j-1},x_j]$ are any points (the \emph{tags}; the notation hides them). For
+$\alpha(t)=t$ write $S(f,P)$, the Riemann sum. The \emph{mesh} of $P$ is
+$\norm P=\max_j\abs{x_j-x_{j-1}}$, and $\cP_\delta$ is the set of partitions with $\norm P<\delta$.
+For a function $f$ on a metric space $(X,d)$, the \emph{modulus of continuity} is
+$\omega(f,\delta)=\sup\{\abs{f(x)-f(y)}:d(x,y)<\delta\}$. If $X$ is compact and $f$ continuous,
+$f$ is uniformly continuous: for every $\eps>0$ there is a $\delta$ with $\omega(f,\delta)<\eps$.
+\end{defn}
+
+\begin{result}{Lemma 1.1.7 (p.~5)}
+If $\alpha\in BV(J)$ and $f:J\to\R$ is continuous, then for every $\eps>0$ there is a $\delta>0$
+such that $\abs{S_\alpha(f,P)-S_\alpha(f,Q)}\le\eps$ whenever $P,Q\in\cP_\delta$ (for any choice of
+tags in either sum).
+\end{result}
+\begin{outline}
+(The book's opening observation is false and not needed; see the text notes.) It suffices to find
+$\delta$ with $\abs{S_\alpha(f,P)-S_\alpha(f,Q)}\le\eps/2$ when $P,Q\in\cP_\delta$ and
+$P\subseteq Q$: for arbitrary $P,Q\in\cP_\delta$, the partition $P\cup Q$ is in $\cP_\delta$ and
+refines both, so the triangle inequality through $S_\alpha(f,P\cup Q)$ gives $\eps$. Choose
+$\delta$ with $\omega(f,\delta)<\eps/(2\Var(\alpha))$. The book treats the case where $Q$ adds one
+point $x_0^*\in(x_0,x_1)$: with tags $t_j$ for $P$, and $s_0^*\in[x_0,x_0^*]$,
+$s_1^*\in[x_0^*,x_1]$, $s_j$ $(j\ge2)$ for $Q$, split
+$\alpha(x_1)-\alpha(x_0)=[\alpha(x_0^*)-\alpha(x_0)]+[\alpha(x_1)-\alpha(x_0^*)]$ to get
+\begin{align*}
+\abs{S_\alpha(f,P)-S_\alpha(f,Q)}&\le\omega(f,\delta)\bigl[\abs{\alpha(x_0^*)-\alpha(x_0)}
++\abs{\alpha(x_1)-\alpha(x_0^*)}\bigr]\\
+&\quad+\sum_{j=2}^n\abs{f(t_j)-f(s_j)}\,\abs{\alpha(x_j)-\alpha(x_{j-1})}
+\le\omega(f,\delta)\Var(\alpha)<\eps/2.
+\end{align*}
+``The same reasoning'' handles a general refinement \gapref{gap:lemma117}.
+\end{outline}
+
+\begin{result}{Theorem 1.1.8 (p.~6)}
+If $\alpha\in BV(J)$ and $f:J\to\R$ is continuous, there is a unique number $I$ such that for
+every $\eps>0$ there is a $\delta>0$ with $\abs{S_\alpha(f,P)-I}<\eps$ whenever $P\in\cP_\delta$.
+$I$ is the \emph{Riemann--Stieltjes integral} of $f$ with respect to $\alpha$, written
+$I=\int_a^bf\,d\alpha=\int f\,d\alpha$, and
+\[
+\Bigl\lvert\int f\,d\alpha\Bigr\rvert\le\Var(\alpha)\max\{\abs{f(t)}:t\in J\}.
+\]
+\end{result}
+\begin{outline}
+By the lemma pick decreasing $\delta_n$ with $\abs{S_\alpha(f,P)-S_\alpha(f,Q)}<\frac1n$ for
+$P,Q\in\cP_{\delta_n}$. Let $K_n$ be the closure of $\{S_\alpha(f,P):P\in\cP_{\delta_n}\}$. If
+$\abs f\le M$ then $\abs{S_\alpha(f,P)}\le M\Var(\alpha)$, so $K_n$ is compact;
+$K_n\supseteq K_{n+1}$ and $\diam K_n\le\frac1n\to0$. Cantor's Theorem~1.2.1 gives
+$\bigcap_nK_n=\{I\}$. ``It is now routine to verify that $I$ has the stated properties''
+\gapref{gap:thm118}.
+\end{outline}
+For $\alpha(t)=t$ this is the Riemann integral.
+
+\begin{result}{Proposition 1.1.9 (p.~7)}
+Let $\alpha,\beta\in BV(J)$, $f,g:J\to\R$ continuous, $s,t\in\R$.
+(a) $\int_a^b(sf+tg)\,d\alpha=s\int_a^bf\,d\alpha+t\int_a^bg\,d\alpha$.
+(b) If $f\ge0$ and $\alpha$ is increasing, then $\int_a^bf\,d\alpha\ge0$.
+(c) $\int_a^bf\,d(s\alpha+t\beta)=s\int_a^bf\,d\alpha+t\int_a^bf\,d\beta$.
+\end{result}
+
+\begin{result}{Proposition 1.1.10 (p.~7)}
+If $\alpha\in BV(J)$, $f$ is continuous on $J$ and $a<c<b$, then
+$\int_a^bf\,d\alpha=\int_a^cf\,d\alpha+\int_c^bf\,d\alpha$.
+\end{result}
+Both are left to the reader \gapref{gap:linearity}.
+
+\begin{result}{Theorem 1.1.11 (p.~7)}
+If $\alpha$ has a continuous derivative at every point of $J$, then for every continuous $f$,
+\[
+\int_a^bf\,d\alpha=\int_a^bf(x)\alpha'(x)\,dx.
+\]
+\end{result}
+\begin{outline}
+$\alpha\in BV(J)$ by Example~1.1.2. Given $\eps$, choose $\delta$ so that both
+$\abs{\int f\,d\alpha-S_\alpha(f,P)}<\eps/2$ and $\abs{\int f\alpha'\,dx-S(f\alpha',P)}<\eps/2$
+for $P\in\cP_\delta$. Fix such a $P$ and use as tags the Mean Value Theorem points $t_j$ with
+$\alpha(x_j)-\alpha(x_{j-1})=\alpha'(t_j)(x_j-x_{j-1})$. Then
+$S_\alpha(f,P)=\sum_jf(t_j)\alpha'(t_j)(x_j-x_{j-1})=S(f\alpha',P)$, and the two integrals differ
+by less than $\eps$ \gapref{gap:thm1111}.
+\end{outline}
+There are increasing functions whose derivative exists at many points for which nothing like this
+holds (the Cantor function, 2.4.9).
+
+\begin{defn}{Example 1.1.12 (unit jumps; p.~8)}
+For $a\le s<b$ let $\alpha_s(t)=0$ for $t\le s$ and $1$ for $t>s$; let $\alpha_b(t)=0$ for $t<b$
+and $\alpha_b(b)=1$. Both are increasing, and for every continuous $f$ on $J$,
+\[
+\int f\,d\alpha_s=f(s),\qquad\int f\,d\alpha_b=f(b).
+\]
+Book's argument for $s<b$: take $P\in\cP_\delta$ containing $s$, with $s_0$ the next point of $P$.
+The only nonzero increment of $\alpha_s$ is over $[s,s_0]$, so $S_{\alpha_s}(f,P)=f(s_0)$ when
+$s_0$ is the tag, and $\abs{f(s)-f(s_0)}<\eps/2$ \gapref{gap:jumps}.
+\end{defn}
+
+\begin{defn}{Example 1.1.13 (p.~9)}
+On $[0,1]$ let $\alpha(t)=t^2$ for $t\le\frac12$ and $t^2+1$ for $t>\frac12$. Then
+$\alpha=t^2+\alpha_{1/2}$, so by 1.1.9(c), 1.1.11 and 1.1.12,
+$\int_0^1f\,d\alpha=2\int_0^1tf(t)\,dt+f(\frac12)$.
+\end{defn}
+
+\begin{defn}{Definition (one-sided limits, jumps, one-sided continuity; p.~9)}
+If $\alpha$ is increasing, the \emph{left limit} $\alpha(c-)=\lim_{t\uparrow c}\alpha(t)$ and the
+\emph{right limit} $\alpha(c+)=\lim_{t\downarrow c}\alpha(t)$ exist and
+$\alpha(c-)\le\alpha(c)\le\alpha(c+)$. $\alpha$ is continuous at $c$ iff $\alpha(c-)=\alpha(c+)$;
+otherwise it has a \emph{jump discontinuity} of size $\alpha(c+)-\alpha(c-)$. By convention
+$\alpha(a-)=\alpha(a)$ and $\alpha(b+)=\alpha(b)$. $\alpha$ is \emph{left-continuous} at $c$ if
+$\alpha(c-)=\alpha(c)$, \emph{right-continuous} if $\alpha(c+)=\alpha(c)$. With the conventions,
+every function is left-continuous at $a$ and right-continuous at $b$. For $s<b$, $\alpha_s$ is
+left-continuous at $s$; $\alpha_b$ is not left-continuous at $b$.
+\end{defn}
+
+\begin{result}{Proposition 1.1.14 (p.~9)}
+A function of bounded variation on $J$ has at most countably many discontinuities.
+\end{result}
+\begin{outline}
+By 1.1.6 assume $\alpha$ increasing. For discontinuities $c_1,c_2,\dots$ the sum of the jumps
+$\sum_n[\alpha(c_n+)-\alpha(c_n-)]$ is at most $\alpha(b)-\alpha(a)$. If there were uncountably
+many discontinuities, there would be an $\eps>0$ and infinitely many with jump $\ge\eps$ (Why?),
+forcing $\alpha(b)-\alpha(a)=\infty$ \gapref{gap:countable}.
+\end{outline}
+
+\begin{result}{Corollary 1.1.15 (p.~9)}
+If $\alpha:J\to\R$ is increasing and $\beta(t)=\alpha(t-)$, then $\beta$ is increasing,
+left-continuous everywhere, has the same discontinuities as $\alpha$ on $[a,b)$, and agrees with
+$\alpha$ except possibly at its discontinuities.
+\end{result}
+\begin{outline}
+If $\alpha$ is discontinuous at $c<b$, then $\beta(c)=\alpha(c-)<\alpha(c+)$, and since continuity
+points of $\alpha$ approach $c$ from the right, $\beta(c+)=\alpha(c+)>\beta(c)$. At $c=b$,
+$\beta(b)=\alpha(b-)=\beta(b-)$, so $\beta$ is continuous at $b$ whatever $\alpha$ does there
+\gapref{gap:leftcont}.
+\end{outline}
+
+\begin{defn}{Definition 1.1.16 (normalization; p.~10)}
+A constant has zero integral, so $\int f\,d(\alpha+c)=\int f\,d\alpha$. For $\alpha\in BV(J)$ the
+\emph{normalization} of $\alpha$ is
+\[
+\at(t)=\alpha(t-)-\alpha(a)+[\alpha(b)-\alpha(b-)]\alpha_b(t)\qquad(a\le t\le b).
+\]
+Then $\alpha(t)-\at(t)=\alpha(a)$ except at discontinuities of $\alpha$ in $[a,b)$; $\at(a)=0$;
+$\at$ is increasing if $\alpha$ is; $\at=\at_+-\at_-$ when $\alpha=\alpha_+-\alpha_-$, so
+$\at\in BV(J)$; and if $\alpha$ is continuous at $b$ then $\at(t)=\alpha(t-)-\alpha(a)$
+\gapref{gap:normalization}.
+\end{defn}
+
+\begin{result}{Proposition 1.1.17 (p.~10)}
+If $\alpha\in BV(J)$ and $\at$ is its normalization, then $\int f\,d\alpha=\int f\,d\at$ for
+every continuous $f$ on $J$.
+\end{result}
+\begin{outline}
+\emph{Case 1: $\alpha$ continuous at $b$.} Let $D$ be the countable set of discontinuities. For
+$\delta$ small, both $S_\alpha(f,P)$ and $S_{\at}(f,P)$ are within $\eps/2$ of their integrals for
+$P\in\cP_\delta$. Choose $P\in\cP_\delta$ with $x_j\notin D$ for $0<j\le n$, and tags $t_1=a$,
+$t_j=x_j$ $(j\ge2)$. At these points $\alpha(x_j)=\at(x_j)+\alpha(a)$, also at $x_0=a$ since
+$\at(a)=0$, so all increments agree and $S_\alpha(f,P)=S_{\at}(f,P)$.
+\emph{Case 2: $\alpha$ discontinuous at $b$.} Put $\beta=\alpha-[\alpha(b)-\alpha(b-)]\alpha_b$,
+which is continuous at $b$; by Case~1, $\int f\,d\beta=\int f\,d\bt$, and
+$\bt=\at-[\alpha(b)-\alpha(b-)]\alpha_b$. Subtract $[\alpha(b)-\alpha(b-)]f(b)$ from both sides
+using 1.1.9(c) and 1.1.12 \gapref{gap:normalization}.
+\end{outline}
+The converse is Proposition~4.5.3: for $\alpha,\beta\in BV(J)$, $\int f\,d\alpha=\int f\,d\beta$
+for all continuous $f$ if and only if $\at=\bt$.
+
+\subsection*{Problems for Section 1.1}
+
+\begin{gap}[Variation basics; includes \bex{1.1.2}]\label{gap:varbasics}
+Let $\alpha:[a,b]\to\R$.
+\begin{enumerate}[(a)]
+\item Show that adding a point to a partition does not decrease
+$\sum_j\abs{\alpha(x_j)-\alpha(x_{j-1})}$.
+\item For $a<c<b$ show $\Var(\alpha,[a,b])=\Var(\alpha,[a,c])+\Var(\alpha,[c,b])$ (both sides
+may be $\infty$). Deduce Example~1.1.3(b), and that $\alpha\in BV[a,b]$ restricts to a function
+in $BV[c,d]$ for every $[c,d]\subseteq[a,b]$.
+\item (= \bex{1.1.2}) Show that $\abs{\alpha(t)}\le\abs{\alpha(a)}+\Var(\alpha)$ for all $t$, so a
+function of bounded variation is bounded.
+\item Show $\Var(\alpha)=0$ iff $\alpha$ is constant.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Propositions 1.1.4 and 1.1.5]\label{gap:bvspace}
+\begin{enumerate}[(a)]
+\item Prove Proposition~1.1.4.
+\item If $\alpha$ is increasing, show $\Var(\alpha)=\alpha(b)-\alpha(a)$.
+\item Show $\Var(\alpha+\beta)\le\Var(\alpha)+\Var(\beta)$ and $\Var(c\alpha)=\abs c\Var(\alpha)$,
+and conclude that $BV[a,b]$ is a vector space.
+\item Show that the product of two functions of bounded variation is of bounded variation. (Use
+Problem~\ref{gap:varbasics}(c).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.1.6 in detail]\label{gap:jordan}
+\begin{enumerate}[(a)]
+\item In the outline, say exactly where $\abs u\pm u\ge0$ is used and why the sign must be the
+same at each occurrence of $\pm$.
+\item Give a shorter proof from Problem~\ref{gap:varbasics}(b): for $s<t$,
+$\Var(\alpha,[a,t])-\Var(\alpha,[a,s])=\Var(\alpha,[s,t])\ge\abs{\alpha(t)-\alpha(s)}$.
+\item \emph{(Beyond the book.)} The decomposition is not unique ($\alpha_\pm+\gamma$ works for any
+increasing $\gamma$) but Conway's is the smallest: if $\alpha=\beta-\gamma$ with $\beta,\gamma$
+increasing, show $\Var(\alpha,[s,t])\le[\beta(t)-\beta(s)]+[\gamma(t)-\gamma(s)]$ and deduce that
+$\beta-\alpha_+$ and $\gamma-\alpha_-$ are increasing.
+\item Show that if $\alpha\in BV(J)$ is continuous at $c$, so is $t\mapsto\Var(\alpha,[a,t])$,
+and hence so are $\alpha_\pm$. (Given $\eps$, take a partition of $[c,b]$ whose variation sum is
+within $\eps$ of $\Var(\alpha,[c,b])$ and move its first point after $c$ towards $c$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 1.1.7 in detail]\label{gap:lemma117}
+\begin{enumerate}[(a)]
+\item Show that the book's observation fails: for $\alpha(t)=t$ and $f(t)=-t$ on $[0,1]$ find
+$P\subseteq Q$ and tags with $S_\alpha(f,P)>S_\alpha(f,Q)$. Which sums \emph{are} monotone under
+refinement?
+\item Prove the estimate for an arbitrary refinement $Q\supseteq P$ with $P\in\cP_\delta$: group
+the terms of $S_\alpha(f,Q)$ by the subinterval $[x_{j-1},x_j]$ of $P$ they lie in, write the
+$j$-th term of $S_\alpha(f,P)$ as $f(t_j)$ times the sum of the increments over that group, and
+note that every tag in the group is within $\norm P<\delta$ of $t_j$. Conclude
+$\abs{S_\alpha(f,P)-S_\alpha(f,Q)}\le\omega(f,\delta)\Var(\alpha)$.
+\item Why is $P\cup Q\in\cP_\delta$ when $P,Q\in\cP_\delta$?
+\item The choice $\omega(f,\delta)<\eps/(2\Var(\alpha))$ needs $\Var(\alpha)>0$. Dispose of the
+case $\Var(\alpha)=0$.
+\item Where is the continuity of $f$ used, and in what form?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.1.8: the routine verification]\label{gap:thm118}
+\begin{enumerate}[(a)]
+\item Why can the $\delta_n$ be chosen decreasing, and why is $\diam K_n\le\frac1n$ (the bound is
+on a closure)?
+\item Show that $\abs{S_\alpha(f,P)-I}\le\frac1n$ for every $P\in\cP_{\delta_n}$, so $I$ has the
+stated property.
+\item Prove uniqueness directly: two numbers $I,I'$ with the property satisfy $\abs{I-I'}<2\eps$
+for every $\eps$.
+\item Prove $\abs{\int f\,d\alpha}\le\Var(\alpha)\max\abs f$.
+\item Show that if $P_n$ is \emph{any} sequence of partitions with $\norm{P_n}\to0$, with any
+tags, then $S_\alpha(f,P_n)\to\int f\,d\alpha$. (This is how the integral is used from now on.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.6}; Propositions 1.1.9 and 1.1.10]\label{gap:linearity}
+\begin{enumerate}[(a)]
+\item Prove Proposition~1.1.9, using Problem~\ref{gap:thm118}(e) and the corresponding
+identities for the sums $S_\alpha(f,P)$.
+\item Deduce: if $\alpha$ is increasing and $f\le g$ then $\int f\,d\alpha\le\int g\,d\alpha$,
+and $\abs{\int f\,d\alpha}\le\int\abs f\,d\alpha$.
+\item Prove Proposition~1.1.10 by using partitions of $[a,b]$ that contain $c$.
+\item Show $\int_a^b1\,d\alpha=\alpha(b)-\alpha(a)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.1.11; integration by parts]\label{gap:thm1111}
+\begin{enumerate}[(a)]
+\item In the outline the tags $t_j$ are dictated by the Mean Value Theorem, not chosen freely.
+Why is that allowed on both sides?
+\item Compute $\int_0^1e^t\,d(t^3)$ and $\int_0^{\pi/2}t\,d(\cos t)$.
+\item \emph{(Beyond the book.)} Let $\alpha\in BV(J)$ and let $f$ be continuously differentiable.
+Prove
+\[
+\int_a^bf\,d\alpha=f(b)\alpha(b)-f(a)\alpha(a)-\int_a^b\alpha(t)f'(t)\,dt .
+\]
+(Summation by parts: with $t_0=a$, $t_{n+1}=b$,
+$\sum_{j=1}^nf(t_j)[\alpha(x_j)-\alpha(x_{j-1})]=f(b)\alpha(b)-f(a)\alpha(a)
+-\sum_{j=0}^n\alpha(x_j)[f(t_{j+1})-f(t_j)]$, and $t_j\le x_j\le t_{j+1}$. A function of bounded
+variation is a difference of monotone functions, hence Riemann integrable.) Check the formula
+against $\int f\,d\alpha_s=f(s)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 1.1.12; = \bex{1.1.7}]\label{gap:jumps}
+\begin{enumerate}[(a)]
+\item For $s<b$ and a partition $P$ containing $s$, show $S_{\alpha_s}(f,P)=f(t)$, where $t$ is
+the tag of the subinterval $[s,s_0]$ beginning at $s$. So the choice of tag does not matter.
+What is $S_{\alpha_s}(f,P)$ when $s\notin P$?
+\item (= \bex{1.1.7}) Show $\int f\,d\alpha_b=f(b)$.
+\item On $[0,1]$ let $\gamma(t)=0$ for $t<\frac12$ and $1$ for $t\ge\frac12$ (the
+right-continuous jump). Show directly from sums that $\int f\,d\gamma=f(\frac12)$ too.
+\item Compute $\int_0^2(t+1)\,d\alpha(t)$ for $\alpha(t)=e^t+3\alpha_1(t)-2\alpha_2(t)$, where
+$\alpha_2$ is the endpoint function for $b=2$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.4}]\label{gap:pointmass}
+On $[0,1]$ let $\alpha(\frac12)=1$ and $\alpha(t)=0$ for $t\ne\frac12$; $\alpha$ is neither left-
+nor right-continuous at $\frac12$. Show $\Var(\alpha)=2$, find the functions $\alpha_\pm$ of
+Proposition~1.1.6, and compute $\int f\,d\alpha$ for continuous $f$. Are you surprised? Find $\at$.
+\end{gap}
+
+\begin{gap}[Proposition 1.1.14 in detail]\label{gap:countable}
+Let $\alpha$ be increasing on $J$.
+\begin{enumerate}[(a)]
+\item Show that $\alpha(c-)$ and $\alpha(c+)$ exist and
+$\alpha(c-)=\sup\{\alpha(t):t<c\}\le\alpha(c)\le\inf\{\alpha(t):t>c\}=\alpha(c+)$.
+\item For $c_1<\dots<c_N$ in $J$ show $\sum_{n=1}^N[\alpha(c_n+)-\alpha(c_n-)]\le\alpha(b)-\alpha(a)$.
+\item Answer the book's ``(Why?)'': if uncountably many $c$ have positive jump then for some
+$\eps>0$ infinitely many have jump $\ge\eps$. Finish the proof.
+\item Extend to $\alpha\in BV(J)$: one-sided limits exist at every point and the discontinuities
+of $\alpha$ lie among those of $\alpha_+$ and $\alpha_-$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Corollary 1.1.15 in detail]\label{gap:leftcont}
+Let $\alpha$ be increasing and $\beta(t)=\alpha(t-)$.
+\begin{enumerate}[(a)]
+\item Show $\beta$ is increasing and $\beta(c-)=\alpha(c-)$ for every $c$, so $\beta$ is
+left-continuous. (For $s<t<c$: $\alpha(s)\le\beta(t)\le\alpha(t)$.)
+\item Show $\beta(c+)=\alpha(c+)$ for $c<b$, and say where the countability of the set of
+discontinuities is used in the book's argument. Is it needed?
+\item Conclude that $\beta=\alpha$ at every continuity point of $\alpha$ and that $\alpha,\beta$
+have the same discontinuities in $[a,b)$. What happens at $a$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Normalization: 1.1.16 and 1.1.17 in detail]\label{gap:normalization}
+\begin{enumerate}[(a)]
+\item Verify the claims after (1.1.16): $\at(a)=0$; $\at(b)=\alpha(b)-\alpha(a)$ in all cases;
+$\alpha(t)-\at(t)=\alpha(a)$ at every continuity point; $\at$ increasing if $\alpha$ is;
+$\at=\at_+-\at_-$.
+\item Show that $\at$ is left-continuous on $[a,b)$ and that the normalization of $\at$ is $\at$.
+\item In Case~1, why does $\cP_\delta$ contain a partition with $x_1,\dots,x_{n-1}\notin D$?
+Why is $x_n=b\notin D$? Verify $S_\alpha(f,P)=S_{\at}(f,P)$ for the stated tags.
+\item In Case~2 put $c=\alpha(b)-\alpha(b-)$ and $\beta=\alpha-c\alpha_b$. Show $\beta$ is
+continuous at $b$ and, with the correct formula (1.1.16), $\bt=\at-c\alpha_b$. (The book writes
+both normalizations without $-\alpha(a)$.) Complete the proof.
+\item Find $\at$ for $\alpha=\alpha_s$ $(s<b)$, for $\alpha=\alpha_b$, and for the function
+$\gamma$ of Problem~\ref{gap:jumps}(c).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.5}]\label{gap:zeroint}
+Let $\alpha$ be increasing on $J$ with $\int f\,d\alpha=0$ for every continuous $f$. Show $\alpha$
+is constant. Contrast with Problem~\ref{gap:pointmass}. (The book's hint goes through continuity
+at each point and Example~1.1.12. There is a one-line proof: try $f\equiv1$. Then follow the
+book's hint anyway and show that for increasing $\alpha$ and $a<s<b$, a continuous ``tent'' $f$
+at $s$ gives $\int f\,d\alpha\ge\alpha(s+)-\alpha(s-)$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.1.1}, with part (d) corrected]\label{gap:tnsin}
+For $n\ge0$ let $f_n(t)=t^n\sin(1/t)$ for $t\ne0$ and $f_n(0)=0$, on $[0,1]$.
+\begin{enumerate}[(a)]
+\item $f_0$ is not continuous at $0$.
+\item $f_1$ is continuous on $[0,1]$ but not differentiable at $0$.
+\item $f_2$ is differentiable at every point of $[0,1]$, but $f_2'$ is not continuous at $0$, so
+$f_2$ is not twice differentiable at $0$.
+\item For $k\ge1$, $f_{2k}$ is $k$ times differentiable on $[0,1]$, but $f_{2k}^{(k)}$ is not
+continuous at $0$, so $f_{2k}$ is not $k+1$ times differentiable. (Show by induction that for
+$j\le k$ and $t\ne0$, $f_{2k}^{(j)}(t)$ is a sum of terms $c\,t^m\sin(1/t)$ and
+$c\,t^m\cos(1/t)$ with $m\ge2k-2j$, exactly one of which has $m=2k-2j$.)
+\item If $f(t)=e^{-t^{-2}}\sin(t^{-1})$ for $t\ne0$ and $f(0)=0$, then $f$ is infinitely
+differentiable on $[0,1]$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.3}]\label{gap:notbv}
+Show that $f_1(t)=t\sin(1/t)$ is not of bounded variation on $[0,1]$, though it is continuous.
+(Use the points $x_k=1/((k+\frac12)\pi)$.) Is $f_2$ of bounded variation?
+\end{gap}
+
+\begin{gap}[= \bex{1.1.8}]\label{gap:jumpdecomp}
+Let $\alpha:J\to\R$ be left-continuous and increasing, with a discontinuity at $t_0$ of size
+$a_0=\alpha(t_0+)-\alpha(t_0-)$. (A left-continuous $\alpha$ is continuous at $b$, so $t_0<b$ and
+the book's caveat about the right end point never arises.)
+\begin{enumerate}[(a)]
+\item Show $\alpha-a_0\alpha_{t_0}$ is increasing and continuous at $t_0$.
+\item Show $\alpha=\beta+\gamma$ with $\beta,\gamma$ increasing, $\beta$ continuous, and $\gamma$
+constant on every open interval $(c,d)$ on which it is continuous. (Let $t_1,t_2,\dots$ be the
+discontinuities with jumps $a_n$; $\gamma=\sum_na_n\alpha_{t_n}$ converges uniformly because
+$\sum_na_n\le\alpha(b)-\alpha(a)$. To see $\beta=\alpha-\gamma$ is increasing, compare
+$\alpha(t)-\alpha(s)$ with the sum of the jumps in $[s,t)$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.9}]\label{gap:purejump}
+For $\gamma=\sum_na_n\alpha_{t_n}$ as in Problem~\ref{gap:jumpdecomp} (with $a_n>0$,
+$\sum_na_n<\infty$, $t_n\in[a,b)$ distinct), show $\int f\,d\gamma=\sum_na_nf(t_n)$ for every
+continuous $f$. (With $\gamma_N=\sum_{n\le N}a_n\alpha_{t_n}$, the bound of Theorem~1.1.8 gives
+$\abs{\int f\,d\gamma-\int f\,d\gamma_N}\le\Var(\gamma-\gamma_N)\max\abs f$.) Combine with
+Problem~\ref{gap:jumpdecomp} and Theorem~1.1.11: what is $\int f\,d\alpha$ when
+$\alpha=\beta+\gamma$ with $\beta$ continuously differentiable?
+\end{gap}
+
+\begin{gap}[= \bex{1.1.10} and \bex{1.1.11}]\label{gap:rationals}
+\begin{enumerate}[(a)]
+\item (= \bex{1.1.10}) Let $A=\{c_1,c_2,\dots\}\subseteq J$ be countable. Show that
+$\alpha(t)=\sum_{c_n<t}2^{-n}+\frac12\sum_{c_n=t}2^{-n}$ is increasing and that its set of
+discontinuities is exactly $A$. Why is the second sum there? (Consider $b\in A$.)
+\item (= \bex{1.1.11}) Let $\{r_n\}$ enumerate the rationals in $J$ and
+$\alpha(t)=\sum_{r_n<t}2^{-n}$. Show $\alpha$ is strictly increasing and left-continuous with
+$\alpha(a)=0$; that $\alpha(b)=1$ iff $b$ is irrational; and that $\alpha$ is continuous at each
+irrational and discontinuous at each rational in $[a,b)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.1.12} and \bex{1.1.13}; discussion]\label{gap:discuss}
+\begin{enumerate}[(a)]
+\item (= \bex{1.1.12}) Let $\alpha$ be increasing. Show that the limit of $S_\alpha(f,P)$ can
+fail to exist when $f$ and $\alpha$ share a discontinuity: take $f=\alpha=\alpha_s$ and compute
+$S_\alpha(f,P)$ for $P\ni s$ with tags $s$ and $s_0$. Show the limit does exist if $f$ is bounded
+and has finitely many discontinuities, at each of which $\alpha$ is continuous. (Chapter~2
+replaces this by measure and the Lebesgue--Stieltjes integral.)
+\item (= \bex{1.1.13}) For $\alpha$ increasing on $[0,\infty)$ and $f$ continuous, define
+$\int_0^\infty f\,d\alpha=\lim_{b\to\infty}\int_0^bf\,d\alpha$ when the limit exists. Show it
+exists when $\alpha$ and $f$ are both bounded, and give an example with $f$ bounded where it
+does not.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Metric spaces redux (pp.~12--21; \bex{1.2.1--1.2.10})}
+%======================================================================
+
+Throughout, $(X,d)$ is a metric space, $B(x;r)=\{y:d(x,y)<r\}$, $\cl A$ is the closure and
+$\intr A$ the interior of $A$. $X$ is \emph{complete} if every Cauchy sequence converges. $\F$
+denotes $\R$ or $\C$. Set difference is written $A\setminus B$, because in a vector space $A-B$
+means $\{a-b:a\in A,b\in B\}$. The Baire Category Theorem is in \S A.1 and is not used in this
+chapter.
+
+\begin{warmups}
+\begin{warmup}\label{wu:cantor}
+(a) In $\R$, $F_n=[n,\infty)$ is closed and decreasing with empty intersection. Which hypothesis
+of Cantor's Theorem fails? (b) In $X=(0,1)$, $F_n=(0,\frac1n]$ is closed in $X$, decreasing,
+with $\diam F_n\to0$ and empty intersection. What does the theorem say about $X$?
+\end{warmup}
+\begin{warmup}\label{wu:lebesgue}
+Cover $X=[0,1]$ by $G_1=[0,\frac23)$ and $G_2=(\frac13,1]$. Find the largest $r$ such that
+every ball $B(x;r)$ in $X$ lies in $G_1$ or in $G_2$ (a number as in Claim~1.2.3).
+\end{warmup}
+\begin{warmup}\label{wu:lattice}
+On $[0,1]$ let $f(x)=x$, $g(x)=1-x$. Write $f\vee g$ and $f\wedge g$ with an absolute value.
+Find $h_+$ and $h_-$ for $h=f-g$.
+\end{warmup}
+\begin{warmup}\label{wu:urysohn}
+In $X=\R$ let $A=(-\infty,0]$ and $B=[1,\infty)$. Write out the Urysohn function
+$\dist(x,A)/(\dist(x,A)+\dist(x,B))$.
+\end{warmup}
+\begin{warmup}\label{wu:pou}
+For the cover of Warm-up~\ref{wu:lebesgue}, compute the partition of unity $\phi_1,\phi_2$ that
+the proof of Theorem~1.2.11 produces.
+\end{warmup}
+\begin{warmup}\label{wu:char}
+On $X=[0,1]\cup[2,3]$ is $\chi_{[0,1]}$ continuous? On $X=\R$? What is $\dist(x,\Q)$ on $\R$?
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 1.2.1 (Cantor's Theorem; p.~13)}
+A metric space $(X,d)$ is complete if and only if for every sequence of non-empty closed sets
+$F_n$ with $F_{n+1}\subseteq F_n$ and $\diam F_n\equiv\sup\{d(x,y):x,y\in F_n\}\to0$ there is a
+point $x_0$ with $\bigcap_{n=1}^\infty F_n=\{x_0\}$.
+\end{result}
+\begin{outline}
+($\Rightarrow$) Pick $x_n\in F_n$. For $m\ge n$, $d(x_n,x_m)\le\diam F_n$, so $\{x_n\}$ is
+Cauchy; its limit $x_0$ lies in every $F_n$. Another point $x$ of the intersection has
+$d(x,x_0)\le\diam F_n$ for all $n$, so $x=x_0$. ($\Leftarrow$) For a Cauchy sequence put
+$F_n=\cl\{x_m:m\ge n\}$. These are closed, decreasing, and
+$\diam F_n=\sup\{d(x_k,x_m):k,m\ge n\}\to0$. If $\bigcap_nF_n=\{x_0\}$ then
+$d(x_0,x_n)\le\diam F_n\to0$ \gapref{gap:cantor}.
+\end{outline}
+
+\begin{result}{Theorem 1.2.2 (p.~14)}
+For a closed subset $K$ of a metric space $(X,d)$ the following are equivalent.
+\begin{enumerate}[(a)]
+\item $K$ is compact (every open cover has a finite subcover).
+\item If $\cF$ is a collection of closed subsets of $K$ such that every finite subcollection has
+non-empty intersection, then $\bigcap_{F\in\cF}F\ne\emptyset$.
+\item Every infinite subset of $K$ has a limit point.
+\item Every sequence in $K$ has a convergent subsequence.
+\item $(K,d)$ is complete and \emph{totally bounded}: for every $r>0$ there are
+$x_1,\dots,x_n\in K$ with $K\subseteq\bigcup_{k=1}^nB(x_k;r)$.
+\end{enumerate}
+\end{result}
+\begin{outline}
+(a)$\Rightarrow$(b): if $\bigcap\cF=\emptyset$ then $\{X\setminus F:F\in\cF\}$ is an open cover
+of $K$; a finite subcover gives $F_1\cap\dots\cap F_n=\emptyset$.
+(b)$\Rightarrow$(c): an infinite set with no limit point contains distinct points $x_1,x_2,\dots$
+with no limit point; $F_n=\{x_k:k\ge n\}$ are closed with empty intersection but the finite
+intersection property.
+(c)$\Rightarrow$(d): a limit point of the set $\{x_n\}$ gives a subsequence, ``left to the
+interested reader''.
+(d)$\Rightarrow$(e): a Cauchy sequence with a convergent subsequence converges (\bex{1.2.1}).
+If $K$ is not covered by finitely many $r$-balls, choose inductively
+$x_{n+1}\in K\setminus\bigcup_{k\le n}B(x_k;r)$; then $d(x_n,x_m)\ge r$ for $n\ne m$ and there is
+no convergent subsequence.
+(e)$\Rightarrow$(d): let $\eps_k\downarrow0$. Some ball $B(y_1;\eps_1)$ contains $x_n$ for
+infinitely many $n$, say $n\in N_1$; inside that, some $B(y_2;\eps_2)$ contains $x_n$ for
+infinitely many $n\in N_2\subseteq N_1$; and so on. $F_k=\cl\{x_n:n\in N_k\}$ decrease with
+$\diam F_k\le2\eps_k$, so $\bigcap_kF_k=\{x\}$ by Cantor; choose $n_k\in N_k$ increasing, then
+$x_{n_k}\to x$.
+(e)$\Rightarrow$(a): by Claim~1.2.3 below, for an open cover $\cG$ get $r$; cover by finitely
+many $B(x_k;r)$, each inside some $G_k\in\cG$
+\gapref{gap:cpt1}, \gapref{gap:cpt2}.
+\end{outline}
+
+\begin{result}{Claim 1.2.3 (Lebesgue Covering Lemma; p.~15)}
+If $X$ satisfies (d) and $\cG$ is an open cover of $X$, then there is an $r>0$ such that for
+each $x\in X$ there is a $G\in\cG$ with $B(x;r)\subseteq G$.
+\end{result}
+\begin{outline}
+If not, for each $n$ there is $x_n$ with $B(x_n;\frac1n)$ in no member of $\cG$. Take a
+subsequence $x_{n_k}\to x$, $x\in G\in\cG$, $B(x;\eps)\subseteq G$. For $n_k>2/\eps$ with
+$x_{n_k}\in B(x;\eps/2)$, $B(x_{n_k};\frac1{n_k})\subseteq B(x;\eps)\subseteq G$, a contradiction
+\gapref{gap:lebesgue}.
+\end{outline}
+By (d) or (e) every compact metric space is separable (\bex{1.2.6}).
+
+\begin{defn}{Definition 1.2.4 ($C(X)$, $C_b(X)$; p.~16)}
+$C(X)$ is the space of continuous $f:X\to\F$ and $C_b(X)$ the bounded ones; $C(X,\R)$ etc.\ when
+the field matters. If $X$ is compact, $C(X)=C_b(X)$. With pointwise operations both are
+\emph{algebras}: vector spaces over $\F$ with a multiplication satisfying the distributive laws.
+They are finite dimensional iff $X$ is finite (\bex{1.2.3}). On $C(X,\R)$, $f\le g$ means
+$f(x)\le g(x)$ for all $x$; the \emph{positive cone} is $C(X)_+=\{f\in C(X):f\ge0\}$, and
+$C_b(X)_+=C(X)_+\cap C_b(X)$. On $C(X,\C)$, $f\le g$ means both are real-valued and
+$f(x)\le g(x)$ for all $x$.
+\end{defn}
+
+\begin{result}{Proposition 1.2.5 (p.~16)}
+For $f,g,h,k\in C(X)$: (a) $f\le g$ iff $g-f\ge0$; (b) $f\le g$, $g\le h$ imply $f\le h$;
+(c) $f\le g$ implies $f+h\le g+h$; (d) $f\le g$, $h\le k$ imply $f+h\le g+k$; (e) if $f\le g$
+then $af\le ag$ for $a\ge0$ and $af\ge ag$ for $a\le0$. Similarly for $C_b(X)$.
+\end{result}
+
+\begin{result}{Proposition 1.2.6 (p.~17)}
+For $f,g\in C(X)$ (real-valued in (a), (b), (d)): (a) $f\vee g\in C(X)$; (b)
+$f\wedge g\in C(X)$; (c) $\abs f\in C(X)$; (d) with $f_+=f\vee0$ and $f_-=-(f\wedge0)$,
+$f=f_+-f_-$, $f_+f_-=0$ and $\abs f=f_++f_-$. Similarly for $C_b(X)$.
+\end{result}
+Both are ``routine'' \gapref{gap:lattice}. Part~(d) says the positive cone spans $C(X)$.
+
+\begin{defn}{Definition (distance to a set; p.~17)}
+$\dist(x,A)=\inf\{d(x,a):a\in A\}$; $\dist(x,A)=\dist(x,\cl A)$.
+\end{defn}
+
+\begin{result}{Proposition 1.2.7 (p.~17)}
+If $F\subseteq X$ is closed, $\abs{\dist(x,F)-\dist(y,F)}\le d(x,y)$; so $x\mapsto\dist(x,F)$ is
+uniformly continuous.
+\end{result}
+\begin{outline}
+For $z\in F$, $\dist(x,F)\le d(x,z)\le d(x,y)+d(y,z)$; take the infimum over $z$, then swap $x$
+and $y$. (Closedness is not used.)
+\end{outline}
+
+\begin{result}{Theorem 1.2.8 (Urysohn's Lemma; p.~17)}
+If $A$ and $B$ are disjoint closed subsets of $X$, there is a continuous $f:X\to\R$ with
+(a) $0\le f\le1$; (b) $f=0$ on $A$; (c) $f=1$ on $B$.
+\end{result}
+\begin{outline}
+$f(x)=\dfrac{\dist(x,A)}{\dist(x,A)+\dist(x,B)}$; the denominator never vanishes
+\gapref{gap:urysohn}.
+\end{outline}
+
+\begin{result}{Corollary 1.2.9 (p.~18)}
+If $F$ is closed, $G$ open and $F\subseteq G$, there is a continuous $f:X\to\R$ with
+$0\le f\le1$, $f=1$ on $F$, $f=0$ off $G$. (Take $A=X\setminus G$, $B=F$.)
+\end{result}
+
+\begin{result}{Proposition 1.2.10 (p.~18)}
+Let $G$ be open, $F$ closed, $F\subseteq G$.
+(a) There are continuous $f_n$ with $0\le f_n\le1$, $f_n=1$ on $F$, $f_n=0$ off $G$,
+$f_n\le f_{n+1}$, and $f_n(x)\nearrow1$ for $x\in G$.
+(b) There are continuous $g_n$ with $0\le g_n\le1$, $g_n=1$ on $F$, $g_n=0$ off $G$,
+$g_n\ge g_{n+1}$, and $g_n(x)\searrow0$ for $x\notin F$.
+\end{result}
+\begin{outline}
+(a) $F_n=F\cup\{x:\dist(x,X\setminus G)\ge\frac1n\}$ is closed, increasing, with union $G$. Take
+$h_n$ from 1.2.9 for $F_n\subseteq G$ and $f_n=\max\{h_1,\dots,h_n\}$. If $x\in G$ then
+$x\in F_N$ for some $N$ and $f_n(x)=1$ for $n\ge N$. (b) Apply (a) to the closed set
+$X\setminus G$ inside the open set $X\setminus F$ and put $g_n=1-f_n$ \gapref{gap:approxchar}.
+\end{outline}
+With the \emph{characteristic function} $\chi_E$ ($1$ on $E$, $0$ off $E$) this reads:
+$\chi_F\le f_n\le f_{n+1}\le\chi_G$ with $f_n\to\chi_G$ pointwise, and
+$\chi_G\ge g_n\ge g_{n+1}\ge\chi_F$ with $g_n\to\chi_F$ pointwise.
+
+\begin{result}{Theorem 1.2.11 (Partition of unity; p.~19)}
+If $\{G_1,\dots,G_n\}$ is an open cover of $X$, there are continuous $\phi_1,\dots,\phi_n$ on $X$
+with (a) $0\le\phi_k\le1$; (b) $\phi_k=0$ off $G_k$; (c) $\sum_{k=1}^n\phi_k(x)=1$ for all $x$.
+\end{result}
+\begin{outline}
+$g_k(x)=\dist(x,X\setminus G_k)$ is positive on $G_k$ and zero off it; $g=\sum_kg_k>0$ because
+the $G_k$ cover; $\phi_k=g_k/g$ \gapref{gap:pou}.
+\end{outline}
+These $\phi_k$ are a \emph{partition of unity subordinate to the cover}; (a) and (b) say
+$0\le\phi_k\le\chi_{G_k}$.
+
+\begin{result}{Corollary 1.2.12 (p.~19)}
+If $K\subseteq X$ is closed and $\{G_1,\dots,G_n\}$ is an open cover of $K$, there are continuous
+$\phi_1,\dots,\phi_n$ on $X$ with (a) $0\le\phi_k\le\chi_{G_k}$; (b) $\sum_k\phi_k=1$ on $K$;
+(c) $\sum_k\phi_k\le1$ on $X$.
+\end{result}
+\begin{outline}
+Add $G_{n+1}=X\setminus K$ and take a partition of unity for $\{G_1,\dots,G_{n+1}\}$;
+$\phi_{n+1}=0$ on $K$ and $\sum_{k\le n}\phi_k=1-\phi_{n+1}$.
+\end{outline}
+Partitions of unity patch local constructions into global ones: if $f_k$ does the job on $G_k$,
+then $f=\sum_kf_k\phi_k$ does it on $X$.
+
+\begin{result}{Theorem 1.2.13 (Tietze Extension Theorem; p.~20)}
+If $Y$ is a closed subset of the metric space $X$ and $f:Y\to\F$ is continuous with
+$\abs{f(y)}\le M$ on $Y$, there is a continuous $\phi$ on $X$ with $\phi=f$ on $Y$ and
+$\abs\phi\le M$ on $X$.
+\end{result}
+The book gives no proof (``the author knows no proof for metric spaces that is simpler than the
+one for normal spaces''). There is one; see Problem~\ref{gap:tietze}.
+
+\subsection*{Problems for Section 1.2}
+
+\begin{gap}[Cantor's Theorem in detail]\label{gap:cantor}
+\begin{enumerate}[(a)]
+\item Why must the $F_n$ be non-empty? Why does $x_0\in F_n$ for every $n$ in the forward
+direction?
+\item Show $\diam\cl A=\diam A$ for every $A\subseteq X$.
+\item In the converse the book writes $\diam F_n\le\sup\{d(x_n,x_m):m\ge n\}$. Give a Cauchy
+sequence in $\R$ for which this is false, and prove the corrected bound.
+\item Use Warm-up~\ref{wu:cantor} to show that neither ``closed'' nor ``$\diam F_n\to0$'' can be
+dropped.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.2.2: (a)--(d); includes \bex{1.2.1}]\label{gap:cpt1}
+\begin{enumerate}[(a)]
+\item In (a)$\Rightarrow$(b), where is ``each $F_j$ is a subset of $K$'' used?
+\item In (b)$\Rightarrow$(c), show that a set $S$ with no limit point is closed, as is each of
+its subsets, and that an infinite set contains a sequence of distinct points.
+\item Show that in a metric space, $x$ is a limit point of $S$ iff every ball $B(x;r)$ contains
+infinitely many points of $S$. Why is a limit point of a subset of $K$ in $K$?
+\item Complete (c)$\Rightarrow$(d) for an arbitrary sequence: if $\{x_n\}$ takes finitely many
+values there is a constant subsequence; otherwise use (c) and part~(c) of this problem to pick
+$n_1<n_2<\dots$ with $d(x_{n_k},x)<\frac1k$.
+\item (= \bex{1.2.1}) If $\{x_n\}$ is Cauchy and a subsequence converges to $x$, then $x_n\to x$.
+\item In (d)$\Rightarrow$(e), why does a sequence with $d(x_n,x_m)\ge r$ for $n\ne m$ have no
+convergent subsequence?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.2.2: (e)$\Rightarrow$(d)$\Rightarrow$(a)]\label{gap:cpt2}
+\begin{enumerate}[(a)]
+\item In (e)$\Rightarrow$(d), why does some ball of the finite cover contain $x_n$ for infinitely
+many $n$? Verify $\diam F_k\le2\eps_k$, that the $F_k$ are non-empty closed subsets of $K$, and
+that $x_{n_k}\to x$. Why can the $n_k$ be chosen increasing?
+\item Claim~1.2.3 is stated for a space $X$ satisfying (d). Explain why it applies to $K$ with
+the cover $\{G\cap K:G\in\cG\}$, and finish (e)$\Rightarrow$(a).
+\item Show that a totally bounded set is bounded, and that in $\R^d$ bounded sets are totally
+bounded. Give a bounded complete metric space that is not totally bounded. (See
+Problem~\ref{gap:noncompactball}.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lebesgue Covering Lemma; = \bex{1.2.2}]\label{gap:lebesgue}
+\begin{enumerate}[(a)]
+\item In the proof of Claim~1.2.3, verify $B(x_{n_k};\frac1{n_k})\subseteq B(x;\eps)$.
+\item (= \bex{1.2.2}) Let $X$ be compact, $Y$ a metric space, $f:X\to Y$ continuous. Use (1.2.3)
+to show $f$ is uniformly continuous. (Cover $X$ by the sets
+$f^{-1}(B(y;\eps/2))$, $y\in Y$.)
+\item Prove the same from Cantor's Theorem or from Theorem~1.2.2(d), by contradiction.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.2.5} and \bex{1.2.6}; separability]\label{gap:separable}
+A metric space is \emph{separable} if it has a countable dense subset.
+\begin{enumerate}[(a)]
+\item (= \bex{1.2.5}) If $X$ is separable, $E\subseteq X$, $r>0$ and the balls $B(x;r)$,
+$x\in E$, are pairwise disjoint, then $E$ is countable. (Used often in the book.)
+\item (= \bex{1.2.6}) Use Theorem~1.2.2(d) to show a compact metric space is separable. (For
+each $n$ a maximal set of points at mutual distance $\ge\frac1n$ is finite.) Then prove it in
+one line from (e).
+\item Show that every subset of a separable metric space is separable. (Careful: a dense subset
+of $X$ need not meet the subset.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Propositions 1.2.5 and 1.2.6]\label{gap:lattice}
+\begin{enumerate}[(a)]
+\item Prove $f\vee g=\frac12(f+g+\abs{f-g})$ and $f\wedge g=\frac12(f+g-\abs{f-g})$, and deduce
+1.2.6(a)--(c) from the continuity of $t\mapsto\abs t$.
+\item Prove 1.2.6(d) and check 1.2.5.
+\item Show $f\vee g+f\wedge g=f+g$ and $\abs{f\vee h-g\vee h}\le\abs{f-g}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Distance functions and Urysohn's Lemma]\label{gap:urysohn}
+\begin{enumerate}[(a)]
+\item Let $A\ne\emptyset$. Show $\dist(x,A)=\dist(x,\cl A)$, and $\dist(x,A)=0$ iff
+$x\in\cl A$.
+\item In Theorem~1.2.8, why does the denominator never vanish? Check (a)--(c). Which hypothesis
+is used where?
+\item The formula needs $A,B\ne\emptyset$. What should $f$ be if $A=\emptyset$ or
+$B=\emptyset$? (This matters in Corollary~1.2.9 when $G=X$.)
+\item Show that the $f$ of the theorem satisfies $f^{-1}(0)=A$ and $f^{-1}(1)=B$ exactly.
+(In a normal topological space this can fail.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.2.10; = \bex{1.2.10}]\label{gap:approxchar}
+\begin{enumerate}[(a)]
+\item Show each $F_n$ is closed, $F_n\subseteq F_{n+1}$ and $\bigcup_nF_n=G$. Why does the proof
+take the maximum $f_n=\max\{h_1,\dots,h_n\}$ instead of using $h_n$?
+\item Verify that $g_n=1-f_n$ in part~(b) has all the stated properties.
+\item (= \bex{1.2.10}) Show that $\chi_E$ is continuous on $X$ iff $E$ is both open and closed.
+\item Show that a function $u:X\to[0,1]$ is the pointwise limit of an increasing sequence in
+$C(X)$ whenever $u=\chi_G$ with $G$ open, and of a decreasing sequence whenever $u=\chi_F$ with
+$F$ closed. Can $\chi_F$, $F$ closed and not open, be an increasing limit of continuous
+functions? (Look at $\{x:u(x)>\frac12\}$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Partitions of unity: 1.2.11 and 1.2.12]\label{gap:pou}
+\begin{enumerate}[(a)]
+\item In Theorem~1.2.11, why is $g_k>0$ on $G_k$? What goes wrong with the formula if some
+$G_k=X$, and how do you repair it?
+\item Verify (a)--(c) of Corollary~1.2.12.
+\item Let $f_1,\dots,f_n\in C(X)$ with $\abs{f_k(x)-u(x)}<\eps$ for $x\in G_k$, where
+$u:X\to\F$ is any function and $\{G_k\}$ is an open cover. With a subordinate partition of unity
+show $\abs{\sum_kf_k(x)\phi_k(x)-u(x)}<\eps$ for all $x$. (This is the ``local to global''
+principle; it is used in \bex{1.3.13} and Theorem~1.4.6.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.2.3}]\label{gap:findim}
+Show that $C_b(X)$ is finite dimensional over $\F$ iff $X$ is finite. (For distinct points
+$x_1,\dots,x_n$ build $f_i\in C_b(X)$ with $f_i(x_j)=\delta_{ij}$.) What is the dimension when
+$X$ has $n$ points?
+\end{gap}
+
+\begin{gap}[= \bex{1.2.4}]\label{gap:nbhd}
+\begin{enumerate}[(a)]
+\item If $G$ is open, $K$ compact and $K\subseteq G$, show there is a $\delta>0$ with
+$\{x:\dist(x,K)<\delta\}\subseteq G$. (Minimise $\dist(\cdot,X\setminus G)$ on $K$, or use
+(1.2.3).)
+\item Find an open $G$ and a closed, non-compact $F\subseteq G$ in some metric space for which
+no such $\delta$ exists. ($X=\R$, $F=\N$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.2.7}, with the metric corrected]\label{gap:disjointunion}
+Let $I\ne\emptyset$ and $X=\R\times I$. Write $X_i=\R\times\{i\}$ and define
+$d((s,i),(t,i))=\min\{\abs{s-t},1\}$ and $d((s,i),(t,j))=1$ for $i\ne j$.
+\begin{enumerate}[(a)]
+\item Show the book's version, with $\abs{s-t}$ in place of $\min\{\abs{s-t},1\}$, violates the
+triangle inequality. Show $d$ as defined here is a metric, and that on each $X_i$ it has the
+same open sets as the usual metric of $\R$.
+\item Show $\{X_i:i\in I\}$ is the collection of components of $X$ and each $X_i$ is open.
+\item Show $(X,d)$ is separable iff $I$ is countable.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.2.8}]\label{gap:intervals}
+Show that a subset of $\R$ is connected iff it is an interval (a set $E$ such that $x<z<y$ and
+$x,y\in E$ imply $z\in E$).
+\end{gap}
+
+\begin{gap}[= \bex{1.2.9}]\label{gap:setdist}
+For $A,B\subseteq X$ let $\dist(A,B)=\inf\{d(a,b):a\in A,b\in B\}$.
+\begin{enumerate}[(a)]
+\item Show $\dist(A,B)=\dist(B,A)=\dist(\cl A,\cl B)$.
+\item If $A,B$ are disjoint and closed and $B$ is compact, show $\dist(A,B)>0$.
+\item Give disjoint closed $A,B\subseteq\R^2$ with $\dist(A,B)=0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Tietze's theorem for metric spaces; \emph{beyond the book}]\label{gap:tietze}
+Let $Y\subseteq X$ be closed and non-empty.
+\begin{enumerate}[(a)]
+\item Let $f:Y\to[1,2]$ be continuous. Define $\phi=f$ on $Y$ and
+\[
+\phi(x)=\frac{\inf\{f(y)\,d(x,y):y\in Y\}}{\dist(x,Y)}\qquad(x\notin Y).
+\]
+Show $1\le\phi\le2$ and that $\phi$ is continuous on the open set $X\setminus Y$. (The numerator
+is an infimum of functions $x\mapsto f(y)d(x,y)$, each of which changes by at most $2d(x,x')$.)
+\item Show $\phi$ is continuous at each $y_0\in Y$. (Given $\eps$, take $\delta$ with
+$\abs{f(y)-f(y_0)}<\eps$ for $y\in Y$, $d(y,y_0)<\delta$. If $x\notin Y$ and
+$d(x,y_0)<\delta/4$, then points $y\in Y$ with $d(y,y_0)\ge\delta$ have
+$f(y)d(x,y)\ge3\delta/4$, while $f(y_0)d(x,y_0)<\delta/2$; so both the infimum in the numerator
+and $\dist(x,Y)$ are attained over $\{y\in Y:d(y,y_0)<\delta\}$, where $f$ is within $\eps$ of
+$f(y_0)$.)
+\item Deduce Theorem~1.2.13 for real $f$ with $\abs f\le M$ by an affine change of scale.
+\item Deduce it for complex $f$: extend real and imaginary parts, then compose with the
+continuous map $\C\to\{\abs z\le M\}$ that is the identity on the disc and $z\mapsto Mz/\abs z$
+outside.
+\item Show Urysohn's Lemma is the special case $Y=A\cup B$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Normed spaces (pp.~21--29; \bex{1.3.1--1.3.14})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:norms}
+For $x=(3,-4)\in\R^2$ compute $\norm x$, $\norm x_1$ and $\norm x_\infty$.
+\end{warmup}
+\begin{warmup}\label{wu:seq}
+Which of $\ell^1$, $c_0$, $\ell^\infty$, $c_{00}$ contain (a) $\{1/n\}$; (b) $\{1/n^2\}$;
+(c) $\{(-1)^n\}$? Give the norm in each space that contains the sequence.
+\end{warmup}
+\begin{warmup}\label{wu:supnorm}
+In $C([0,1])$ compute $\norm{t-t^2}$, $\norm{t^n}$ and $\norm{t^n-t^{2n}}$. Does $\{t^n\}$
+converge in $C([0,1])$?
+\end{warmup}
+\begin{warmup}\label{wu:bvnorm}
+Compute the norm of $\alpha(t)=t^2$ in $BV[-1,2]$ (Example~1.3.2(f)).
+\end{warmup}
+\begin{warmup}\label{wu:series}
+Let $e_n$ be the sequence with $1$ in place $n$ and $0$ elsewhere. Does $\sum_ne_n/n$ converge
+in $c_0$? In $\ell^1$? Is $\sum_n\norm{e_n/n}<\infty$ in either?
+\end{warmup}
+\begin{warmup}\label{wu:completion}
+What is the completion of $c_{00}$ with the norm $\sum_n\abs{a_n}$? With $\sup_n\abs{a_n}$? Of
+the polynomials on $[0,1]$ with the supremum norm? (For the last one quote Weierstrass.)
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 1.3.1 (norm, normed space; p.~21)}
+A \emph{norm} on a vector space $\cX$ over $\F$ is a function $\norm\cdot:\cX\to[0,\infty)$ with
+(a) $\norm x=0$ iff $x=0$; (b) $\norm{ax}=\abs a\norm x$; (c) $\norm{x+y}\le\norm x+\norm y$.
+A \emph{normed space} is a pair $(\cX,\norm\cdot)$.
+\end{defn}
+
+\begin{defn}{Example 1.3.2 (p.~22)}
+\begin{enumerate}[(a)]
+\item $\F^d$ with $\norm x=(\sum_{k=1}^d\abs{x_k}^2)^{1/2}$ (triangle inequality deferred to
+\S3.1), with $\norm x_1=\sum_k\abs{x_k}$, or with $\norm x_\infty=\max_k\abs{x_k}$.
+\item $\ell^1$: sequences $\{a_n\}$ in $\F$ with $\norm{\{a_n\}}=\sum_{n=1}^\infty\abs{a_n}<\infty$,
+entrywise operations.
+\item $c_0$: sequences with $a_n\to0$, $\norm{\{a_n\}}=\sup_n\abs{a_n}$.
+\item $\ell^\infty$: bounded sequences, $\norm{\{a_n\}}=\sup_n\abs{a_n}$.
+\item $c_{00}$: finitely non-zero sequences, with the norm of $c_0$ or of $\ell^1$ (among
+others).
+\item $BV(J)$, $J=[a,b]$, with $\norm\alpha=\abs{\alpha(a)}+\Var(\alpha)$.
+\item $C_b(X)$ for a metric space $X$, with $\norm f=\sup\{\abs{f(x)}:x\in X\}$. With the
+discrete metric on $\N$, $\ell^\infty=C_b(\N)$.
+\end{enumerate}
+The verifications are left to the reader \gapref{gap:examples}.
+\end{defn}
+
+\begin{defn}{Definition (closed unit ball; p.~23)}
+$\ball\cX=\{x\in\cX:\norm x\le1\}$.
+\end{defn}
+
+\begin{result}{Proposition 1.3.3 (p.~23)}
+In a normed space, $\bigl\lvert\norm x-\norm y\bigr\rvert\le\norm{x-y}$, and $d(x,y)=\norm{x-y}$
+is a metric. (This is always the metric meant on a normed space.)
+\end{result}
+\begin{outline}
+$\norm x=\norm{(x-y)+y}\le\norm{x-y}+\norm y$; swap $x$ and $y$. The metric axioms are
+``routine'' \gapref{gap:normmetric}.
+\end{outline}
+
+\begin{defn}{Definition 1.3.4 (Banach space; p.~23)}
+A \emph{Banach space} is a normed space that is complete in its metric. All of Example~1.3.2
+except (e) are Banach spaces.
+\end{defn}
+
+\begin{result}{Proposition 1.3.5 (p.~23)}
+$\ell^1$ is a Banach space.
+\end{result}
+\begin{outline}
+Let $x^n=\{x^n_k\}_k$ be Cauchy in $\ell^1$. Since $\abs{x^n_k-x^m_k}\le\norm{x^n-x^m}$, each
+coordinate converges; put $x_k=\lim_nx^n_k$. \emph{$x\in\ell^1$}: for any $K$ and $n$,
+$\sum_{k\le K}\abs{x_k}\le\sum_{k\le K}\abs{x_k-x^n_k}+\norm{x^n}$; choose $n$ with
+$\abs{x_k-x^n_k}<1/K$ for $k\le K$ to get $\sum_{k\le K}\abs{x_k}\le1+C$, where $C$ bounds the
+Cauchy sequence. \emph{$x^n\to x$}: choose $N_1$ with $\norm{x^n-x^m}<\eps/3$ for $n,m\ge N_1$;
+fix $m\ge N_1$ and $L$ with $\sum_{k>L}\abs{x_k-x^m_k}<\eps/3$; choose $N_2$ with
+$\abs{x_k-x^n_k}<\eps/3L$ for $k\le L$, $n\ge N_2$. With $T_L$ the truncation to the first $L$
+terms and $R_L$ the remainder, for $n\ge\max\{N_1,N_2\}$,
+\[
+\norm{x-x^n}\le\norm{T_L(x-x^n)}+\norm{R_L(x-x^m)}+\norm{R_L(x^m-x^n)}
+<\tfrac\eps3+\tfrac\eps3+\norm{x^m-x^n}<\eps
+\]
+\gapref{gap:l1}.
+\end{outline}
+
+\begin{result}{Proposition 1.3.6 (p.~24)}
+$C_b(X)$ is a Banach space, and $f_n\to f$ in $C_b(X)$ iff $f_n(x)\to f(x)$ uniformly on $X$.
+\end{result}
+\begin{outline}
+The second statement is the definition of the norm. If $\{f_n\}$ is Cauchy, then
+$\abs{f_n(x)-f_m(x)}\le\norm{f_n-f_m}$ shows it is uniformly Cauchy, so it converges uniformly
+to a continuous $f$. Cauchy sequences are bounded, $\norm{f_n}\le M$, so $\abs f\le M$ and
+$f\in C_b(X)$ \gapref{gap:cb}.
+\end{outline}
+From here on functions and sequences are to be thought of as \emph{points} of a space.
+
+\begin{result}{Lemma 1.3.7 (p.~25)}
+If $S$ is a dense subset of a metric space $X$ and every Cauchy sequence of elements of $S$ has
+a limit in $X$, then $X$ is complete.
+\end{result}
+\begin{outline}
+For $\{x_n\}$ Cauchy pick $s_n\in S$ with $d(x_n,s_n)<\frac1n$. Then
+$d(s_n,s_m)\le d(s_n,x_n)+d(x_n,x_m)+d(x_m,s_m)$ shows $\{s_n\}$ is Cauchy; if $s_n\to x$ then
+$d(x_n,x)\le\frac1n+d(s_n,x)\to0$.
+\end{outline}
+
+\begin{result}{Theorem 1.3.8 (completion of a normed space; p.~26)}
+If $\cX$ is a normed space, there is a Banach space $\hX$ and a linear isometry $U:\cX\to\hX$
+with $U(\cX)$ dense in $\hX$. It is unique: if $\cY$ is a Banach space and $W:\cX\to\cY$ a
+linear isometry with dense range, there is a surjective isometry $V:\hX\to\cY$ with $VU=W$.
+\end{result}
+\begin{outline}
+Let $\cX_0$ be the vector space of Cauchy sequences in $\cX$. By 1.3.3, $\{\norm{x_n}\}$ is
+Cauchy in $\R$; put $\norm{\{x_n\}}=\lim\norm{x_n}$. This has every property of a norm except
+that it can vanish on a non-zero sequence. Declare $\{x_n\}\sim\{y_n\}$ if
+$\norm{x_n-y_n}\to0$, and let $\hX$ be the set of equivalence classes. Addition, scalar
+multiplication and the norm are defined through representatives and are well defined;
+$\norm\xi=0$ forces $\xi=0$; so $\hX$ is a normed space. $U(x)$ is the class $\xi_x$ of the
+constant sequence $\{x,x,\dots\}$; $U$ is a linear isometry. \emph{Density}: if
+$\{x_n\}\in\xi$ and $\norm{x_n-x_m}<\eps/2$ for $n,m\ge N$, then
+$\norm{U(x_N)-\xi}=\lim_n\norm{x_N-x_n}<\eps$. \emph{Completeness}: if $\{U(x_n)\}$ is Cauchy
+then $\{x_n\}$ is Cauchy in $\cX$, and $U(x_n)\to\xi$, its class; now apply Lemma~1.3.7 with
+$S=U(\cX)$. \emph{Uniqueness}: for $\{x_n\}\in\xi$, $\{W(x_n)\}$ is Cauchy in $\cY$; let
+$V(\xi)$ be its limit. $V$ is well defined, linear and isometric, $VU=W$, and an isometry with
+dense range is surjective \gapref{gap:completion}.
+\end{outline}
+$\hX$ is the \emph{completion} of $\cX$. In practice $\cX$ is regarded as a subspace of $\hX$;
+for instance the completion of $c_{00}$ with the supremum norm is $c_0$.
+
+\begin{result}{Theorem 1.3.9 (completion of a metric space; p.~27)}
+If $X$ is a metric space, there is a complete metric space $\widehat X$ and an isometry
+$\tau:X\to\widehat X$ with $\tau(X)$ dense. It is unique: if $Y$ is complete and
+$\phi:X\to Y$ is an isometry with dense range, there is a surjective isometry
+$\psi:\widehat X\to Y$ with $\psi\tau=\phi$.
+\end{result}
+No proof is given (``the same proof''); Problem~\ref{gap:metriccompletion} gives a different,
+shorter one.
+
+\subsection*{Problems for Section 1.3}
+
+\begin{gap}[Example 1.3.2]\label{gap:examples}
+\begin{enumerate}[(a)]
+\item Verify that $\norm\cdot_1$ and $\norm\cdot_\infty$ are norms on $\F^d$ and that
+$\norm x_\infty\le\norm x\le\norm x_1\le d\norm x_\infty$.
+\item \emph{(Beyond the book: the proof deferred to \S3.1.)} Prove the Cauchy--Schwarz
+inequality $\abs{\sum_kx_k\overline{y_k}}\le\norm x\norm y$ for the Euclidean norm and deduce
+its triangle inequality by expanding $\norm{x+y}^2$.
+\item Show $\ell^1$, $c_0$ and $\ell^\infty$ are vector spaces and the stated functions are
+norms. Show $c_{00}\subset\ell^1\subset c_0\subset\ell^\infty$, all inclusions proper, and
+$\norm a_\infty\le\norm a_1$ for $a\in\ell^1$.
+\item Show $\norm\alpha=\abs{\alpha(a)}+\Var(\alpha)$ is a norm on $BV(J)$. Why is $\Var$ alone
+not a norm? Show $\sup_t\abs{\alpha(t)}\le\norm\alpha$.
+\item Verify (g) and the identification $\ell^\infty=C_b(\N)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.3.3; = \bex{1.3.1}]\label{gap:normmetric}
+\begin{enumerate}[(a)]
+\item Check that $d(x,y)=\norm{x-y}$ is a metric, and that it is translation invariant and
+homogeneous: $d(x+z,y+z)=d(x,y)$, $d(ax,ay)=\abs ad(x,y)$.
+\item Show that the norm, addition $\cX\times\cX\to\cX$ and scalar multiplication
+$\F\times\cX\to\cX$ are continuous.
+\item (= \bex{1.3.1}) Show a Cauchy sequence in a normed space is bounded:
+$\norm{x_n}\le C$ for all $n$.
+\item Show the closure of a linear subspace is a linear subspace, and that $\ball\cX$ is closed
+and is the closure of $\{x:\norm x<1\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.3.5 in detail]\label{gap:l1}
+\begin{enumerate}[(a)]
+\item In the first half, where does the bound $1+C$ come from, and why does it give
+$x\in\ell^1$?
+\item In the second half, list in order what is chosen ($N_1$, $m$, $L$, $N_2$) and what each
+choice depends on. Verify $\norm{T_Ly}+\norm{R_Ly}=\norm y$ and each inequality of the display.
+\item A shorter route: from $\sum_{k\le K}\abs{x^n_k-x^m_k}\le\norm{x^n-x^m}<\eps$ for
+$n,m\ge N$, let $m\to\infty$ and then $K\to\infty$ to get $\norm{x^n-x}\le\eps$ for $n\ge N$.
+Why does this also show $x\in\ell^1$?
+\item Show that coordinatewise convergence does not imply convergence in $\ell^1$, even for a
+bounded sequence. (Try $e_n$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.3.3}; absolutely convergent series]\label{gap:absconv}
+A series $\sum_nx_n$ in a normed space \emph{converges} if its partial sums do.
+\begin{enumerate}[(a)]
+\item Show $\cX$ is complete iff every series with $\sum_n\norm{x_n}<\infty$ converges in $\cX$.
+(For ``if'': from a Cauchy sequence extract a subsequence with
+$\norm{y_{k+1}-y_k}<2^{-k}$, sum the telescoping series, and use \bex{1.2.1}.)
+\item When the series converges, show $\norm{\sum_nx_n}\le\sum_n\norm{x_n}$.
+\item Use (a) to give a third proof that $\ell^1$ is complete.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.3.6 in detail]\label{gap:cb}
+\begin{enumerate}[(a)]
+\item Prove the ``standard'' fact: a uniformly Cauchy sequence of continuous functions on $X$
+converges uniformly to a continuous function. Where is completeness of $\F$ used?
+\item Give a sequence in $C([0,1])$ that converges pointwise to a continuous function but not in
+norm.
+\item Show $C_b(X)$ is a closed subspace of the Banach space of all bounded functions on $X$
+with the supremum norm, and that $c_0$ is a closed subspace of $\ell^\infty$.
+\item Show a closed linear subspace of a Banach space is a Banach space, and a complete
+subspace of a normed space is closed.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.3.8 in detail]\label{gap:completion}
+\begin{enumerate}[(a)]
+\item Show $\cX_0$ is a vector space, $\norm{\{x_n\}}=\lim\norm{x_n}$ exists, and it is
+homogeneous and satisfies the triangle inequality.
+\item Show $\sim$ is an equivalence relation, and that sums, scalar multiples and
+$\lim\norm{x_n}$ do not depend on the representatives.
+\item Show $U$ is a linear isometry and $\norm{U(x_N)-\xi}=\lim_n\norm{x_N-x_n}\le\eps/2$.
+\item In the completeness step the limit $\xi$ is the class of the very sequence
+$\{x_n\}$. Check $\norm{U(x_m)-\xi}\to0$, and say why Lemma~1.3.7 finishes the proof.
+\item Show $V$ is well defined (independent of the representative), linear, isometric, and
+$VU=W$.
+\item Show that a linear isometry from a Banach space into a normed space has closed range, so
+$V$ is surjective. Show $V$ is the only continuous map with $VU=W$.
+\item If $\cX$ is already complete, show $U$ is surjective.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.3.9 via $C_b(X)$; \emph{beyond the book}]\label{gap:metriccompletion}
+Let $(X,d)$ be a non-empty metric space and fix $x_0\in X$. For $x\in X$ define
+$\tau_x(z)=d(x,z)-d(x_0,z)$.
+\begin{enumerate}[(a)]
+\item Show $\tau_x\in C_b(X,\R)$ with $\norm{\tau_x}\le d(x,x_0)$, and
+$\norm{\tau_x-\tau_y}=d(x,y)$. (For ``$\ge$'' evaluate at $z=y$.)
+\item Let $\widehat X$ be the closure of $\{\tau_x:x\in X\}$ in $C_b(X)$. Use
+Proposition~1.3.6 to show $\widehat X$ is complete and $\tau$ is an isometry with dense range.
+\item Prove the uniqueness statement of Theorem~1.3.9 as in Theorem~1.3.8, omitting linearity.
+\item Why can this argument not replace the proof of Theorem~1.3.8?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.3.2}; closed linear span]\label{gap:span}
+For a subset $A$ of a normed space $\cX$ let $\bigvee A$ be the intersection of all closed linear
+subspaces containing $A$, the \emph{closed linear span} of $A$. Show (a) $\bigvee A$ is a closed
+linear subspace; (b) it is the smallest closed linear subspace containing $A$; (c) it is the
+closure of the set of finite linear combinations $\sum_{k=1}^na_kx_k$, $a_k\in\F$, $x_k\in A$.
+\end{gap}
+
+\begin{gap}[= \bex{1.3.4} and \bex{1.3.5}; $c_0$, $c$, $c_{00}$]\label{gap:c0}
+\begin{enumerate}[(a)]
+\item (= \bex{1.3.4}(a)) Show $c_0$ is a Banach space. (Book's hint: if $x^k=\{x^k_n\}_n$ is
+Cauchy in $c_0$, then for every $\eps>0$ there is an $N$ with $\abs{x^k_n}<\eps$ for $n\ge N$
+and \emph{all} $k$. Or use Problem~\ref{gap:cb}(c),(d).)
+\item (= \bex{1.3.4}(b)) Let $c$ be the space of convergent sequences. Show $c$ is a Banach
+space with the supremum norm.
+\item (= \bex{1.3.4}(c)) With $e=\{1,1,\dots\}$ show $c=c_0+\F e$.
+\item (= \bex{1.3.5}) Show $c_{00}$ is dense in $c_0$ and in $\ell^1$ (each with its own norm).
+Is it dense in $\ell^\infty$? Conclude that $c_{00}$ is not complete in either norm and identify
+its two completions.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.3.6} and \bex{1.3.7}; weighted spaces]\label{gap:weighted}
+Let $w=\{w_n\}$ be strictly positive.
+\begin{enumerate}[(a)]
+\item (= \bex{1.3.6}) $\ell^1(w)$ is the set of $\{x_n\}$ with
+$\norm{\{x_n\}}=\sum_nw_n\abs{x_n}<\infty$. Show it is a Banach space. (The map
+$\{x_n\}\mapsto\{w_nx_n\}$ is a linear isometry onto $\ell^1$.)
+\item (= \bex{1.3.7}) $c_0(w)$ is the set of $\{x_n\}$ with $w_nx_n\to0$,
+$\norm{\{x_n\}}=\sup_nw_n\abs{x_n}$. Show it is a Banach space.
+\item State and prove the general principle used: if $T:\cX\to\cY$ is a surjective linear
+isometry and $\cY$ is complete, so is $\cX$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.3.8}]\label{gap:bvbanach}
+Show $BV(J)$ with the norm of Example~1.3.2(f) is a Banach space. (A Cauchy sequence converges
+uniformly by Problem~\ref{gap:examples}(d). For a fixed partition pass to the limit in
+$\sum_j\abs{(\alpha_n-\alpha_m)(x_j)-(\alpha_n-\alpha_m)(x_{j-1})}\le\norm{\alpha_n-\alpha_m}$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.3.9}]\label{gap:l1norm}
+On $C([0,1])$ put $\norm f=\int_0^1\abs{f(t)}\,dt$. Show this is a norm and that the space is
+not complete. (Take $f_n=0$ on $[0,\frac12]$, $1$ on $[\frac12+\frac1n,1]$, linear in between.
+If $f_n\to f$ in this norm with $f$ continuous, show $f=0$ on $[0,\frac12)$ and $f=1$ on
+$(\frac12,1]$.) The completion is $L^1[0,1]$ of Chapter~2.
+\end{gap}
+
+\begin{gap}[= \bex{1.3.10} and \bex{1.3.11}]\label{gap:noncompactball}
+\begin{enumerate}[(a)]
+\item (= \bex{1.3.10}) Find $f_n\in C([0,1])$ with $\norm{f_n}=1$ and
+$\norm{f_n-f_m}\ge1$ for $n\ne m$, and conclude $\ball C([0,1])$ is not compact. (Tents with
+disjoint supports.)
+\item Generalise to $C_b(X)$ for any infinite metric space $X$: show $X$ contains infinitely
+many pairwise disjoint non-empty open balls. (If $X$ has a limit point $x$, choose $x_n\to x$
+with $d(x_{n+1},x)<\frac13d(x_n,x)$ and radii $\frac13d(x_n,x)$; otherwise every point is
+isolated.) What happens when $X$ is finite?
+\item (= \bex{1.3.11}) Show the $f_n$ are linearly independent. (Compare \bex{1.2.3}.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.3.12}; separability of normed spaces]\label{gap:sepnormed}
+\begin{enumerate}[(a)]
+\item Show $\cX$ is separable iff $\ball\cX$ is. (Problem~\ref{gap:separable}(c).)
+\item Show $c_0$ and $\ell^1$ are separable. (Rational elements of $c_{00}$; for $\F=\C$,
+rational real and imaginary parts.)
+\item Show $\ell^\infty$ is not separable. (Book's hint: the functions $\chi_A$, $A\subseteq\N$,
+form an uncountable set with mutual distances $1$; use \bex{1.2.5}.)
+\item Deduce that $C_b(X)$ is not separable when $X$ is an infinite discrete space. Is
+$C_b(\R)$ separable?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.3.13}; $C(X)$ is separable for compact $X$]\label{gap:cxsep}
+Let $(X,d)$ be compact and $D$ a countable dense subset. Let $\cG$ be the collection of all
+finite open covers of $X$ by balls $B(x;\frac1n)$ with $x\in D$, $n\ge1$.
+\begin{enumerate}[(a)]
+\item Show $\cG$ is countable.
+\item For each $\gamma=\{G_1,\dots,G_n\}\in\cG$ fix a subordinate partition of unity
+$\Phi_\gamma$ and let $\cX_\gamma$ be the set of linear combinations of the functions in
+$\Phi_\gamma$ with rational coefficients (from $\Q+i\Q$ if $\F=\C$). Show
+$\bigcup_{\gamma\in\cG}\cX_\gamma$ is countable and dense in $C(X)$. (Given $f$ and $\eps$, use
+uniform continuity to pick $n$, a cover $\gamma$ by balls $B(x_k;\frac1n)$, rationals $q_k$
+near $f(x_k)$, and Problem~\ref{gap:pou}(c).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.3.14}]\label{gap:polygonal}
+Let $G$ be an open subset of a normed space $\cX$. Show $G$ is connected iff any two points
+$a,b\in G$ can be joined by a polygon in $G$: there are $a=x_0,x_1,\dots,x_n=b$ in $G$ with each
+segment $[x_{j-1},x_j]=\{tx_j+(1-t)x_{j-1}:0\le t\le1\}\subseteq G$. (Fix $a$; show the set of
+points reachable from $a$ is open and closed in $G$. Balls are convex.)
+\end{gap}
+
+%======================================================================
+\section{Locally compact spaces (pp.~29--37; \bex{1.4.1--1.4.12})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:lc}
+Which are locally compact (usual metric): $\Q$; $(0,1)$; $\Z$; $\{0\}\cup\{\frac1n:n\ge1\}$;
+$[0,1]\cap\Q$?
+\end{warmup}
+\begin{warmup}\label{wu:c0}
+(a) On $\R$: is $f(x)=1/(1+x^2)$ in $C_c$, $C_0$, $C_b$? Find $\{x:\abs{f(x)}\ge\eps\}$. Same
+question for $\sin x$. (b) On $X=(0,1)$: is $x(1-x)$ in $C_0(X)$? Is $f(x)=x$?
+\end{warmup}
+\begin{warmup}\label{wu:spt}
+Find $\spt f$ for $f(x)=\max\{1-\abs x,0\}$ on $\R$, and for $f(x)=\max\{x-\frac12,0\}$ on
+$X=(0,1)$. Which has compact support?
+\end{warmup}
+\begin{warmup}\label{wu:exhaust}
+Write $(0,1)$ and $\R$ as unions of compact sets $K_n$ with $K_n\subseteq\intr K_{n+1}$.
+\end{warmup}
+\begin{warmup}\label{wu:onept}
+Identify the one-point compactification of $[0,1)$; of $\N$; of $(0,1)$; of $(0,1)\cup(2,3)$.
+\end{warmup}
+\begin{warmup}\label{wu:toinfty}
+In $X=(0,1)$, which sequences converge to $\infty$ in $\Xinf$: $x_n=\frac1n$;
+$x_n=\frac12+\frac{(-1)^n}4$; $x_n=1-\frac1n$ for $n$ even and $\frac1n$ for $n$ odd?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 1.4.1 (locally compact; p.~29)}
+A metric space $(X,d)$ is \emph{locally compact} if every $x\in X$ has a radius $r>0$ such that
+$B(x;r)$ has compact closure.
+\end{defn}
+
+\begin{defn}{Example 1.4.2 (p.~29)}
+(a) Euclidean space. (b) Any set with the discrete metric. (c) Every compact metric space; and
+if $(Y,d)$ is compact and $y_0\in Y$, then $X=Y\setminus\{y_0\}$ is locally compact (e.g.\
+$Y=[0,1]$, $y_0=1$; or $Y=[0,1]\cup\{2\}$, $y_0=2$, where $X$ is compact). (d) Closures of balls
+of finite radius need not be compact: in (c), a ball in $X$ centred at $y$ of radius
+$r>d(y,y_0)$ may fail to have compact closure in $X$ \gapref{gap:lcex}.
+\end{defn}
+
+\begin{defn}{Definition 1.4.3 ($C_0(X)$, support, $C_c(X)$; p.~30)}
+Let $X$ be locally compact. A continuous $f:X\to\F$ \emph{vanishes at infinity} if
+$\{x:\abs{f(x)}\ge\eps\}$ is compact for every $\eps>0$; $C_0(X)$ is the set of these. The
+\emph{support} of a continuous $f$ is $\spt(f)=\cl\{x:f(x)\ne0\}$; $f$ has \emph{compact
+support} if $\spt(f)$ is compact, and $C_c(X)$ is the set of these.
+\end{defn}
+
+\begin{defn}{Example 1.4.4 (p.~30)}
+(a) For $\N$ with the discrete metric: $C_b(\N)=\ell^\infty$, $C_0(\N)=c_0$, $C_c(\N)=c_{00}$.
+(b) In Example~1.4.2(c), $C_0(X)$ is identified with $\{f\in C(Y):f(y_0)=0\}$.
+\end{defn}
+
+\begin{defn}{Definition ($\sigma$-compact; p.~30)}
+A locally compact $X$ is \emph{$\sigma$-compact} if $X=\bigcup_{n=1}^\infty K_n$ with each $K_n$
+compact. Then the $K_n$ can be chosen with $K_n\subseteq\intr K_{n+1}$ (\bex{1.4.2}). Euclidean
+space is $\sigma$-compact, as is $X=Y\setminus\{y_0\}$ with
+$K_n=\{y:d(y,y_0)\ge\frac1n\}$.
+\end{defn}
+
+\begin{result}{Proposition 1.4.5 (p.~30)}
+Let $X$ be locally compact.
+\begin{enumerate}[(a)]
+\item $C_c(X)$ and $C_0(X)$ are subalgebras of $C_b(X)$, $C_c(X)\subseteq C_0(X)$, and $C_0(X)$
+is closed in $C_b(X)$; hence $C_0(X)$ is a Banach space.
+\item $C_c(X)$ is dense in $C_0(X)$.
+\item Every $f\in C_0(X)$ is uniformly continuous.
+\item If $X$ is $\sigma$-compact, there are $\phi_n\in C_c(X)$ with
+$0\le\phi_n\le\phi_{n+1}\le1$ and $\norm{f\phi_n-f}\to0$ for every $f\in C_0(X)$.
+\end{enumerate}
+\end{result}
+\begin{outline}
+(a) The algebraic statements are ``routinely proven'' \gapref{gap:c0basic}. Closedness: let
+$f_n\in C_0(X)$, $f_n\to f$ in $C_b(X)$, $K=\{\abs f\ge\eps\}$. If $\norm{f_n-f}<\eps/2$ then
+$K$ is a closed subset of the compact set $\{\abs{f_n}\ge\eps/2\}$.
+(d) Write $X=\bigcup_nK_n$ with $K_n\subseteq\intr K_{n+1}$ and take $\phi_n$ from Urysohn with
+$\phi_n=1$ on $K_n$, $\phi_n=0$ off $\intr K_{n+1}$. Given $f$ and $\eps$,
+$K=\{\abs f\ge\eps\}\subseteq\intr K_n$ for $n\ge N$, and $f-f\phi_n$ vanishes on $K_n$.
+(b) The book takes $f\phi_n\to f$ from (d), which needs $\sigma$-compactness; see
+\gapref{gap:ccdense} for the general case.
+(c) $L=\{\abs f\ge\eps/2\}$ is compact; cover it by finitely many balls $B(x_j;r_{x_j})$ with
+compact closures; choose $\gamma>0$ so that $K=\{x:\dist(x,L)\le\gamma\}$ lies in their union,
+hence is compact. $f$ is uniformly continuous on $K$: get $0<\delta<\gamma$. For $d(x,y)<\delta$:
+if one of the points is in $L$, both are in $K$; if neither is,
+$\abs{f(x)-f(y)}<\eps/2+\eps/2$ \gapref{gap:unifcont}.
+\end{outline}
+
+\begin{defn}{Definition (equivalent metrics; p.~32)}
+Two metrics $d_1,d_2$ on a set $Z$ are \emph{equivalent} if they define the same open sets;
+equivalently, $d_1(z_n,z)\to0$ iff $d_2(z_n,z)\to0$ (\bex{1.4.6}).
+\end{defn}
+
+\begin{result}{Theorem 1.4.6 (one-point compactification; p.~32)}
+For a locally compact metric space $(X,d)$ the following are equivalent.
+\begin{enumerate}[(a)]
+\item There is a metric space $(\Xinf,\rho)$ with $\Xinf=X\cup\{\infty\}$, $\Xinf$ compact,
+$\rho$ restricted to $X$ equivalent to $d$, and such that a sequence $\{x_n\}$ in $X$ satisfies
+$\rho(x_n,\infty)\to0$ iff for every compact $K\subseteq X$ there is an $N$ with $x_n\notin K$
+for $n\ge N$.
+\item $X$ is $\sigma$-compact.
+\item $C_0(X)$ is separable.
+\end{enumerate}
+\end{result}
+Remarks before the proof (p.~32): $\rho$ is only equivalent to $d$ (for $X=\R$ it cannot equal
+it, being bounded); only one point is added; the extension of $f\in C_0(X)$ by $f(\infty)=0$ is
+continuous on $\Xinf$; and the last requirement in (a) is equivalent to: $\{x:\rho(x,\infty)\ge\eps\}$
+is compact for every $\eps>0$, i.e.\ $x\mapsto\rho(x,\infty)$ is in $C_0(X)$
+\gapref{gap:remarks}.
+\begin{outline}
+(a)$\Rightarrow$(b): $K_n=\{x\in X:\rho(x,\infty)\ge\frac1n\}$ are compact with union $X$.
+
+(b)$\Rightarrow$(c): write $X=\bigcup_nK_n$, $K_n\subseteq\intr K_{n+1}$, and take decreasing
+$\delta_n>0$ with $\{x:\dist(x,K_n)<\delta_n\}\subseteq\intr K_{n+1}$ (How?). For each $n$ and
+$k\ge n$ cover $K_n$ by balls $B(a^j_{nk};\delta_k)$, $1\le j\le m_{nk}$, centred in $K_n$;
+their union lies in $\intr K_{n+1}$. By 1.2.12 take $\phi^j_{nk}$ with
+$0\le\phi^j_{nk}\le1$, $\phi^j_{nk}=0$ off $B(a^j_{nk};\delta_k)$, $\sum_j\phi^j_{nk}=1$ on
+$K_n$ and $\le1$ everywhere. Let $\cM$ be the set of linear combinations of all $\phi^j_{nk}$
+with rational coefficients (from $\Q+i\Q$ if $\F=\C$): a countable subset of $C_c(X)$. Given
+$f\in C_c(X)$ and $\eps$: $f=0$ off some $K_n$; pick $\delta$ with $\abs{f(x)-f(y)}<\eps/2$ for
+$d(x,y)<\delta$, then $k\ge n$ with $\delta_k<\delta$, rationals $q^j$ with
+$\abs{q^j-f(a^j_{nk})}<\eps/2$, and $g=\sum_jq^j\phi^j_{nk}$. On $K_n$,
+$\abs{f-g}\le\sum_j\abs{f(x)-f(a^j_{nk})}\phi^j_{nk}(x)+\eps/2<\eps$; on the rest of the union
+of the balls $f=0$ and $\abs g\le\sum_j(\abs{q^j-f(a^j_{nk})}+\abs{f(a^j_{nk})})\phi^j_{nk}<\eps$;
+elsewhere $f=g=0$. So $\cM$ is dense in $C_c(X)$, hence in $C_0(X)$ \gapref{gap:bc}.
+
+(c)$\Rightarrow$(a): let $\{f_n\}$ be dense in $\ball C_0(X)$, extend each by $f_n(\infty)=0$,
+and put
+\[
+\rho(x,y)=\sum_{n=1}^\infty\frac1{2^n}\abs{f_n(x)-f_n(y)}\qquad(x,y\in\Xinf).
+\]
+$\rho$ is symmetric and satisfies the triangle inequality. If $x\ne y$, $x\ne\infty$, there is
+$f\in C_c(X)$ with $f(x)=1$, $f(y)=0$ (Why?); with $\norm{f-f_n}<\frac12$,
+$\abs{f_n(x)}>\frac12>\abs{f_n(y)}$, so $\rho(x,y)>0$.
+\emph{Claim 1.} $x_n\to x$ in $(\Xinf,\rho)$ iff $f_k(x_n)\to f_k(x)$ for every $k$.
+\emph{Claim 2.} The inclusion $(X,d)\to(\Xinf,\rho)$ is a homeomorphism onto its image. (If
+$\rho(x_n,x)\to0$ but $d(x_{n_j},x)\ge\eps$, take $f\in C_c(X)$, $0\le f\le1$, $f(x)=1$, $f=0$
+off $B(x;\eps/2)$, and $f_k$ with $\norm{f_k-f}<\eps/2$: then $\abs{f_k(x_{n_j})}<\eps/2$ and
+$\abs{f_k(x)}>1-\eps/2$, contradicting Claim~1.)
+\emph{Claim 3.} $K=\{x\in X:\rho(x,\infty)\ge\eps\}$ is compact. (With
+$K_n=\{x:\abs{f_k(x)}\ge\frac1n$ for some $k\le n\}$, compact: if $K$ is not compact,
+$K\not\subseteq K_n$, so there is $x_n\in K$ with $\abs{f_k(x_n)}<\frac1n$ for all $k\le n$;
+then $f_k(x_n)\to0=f_k(\infty)$ for every $k$, so $x_n\to\infty$ by Claim~1, contradicting
+$\rho(x_n,\infty)\ge\eps$.)
+\emph{Compactness of $\Xinf$.} A sequence either lies in some compact $K\subseteq X$ infinitely
+often, and has a convergent subsequence there, or eventually leaves every compact set along a
+subsequence, which then converges to $\infty$ by Claim~3 \gapref{gap:ca}.
+\end{outline}
+
+\begin{result}{Proposition 1.4.7 (p.~35)}
+Let $X$ be a $\sigma$-compact locally compact metric space and $K\subseteq X$ compact. If
+$K\subseteq\bigcup_{k=1}^nU_k$ with each $U_k$ open, there are $\phi_1,\dots,\phi_n\in C_c(X)$
+with (a) $0\le\phi_k\le\chi_{U_k}$; (b) $\sum_k\phi_k=1$ on $K$; (c) $\sum_k\phi_k\le1$ on $X$.
+\end{result}
+\begin{outline}
+Find open $G_k$ covering $K$ with $\cl G_k\subseteq U_k$ and $\cl G_k$ compact; consider $\Xinf$
+and apply Corollary~1.2.12. (The book remarks that $\sigma$-compactness is not needed but ``the
+proof requires more effort''; in fact it requires less \gapref{gap:pouc}.)
+\end{outline}
+
+\subsection*{Problems for Section 1.4}
+
+\begin{gap}[Examples 1.4.2; = \bex{1.4.1}]\label{gap:lcex}
+\begin{enumerate}[(a)]
+\item (= \bex{1.4.1}) Is $\Q$ locally compact?
+\item Show that an open subset and a closed subset of a locally compact metric space are
+locally compact. Deduce Example~1.4.2(c). When is $Y\setminus\{y_0\}$ compact?
+\item Make Example~1.4.2(d) concrete with $Y=[0,1]$, $y_0=1$.
+\item Show that in a locally compact space every compact set $K$ has an open neighbourhood with
+compact closure, and that $r$ in Definition~1.4.1 may be replaced by any smaller radius.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.4.2}; exhaustions]\label{gap:exhaust}
+Let $X$ be locally compact and $\sigma$-compact, $X=\bigcup_nC_n$ with $C_n$ compact.
+\begin{enumerate}[(a)]
+\item (= \bex{1.4.2}) Construct compact $K_n$ with $K_n\subseteq\intr K_{n+1}$ and
+$X=\bigcup_nK_n$. (Put $K_1=C_1$ and let $K_{n+1}$ be the closure of an open neighbourhood of
+$K_n\cup C_{n+1}$ with compact closure; Problem~\ref{gap:lcex}(d).)
+\item Show every compact $K\subseteq X$ lies in $\intr K_n$ for some $n$.
+\item Answer the ``(How?)'' in (b)$\Rightarrow$(c) of Theorem~1.4.6: find decreasing
+$\delta_n>0$ with $\{x:\dist(x,K_n)<\delta_n\}\subseteq\intr K_{n+1}$. (\bex{1.2.4}.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.4.5(a)]\label{gap:c0basic}
+\begin{enumerate}[(a)]
+\item Show $C_0(X)\subseteq C_b(X)$, and that every non-zero $f\in C_0(X)$ attains
+$\norm f$.
+\item Show $C_0(X)$ is closed under sums, scalar multiples and products. (For sums:
+$\{\abs{f+g}\ge\eps\}\subseteq\{\abs f\ge\eps/2\}\cup\{\abs g\ge\eps/2\}$.) Show that
+$fg\in C_0(X)$ whenever $f\in C_0(X)$ and $g\in C_b(X)$.
+\item Show $C_c(X)$ is a subalgebra, $C_c(X)\subseteq C_0(X)$, and $fg\in C_c(X)$ for
+$f\in C_c(X)$, $g\in C(X)$.
+\item Why does ``closed in $C_b(X)$'' give ``Banach space''? If $X$ is compact, what are
+$C_c(X)$ and $C_0(X)$?
+\item Verify Example~1.4.4.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.4.5(b) without $\sigma$-compactness]\label{gap:ccdense}
+Let $X$ be locally compact, $f\in C_0(X)$, $\eps>0$ and $K=\{\abs f\ge\eps\}$.
+\begin{enumerate}[(a)]
+\item Find $\phi\in C_c(X)$ with $0\le\phi\le1$ and $\phi=1$ on $K$.
+(Problem~\ref{gap:lcex}(d) and Corollary~1.2.9.)
+\item Show $f\phi\in C_c(X)$ and $\norm{f-f\phi}\le\eps$. Conclude that $C_c(X)$ is dense in
+$C_0(X)$ for every locally compact $X$.
+\item Show $C_0(X)$ is the closure of $C_c(X)$ in $C_b(X)$, and give an $X$ with
+$C_c(X)\ne C_0(X)\ne C_b(X)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.4.5(c),(d) in detail]\label{gap:unifcont}
+\begin{enumerate}[(a)]
+\item In (d), why is $\phi_n\in C_c(X)$, why $\phi_n\le\phi_{n+1}$, and why
+$\norm{f-f\phi_n}\le\eps$ for $n\ge N$?
+\item In (c), how is $\gamma$ found (\bex{1.2.4}), and why is $K$ compact?
+\item Go through the three cases for $d(x,y)<\delta$ and say where $\delta<\gamma$ is used.
+\item Give a bounded continuous function on $\R$ that is not uniformly continuous. Give a
+uniformly continuous one that is not in $C_0(\R)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.4.6}; equivalent metrics]\label{gap:equivmetrics}
+For two metrics $d_1,d_2$ on $Z$ show the following are equivalent: (a) $d_1(z_n,z)\to0$ iff
+$d_2(z_n,z)\to0$; (b) a set is open in $(Z,d_1)$ iff it is open in $(Z,d_2)$; (c) a set is
+closed in $(Z,d_1)$ iff it is closed in $(Z,d_2)$. Show $d$ and $\min\{d,1\}$ are equivalent.
+Do equivalent metrics have the same Cauchy sequences? (Compare $\abs{s-t}$ and
+$\abs{\arctan s-\arctan t}$ on $\R$.) The same compact sets?
+\end{gap}
+
+\begin{gap}[Theorem 1.4.6: the remarks and (a)$\Rightarrow$(b)]\label{gap:remarks}
+Let $(\Xinf,\rho)$ be as in (a).
+\begin{enumerate}[(a)]
+\item Show $X$ is open in $\Xinf$, and that a subset of $X$ is compact for $d$ iff it is
+compact for $\rho$.
+\item Show that the sequence condition in (a) is equivalent to: $\{x\in X:\rho(x,\infty)\ge\eps\}$
+is compact for every $\eps>0$.
+\item Show $K_n=\{x\in X:\rho(x,\infty)\ge\frac1n\}$ is compact and
+$K_n\subseteq\intr K_{n+1}$.
+\item For $f\in C_0(X)$ show the extension by $f(\infty)=0$ is continuous on $\Xinf$.
+Conversely, if $g\in C(\Xinf)$ and $g(\infty)=0$, show $g|_X\in C_0(X)$. So
+$C_0(X)=\{g\in C(\Xinf):g(\infty)=0\}$ (compare Example~1.4.4(b)).
+\item Show $C(\Xinf)=C_0(X)+\F1$. Which sequence space is this when $X=\N$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.4.6, (b)$\Rightarrow$(c) in detail]\label{gap:bc}
+\begin{enumerate}[(a)]
+\item Why is the union of the balls $B(a^j_{nk};\delta_k)$ inside $\intr K_{n+1}$, and why does
+that put $\phi^j_{nk}$ in $C_c(X)$?
+\item Why is $\cM$ countable?
+\item On $K_n$ the first step is $f(x)-g(x)=\sum_j[f(x)-q^j]\phi^j_{nk}(x)$. Which property of
+the $\phi^j_{nk}$ gives this? Why is $\abs{f(x)-f(a^j_{nk})}<\eps/2$ whenever
+$\phi^j_{nk}(x)\ne0$?
+\item Off $K_n$ but inside some ball, why is $\abs{f(a^j_{nk})}<\eps/2$ when
+$\phi^j_{nk}(x)\ne0$?
+\item Why does density in $C_c(X)$ give density in $C_0(X)$? Where was uniform continuity of
+$f$ on all of $X$ used, and which earlier result supplies it?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.4.6, (c)$\Rightarrow$(a) in detail]\label{gap:ca}
+\begin{enumerate}[(a)]
+\item Why is $\ball C_0(X)$ separable, why does the series for $\rho$ converge, and why does
+$\rho$ satisfy the triangle inequality?
+\item Answer the ``(Why?)'': for $x\in X$ and $y\in\Xinf$, $y\ne x$, find $f\in C_c(X)$ with
+$0\le f\le1$, $f(x)=1$, $f(y)=0$. Why is it essential that $f\in\ball C_0(X)$?
+\item Prove Claim~1. In the book's estimate $m$ is chosen with
+$\sum_{k=m}^\infty2^{-k}<\eps/2$; check that this bounds the tail $k>m$ of $\rho(x_n,x)$, given
+only $\abs{f_k(x_n)-f_k(x)}\le2$.
+\item In Claim~2 the book assumes ``$\eps$ is small, say $\eps<\frac12$''. One more smallness
+condition is needed for $f$ to have compact support. What is it? Complete the proof, including
+the easy direction.
+\item Prove Claim~3 with $K_n=\bigcup_{k\le n}\{x:\abs{f_k(x)}\ge\frac1n\}$. Why is $K_n$
+compact, why is $K$ closed in $X$, and why is a closed non-compact set never contained in a
+compact one? Show the argument breaks with the book's $K_n$ (``for $1\le k\le n$'').
+\item Prove $\Xinf$ is compact without assuming (b): by Claim~3 the sets
+$K_j=\{x:\rho(x,\infty)\ge\frac1j\}$ are compact, and a sequence in $X$ that has only finitely
+many terms in each $K_j$ converges to $\infty$. Treat also sequences that take the value
+$\infty$.
+\item Verify the sequence condition of (a) in both directions.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.4.7, with and without $\Xinf$]\label{gap:pouc}
+\begin{enumerate}[(a)]
+\item Construct the sets $G_k$: for each $x\in K$ pick $k(x)$ with $x\in U_{k(x)}$ and a ball
+$B(x;r_x)$ with compact closure inside $U_{k(x)}$; take a finite subcover and let $G_k$ be the
+union of the chosen balls with $k(x)=k$.
+\item Book's route: show $K$ is closed and each $G_k$ open in $\Xinf$, apply 1.2.12 there, and
+restrict to $X$. Why are the restrictions in $C_c(X)$?
+\item Direct route: apply Corollary~1.2.12 in $X$ itself to $K$ and $\{G_1,\dots,G_n\}$. Check
+that this proves the proposition for every locally compact metric space, $\sigma$-compact or
+not.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.4.3} and \bex{1.4.4}; products]\label{gap:products}
+\begin{enumerate}[(a)]
+\item (= \bex{1.4.3}) If $(X_k,d_k)$, $1\le k\le n$, are locally compact, show
+$X=\prod_{k=1}^nX_k$ with $d(\{x_k\},\{y_k\})=\max_kd_k(x_k,y_k)$ is locally compact.
+\item (= \bex{1.4.4}) For non-empty $(X_k,d_k)$, $k\ge1$, give $X=\prod_{k=1}^\infty X_k$ the
+metric $d(x,y)=\sum_k2^{-k}\min\{d_k(x_k,y_k),1\}$. Show $X$ is locally compact iff every $X_k$
+is locally compact and all but finitely many are compact. (A ball in $X$ contains a set
+$\{y:y_k=x_k$ for $k\le N\}$; use that a countable product of compact metric spaces is compact.)
+Is $\R^\N$ locally compact?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.4.5} and \bex{1.4.12}]\label{gap:sigsep}
+\begin{enumerate}[(a)]
+\item (= \bex{1.4.5}) Show every $\sigma$-compact metric space is separable.
+\item (= \bex{1.4.12}) For a locally compact metric space show: $\sigma$-compact iff separable.
+(If $D$ is countable and dense, the balls $B(x;\frac1n)$, $x\in D$, that have compact closure
+cover $X$.)
+\item Give a separable metric space that is not $\sigma$-compact. (A candidate is the set of
+irrationals; proving it needs the Baire Category Theorem, \S A.1.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.4.7}]\label{gap:opensig}
+Show that if $X$ is a $\sigma$-compact metric space and $G\subseteq X$ is open, then $G$ is
+$\sigma$-compact; in particular every open subset of Euclidean space is. ($G$ is the union of
+the closed sets $\{x:\dist(x,X\setminus G)\ge\frac1n\}$.)
+\end{gap}
+
+\begin{gap}[= \bex{1.4.8}]\label{gap:circle}
+Show the one-point compactification of $\R$ is homeomorphic to the circle. (Map
+$t\mapsto\bigl(\frac{2t}{1+t^2},\frac{t^2-1}{t^2+1}\bigr)$ and $\infty\mapsto(0,1)$; check
+continuity at $\infty$ with the sequence condition of Theorem~1.4.6(a); a continuous bijection
+of compact metric spaces is a homeomorphism.) What is the one-point compactification of $\R^2$?
+\end{gap}
+
+\begin{gap}[= \bex{1.4.9}]\label{gap:c0lattice}
+For real-valued $f,g$ on a locally compact $X$ show: $f,g\in C_0(X)$ implies
+$f\vee g,f\wedge g\in C_0(X)$, and $f,g\in C_c(X)$ implies $f\vee g,f\wedge g\in C_c(X)$.
+\end{gap}
+
+\begin{gap}[= \bex{1.4.10}]\label{gap:bigunion}
+Let $(X,d)$ be the space of Problem~\ref{gap:disjointunion} (with the corrected metric).
+\begin{enumerate}[(a)]
+\item Show $(X,d)$ is locally compact.
+\item Show a compact subset of $X$ meets only finitely many $X_i$. Deduce that $X$ is
+$\sigma$-compact iff $I$ is countable, so that for uncountable $I$ there is no metric
+one-point compactification in the sense of Theorem~1.4.6(a).
+\item The book asks for an infinite $A\subseteq X$ such that no sequence of points of $A$
+converges to $\infty$ (meaning: eventually leaves every compact set). Read literally, any
+infinite compact set such as $[0,1]\times\{i\}$ will do. Show that nothing more interesting is
+possible here: if $A$ is not contained in a compact set, some sequence in $A$ leaves every
+compact set. So what fails for uncountable $I$ is not this but first countability at $\infty$:
+show there is no sequence of compact sets $K_n$ such that every compact set lies in some $K_n$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.4.11}]\label{gap:ideal}
+Let $X$ be locally compact and $\phi\in C_0(X)$.
+\begin{enumerate}[(a)]
+\item Show that if $\phi$ has no zeros then $X$ is $\sigma$-compact. (So the hypothesis
+``$\sigma$-compact'' in the exercise is automatic.)
+\item If $\phi$ has no zeros, show $\phi C_0(X)=\{\phi g:g\in C_0(X)\}$ is dense in $C_0(X)$.
+(Book's hint: 1.4.5(b). For $f\in C_c(X)$, $f/\phi\in C_c(X)$.)
+\item For arbitrary $\phi$ show the closure of $\phi C_0(X)$ is
+$\{f\in C_0(X):f=0$ on $\phi^{-1}(0)\}$. (Given such an $f$ and $\eps$, the compact set
+$\{\abs f\ge\eps\}$ lies in the open set $\{\phi\ne0\}$; take $\psi\in C_c(X)$, $0\le\psi\le1$,
+$\psi=1$ on it, with support inside $\{\phi\ne0\}$, and consider $f\psi/\phi$.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Linear functionals (pp.~37--40; \bex{1.5.1--1.5.6})}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:fnorm}
+Let $L(x)=2x_1-3x_2$ on $\R^2$. Compute $\norm L$ when $\R^2$ has the norm $\norm\cdot_1$; the
+norm $\norm\cdot_\infty$; the Euclidean norm.
+\end{warmup}
+\begin{warmup}\label{wu:cnorm}
+On $C([0,1])$ compute $\norm L$ for $L(f)=\int_0^1f(t)\,dt$ and for $L(f)=f(0)-f(1)$.
+\end{warmup}
+\begin{warmup}\label{wu:rsnorm}
+On $C([0,1])$ let $L(f)=\int f\,d\alpha$ with $\alpha(t)=t^2+\alpha_{1/2}(t)$. Find
+$\Var(\alpha)$ and $\norm L$.
+\end{warmup}
+\begin{warmup}\label{wu:notattained}
+On $\ell^1$ let $L(\{a_n\})=\sum_na_n(1-\frac1n)$. Find $\norm L$. Is there an $a\in\ball\ell^1$
+with $\abs{L(a)}=\norm L$?
+\end{warmup}
+\begin{warmup}\label{wu:delta}
+A linear functional satisfies $\abs{L(x)-L(x_0)}<1$ whenever $\norm{x-x_0}<\frac1{10}$. What
+bound on $\norm L$ does the proof of Proposition~1.5.3 give? What is the best bound?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition 1.5.1 (linear functional, bounded; p.~37)}
+A \emph{linear functional} on a vector space $\cX$ is a function $L:\cX\to\F$ with
+$L(ax+by)=aL(x)+bL(y)$. If $\cX$ is normed, $L$ is \emph{bounded} if there is a constant $M$
+with $\abs{L(x)}\le M\norm x$ for all $x$.
+\end{defn}
+
+\begin{defn}{Example 1.5.2 (p.~37)}
+\begin{enumerate}[(a)]
+\item On $\F^d$ with $\norm x=\sum_k\abs{x_k}$, $L(x)=\sum_kx_ky_k$ is bounded with
+$M=\max_k\abs{y_k}$.
+\item For a compact metric space $X$ and $x\in X$, $L(f)=f(x)$ is bounded on $C_b(X)$ with
+$M=1$.
+\item For $\{b_n\}\in\ell^\infty$, $L(\{a_n\})=\sum_{n=1}^\infty a_nb_n$ is bounded on $\ell^1$:
+$\abs{L(\{a_n\})}\le\norm{\{b_n\}}_\infty\norm{\{a_n\}}$.
+\item For $\alpha\in BV(J)$, $L(f)=\int f\,d\alpha$ is bounded on $C(J)$:
+$\abs{L(f)}\le\Var(\alpha)\norm f$ (Theorem~1.1.8).
+\end{enumerate}
+\end{defn}
+Unbounded functionals: \bex{1.5.3}, \bex{1.5.4} on incomplete spaces; on a Banach space the
+Axiom of Choice is needed (\bex{1.5.5}).
+
+\begin{result}{Proposition 1.5.3 (p.~38)}
+For a linear functional $L$ on a normed space $\cX$ the following are equivalent: (a) $L$ is
+bounded; (b) $L$ is continuous; (c) $L$ is continuous at $0$; (d) $L$ is continuous at some
+point.
+\end{result}
+\begin{outline}
+(a)$\Rightarrow$(b): $\abs{L(x)-L(y)}=\abs{L(x-y)}\le M\norm{x-y}$, so $L$ is uniformly
+continuous. (b)$\Rightarrow$(c)$\Rightarrow$(d) trivially. (d)$\Rightarrow$(a): if $L$ is
+continuous at $x_0$ take $\delta$ with $\abs{L(x-x_0)}<1$ for $\norm{x-x_0}<\delta$. For
+$x\ne0$ the vector $\frac\delta{2\norm x}x+x_0$ is within $\delta/2$ of $x_0$, so
+$\abs{L(\frac\delta{2\norm x}x)}<1$, i.e.\ $\abs{L(x)}\le\frac2\delta\norm x$
+\gapref{gap:bddcont}.
+\end{outline}
+
+\begin{defn}{Definition (norm of a functional; p.~38)}
+For a bounded linear functional, $\norm L=\sup\{\abs{L(x)}:x\in\ball\cX\}<\infty$.
+\end{defn}
+
+\begin{result}{Proposition 1.5.4 (p.~38)}
+If $L$ is a bounded linear functional on $\cX$, then $\abs{L(x)}\le\norm L\norm x$ for all $x$,
+and
+\[
+\norm L=\sup\{\abs{L(x)}/\norm x:x\ne0\}=\inf\{M:\abs{L(x)}\le M\norm x\text{ for all }x\in\cX\}.
+\]
+\end{result}
+\begin{outline}
+$x/\norm x\in\ball\cX$, so $\abs{L(x/\norm x)}\le\norm L$. The first equality is ``trivial''.
+For the second let $m$ be the infimum: $\norm L$ is one of the constants, so $m\le\norm L$; and
+any such $M$ has $\norm L\le M$, so $\norm L\le m$ \gapref{gap:opnorm}.
+\end{outline}
+
+\begin{defn}{Definition 1.5.5 (dual space; p.~38)}
+The \emph{dual space} $\cX^*$ of a normed space $\cX$ is the set of all bounded linear
+functionals on $\cX$. Its elements are usually written $x^*$.
+\end{defn}
+
+\begin{result}{Proposition 1.5.6 (p.~39)}
+For a normed space $\cX$, $\cX^*$ with its norm and pointwise operations is a Banach space
+(whether or not $\cX$ is complete).
+\end{result}
+\begin{outline}
+That $\cX^*$ is a normed space is ``routine''. Let $\{x_n^*\}$ be Cauchy. For each $x$,
+$\abs{x_n^*(x)-x_m^*(x)}\le\norm{x_n^*-x_m^*}\norm x$, so $L(x)=\lim_nx_n^*(x)$ exists, and $L$
+is linear. With $M=\sup_n\norm{x_n^*}<\infty$ (\bex{1.3.1}), $\abs{L(x)}\le M\norm x$, so
+$L\in\cX^*$. For $x\in\ball\cX$ and $n,m\ge N$, where $\norm{x_m^*-x_n^*}<\eps$:
+$\abs{L(x)-x_n^*(x)}\le\abs{L(x)-x_m^*(x)}+\eps$; let $m\to\infty$ to get
+$\norm{L-x_n^*}\le\eps$ for $n\ge N$ \gapref{gap:dual}.
+\end{outline}
+Much of the book is spent identifying $\cX^*$ for specific $\cX$: facts about the action of
+every $x^*$ on a set $A$ often yield facts that hold uniformly on $A$.
+
+\subsection*{Problems for Section 1.5}
+
+\begin{gap}[Example 1.5.2; = \bex{1.5.1} and \bex{1.5.2}]\label{gap:fnorms}
+\begin{enumerate}[(a)]
+\item Verify that each functional of Example~1.5.2 is linear and satisfies the stated bound.
+In (c), why does the series converge?
+\item In (a), show $\norm L=\max_k\abs{y_k}$.
+\item (= \bex{1.5.1}) In (b), show $\norm L=1$.
+\item (= \bex{1.5.2}) In (c), show $\norm L=\sup_n\abs{b_n}$. (Test on the $e_n$.)
+\item In (d), show $\norm L=\Var(\alpha)$ when $\alpha$ is increasing. For $\alpha$ as in
+Problem~\ref{gap:pointmass}, compare $\norm L$ and $\Var(\alpha)$. (The general answer,
+$\norm L=\Var(\at)$, is in Chapter~4.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.5.3; closed kernels]\label{gap:bddcont}
+\begin{enumerate}[(a)]
+\item In (d)$\Rightarrow$(a), where is linearity used? Improve the constant: show
+$\abs{L(x)}\le\frac1\delta\norm x$.
+\item Show that an unbounded linear functional is unbounded on every ball, and that $L$ is
+bounded iff it maps bounded sets to bounded sets.
+\item \emph{(Beyond the book.)} Show $L$ is bounded iff $\ker L$ is closed. (If $\ker L$ is
+closed and $L(x_0)=1$, then $d=\dist(x_0,\ker L)>0$; for $L(x)\ne0$ the vector
+$x_0-x/L(x)$ is in $\ker L$, so $\norm{x/L(x)}\ge d$.) Deduce that the kernel of an unbounded
+functional is dense.
+\item Show every linear functional on $\F^d$ (any of the norms of Example~1.3.2(a)) is bounded.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.5.4 in detail]\label{gap:opnorm}
+\begin{enumerate}[(a)]
+\item The book's proof says ``$\abs{L(x/\norm x)}\le M$''. What should $M$ be? What about
+$x=0$?
+\item Prove the ``trivial'' first equality, and
+$\norm L=\sup\{\abs{L(x)}:\norm x=1\}=\sup\{\abs{L(x)}:\norm x<1\}$ (for $\cX\ne(0)$).
+\item Show the infimum is attained but the suprema need not be (Warm-up~\ref{wu:notattained}).
+\item To prove $\norm L=c$ one shows $\abs{L(x)}\le c\norm x$ for all $x$, and finds $x_n$ with
+$\norm{x_n}\le1$ and $\abs{L(x_n)}\to c$. Say why this suffices; this is the pattern of every
+norm computation in the book.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Proposition 1.5.6 in detail]\label{gap:dual}
+\begin{enumerate}[(a)]
+\item Show $\cX^*$ is a vector space and $\norm\cdot$ is a norm on it.
+\item Show $L=\lim_nx_n^*$ (pointwise) is linear.
+\item In the last step, why can one let $m\to\infty$ with $n$ and $x$ fixed, and why does the
+resulting bound give $\norm{L-x_n^*}\le\eps$?
+\item Where was completeness of $\F$ used? Was completeness of $\cX$ used? Compare with the
+proof that $C_b(X)$ is complete.
+\item Show that $x_n^*\to x^*$ in $\cX^*$ implies $x_n^*(x)\to x^*(x)$ for every $x$, and that
+the converse fails in $(\ell^1)^*$. (Take $x_n^*(a)=a_n$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.5.3} and \bex{1.5.4}; unbounded functionals]\label{gap:unbounded}
+\begin{enumerate}[(a)]
+\item (= \bex{1.5.3}) On $C([0,1])$ with $\norm f=\int_0^1\abs{f(t)}\,dt$ show
+$L(f)=f(\frac12)$ is an unbounded linear functional. (Tall thin tents at $\frac12$.)
+\item (= \bex{1.5.4}) Let $\cP$ be the real polynomials with
+$\norm p=\max\{\abs{p(x)}:0\le x\le1\}$. Show this is a norm and that $L(p)=p'(0)$ is an
+unbounded linear functional. (Try $(1-x)^n$.)
+\item In each case exhibit a sequence converging to $0$ on which $L$ does not, and describe
+$\ker L$ (Problem~\ref{gap:bddcont}(c)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[= \bex{1.5.5}, with the formula corrected]\label{gap:hamel}
+In $c_0$ let $e_n$ have $1$ in place $n$ and $0$ elsewhere, and let $\{s_j:j\in J\}\subseteq c_0$
+be such that $S=\{e_n:n\ge1\}\cup\{s_j:j\in J\}$ is an algebraic basis of $c_0$ (every element
+is a unique finite linear combination of elements of $S$). Define
+\[
+L\Bigl(\sum_na_ne_n+\sum_{j\in J}b_js_j\Bigr)=\sum_nna_n
+\]
+for finitely non-zero families of scalars. Show $L$ is a well-defined linear functional on
+$c_0$ and is unbounded. Why is $J\ne\emptyset$, and where is the Axiom of Choice used? What
+does Problem~\ref{gap:bddcont}(c) say about $\ker L$?
+\end{gap}
+
+\begin{gap}[= \bex{1.5.6}; extension from a dense subspace]\label{gap:extend}
+Let $\cM$ be a dense linear subspace of a normed space $\cX$ and $L:\cM\to\F$ a bounded linear
+functional. Show there is a unique bounded linear functional $\widetilde L:\cX\to\F$ with
+$\widetilde L=L$ on $\cM$, and $\norm{\widetilde L}=\norm L$. (Define
+$\widetilde L(x)=\lim L(x_n)$ for $x_n\in\cM$, $x_n\to x$; show the limit exists and does not
+depend on the sequence.) Deduce that $\cX^*$ and $(\hX)^*$ are isometrically isomorphic, where
+$\hX$ is the completion.
+\end{gap}
+
+\begin{gap}[The dual of $\ell^1$; \emph{beyond the book}]\label{gap:duall1}
+\begin{enumerate}[(a)]
+\item Let $L\in(\ell^1)^*$ and $b_n=L(e_n)$. Show $\{b_n\}\in\ell^\infty$ and
+$L(a)=\sum_na_nb_n$ for every $a\in\ell^1$. (Show $a=\sum_na_ne_n$ in the norm of $\ell^1$ and
+use continuity.)
+\item With \bex{1.5.2} conclude that $b\mapsto L_b$ is a linear isometry of $\ell^\infty$ onto
+$(\ell^1)^*$.
+\item In the same way show $(c_0)^*$ is isometrically isomorphic to $\ell^1$. (For
+$L\in(c_0)^*$ and $b_n=L(e_n)$, apply $L$ to $\sum_{n\le N}\overline{\sgn b_n}\,e_n$, where
+$\sgn z=z/\abs z$ and $\sgn0=0$.)
+\item Does the argument of (a) describe $(\ell^\infty)^*$? Where does it break?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{itemize}
+\item[\ref{wu:var}] (a) $4$ (up $1$, down $2$, up $1$). (b) $3$ (down $1$ on $[0,1]$, up $2$ on
+$[1,3]$).
+\item[\ref{wu:jordan}] $\Var(\alpha,[-1,t])=1-t^2$ for $t\le0$ and $1+t^2$ for $t\ge0$. So
+$\alpha_+(t)=\frac12$ for $t\le0$, $\frac12+t^2$ for $t\ge0$; $\alpha_-(t)=\frac12-t^2$ for
+$t\le0$, $\frac12$ for $t\ge0$. Both increase and $\alpha_+-\alpha_-=t^2$.
+\item[\ref{wu:modulus}] $\omega(f,\delta)=1-(1-\delta)^2=2\delta-\delta^2$, approached as
+$x=1$, $y\downarrow1-\delta$; not attained, because $d(x,y)<\delta$ is strict.
+\item[\ref{wu:rs1}] $\int_0^12t^2\,dt=\frac23$; $\int_0^\pi\cos^2t\,dt=\frac\pi2$.
+\item[\ref{wu:rs2}] The normalization of $\lfloor t\rfloor$ on $[0,3]$ is
+$\alpha_1+\alpha_2+\alpha_3$ (the last one the endpoint function), so the integral is
+$1+4+9=14$.
+\item[\ref{wu:normal}] $\alpha$ is continuous at $2$, so $\at(t)=\alpha(t-)-\alpha(0)=t$ for
+$t\le1$ and $t+2$ for $t>1$, i.e.\ $\at=t+2\alpha_1$. The value $\alpha(1)=5$ is irrelevant.
+$\int_0^2t\,d\alpha=\int_0^2t\,dt+2\cdot1=4$.
+\item[\ref{wu:cantor}] (a) $\diam F_n=\infty$, not $\to0$. (b) $X=(0,1)$ is not complete.
+\item[\ref{wu:lebesgue}] $B(x;r)\subseteq G_1$ iff $x+r\le\frac23$, and $\subseteq G_2$ iff
+$x-r\ge\frac13$. Every $x$ satisfies one of these iff $\frac13+r\le\frac23-r$, so the largest
+$r$ is $\frac16$ (the worst point is $x=\frac12$).
+\item[\ref{wu:lattice}] $f\vee g=\frac12+\abs{x-\frac12}$,
+$f\wedge g=\frac12-\abs{x-\frac12}$. $h=2x-1$: $h_+=\max\{2x-1,0\}$, $h_-=\max\{1-2x,0\}$.
+\item[\ref{wu:urysohn}] $f(x)=0$ for $x\le0$, $x$ for $0\le x\le1$, $1$ for $x\ge1$.
+\item[\ref{wu:pou}] $g_1(x)=\max\{\frac23-x,0\}$, $g_2(x)=\max\{x-\frac13,0\}$. On
+$[0,\frac13]$: $\phi_1=1$, $\phi_2=0$. On $[\frac13,\frac23]$: $g=\frac13$, $\phi_1=2-3x$,
+$\phi_2=3x-1$. On $[\frac23,1]$: $\phi_1=0$, $\phi_2=1$.
+\item[\ref{wu:char}] Continuous on $[0,1]\cup[2,3]$ ($[0,1]$ is open and closed there); not on
+$\R$. $\dist(x,\Q)=0$ for all $x$.
+\item[\ref{wu:norms}] $5$, $7$, $4$.
+\item[\ref{wu:seq}] (a) $c_0$ and $\ell^\infty$, norm $1$. (b) $\ell^1$ (norm $\pi^2/6$), $c_0$
+and $\ell^\infty$ (norm $1$). (c) $\ell^\infty$ only, norm $1$. None is in $c_{00}$.
+\item[\ref{wu:supnorm}] $\frac14$; $1$; $\frac14$ (maximise $u-u^2$, $u=t^n$). Since
+$\norm{t^n-t^{2n}}=\frac14$ for every $n$, the sequence is not Cauchy; it does not converge.
+\item[\ref{wu:bvnorm}] $\abs{\alpha(-1)}+\Var(\alpha)=1+5=6$.
+\item[\ref{wu:series}] In $c_0$ yes: the partial sums converge to $\{1/n\}$, the tail having
+norm $\frac1{N+1}$. In $\ell^1$ no: the partial sums have norm $\sum_{n\le N}\frac1n\to\infty$.
+$\sum_n\norm{e_n/n}=\sum_n\frac1n=\infty$ in both, so in $c_0$ the series converges but not
+absolutely.
+\item[\ref{wu:completion}] $\ell^1$; $c_0$; $C([0,1])$ (Weierstrass approximation theorem).
+\item[\ref{wu:lc}] $(0,1)$, $\Z$ and $\{0\}\cup\{\frac1n\}$ (compact) are; $\Q$ and
+$[0,1]\cap\Q$ are not.
+\item[\ref{wu:c0}] (a) $1/(1+x^2)$ is in $C_0$ and $C_b$, not $C_c$;
+$\{\abs f\ge\eps\}=[-\sqrt{1/\eps-1},\sqrt{1/\eps-1}]$ for $0<\eps\le1$ and $\emptyset$ for
+$\eps>1$. $\sin x$ is in $C_b$ only: $\{\abs{\sin x}\ge\frac12\}$ is unbounded. (b) $x(1-x)$
+is in $C_0(X)$: $\{x(1-x)\ge\eps\}$ is a closed interval inside $(0,1)$ or empty. $f(x)=x$ is
+not: $\{x\ge\eps\}=[\eps,1)$ is not compact.
+\item[\ref{wu:spt}] $[-1,1]$, compact. $[\frac12,1)$, closed in $X$ but not compact.
+\item[\ref{wu:exhaust}] $K_n=[\frac1{n+2},1-\frac1{n+2}]$; $K_n=[-n,n]$.
+\item[\ref{wu:onept}] $[0,1]$; $\{0\}\cup\{\frac1n:n\ge1\}$ (a convergent sequence with its
+limit); a circle; two circles with one common point (a figure eight).
+\item[\ref{wu:toinfty}] The first and the third (each eventually leaves every
+$[\eps,1-\eps]$); the second does not.
+\item[\ref{wu:fnorm}] $3$; $5$; $\sqrt{13}$.
+\item[\ref{wu:cnorm}] $1$ (take $f=1$); $2$ (take $f(t)=1-2t$).
+\item[\ref{wu:rsnorm}] $\alpha$ is increasing, $\Var(\alpha)=\alpha(1)-\alpha(0)=2$, and
+$L(1)=2$ with $\norm1=1$, so $\norm L=2$.
+\item[\ref{wu:notattained}] $\norm L=\sup_n(1-\frac1n)=1$. Not attained: for $a\ne0$,
+$\abs{L(a)}\le\sum_n\abs{a_n}(1-\frac1n)<\norm a$.
+\item[\ref{wu:delta}] The proof gives $2/\delta=20$. The best bound is $1/\delta=10$: for
+$\norm x\le1$ and $0<t<1$, $\abs{L(t\delta x)}<1$, so $\abs{L(x)}\le1/\delta$.
+\end{itemize}
+
+%======================================================================
+\section*{Results used in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Results proved elsewhere}
+%======================================================================
+\begin{itemize}
+\item Existence of the Riemann integral of a continuous function (quoted on p.~4; it is also
+the case $\alpha(t)=t$ of Theorem~1.1.8).
+\item Triangle inequality for the Euclidean norm on $\F^d$: \S3.1 in the book;
+Problem~\ref{gap:examples}(b) here.
+\item Tietze Extension Theorem~1.2.13: not proved in the book; Problem~\ref{gap:tietze} here.
+\item Completion of a metric space, Theorem~1.3.9: not proved in the book;
+Problem~\ref{gap:metriccompletion} here.
+\item Proposition~4.5.3, the converse of Proposition~1.1.17:
+$\int f\,d\alpha=\int f\,d\beta$ for all continuous $f$ iff $\at=\bt$.
+\item Example~2.4.9 (the Cantor function), the warning after Theorem~1.1.11.
+\item Baire Category Theorem, \S A.1: mentioned in Section~1.2, not used in this chapter
+(but see Problem~\ref{gap:sigsep}(c)).
+\item Existence of an algebraic basis (Zorn's Lemma), for \bex{1.5.5}.
+\item Compactness of a countable product of compact metric spaces, for \bex{1.4.4}.
+\item Weierstrass approximation theorem, in Warm-up~\ref{wu:completion} only; the book proves
+Stone--Weierstrass in Chapter~8.
+\end{itemize}
+
+%======================================================================
+\section*{Index: problems and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Topic} \\ \hline
+\ref{gap:tnsin} & 1.1.1 & $t^n\sin(1/t)$ \\
+\ref{gap:varbasics}(c) & 1.1.2 & BV is bounded \\
+\ref{gap:notbv} & 1.1.3 & continuous, not BV \\
+\ref{gap:pointmass} & 1.1.4 & one exceptional value \\
+\ref{gap:zeroint} & 1.1.5 & $\int f\,d\alpha=0$ for all $f$ \\
+\ref{gap:linearity} & 1.1.6 & Proposition 1.1.9 \\
+\ref{gap:jumps}(b) & 1.1.7 & $\int f\,d\alpha_b=f(b)$ \\
+\ref{gap:jumpdecomp} & 1.1.8 & continuous $+$ jump part \\
+\ref{gap:purejump} & 1.1.9 & integral against jumps \\
+\ref{gap:rationals}(a) & 1.1.10 & prescribed discontinuities \\
+\ref{gap:rationals}(b) & 1.1.11 & jumps at the rationals \\
+\ref{gap:discuss}(a) & 1.1.12 & discontinuous integrand \\
+\ref{gap:discuss}(b) & 1.1.13 & $\int_0^\infty f\,d\alpha$ \\
+\ref{gap:cpt1}(e) & 1.2.1 & Cauchy $+$ subsequence \\
+\ref{gap:lebesgue}(b) & 1.2.2 & uniform continuity \\
+\ref{gap:findim} & 1.2.3 & $\dim C_b(X)$ \\
+\ref{gap:nbhd} & 1.2.4 & $\delta$-neighbourhood of $K$ \\
+\ref{gap:separable}(a) & 1.2.5 & disjoint balls \\
+\ref{gap:separable}(b) & 1.2.6 & compact $\Rightarrow$ separable \\
+\ref{gap:disjointunion} & 1.2.7 & disjoint union of lines \\
+\ref{gap:intervals} & 1.2.8 & connected subsets of $\R$ \\
+\ref{gap:setdist} & 1.2.9 & $\dist(A,B)$ \\
+\ref{gap:approxchar}(c) & 1.2.10 & $\chi_E$ continuous \\
+\ref{gap:normmetric}(c) & 1.3.1 & Cauchy $\Rightarrow$ bounded \\
+\ref{gap:span} & 1.3.2 & closed linear span \\
+\ref{gap:absconv} & 1.3.3 & absolutely convergent series \\
+\ref{gap:c0}(a)--(c) & 1.3.4 & $c_0$, $c$ \\
+\ref{gap:c0}(d) & 1.3.5 & $c_{00}$ dense \\
+\end{tabular}
+\qquad
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Topic} \\ \hline
+\ref{gap:weighted}(a) & 1.3.6 & $\ell^1(w)$ \\
+\ref{gap:weighted}(b) & 1.3.7 & $c_0(w)$ \\
+\ref{gap:bvbanach} & 1.3.8 & $BV(J)$ complete \\
+\ref{gap:l1norm} & 1.3.9 & $\int\abs f$ norm incomplete \\
+\ref{gap:noncompactball}(a),(b) & 1.3.10 & ball not compact \\
+\ref{gap:noncompactball}(c) & 1.3.11 & linear independence \\
+\ref{gap:sepnormed} & 1.3.12 & separability \\
+\ref{gap:cxsep} & 1.3.13 & $C(X)$ separable \\
+\ref{gap:polygonal} & 1.3.14 & polygonal connectedness \\
+\ref{gap:lcex}(a) & 1.4.1 & $\Q$ \\
+\ref{gap:exhaust}(a) & 1.4.2 & $K_n\subseteq\intr K_{n+1}$ \\
+\ref{gap:products}(a) & 1.4.3 & finite products \\
+\ref{gap:products}(b) & 1.4.4 & countable products \\
+\ref{gap:sigsep}(a) & 1.4.5 & $\sigma$-compact $\Rightarrow$ separable \\
+\ref{gap:equivmetrics} & 1.4.6 & equivalent metrics \\
+\ref{gap:opensig} & 1.4.7 & open subsets \\
+\ref{gap:circle} & 1.4.8 & $\R_\infty$ is a circle \\
+\ref{gap:c0lattice} & 1.4.9 & $f\vee g$, $f\wedge g$ \\
+\ref{gap:bigunion} & 1.4.10 & non-metrizable $\Xinf$ \\
+\ref{gap:ideal} & 1.4.11 & $\phi C_0(X)$ \\
+\ref{gap:sigsep}(b) & 1.4.12 & $\sigma$-compact vs separable \\
+\ref{gap:fnorms}(c) & 1.5.1 & evaluation has norm 1 \\
+\ref{gap:fnorms}(d) & 1.5.2 & $\norm L=\sup\abs{b_n}$ \\
+\ref{gap:unbounded}(a) & 1.5.3 & unbounded evaluation \\
+\ref{gap:unbounded}(b) & 1.5.4 & $p\mapsto p'(0)$ \\
+\ref{gap:hamel} & 1.5.5 & unbounded on $c_0$ \\
+\ref{gap:extend} & 1.5.6 & extension by density \\
+\end{tabular}
+\end{center}
+
+Every other problem fills a step the text calls routine, easy or clear, marks ``(Why?)'' or
+``(How?)'', leaves to the reader, or gets wrong (see the text notes). The parts marked
+\emph{(beyond the book)} are: \ref{gap:jordan}(c), \ref{gap:thm1111}(c), \ref{gap:tietze},
+\ref{gap:examples}(b), \ref{gap:metriccompletion}, \ref{gap:bddcont}(c) and \ref{gap:duall1}.
+
+\end{document}
