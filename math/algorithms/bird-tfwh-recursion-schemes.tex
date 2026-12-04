@@ -1,0 +1,448 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\lstset{language=Haskell,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,xleftmargin=2em,aboveskip=4pt,belowskip=4pt,
+  literate={->}{{$\to$}}2 {<=}{{$\le$}}2 {>=}{{$\ge$}}2 {/=}{{$\ne$}}2}
+\newcommand{\hs}[1]{\lstinline[basicstyle=\ttfamily,breaklines=true,breakatwhitespace=true,prebreak={},postbreak={}]{#1}}
+
+\emergencystretch=3em
+
+% Equational proofs in Bird's layout: expression, = {hint}, expression, ...
+\newenvironment{calc}{\par\smallskip\noindent\hspace*{2em}$\begin{array}{@{}r@{\;\;}l@{}}}{\end{array}$\par\smallskip}
+\newcommand{\step}[1]{\\ = & \quad\{\,\text{#1}\,\} \\ &}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{law}[theorem]{Law}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{exercise}{Exercise}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Recursion schemes\\[2pt]
+\large Folds, fusion and unfolds, read out of Bird's \emph{Thinking Functionally with Haskell}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Bird's \emph{Thinking Functionally with Haskell} (CUP 2015) never uses the phrase ``recursion
+scheme''. Even so, Chapters~6 and~7 are built on one, \hs{foldr}, and on its one big law, fusion.
+This article gathers the pieces, which are spread over \S3.4, \S4.8, \S6.3--6.6, Exercise~6.E and
+\S7.5--7.6 of the book, into one account. A fold replaces constructors
+(\S\ref{sec:fold}). Fusion is induction done once and for all (\S\ref{sec:fusion}). Left folds,
+scans and accumulating parameters reduce to right folds (\S\ref{sec:left}). Together these laws
+calculate a linear-time program for the maximum segment sum (\S\ref{sec:mss}). Section~\ref{sec:unfold}
+goes past the book: it turns Bird's \hs{build} and mergesort around into unfolds and
+hylomorphisms, and gives the categorical reading. Every program here is in the companion file
+\texttt{bird-tfwh-recursion-schemes.hs}, which also checks each law on all small lists.
+\end{abstract}
+
+\section*{Conventions}
+Page numbers refer to Bird (2015). ``Bird~6.E'' is Exercise~E of the book's Chapter~6. Bird
+writes infix operators such as \hs{@} and \hs{<>} for arbitrary binary operations, and so do we.
+As in the book, an equation \hs{f = g} between functions on lists claims \hs{f xs = g xs} for
+\emph{all} lists: finite, partial (ending in $\bot$) and infinite. When a law holds only for
+finite lists, we say so.
+
+%=====================================================================
+\section{A fold replaces constructors}\label{sec:fold}
+
+Bird introduces \hs{foldr} on p.\,118 by noticing that \hs{sum}, \hs{concat}, \hs{filter p} and
+\hs{map f} share one pattern of recursion:
+\begin{lstlisting}
+foldr :: (a -> b -> b) -> b -> [a] -> b
+foldr f e []     = e
+foldr f e (x:xs) = f x (foldr f e xs)
+\end{lstlisting}
+The pattern is easiest to see on an example: \hs{foldr (@) e} rewrites
+\[
+x : (y : (z : [\,])) \quad\text{into}\quad x \mathbin{@} (y \mathbin{@} (z \mathbin{@} e)).
+\]
+That is, it puts \hs{@} for each \hs{(:)} and \hs{e} for \hs{[]}, then evaluates. Bird~6.E
+(p.\,132) turns this into a recipe that works for every data type.
+
+\begin{definition}[Fold of a data type]
+Let \hs{T} be a data type with constructors $C_1,\dots,C_k$. The \emph{fold} of \hs{T} takes one
+argument $c_i$ for each constructor $C_i$. The type of $c_i$ is the type of $C_i$ with every
+recursive occurrence of \hs{T} replaced by the result type \hs{b}. The fold calls itself on
+exactly the recursive arguments:
+\[
+\mathit{fold}\;c_1\dots c_k\;(C_i\;a_1\dots a_n)
+ = c_i\;a'_1\dots a'_n,\qquad
+a'_j = \begin{cases}\mathit{fold}\;c_1\dots c_k\;a_j & \text{if $a_j$ has type \hs{T},}\\
+a_j & \text{otherwise.}\end{cases}
+\]
+\end{definition}
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+data type & its fold\\
+\midrule
+\hs{Either a b = Left a | Right b} & \hs{either :: (a->c) -> (b->c) -> Either a b -> c}\\
+\hs{Nat = Zero | Succ Nat} & \hs{foldN :: (b->b) -> b -> Nat -> b}\\
+\hs{[a] = [] | a : [a]} & \hs{foldr :: (a->b->b) -> b -> [a] -> b}\\
+\hs{NEList a = One a | Cons a (NEList a)} & \hs{foldNE :: (a->b->b) -> (a->b) -> NEList a -> b}\\
+\hs{BinTree a = Leaf a | Fork t t}$^{*}$ & \hs{foldBT :: (a->b) -> (b->b->b) -> BinTree a -> b}\\
+\bottomrule
+\end{tabular}\\[2pt]
+\footnotesize $^{*}$\,\hs{t} abbreviates \hs{BinTree a}.
+\end{center}
+
+\noindent
+The first four rows are Bird's (6.E and its answer, p.\,138). The last one applies the recipe to
+the leaf-labelled trees of \S7.6:
+\begin{lstlisting}
+foldBT :: (a -> b) -> (b -> b -> b) -> BinTree a -> b
+foldBT l f (Leaf x)   = l x
+foldBT l f (Fork u v) = f (foldBT l f u) (foldBT l f v)
+
+labels = foldBT (:[]) (++)        size  = foldBT (const 1) (+)
+depth  = foldBT (const 0) (\m n -> 1 + max m n)
+\end{lstlisting}
+For lists, Bird (p.\,118) gives
+\begin{lstlisting}
+sum      = foldr (+) 0                concat = foldr (++) []
+filter p = foldr (\x xs -> if p x then x:xs else xs) []
+map f    = foldr ((:) . f) []         reverse = foldr (\x xs -> xs ++ [x]) []
+\end{lstlisting}
+and for the naturals (p.\,138) \hs{m*n = foldN (+m) Zero n} and \hs{m^n = foldN (*m) (Succ Zero) n}.
+
+\begin{remark}[Reflection]
+Folding with the constructors themselves gives the identity: \hs{foldr (:) [] = id},
+\hs{foldN Succ Zero = id} and \hs{foldBT Leaf Fork = id}. Read literally, the recipe says
+``replace each constructor by itself''.
+\end{remark}
+
+\begin{remark}[What is wrong with \hs{foldr1}]
+The recipe also gives Bird's verdict on the Prelude's \hs{foldr1 :: (a->a->a) -> [a] -> a}
+(p.\,138). Nonempty lists have two constructors, so their fold needs two arguments, as
+\hs{foldNE f g} does. \hs{foldr1 f} is the special case $g=\mathit{id}$, and that is also why
+its result type is forced to equal the element type.
+\end{remark}
+
+The recipe says how to \emph{write} a fold. The next theorem says how to \emph{recognise} one.
+It is the form that every later law uses.
+
+\begin{theorem}[Universal property of \hs{foldr}]\label{thm:univ}
+For every function \hs{h :: [a] -> b},
+\[
+\texttt{h = foldr f e}
+\iff
+\begin{cases}
+\texttt{h}\ \text{is strict,}\\
+\texttt{h [] = e,}\\
+\texttt{h (x:xs) = f x (h xs)}\ \text{for all \texttt{x}, \texttt{xs}.}
+\end{cases}
+\]
+\end{theorem}
+\begin{proof}
+($\Rightarrow$) The definition of \hs{foldr} gives the three facts: it matches on its list
+argument, so \hs{foldr f e undefined = undefined}. ($\Leftarrow$) Prove \hs{h xs = foldr f e xs}
+by induction over partial and finite lists (Bird \S6.2). The cases $\bot$, \hs{[]} and \hs{x:xs}
+are the three hypotheses. An equation is chain complete (p.\,116), so it extends to infinite
+lists.
+\end{proof}
+So any function that satisfies the two \hs{foldr} equations \emph{is} a \hs{foldr}; strictness
+handles the partial lists. Bird calls fusion ``a pre-packaged form of induction over lists''
+(p.\,120). Theorem~\ref{thm:univ} is the package: the induction is carried out once, in its proof,
+and never again.
+
+%=====================================================================
+\section{Fusion}\label{sec:fusion}
+
+\begin{law}[Fusion, Bird p.\,120]\label{law:fusion}
+\[
+\texttt{f . foldr g a = foldr h b}
+\quad\text{provided}\quad
+\begin{cases}
+\text{(i)\;\; \texttt{f} is strict,}\\
+\text{(ii)\; \texttt{f a = b},}\\
+\text{(iii) \texttt{f (g x y) = h x (f y)} for all \texttt{x}, \texttt{y}.}
+\end{cases}
+\]
+\end{law}
+\begin{proof}
+Apply Theorem~\ref{thm:univ} to \hs{f . foldr g a}. It is strict because both \hs{f} and
+\hs{foldr g a} are. On \hs{[]} it gives \hs{f a = b}. On \hs{x:xs}:
+\begin{calc}
+& \texttt{f (foldr g a (x:xs))}
+\step{foldr.2} \texttt{f (g x (foldr g a xs))}
+\step{(iii) with \texttt{y = foldr g a xs}} \texttt{h x (f (foldr g a xs))}.
+\end{calc}
+\end{proof}
+
+Condition (iii) is where the work is, and it doubles as a recipe for finding \hs{h}. Expand
+\hs{f (g x y)} until \hs{y} appears only inside \hs{f y}, then abstract over \hs{f y}.
+
+\paragraph{Map fusion (p.\,121).}
+To fuse \hs{foldr f a . map g}, write \hs{map g = foldr ((:) . g) []}. Conditions (i) and (ii)
+hold because \hs{foldr f a} is strict and \hs{foldr f a [] = a}. For (iii),
+\hs{foldr f a (g x : y) = f (g x) (foldr f a y)}, so \hs{h = f . g}:
+\begin{equation}\label{eq:mapfusion}
+\texttt{foldr f a . map g = foldr (f . g) a.}
+\end{equation}
+For example, \hs{double . sum = sum . map double = foldr ((+) . double) 0}.
+
+\paragraph{Fusion as program derivation (Bird 6.D, 7.D).}
+Take \hs{cp = foldr f [[]]} with \hs{f xs yss = [x:ys | x <- xs, ys <- yss]}. Fusing
+\hs{length} into \hs{cp}, and separately \hs{product} into \hs{map length}, gives the same
+\hs{foldr ((*) . length) 1} both times. That proves \hs{length . cp = product . map length}
+without writing an induction. Fusion can also \emph{derive} a program. To filter the nondecreasing
+lists out of a cartesian product, fuse \hs{filter nondec} into \hs{cp}. Condition~(iii) forces
+the fused step to keep \hs{x:ys} only when \hs{x <= head ys}, so it never builds the lists the
+filter would throw away (Bird p.\,176).
+
+\begin{law}[Tupling, ``banana split'', Bird p.\,164]\label{law:tupling}
+For all \emph{finite} lists \hs{xs},
+\[
+\texttt{(foldr f a xs, foldr g b xs) = foldr h (a,b) xs}
+\quad\text{where}\quad
+\texttt{h x (y,z) = (f x y, g x z)}.
+\]
+\end{law}
+Two traversals become one. A typical use is \hs{mean}, which needs a sum and a length:
+\hs{foldr (\x (s,n) -> (x+s, n+1)) (0,0)}. Bird~7.G asks whether the law also holds for partial
+lists. It does not (Exercise~\ref{ex:tupling}), so this is a law where the finiteness side
+condition matters.
+
+%=====================================================================
+\section{Left folds, accumulators and scans}\label{sec:left}
+
+\begin{lstlisting}
+foldl :: (b -> a -> b) -> b -> [a] -> b
+foldl f e []     = e
+foldl f e (x:xs) = foldl f (f e x) xs
+\end{lstlisting}
+\hs{foldl (@) e [w,x,y,z] = (((e @ w) @ x) @ y) @ z}. Here the recursive call is not the last
+thing applied to the result: the accumulator changes instead. So \hs{foldl} is not directly a
+\hs{foldr} of the same shape. Bird (p.\,124) relates the two in three ways, all for finite lists:
+\begin{align}
+\texttt{foldl f e xs} &= \texttt{foldr (flip f) e (reverse xs)},\label{eq:dual1}\\
+\texttt{foldr f e xs} &= \texttt{foldl (flip f) e (reverse xs)},\notag\\
+\texttt{foldl (@) e xs} &= \texttt{foldr (<>) e xs}\quad\text{if }
+\texttt{(x<>y)@z = x<>(y@z)}\text{ and }\texttt{e@x = x<>e}.\label{eq:dual3}
+\end{align}
+By \eqref{eq:dual3}, an associative operation with identity~\hs{e} gives the same result folded
+from either side. Even so, \hs{foldr (++) []} works on infinite lists, and on finite ones it is
+cheaper ($4n$ against $6n$ steps for four lists of length $n$); \hs{foldl (++) []} has neither
+property.
+
+\paragraph{Accumulating parameters are higher-order folds.}
+There is also an exact relation that holds for all lists, not only finite ones: \hs{foldl} is
+the right fold that builds a \emph{function} waiting for the accumulator:
+\begin{equation}\label{eq:foldl-as-foldr}
+\texttt{foldl f e xs = foldr (\textbackslash x k acc -> k (f acc x)) id xs e}.
+\end{equation}
+Bird's \S7.5 accumulating-parameter technique is this idea at work. The calculation there gives
+\hs{revcat (x:xs) ys = revcat xs (x:ys)}, where \hs{revcat xs ys = reverse xs ++ ys}. By
+Theorem~\ref{thm:univ} applied to \hs{revcat :: [a] -> ([a] -> [a])}, that equation together
+with \hs{revcat [] = id} says
+\[
+\texttt{revcat = foldr (\textbackslash x k -> k . (x:)) id},
+\]
+so linear-time \hs{reverse = flip revcat []} is still a fold, over functions instead of lists.
+
+\paragraph{Scans.}
+\hs{scanl f e = map (foldl f e) . inits} is a specification that makes a quadratic number of
+calls to~\hs{f}. Bird (p.\,126) calculates the linear version
+\[
+\texttt{scanl f e [] = [e]},\qquad \texttt{scanl f e (x:xs) = e : scanl f (f e x) xs},
+\]
+by an induction in which the goal is discovered as the proof goes. The key step is
+\hs{foldl f e . (x:) = foldl f (f e x)}. The same calculation for right folds gives
+\[
+\texttt{map (foldr f e) . tails = scanr f e}.
+\]
+When \hs{@} is associative with identity \hs{e}, a
+scan is itself a right fold:
+\begin{equation}\label{eq:scan-fold}
+\texttt{scanl (@) e = foldr (\textbackslash x xs -> e : map (x@) xs) [e]}.
+\end{equation}
+
+%=====================================================================
+\section{A calculation: maximum segment sum}\label{sec:mss}
+
+\S6.6 is the payoff of the chapter. The specification
+\begin{lstlisting}
+mss = maximum . map sum . segments      segments = concat . map inits . tails
+\end{lstlisting}
+takes cubic time. The calculation turns it into a linear-time program using only laws seen so
+far:
+\begin{calc}
+& \texttt{maximum . map sum . concat . map inits . tails}
+\step{\texttt{map f . concat = concat . map (map f)}; map functor law}
+  \texttt{maximum . concat . map (map sum . inits) . tails}
+\step{\texttt{maximum . concat = maximum . map maximum} (nonempty lists only)}
+  \texttt{maximum . map (maximum . map sum . inits) . tails}
+\step{\texttt{map sum . inits = scanl (+) 0}}
+  \texttt{maximum . map (maximum . scanl (+) 0) . tails}
+\step{\eqref{eq:scan-fold}, then fusion (below)}
+  \texttt{maximum . map (foldr (@) 0) . tails}
+\step{\texttt{map (foldr f e) . tails = scanr f e}}
+  \texttt{maximum . scanr (@) 0}\qquad\text{where }\texttt{x @ y = 0 `max` (x+y)}.
+\end{calc}
+The fusion step needs one extra condition. By \eqref{eq:scan-fold},
+\hs{maximum . scanl (+) 0 = foldr1 max . foldr f [0]}. Fusion asks for \hs{h} with
+\[
+\texttt{foldr1 max (0 : map (x+) xs) = h x (foldr1 max xs)}.
+\]
+The left side is \hs{0 `max` foldr1 max (map (x+) xs)}. It has the required form if
+\[
+\texttt{foldr1 max . map (x+) = (x+) . foldr1 max},
+\]
+that is, if \hs{+} distributes over
+\hs{max}: $x + (y \max z) = (x+y)\max(x+z)$. That holds, and the result is
+\hs{h x y = 0 `max` (x+y)}.
+
+The derived program is Kadane's algorithm. It traverses its input twice, once in \hs{scanr} and
+once in \hs{maximum}. Tupling (Law~\ref{law:tupling}) applied to \hs{maximum} and \hs{head} of the
+scan merges the two passes into one:
+\begin{lstlisting}
+mss = fst . foldr h (0,0)
+  where h x (m,y) = let y' = 0 `max` (x+y) in (m `max` y', y')
+\end{lstlisting}
+
+%=====================================================================
+\section{The other direction: unfolds and hylomorphisms}\label{sec:unfold}
+
+\emph{This section goes past the book. It names a structure that Bird's programs have without
+saying so.}
+
+A fold \emph{consumes} a structure by replacing its constructors. Its dual, an \emph{unfold},
+\emph{produces} a structure from a seed: at each step it chooses which constructor to use, and
+it produces new seeds for the recursive positions. Bird's \hs{iterate f} (p.\,64) is the simplest
+example: it always picks \hs{(:)}, emits \hs{x}, and reseeds with \hs{f x}. \hs{Data.List.unfoldr
+:: (s -> Maybe (a,s)) -> s -> [a]} is the general list unfold: \hs{Nothing} picks \hs{[]}.
+Bird's \hs{until p f = head . filter p . iterate f} (p.\,65) is then a fold consuming an unfold.
+
+For \hs{BinTree} the step function chooses \hs{Leaf} (\hs{Left}) or \hs{Fork} (\hs{Right}):
+\begin{lstlisting}
+unfoldBT :: (s -> Either a (s,s)) -> s -> BinTree a
+unfoldBT g s = case g s of Left x      -> Leaf x
+                           Right (t,u) -> Fork (unfoldBT g t) (unfoldBT g u)
+\end{lstlisting}
+Bird's \hs{build} from \S7.6 is an unfold: for nonempty lists,
+\hs{build = unfoldBT step} with \hs{step [x] = Left x} and \hs{step xs = Right (halve xs)}.
+
+\begin{definition}[Hylomorphism]
+A \emph{hylomorphism} is a fold after an unfold, \hs{foldBT l f . unfoldBT g}, through an
+intermediate data structure. Substituting one definition into the other removes the
+intermediate structure entirely:
+\begin{lstlisting}
+hyloBT l f g s = case g s of Left x      -> l x
+                             Right (t,u) -> f (hyloBT l f g t) (hyloBT l f g u)
+\end{lstlisting}
+\end{definition}
+
+\noindent
+Mergesort on nonempty lists is the hylomorphism \hs{foldBT (:[]) merge . build}: it builds a
+balanced tree by halving and folds it back by merging. Unfolding \hs{hyloBT (:[]) merge step}
+gives, clause for clause, Bird's mergesort of \S4.8 without its \hs{[]} case:
+\[
+\texttt{sort [x] = [x]},\qquad
+\texttt{sort xs = merge (sort ys) (sort zs) where (ys,zs) = halve xs}.
+\]
+Bird's specification \hs{labels (build xs) = xs} (p.\,165) says that one particular hylomorphism
+is the identity. The call tree of every divide-and-conquer algorithm is the intermediate
+structure of some hylomorphism, and choosing that structure is choosing the algorithm
+(Exercise~\ref{ex:qsort}).
+
+\paragraph{The categorical reading.}
+Write the list type as the least solution of $L \cong 1 + A\times L$, and put
+$F X = 1 + A\times X$, the \emph{base functor}. A pair \hs{(e, f)} is then a map
+$[e, f] : F B \to B$, an \emph{$F$-algebra}. The universal property
+(Theorem~\ref{thm:univ}) says exactly that $([\,], (:))$ is the \emph{initial} $F$-algebra:
+\hs{foldr f e} is the unique homomorphism from it to $(B, [e,f])$. Fusion is then the remark that
+composing a homomorphism with an algebra homomorphism \hs{f} gives a homomorphism, which by
+uniqueness must be the fold. Dually, unfolds are the unique maps into a \emph{final
+coalgebra}. In a lazy language the initial algebra and the final coalgebra of $F$ are the same
+type, finite, partial and infinite lists included. That is why folds and unfolds compose freely
+in Haskell, and why the side conditions about $\bot$ and finiteness keep turning up. The standard
+references are Meijer, Fokkinga and Paterson, \emph{Functional programming with bananas, lenses,
+envelopes and barbed wire} (FPCA 1991), and Bird and de~Moor, \emph{Algebra of Programming}
+(1997). Initial algebras in general are in the Awodey notes in \texttt{math/category-theory/}.
+
+%=====================================================================
+\section{Exercises}
+
+Each exercise is a technique to drill. Try them cold. Where a Bird exercise covers the same
+ground, its number is given; the book prints answers to those.
+
+\begin{exercise}[fold recipe]
+Using only \hs{foldN}, define \hs{exp}, \hs{pred} (with \hs{pred Zero = Zero}) and
+\hs{monus m n = max 0 (m-n)}. \hs{pred} is the awkward one: fold into a pair (tupling).
+\end{exercise}
+
+\begin{exercise}[Bird 6.E]
+Derive \hs{foldNE} from the recipe. Define \hs{minimum} and \hs{last} on \hs{NEList} with it.
+\end{exercise}
+
+\begin{exercise}[fold recipe]
+Write \hs{mirror :: BinTree a -> BinTree a} as a \hs{foldBT}. Then prove
+\hs{labels . mirror = reverse . labels}, first by structural induction and then by fusion
+generalised to \hs{foldBT}. State that generalised fusion law first.
+\end{exercise}
+
+\begin{exercise}[universal property]
+Prove \hs{map f . map g = map (f . g)} using only Theorem~\ref{thm:univ}, without writing an
+induction.
+\end{exercise}
+
+\begin{exercise}[fusion; Bird 6.D]
+Carry out both fusions behind \hs{length . cp = product . map length}, writing out
+conditions (i)--(iii) each time.
+\end{exercise}
+
+\begin{exercise}[fusion]
+Prove the fold-append law of Bird p.\,119,
+\[
+\texttt{foldr f e (xs ++ ys) = foldr f e xs @ foldr f e ys},
+\]
+whenever \hs{e @ y = y} and \hs{f x (y @ z) = f x y @ z}. \emph{Hint:}
+\hs{xs ++ ys = foldr (:) ys xs}. Fuse on both sides and compare.
+\end{exercise}
+
+\begin{exercise}[tupling; Bird 7.G]\label{ex:tupling}
+Prove Law~\ref{law:tupling}. Then evaluate both sides at \hs{xs = undefined} and explain why the
+law fails for partial lists. Would a lazy pattern \hs{h x ~(y,z) = ...} fix this?
+\end{exercise}
+
+\begin{exercise}[higher-order fold]
+Prove \eqref{eq:foldl-as-foldr} by Theorem~\ref{thm:univ}, generalising over the accumulator.
+Then derive \eqref{eq:dual1} from it.
+\end{exercise}
+
+\begin{exercise}[fusion with a side condition]
+Complete the fusion step of \S\ref{sec:mss}: prove
+\hs{foldr1 (<>) . map (x@) = (x@) . foldr1 (<>)} on nonempty lists from distributivity. Then
+check the one-pass \hs{mss} against \hs{maximum . scanr (@) 0} by tupling.
+\end{exercise}
+
+\begin{exercise}[hylomorphism]\label{ex:qsort}
+Let \hs{data Tree a = Null | Node (Tree a) a (Tree a)}. Write its fold and unfold, and express
+Bird's quicksort (p.\,169) as \hs{flatten . grow}, where \hs{grow} partitions around the head
+and \hs{flatten} is a fold. What intermediate structure does insertion sort
+(\hs{foldr insert []}) use?
+\end{exercise}
+
+\begin{exercise}[unfold; Bird 7.I]
+Prove \hs{labels (build xs) = xs} for all finite nonempty \hs{xs}. Structural induction on
+\hs{xs} does not work. Why not, and what induction does?
+\end{exercise}
+
+\end{document}
