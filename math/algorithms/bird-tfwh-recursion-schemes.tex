@@ -13,6 +13,16 @@
 \lstset{language=Haskell,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
   showstringspaces=false,xleftmargin=2em,aboveskip=4pt,belowskip=4pt,
   literate={->}{{$\to$}}2 {<=}{{$\le$}}2 {>=}{{$\ge$}}2 {/=}{{$\ne$}}2}
+\lstdefinelanguage{Lean}{sensitive=true,
+  morekeywords={def,theorem,inductive,where,match,with,fun,by,termination_by,decreasing_by,
+    induction,generalizing,namespace,end,variable,universe,import,example,have,let,sorry,
+    partial,using},
+  morecomment=[l]{--},morestring=[b]"}
+\lstdefinestyle{lean}{language=Lean,
+  literate={→}{{$\to$}}1 {ℕ}{{$\mathbb{N}$}}1 {ℤ}{{$\mathbb{Z}$}}1 {⟨}{{$\langle$}}1
+    {⟩}{{$\rangle$}}1 {∘}{{$\circ$}}1 {⊕}{{$\oplus$}}1 {·}{{$\cdot$}}1 {∧}{{$\wedge$}}1
+    {∀}{{$\forall$}}1 {≤}{{$\le$}}1 {β}{{$\beta$}}1 {α}{{$\alpha$}}1 {γ}{{$\gamma$}}1
+    {σ}{{$\sigma$}}1 {×}{{$\times$}}1}
 \newcommand{\hs}[1]{\lstinline[basicstyle=\ttfamily,breaklines=true,breakatwhitespace=true,prebreak={},postbreak={}]{#1}}
 
 \emergencystretch=3em
@@ -47,8 +57,11 @@ This article gathers the pieces, which are spread over \S3.4, \S4.8, \S6.3--6.6,
 scans and accumulating parameters reduce to right folds (\S\ref{sec:left}). Together these laws
 calculate a linear-time program for the maximum segment sum (\S\ref{sec:mss}). Section~\ref{sec:unfold}
 goes past the book: it turns Bird's \hs{build} and mergesort around into unfolds and
-hylomorphisms, and gives the categorical reading. Every program here is in the companion file
-\texttt{bird-tfwh-recursion-schemes.hs}, which also checks each law on all small lists.
+hylomorphisms, and gives the categorical reading. Section~\ref{sec:lean} moves to Lean~4, where
+the recursor of every inductive type is a fold built into the logic, and ends with exercises to
+be done in Lean. Every Haskell program here is in the companion file
+\texttt{bird-tfwh-recursion-schemes.hs}, which also checks each law on all small lists. Every
+Lean fragment is in \texttt{bird-tfwh-recursion-schemes.lean}.
 \end{abstract}
 
 \section*{Conventions}
@@ -123,9 +136,15 @@ map f    = foldr ((:) . f) []         reverse = foldr (\x xs -> xs ++ [x]) []
 and for the naturals (p.\,138) \hs{m*n = foldN (+m) Zero n} and \hs{m^n = foldN (*m) (Succ Zero) n}.
 
 \begin{remark}[Reflection]
-Folding with the constructors themselves gives the identity: \hs{foldr (:) [] = id},
-\hs{foldN Succ Zero = id} and \hs{foldBT Leaf Fork = id}. Read literally, the recipe says
-``replace each constructor by itself''.
+Folding with the constructors themselves gives the identity function on the type:
+\begin{align*}
+\texttt{foldr (:) []} &= \texttt{id} :: \texttt{[a] -> [a]},\\
+\texttt{foldN Succ Zero} &= \texttt{id} :: \texttt{Nat -> Nat},\\
+\texttt{foldBT Leaf Fork} &= \texttt{id} :: \texttt{BinTree a -> BinTree a}.
+\end{align*}
+These are equations between functions: a fold applied to all but its last argument is a function
+of the structure. Pointwise, \hs{foldN Succ Zero n = n} for every \hs{n}. Read literally, the
+recipe says ``replace each constructor by itself''.
 \end{remark}
 
 \begin{remark}[What is wrong with \hs{foldr1}]
@@ -376,6 +395,153 @@ in Haskell, and why the side conditions about $\bot$ and finiteness keep turning
 references are Meijer, Fokkinga and Paterson, \emph{Functional programming with bananas, lenses,
 envelopes and barbed wire} (FPCA 1991), and Bird and de~Moor, \emph{Algebra of Programming}
 (1997). Initial algebras in general are in the Awodey notes in \texttt{math/category-theory/}.
+
+%=====================================================================
+\section{Recursion schemes in Lean}\label{sec:lean}
+
+\emph{This section also goes past the book.} In Lean~4 recursion schemes are not a library or a
+design pattern. They are part of the logic. Everything below is in the companion file
+\texttt{bird-tfwh-recursion-schemes.lean}. It is checked against the Mathlib of the
+\emph{Mathematics in Lean} clone, with nothing copied into this repository:
+\begin{lstlisting}[language={},literate={}]
+cd ~/src/mathematics_in_lean
+lake env lean ~/src/training/math/algorithms/bird-tfwh-recursion-schemes.lean
+\end{lstlisting}
+
+\paragraph{The recursor is the fold.}
+Declaring an inductive type makes Lean generate its \emph{recursor}. For \texttt{Nat} it is
+\begin{multline*}
+\texttt{Nat.rec} : \{\mathit{motive} : \mathbb{N} \to \mathrm{Sort}\ u\} \to
+\mathit{motive}\ 0 \\
+\to \bigl((n : \mathbb{N}) \to \mathit{motive}\ n \to \mathit{motive}\ (n+1)\bigr)
+\to (t : \mathbb{N}) \to \mathit{motive}\ t .
+\end{multline*}
+This is Bird's recipe of \S\ref{sec:fold}, carried out by the system for every type, with two
+differences. First, the recursor is \emph{dependent}: the result type may vary with the
+argument. When the motive lands in \texttt{Prop}, a fold \emph{is} a proof by induction, and the
+\texttt{induction} tactic just applies the recursor. In Lean the proof of
+Theorem~\ref{thm:univ} and the definition of \hs{foldr} are the same object. Second, the step
+receives $n$ as well as the recursive result, so the recursor is a \emph{paramorphism}. Bird's
+\hs{foldN} is the special case that ignores $n$:
+\begin{lstlisting}[style=lean]
+def foldN {β : Sort u} (f : β → β) (e : β) : ℕ → β      -- by pattern matching
+  | 0 => e
+  | n + 1 => f (foldN f e n)
+
+def foldN' {β : Sort u} (f : β → β) (e : β) : ℕ → β := Nat.rec e (fun _ r => f r)
+def fact : ℕ → ℕ := Nat.rec 1 (fun n r => (n + 1) * r)   -- uses n: not a foldN
+\end{lstlisting}
+
+\paragraph{Pattern matching compiles to the recursor.}
+Users write equations like the first definition. The equation compiler translates structural
+recursion into the recursor, through an auxiliary \texttt{brecOn} that makes the result available
+for \emph{every} structurally smaller argument, not only the immediate one. That is
+course-of-values recursion, a \emph{histomorphism}. The kernel sees only recursors.
+
+\paragraph{No $\bot$, no side conditions.}
+Every Lean function is total and every \texttt{List} is finite. So the clauses in
+Sections~\ref{sec:fusion}--\ref{sec:left} that deal with partiality disappear.
+Theorem~\ref{thm:univ} loses its strictness clause, fusion loses condition~(i), tupling holds for
+all lists, and the dualities \eqref{eq:dual1}--\eqref{eq:dual3} need no finiteness hypothesis. The
+induction that both proofs package is the recursor:
+\begin{lstlisting}[style=lean]
+theorem foldr_unique {h : List α → β} {f : α → β → β} {e : β}
+    (h0 : h [] = e) (h1 : ∀ x xs, h (x :: xs) = f x (h xs)) :
+    h = List.foldr f e := by
+  funext xs
+  induction xs with
+  | nil => simpa using h0
+  | cons x xs ih => simp [h1, ih]
+
+theorem foldr_fusion {f : β → γ} {g : α → β → β} {h : α → γ → γ} {a : β} {b : γ}
+    (h2 : f a = b) (h3 : ∀ x y, f (g x y) = h x (f y)) :
+    f ∘ List.foldr g a = List.foldr h b :=
+  foldr_unique (by simp [h2]) (by intro x xs; simp [h3])
+\end{lstlisting}
+Mathlib states the instances as simp lemmas: map fusion \eqref{eq:mapfusion} is
+\texttt{List.foldr\_map}, and \texttt{List.foldr\_append},
+\[
+\texttt{foldr f b (l ++ l') = foldr f (foldr f b l') l},
+\]
+is the form of the fold-append law that needs no side conditions.
+
+\paragraph{Unfolds need a measure.}
+A Haskell unfold may run forever. A Lean definition must terminate, so an unfold into an
+inductive type has to be justified. In the version below, the step function returns each pair of
+new seeds together with a proof that a measure~$m$ has decreased:
+\begin{lstlisting}[style=lean]
+def BinTree.unfold (m : σ → ℕ)
+    (g : (s : σ) → α ⊕ {p : σ × σ // m p.1 < m s ∧ m p.2 < m s})
+    (s : σ) : BinTree α :=
+  match g s with
+  | .inl x => .leaf x
+  | .inr ⟨(t, u), _⟩ => .fork (BinTree.unfold m g t) (BinTree.unfold m g u)
+termination_by m s
+decreasing_by all_goals simp_all
+\end{lstlisting}
+Bird's mergesort recurses on halves of the list, which are not structural subterms. Lean accepts
+it only through \emph{well-founded recursion}. The definition names a measure, here the length,
+and proves that it decreases. Behind the scenes it becomes \texttt{WellFounded.fix}:
+\begin{lstlisting}[style=lean]
+def msort : List ℕ → List ℕ
+  | [] => []
+  | [x] => [x]
+  | x :: y :: zs =>
+      let xs := x :: y :: zs
+      List.merge (msort (xs.take (xs.length / 2)))
+                 (msort (xs.drop (xs.length / 2))) (· ≤ ·)
+termination_by xs => xs.length
+decreasing_by all_goals simp; omega
+\end{lstlisting}
+This is the hylomorphism of \S\ref{sec:unfold} with its termination proof made explicit: the
+proof certifies that the call tree is finite. Lean also generates a functional-induction
+principle, \texttt{msort.induct}, whose cases follow the call tree. The keyword \texttt{partial}
+skips the proof, but the resulting function is opaque: nothing can be proved about it.
+
+\paragraph{Codata lives in Mathlib.}
+Lean~4 has no built-in coinductive types. In a total language the initial algebra and the final
+coalgebra are \emph{different} types, which reverses the Haskell situation of
+\S\ref{sec:unfold}. \texttt{List} holds only finite lists, and infinite ones live in
+\texttt{Stream'}~$\alpha$ (functions $\mathbb{N}\to\alpha$), whose unfold is
+\texttt{Stream'.corec} (Bird's \hs{iterate} is a special case). For polynomial functors in
+general, Mathlib has \texttt{WType}, the initial algebra (the target of all folds), and
+\texttt{PFunctor.M}, the final coalgebra (the source of all unfolds). Quotients of polynomial
+functors (\texttt{Mathlib.Data.QPF}) extend both.
+
+\subsection*{Lean exercises}
+The exercises are the \texttt{sorry}s in the companion file. Before you start, the file compiles
+with exactly nine \texttt{sorry} warnings. Each statement was proved on Lean v4.30.0 when this
+section was written, so all of them are solvable. Log them in the Problem log like MIL exercises,
+for example with source \texttt{RS L4}.
+
+\begin{sloppypar}
+\begin{enumerate}[label=\textbf{L\arabic*.},leftmargin=*]
+\item \emph{(fold recipe)} Prove \texttt{foldN Nat.succ m n = m + n} and
+  \texttt{foldN ($\cdot$ + m) 0 n = m * n}. These are Bird's answer to 6.E, now as theorems.
+  Which variable do you induct on, and why?
+\item \emph{(recursor vs.\ pattern matching)} Prove \texttt{foldN' f e = foldN f e}. First try
+  \texttt{rfl}: it fails, although both step equations hold by \texttt{rfl}. Explain why, using
+  what the equation compiler produces, and then prove the equation by induction.
+\item \emph{(fusion, no induction)} Prove
+  \texttt{List.foldr f a $\circ$ List.map g = List.foldr (f $\circ$ g) a} using only
+  \texttt{foldr\_unique} (to write \texttt{List.map g} as a \texttt{foldr}) and
+  \texttt{foldr\_fusion}. Compare your proof with Mathlib's \texttt{List.foldr\_map}.
+\item \emph{(fusion; Bird 6.D)} With \texttt{cp} defined as a \texttt{foldr}, prove
+  \texttt{(cp xss).length = (xss.map List.length).prod}. \texttt{List.length\_flatMap} helps.
+\item \emph{(tupling)} Prove the tupling law for \emph{all} lists. Set this beside
+  Exercise~\ref{ex:tupling}: what in Lean's semantics removes the counterexample?
+\item \emph{(higher-order fold)} Prove \eqref{eq:foldl-as-foldr}. The induction must be
+  \texttt{generalizing e}. Say why in terms of the accumulator.
+\item \emph{(maximum segment sum)} Prove that the one-pass \texttt{mss1} equals
+  \texttt{mss xs = (xs.scanr op 0).foldr max 0}. Strengthen the statement first: the
+  \texttt{foldr} computes the pair \texttt{(mss xs, xs.foldr op 0)}. That is tupling again.
+  \texttt{List.scanr\_cons} unfolds the scan.
+\item \emph{(well-founded recursion)} Prove \texttt{(msort xs).length = xs.length} by
+  \texttt{induction xs using msort.induct}. You will need \texttt{List.length\_merge} and
+  \texttt{omega}. Then state, without proving, the theorem that \texttt{msort} returns a sorted
+  permutation of its input.
+\end{enumerate}
+\end{sloppypar}
 
 %=====================================================================
 \section{Exercises}
