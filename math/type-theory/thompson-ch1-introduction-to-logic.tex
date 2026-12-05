@@ -386,6 +386,39 @@ labels are used, as in the schematic
 \end{prooftree}
 \end{defn}
 
+\begin{remark}[why discharge; not in the book]
+A derivation proves its conclusion only \emph{relative to} its open assumptions: it shows ``if
+the open leaves hold, the conclusion holds''. The rules $(\cI)$, $(\cEa)$, $(\cEb)$ and $(\iE)$
+pass every assumption of their premises on to the conclusion, so with them alone the set of
+open assumptions can only grow. A formula such as $(A\land B)\imp(B\land A)$ should be provable
+from \emph{no} assumptions, yet to reason about $A\land B$ one has to suppose it. Discharge is
+the step that withdraws such a supposition. It is the formal version of the informal proof
+``suppose $A$; \dots; then $B$; hence $A\imp B$'': once $B$ is reached, the supposition $A$ is no
+longer a standing assumption, because the dependence on it is now recorded \emph{inside} the
+conclusion, as the hypothesis of $A\imp B$. A \emph{proof} of a formula, in the sense of a
+theorem, is a derivation with no open assumptions, and discharge is the only way to reach one
+from leaves.
+\begin{itemize}
+\item \emph{Why brackets and labels.} The same formula can occur at several leaves, with some
+occurrences discharged and others not, or discharged by different rule applications; the label
+says which application closed which leaf. Discharge is restricted to the rules and places that
+allow it: $(\iI)$ here; later $(\dE)$, only in the subderivation of its own case; $(\nI)$ and
+$(\CC)$; and $(\xE)$, under a side condition. Discharging a leaf anywhere else proves false
+things \gapref{gap:errorprop}.
+\item \emph{Vacuous discharge.} Since the proof of $B$ need not contain $A$, $(\iI)$ may
+discharge no leaf at all, as in the proof of $B\imp(A\imp B)$ on p.~12.
+\item \emph{Under Curry--Howard} (Chapter~4 of the book). An open assumption $[A]^1$ becomes a
+free variable $x_1:A$; the application of $(\iI)_1$ that discharges it becomes the abstraction
+$\lambda x_1.\,e$, which binds that variable; the label is the variable's name; a derivation
+with no open assumptions becomes a closed term. For example, the derivation of
+$(A\land B)\imp(B\land A)$ in Warm-up~\ref{wu:open} becomes
+$\lambda x.\,(\mathsf{snd}\,x,\mathsf{fst}\,x)$. In Lean, \texttt{intro h} is $(\iI)$ read
+bottom-up: it turns the goal $A\to B$ into the goal $B$ with the temporary hypothesis
+\texttt{h : A}, and the finished proof term \mbox{\texttt{fun h => \dots}} binds \texttt{h}, which
+discharges it.
+\end{itemize}
+\end{remark}
+
 \begin{defn}{$\imp$ Elimination (p.~11)}
 From proofs of the formulas $A$ and $A\imp B$ we can infer the formula $B$. The assumptions upon
 which the proof of $B$ depends are those of the proofs of $A$ and $A\imp B$ combined.
