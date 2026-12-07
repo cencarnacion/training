@@ -1,0 +1,1055 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\fl}[1]{[#1]}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\gapref}[1]{\textbf{[P~\ref{#1}]}}
+\newcommand{\bex}[1]{Hildebrand Ex.~#1}
+\newcommand{\ppexact}{\mathrel{\Vert}}
+
+\renewcommand{\thesection}{1.\arabic{section}}
+
+% Hildebrand numbers theorems 1.1--1.10 through the chapter; each is tagged with the book's label.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Problem}[section]
+\renewcommand{\thegap}{\thesection.\Alph{gap}}
+\newtheorem{warmup}{Warm-up}[section]
+\renewcommand{\thewarmup}{\thesection(\arabic{warmup})}
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the problems. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Hildebrand, \emph{Introduction to Analytic Number Theory}\\
+(Math 531 lecture notes, version 2013.01.07), Chapter 1\\[2pt]
+\large Arithmetic Functions I: Elementary Theory\\[2pt]
+\normalsize Every definition and result, with warm-up drills and problems that fill the gaps in the arguments}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~1 of Hildebrand is 22 pages (pp.~19--40) on the algebra of arithmetic functions:
+multiplicative and additive functions, the M\"obius, Euler, von Mangoldt, divisor and
+sum-of-divisors functions, and the Dirichlet product with M\"obius inversion. It has seven
+sections of text and a section of 12 exercises (\S1.8). Hildebrand numbers his theorems
+consecutively through the chapter (Theorem~1.1 to Theorem~1.10) and his displayed equations
+(1.1)--(1.6); those labels are kept here, with page numbers. The sections below follow the
+book's sections 1.1--1.7. The chapter covers the same ground as Apostol, Chapter~2, and is paired
+with it in Track~3, Unit~1.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped,
+called ``immediate'', ``easy'' or ``not hard'', or stated with ``one can show'' is marked
+\gapref{gap:thm11} and points to a numbered \emph{problem}. Problems are lettered within a
+section (Problem~1.7.C is the third problem of Section~1.7) so they cannot be confused with the
+book's exercises, which are cited as ``\bex{1.7}'' (the book numbers its exercises 1.1--1.12
+through the chapter, so the exercise numbers clash with the theorem numbers; ``Ex.'' always
+means an exercise). Doing every problem in a section gives complete proofs of that section's
+results, using only earlier material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short computations that drill the definitions (Warm-up
+1.7(2) belongs to Section~1.7). Answers are collected at the end.
+
+Where a problem is one of the book's exercises, that is noted as ``(= \bex{$n$})''. All 12 book
+exercises appear, and the index at the end says where. The book has no solutions. Parts marked
+\emph{(beyond the book)} are not in Hildebrand: they are a proof of something the book only
+asserts (the converse in Remark~(iii) after Theorem~1.10, the claim that higher prime powers
+contribute little to $\sum\Lambda(n)$), or a standard technique the chapter sets up but does not
+state (the inverse of a completely multiplicative function, counting integers coprime to $k$,
+$\sum_{d\mid n}\mu(d)f(d)$ for multiplicative $f$, the ring of arithmetic functions).
+
+\subsection*{Standing assumptions}
+The chapter assumes Chapter~0 of the notes and a first course in number theory. It uses the
+following without comment.
+\begin{itemize}
+\item Divisibility, $\gcd$ $(a,b)$ and $\operatorname{lcm}$ $[a,b]$; if $(a,b)=1$ and $a\mid bc$
+then $a\mid c$; if $(a,b)=1$, $a\mid n$ and $b\mid n$ then $ab\mid n$.
+\item The Fundamental Theorem of Arithmetic: every $n\ge2$ has a unique (up to order)
+factorization $n=\prod_{i=1}^kp_i^{\alpha_i}$ with distinct primes $p_i$ and $\alpha_i\ge1$.
+Divisors of $n$ are exactly the $\prod_ip_i^{\beta_i}$ with $0\le\beta_i\le\alpha_i$.
+\item The binomial theorem; the geometric series; $\sum_{a=1}^qe^{2\pi iam/q}$ is $q$ if $q\mid m$
+and $0$ otherwise.
+\item Notation of the notes (p.~9): $[x]$ is the floor of $x$; $p,q$ denote primes;
+$p^m\ppexact n$ means $p^m\mid n$ and $p^{m+1}\nmid n$; $\sum_{p^m\ppexact n}f(p^m)$ is
+$\sum_{i=1}^kf(p_i^{\alpha_i})$. An empty sum is $0$ and an empty product is $1$.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which scrambles sums, products and
+superscripts. Statements were restored from the page layout and checked against the
+mathematics. Page numbers are those of the notes. The book has a few slips, each forced by the
+mathematics. They are corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~22, proof of Theorem~1.1: ``Applying (1.3) with $(n_1,n_2)=(n,1)$'' should cite (1.1),
+the multiplicativity condition; (1.3) is what is being proved. The same holds for ``applying
+(1.3) inductively'' in the next paragraph.
+\item p.~22, after Theorem~1.2: an additive function satisfies $f(n)=\sum_{p^m\ppexact n}f(p^m)$;
+the subscript is printed $p^m\ppexact m$.
+\item p.~25: in the displayed rewriting of $\sum_{(n,k)=1}f(n)$ the inner sum is printed
+$\sum_{d\mid(n,k)}\mu(n)$; it should be $\mu(d)$.
+\item p.~26: ``the sum over all `primitive' $k$-th roots of unity is equal to $\mu(q)$'' should
+say $q$-th.
+\item p.~31: ``using the multiplicity of $\sigma(n)$'' should be multiplicativity.
+\item p.~35, proof of Theorem~1.10(i): the summand $f(d_1)g(n/d_1)f(d_2)g(n_2/d_2)$ should have
+$g(n_1/d_1)$.
+\item pp.~37--38, Application~II, Example~(2): ``$f_k(p^m)=\sum_{i=0}^mg(p^k)$'' should be
+$\sum_{i=0}^mg_k(p^i)$.
+\item p.~38, Application~III, Example~(1): the multiplicativity of $\varphi$ is part~(iii) of
+Theorem~1.5, not part~(ii).
+\item Theorem~1.2(ii): ``$g$ is non-zero'' must mean $g(n)\ne0$ for \emph{every} $n$, so that
+$f/g$ is defined.
+\item \bex{1.4}(i) is the function $f_k$ that the book evaluates on pp.~37--38 (Application~II,
+Example~(2)). It is kept as an exercise here: do it without looking.
+\end{itemize}
+
+%======================================================================
+\section{Introduction and basic examples (pp.~19--20)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:table360}
+For $n=360$ compute $\mu(n)$, $\lambda(n)$, $\omega(n)$, $\Omega(n)$, $d(n)$, $\sigma(n)$,
+$\varphi(n)$ and $\Lambda(n)$. (Use the formulas at prime powers from Table~1.1 for $d$, $\sigma$,
+$\varphi$.)
+\end{warmup}
+\begin{warmup}\label{wu:table30}
+The same for $n=30$ and for $n=81$.
+\end{warmup}
+\begin{warmup}\label{wu:mulambda}
+For $1\le n\le12$, list $\mu(n)$ and $\lambda(n)$. At which $n$ do they differ, and why there?
+\end{warmup}
+\begin{warmup}\label{wu:c4}
+Compute the Ramanujan sums $c_4(n)$ for $n=1,2,3,4$ directly from the definition.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (arithmetic function; p.~19)}
+An \emph{arithmetic function} is any function $f:\N\to\C$ (or $\N\to\R$), $\N=\{1,2,3,\dots\}$.
+\end{defn}
+
+\begin{defn}{Examples (1)--(15) (pp.~19--20)}
+\begin{enumerate}[(1)]
+\item \emph{Constant functions}: $f(n)=c$ for all $n$, written $c$; in particular $\one(n)=1$.
+(The book writes $1$; here $\one$ is used where a number could be meant.)
+\item \emph{Unit function}: $e(1)=1$ and $e(n)=0$ for $n\ge2$.
+\item \emph{Identity}: $\id(n)=n$.
+\item \emph{Logarithm}: $\log n$, restricted to $\N$.
+\item \emph{M\"obius function}: $\mu(1)=1$; $\mu(n)=0$ if $n$ is not squarefree (divisible by
+$p^2$ for some prime $p$); $\mu(n)=(-1)^k$ if $n=p_1\cdots p_k$ with distinct primes.
+\item \emph{Characteristic function of the squarefree integers}: $\mu^2(n)=\abs{\mu(n)}$.
+\item \emph{Liouville function}: $\lambda(1)=1$ and $\lambda(n)=(-1)^{\alpha_1+\dots+\alpha_k}$
+for $n=\prod_{i=1}^kp_i^{\alpha_i}$.
+\item \emph{Euler phi function}: $\varphi(n)=\#\{1\le m\le n:(m,n)=1\}=\sum_{m\le n,(m,n)=1}1$.
+\item \emph{Divisor function}: $d(n)=\sum_{d\mid n}1$, the number of positive divisors (also
+written $\tau(n)$).
+\item \emph{Sum-of-divisors function}: $\sigma(n)=\sum_{d\mid n}d$.
+\item \emph{Generalized sum-of-divisors functions}: $\sigma_\alpha(n)=\sum_{d\mid n}d^\alpha$,
+$\alpha\in\C$; $\sigma_0=d$, $\sigma_1=\sigma$.
+\item \emph{Number of distinct prime factors}: $\omega(1)=0$, $\omega(n)=k$ for
+$n=\prod_{i=1}^kp_i^{\alpha_i}$; $\omega(n)=\sum_{p\mid n}1$.
+\item \emph{Total number of prime factors}: $\Omega(1)=0$, $\Omega(n)=\sum_i\alpha_i$;
+$\Omega(n)=\sum_{p^m\mid n}1$. On squarefree $n$, $\omega(n)=\Omega(n)$ and
+$\mu(n)=(-1)^{\omega(n)}$; for all $n$, $\lambda(n)=(-1)^{\Omega(n)}$.
+\item \emph{Ramanujan sums}: for $q\in\N$, $c_q(n)=\sum_{a=1,(a,q)=1}^qe^{2\pi ian/q}$.
+\item \emph{von Mangoldt function}: $\Lambda(p^m)=\log p$ for every prime power $p^m$ ($m\ge1$),
+and $\Lambda(n)=0$ if $n$ is not a prime power (in particular $\Lambda(1)=0$).
+\end{enumerate}
+\end{defn}
+
+\subsection*{Problems for Section 1.1}
+
+\begin{gap}[The relations stated in Examples (6) and (13)]\label{gap:relations}
+\begin{enumerate}[(a)]
+\item Show $\abs{\mu(n)}=\mu(n)^2$ and that both are $1$ exactly on the squarefree $n$.
+\item Show $\lambda(n)=(-1)^{\Omega(n)}$ for all $n$, and $\mu(n)=\mu^2(n)(-1)^{\omega(n)}$ for
+all $n$. Deduce $\mu=\lambda\mu^2$.
+\item Show $\Omega(n)=\sum_{p^m\mid n}1$ (the sum over prime powers $p^m$, $m\ge1$, dividing
+$n$), and $\omega(n)\le\Omega(n)$ with equality iff $n$ is squarefree.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[First facts about Ramanujan sums]\label{gap:ramanujanbasic}
+\begin{enumerate}[(a)]
+\item Show that $c_q(n)$ depends only on $n$ modulo $q$, and that $c_q(n)$ is real. (Pair $a$
+with $q-a$.)
+\item Show $c_q(n)=\varphi(q)$ if $q\mid n$, and $c_q(1)$ is the sum of the primitive $q$-th roots
+of unity.
+\item Compute $c_p(n)$ for a prime $p$: it is $p-1$ if $p\mid n$ and $-1$ otherwise.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Additive and multiplicative functions (pp.~21--24)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:whichmult}
+Which of these are multiplicative, completely multiplicative, additive or completely additive?
+(a) $2^{\omega(n)}$; (b) $n^2$; (c) $n+1$; (d) $(-1)^{n+1}$; (e) $\log n$; (f) the number of
+primes $p\equiv1\pmod4$ dividing $n$.
+\end{warmup}
+\begin{warmup}\label{wu:multvalues}
+Let $f$ be multiplicative with $f(p^m)=m$ for every prime power. Compute $f(1)$, $f(360)$,
+$f(72)$. Which multiplicative $f$ has $f(p^m)=0$ for every prime power?
+\end{warmup}
+\begin{warmup}\label{wu:addvalues}
+Let $f$ be additive with $f(p^m)=pm$. Compute $f(1)$ and $f(360)$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (multiplicative, additive; p.~21)}
+An arithmetic function $f$ is \emph{multiplicative} if $f\not\equiv0$ and
+\begin{equation}\tag{1.1}
+f(n_1n_2)=f(n_1)f(n_2)\quad\text{whenever }(n_1,n_2)=1;
+\end{equation}
+$f$ is \emph{additive} if
+\begin{equation}\tag{1.2}
+f(n_1n_2)=f(n_1)+f(n_2)\quad\text{whenever }(n_1,n_2)=1.
+\end{equation}
+If the condition holds for all $n_1,n_2$, $f$ is \emph{completely} (or \emph{totally})
+multiplicative, resp.\ additive.
+\end{defn}
+
+\begin{result}{Theorem 1.1 (characterization of multiplicative functions; p.~21)}
+$f$ is multiplicative iff $f(1)=1$ and, for $n\ge2$,
+\begin{equation}\tag{1.3}
+f(n)=\prod_{p^m\ppexact n}f(p^m).
+\end{equation}
+$f$ is completely multiplicative iff in addition $f(p^m)=f(p)^m$ for all prime powers $p^m$.
+\end{result}
+\emph{Remarks (p.~21).} (i) A multiplicative function is determined by its values on prime
+powers, a completely multiplicative one by its values on primes. (ii) With the empty product
+equal to $1$, $f(1)=1$ is (1.3) for $n=1$, so $f$ is multiplicative iff (1.3) holds for all
+$n\in\N$.
+\begin{outline}
+($\Leftarrow$) If $(n_1,n_2)=1$ the factorizations of $n_1$ and $n_2$ involve disjoint sets of
+prime powers, so (1.3) for $n_1$, $n_2$, $n_1n_2$ gives (1.1); $f(1)=1$ rules out $f\equiv0$.
+($\Rightarrow$) Pick $n$ with $f(n)\ne0$; (1.1) with $(n_1,n_2)=(n,1)$ gives $f(n)=f(1)f(n)$, so
+$f(1)=1$ (the book cites (1.3) here; see the text notes). For $n=\prod_{i=1}^kp_i^{\alpha_i}$,
+``shave off'' prime powers one at a time:
+$f(n)=f(p_1^{\alpha_1}\cdots p_{k-1}^{\alpha_{k-1}})f(p_k^{\alpha_k})=\dots=\prod_if(p_i^{\alpha_i})$.
+Completely multiplicative: $f(p^m)=f(p^{m-1})f(p)=\dots=f(p)^m$. Conversely if $f$ is multiplicative
+with $f(p^m)=f(p)^m$, then $f(n)=\prod_{i=1}^rf(p_i)$ over the factorization of $n$ into single,
+not necessarily distinct, primes; the factorization of $n_1n_2$ is the concatenation of those of
+$n_1$ and $n_2$, so $f(n_1n_2)=f(n_1)f(n_2)$ for all pairs \gapref{gap:thm11}.
+\end{outline}
+
+\begin{result}{Theorem 1.2 (products and quotients; p.~22)}
+If $f$ and $g$ are multiplicative, then (i) the pointwise product $fg$ is multiplicative, and
+(ii) if $g(n)\ne0$ for all $n$, the pointwise quotient $f/g$ is multiplicative.
+\end{result}
+``Immediate from the definition'' \gapref{gap:thm12}. Analogously, an additive $f$ satisfies
+$f(1)=0$ and $f(n)=\sum_{p^m\ppexact n}f(p^m)$, and sums and differences of additive functions
+are additive \gapref{gap:additive}.
+
+\begin{defn}{Tables 1.1 and 1.2 (pp.~23--24)}
+Multiplicative functions, with the value at $p^m$ ($m\ge1$) and the identities proved later:
+\begin{itemize}
+\item $e$: $e(p^m)=0$; unit for the Dirichlet product, $e*f=f*e=f$ (Theorem~1.8).
+\item $\id$: $\id(p^m)=p^m$.
+\item $s$, the characteristic function of the squares: $s(p^m)=1$ if $m$ is even, $0$ if $m$ is
+odd.
+\item $\mu^2$: $\mu^2(p)=1$, $\mu^2(p^m)=0$ for $m\ge2$.
+\item $\mu$: $\mu(p)=-1$, $\mu(p^m)=0$ for $m\ge2$; $\sum_{d\mid n}\mu(d)=0$ for $n\ge2$, i.e.\
+$\mu*\one=e$ (Theorem~1.3).
+\item $\lambda$: $\lambda(p^m)=(-1)^m$; $\sum_{d\mid n}\lambda(d)=s(n)$, i.e.\ $\lambda*\one=s$
+(\S1.7, Application~II).
+\item $\varphi$: $\varphi(p^m)=p^m(1-1/p)$; $\sum_{d\mid n}\varphi(d)=n$, i.e.\ $\varphi*\one=\id$
+(Theorem~1.5).
+\item $d$: $d(p^m)=m+1$; $d=\one*\one$ (Theorem~1.7, \S1.7).
+\item $\sigma$: $\sigma(p^m)=(p^{m+1}-1)/(p-1)$; $\sigma=\one*\id$ (Theorem~1.7, \S1.7).
+\end{itemize}
+Other functions: $\omega$ ($\omega(p^m)=1$) is additive; $\Omega$ ($\Omega(p^m)=m$) and $\log$ are
+completely additive; $\Lambda$ ($\Lambda(p^m)=\log p$) is neither additive nor multiplicative, and
+$\log=\Lambda*\one$ (Theorem~1.6).
+\end{defn}
+The multiplicativity and additivity claims that are ``obvious from the definition'' are
+\gapref{gap:tables}.
+
+\subsection*{Problems for Section 1.2}
+
+\begin{gap}[Theorem 1.1 in detail]\label{gap:thm11}
+\begin{enumerate}[(a)]
+\item Write the ``shaving off'' step as an induction on $k=\omega(n)$: at each stage say why
+$p_1^{\alpha_1}\cdots p_{j-1}^{\alpha_{j-1}}$ and $p_j^{\alpha_j}$ are coprime.
+\item In the ($\Leftarrow$) direction, say exactly where uniqueness of factorization is used.
+\item Show that if $f$ satisfies (1.1) and $f\equiv0$ is \emph{not} excluded, then either
+$f\equiv0$ or $f(1)=1$. Give a function with $f(1)=0$ satisfying (1.1) (so the condition
+$f\not\equiv0$ in the definition is what forces $f(1)=1$).
+\item Prove the last step (completely multiplicative) carefully: if $f$ is multiplicative and
+$f(p^m)=f(p)^m$, show $f(n)=\prod_pf(p)^{v_p(n)}$, where $v_p(n)$ is the exponent of $p$ in $n$,
+and use $v_p(n_1n_2)=v_p(n_1)+v_p(n_2)$.
+\item Is ``$f(1)=1$ and $f(p^m)=f(p)^m$'' alone enough for complete multiplicativity? (Give a
+counterexample.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.2]\label{gap:thm12}
+\begin{enumerate}[(a)]
+\item Prove Theorem~1.2. Where is $g(n)\ne0$ for all $n$ needed, and why is $fg\not\equiv0$?
+\item Show that if $f$ and $g$ are multiplicative then $f+g$ is never multiplicative.
+\item Show that if $f$ is multiplicative and $f(n)\ne0$ for all $n$, then $1/f$ is
+multiplicative, and that $\abs f$ and $\bar f$ are multiplicative.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Additive functions]\label{gap:additive}
+\begin{enumerate}[(a)]
+\item Show that an additive $f$ has $f(1)=0$ and $f(n)=\sum_{p^m\ppexact n}f(p^m)$, and that $f$
+is completely additive iff in addition $f(p^m)=mf(p)$.
+\item Show that sums, differences and scalar multiples of additive functions are additive.
+\item Show that $f$ is additive iff $z^f$ is multiplicative for every $z\ne0$ (here
+$z^{f}(n)=z^{f(n)}$, with $f$ integer-valued so this is defined). Deduce that $2^{\omega}$ is
+multiplicative and $\mu=\mu^2(-1)^{\omega}$ is a product of two multiplicative functions.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The entries of Tables 1.1 and 1.2]\label{gap:tables}
+\begin{enumerate}[(a)]
+\item Show that $e$, $\id$, $s$, $\mu^2$, $\mu$ and $\lambda$ are multiplicative and compute their
+values at prime powers. Which are completely multiplicative?
+\item Show that $\omega$ is additive and $\Omega$, $\log$ completely additive.
+\item Show that $\Lambda$ is neither additive nor multiplicative.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Size of multiplicative functions; = \bex{1.11}]\label{gap:limit}
+Let $f$ be multiplicative with $f(p^m)\to0$ as $p^m\to\infty$ (i.e.\ for every $\varepsilon>0$
+there is $N$ with $\abs{f(p^m)}<\varepsilon$ for all prime powers $p^m>N$). Show that
+$f(n)\to0$ as $n\to\infty$. (Hint: only finitely many prime powers have $\abs{f(p^m)}>1$; let
+$C$ be the product of $\max\{1,\abs{f(q)}\}$ over all prime powers $q$. If every $p^m\ppexact n$
+is $\le N$, then $n$ is bounded in terms of $N$.)
+\end{gap}
+
+\begin{gap}[Periodic completely multiplicative functions; = \bex{1.12}]\label{gap:periodic}
+$f$ is \emph{periodic} with period $k\in\N$ if $f(n+k)=f(n)$ for all $n\in\N$. Show that if $f$
+is completely multiplicative and periodic, every value of $f$ is $0$ or a root of unity. (Hint:
+by pigeonhole there are $a\ge1$, $r\ge1$ with $p^{a+r}\equiv p^a\pmod k$; apply $f$. Then use
+Theorem~1.1.) Give an example that takes the value $0$ and one whose values are all roots of
+unity.
+\end{gap}
+
+%======================================================================
+\section{The M\"obius function (pp.~24--27)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:mu60}
+List the divisors $d$ of $60$ with $\mu(d)\ne0$, with their values $\mu(d)$, and check
+$\sum_{d\mid60}\mu(d)=0$.
+\end{warmup}
+\begin{warmup}\label{wu:coprime100}
+Count the $n\le100$ with $(n,30)=1$ using $\sum_{d\mid30}\mu(d)\fl{100/d}$, and check the answer
+another way.
+\end{warmup}
+\begin{warmup}\label{wu:musum}
+Compute $\sum_{n\le10}\mu(n)/n$ exactly, and $M(10)=\sum_{n\le10}\mu(n)$. Compare with the
+bounds $1$ and $\sqrt{10}$.
+\end{warmup}
+\begin{warmup}\label{wu:c6}
+Compute $c_6(1)$ and $c_5(1)$ from the definition and compare with $\mu(6)$ and $\mu(5)$.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 1.3 (M\"obius identity; p.~24)}
+For all $n\in\N$, $\sum_{d\mid n}\mu(d)=e(n)$: the sum is $1$ for $n=1$ and $0$ for $n\ge2$.
+\end{result}
+\begin{outline}
+$n=1$: the sum is $\mu(1)=1$. For $n=\prod_{i=1}^kp_i^{\alpha_i}$, $k\ge1$: only squarefree
+divisors contribute, and these are $d=\prod_{i\in I}p_i$, $I\subseteq\{1,\dots,k\}$, with
+$\mu(d)=(-1)^{\abs I}$. There are $\binom kr$ subsets with $\abs I=r$, so
+$\sum_{d\mid n}\mu(d)=\sum_{r=0}^k\binom kr(-1)^r=(1-1)^k=0$ since $k\ge1$
+\gapref{gap:thm13}. Two more proofs come in \S1.7.
+\end{outline}
+
+\emph{Motivation (p.~25).} The definition $\mu(n)=0$ for non-squarefree $n$ is what makes
+Theorem~1.3 true; the more natural-looking $\lambda$ does not satisfy it
+(Problem~\ref{gap:thm13}(c)).
+
+\begin{defn}{Application: sums with a coprimality condition (pp.~25--26)}
+Since $\sum_{d\mid(n,k)}\mu(d)$ is the indicator of $(n,k)=1$, and $d\mid(n,k)$ iff $d\mid n$ and
+$d\mid k$,
+\[
+\sum_{(n,k)=1}f(n)=\sum_nf(n)\sum_{d\mid(n,k)}\mu(d)=\sum_{d\mid k}\mu(d)\sum_{d\mid n}f(n)
+=\sum_{d\mid k}\mu(d)\sum_mf(dm),
+\]
+``of course'' provided the series converge \gapref{gap:coprimality}. (The book prints $\mu(n)$
+for $\mu(d)$ in the first line; see the text notes.)
+\end{defn}
+
+\begin{defn}{Examples (p.~26)}
+(1) \emph{Euler phi function}:
+\[
+\varphi(n)=\sum_{m\le n}\sum_{d\mid(m,n)}\mu(d)=\sum_{d\mid n}\mu(d)\sum_{m\le n,\,d\mid m}1
+=\sum_{d\mid n}\mu(d)\,\frac nd.
+\]
+(2) \emph{Ramanujan sums}: ``one can show'' $c_q(n)=\sum_{d\mid(q,n)}d\mu(q/d)$; at $n=1$,
+$c_q(1)=\mu(q)$, so the primitive $q$-th roots of unity sum to $\mu(q)$
+\gapref{gap:ramanujan}.
+\end{defn}
+
+\begin{result}{Theorem 1.4 (p.~26)}
+For every real $x\ge1$,
+\begin{equation}\tag{1.4}
+\Bigl\lvert\sum_{n\le x}\frac{\mu(n)}n\Bigr\rvert\le1.
+\end{equation}
+\end{result}
+\begin{outline}
+Without loss of generality $x=N\in\N$. Evaluate $S(N)=\sum_{n\le N}e(n)$ in two ways. Directly,
+$S(N)=1$. Writing $e(n)=\sum_{d\mid n}\mu(d)$ and interchanging,
+$S(N)=\sum_{d\le N}\mu(d)\fl{N/d}$. For $d\le N-1$, $\abs{\fl{N/d}-N/d}\le1$; for $d=N$ the two
+agree. So
+\[
+\Bigl\lvert S(N)-N\sum_{d\le N}\frac{\mu(d)}d\Bigr\rvert\le\sum_{d\le N-1}\abs{\mu(d)}\le N-1,
+\]
+and $N\abs{\sum_{d\le N}\mu(d)/d}\le(N-1)+\abs{S(N)}=N$ \gapref{gap:thm14}.
+\end{outline}
+
+\emph{Remarks (p.~27).} The unweighted sums $M(x)=\sum_{n\le x}\mu(n)$ are much harder. The PNT,
+$\pi(x)\sim x/\log x$, is ``equivalent'' to $\lim_{x\to\infty}M(x)/x=0$ (Chapter~3 of the notes).
+\emph{Mertens' conjecture} $\abs{M(x)}\le\sqrt x$ for all $x\ge1$ was disproved by Odlyzko and te
+Riele (1985), who showed $M(x)>1.06\sqrt x$ for infinitely many $x$; whether $\abs{M(x)}/\sqrt x$
+is unbounded is open.
+
+\subsection*{Problems for Section 1.3}
+
+\begin{gap}[Theorem 1.3 in detail, and two variants]\label{gap:thm13}
+\begin{enumerate}[(a)]
+\item Show that $I\mapsto\prod_{i\in I}p_i$ is a bijection from subsets of $\{1,\dots,k\}$ onto
+the squarefree divisors of $n$, and that $\mu(\prod_{i\in I}p_i)=(-1)^{\abs I}$. Where is
+$k\ge1$ used?
+\item \emph{(Beyond the book.)} Show that for multiplicative $f$,
+$\sum_{d\mid n}\mu(d)f(d)=\prod_{p\mid n}(1-f(p))$. Recover Theorem~1.3 ($f=\one$) and
+$\varphi(n)/n=\prod_{p\mid n}(1-1/p)$ ($f=1/\id$) from Example~(1).
+\item Compute $\sum_{d\mid n}\lambda(d)$ for $n=p$, $p^2$, $p^3$, $pq$. So $\lambda$ does not
+satisfy Theorem~1.3.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The coprimality trick, made rigorous]\label{gap:coprimality}
+\begin{enumerate}[(a)]
+\item Justify the interchange of summation in the Application when $\sum_n\abs{f(n)}<\infty$, and
+when $f$ has finite support. (Write the double sum over pairs $(d,n)$ with $d\mid k$, $d\mid n$.)
+\item Redo Example~(1) step by step, saying which $f$ is used: $f(m)=1$ for $m\le n$ and $0$
+otherwise.
+\item \emph{(Beyond the book.)} For $x\ge1$ and $k\in\N$ let
+$\Phi(x,k)=\#\{n\le x:(n,k)=1\}$. Show $\Phi(x,k)=\sum_{d\mid k}\mu(d)\fl{x/d}$ and
+$\abs{\Phi(x,k)-x\varphi(k)/k}\le2^{\omega(k)}$.
+\item \emph{(Beyond the book.)} Show $\sum_{n\le N,(n,k)=1}n=\sum_{d\mid k}\mu(d)\,d\,
+\frac{M_d(M_d+1)}2$ with $M_d=\fl{N/d}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Ramanujan sums]\label{gap:ramanujan}
+\begin{enumerate}[(a)]
+\item Prove $c_q(n)=\sum_{d\mid(q,n)}d\mu(q/d)$: insert $\sum_{d\mid(a,q)}\mu(d)$, write $a=db$
+with $1\le b\le q/d$, and use the geometric-sum fact from the standing assumptions.
+\item Deduce $c_q(1)=\mu(q)$, that $c_q(n)\in\Z$, and that $c_q(n)=\varphi(q)$ when $q\mid n$
+(compare Problem~\ref{gap:ramanujanbasic}).
+\item \emph{(Beyond the book; uses \S1.7.)} For fixed $n$, show that $q\mapsto c_q(n)$ is
+multiplicative. (Write it as a Dirichlet product of $\mu$ with the multiplicative function
+$d\mapsto d\cdot[d\mid n]$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.4 in detail]\label{gap:thm14}
+\begin{enumerate}[(a)]
+\item Explain why it suffices to take $x=N\in\N$.
+\item Prove the interchange $\sum_{n\le N}\sum_{d\mid n}\mu(d)=\sum_{d\le N}\mu(d)\fl{N/d}$ by
+counting: $\fl{N/d}$ is the number of multiples of $d$ in $[1,N]$.
+\item Justify $\abs{\fl{N/d}-N/d}\le1$, and the last inequality, $\sum_{d\le N-1}\abs{\mu(d)}\le
+N-1$.
+\item \emph{(Beyond the book.)} Same method, with $\lambda*\one=s$ (Table~1.1): show
+$\sum_{d\le N}\lambda(d)\fl{N/d}=\fl{\sqrt N}$ and deduce
+$\abs{\sum_{n\le x}\lambda(n)/n}\le1+\fl x^{-1/2}$ for $x\ge1$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The Euler phi (totient) function (pp.~28--29)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:phivalues}
+Compute $\varphi(100)$, $\varphi(97)$, $\varphi(2^{10})$, $\varphi(210)$.
+\end{warmup}
+\begin{warmup}\label{wu:phisum}
+Check $\sum_{d\mid12}\varphi(d)=12$ term by term, and sort $\{1,\dots,12\}$ into the sets $A_d$
+of the proof of Theorem~1.5(i).
+\end{warmup}
+\begin{warmup}\label{wu:phiinverse}
+Find all $n$ with $\varphi(n)=4$, and all $n$ with $\varphi(n)=6$.
+\end{warmup}
+\begin{warmup}\label{wu:sumcoprime}
+Compute $\sum_{1\le k\le11,(k,12)=1}k$ and compare with $\frac{12}2\varphi(12)$.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 1.5 (p.~28)}
+(i) $\sum_{d\mid n}\varphi(d)=n$ for all $n$. (ii) $\varphi(n)=\sum_{d\mid n}\mu(d)\,n/d$.
+(iii) $\varphi$ is multiplicative. (iv) $\varphi(n)=\prod_{p^m\ppexact n}(p^m-p^{m-1})
+=n\prod_{p\mid n}(1-1/p)$.
+\end{result}
+\begin{outline}
+(i) Split $A=\{1,\dots,n\}$ into the disjoint sets $A_d=\{m\in A:(m,n)=d\}$, $d\mid n$. Writing
+$m=dm'$, $A_d=\{dm':1\le m'\le n/d,\ (m',n/d)=1\}$, so $\abs{A_d}=\varphi(n/d)$ and
+$n=\sum_{d\mid n}\varphi(n/d)$; as $d$ runs over the divisors of $n$ so does $n/d$
+\gapref{gap:thm15}. (ii) is Example~(1) of \S1.3, or follows from (i) by M\"obius inversion
+(\S1.7). (iii) is deferred to \S1.7 (Application~III). (iv) follows from (iii) and
+$\varphi(p^m)=p^m-p^{m-1}$: an integer is coprime to $p^m$ iff it is not a multiple of $p$, and
+$p^{m-1}$ of $1,\dots,p^m$ are multiples of $p$.
+\end{outline}
+
+\emph{Carmichael's conjecture (pp.~28--29).} ``It is easy to see'' that not every $m\in\N$ is a
+value of $\varphi$; e.g.\ $\varphi(n)$ is never an odd prime \gapref{gap:phivalues}. Carmichael
+conjectured that $\#\varphi^{-1}(m)\ne1$ for every $m$; it is still open (verified for
+$m<10^{10^{10}}$). Ford proved Sierpi\'nski's conjecture: for every $k\ge2$ there are infinitely
+many $m$ with $\#\varphi^{-1}(m)=k$.
+
+\subsection*{Problems for Section 1.4}
+
+\begin{gap}[Theorem 1.5 in detail]\label{gap:thm15}
+\begin{enumerate}[(a)]
+\item Show that for $d\mid n$, $(m,n)=d$ iff $m=dm'$ with $(m',n/d)=1$. Deduce
+$\abs{A_d}=\varphi(n/d)$ and that the $A_d$ partition $A$.
+\item Show that $d\mapsto n/d$ is a bijection of the divisors of $n$, so
+$\sum_{d\mid n}F(n/d)=\sum_{d\mid n}F(d)$ for any $F$.
+\item Prove $\varphi(p^m)=p^m-p^{m-1}$ and derive both products in (iv) from (iii).
+\item \emph{(Beyond the book.)} Give a group-theoretic proof of (i): the cyclic group $\Z/n\Z$
+has exactly one subgroup of each order $d\mid n$, and it is cyclic with $\varphi(d)$ generators.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Values of $\varphi$]\label{gap:phivalues}
+\begin{enumerate}[(a)]
+\item Show $\varphi(n)$ is even for $n\ge3$. Deduce that $\varphi(n)$ is never an odd prime and
+never an odd number $>1$.
+\item Show $\varphi(n)\ge\sqrt{n/2}$ for all $n$, so $\varphi^{-1}(m)$ is finite for every $m$.
+(Use (iv): $p^m-p^{m-1}\ge\sqrt{p^m}$ unless $p^m=2$.)
+\item Show that $\varphi(n)=n/2$ iff $n$ is a power of $2$ ($n\ge2$), and find all $n$ with
+$\varphi(n)=n/3$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The sum of the reduced residues; = \bex{1.5}]\label{gap:sumcoprime}
+Show that for every $n\ge2$, $\sum_{1\le k\le n-1,(k,n)=1}k=\frac n2\varphi(n)$. (Pair $k$ with
+$n-k$.)
+\end{gap}
+
+\begin{gap}[Record lows of $\varphi(n)/n$; = \bex{1.10}]\label{gap:records}
+Let $f(n)=\varphi(n)/n$ and let $n_1=1$ and, for $k\ge2$, $n_k$ be the smallest integer
+$>n_{k-1}$ with $f(n_k)<f(n)$ for all $n<n_k$. (The first values $1,\frac12,\frac23,\frac12,
+\frac45,\frac13,\dots$ give $n_1=1$, $n_2=2$, $n_3=6$.) Find, with proof, a formula for $n_k$ and
+$f(n_k)$. (Hint: $f(n)$ depends only on the set of primes dividing $n$. If $n$ has $r$ distinct
+prime factors then $n\ge p_1\cdots p_r$, where $p_i$ is the $i$-th prime.)
+\end{gap}
+
+%======================================================================
+\section{The von Mangoldt function (pp.~29--30)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:lambdavalues}
+List $\Lambda(n)$ for $1\le n\le12$ and check $\sum_{d\mid12}\Lambda(d)=\log12$.
+\end{warmup}
+\begin{warmup}\label{wu:psi10}
+Compute $\psi(10)=\sum_{n\le10}\Lambda(n)$ as the logarithm of an integer. Which integer?
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 1.6 (p.~29)}
+$\sum_{d\mid n}\Lambda(d)=\log n$ for all $n\in\N$; i.e.\ $\Lambda*\one=\log$.
+\end{result}
+\begin{outline}
+$n=1$: $\Lambda(1)=0=\log1$. For $n\ge2$, $\sum_{d\mid n}\Lambda(d)=\sum_{p^m\mid n}\log p$. For
+each $p^\alpha\ppexact n$ the prime powers $p,p^2,\dots,p^\alpha$ each contribute $\log p$, in
+total $\log p^\alpha$; summing over $p^\alpha\ppexact n$ gives
+$\log\prod_{p^\alpha\ppexact n}p^\alpha=\log n$ \gapref{gap:thm16}.
+\end{outline}
+
+\emph{Motivation (pp.~29--30).} $\sum_{n\le x}\Lambda(n)$ counts prime powers $p^m\le x$ with
+weight $\log p$. ``It is not hard to show'' that the $p^m$ with $m\ge2$ contribute little
+\gapref{gap:thm16}(c), and the PNT is equivalent to $\lim_{x\to\infty}\frac1x\sum_{n\le x}
+\Lambda(n)=1$ (Chapter~3 of the notes). Most proofs of the PNT prove this form first, because
+identities like Theorem~1.6 make $\Lambda$ easier to handle than the indicator of the primes.
+
+\subsection*{Problems for Section 1.5}
+
+\begin{gap}[Theorem 1.6 and the size of the prime-power terms]\label{gap:thm16}
+\begin{enumerate}[(a)]
+\item Write out the regrouping in the proof: show
+$\sum_{p^m\mid n}\log p=\sum_{p^\alpha\ppexact n}\alpha\log p$.
+\item \emph{(Beyond the book.)} Show $\psi(N)=\sum_{n\le N}\Lambda(n)=\log\operatorname{lcm}(1,2,
+\dots,N)$.
+\item \emph{(Beyond the book.)} Make ``the higher prime powers contribute little'' precise: show
+$\sum_{p^m\le x,\,m\ge2}\log p\le\sqrt x\,(\log x)^2/\log2$ for $x\ge2$. (For each $m$ with
+$2\le m\le\log x/\log2$, the primes involved are $\le\sqrt x$.)
+\item Show that $\Lambda$ is the only function $f$ with $f*\one=\log$. (Uniqueness of Dirichlet
+inverses, Theorem~1.8(iv), or induction on $n$ directly.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The divisor and sum-of-divisors functions (pp.~30--31)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:d720}
+Compute $d(720)$ and $\sigma(720)$.
+\end{warmup}
+\begin{warmup}\label{wu:perfect}
+Check that $28$ and $496$ are perfect using multiplicativity of $\sigma$.
+\end{warmup}
+\begin{warmup}\label{wu:pairs12}
+List the pairs $(d_1,d_2)$ with $d_1\mid4$, $d_2\mid3$ and the divisor $d_1d_2$ of $12$ each one
+gives.
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 1.7 (p.~30)}
+$d$ and $\sigma$ are multiplicative, with $d(p^m)=m+1$ and $\sigma(p^m)=\dfrac{p^{m+1}-1}{p-1}$.
+\end{result}
+\begin{outline}
+Let $(n_1,n_2)=1$. If $d_1\mid n_1$ and $d_2\mid n_2$ then $d_1d_2\mid n_1n_2$. Conversely, ``by
+the coprimality condition and the fundamental theorem of arithmetic'', every $d\mid n_1n_2$
+factors uniquely as $d=d_1d_2$ with $d_1\mid n_1$, $d_2\mid n_2$. So the divisors of $n_1n_2$
+correspond one-to-one to the pairs $(d_1,d_2)$, giving $d(n_1n_2)=d(n_1)d(n_2)$; $\sigma$ ``in the
+same way'' \gapref{gap:thm17}. The divisors of $p^m$ are $1,p,\dots,p^m$; count them and sum the
+geometric series. Second proofs come in \S1.7.
+\end{outline}
+
+\emph{Perfect numbers (pp.~30--31).} $n$ is \emph{perfect} if it is the sum of its proper
+divisors, i.e.\ $\sigma(n)=2n$; e.g.\ $6=1+2+3$. Whether there are infinitely many is open.
+
+\begin{result}{Theorem (Euler; p.~31)}
+An even $n$ is perfect iff $n=2^{p-1}(2^p-1)$ with $p$ and $2^p-1$ both prime.
+\end{result}
+``Not hard to prove, using the multiplicativity of $\sigma$'' \gapref{gap:euler}. Whether there
+are infinitely many \emph{Mersenne primes} $2^p-1$ is open, and no odd perfect number is known.
+
+\subsection*{Problems for Section 1.6}
+
+\begin{gap}[Theorem 1.7 in detail]\label{gap:thm17}
+Let $(n_1,n_2)=1$.
+\begin{enumerate}[(a)]
+\item Show that $d\mapsto((d,n_1),(d,n_2))$ and $(d_1,d_2)\mapsto d_1d_2$ are inverse bijections
+between the divisors of $n_1n_2$ and the pairs $(d_1,d_2)$ with $d_1\mid n_1$, $d_2\mid n_2$. (Use
+the facts in the standing assumptions, or compare exponents prime by prime.)
+\item Show that in such a pair $(d_1,d_2)=1$ and $(n_1/d_1,n_2/d_2)=1$. (Used again in
+Theorem~1.10.)
+\item Prove that $\sigma$, and more generally $\sigma_\alpha$, is multiplicative, and compute
+$\sigma_\alpha(p^m)$.
+\item Show that $d(n)$ is odd iff $n$ is a square, and that $\prod_{d\mid n}d=n^{d(n)/2}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Euler's theorem on even perfect numbers]\label{gap:euler}
+\begin{enumerate}[(a)]
+\item Show that if $2^p-1$ is prime then $n=2^{p-1}(2^p-1)$ is perfect.
+\item Show that if $2^k-1$ is prime then $k$ is prime.
+\item Conversely, let $n=2^km$ with $k\ge1$, $m$ odd, and $\sigma(n)=2n$. Show
+$(2^{k+1}-1)\sigma(m)=2^{k+1}m$, so $m=(2^{k+1}-1)M$ and $\sigma(m)=m+M$. Since $m$ and $M$ are
+distinct divisors of $m$, deduce $M=1$ and $m$ prime. Finish the proof.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Unitary divisors; = \bex{1.2}]\label{gap:unitary}
+The \emph{unitary divisor function} is $d^*(n)=\#\{(a,b)\in\N^2:ab=n,\ (a,b)=1\}$. Show that $d^*$
+is multiplicative and find its values at prime powers. Express $d^*$ in terms of $\omega$.
+\end{gap}
+
+\begin{gap}[Pairs with a given lcm; = \bex{1.7}]\label{gap:lcm}
+Let $f(n)=\#\{(n_1,n_2)\in\N^2:[n_1,n_2]=n\}$. Show that $f$ is multiplicative and evaluate it at
+prime powers. Which familiar function, evaluated at a function of $n$, is $f(n)$?
+\end{gap}
+
+%======================================================================
+\section{The Dirichlet product of arithmetic functions (pp.~31--38)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:convolve}
+Compute $(\one*\one)(12)$, $(\id*\id)(6)$, and $(\mu*\mu)(p^m)$ for $m=1,2,3$. What is
+$(\mu*\mu)(12)$?
+\end{warmup}
+\begin{warmup}\label{wu:invid}
+Find the Dirichlet inverse of $\id$ and list its values for $n=1,\dots,6$.
+\end{warmup}
+\begin{warmup}\label{wu:recursion}
+Let $f(1)=2$ and $f(n)=1$ for $n\ge2$. Use (1.5) to compute $f^{-1}(n)$ for $n=1,2,3,4$.
+\end{warmup}
+\begin{warmup}\label{wu:simplify}
+Simplify $\mu*d$, $\varphi*d$ and $\mu*\sigma$ using the identities of Examples (1)--(6).
+\end{warmup}
+\begin{warmup}\label{wu:lambda12}
+Compute $\sum_{d\mid12}\lambda(d)$ and $\sum_{d\mid36}\lambda(d)$ directly.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (Dirichlet product; p.~31)}
+The \emph{Dirichlet product} (or \emph{convolution}) of arithmetic functions $f$ and $g$ is
+\[
+(f*g)(n)=\sum_{d\mid n}f(d)g(n/d)=\sum_{ab=n}f(a)g(b),
+\]
+the second sum over pairs $(a,b)\in\N^2$ with $ab=n$. In particular $(f*g)(1)=f(1)g(1)$,
+$(f*g)(p)=f(1)g(p)+f(p)g(1)$, and $(f*g)(p^m)=\sum_{k=0}^mf(p^k)g(p^{m-k})$
+\gapref{gap:dirichletbasics}.
+\end{defn}
+Pointwise addition and multiplication have neutral elements $0$ and $\one$ and inverses $-f$ and
+$1/f$; the Dirichlet product is the operation that matters.
+
+\begin{defn}{Examples (p.~32)}
+(1) $d=\one*\one$. (2) $\sigma=\id*\one$. (3) $\mu*\one=e$ (Theorem~1.3). (4) $\mu*\id=\varphi$
+(\S1.3, Example~(1)). (5) $\varphi*\one=\id$ (Theorem~1.5(i)). (6) $\Lambda*\one=\log$
+(Theorem~1.6).
+\end{defn}
+
+\begin{result}{Theorem 1.8 (properties of the Dirichlet product; p.~32)}
+(i) $f*e=e*f=f$ for all $f$. (ii) $f*g=g*f$. (iii) $(f*g)*h=f*(g*h)$. (iv) If $f(1)\ne0$, then $f$
+has a unique \emph{Dirichlet inverse}: a unique $g$ with $f*g=e$, written $f^{-1}$.
+\end{result}
+\begin{outline}
+(i) is immediate. (ii) is immediate from the symmetric form. (iii) Applying the symmetric form
+twice,
+\[
+((f*g)*h)(n)=\sum_{dc=n}\sum_{ab=d}f(a)g(b)h(c)=\sum_{abc=n}f(a)g(b)h(c),
+\]
+over triples with $abc=n$. Replacing $(f,g,h)$ by $(g,h,f)$ gives the same triple sum, so
+$(f*g)*h=(g*h)*f=f*(g*h)$ \gapref{gap:thm18}. (iv) $f*g=e$ is the system
+\[
+(A_1)\quad f(1)g(1)=1,\qquad (A_n)\quad\sum_{d\mid n}g(d)f(n/d)=0\quad(n\ge2).
+\]
+$(A_1)$ forces $g(1)=1/f(1)$. If $g(1),\dots,g(n-1)$ are uniquely determined by
+$(A_1)$--$(A_{n-1})$, then, as $f(1)\ne0$, $(A_n)$ is equivalent to
+\begin{equation}\tag{1.5}
+g(n)=-\frac1{f(1)}\sum_{d\mid n,\,d<n}g(d)f(n/d),
+\end{equation}
+whose right side involves only $g(d)$ with $d<n$. Induction finishes the proof.
+\end{outline}
+
+\begin{defn}{Examples (pp.~33--34)}
+(1) $\mu*\one=e$, so $\mu=\one^{-1}$. (2) Convolving $\varphi=\mu*\id$ with $\one$:
+$\varphi*\one=\one*\mu*\id=e*\id=\id$, which is Theorem~1.5(i) again.
+\end{defn}
+
+\begin{result}{Theorem 1.9 (M\"obius inversion formula; p.~34)}
+If $g(n)=\sum_{d\mid n}f(d)$ for all $n$, then $f(n)=\sum_{d\mid n}g(d)\mu(n/d)$ for all $n$.
+\end{result}
+\begin{outline}
+The hypothesis is $g=f*\one$; then $g*\mu=f*(\one*\mu)=f*e=f$, using Theorem~1.8
+\gapref{gap:thm19}.
+\end{outline}
+
+\begin{result}{Theorem 1.10 (Dirichlet product and multiplicative functions; p.~34)}
+(i) If $f$ and $g$ are multiplicative, so is $f*g$. (ii) If $f$ is multiplicative, so is
+$f^{-1}$. (iii) If $f*g=h$ with $f$ and $h$ multiplicative, then $g$ is multiplicative. (iv)
+(Distributivity over pointwise multiplication.) If $h$ is completely multiplicative, then
+$h(f*g)=(hf)*(hg)$ for all $f,g$.
+\end{result}
+\emph{Remarks (p.~34).} (i) A Dirichlet product of completely multiplicative functions need not
+be completely multiplicative: $d=\one*\one$. Likewise $f^{-1}$ for completely multiplicative $f$
+is multiplicative but in general not completely so. (ii) A multiplicative $f$ has $f(1)=1$, so it
+has a Dirichlet inverse. (iii) (iv) needs $h$ completely multiplicative; ``one can show'' that
+conversely, a non-zero $h$ satisfying (iv) for all $f,g$ is completely multiplicative
+\gapref{gap:thm110remarks}.
+\begin{outline}
+(i) Let $h=f*g$ and $(n_1,n_2)=1$. Each $d\mid n_1n_2$ factors uniquely as $d=d_1d_2$ with
+$d_1\mid n_1$, $d_2\mid n_2$ (proof of Theorem~1.7), so
+\[
+h(n_1n_2)=\sum_{d_1\mid n_1}\sum_{d_2\mid n_2}f(d_1d_2)\,g\Bigl(\frac{n_1n_2}{d_1d_2}\Bigr).
+\]
+Since $(d_1,d_2)=1$ and $(n_1/d_1,n_2/d_2)=1$, multiplicativity gives
+\[
+h(n_1n_2)=\sum_{d_1\mid n_1}\sum_{d_2\mid n_2}f(d_1)g(n_1/d_1)f(d_2)g(n_2/d_2)=h(n_1)h(n_2)
+\]
+(the book prints $g(n/d_1)$; see the text notes) \gapref{gap:thm110i}.\par
+(ii) Let $g=f^{-1}$. Prove $g(n_1n_2)=g(n_1)g(n_2)$ for $(n_1,n_2)=1$ (1.6) by induction on
+$n=n_1n_2$. $n=1$ is trivial. For $n\ge2$, assume (1.6) for all coprime pairs with product $<n$.
+By $(A_n)$, and multiplicativity of $f$ and (inductively) of $g$ at arguments $<n$,
+\begin{align*}
+0&=\sum_{d\mid n_1n_2}f(d)g(n_1n_2/d)
+=\sum_{d_1\mid n_1}\sum_{d_2\mid n_2}f(d_1)f(d_2)g(n_1/d_1)g(n_2/d_2)+\bigl(g(n_1n_2)-g(n_1)g(n_2)\bigr)\\
+&=(f*g)(n_1)(f*g)(n_2)+g(n_1n_2)-g(n_1)g(n_2)=e(n_1)e(n_2)+g(n_1n_2)-g(n_1)g(n_2),
+\end{align*}
+and $e(n_1)e(n_2)=0$ since $n_1n_2\ge2$ \gapref{gap:thm110ii}.\par
+(iii) $g=f^{-1}*h$, multiplicative by (ii) and (i). (iv) $h(n)=h(d)h(n/d)$ for $d\mid n$, so
+$h(n)\sum_{d\mid n}f(d)g(n/d)=\sum_{d\mid n}h(d)f(d)h(n/d)g(n/d)$.
+\end{outline}
+
+\begin{defn}{Application I: proving identities between multiplicative functions (p.~36)}
+If $f$, $g$, $h$ are multiplicative, then $f*g=h$ holds iff $(f*g)(p^m)=h(p^m)$ for every prime
+power, since $f*g$ is multiplicative (Theorem~1.10(i)) and a multiplicative function is determined
+by its values at prime powers (Theorem~1.1).
+\begin{enumerate}[(1)]
+\item $\mu*\one=e$: $(\mu*\one)(p^m)=\sum_{k=0}^m\mu(p^k)=1-1+0+\dots=0=e(p^m)$.
+\item $\sum_{d\mid n}\mu^2(d)/\varphi(d)=n/\varphi(n)$: this is $f*\one=g$ with $f=\mu^2/\varphi$,
+$g=\id/\varphi$, both multiplicative by Theorem~1.2. At $p^m$:
+$g(p^m)=p^m/(p^m-p^{m-1})=(1-1/p)^{-1}$ and $(f*\one)(p^m)=1+1/(p-1)=(1-1/p)^{-1}$.
+\item $\lambda^{-1}=\mu^2$: $f=\lambda^{-1}$ is multiplicative (Theorem~1.10(ii)), and
+$0=e(p^m)=\sum_{k=0}^mf(p^k)(-1)^{m-k}$ gives $f(p^m)=-\sum_{k=0}^{m-1}f(p^k)(-1)^{m-k}$,
+so $f(p)=1$ and ``by induction'' $f(p^m)=0$ for $m\ge2$ \gapref{gap:applications}.
+\end{enumerate}
+\end{defn}
+
+\begin{defn}{Application II: evaluating Dirichlet products (pp.~37--38)}
+Compute $f*g$ at prime powers and recognise the result.
+\begin{enumerate}[(1)]
+\item $(\lambda*\one)(p^m)=\sum_{k=0}^m(-1)^k$, which is $1$ for $m$ even and $0$ for $m$ odd:
+the values of $s$, which is ``easily seen'' to be multiplicative. So $\lambda*\one=s$.
+\item For fixed $k$, $f_k(n)=\sum_{d\mid n,(d,k)=1}\mu(d)$. Then $f_k=g_k*\one$ with
+$g_k(n)=\mu(n)$ if $(n,k)=1$ and $0$ otherwise; $g_k$ is ``easily seen'' to be multiplicative, so
+$f_k$ is. $g_k(p^m)=-1$ if $m=1$ and $p\nmid k$, else $0$; so $f_k(p^m)=0$ if $p\nmid k$ and $1$ if
+$p\mid k$. Hence $f_k$ is the indicator of $A_k=\{n:p\mid n\Rightarrow p\mid k\}$
+\gapref{gap:applications}.
+\end{enumerate}
+\end{defn}
+
+\begin{defn}{Application III: proving multiplicativity from an identity (p.~38)}
+If $f*g=h$ with $f$, $h$ multiplicative, $g$ is multiplicative (Theorem~1.10(iii)).
+(1) $\varphi*\one=\id$, so $\varphi$ is multiplicative: this is Theorem~1.5(iii). (2) $d=\one*\one$
+and $\sigma=\id*\one$ are multiplicative (Theorem~1.10(i)).
+\end{defn}
+
+\subsection*{Problems for Section 1.7}
+
+\begin{gap}[The definition]\label{gap:dirichletbasics}
+\begin{enumerate}[(a)]
+\item Show that $d\mapsto(d,n/d)$ is a bijection from the divisors of $n$ onto
+$\{(a,b)\in\N^2:ab=n\}$, so the two forms of $f*g$ agree.
+\item Derive the formulas for $(f*g)(1)$, $(f*g)(p)$ and $(f*g)(p^m)$.
+\item Verify Examples (1)--(6) from the definitions and the earlier theorems.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.8 in detail]\label{gap:thm18}
+\begin{enumerate}[(a)]
+\item Prove (i) and (ii).
+\item In (iii), show that $(c,(a,b))\mapsto(a,b,c)$ is a bijection from
+$\{(d,c,a,b):dc=n,\ ab=d\}$ onto $\{(a,b,c):abc=n\}$, which justifies the triple sum. Then say
+which instance of (ii) gives $(g*h)*f=f*(g*h)$.
+\item Show that the condition $f(1)\ne0$ in (iv) is also necessary.
+\item \emph{(Beyond the book.)} Show that arithmetic functions form a commutative ring under $+$
+and $*$, with unit $e$, whose units are the $f$ with $f(1)\ne0$. Show it has no zero divisors:
+if $f\ne0\ne g$, take the least $n$ with $f(n)\ne0$ and the least $m$ with $g(m)\ne0$ and compute
+$(f*g)(nm)$.
+\item Show $(f*g)^{-1}=f^{-1}*g^{-1}$ when $f(1)g(1)\ne0$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[M\"obius inversion, both ways]\label{gap:thm19}
+\begin{enumerate}[(a)]
+\item Say which parts of Theorem~1.8 are used in the proof of Theorem~1.9.
+\item Prove the converse: if $f=g*\mu$ then $g=f*\one$.
+\item Derive Theorem~1.5(ii) from Theorem~1.5(i) by inversion, and recover $\Lambda=\mu*\log$ from
+Theorem~1.6.
+\item \emph{(Beyond the book.)} Show that if $h$ is completely multiplicative, then
+$h^{-1}=\mu h$. (Use Theorem~1.10(iv) with $f=\mu$, $g=\one$.) Deduce $\id^{-1}=\mu\id$, and
+the general inversion: $g(n)=\sum_{d\mid n}h(n/d)f(d)$ for all $n$ iff
+$f(n)=\sum_{d\mid n}\mu(n/d)h(n/d)g(d)$ for all $n$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.10(i) in detail]\label{gap:thm110i}
+\begin{enumerate}[(a)]
+\item Rewrite the sum over $d\mid n_1n_2$ as a double sum using Problem~\ref{gap:thm17}(a).
+\item Use Problem~\ref{gap:thm17}(b) to split $f(d_1d_2)$ and $g(n_1n_2/(d_1d_2))$, and factor
+the double sum.
+\item Give a second proof of the multiplicativity of $d$ and $\sigma$ (Theorem~1.7) and of
+$\sigma_\alpha$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 1.10(ii) in detail]\label{gap:thm110ii}
+\begin{enumerate}[(a)]
+\item In the displayed computation, say which term of $\sum_{d\mid n_1n_2}f(d)g(n_1n_2/d)$ is not
+covered by the induction hypothesis, and why every other term
+$f(d_1d_2)g\bigl((n_1/d_1)(n_2/d_2)\bigr)$ equals $f(d_1)f(d_2)g(n_1/d_1)g(n_2/d_2)$.
+\item Explain why the result is $g(n_1n_2)-g(n_1)g(n_2)$ added to the full double sum.
+\item Prove (ii) a second way: let $G$ be the multiplicative function with
+$G(p^m)=f^{-1}(p^m)$; show $f*G=e$ at prime powers and use uniqueness of the inverse.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The remarks after Theorem 1.10]\label{gap:thm110remarks}
+\begin{enumerate}[(a)]
+\item Show that $d$ and $\mu=\one^{-1}$ are not completely multiplicative, although $\one$ is.
+\item Show by an example that (iv) fails for some $h$ that is multiplicative but not completely
+multiplicative.
+\item \emph{(Beyond the book.)} Prove the converse in Remark~(iii): if $h\not\equiv0$ and
+$h(f*g)=(hf)*(hg)$ for all $f,g$, then $h$ is completely multiplicative. (Take $f=\delta_a$,
+$g=\delta_b$, the indicators of $\{a\}$ and $\{b\}$, and compute $\delta_a*\delta_b$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Applications I and II in detail]\label{gap:applications}
+\begin{enumerate}[(a)]
+\item Carry out the induction in Application~I, Example~(3).
+\item Show $s$ is multiplicative, and that $g_k$ is multiplicative.
+\item Check $f_k(p^m)$ in Application~II, Example~(2) (the book prints $g(p^k)$; see the text
+notes).
+\item Give second proofs of Theorem~1.3 and of $\lambda^{-1}=\mu^2$: compute $\mu*\one$ at prime
+powers (Application~I) and, for the inverse, check $\lambda*\mu^2=e$ at prime powers.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A sum over square divisors; = \bex{1.1}]\label{gap:sqdiv}
+Evaluate $f(n)=\sum_{d^2\mid n}\mu(d)$ (the sum over $d\in\N$ with $d^2\mid n$) in terms of familiar
+arithmetic functions.
+\end{gap}
+
+\begin{gap}[A convolution identity for $1/\varphi$; = \bex{1.3}]\label{gap:invphi}
+Find an arithmetic function $f$ with $\dfrac1{\varphi(n)}=\sum_{d\mid n}\dfrac1d\,
+f\Bigl(\dfrac nd\Bigr)$ for all $n\in\N$. (Write the identity as a Dirichlet product and use
+Problem~\ref{gap:thm19}(d).)
+\end{gap}
+
+\begin{gap}[Restricted M\"obius sums; = \bex{1.4}]\label{gap:restricted}
+For fixed $k\in\N$, evaluate, or express in terms of familiar functions:
+\begin{enumerate}[(i)]
+\item $g_k(n)=\sum_{d\mid n,\,(d,k)=1}\mu(d)$ (this is $f_k$ of Application~II, Example~(2); do
+it without looking);
+\item $h_k(n)=\sum_{d\mid n,\,k\mid d}\mu(d)$. (Write $d=ke$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\mu\log$; = \bex{1.6}]\label{gap:mulog}
+Let $f(n)=\sum_{d\mid n}\mu(d)\log d$. Find a simple expression for $f(n)$ in terms of familiar
+arithmetic functions. (Start from $\log(n/d)=\log n-\log d$ and Theorem~1.9.)
+\end{gap}
+
+\begin{gap}[When is $f^{-1}$ completely multiplicative?; = \bex{1.8}]\label{gap:inversecm}
+Let $f$ be multiplicative. Show that $f^{-1}$ is completely multiplicative iff $f(p^m)=0$ for all
+prime powers with $m\ge2$, i.e.\ iff $f$ is supported on the squarefree numbers. (Use
+Problem~\ref{gap:thm19}(d) for one direction; for the other, compute $(f*h)(p^m)$ for the
+completely multiplicative $h$ with $h(p)=-f(p)$.)
+\end{gap}
+
+\begin{gap}[Dirichlet square roots of $\one$; = \bex{1.9}]\label{gap:sqrt}
+A \emph{Dirichlet square root} of $f$ is a $g$ with $g*g=f$. Prove by elementary techniques that
+$\one$ has exactly two Dirichlet square roots, $\pm g$ with $g$ multiplicative, and find
+$g(p^m)$. (Hints: $g(1)^2=1$; given $g(1)$, the values $g(n)$ are determined recursively as in
+(1.5). For multiplicativity either imitate Theorem~1.10(ii) or guess $g(p^m)$ and verify
+$\sum_{k=0}^mg(p^k)g(p^{m-k})=1$; the coefficients of $(1-4x)^{-1/2}$ help.)
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{itemize}
+\item[\ref{wu:table360}] $360=2^3\cdot3^2\cdot5$: $\mu=0$, $\lambda=(-1)^6=1$, $\omega=3$,
+$\Omega=6$, $d=4\cdot3\cdot2=24$, $\sigma=15\cdot13\cdot6=1170$,
+$\varphi=4\cdot6\cdot4=96$, $\Lambda=0$.
+\item[\ref{wu:table30}] $30$: $\mu=\lambda=-1$, $\omega=\Omega=3$, $d=8$, $\sigma=3\cdot4\cdot6=
+72$, $\varphi=8$, $\Lambda=0$. $81=3^4$: $\mu=0$, $\lambda=1$, $\omega=1$, $\Omega=4$, $d=5$,
+$\sigma=(3^5-1)/2=121$, $\varphi=54$, $\Lambda=\log3$.
+\item[\ref{wu:mulambda}] $\mu$: $1,-1,-1,0,-1,1,-1,0,0,1,-1,0$. $\lambda$: $1,-1,-1,1,-1,1,-1,
+-1,1,1,-1,-1$. They differ exactly at $4,8,9,12$, the non-squarefree $n$, where $\mu=0$.
+\item[\ref{wu:c4}] $c_4(n)=i^n+(-i)^n$: $0,-2,0,2$.
+\item[\ref{wu:whichmult}] (a) multiplicative, not completely ($f(4)=2\ne f(2)^2$). (b) completely
+multiplicative. (c) neither ($f(1)=2$). (d) multiplicative, not completely ($f(4)=-1\ne
+f(2)^2$). (e) completely additive. (f) additive, not completely ($f(25)=1\ne2f(5)$).
+\item[\ref{wu:multvalues}] $f(1)=1$, $f(360)=3\cdot2\cdot1=6$, $f(72)=3\cdot2=6$. The function
+$e$.
+\item[\ref{wu:addvalues}] $f(1)=0$, $f(360)=2\cdot3+3\cdot2+5\cdot1=17$.
+\item[\ref{wu:mu60}] $1,2,3,5,6,10,15,30$ with $\mu=1,-1,-1,-1,1,1,1,-1$; the sum is $0$.
+\item[\ref{wu:coprime100}] $100-50-33-20+16+10+6-3=26$. Check: $\varphi(30)=8$ in each block of
+$30$, so $24$ up to $90$, plus $91$ and $97$.
+\item[\ref{wu:musum}] $1-\frac12-\frac13-\frac15+\frac16-\frac17+\frac1{10}=\frac{19}{210}
+\approx0.090$; $M(10)=-2$. Both within the bounds.
+\item[\ref{wu:c6}] $c_6(1)=e^{i\pi/3}+e^{-i\pi/3}=1=\mu(6)$; $c_5(1)=-1=\mu(5)$ (the four
+non-trivial fifth roots of unity sum to $-1$).
+\item[\ref{wu:phivalues}] $40$, $96$, $512$, $1\cdot2\cdot4\cdot6=48$.
+\item[\ref{wu:phisum}] $1+1+2+2+2+4=12$. $A_1=\{1,5,7,11\}$, $A_2=\{2,10\}$, $A_3=\{3,9\}$,
+$A_4=\{4,8\}$, $A_6=\{6\}$, $A_{12}=\{12\}$, of sizes $\varphi(12),\varphi(6),\varphi(4),
+\varphi(3),\varphi(2),\varphi(1)$.
+\item[\ref{wu:phiinverse}] $\varphi(n)=4$: $n=5,8,10,12$. $\varphi(n)=6$: $n=7,9,14,18$.
+\item[\ref{wu:sumcoprime}] $1+5+7+11=24=6\cdot4$.
+\item[\ref{wu:lambdavalues}] $0,\log2,\log3,\log2,\log5,0,\log7,\log2,\log3,0,\log11,0$. Divisors
+of $12$ with $\Lambda\ne0$: $2,3,4$; $\log2+\log3+\log2=\log12$.
+\item[\ref{wu:psi10}] $\log(2\cdot3\cdot2\cdot5\cdot7\cdot2\cdot3)=\log2520$, and
+$2520=\operatorname{lcm}(1,\dots,10)$.
+\item[\ref{wu:d720}] $720=2^4\cdot3^2\cdot5$: $d=5\cdot3\cdot2=30$, $\sigma=31\cdot13\cdot6=2418$.
+\item[\ref{wu:perfect}] $\sigma(28)=\sigma(4)\sigma(7)=7\cdot8=56$;
+$\sigma(496)=\sigma(16)\sigma(31)=31\cdot32=992$.
+\item[\ref{wu:pairs12}] $(1,1),(2,1),(4,1),(1,3),(2,3),(4,3)\mapsto1,2,4,3,6,12$.
+\item[\ref{wu:convolve}] $d(12)=6$; $\sum_{d\mid6}d\cdot\frac6d=6\,d(6)=24$. $(\mu*\mu)(p)=-2$,
+$(\mu*\mu)(p^2)=1$, $(\mu*\mu)(p^3)=0$; $(\mu*\mu)(12)=(\mu*\mu)(4)(\mu*\mu)(3)=-2$.
+\item[\ref{wu:invid}] $\id^{-1}=\mu\id$: $1,-2,-3,0,-5,6$.
+\item[\ref{wu:recursion}] $\frac12,-\frac14,-\frac14,-\frac18$.
+\item[\ref{wu:simplify}] $\mu*d=\mu*\one*\one=\one$; $\varphi*d=(\varphi*\one)*\one=\id*\one=
+\sigma$; $\mu*\sigma=\mu*\one*\id=\id$.
+\item[\ref{wu:lambda12}] $1-1-1+1+1-1=0$; for $36$ the sum is $1$ ($=s(36)$).
+\end{itemize}
+
+%======================================================================
+\section*{Results used in Chapter 1 but proved elsewhere}
+\addcontentsline{toc}{section}{Results proved elsewhere}
+%======================================================================
+\begin{itemize}
+\item The Fundamental Theorem of Arithmetic and the basic facts on $\gcd$: Chapter~0 of the
+notes.
+\item The PNT and its equivalence with $M(x)=o(x)$ and with $\psi(x)\sim x$: Chapters~3 and 5 of
+the notes.
+\item Odlyzko--te Riele (1985) on Mertens' conjecture; Ford on Sierpi\'nski's conjecture: quoted
+only.
+\item Euler's theorem on even perfect numbers: not proved in the notes; Problem~\ref{gap:euler}
+here.
+\item The power series of $(1-4x)^{-1/2}$, in the hint to \bex{1.9} only.
+\end{itemize}
+
+%======================================================================
+\section*{Index: problems and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Topic} \\ \hline
+\ref{gap:sqdiv} & 1.1 & $\sum_{d^2\mid n}\mu(d)$ \\
+\ref{gap:unitary} & 1.2 & unitary divisors $d^*$ \\
+\ref{gap:invphi} & 1.3 & $1/\varphi$ as a convolution \\
+\ref{gap:restricted} & 1.4 & restricted M\"obius sums \\
+\ref{gap:sumcoprime} & 1.5 & $\sum_{(k,n)=1}k$ \\
+\ref{gap:mulog} & 1.6 & $\sum_{d\mid n}\mu(d)\log d$ \\
+\end{tabular}
+\qquad
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Topic} \\ \hline
+\ref{gap:lcm} & 1.7 & pairs with given lcm \\
+\ref{gap:inversecm} & 1.8 & $f^{-1}$ completely mult. \\
+\ref{gap:sqrt} & 1.9 & Dirichlet square root of $\one$ \\
+\ref{gap:records} & 1.10 & record lows of $\varphi(n)/n$ \\
+\ref{gap:limit} & 1.11 & $f(p^m)\to0\Rightarrow f(n)\to0$ \\
+\ref{gap:periodic} & 1.12 & periodic, completely mult. \\
+\end{tabular}
+\end{center}
+
+Every other problem fills a step the text calls immediate, easy or not hard, states with ``one
+can show'', or gets wrong (see the text notes). The parts marked \emph{(beyond the book)} are:
+\ref{gap:thm13}(b), \ref{gap:coprimality}(c)--(d), \ref{gap:ramanujan}(c), \ref{gap:thm14}(d),
+\ref{gap:thm15}(d), \ref{gap:thm16}(b)--(c), \ref{gap:thm18}(d), \ref{gap:thm19}(d) and
+\ref{gap:thm110remarks}(c).
+
+\end{document}
