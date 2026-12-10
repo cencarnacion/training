@@ -1,0 +1,257 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.5in,top=0.45in,bottom=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{array,booktabs}
+\usepackage[most]{tcolorbox}
+
+\setlength{\parindent}{0pt}
+\setlength{\columnsep}{1.2em}
+\raggedbottom
+\raggedcolumns
+\emergencystretch=2em
+\pagestyle{plain}
+
+\definecolor{hd}{HTML}{1F4E79}
+
+% One box per topic.
+\newtcolorbox{topic}[1]{enhanced,colback=white,colframe=hd,coltitle=white,
+  fonttitle=\bfseries\sffamily\small,title={#1},boxrule=0.5pt,arc=1.5pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,boxsep=1pt,before skip=0pt,after skip=7pt}
+
+% A fact line: \f{content}{source tag}
+\newcommand{\rf}[1]{{\unskip\nobreak\hfil\penalty50\hskip0.8em\hbox{}\nobreak\hfil
+  {\scriptsize\sffamily\color{black!45}#1}\parfillskip=0pt\finalhyphendemerits=0\par}}
+\newcommand{\f}[2]{\par\vspace{2.5pt}#1\rf{#2}}
+\newcommand{\g}[1]{\par\vspace{2.5pt}#1\par}
+\newcommand{\kw}[1]{\textbf{#1}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\sffamily\footnotesize\bfseries\color{hd}#1}\par}
+\newcommand{\src}[1]{\hfill{\normalfont\sffamily\scriptsize #1}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\D}{\Delta}
+\newcommand{\rD}{\sqrt{\D}}
+\newcommand{\leg}[2]{\bigl(\tfrac{#1}{#2}\bigr)}
+\newcommand{\md}[1]{\ (#1)}
+\newcommand{\Cl}{\mathcal{C}\ell}
+\newcommand{\OD}{\mathcal{O}_\D}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\Gen}{Gen}
+\DeclareMathOperator{\Amb}{Amb}
+
+\begin{document}
+
+{\sffamily\bfseries\Large\color{hd} Binary quadratic forms --- cheat sheet}
+\hfill{\sffamily\small Flath ch.\ 2--5 \ $\cdot$\ Buell ch.\ 1--4}
+
+\vspace{1pt}
+{\small\color{black!60} $f=[a,b,c]=aX^2+bXY+cY^2$ with $a,b,c\in\Z$; $\D=b^2-4ac$; $p$ prime;
+$a\equiv b\md m$ means mod $m$. Gray tags are Flath's \emph{chapter\,:\,result}; box titles give
+his sections (F) and Buell's chapters (B).}
+\vspace{5pt}
+
+\begin{multicols}{2}
+
+% ------------------------------------------------------------------
+\begin{topic}{Forms and discriminants\src{F 2.8, 3.9--10 \ B 1}}
+\f{$\D=b^2-4ac$;\quad $\D\equiv0,1\md4$;\quad $b\equiv\D\md2$}{3:9.1}
+\f{$4af=(2aX+bY)^2-\D Y^2$}{}
+\sub{Type}
+\f{$\D<0$, $a>0$:\quad positive definite}{2:\S8}
+\f{$\D>0$ nonsquare:\quad indefinite}{}
+\f{$\D$ square:\quad $f$ factors over $\Z$}{}
+\f{\kw{Primitive}\quad $\gcd(a,b,c)=1$}{3:10.3}
+\sub{Principal (Pell) form $f_\D$}
+\f{$f_\D=\begin{cases}X^2-\frac\D4Y^2&\D\equiv0\md4\\[2pt]X^2+XY+\frac{1-\D}4Y^2&\D\equiv1\md4\end{cases}$}{4:3.1}
+\sub{Fundamental discriminant}
+\f{$\D\equiv1\md4$ squarefree,\ or\ $\D=4m$, $m\equiv2,3\md4$ squarefree}{}
+\f{every $\D=\D_0g^2$, $\D_0$ fundamental}{}
+\end{topic}
+
+\begin{topic}{Equivalence\src{F 2.8 \ B 1}}
+\f{$g=\begin{psmallmatrix}r&s\\t&u\end{psmallmatrix}\in\GL_2(\Z)$:\quad $gf=f(rX+tY,\ sX+uY)$}{2:\S8}
+\f{$gf=[a',b',c']$:\quad $a'=f(r,s)$,\quad $c'=f(t,u)$,\\[1pt]
+\hspace*{4.2em}$b'=2art+b(ru+st)+2csu$}{}
+\f{$\D(gf)=\D(f)$;\quad $gf$ and $f$ represent the same integers}{2:8.1, 8.2}
+\f{\kw{Proper} equivalence $f\sim f'$:\quad $\det g=+1$}{}
+\sub{Moves}
+\f{$[a,b,c]\sim[c,-b,a]$}{}
+\f{$[a,b,c]\sim[a,\ b+2an,\ an^2+bn+c]$}{}
+\f{improper:\quad $[a,b,c]\to[a,-b,c]$,\quad $[a,b,c]\to[c,b,a]$}{}
+\sub{Representation}
+\f{$m=f(x,y)$ with $\gcd(x,y)=1$ $\iff$ $f\sim[m,b',c']$}{}
+\f{$m$ properly represented by some form of disc.\ $\D$\\
+$\iff$ $b^2\equiv\D\md{4m}$ solvable}{}
+\end{topic}
+
+\begin{topic}{Which primes are represented\src{F 3.9--10}}
+\sub{Kronecker symbol $\chi_\D$, on integers prime to $\D$}
+\f{$\chi_\D(p)=\leg\D p$ for odd $p\nmid\D$}{3:9.3}
+\f{$\chi_\D(2)=\begin{cases}1&\D\equiv1\md8\\-1&\D\equiv5\md8\end{cases}$\qquad
+$\chi_\D(-1)=\operatorname{sgn}\D$}{3:9.3}
+\f{multiplicative, depends only on $m$ mod $\D$}{3:9.3}
+\sub{$\D$ nonsquare}
+\f{some form of disc.\ $\D$ represents $p$ $\iff$ $p\mid\D$ or $\chi_\D(p)=1$}{3:10.1}
+\f{two forms of disc.\ $\D$ representing the same $p$ are equivalent}{3:10.2}
+\f{that form is primitive unless $p^2\mid\D$ and $\D/p^2$ is a disc.}{3:10.4}
+\vspace{4pt}
+{\small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l r l@{}}
+\toprule
+form&$\D$&odd primes $p$ represented\\\midrule
+$x^2+y^2$&$-4$&$p\equiv1\md4$\\
+$x^2+2y^2$&$-8$&$p\equiv1,3\md8$\\
+$x^2+xy+y^2$&$-3$&$p=3$ or $p\equiv1\md3$\\
+$x^2+3y^2$&$-12$&$p=3$ or $p\equiv1\md3$\\
+$x^2+xy+2y^2$&$-7$&$p=7$ or $p\equiv1,2,4\md7$\\
+$x^2+7y^2$&$-28$&$p=7$ or $p\equiv1,2,4\md7$\\
+$x^2-2y^2$&$8$&$p\equiv\pm1\md8$\\\midrule
+$x^2+5y^2$&$-20$&$p=5$ or $p\equiv1,9\md{20}$\\
+$2x^2+2xy+3y^2$&$-20$&$p\equiv3,7\md{20}$\\
+$x^2+6y^2$&$-24$&$p\equiv1,7\md{24}$\\
+$2x^2+3y^2$&$-24$&$p=3$ or $p\equiv5,11\md{24}$\\\bottomrule
+\end{tabular}}
+\end{topic}
+
+\begin{topic}{Reduction, $\D<0$\src{F 2.8 \ B 2}}
+\f{\kw{Reduced}\quad $|b|\le a\le c$,\ and $b\ge0$ if $|b|=a$ or $a=c$}{2:\S8}
+\f{exactly one reduced form in each proper class}{2:8.7}
+\f{$|b|\le a\le c\ \Rightarrow\ a\le\sqrt{|\D|/3}$}{2:8.3}
+\f{$a=\min f$ over $(x,y)\ne(0,0)$}{}
+\sub{Algorithm (repeat until reduced)}
+\f{$c<a$:\quad $[a,b,c]\to[c,-b,a]$}{2:8.3}
+\f{$|b|>a$:\quad $[a,b,c]\to[a,\,b+2an,\,\ast]$ with $|b+2an|\le a$}{2:8.3}
+\sub{Class number $h(\D)$ = number of primitive reduced forms}
+\vspace{2pt}
+{\small\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}r|*{13}{c}@{}}
+$-\D$&3&4&7&8&11&12&15&16&19&20&23&24&27\\\hline
+$h$&1&1&1&1&1&1&2&1&1&2&3&2&1\\[3pt]
+$-\D$&28&31&32&35&36&39&40&43&44&47&48&67&163\\\hline
+$h$&1&3&2&2&2&4&2&1&3&5&2&1&1
+\end{tabular}}
+\end{topic}
+
+\begin{topic}{Pell equation and units, $\D>0$ nonsquare\src{F 4.3--4 \ B 3.2}}
+\f{$\OD=\Z[\rho]$,\quad $\rho=\tfrac{\rD}2$ or $\tfrac{1+\rD}2$ \ ($\D\equiv0,1\md4$)}{4:3.9}
+\f{$N(x+y\rho)=f_\D(x,y)$;\quad unit $\iff N=\pm1$}{4:3.11}
+\f{$f_\D(x,y)=1$ has a solution with $y\ne0$}{4:3.6}
+\f{$\OD^\times=\{\pm\varepsilon_\D^{\,n}\}$,\quad $\varepsilon_\D$ = least unit $>1$}{4:3.16, 3.17}
+\sub{$x^2-Dy^2=\pm1$\quad ($\D=4D$)}
+\f{$\varepsilon=x+y\sqrt D$, where $y>0$ is least with}{4:3.18}
+\g{$Dy^2+1$ or $Dy^2-1$ a square $=x^2$}
+\f{all solutions of $x^2-Dy^2=1$:\quad $\pm\tau^n$,\ \ $\tau=\varepsilon$ or $\varepsilon^2$ as
+$N\varepsilon=1$ or $-1$}{4:3.16}
+\f{$(x,y)\cdot(u,v)=(xu+Dyv,\ xv+yu)$}{4:1.2}
+\vspace{3pt}
+{\small\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}r|*{10}{c}@{}}
+$D$&2&3&5&6&7&8&10&11&12&13\\\hline
+$x$&3&2&9&5&8&3&19&10&7&649\\
+$y$&2&1&4&2&3&1&6&3&2&180\\[3pt]
+$D$&14&15&17&18&19&20&21&22&23&\\\hline
+$x$&15&4&33&17&170&9&55&197&24&\\
+$y$&4&1&8&4&39&2&12&42&5&
+\end{tabular}}
+\g{\small (least solution of $x^2-Dy^2=1$)}
+\g{\small $x^2-Dy^2=-1$ for $D=2,5,10,13,17$:\ \ $(1,1),(2,1),(3,1),(18,5),(4,1)$}
+\sub{Solving $f(x,y)=m$}
+\f{$M_f=\Z a+\Z\tfrac{b+\rD}2$;\quad $f(x,y)=m\ \leftrightarrow\ \gamma\in M_f$, $N\gamma=am$}{4:4.4}
+\f{finitely many orbits under the norm-1 units}{4:4.6}
+\end{topic}
+
+\begin{topic}{Automorphisms\src{F 4.5, 4.9 \ B 3.2}}
+\g{$\Aut^+(f)=\{g\in\SL_2(\Z):gf=f\}$,\quad $f$ primitive.}
+\f{$\Aut^+(f)\cong\{(u,v):f_\D(u,v)=1\}$}{4:5.3}
+\f{$\D\equiv0\md4$:\quad $X\mapsto(u-\tfrac b2v)X-cvY$,\\[1pt]
+\hspace*{5.6em}$Y\mapsto avX+(u+\tfrac b2v)Y$}{4:5.2}
+\f{$\D\equiv1\md4$:\quad $X\mapsto(u+\tfrac{1-b}2v)X-cvY$,\\[1pt]
+\hspace*{5.6em}$Y\mapsto avX+(u+\tfrac{1+b}2v)Y$}{4:5.2}
+\f{$|\Aut^+(f)|=2$ \ ($\D<-4$ or $\D$ a square),\ \ $4$ \ ($\D=-4$),\ \ $6$ \ ($\D=-3$)}{4:5.5}
+\f{$\Aut^+(f)\cong\{\pm1\}\times\Z$ \ ($\D>0$ nonsquare)}{4:9.5}
+\f{improper automorphism $\gamma$:\quad $\gamma^2=1$,\ \ $\gamma\beta\gamma=\beta^{-1}$ for
+$\beta\in\Aut^+$}{4:5.6}
+\end{topic}
+
+\begin{topic}{Reduction, $\D>0$ nonsquare\src{F 4.6--9 \ B 3.1, 3.3}}
+\f{\kw{Reduced}\quad $0<b<\rD$,\quad $\rD-b<2|a|<\rD+b$}{4:6.2}
+\f{$\iff$ $[c,b,a]$ reduced;\quad then $ac<0$}{4:6.6}
+\sub{Right neighbor $R[a,b,c]=[c,b',c']$}
+\f{$b'\equiv-b\md{2c}$,\qquad $\rD-2|c|<b'<\rD$}{4:6.1}
+\f{$Rf\sim f$}{4:9.2}
+\sub{Cycles}
+\f{$R^mf$ is reduced for some $m\ge0$}{4:6.3}
+\f{$R$ permutes the (finitely many) reduced forms}{4:6.5}
+\f{reduced $f\sim g$ $\iff$ $g=R^nf$ for some $n$}{4:6.5}
+\f{$h(\D)$ = number of cycles of primitive reduced forms}{4:6.4}
+\sub{Continued fractions}
+\f{$\Omega=\dfrac{b+\rD}{2c}$,\quad $\omega=\dfrac{b-\rD}{2c}$}{4:8.1}
+\f{reduced $\iff$ $\Omega\omega<0$ and $|\omega|<1<|\Omega|$}{4:8.2}
+\f{partial quotients of $|\Omega(f)|$ $\leftrightarrow$ steps $R,R^2,\dots$ of the cycle}{4:9.3}
+\f{one full period of the cycle generates $\Aut^+(f)/\{\pm1\}$}{4:9.4}
+\vspace{3pt}
+{\small\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}r|*{12}{c}@{}}
+$\D$&5&8&12&13&17&20&21&24&28&29&32&33\\\hline
+$h$&1&1&2&1&1&1&2&2&2&1&2&2\\[3pt]
+$\D$&37&40&41&44&45&48&52&53&56&57&60&61\\\hline
+$h$&1&2&1&2&2&2&1&1&2&2&4&1
+\end{tabular}}
+\g{\small (proper classes of primitive forms)}
+\end{topic}
+
+\begin{topic}{Class group and composition\src{F 5.2 \ B 4.2}}
+\f{$\Cl(\D)$: proper classes of primitive forms (positive definite if $\D<0$);
+a finite abelian group}{5:2.9, 2.10}
+\f{identity: class of $f_\D$;\qquad $[a,b,c]^{-1}=[a,-b,c]$}{5:2.9}
+\sub{Concordant forms}
+\f{$[a_1,b,c_1]$, $[a_2,b,c_2]$ with $a_2\mid c_1$, $a_1\mid c_2$}{5:2.2}
+\f{$[a_1,b,a_2c]\ast[a_2,b,a_1c]=[a_1a_2,\,b,\,c]$}{5:2.2}
+\f{every two classes contain concordant forms with $\gcd(a_1,a_2)=1$}{5:2.5}
+\sub{Why it works}
+\f{$(a_1x_1^2+bx_1y_1+a_2cy_1^2)(a_2x_2^2+bx_2y_2+a_1cy_2^2)$\\[1pt]
+\hspace*{1.5em}$=a_1a_2X^2+bXY+cY^2$}{5:2.1}
+\g{$X=x_1x_2-cy_1y_2$,\quad $Y=a_1x_1y_2+a_2y_1x_2+by_1y_2$}
+\f{$f_1$ represents $m_1$, $f_2$ represents $m_2$ $\Rightarrow$ $f_1\ast f_2$ represents $m_1m_2$}{5:2.3}
+\sub{Recipe, $\gcd(a_1,a_2)=1$}
+\f{$[a_1,b_1,\ast]\ast[a_2,b_2,\ast]=[a_1a_2,\,B,\,\ast]$,\\[1pt]
+\hspace*{1.5em}$B\equiv b_1\md{2a_1}$,\quad $B\equiv b_2\md{2a_2}$}{5:2.5}
+\end{topic}
+
+\begin{topic}{Genera\src{F 5.3--5 \ B 4.1, 4.3}}
+\g{$U_\D=(\Z/\D\Z)^\times$;\quad $r$ = number of odd primes dividing $\D$.}
+\sub{$H_\D\le U_\D$: all $x$ with}
+\f{$\leg xp=1$ for every odd $p\mid\D$, and}{5:3.2}
+\vspace{1pt}
+{\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ll@{}}
+$x\equiv1\md4$&if $\D\equiv12\md{16}$ or $16\md{32}$\\
+$x\equiv1,7\md8$&if $\D\equiv8\md{32}$\\
+$x\equiv1,3\md8$&if $\D\equiv24\md{32}$\\
+$x\equiv1\md8$&if $\D\equiv0\md{32}$
+\end{tabular}}
+\f{$|U_\D/H_\D|=\begin{cases}2^r&\D\equiv1\md4\text{ or }4\md{16}\\
+2^{r+1}&\D\equiv12\md{16}\text{ or }8,16,24\md{32}\\2^{r+2}&\D\equiv0\md{32}\end{cases}$}{5:5.2}
+\sub{Gauss symbol $\omega_\D\colon\Cl(\D)\to U_\D/H_\D$}
+\f{$\omega_\D(C)=m$ for any $m$ prime to $\D$ represented by $C$;\\a homomorphism}{5:3.3}
+\f{$\Gen(\D)=\Cl(\D)/\ker\omega_\D$;\quad principal genus $=\ker\omega_\D$}{5:3.5}
+\sub{$\D$ nonsquare}
+\f{$H_\D\subseteq\ker\chi_\D$,\qquad $\operatorname{im}\omega_\D=\ker\chi_\D/H_\D$}{5:3.6}
+\f{\kw{Duplication}\quad $\ker\omega_\D=\Cl(\D)^2$}{5:3.8}
+\f{$|\Gen(\D)|=|\Amb(\D)|=\tfrac12\,|U_\D/H_\D|$}{5:4.3}
+\g{$\Amb(\D)=\{C:C^2=1\}$}
+\f{every ambiguous class contains some $[a,0,c]$ or $[a,a,c]$}{5:5.4}
+\sub{Consequence}
+\f{one class per genus $\Rightarrow$ ``$p$ is represented by $f$'' is a congruence condition on $p$
+mod $\D$}{}
+\f{$n=x^2+y^2+z^2\iff n\ne4^a(8k+7)$}{5:\S8}
+\end{topic}
+
+\end{multicols}
+\end{document}
