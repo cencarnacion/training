@@ -1,0 +1,643 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{booktabs,array}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\D}{\Delta}
+\newcommand{\gen}[1]{\langle #1\rangle}
+\newcommand{\dual}[1]{\widehat{#1}}            % dual group
+\newcommand{\ddual}[1]{\widehat{\widehat{#1}}} % double dual
+\newcommand{\conj}[1]{\overline{#1}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\tleg}[2]{(\tfrac{#1}{#2})}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\ann}{^{\perp}}
+\newcommand{\md}[1]{\ (\mathrm{mod}\ #1)}
+\newcommand{\Ltwo}{L^2}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\Cl}{Cl}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{ex}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+\newenvironment{source}{\par\smallskip\noindent\textbf{Draws on.}\ }{\par\smallskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Separating points\\[4pt]
+\large One idea in linear algebra, characters of finite abelian groups,\\
+genus theory and inner product spaces\\[2pt]
+\normalsize A cross-subject problem sheet: Lax ch.~2 and 7, Nathanson ch.~4, Flath ch.~5 / Buell ch.~4}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this sheet}
+A family of maps out of an object \emph{separates points} if any two different elements are told apart
+by some map in the family. The same statement appears in four places in the notes, each time with the
+same consequence (the object embeds in its double dual, and is recovered from it) and each time with a
+different proof. This sheet makes you do all four and compare them.
+
+It is a problem sheet, not an essay. Every part is a computation or a short proof. Sections~2, 3, 4
+and~6 need only chapters that already have notes. Section~5 needs the definition of the form class
+group and of the genus characters, both recalled there; it is the only part that looks ahead (Track~1,
+Unit~6), and it can be done later without breaking the rest.
+
+Each section opens with warm-ups (answers at the end), then exercises. Section~7 is the mastery check,
+to be done cold. Numerical answers to the exercises are collected after the warm-up answers, so that
+you can check a computation without seeing a proof. A table at the end lines the four settings up.
+
+\subsection*{Notation and sources}
+\begin{itemize}
+\item \textbf{Lax} = the notes \texttt{lax-ch2-duality} and \texttt{lax-ch7-euclidean-structure}.
+$X'$ is the dual of $X$, $Y\ann$ the annihilator of $Y$, $\iota\colon X\to X''$ the map
+$\iota(x)(l)=l(x)$.
+\item \textbf{Nathanson} = the notes \texttt{nathanson-ch4-fourier-analysis-finite-abelian-groups}.
+$G$ is a finite abelian group written additively, $|G|=n$, $\dual G$ its dual group, $\chi_0$ the
+principal character, $e_n(x)=e^{2\pi ix/n}$, $\psi_a(j)=e_n(aj)$ the characters of $\Z/n\Z$, and
+$\Delta\colon G\to\ddual G$ the map $\Delta(a)(\chi)=\chi(a)$.
+\item \textbf{Forms} = \texttt{binary-quadratic-forms-cheatsheet}, topics ``Class group and
+composition'' and ``Genera''. $[a,b,c]$ is the form $ax^2+bxy+cy^2$ and $\Cl(\D)$ the form class group
+of discriminant $\D<0$.
+\end{itemize}
+Results of those notes are cited with their labels there (Lax ch.~2 Theorem~4, Nathanson Theorem~4.4).
+
+%======================================================================
+\section{The pattern}
+%======================================================================
+
+\begin{defn}{Definition (separating points)}
+Let $X$ be a set and $\mathcal F$ a family of maps $f\colon X\to T$ into a fixed target $T$. The family
+\emph{separates points} if for all $x\ne y$ in $X$ there is $f\in\mathcal F$ with $f(x)\ne f(y)$.
+\end{defn}
+
+\begin{ex}[Three ways to say it]\label{ex:pattern}
+\begin{enumerate}[(a)]
+\item Show $\mathcal F$ separates points iff the map $X\to T^{\mathcal F}$, $x\mapsto(f(x))_{f\in\mathcal F}$,
+is injective.
+\item Let $X$ and $T$ be groups with identities $e$ and $1$, and let every $f\in\mathcal F$ be a
+homomorphism. Put $K=\bigcap_{f\in\mathcal F}\ker f$. Show the following are equivalent:
+$\mathcal F$ separates points; $K=\{e\}$; for every $x\ne e$ there is $f$ with $f(x)\ne1$.
+\item In the situation of (b), with $X$ abelian, show that every $f\in\mathcal F$ is constant on the
+cosets of $K$, and that the induced maps $X/K\to T$ separate the points of $X/K$. So $K$ is exactly
+what the family cannot see.
+\end{enumerate}
+\end{ex}
+
+Part (b) is why every theorem below is stated as ``if $x\ne0$ then some map does not kill $x$''. Part
+(c) is why failures are interesting: the question becomes \emph{what is $K$}.
+
+%======================================================================
+\section{Vector spaces: linear functions separate points}
+%======================================================================
+\begin{source}
+Lax ch.~2: Theorems~2--6 and the notes' Exercise~6 (the natural map $\iota$). $X$ is a vector space
+over a field $K$ with $\dim X=n$, except in Exercise~\ref{ex:ddual}(c).
+\end{source}
+
+\begin{warmups}
+\begin{warmup}\label{w:sepvec}
+In $\R^3$ give a linear function $l$ with $l(x)\ne0$ for $x=(2,-1,3)$, and one with $l(x)\ne l(y)$ for
+$x=(1,2,3)$, $y=(1,2,4)$.
+\end{warmup}
+\begin{warmup}\label{w:seppoly}
+In $\PP_2$ (real polynomials of degree $\le2$) let $\ell_\xi(p)=p(\xi)$ and $p=t^2-1$. For which $\xi$
+is $\ell_\xi(p)=0$? Name one $\ell_\xi$ that separates $p$ from $0$.
+\end{warmup}
+\begin{warmup}\label{w:sepsub}
+In $\R^3$ let $Y=\spn((1,1,1))$. Find $l\in Y\ann$ with $l((1,2,3))\ne0$.
+\end{warmup}
+\end{warmups}
+
+\begin{ex}[A vector; = Lax ch.~2 Book Ex.~1]\label{ex:vec}
+\begin{enumerate}[(a)]
+\item Prove: if $x\ne0$ there is $l\in X'$ with $l(x)\ne0$. Where exactly is $x\ne0$ used?
+\item Let $l_1,\dots,l_m\in X'$. Show they separate the points of $X$ iff they span $X'$.
+\emph{Hint:} the common null space $N=\{x:l_i(x)=0$ for all $i\}$ is the annihilator of
+$\spn(l_1,\dots,l_m)\subseteq X'$ under $X''=X$; use Lax ch.~2 Theorems~4 and~6.
+\item Deduce that a separating family of linear functions has at least $n$ members, and that a
+separating family of exactly $n$ is a basis of $X'$.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[A vector and a subspace]\label{ex:subspace}
+Let $Y\subseteq X$ be a subspace and $x\notin Y$.
+\begin{enumerate}[(a)]
+\item Show there is $l\in Y\ann$ with $l(x)\ne0$. Give two proofs: apply Exercise~\ref{ex:vec}(a) to
+$X/Y$ and use $Y\ann\cong(X/Y)'$ (Lax ch.~2 Theorem~4); or complete a basis of $Y$ together with $x$ to
+a basis of $X$.
+\item Deduce $Y\ann{}\ann=Y$ (Lax ch.~2 Theorem~5) without counting dimensions.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Evaluations on polynomials]\label{ex:poly}
+Let $\xi_0,\dots,\xi_n$ be distinct reals and $\ell_j(p)=p(\xi_j)$ on $\PP_n$.
+\begin{enumerate}[(a)]
+\item Show $\ell_0,\dots,\ell_n$ separate the points of $\PP_n$. Conclude from
+Exercise~\ref{ex:vec}(c) that they are a basis of $\PP_n'$ (compare Lax ch.~2 Book Ex.~6, the case
+$n=2$).
+\item Show $\ell_1,\dots,\ell_n$ alone do not separate points, by exhibiting the polynomials they
+cannot tell from $0$.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[The double dual]\label{ex:ddual}
+\begin{enumerate}[(a)]
+\item Show $\iota\colon X\to X''$ is injective. Which exercise is this?
+\item Show $\iota$ is onto. Which fact, of a different kind, is used?
+\item Let $X$ be the space of all real polynomials (infinite-dimensional) and $c_k(p)$ the coefficient
+of $t^k$ in $p$. Show the $c_k$ separate points, so $\iota$ is still injective. Which step of (b) is no
+longer available? ($\iota$ is in fact not onto; proving that needs the axiom of choice and is not
+asked.)
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Finite abelian groups: characters separate points}
+%======================================================================
+\begin{source}
+Nathanson \S4.2: Lemmas~4.2 and~4.3, Theorems~4.4 and~4.5, and Exercise~2.5(d),(e) of the notes (Book
+Ex.~9--10) for $G^r$ and $\dual G_r$.
+\end{source}
+
+\begin{warmups}
+\begin{warmup}\label{w:z6}
+In $\Z/6\Z$ let $g=2$. For which $a$ is $\psi_a(g)\ne1$? How many characters fail to separate $g$ from
+$0$?
+\end{warmup}
+\begin{warmup}\label{w:z2z4}
+In $\Z/2\Z\times\Z/4\Z$ let $\psi_{a,b}(x,y)=(-1)^{ax}i^{by}$ and $g=(0,2)$. Compute $\psi_{a,b}(g)$ and
+count the characters that separate $g$ from $0$.
+\end{warmup}
+\begin{warmup}\label{w:u8}
+A character of $(\Z/8\Z)^\times=\{1,3,5,7\}$ is determined by $\chi(3),\chi(5)\in\{\pm1\}$. Give one
+with $\chi(7)\ne1$.
+\end{warmup}
+\begin{warmup}\label{w:single}
+Is there a single character that separates all points of $\Z/6\Z$? Of $\Z/2\Z\times\Z/2\Z$?
+\end{warmup}
+\end{warmups}
+
+\begin{ex}[How many characters separate $g$]\label{ex:count}
+Let $g\in G$ have order $d>1$ and let $H=\gen g$. Use $|\dual A|=|A|$ for every finite abelian group
+$A$ (Theorem~4.5), but not Theorem~4.4.
+\begin{enumerate}[(a)]
+\item Show $\chi\mapsto\chi(g)$ is a homomorphism from $\dual G$ to the group $\mu_d$ of $d$th roots of
+unity.
+\item Show its kernel is $\{\chi:\chi$ is trivial on $H\}$, that this group is isomorphic to
+$\dual{G/H}$, and that it has $n/d$ elements.
+\item Deduce that the homomorphism is onto. So $\chi(g)$ takes every $d$th root of unity as a value,
+each exactly $n/d$ times, and Theorem~4.4 follows.
+\item Deduce $\sum_{\chi\in\dual G}\chi(g)=0$ for $g\ne0$ (the second relation of Theorem~4.6).
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[A proof without the structure theorem]\label{ex:extend}
+Let $H\le G$ be a subgroup and $\chi\in\dual H$.
+\begin{enumerate}[(a)]
+\item Let $x\notin H$ and let $m$ be the least positive integer with $mx\in H$. Choose
+$\zeta\in\C^\times$ with $\zeta^m=\chi(mx)$. Show $\chi'(h+jx)=\chi(h)\zeta^j$ is a well-defined
+character of $H+\gen x$ extending $\chi$.
+\item Show $\chi$ has exactly $m=[H+\gen x:H]$ extensions to $H+\gen x$, and by induction exactly
+$[G:H]$ extensions to $G$.
+\item Deduce Theorem~4.4 (start from $\psi_1$ on $\gen g$, Exercise~2.2(c) of the Nathanson notes)
+and $|\dual G|=|G|$ (take $H=\{0\}$).
+\item Which property of the target $\C^\times$ did (a) use? In Exercise~\ref{ex:vec}(a) the
+corresponding step was ``complete $\{x\}$ to a basis''. Show that step has no analogue here: in
+$\Z/4\Z$ the subgroup $\{0,2\}$ has no complement.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Where the two theorems coincide]\label{ex:fp}
+Let $p$ be prime and $G=(\Z/p\Z)^k$, a vector space over $\F_p$.
+\begin{enumerate}[(a)]
+\item Show every character of $G$ is $\chi(x)=e_p(l(x))$ for a unique $\F_p$-linear $l\colon G\to\F_p$.
+\emph{Hint:} $\chi(x)^p=1$; and an additive map between $\F_p$-vector spaces is $\F_p$-linear.
+\item Conclude that Theorem~4.4 for this $G$ is Exercise~\ref{ex:vec}(a) over $K=\F_p$.
+\item For $p=3$, $k=2$, $x=(1,2)$, count the $l$ with $l(x)\ne0$ and compare with
+Exercise~\ref{ex:count}(c).
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Which sets of characters separate points]\label{ex:generate}
+Let $S\subseteq\dual G$ and let $\gen S$ be the subgroup it generates.
+\begin{enumerate}[(a)]
+\item Show $\bigcap_{\chi\in S}\ker\chi=\bigcap_{\chi\in\gen S}\ker\chi$.
+\item Show $S$ separates the points of $G$ iff $\gen S=\dual G$. \emph{Hint:} for a subgroup
+$\Lambda\le\dual G$ put $K=\bigcap_{\chi\in\Lambda}\ker\chi$; then $\Lambda\subseteq\{\chi$ trivial on
+$K\}\cong\dual{G/K}$. For the converse apply Theorem~4.4 to the group $\dual G/\Lambda$ and use that
+$\Delta$ is onto.
+\item Deduce: one character separates all points iff $G$ is cyclic; and the least number of characters
+separating the points of $\Z/2\Z\times\Z/4\Z$ is $2$.
+\item Compare with Exercise~\ref{ex:vec}(b),(c). What replaces ``spans'' and what replaces ``$n$''?
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[An element and a subgroup]\label{ex:subgroup}
+Let $H\le G$ and $g\notin H$.
+\begin{enumerate}[(a)]
+\item Show there is $\chi\in\dual G$ trivial on $H$ with $\chi(g)\ne1$.
+\item For $H\le G$ let $H\ann=\{\chi\in\dual G:\chi$ trivial on $H\}$, and for $\Lambda\le\dual G$ let
+$\Lambda\ann=\bigcap_{\chi\in\Lambda}\ker\chi$. Deduce $H\ann{}\ann=H$ and $|H\ann|=n/|H|$. Which
+theorems of Lax ch.~2 are these?
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{When separation fails}
+%======================================================================
+\begin{source}
+The definition of a character, Exercise~\ref{ex:pattern}(c), and Nathanson Exercise~2.5(d) of the notes
+($G^r$, $\dual G_r$). In each exercise the task is to compute $K$, the part the family cannot see.
+\end{source}
+
+\begin{warmups}
+\begin{warmup}\label{w:real}
+Find all homomorphisms $\Z/3\Z\to\R^\times$.
+\end{warmup}
+\begin{warmup}\label{w:s3}
+List the homomorphisms $S_3\to\C^\times$ you know, and evaluate each on the $3$-cycle $(1\,2\,3)$.
+\end{warmup}
+\begin{warmup}\label{w:z4}
+Which characters $\psi_a$ of $\Z/4\Z$ satisfy $\psi_a^2=\psi_0$? Which pairs of elements of $\Z/4\Z$ do
+they fail to separate?
+\end{warmup}
+\end{warmups}
+
+\begin{ex}[The target must be large enough]\label{ex:target}
+Let $T$ be an abelian group, written multiplicatively.
+\begin{enumerate}[(a)]
+\item Let $G$ be cyclic of order $n$. Show $\Hom(G,T)$ separates the points of $G$ iff $T$ has an
+element of order $n$. \emph{Hint for ``only if'':} for a generator $g$ and each prime $p\mid n$, some
+homomorphism does not kill $(n/p)g$; what does that say about the order of its value at $g$?
+\item Take $T=\R^\times$ and $G$ any finite abelian group. Show the real characters separate the
+points of $G$ iff $2g=0$ for all $g\in G$. \emph{Hint:} Exercise~\ref{ex:fp} with $p=2$.
+\item In general the real characters are those with $\chi^2=\chi_0$. Guess $K$ for them, then prove it
+in Exercise~\ref{ex:power}.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Non-abelian groups]\label{ex:nonab}
+Let $G$ be a finite group, written multiplicatively, and $[G,G]$ the subgroup generated by the
+commutators $xyx^{-1}y^{-1}$.
+\begin{enumerate}[(a)]
+\item Show every homomorphism $G\to\C^\times$ is trivial on $[G,G]$.
+\item Show $K=\bigcap\ker\chi$, over all homomorphisms $\chi\colon G\to\C^\times$, equals $[G,G]$.
+\emph{Hint:} $G/[G,G]$ is abelian; apply Theorem~4.4 to it.
+\item For $G=S_3$ find $[G,G]$, all homomorphisms to $\C^\times$, and the pairs of elements they do not
+separate.
+\item The symmetries of an equilateral triangle give a homomorphism $\rho\colon S_3\to GL_2(\R)$.
+Show $\rho$ alone separates the points of $S_3$. What changed, compared with (c)?
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Characters of bounded order]\label{ex:power}
+Let $r\ge1$, $G^r=\{rg:g\in G\}$ and $\dual G_r=\{\chi\in\dual G:\chi^r=\chi_0\}$.
+\begin{enumerate}[(a)]
+\item Show $\bigcap_{\chi\in\dual G_r}\ker\chi=G^r$. So the characters of order dividing $r$ separate
+the points of $G/G^r$ and nothing finer. \emph{Hint:} Nathanson Exercise~2.5(d) identifies $\dual G_r$
+with $\dual{G/G^r}$.
+\item For $G=\Z/12\Z$ list $\dual G_2$ and $\dual G_3$, and say in each case which pairs $a,b$ are
+separated.
+\item Evaluate $\sum_{\chi\in\dual G_r}\chi(a)$ (Nathanson Exercise~2.5(e)) and read it as a test for
+membership in $G^r$.
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Genus theory: separating classes of forms}
+%======================================================================
+\begin{source}
+The form class group and genera: Flath ch.~5 \S\S2--5, Buell ch.~4 (cheat sheet topics ``Class group
+and composition'', ``Genera''). Algebraic input: Exercises~\ref{ex:power} and~\ref{ex:target}(b). This
+section belongs with Track~1 Unit~6; only Exercises~\ref{ex:m20} and~\ref{ex:m56} need computing with
+forms.
+\end{source}
+
+\subsection*{Facts taken from the sources}
+Let $\D<0$ be a discriminant and $C=\Cl(\D)$, the finite abelian group of classes of primitive positive
+definite forms $[a,b,c]$ with $b^2-4ac=\D$.
+\begin{itemize}
+\item For an odd prime $p\mid\D$ put $\chi_p(m)=\leg mp$. For odd $m$ put $\delta(m)=(-1)^{(m-1)/2}$
+and $\varepsilon(m)=(-1)^{(m^2-1)/8}$. The \emph{assigned characters} of $\D$ are the $\chi_p$ for odd
+$p\mid\D$, together with: $\delta$ if $\D\equiv12\md{16}$ or $16\md{32}$; $\varepsilon$ if
+$\D\equiv8\md{32}$; $\delta\varepsilon$ if $\D\equiv24\md{32}$; both $\delta$ and $\varepsilon$ if
+$\D\equiv0\md{32}$; none if $\D\equiv1\md4$ or $4\md{16}$.
+\item If a class $c\in C$ represents $m$ and $m'$, both prime to $\D$, then every assigned character
+takes the same value on $m$ and $m'$. So each assigned character $\lambda$ gives a function
+$\lambda(c)=\lambda(m)$ on $C$, and it is a character of $C$ with values $\pm1$: a \emph{genus
+character}.
+\item Two classes are in the same \emph{genus} if all genus characters agree on them. The
+\emph{principal genus} is the genus of the identity class.
+\end{itemize}
+
+\begin{warmups}
+\begin{warmup}\label{w:symbols}
+Compute $\tleg35$, $\tleg75$, $\tleg37$, $\tleg97$, $\delta(3)$, $\delta(7)$, $\varepsilon(3)$,
+$\varepsilon(9)$.
+\end{warmup}
+\begin{warmup}\label{w:reps}
+Find a number prime to $20$ represented by $[2,2,3]$, and a number prime to $56$ represented by each of
+$[2,0,7]$ and $[3,2,5]$.
+\end{warmup}
+\begin{warmup}\label{w:assigned}
+List the assigned characters for $\D=-20$, $-56$, $-84$ and $-23$.
+\end{warmup}
+\end{warmups}
+
+\begin{ex}[The formal half of genus theory]\label{ex:genusformal}
+Let $C$ be a finite abelian group written multiplicatively, and $\Gamma\le\dual C$ a subgroup of
+characters with values $\pm1$ (the genus characters and their products). Put
+$P=\bigcap_{\chi\in\Gamma}\ker\chi$ (the principal genus).
+\begin{enumerate}[(a)]
+\item Show the genera are the cosets of $P$, and $C^2\subseteq P$, where $C^2=\{c^2:c\in C\}$.
+\item Show $\Gamma\cong\dual{C/P}$, so the number of genera is $|\Gamma|$. \emph{Hint:}
+Exercise~\ref{ex:generate}(b) applied to $C/P$.
+\item Show the following are equivalent: $P=C^2$; $\Gamma$ is the set of \emph{all} characters of $C$
+with $\chi^2=\chi_0$; the number of genera is $|C/C^2|$. \emph{Hint:} Exercise~\ref{ex:power}(a) with
+$r=2$.
+\item Show $|C/C^2|=|\{c\in C:c^2=1\}|$, the number of \emph{ambiguous} classes.
+\end{enumerate}
+\end{ex}
+
+\begin{remark}
+Gauss's theorem (Flath 5:3.8 and 5:4.3) is that the third statement of (c) is true: the number of
+genera equals the number of ambiguous classes. Then (c) gives the \emph{duplication theorem}
+$P=C^2$: a class is in the principal genus iff it is a square. The separation theorem supplies only
+the equivalence; counting genera is the arithmetic.
+\end{remark}
+
+\begin{ex}[$\D=-20$: the genus characters separate everything]\label{ex:m20}
+\begin{enumerate}[(a)]
+\item List the reduced forms of discriminant $-20$.
+\item Tabulate the assigned characters on each class.
+\item Do the genus characters separate the points of $\Cl(-20)$? Which relation holds between the two
+assigned characters on every class?
+\item Deduce congruence conditions modulo $20$ for an odd prime $p\ne5$ to be represented by each
+form, and test them on $p=29$, $7$, $43$.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[$\D=-56$: two classes that cannot be separated]\label{ex:m56}
+The reduced forms of discriminant $-56$ are $[1,0,14]$, $[2,0,7]$, $[3,2,5]$, $[3,-2,5]$.
+\begin{enumerate}[(a)]
+\item Tabulate the assigned characters on the four classes and list the genera.
+\item The class of $[3,2,5]$ has order $4$ and its square is the class of $[2,0,7]$ (check it with the
+composition recipe on the cheat sheet, or accept it). Verify the duplication theorem for $\D=-56$.
+\item Which pairs of classes do the genus characters fail to separate? Match this with
+Exercise~\ref{ex:power}(b) for a cyclic group of order $4$.
+\item Show $23$ and $79$ are congruent modulo $56$, that $23$ is represented by $[1,0,14]$ and not by
+$[2,0,7]$, and that $79$ is represented by $[2,0,7]$ and not by $[1,0,14]$. Conclude that no
+congruence condition modulo $56$ decides which primes are of the form $x^2+14y^2$.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[One class per genus]\label{ex:oneclass}
+Assume the duplication theorem.
+\begin{enumerate}[(a)]
+\item Show the genus characters separate the points of $\Cl(\D)$ iff every class satisfies $c^2=1$.
+\item Explain why this is Exercise~\ref{ex:target}(b).
+\item For $\D=-23$ the class group has order $3$. How many genera are there, and which classes are
+separated?
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Inner products: the Riesz representation theorem}
+%======================================================================
+\begin{source}
+Lax ch.~7 Theorem~5 and Corollary~$5'$ (finite-dimensional Riesz representation); Nathanson \S4.3
+(the inner product $(f_1,f_2)=\sum_xf_1(x)\conj{f_2(x)}$ on $\Ltwo(G)$, the functions $\delta_a$, and
+the characters as an orthogonal basis).
+\end{source}
+
+Given a bilinear form $B$ on $X$, send $y$ to the linear function $R(y)=B(\cdot,y)$. Separation says
+$R$ is injective; the Riesz theorem says $R$ is onto.
+
+\begin{warmups}
+\begin{warmup}\label{w:rieszvec}
+In $\R^3$ with the standard scalar product find $y$ with $2x_1-x_3=(x,y)$ for all $x$. For
+$x=(1,-2,2)$ compute $l_x(x)$, where $l_x=(\cdot,x)$.
+\end{warmup}
+\begin{warmup}\label{w:rieszG}
+On $\R^2$ let $(x,y)_M=x^{T}My$ with $M=\begin{pmatrix}2&1\\1&1\end{pmatrix}$. Find $y$ with
+$x_1=(x,y)_M$ for all $x$.
+\end{warmup}
+\begin{warmup}\label{w:delta}
+On $\Z/4\Z$ write $\delta_1$ as a linear combination of $\psi_0,\psi_1,\psi_2,\psi_3$ and check its
+values at $0$ and $1$.
+\end{warmup}
+\end{warmups}
+
+\begin{ex}[The two halves]\label{ex:halves}
+Let $X$ be a finite-dimensional real vector space with a bilinear form $B$, and $R\colon X\to X'$,
+$R(y)=B(\cdot,y)$.
+\begin{enumerate}[(a)]
+\item Let $B$ be a scalar product (symmetric, positive definite). Show $R$ is injective, naming an
+explicit linear function that separates a given $x\ne0$ from $0$. Compare with what
+Exercise~\ref{ex:vec}(a) and Exercise~\ref{ex:extend} needed for the same job.
+\item Show $R$ is onto (Lax ch.~7 Theorem~5). Which fact, of a different kind, is used?
+\item On $\R^2$ let $B(x,y)=x_1y_1-x_2y_2$. Show $R$ is still an isomorphism, find $x\ne0$ with
+$B(x,x)=0$, and find $y$ with $B(x,y)\ne0$ for that $x$. So separation needs nondegeneracy; positivity
+only makes the separating function canonical.
+\item On $\R^2$ let $B(x,y)=x_1y_1$. Which $x$ cannot be separated from $0$? Which linear functions are
+not of the form $B(\cdot,y)$?
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Riesz for cyclic groups]\label{ex:rieszgroup}
+A map $\beta\colon G\times G\to\C^\times$ that is a character in each variable is a
+\emph{bicharacter}; it gives $R_\beta\colon G\to\dual G$, $R_\beta(a)=\beta(a,\cdot)$.
+\begin{enumerate}[(a)]
+\item On $G=\Z/n\Z$ let $\beta(a,b)=e_n(ab)$. Show $\beta$ is a well-defined bicharacter, that
+$R_\beta$ is an injective homomorphism, and that $R_\beta$ is onto. Which lemma of Nathanson have you
+reproved, and which half was ``separation''?
+\item For a unit $u$ modulo $n$ let $\beta_u(a,b)=e_n(uab)$. Show each $R_{\beta_u}$ is an
+isomorphism and that they are different for different $u$. Compare with Warm-up~\ref{w:rieszG} and
+with Exercise~2.4(c) of the Nathanson notes.
+\item On $\Z/2\Z\times\Z/2\Z$ let $\beta((a,b),(c,d))=(-1)^{ad+bc}$. Show $R_\beta$ is an
+isomorphism although $\beta(x,x)=1$ for every $x$. Which part of Exercise~\ref{ex:halves} is this?
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Isolating a point]\label{ex:isolate}
+Work in $\Ltwo(G)$ with $(f_1,f_2)=\sum_xf_1(x)\conj{f_2(x)}$.
+\begin{enumerate}[(a)]
+\item For $a\in G$ the map $f\mapsto f(a)$ is a linear function on $\Ltwo(G)$. Find its Riesz
+representer.
+\item Using only that the characters are an orthogonal basis with $(\chi,\chi)=n$, expand that
+representer in characters.
+\item Evaluate your expansion at $b\in G$. Which theorem of Nathanson \S4.2 have you proved, and
+where did Theorem~4.4 enter?
+\item Conversely, let $S$ be a set of characters and $K=\bigcap_{\chi\in S}\ker\chi\ne\{0\}$. Show
+$\delta_a\notin\spn S$. So: the characters span $\Ltwo(G)$ only because they separate points.
+\item For $G=(\Z/m\Z)^\times$ write the indicator of the residue class $a$ as a combination of
+Dirichlet characters modulo $m$. Where does a proof of Dirichlet's theorem use it?
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Without completeness]\label{ex:c00}
+Let $X$ be the space of real sequences $x=(x_1,x_2,\dots)$ with only finitely many nonzero terms, and
+$(x,y)=\sum_kx_ky_k$.
+\begin{enumerate}[(a)]
+\item Show $R\colon y\mapsto(\cdot,y)$ is injective.
+\item Let $l(x)=\sum_kx_k/k$. Show $|l(x)|\le c\,\norm x$ for a constant $c$, and that $l$ is not
+$(\cdot,y)$ for any $y\in X$. In which larger space does the representer live?
+\item Let $l(x)=\sum_kx_k$. Show there is no constant $c$ with $|l(x)|\le c\,\norm x$, and that no
+square-summable $y$ represents $l$.
+\item Finite dimension gave ``onto'' in Exercises~\ref{ex:ddual}(b) and~\ref{ex:halves}(b). What two
+hypotheses replace it in the Hilbert space version of the Riesz theorem?
+\end{enumerate}
+\end{ex}
+
+%======================================================================
+\section{Mastery check}
+%======================================================================
+Do these cold, without the notes and without the earlier sections open. Final answers only are at the
+very end.
+
+\begin{enumerate}[1.]
+\item Let $G=\Z/9\Z\times\Z/3\Z$. How many characters satisfy $\chi^3=\chi_0$? Which elements can they
+not separate from $0$? How many classes of elements do they separate?
+\item Let $G$ be the dihedral group of order $8$, generated by a rotation $r$ of order $4$ and a
+reflection $s$. Find $\bigcap\ker\chi$ over all homomorphisms $\chi\colon G\to\C^\times$, the number of
+such homomorphisms, and the elements not separated from $s$.
+\item State and prove, in parallel: (i) for a subspace $Y$ of a finite-dimensional $X$ and
+$x\notin Y$, some $l\in Y\ann$ has $l(x)\ne0$; (ii) for a subgroup $H$ of a finite abelian $G$ and
+$g\notin H$, some $\chi$ trivial on $H$ has $\chi(g)\ne1$. Say which step differs and why.
+\item On $\PP_2$ with $(f,g)=\int_{-1}^1f(t)g(t)\,dt$ find the polynomial $y$ with $f'(0)=(f,y)$ for
+all $f\in\PP_2$.
+\item The reduced forms of discriminant $-84$ are $[1,0,21]$, $[3,0,7]$, $[2,2,11]$, $[5,4,5]$.
+Tabulate the assigned characters, decide whether the genus characters separate the points of
+$\Cl(-84)$, and give the congruence condition modulo $84$ for a prime to be of the form $x^2+21y^2$.
+\end{enumerate}
+
+%======================================================================
+\section*{The four settings side by side}
+%======================================================================
+Fill this in from memory before reading it.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright}p{2.6cm}>{\raggedright}p{2.9cm}>{\raggedright}p{4.2cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+Object & Maps, target & Separation (``injective'') & ``Onto'' comes from\\
+\midrule
+$X$, $\dim X=n$ & linear $l\colon X\to K$ & complete $\{x\}$ to a basis (Ex.~\ref{ex:vec}) &
+$\dim X''=\dim X$\\[3pt]
+finite abelian $G$ & characters $\chi\colon G\to\C^\times$ & structure theorem, or roots in
+$\C^\times$ (Ex.~\ref{ex:extend}) & $|\ddual G|=|G|$\\[3pt]
+$\Cl(\D)$ modulo squares & genus characters, values $\pm1$ & Theorem~4.4 for $C/C^2$
+(Ex.~\ref{ex:genusformal}) & Gauss: number of genera $=|C/C^2|$\\[3pt]
+Euclidean $X$ & $(\cdot,y)$, $y\in X$ & $l_x(x)=\norm x^2>0$ (Ex.~\ref{ex:halves}) & $\dim X'=\dim X$\\[3pt]
+Hilbert space & continuous $l$ & $l_x(x)=\norm x^2>0$ & completeness (Ex.~\ref{ex:c00})\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+%======================================================================
+\small
+\subsection*{Section 2}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{w:sepvec}] For example $l(x)=x_1$, with $l(2,-1,3)=2$; and $l(x)=x_3$, with values $3$ and
+$4$.
+\item[\ref{w:seppoly}] $\ell_\xi(p)=\xi^2-1$ vanishes for $\xi=\pm1$ only; $\ell_0(p)=-1$.
+\item[\ref{w:sepsub}] For example $l(x)=x_1-x_2$: $l(1,1,1)=0$ and $l(1,2,3)=-1$.
+\end{description}
+\subsection*{Section 3}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{w:z6}] $\psi_a(2)=e_3(a)\ne1$ for $a=1,2,4,5$. Two fail ($a=0,3$); here $d=3$ and $n/d=2$.
+\item[\ref{w:z2z4}] $\psi_{a,b}(g)=(-1)^b$. The four characters with $b$ odd separate; $n/d=8/2=4$ do
+not.
+\item[\ref{w:u8}] $7=3\cdot5$, so $\chi(7)=\chi(3)\chi(5)$; take $\chi(3)=-1$, $\chi(5)=1$.
+\item[\ref{w:single}] Yes for $\Z/6\Z$: $\psi_1$ (or $\psi_5$) has trivial kernel. No for
+$\Z/2\Z\times\Z/2\Z$: a character takes values $\pm1$, so its kernel has at least two elements.
+\end{description}
+\subsection*{Section 4}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{w:real}] Only the trivial one: $t^3=1$ in $\R$ forces $t=1$.
+\item[\ref{w:s3}] The trivial homomorphism and the sign. Both are $1$ on a $3$-cycle.
+\item[\ref{w:z4}] $\psi_0$ and $\psi_2$. They agree on $a,b$ iff $a\equiv b\md2$: they do not separate
+$0$ from $2$, or $1$ from $3$.
+\end{description}
+\subsection*{Section 5}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{w:symbols}] $\tleg35=-1$, $\tleg75=\tleg25=-1$, $\tleg37=-1$, $\tleg97=\tleg27=1$,
+$\delta(3)=\delta(7)=-1$, $\varepsilon(3)=-1$, $\varepsilon(9)=1$.
+\item[\ref{w:reps}] $[2,2,3]$ represents $3$ at $(0,1)$ and $7$ at $(1,1)$. $[2,0,7]$ represents $9$
+at $(1,1)$. $[3,2,5]$ represents $3$ at $(1,0)$ and $5$ at $(0,1)$.
+\item[\ref{w:assigned}] $-20\equiv12\md{16}$: $\chi_5,\delta$. $-56\equiv8\md{32}$:
+$\chi_7,\varepsilon$. $-84\equiv12\md{16}$: $\chi_3,\chi_7,\delta$. $-23\equiv1\md4$: $\chi_{23}$ only.
+\end{description}
+\subsection*{Section 6}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{w:rieszvec}] $y=(2,0,-1)$; $l_x(x)=\norm x^2=9$.
+\item[\ref{w:rieszG}] Need $My=(1,0)^T$, so $y=M^{-1}(1,0)^T=(1,-1)$.
+\item[\ref{w:delta}] $\delta_1=\tfrac14(\psi_0-i\psi_1-\psi_2+i\psi_3)$. At $1$:
+$\tfrac14(1+1+1+1)=1$. At $0$: $\tfrac14(1-i-1+i)=0$.
+\end{description}
+
+%======================================================================
+\section*{Numerical answers to the exercises}
+%======================================================================
+Only results that can be checked by a number or a list. Proofs are not given.
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{ex:poly}(b)] The multiples of $(t-\xi_1)\cdots(t-\xi_n)$.
+\item[\ref{ex:fp}(c)] $l=(a,b)$ with $a+2b\not\equiv0\md3$: $6$ of the $9$. Here $d=3$, $n/d=3$ fail.
+\item[\ref{ex:generate}(c)] $\dual G\cong G$ needs two generators for $\Z/2\Z\times\Z/4\Z$; for example
+$\psi_{1,0}$ and $\psi_{0,1}$ separate.
+\item[\ref{ex:target}(c)] $K=G^2=\{2g\}$.
+\item[\ref{ex:nonab}(c)] $[S_3,S_3]=A_3$; the trivial character and the sign; two permutations are not
+separated iff they have the same sign.
+\item[\ref{ex:power}(b)] $\dual G_2=\{\psi_0,\psi_6\}$, separating $a,b$ iff $a\not\equiv b\md2$.
+$\dual G_3=\{\psi_0,\psi_4,\psi_8\}$, separating $a,b$ iff $a\not\equiv b\md3$.
+\item[\ref{ex:power}(c)] $[G:G^r]$ if $a\in G^r$, and $0$ otherwise.
+\item[\ref{ex:m20}] Reduced forms $[1,0,5]$ and $[2,2,3]$. $(\chi_5,\delta)=(1,1)$ and $(-1,-1)$;
+separated; $\chi_5\delta=1$ on both. $p=x^2+5y^2$ iff $p\equiv1,9\md{20}$; $p=2x^2+2xy+3y^2$ iff
+$p\equiv3,7\md{20}$. $29=3^2+5\cdot2^2$; $7$ at $(1,1)$ and $43$ at $(4,1)$ in $[2,2,3]$.
+\item[\ref{ex:m56}] $(\chi_7,\varepsilon)=(1,1)$ on $[1,0,14]$ and $[2,0,7]$, and $(-1,-1)$ on
+$[3,\pm2,5]$. Two genera of two classes each. $C^2=\{[1,0,14],[2,0,7]\}$ is the principal genus.
+$23=3^2+14\cdot1^2$ and $79=2\cdot6^2+7\cdot1^2$, both $\equiv23\md{56}$.
+\item[\ref{ex:oneclass}(c)] One genus; no two classes are separated.
+\item[\ref{ex:halves}(c)] For example $x=(1,1)$ and $y=(1,0)$, with $B(x,y)=1$.
+\item[\ref{ex:halves}(d)] The multiples of $(0,1)$ cannot be separated from $0$; $l(x)=ax_1+bx_2$ is
+represented iff $b=0$.
+\item[\ref{ex:isolate}(b)] $\delta_a=\frac1n\sum_\chi\conj{\chi(a)}\,\chi$.
+\item[\ref{ex:c00}(b)] $c=(\sum1/k^2)^{1/2}=\pi/\sqrt6$; the representer $(1/k)_k$ lies in $\ell^2$,
+not in $X$.
+\end{description}
+
+\subsection*{Mastery check, final answers}
+\begin{enumerate}[1.]
+\item $9$ characters ($\psi_{a,b}$ with $3\mid a$). $K=3G=\{(0,0),(3,0),(6,0)\}$. They separate the $9$
+cosets of $3G$.
+\item $[G,G]=\{1,r^2\}$; $4$ homomorphisms; $s$ is not separated from $sr^2$.
+\item The step that differs: a basis of $Y$ together with $x$ completes to a basis of $X$, while $H$
+need not have a complement in $G$; pass to $G/H$ and use Theorem~4.4 there.
+\item $y=\tfrac32t$.
+\item $(\delta,\chi_3,\chi_7)$: $[1,0,21]\mapsto(1,1,1)$, $[3,0,7]\mapsto(-1,1,-1)$,
+$[2,2,11]\mapsto(-1,-1,1)$, $[5,4,5]\mapsto(1,-1,-1)$. All four differ, so the classes are separated:
+one class per genus. $p=x^2+21y^2$ iff $p\equiv1,25,37\md{84}$.
+\end{enumerate}
+
+\end{document}
