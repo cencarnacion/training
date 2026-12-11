@@ -28,6 +28,12 @@
 \DeclareMathOperator{\spn}{span}
 \DeclareMathOperator{\Hom}{Hom}
 \DeclareMathOperator{\Cl}{Cl}
+\newcommand{\cat}[1]{\mathbf{#1}}
+\newcommand{\Sets}{\cat{Sets}}
+\newcommand{\Ab}{\cat{Ab}}
+\newcommand{\Vect}{\cat{Vect}_K}
+\newcommand{\Top}{\cat{Top}}
+\newcommand{\Grp}{\cat{Groups}}
 
 \theoremstyle{definition}
 \newcommand{\defnname}{}
@@ -43,8 +49,9 @@
 
 \title{Separating points\\[4pt]
 \large One idea in linear algebra, characters of finite abelian groups,\\
-genus theory and inner product spaces\\[2pt]
-\normalsize A cross-subject problem sheet: Lax ch.~2 and 7, Nathanson ch.~4, Flath ch.~5 / Buell ch.~4}
+genus theory, inner product spaces, topology and category theory\\[2pt]
+\normalsize A cross-subject problem sheet: Lax ch.~2, 3 and 7, Nathanson ch.~4, Flath ch.~5 / Buell ch.~4,\\
+Munkres ch.~2--3, Awodey ch.~2, 3 and 5}
 \date{}
 
 \begin{document}
@@ -52,18 +59,19 @@ genus theory and inner product spaces\\[2pt]
 
 \section*{How to use this sheet}
 A family of maps out of an object \emph{separates points} if any two different elements are told apart
-by some map in the family. The same statement appears in four places in the notes, each time with the
-same consequence (the object embeds in its double dual, and is recovered from it) and each time with a
-different proof. This sheet makes you do all four and compare them.
+by some map in the family. The same statement appears in five subjects in the notes, each time with
+the same consequence (the object embeds in a product of copies of the target, often in its double
+dual) and each time with a different proof. Category theory then says what the five have in common.
+This sheet makes you do each one and compare them.
 
-It is a problem sheet, not an essay. Every part is a computation or a short proof. Sections~2, 3, 4
-and~6 need only chapters that already have notes. Section~5 needs the definition of the form class
+It is a problem sheet, not an essay. Every part is a computation or a short proof. Sections~2, 3, 4,
+6, 7 and~8 need only chapters that already have notes. Section~5 needs the definition of the form class
 group and of the genus characters, both recalled there; it is the only part that looks ahead (Track~1,
 Unit~6), and it can be done later without breaking the rest.
 
-Each section opens with warm-ups (answers at the end), then exercises. Section~7 is the mastery check,
+Each section opens with warm-ups (answers at the end), then exercises. Section~9 is the mastery check,
 to be done cold. Numerical answers to the exercises are collected after the warm-up answers, so that
-you can check a computation without seeing a proof. A table at the end lines the four settings up.
+you can check a computation without seeing a proof. A table at the end lines the settings up.
 
 \subsection*{Notation and sources}
 \begin{itemize}
@@ -77,8 +85,12 @@ $\Delta\colon G\to\ddual G$ the map $\Delta(a)(\chi)=\chi(a)$.
 \item \textbf{Forms} = \texttt{binary-quadratic-forms-cheatsheet}, topics ``Class group and
 composition'' and ``Genera''. $[a,b,c]$ is the form $ax^2+bxy+cy^2$ and $\Cl(\D)$ the form class group
 of discriminant $\D<0$.
+\item \textbf{Munkres} = the notes on Munkres ch.~2 and~3 in \texttt{math/topology}; ``imbedding'' is
+spelled as there.
+\item \textbf{Awodey} = the notes on Awodey ch.~2, 3 and~5 in \texttt{math/category-theory}.
 \end{itemize}
-Results of those notes are cited with their labels there (Lax ch.~2 Theorem~4, Nathanson Theorem~4.4).
+Results of those notes are cited with their labels there (Lax ch.~2 Theorem~4, Nathanson Theorem~4.4,
+Munkres Theorem~26.6, Awodey Proposition~2.2).
 
 %======================================================================
 \section{The pattern}
@@ -509,6 +521,250 @@ hypotheses replace it in the Hilbert space version of the Riesz theorem?
 \end{ex}
 
 %======================================================================
+\section{Topology: continuous functions separate points}
+%======================================================================
+\begin{source}
+Munkres ch.~2: Hausdorff spaces (\S17, Theorem~17.10), maps into products (Theorems~19.4 and~19.6),
+the metric topology (\S20), the quotient topology (Theorem~22.2, Corollary~22.3). Munkres ch.~3:
+Theorems~26.5 and~26.6. All maps are continuous. A space is $T_0$ if for $x\ne y$ some open set
+contains exactly one of them, and $T_1$ if points are closed.
+\end{source}
+
+Here the family is a set of continuous maps $f_\alpha\colon X\to Y_\alpha$, and the joint map is
+$F\colon X\to\prod Y_\alpha$, $F(x)=(f_\alpha(x))_\alpha$. Two things are new. Separation by functions
+is stronger than separation by open sets. And an injective $F$ need not be an imbedding: what
+counting did in Sections~2, 3 and~6, compactness does here.
+
+\begin{warmups}
+\begin{warmup}\label{w:threept}
+Let $X=\{a,b,c\}$ with open sets $\varnothing,\{a\},\{a,b\},X$. Is $X$ $T_0$? Hausdorff? Which pairs of
+points are separated by a continuous $f\colon X\to\R$?
+\end{warmup}
+\begin{warmup}\label{w:circle}
+On the circle $S^1\subset\R^2$ let $f(x,y)=x$. Which point does $f$ fail to separate from $(0,1)$?
+From $(1,0)$?
+\end{warmup}
+\begin{warmup}\label{w:sincos}
+On $\R$, which pairs $s,t$ are not separated by $\sin$ alone? By the family $\{\sin,\cos\}$?
+\end{warmup}
+\begin{warmup}\label{w:plane}
+Give two continuous functions $\R^2\to\R$ that separate $(1,2)$ from $(1,3)$, one of them a distance.
+\end{warmup}
+\end{warmups}
+
+\begin{ex}[Functions and open sets]\label{ex:hausdorff}
+\begin{enumerate}[(a)]
+\item Let continuous maps $f_\alpha\colon X\to Y_\alpha$ into Hausdorff spaces separate the points of
+$X$. Show $X$ is Hausdorff.
+\item Let $(X,d)$ be a metric space. Show $f_x(y)=d(x,y)$ is continuous and separates $x$ from every
+other point. So real-valued continuous functions separate the points of a metric space, with an
+explicit separating function. Which exercise of Section~6 has the same shape?
+\item Let $S=\{0,1\}$ with open sets $\varnothing,\{1\},S$. Show the continuous maps $X\to S$ are the
+indicator functions of the open sets of $X$, and that they separate the points of $X$ iff $X$ is
+$T_0$.
+\item Let $X$ have the indiscrete topology. Show every continuous map from $X$ to a $T_0$ space is
+constant. What is the relation $\sim$ of Exercise~\ref{ex:pattern}(c) here?
+\end{enumerate}
+\end{ex}
+
+\begin{remark}
+The converse of (a) is false: there are Hausdorff spaces on which every continuous real function is
+constant. Real functions do separate the points of a normal space (the Urysohn lemma, Munkres \S33),
+which is beyond the chapters with notes.
+\end{remark}
+
+\begin{ex}[Injective is not yet an imbedding]\label{ex:imbed}
+\begin{enumerate}[(a)]
+\item Show $F$ is continuous, and injective iff the family separates points.
+\item Let $X$ be compact, every $Y_\alpha$ Hausdorff, and let the family separate points. Show $F$ is
+an imbedding of $X$ in $\prod Y_\alpha$.
+\item Let $X=[0,2\pi)$ with the family $\{\cos,\sin\}$. Show the family separates points and that
+$F\colon X\to\R^2$ is not an imbedding (Munkres \S18, Examples~6--7).
+\item In Exercises~\ref{ex:ddual}(c) and~\ref{ex:c00} a map was injective and not an isomorphism.
+What was missing there, and what is missing in (c)?
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[What a family cannot see]\label{ex:topquot}
+Write $x\sim y$ if $f_\alpha(x)=f_\alpha(y)$ for all $\alpha$, and give $X/{\sim}$ the quotient
+topology.
+\begin{enumerate}[(a)]
+\item Show each $f_\alpha$ induces a continuous map on $X/{\sim}$, and that the induced maps separate
+points. Deduce that $X/{\sim}$ is Hausdorff if every $Y_\alpha$ is.
+\item For $X=S^1$ and the single function $f(x,y)=x$, describe the classes and show
+$X/{\sim}\cong[-1,1]$.
+\item For $X=\R$ and the single function $f(t)=e^{2\pi it}$, describe the classes and show
+$X/{\sim}\cong S^1$. Compare with Exercise~\ref{ex:pattern}(c): what is $K$?
+\item Show the two functions $e^{2\pi it}$ and $e^{2\pi i\sqrt2\,t}$ together separate the points of
+$\R$.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[The line with two origins]\label{ex:twoorigins}
+Let $X=(\R\setminus\{0\})\cup\{p,q\}$, with basis the open intervals of $\R$ not containing $0$
+together with the sets $(-a,0)\cup\{p\}\cup(0,a)$ and $(-a,0)\cup\{q\}\cup(0,a)$ for $a>0$.
+\begin{enumerate}[(a)]
+\item Show $X$ is $T_1$ and not Hausdorff.
+\item Show every continuous map $f$ from $X$ to a Hausdorff space has $f(p)=f(q)$. \emph{Hint:} the
+sequence $1/n$ converges to both $p$ and $q$; Theorem~17.10.
+\item For the family of all continuous $f\colon X\to\R$, show $X/{\sim}\cong\R$. \emph{Hint:} the map
+$g\colon X\to\R$ sending $p$ and $q$ to $0$ is continuous, surjective and open; Corollary~22.3.
+\item Exercise~\ref{ex:nonab}(b) found the part of a group that characters cannot see. State the
+analogy.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Separation implies spanning]\label{ex:sw}
+\begin{enumerate}[(a)]
+\item Let $X$ be a finite set and $A$ a linear subspace of the functions $X\to\C$ that contains the
+constants, is closed under products, and separates the points of $X$. Show $\delta_a\in A$ for every
+$a$, so $A$ is the space of all functions. \emph{Hint:} for $b\ne a$ pick $f\in A$ with
+$f(a)\ne f(b)$ and put $g_b=(f-f(b))/(f(a)-f(b))$; multiply.
+\item Apply (a) to $X=G$ and $A=\spn\dual G$. Why is $A$ closed under products? Conclude, without
+orthogonality relations, that the characters span $\Ltwo(G)$ iff they separate points (the other
+direction is Exercise~\ref{ex:isolate}(d)).
+\item Apply (a) to $X=\{\xi_0,\dots,\xi_n\}\subset\R$ and $A$ the restrictions of polynomials. Which
+classical formula is the product in the hint? Compare with Exercise~\ref{ex:poly}.
+\item Let $X$ be a compact metric space and $A$ a set of continuous real functions such that every
+continuous $f\colon X\to\R$ is a uniform limit of elements of $A$. Show $A$ separates points.
+\end{enumerate}
+\end{ex}
+
+\begin{remark}
+The Stone--Weierstrass theorem is the converse of (d) for a compact Hausdorff $X$: a subalgebra of
+the continuous real functions that contains the constants and separates points is uniformly dense.
+Part (a) is the case of a finite discrete $X$.
+\end{remark}
+
+%======================================================================
+\section{Category theory: jointly monic families and cogenerators}
+%======================================================================
+\begin{source}
+Awodey ch.~2: monos and Proposition~2.2 (\S2.1), generalized elements (\S2.3), products
+(Definition~2.15). Awodey ch.~3: the duality principle, equalizers and coequalizers
+(Definitions~3.13 and~3.18). Awodey ch.~5: the kernel pair (Exercise~2.7 of the notes) and
+contravariant functors (Definition~5.26). Lax ch.~3 Theorem~5 for the transpose. Categories used:
+$\Sets$, $\Ab$ (abelian groups), $\Vect$ (vector spaces over $K$), $\Top$, $\Grp$.
+\end{source}
+
+\begin{defn}{Definition (jointly monic family)}
+A family of arrows $f_i\colon A\to B_i$ is \emph{jointly monic} if for all $g,h\colon C\to A$:
+$f_ig=f_ih$ for every $i$ implies $g=h$.
+\end{defn}
+
+\begin{defn}{Definition (generator, cogenerator)}
+An object $Q$ is a \emph{cogenerator} if for every object $A$ the family of all arrows $A\to Q$ is
+jointly monic: for $g\ne h\colon C\to A$ there is $q\colon A\to Q$ with $qg\ne qh$. Dually, $P$ is a
+\emph{generator} if for $g\ne h\colon A\to B$ there is $x\colon P\to A$ with $gx\ne hx$.
+\end{defn}
+
+A family separates \emph{points}; a jointly monic family separates \emph{arrows}. The exercises show
+these agree whenever a generator supplies the points, and that each separation theorem of this sheet
+says some object is a cogenerator.
+
+\begin{warmups}
+\begin{warmup}\label{w:jm}
+Let $A=\{1,2,3\}$, $f_1\colon A\to\{0,1\}$ with values $0,0,1$ and $f_2\colon A\to\{0,1\}$ with values
+$0,1,1$. Is $\{f_1,f_2\}$ jointly monic in $\Sets$? Is $\{f_1\}$?
+\end{warmup}
+\begin{warmup}\label{w:log}
+What is the least number of functions $A\to\{0,1\}$ in a jointly monic family when $|A|=3$? When
+$|A|=n$?
+\end{warmup}
+\begin{warmup}\label{w:dualmap}
+Let $f\colon\Z/4\Z\to\Z/2\Z$ be reduction modulo $2$ and $\dual f(\chi)=\chi\circ f$. Compute
+$\dual f$ on the two characters of $\Z/2\Z$. Is $\dual f$ injective? Onto?
+\end{warmup}
+\begin{warmup}\label{w:generators}
+Name a generator of each of $\Sets$, $\Ab$, $\Vect$ and $\Top$.
+\end{warmup}
+\end{warmups}
+
+\begin{ex}[Jointly monic means separating points]\label{ex:jm}
+\begin{enumerate}[(a)]
+\item In any category show that the family of \emph{all} arrows out of $A$, to all objects, is
+jointly monic. So the content of a separation theorem is always the restriction to few targets.
+\item Suppose the product $\prod B_i$ exists. Show $(f_i)$ is jointly monic iff
+$\langle f_i\rangle\colon A\to\prod B_i$ is monic.
+\item In $\Sets$ show a family is jointly monic iff it separates points (adapt the proof of
+Awodey Proposition~2.2).
+\item Let $P$ be a generator. Show $(f_i)$ is jointly monic iff it separates the generalized elements
+$x\colon P\to A$: for $x\ne y\colon P\to A$ some $f_ix\ne f_iy$.
+\item Read (d) in $\Ab$, $\Vect$ and $\Top$ with the generators of Warm-up~\ref{w:generators}: in each,
+jointly monic means that the underlying functions separate points.
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Each separation theorem names a cogenerator]\label{ex:cogen}
+\begin{enumerate}[(a)]
+\item Show $\{0,1\}$ is a cogenerator of $\Sets$.
+\item Show $K$ is a cogenerator of the category of finite-dimensional vector spaces over $K$. Which
+exercise is this?
+\item In $\Ab$, show that for homomorphisms $g\ne h\colon A\to B$ of finite abelian groups there is
+$\chi\colon B\to\C^\times$ with $\chi g\ne\chi h$. Which theorem is this? Show $\Z/2\Z$ does not do the
+same job, by giving $g\ne h\colon\Z/4\Z\to\Z/4\Z$ with $qg=qh$ for all $q\colon\Z/4\Z\to\Z/2\Z$. For
+which finite $B$ is the family of all arrows $B\to\Z/2\Z$ jointly monic?
+\item Show the two-point indiscrete space is a cogenerator of $\Top$. Show neither the space $S$ of
+Exercise~\ref{ex:hausdorff}(c) nor $\R$ is one, using Exercises~\ref{ex:hausdorff}(d)
+and~\ref{ex:twoorigins}.
+\item In $\Grp$, give $g\ne h\colon\Z/3\Z\to S_3$ with $\chi g=\chi h$ for every
+$\chi\colon S_3\to\C^\times$. Which target of Exercise~\ref{ex:nonab} does separate them?
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[Duality exchanges monos and epis]\label{ex:monoepi}
+For a homomorphism $f\colon G\to H$ of finite abelian groups let $\dual f\colon\dual H\to\dual G$,
+$\dual f(\chi)=\chi\circ f$.
+\begin{enumerate}[(a)]
+\item Show $\dual f$ is a homomorphism, $\dual{gf}=\dual f\,\dual g$ and $\dual{1_G}=1_{\dual G}$: a
+contravariant functor.
+\item Show $f$ is onto iff $\dual f$ is injective. One direction is formal. Which exercise of
+Section~3 gives the other?
+\item Show $f$ is injective iff $\dual f$ is onto. Which direction is Theorem~4.4, and which is
+Exercise~\ref{ex:extend}?
+\item For a linear map $T\colon X\to U$ of finite-dimensional spaces with transpose
+$T'\colon U'\to X'$, prove the same two statements from Lax ch.~3 Theorem~5. Where are
+Exercises~\ref{ex:vec}(a) and~\ref{ex:subspace}(a) hidden?
+\item The duality principle alone says a mono in $\mathbf C$ is an epi in $\mathbf C^{\mathrm{op}}$.
+What theorem is needed to turn that into (b) and (c), which are statements inside one category?
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[What is natural and what is not]\label{ex:natural}
+\begin{enumerate}[(a)]
+\item For $f\colon G\to H$ show $\ddual f\circ\Delta_G=\Delta_H\circ f$, where
+$\ddual f=\dual{(\dual f)}$. So $\Delta$ commutes with every homomorphism.
+\item State and prove the same for $\iota$ and a linear map $T$ (Lax ch.~2 and~3).
+\item Call an isomorphism $\theta\colon G\to\dual G$ \emph{compatible} with an automorphism $\alpha$
+of $G$ if $\dual\alpha\circ\theta\circ\alpha=\theta$. On $G=\Z/n\Z$ let $\theta_k(a)=\psi_{ka}$ for a
+unit $k$, and $\alpha_u(a)=ua$ for a unit $u$. Show
+$\dual{\alpha_u}\circ\theta_k\circ\alpha_u=\theta_{u^2k}$. For which of $n=5,7,8,12$ is some $\theta_k$
+compatible with every automorphism?
+\item For a finite-dimensional real $X$, an isomorphism $\theta\colon X\to X'$ is a nondegenerate
+bilinear form $B(x,y)=\theta(y)(x)$. Show $T'\theta T=\theta$ iff $B(Tx,Ty)=B(x,y)$ for all $x,y$, and
+that no $\theta$ is compatible with every invertible $T$. Compare with
+Exercise~\ref{ex:rieszgroup}(b).
+\end{enumerate}
+\end{ex}
+
+\begin{ex}[The kernel pair is what the family cannot see]\label{ex:kernelpair}
+Let $F=\langle f_i\rangle\colon X\to\prod B_i$ and let $E\rightrightarrows X$ be the kernel pair of
+$F$, the pullback of $F$ along itself.
+\begin{enumerate}[(a)]
+\item In $\Sets$ show $E=\{(x,y):f_i(x)=f_i(y)$ for all $i\}$, the relation $\sim$ of
+Exercise~\ref{ex:pattern}, and that the family is jointly monic iff the two projections $E\to X$ are
+equal.
+\item Show the coequalizer of the two projections is $X\to X/{\sim}$, and that $F$ factors as an epi
+$X\to X/{\sim}$ followed by a mono $X/{\sim}\to\prod B_i$.
+\item Compute $E$ and the coequalizer for: $\Z/4\Z$ with its characters of order at most $2$, in
+$\Ab$; and $S^1$ with $f(x,y)=x$, in $\Top$.
+\item In $\Ab$ show $E=\{(a,b):a-b\in K\}$ for a subgroup $K$, so the kernel pair is determined by
+one subobject. Why is there no such $K$ in $\Sets$ or $\Top$? This is why Sections~2--5 ask ``what is
+$K$'' and Section~7 asks ``what is $\sim$''.
+\end{enumerate}
+\end{ex}
+
+%======================================================================
 \section{Mastery check}
 %======================================================================
 Do these cold, without the notes and without the earlier sections open. Final answers only are at the
@@ -528,10 +784,16 @@ all $f\in\PP_2$.
 \item The reduced forms of discriminant $-84$ are $[1,0,21]$, $[3,0,7]$, $[2,2,11]$, $[5,4,5]$.
 Tabulate the assigned characters, decide whether the genus characters separate the points of
 $\Cl(-84)$, and give the congruence condition modulo $84$ for a prime to be of the form $x^2+21y^2$.
+\item On $X=[0,1]$ let $f(t)=t(1-t)$ and $g(t)=t^2$. Which pairs of points does $f$ fail to separate?
+Identify $X/{\sim}$ for the family $\{f\}$ up to homeomorphism, with proof. Is
+$t\mapsto(f(t),g(t))$ an imbedding of $X$ in $\R^2$, and which theorem decides it?
+\item Let $f\colon\Z/2\Z\to\Z/4\Z$, $f(a)=2a$. Compute $\dual f(\psi_b)$ for $b=0,1,2,3$, and say
+whether $\dual f$ is injective and whether it is onto. Which of these did $f$ predict? Then give
+$g\ne h\colon\Z/4\Z\to\Z/4\Z$ with $qg=qh$ for every homomorphism $q\colon\Z/4\Z\to\Z/2\Z$.
 \end{enumerate}
 
 %======================================================================
-\section*{The four settings side by side}
+\section*{The settings side by side}
 %======================================================================
 Fill this in from memory before reading it.
 
@@ -539,7 +801,7 @@ Fill this in from memory before reading it.
 \small
 \begin{tabular}{@{}>{\raggedright}p{2.6cm}>{\raggedright}p{2.9cm}>{\raggedright}p{4.2cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
 \toprule
-Object & Maps, target & Separation (``injective'') & ``Onto'' comes from\\
+Object & Maps, target & Separation (``injective'') & Isomorphism comes from\\
 \midrule
 $X$, $\dim X=n$ & linear $l\colon X\to K$ & complete $\{x\}$ to a basis (Ex.~\ref{ex:vec}) &
 $\dim X''=\dim X$\\[3pt]
@@ -548,7 +810,11 @@ $\C^\times$ (Ex.~\ref{ex:extend}) & $|\ddual G|=|G|$\\[3pt]
 $\Cl(\D)$ modulo squares & genus characters, values $\pm1$ & Theorem~4.4 for $C/C^2$
 (Ex.~\ref{ex:genusformal}) & Gauss: number of genera $=|C/C^2|$\\[3pt]
 Euclidean $X$ & $(\cdot,y)$, $y\in X$ & $l_x(x)=\norm x^2>0$ (Ex.~\ref{ex:halves}) & $\dim X'=\dim X$\\[3pt]
-Hilbert space & continuous $l$ & $l_x(x)=\norm x^2>0$ & completeness (Ex.~\ref{ex:c00})\\
+Hilbert space & continuous $l$ & $l_x(x)=\norm x^2>0$ & completeness (Ex.~\ref{ex:c00})\\[3pt]
+metric space $X$ & continuous $f\colon X\to\R$ & $f_x=d(x,\cdot)$ (Ex.~\ref{ex:hausdorff}) &
+compactness: $F$ is an imbedding (Ex.~\ref{ex:imbed})\\[3pt]
+object $A$ of $\mathbf C$ & arrows $A\to Q$ & $Q$ is a cogenerator (Ex.~\ref{ex:cogen}) & a duality
+theorem, case by case (Ex.~\ref{ex:monoepi})\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -597,6 +863,27 @@ $\chi_7,\varepsilon$. $-84\equiv12\md{16}$: $\chi_3,\chi_7,\delta$. $-23\equiv1\
 $\tfrac14(1+1+1+1)=1$. At $0$: $\tfrac14(1-i-1+i)=0$.
 \end{description}
 
+\subsection*{Section 7}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{w:threept}] $T_0$: $\{a\}$ separates $a$ from $b$ and $c$, and $\{a,b\}$ separates $b$
+from $c$. Not Hausdorff (not even $T_1$). No pair is separated: every nonempty open set contains
+$a$, so two disjoint nonempty open sets do not exist, and every continuous $f\colon X\to\R$ is
+constant.
+\item[\ref{w:circle}] $(0,-1)$. From $(1,0)$: none, the class of $(1,0)$ is a single point.
+\item[\ref{w:sincos}] $\sin$ alone: $s\equiv t$ or $s\equiv\pi-t\md{2\pi}$. Both: $s-t\in2\pi\Z$.
+\item[\ref{w:plane}] For example $(x,y)\mapsto y$, with values $2$ and $3$; and the distance from
+$(1,2)$, with values $0$ and $1$.
+\end{description}
+\subsection*{Section 8}
+\begin{description}[leftmargin=2.2em,style=sameline]
+\item[\ref{w:jm}] Yes: the pairs $(f_1,f_2)$ are $(0,0)$, $(0,1)$, $(1,1)$, all different. No: $f_1$
+does not separate $1$ from $2$.
+\item[\ref{w:log}] $2$; in general the least $k$ with $2^k\ge n$.
+\item[\ref{w:dualmap}] The trivial character goes to $\psi_0$ and the nontrivial one to $\psi_2$.
+Injective (as $f$ is onto), not onto (as $f$ is not injective).
+\item[\ref{w:generators}] A one-point set; $\Z$; $K$; a one-point space.
+\end{description}
+
 %======================================================================
 \section*{Numerical answers to the exercises}
 %======================================================================
@@ -625,6 +912,16 @@ represented iff $b=0$.
 \item[\ref{ex:isolate}(b)] $\delta_a=\frac1n\sum_\chi\conj{\chi(a)}\,\chi$.
 \item[\ref{ex:c00}(b)] $c=(\sum1/k^2)^{1/2}=\pi/\sqrt6$; the representer $(1/k)_k$ lies in $\ell^2$,
 not in $X$.
+\item[\ref{ex:topquot}] (b) Classes $\{(x,y),(x,-y)\}$. (c) Classes are the cosets of $K=\Z$.
+\item[\ref{ex:sw}(c)] Lagrange interpolation: $\delta_{\xi_a}$ is the restriction of
+$\prod_{b\ne a}(t-\xi_b)/(\xi_a-\xi_b)$.
+\item[\ref{ex:cogen}(c)] For example $g=1$, $h=-1$ (or $g=2$, $h=0$). Jointly monic iff $2b=0$ for
+all $b\in B$.
+\item[\ref{ex:cogen}(e)] The trivial homomorphism and an isomorphism onto $A_3$; $GL_2(\R)$ separates
+them.
+\item[\ref{ex:natural}(c)] $n=8$ and $n=12$ (every unit has $u^2\equiv1$); not $n=5$ or $n=7$.
+\item[\ref{ex:kernelpair}(c)] $E=\{(a,b):a\equiv b\md2\}$ with coequalizer $\Z/4\Z\to\Z/2\Z$;
+$E=\{((x,y),(x,\pm y))\}$ with coequalizer $S^1\to[-1,1]$.
 \end{description}
 
 \subsection*{Mastery check, final answers}
@@ -638,6 +935,11 @@ need not have a complement in $G$; pass to $G/H$ and use Theorem~4.4 there.
 \item $(\delta,\chi_3,\chi_7)$: $[1,0,21]\mapsto(1,1,1)$, $[3,0,7]\mapsto(-1,1,-1)$,
 $[2,2,11]\mapsto(-1,-1,1)$, $[5,4,5]\mapsto(1,-1,-1)$. All four differ, so the classes are separated:
 one class per genus. $p=x^2+21y^2$ iff $p\equiv1,25,37\md{84}$.
+\item $f$ does not separate $t$ from $1-t$. $X/{\sim}\cong[0,\tfrac14]$, by Theorems~26.5 and~26.6.
+Yes: $g$ alone separates points, so the map is injective, and Theorem~26.6 makes it an imbedding.
+\item $\dual f(\psi_b)$ is the character $a\mapsto(-1)^{ab}$ of $\Z/2\Z$. Onto (predicted: $f$ is
+injective), not injective (predicted: $f$ is not onto); the kernel is $\{\psi_0,\psi_2\}$. For example
+$g=1$, $h=-1$.
 \end{enumerate}
 
 \end{document}
