@@ -86,7 +86,9 @@ pseudocode of the section, so read those first, do the warm-ups, and then start 
 warm-up says otherwise, every adjacency list is in increasing (or alphabetical) order, and the main
 loop of \proc{DFS} takes the vertices in that order. Every graph is also drawn; the drawing
 shows the edges, and the text fixes the order of the adjacency lists where that matters. Answers are in the last section; all of them
-were computed by machine.
+were computed by machine. For how to lay out a run on paper, see the two worked examples ``running
+\proc{BFS} by hand'' (\S22.2) and ``running \proc{DFS} by hand'' (\S22.3), which follow the
+pseudocode of each procedure.
 
 \subsection*{Standing assumptions}
 \begin{itemize}
@@ -398,6 +400,76 @@ $u$ gets a color $u.\col$, a predecessor $u.\pi$ and a number $u.d$. $Q$ is a FI
 \end{algorithmic}
 A vertex is \emph{discovered} when it first becomes nonwhite. While the \textbf{for} loop of lines
 12--17 runs for a dequeued vertex $u$, we say $u$ is being \emph{scanned}.
+\end{defn}
+
+\begin{defn}{Example (running \proc{BFS} by hand)}
+This is the layout to use for the warm-ups. The directed graph $R$ has vertices $1,\dots,6$ and the
+eight edges
+\[
+1\to2,\quad 1\to3,\quad 2\to4,\quad 2\to5,\quad 3\to4,\quad 4\to5,\quad 5\to1,\quad 6\to3.
+\]
+\begin{center}
+\begin{tikzpicture}[graph]
+\node[vx] (1) at (0,0) {$1$};
+\node[vx] (2) at (1.5,0) {$2$};
+\node[vx] (4) at (3,0) {$4$};
+\node[vx] (5) at (2.25,1.3) {$5$};
+\node[vx] (3) at (1.5,-1.3) {$3$};
+\node[vx] (6) at (3.2,-1.3) {$6$};
+\draw[de] (1) -- (2);
+\draw[de] (1) -- (3);
+\draw[de] (2) -- (4);
+\draw[de] (2) -- (5);
+\draw[de] (3) -- (4);
+\draw[de] (4) -- (5);
+\draw[de] (5) -- (1);
+\draw[de] (6) -- (3);
+\end{tikzpicture}
+\end{center}
+\emph{Step 1: fix the order.} Write the adjacency lists first, in increasing order. They decide every
+tie, so the run is determined before it starts:
+\[
+\Adj[1]=\seq{2,3},\ \ \Adj[2]=\seq{4,5},\ \ \Adj[3]=\seq4,\ \ \Adj[4]=\seq5,\ \ \Adj[5]=\seq1,\ \ \Adj[6]=\seq3.
+\]
+\emph{Step 2: one row per pass of the \textbf{while} loop.} Each row is one dequeue: the vertex $u$
+taken in line 11, what the scan of $\Adj[u]$ in lines 12--17 finds, and the queue at the next test of
+line 10. The first row is the state after line 9. For \proc{BFS}$(R,1)$:
+\begin{center}
+\begin{tabular}{clll}
+$u$ & scan of $\Adj[u]$ & assignments & $Q$ at line 10 \\ \hline
+-- & -- & $1.d=0$ & $\seq1$ \\
+$1$ & $2$ white, $3$ white & $2.d=3.d=1$,\ \ $2.\pi=3.\pi=1$ & $\seq{2,3}$ \\
+$2$ & $4$ white, $5$ white & $4.d=5.d=2$,\ \ $4.\pi=5.\pi=2$ & $\seq{3,4,5}$ \\
+$3$ & $4$ gray & -- & $\seq{4,5}$ \\
+$4$ & $5$ gray & -- & $\seq5$ \\
+$5$ & $1$ black & -- & $\emptyset$ \\
+\end{tabular}
+\end{center}
+A vertex is gray while it is in the $Q$ column and black once it has had its own row, so no separate
+record of the colors is needed. The $d$ and $\pi$ values are written once and never change
+(Ex.~\ref{gap:bfsinv}(d)).
+
+\emph{Step 3: collect the result.} Vertex $6$ never enters the queue, so it keeps its initial values.
+\begin{center}
+\begin{tabular}{c|cccccc}
+$v$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ \\ \hline
+$v.d$ & $0$ & $1$ & $1$ & $2$ & $2$ & $\infty$ \\
+$v.\pi$ & \NIL & $1$ & $1$ & $2$ & $2$ & \NIL \\
+\end{tabular}
+\end{center}
+The breadth-first tree has the edges $(v.\pi,v)$: $(1,2)$, $(1,3)$, $(2,4)$, $(2,5)$.
+
+\emph{Step 4: check the run against the theory}, which catches most slips without redoing the run.
+\begin{itemize}
+\item Every row has as many entries in its scan column as $\Adj[u]$ has, and every vertex has at most
+one row.
+\item Lemma~22.3: the $d$ values along each queue are nondecreasing and the last exceeds the first by
+at most $1$. For $\seq{3,4,5}$ they are $1,2,2$.
+\item Lemma~22.1: $v.d\le u.d+1$ on each of the eight edges $(u,v)$, with equality on the four tree
+edges. Equality also holds on the nontree edge $(3,4)$; the inequality is strict on $(4,5)$ and
+$(5,1)$, and holds trivially on $(6,3)$ because $6.d=\infty$.
+\end{itemize}
+The same graph is run through \proc{DFS} in \S22.3.
 \end{defn}
 
 \begin{result}{Claim (loop invariant and colors, \S22.2)}
@@ -800,6 +872,74 @@ Input: a directed or undirected graph $G$. Each vertex $u$ gets a color, a prede
 \smallskip
 As each $v\in\Adj[u]$ is considered in line 4 of \proc{DFS-Visit}, the edge $(u,v)$ is \emph{explored}.
 A vertex is \emph{discovered} when it is grayed and \emph{finished} when it is blackened.
+\end{defn}
+
+\begin{defn}{Example (running \proc{DFS} by hand)}
+Take the graph $R$ of the \proc{BFS} example in \S22.2, with the same adjacency lists, and let the
+main loop of \proc{DFS} take the vertices in the order $1,\dots,6$. The edge types in the last column
+are defined later in this section; on a first reading, record only the color of the head.
+
+\emph{One row per tick of the clock.} The variable $\tm$ goes up by one exactly when a vertex is
+discovered or finished, so there are $2|V|=12$ rows. Each row gives the event, the stack of active
+\proc{DFS-Visit} calls after it (these are the gray vertices, outermost first), and the edges
+explored since the previous row, with the color of the head at that moment.
+\begin{center}
+\begin{tabular}{clll}
+$\tm$ & event & stack & edges explored since the last row \\ \hline
+$1$ & discover $1$ & $\seq1$ & -- \\
+$2$ & discover $2$ & $\seq{1,2}$ & $(1,2)$ white: tree \\
+$3$ & discover $4$ & $\seq{1,2,4}$ & $(2,4)$ white: tree \\
+$4$ & discover $5$ & $\seq{1,2,4,5}$ & $(4,5)$ white: tree \\
+$5$ & finish $5$ & $\seq{1,2,4}$ & $(5,1)$ gray: back \\
+$6$ & finish $4$ & $\seq{1,2}$ & -- \\
+$7$ & finish $2$ & $\seq1$ & $(2,5)$ black, $2.d<5.d$: forward \\
+$8$ & discover $3$ & $\seq{1,3}$ & $(1,3)$ white: tree \\
+$9$ & finish $3$ & $\seq1$ & $(3,4)$ black, $3.d>4.d$: cross \\
+$10$ & finish $1$ & $\emptyset$ & -- \\
+$11$ & discover $6$ & $\seq6$ & -- \\
+$12$ & finish $6$ & $\emptyset$ & $(6,3)$ black, $6.d>3.d$: cross \\
+\end{tabular}
+\end{center}
+To find the next row, look at the top of the stack and take the first entry of its adjacency list
+that has not been explored yet. If there is none, the top vertex finishes. If the stack is empty,
+the main loop supplies the next white vertex; at time $11$ it passes over $2,\dots,5$, which are
+black. Ticking off list entries as they are explored keeps track of where each call stands.
+
+\emph{Collect the result} by writing $d/f$ beside each vertex, as the book's figures do. Tree edges
+are drawn thick and the others are labeled B, F or C.
+\begin{center}
+\begin{tikzpicture}[graph]
+\node[vx,label={[glabel]left:$1/10$}] (1) at (0,0) {$1$};
+\node[vx,label={[glabel]below:$2/7$}] (2) at (2,0) {$2$};
+\node[vx,label={[glabel]right:$3/6$}] (4) at (4,0) {$4$};
+\node[vx,label={[glabel]above:$4/5$}] (5) at (3,1.6) {$5$};
+\node[vx,label={[glabel]below:$8/9$}] (3) at (2,-1.6) {$3$};
+\node[vx,label={[glabel]right:$11/12$}] (6) at (4.4,-1.6) {$6$};
+\draw[de,very thick] (1) -- (2);
+\draw[de,very thick] (1) -- (3);
+\draw[de,very thick] (2) -- (4);
+\draw[de,very thick] (4) -- (5);
+\draw[de] (2) -- node[right,glabel] {F} (5);
+\draw[de] (3) -- node[below right,glabel,inner sep=1pt] {C} (4);
+\draw[de] (5) -- node[above left,glabel,inner sep=1pt] {B} (1);
+\draw[de] (6) -- node[below,glabel] {C} (3);
+\end{tikzpicture}
+\end{center}
+The $\pi$ values are read off the tree edges: $2.\pi=1$, $4.\pi=2$, $5.\pi=4$, $3.\pi=1$, and
+$1.\pi=6.\pi=\NIL$. The depth-first forest has two trees, with roots $1$ and $6$.
+
+\emph{Check the run against the theory.}
+\begin{itemize}
+\item The timestamps are $1,\dots,12$, each used once, and every edge appears exactly once in the
+last column.
+\item Theorem~22.7: reading the event column as ``$(v$'' for a discovery and ``$v)$'' for a finish
+gives a properly nested string,
+$(1\ (2\ (4\ (5\ 5)\ 4)\ 2)\ (3\ 3)\ 1)\ (6\ 6)$.
+\item Ex.~\ref{gap:classify}(d): $v.f<u.f$ on every edge $(u,v)$ except the back edge $(5,1)$, where
+$1.f=10>5=5.f$.
+\item Lemma~22.11: the back edge $(5,1)$ closes a cycle with the tree path from $1$ to $5$, namely
+$1\to2\to4\to5\to1$.
+\end{itemize}
 \end{defn}
 
 \begin{defn}{Definition (predecessor subgraph of a depth-first search)}
