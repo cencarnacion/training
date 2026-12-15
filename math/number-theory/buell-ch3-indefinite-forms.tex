@@ -1,0 +1,888 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\legendre}[2]{\Bigl(\frac{#1}{#2}\Bigr)}
+\newcommand{\tlegendre}[2]{\bigl(\tfrac{#1}{#2}\bigr)}
+\newcommand{\SL}{\mathrm{SL}_2(\Z)}
+\newcommand{\GL}{\mathrm{GL}_2(\Z)}
+\newcommand{\mat}[4]{\begin{pmatrix}#1&#2\\#3&#4\end{pmatrix}}
+\newcommand{\rD}{\sqrt{\Delta}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\smat}[4]{\bigl(\begin{smallmatrix}#1&#2\\#3&#4\end{smallmatrix}\bigr)}
+
+% Results carry descriptive titles, not the book's numbers (see "How to use this document").
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Proof, step by step.}\ }{\par\smallskip}
+
+\title{Buell, \emph{Binary Quadratic Forms: Classical Theory and Modern Computations}, Chapter 3\\[2pt]
+\large Indefinite Forms: Reduction and Cycles; Automorphs and Pell's Equation; Continued Fractions\\[2pt]
+\normalsize Definitions and results in the chapter's order, with warm-up drills and exercises that complete the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+This guide covers the material of Buell's Chapter~3: \S3.1 (reduction, cycles), \S3.2 (automorphs,
+Pell's equation) and \S3.3 (continued fractions and indefinite forms). Sections~1--3 here go with
+\S\S3.1--3.3. It continues the guide for Chapters~1--2 (\texttt{buell-ch1-2-forms-reduction.pdf}),
+cited below as ``Ch.~1--2 guide''.
+
+\textbf{Like that guide, it was written without access to the text of the book}, only its table of
+contents. It does \emph{not} carry Buell's theorem and equation numbers, his wording, or page
+references, and the proof outlines are standard arguments rather than transcriptions of his. Every
+result has a descriptive title instead. The conventions are listed below so that you can spot any
+difference from your copy; the last section says what to check.
+
+After each result comes a proof outline. Every step that needs work is marked \gapref{gap:reduced}
+and points to a numbered exercise. Doing all exercises of a section gives complete proofs of its
+results, with one exception: the hard half of the theorem of Section~\ref{sec:cycles} that
+equivalent reduced forms lie in one cycle is proved in Section~\ref{sec:cf}. Each section opens
+with \emph{warm-ups}, with answers at the end. Numerical \emph{Check} values were computed by machine.
+
+\subsection*{Notation and conventions}
+\begin{itemize}
+\item As in the Ch.~1--2 guide: $f=(a,b,c)$ is $ax^2+bxy+cy^2$, $\Delta=b^2-4ac$, a matrix
+$T=\smat\alpha\beta\gamma\delta$ acts by $(fT)(x,y)=f(\alpha x+\beta y,\gamma x+\delta y)$, and
+$f\sim g$ means $g=fT$ with $T\in\SL$.
+\item Throughout, $\Delta>0$ is \emph{not a square}. So $\rD$ is irrational, and $a\ne0$, $c\ne0$
+for every form.
+\item $S=\smat0{-1}10$ and $T_k=\smat1k01$ are the two moves of the Ch.~1--2 guide. Their product is
+\[
+R_k=ST_k=\mat0{-1}1k,\qquad (a,b,c)R_k=(c,\ -b+2ck,\ a-bk+ck^2).
+\]
+\item For a form $f=(a,b,c)$: $\sigma f=(c,b,a)$ and $\tau f=(-a,b,-c)$.
+\item $[m_0;m_1,m_2,\dots]$ is the simple continued fraction $m_0+\cfrac1{m_1+\cfrac1{m_2+\cdots}}$.
+\item For $\xi=x+y\rD$ with $x,y\in\Q$, the \emph{conjugate} is $\xi'=x-y\rD$.
+\end{itemize}
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item The Ch.~1--2 guide, Section~1: equivalence, the formulas for $fT$, the lemma that $f$ properly
+represents $n$ iff $f\sim(n,b,c)$.
+\item The floor function; every real interval of length $L$ with irrational endpoints contains
+exactly one integer of each residue class modulo $L$, when $L$ is a positive integer.
+\item $2\times2$ integer matrices and M\"obius transformations
+$\smat PRQS\cdot\zeta=\dfrac{P\zeta+R}{Q\zeta+S}$; the product of matrices corresponds to the
+composition of the maps.
+\end{itemize}
+
+\tableofcontents
+
+%======================================================================
+\section{Reduction and cycles (\S3.1)}\label{sec:cycles}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:isred}
+Which of these are reduced: $(1,4,-3)$, $(1,0,-7)$, $(3,2,-2)$, $(-3,4,1)$, $(4,2,-9)$,
+$(5,3,-7)$, $(7,12,3)$? Compute $\Delta$ and $\lfloor\rD\rfloor$ first.
+\end{warmup}
+\begin{warmup}\label{wu:nbr}
+Find the right neighbour of $(1,4,-3)$, of $(2,4,-3)$, of $(1,8,-3)$ and of $(5,6,-2)$.
+\end{warmup}
+\begin{warmup}\label{wu:reduce}
+Reduce $(1,0,-7)$, $(1,1,-5)$, $(7,12,3)$, $(10,26,15)$ and $(5,16,10)$ by taking right neighbours.
+\end{warmup}
+\begin{warmup}\label{wu:list}
+List all reduced forms of discriminant $5$, $8$, $12$ and $13$.
+\end{warmup}
+\begin{warmup}\label{wu:cycle}
+Write down the cycle of $(1,4,-3)$ and the cycle of $(2,4,-3)$.
+\end{warmup}
+\begin{warmup}\label{wu:left}
+Find the left neighbour of $(2,4,-3)$ and of $(1,4,-3)$.
+\end{warmup}
+\end{warmups}
+
+\subsection{Reduced forms}
+
+For $\Delta<0$ a class contains one reduced form. For $\Delta>0$ there is no canonical smallest
+form: a form takes values of both signs, and the conditions $|b|\le a\le c$ make no sense. The
+definition below is tuned so that reduced forms are few and are linked to each other in a simple way.
+
+\begin{defn}{Definition (reduced indefinite form)}
+A form $(a,b,c)$ of discriminant $\Delta>0$ is \emph{reduced} if
+\[
+0<b<\rD\qquad\text{and}\qquad \rD-b<2|a|<\rD+b .
+\]
+\end{defn}
+
+\begin{result}{Proposition (properties of reduced forms)}
+Let $(a,b,c)$ be reduced of discriminant $\Delta$.
+\begin{enumerate}[(i)]
+\item $ac<0$.
+\item $\rD-b<2|c|<\rD+b$. So $(a,b,c)$ is reduced iff $\sigma f=(c,b,a)$ is, and iff
+$\tau f=(-a,b,-c)$ is.
+\item $|a|+|c|<\rD$.
+\item The two conditions of the definition are equivalent to the single condition
+$\bigl|\rD-2|a|\bigr|<b<\rD$.
+\item There are finitely many reduced forms of each discriminant.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) $b^2<\Delta$ gives $4ac=b^2-\Delta<0$. (ii) $4|a|\,|c|=\Delta-b^2=(\rD-b)(\rD+b)$, so
+$2|c|=(\rD-b)(\rD+b)/(2|a|)$; insert the bounds for $2|a|$. (iii) and (iv)
+\gapref{gap:reduced}. (v) $b$ has fewer than $\rD$ values, and $|a|\,|c|=(\Delta-b^2)/4$ has
+finitely many factorizations.
+\end{outline}
+
+\noindent\textbf{Enumeration.} For $b=1,\dots,\lfloor\rD\rfloor$ with $b\equiv\Delta\pmod2$, factor
+$(\Delta-b^2)/4=AC$ in all ways with $A,C\ge1$ and keep the factorizations with
+$\rD-b<2A<\rD+b$. Each one gives two reduced forms, $(A,b,-C)$ and $(-A,b,C)$.
+
+\begin{gap}[Reduced forms]\label{gap:reduced}
+\begin{enumerate}[(a)]
+\item Write out (i) and (ii). Where is it used that $\Delta$ is not a square?
+\item Prove (iii). Put $x=2|a|$; then $2|a|+2|c|=x+(\rD-b)(\rD+b)/x$ on the open interval
+$\rD-b<x<\rD+b$. What are the values at the endpoints, and why is the function smaller in between?
+\item Prove (iv).
+\item All inequalities can be tested in integers: with $s=\lfloor\rD\rfloor$, show that
+$(a,b,c)$ is reduced iff $0<b\le s$ and $s-b<2|a|\le s+b$.
+\item List the reduced forms of discriminant $17$, $21$, $28$ and $40$. \emph{Check:} there are
+$6$, $4$, $8$ and $8$ of them. For $\Delta=28$: $(\pm1,4,\mp3)$, $(\pm3,4,\mp1)$,
+$(\pm2,2,\mp3)$, $(\pm3,2,\mp2)$.
+\item Show that the principal form $(1,0,-\Delta/4)$ or $(1,1,(1-\Delta)/4)$ is not reduced unless
+$\Delta=5$, and that
+\[
+f_0=\bigl(1,\ b_0,\ (b_0^2-\Delta)/4\bigr),\qquad b_0=\text{the largest integer}<\rD\text{ with }b_0\equiv\Delta\pmod2,
+\]
+is reduced and equivalent to it. This is the \emph{principal reduced form}. \emph{Check:}
+$(1,1,-1)$, $(1,2,-1)$, $(1,2,-2)$, $(1,3,-1)$, $(1,4,-3)$, $(1,6,-1)$ for $\Delta=5,8,12,13,28,40$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Neighbours and the reduction algorithm}
+
+\begin{defn}{Definition (right neighbour)}
+Let $f=(a,b,c)$ have discriminant $\Delta>0$. The \emph{right neighbour} of $f$ is the form
+\[
+\rho f=(c,\ b',\ a'),\qquad a'=\frac{b'^2-\Delta}{4c},
+\]
+where $b'$ is the integer with $b'\equiv-b\pmod{2c}$ and
+\[
+\rD-2|c|<b'<\rD\quad\text{if }|c|<\rD,\qquad\qquad -|c|<b'\le|c|\quad\text{if }|c|>\rD .
+\]
+\end{defn}
+
+\begin{result}{Lemma (the neighbour is in the class)}
+$\rho f=fR_k$ with $k=(b+b')/(2c)$. In particular $\rho f\sim f$, and the first coefficient of
+$\rho f$ is the last coefficient of $f$.
+\end{result}
+
+\begin{result}{Theorem (reduction)}
+Let $f$ be a form of discriminant $\Delta>0$ and put $f_0=f$, $f_{i+1}=\rho f_i$, with
+$f_i=(a_i,b_i,c_i)$.
+\begin{enumerate}[(i)]
+\item If $|c_i|>\rD$, then $|c_{i+1}|<|c_i|/4$.
+\item If $|c_i|<\rD/2$, then $f_{i+1}$ is reduced.
+\item If $\rD/2<|c_i|<\rD$, then $|c_{i+1}|<\rD/2$, so $f_{i+2}$ is reduced.
+\end{enumerate}
+Consequently some $f_i$ is reduced, and every form is equivalent to a reduced form.
+\end{result}
+
+\begin{outline}
+(i) $|b_{i+1}|\le|c_i|$ and $\Delta<c_i^2$, so $|b_{i+1}^2-\Delta|<c_i^2$ and
+$|c_{i+1}|=|b_{i+1}^2-\Delta|/(4|c_i|)$. (ii) and (iii) \gapref{gap:algo}. By (i) the last
+coefficients decrease in absolute value until one is below $\rD$; then (ii) or (iii) applies.
+\end{outline}
+
+\begin{gap}[The reduction algorithm]\label{gap:algo}
+\begin{enumerate}[(a)]
+\item Prove the lemma from the formula for $(a,b,c)R_k$, and check that $b'$ exists and is unique.
+\item Prove (ii): with $b'=b_{i+1}$, show $b'>0$ and $\rD-b'<2|c_i|<\rD<\rD+b'$.
+\item Prove (iii): show first that $|b'|<\rD$, then
+$|c_{i+1}|=(\Delta-b'^2)/(4|c_i|)<\Delta/(2\rD)$.
+\item In computations, with $s=\lfloor\rD\rfloor$ and $|c|\le s$: show that
+$b'=s-\bigl((s+b)\bmod 2|c|\bigr)$.
+\item Reduce $(3,11,-2)$, $(4,2,-9)$, $(9,2,-3)$, $(1,0,-13)$, $(1,0,-19)$ and $(101,60,5)$.
+\emph{Check:} $(3,11,-2)$ is already reduced; $(4,2,-9)\to(-9,-2,4)\to(4,10,-3)$;
+$(9,2,-3)\to(-3,10,1)$; $(1,0,-13)\to(-13,0,1)\to(1,6,-4)$; $(1,0,-19)\to(-19,0,1)\to(1,8,-3)$;
+$(101,60,5)\to(5,30,-34)$.
+\item Keep track of the matrix: for $f=(10,26,15)$ find $T\in\SL$ with $fT=(-1,8,3)$.
+\emph{Check:} $T=R_1R_{-6}=\smat{-1}61{-7}$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Cycles}
+
+\begin{result}{Proposition (neighbours of reduced forms)}
+Let $f=(a,b,c)$ be reduced.
+\begin{enumerate}[(i)]
+\item $\rho f=(c,b',a')$ is reduced, and $b'=-b+2|c|m$ with
+\[
+m=\Bigl\lfloor\frac{b+\rD}{2|c|}\Bigr\rfloor\ge1 .
+\]
+So $\rho f=fR_k$ with $k=\sgn(c)\,m$.
+\item $\rho$ is a bijection of the set of reduced forms of discriminant $\Delta$. Its inverse is
+$\lambda=\sigma\rho\sigma$, the \emph{left neighbour}: $\lambda(a,b,c)=(c'',b'',a)$ with
+$b''\equiv-b\pmod{2a}$ and $\rD-2|a|<b''<\rD$.
+\item $\rho\tau=\tau\rho$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) $|c|<\rD$ by the proposition on reduced forms, so $b'=-b+2|c|m$ is the value in
+$(\rD-2|c|,\rD)$; solving the two inequalities for $m$ gives the floor. From $2|c|<\rD+b$ the
+value $-b$ lies below the interval, so $m\ge1$. Then $b'-(2|c|-\rD)=2|c|(m-1)+(\rD-b)>0$, which is
+$2|c|<\rD+b'$; with $\rD-b'<2|c|$ and $b'<\rD$ this is reducedness of $\rho f$ in the form (ii) of
+that proposition \gapref{gap:cycles}. (ii) $\rho(\lambda f)=f$ because the middle coefficient of
+$\rho(\lambda f)$ is the integer $\equiv b\pmod{2a}$ in $(\rD-2|a|,\rD)$, and $b$ itself is there
+\gapref{gap:cycles}. (iii) is read off from the definition.
+\end{outline}
+
+\begin{defn}{Definition (cycle)}
+Since $\rho$ permutes a finite set, the reduced forms of discriminant $\Delta$ fall into
+\emph{cycles} $f,\rho f,\rho^2f,\dots,\rho^{n}f=f$. The cycle containing the principal reduced
+form $f_0$ is the \emph{principal cycle}.
+\end{defn}
+
+\begin{result}{Theorem (classes are cycles)}
+Two reduced forms of discriminant $\Delta>0$ are equivalent iff they lie in the same cycle. So each
+class of forms contains exactly one cycle, and the number of classes is finite.
+\end{result}
+
+\begin{outline}
+Forms in one cycle are equivalent by the lemma. The converse is the theorem of
+Section~\ref{sec:cf}; nothing in Sections~\ref{sec:cycles} and~\ref{sec:pell} before
+that point depends on it except where it is quoted by name.
+\end{outline}
+
+\begin{defn}{Definition (class number)}
+For $\Delta>0$, $h(\Delta)$ is the number of classes of primitive forms of discriminant $\Delta$,
+which is the number of cycles of primitive reduced forms.
+\end{defn}
+
+\begin{result}{Corollary (small values)}
+Let $n$ be an integer with $0<|n|<\rD/2$. A form $f$ properly represents $n$ iff $n$ is the first
+coefficient of a form in the cycle of the class of $f$.
+\end{result}
+
+\begin{outline}
+If $f$ properly represents $n$ then $f\sim(n,b,c)$, and by a move $T_k$ we may take
+$\rD-2|n|<b<\rD$. As $2|n|<\rD$, this form is reduced \gapref{gap:cycles}; now use the theorem.
+\end{outline}
+
+\begin{gap}[Cycles]\label{gap:cycles}
+\begin{enumerate}[(a)]
+\item Write out (i) of the proposition. Why is it enough to check the inequalities with $|c|$ in
+place of $|a|$?
+\item Prove (ii) and (iii). For (ii), compute $\sigma\rho\sigma(a,b,c)$ from the definitions.
+\item Show that the signs of the first coefficients alternate along a cycle, so every cycle has even
+length.
+\item Compute all cycles for $\Delta=12$, $17$, $40$ and $60$. \emph{Check:}\\
+$\Delta=12$: $(1,2,-2),(-2,2,1)$ and $(-1,2,2),(2,2,-1)$.\\
+$\Delta=17$: $(1,3,-2),(-2,1,2),(2,3,-1),(-1,3,2),(2,1,-2),(-2,3,1)$.\\
+$\Delta=40$: $(1,6,-1),(-1,6,1)$ and $(2,4,-3),(-3,2,3),(3,4,-2),(-2,4,3),(3,2,-3),(-3,4,2)$.\\
+$\Delta=60$: $(1,6,-6),(-6,6,1)$;\ \ $(-1,6,6),(6,6,-1)$;\ \ $(2,6,-3),(-3,6,2)$;\ \
+$(-2,6,3),(3,6,-2)$.
+\item Compute $h(\Delta)$ and the length $n$ of the principal cycle for the discriminants below.
+\emph{Check:}
+\begin{center}
+\begin{tabular}{r|cccccccccc}
+$\Delta$ & 5&8&12&13&17&20&21&24&28&29\\ \hline
+$h$ & 1&1&2&1&1&1&2&2&2&1\\
+$n$ & 2&2&2&2&6&2&2&2&4&2\\[4pt]
+$\Delta$ & 32&33&37&40&41&44&45&48&52&53\\ \hline
+$h$ & 2&2&1&2&1&2&2&2&1&1\\
+$n$ & 2&4&6&2&10&2&2&2&10&2\\[4pt]
+$\Delta$ & 56&57&60&61&65&68&69&72&73&76\\ \hline
+$h$ & 2&2&4&1&2&1&2&2&1&2\\
+$n$ & 4&6&2&6&6&2&4&2&18&6\\[4pt]
+$\Delta$ & 77&80&84&85&88&89&92&93&96&97\\ \hline
+$h$ & 2&2&2&2&2&1&2&2&4&1\\
+$n$ & 2&2&6&2&6&14&4&2&2&18\\
+\end{tabular}
+\end{center}
+Compare with Buell's Appendix~2 (see the last section about conventions).
+\item For $\Delta=20$, $32$, $52$ and $68$ there is an imprimitive cycle as well. Find it and say
+which primitive cycle it is a multiple of. \emph{Check:} $(2,2,-2),(-2,2,2)$;\ \
+$(2,4,-2),(-2,4,2)$;\ \ $(2,6,-2),(-2,6,2)$;\ \ twice the cycle of $\Delta=17$.
+\item Complete the proof of the corollary on small values. Then, with the principal cycles
+\begin{align*}
+\Delta=28:&\quad (1,4,-3),\ (-3,2,2),\ (2,2,-3),\ (-3,4,1);\\
+\Delta=76:&\quad (1,8,-3),\ (-3,4,5),\ (5,6,-2),\ (-2,6,5),\ (5,4,-3),\ (-3,8,1),
+\end{align*}
+decide for which $n$ with $|n|\le2$ the equation $x^2-7y^2=n$ has a solution, and for which $n$
+with $|n|\le4$ the equation $x^2-19y^2=n$ has one. \emph{Check:} $n=1,2$ ($3^2-7=2$);
+$n=1,-2,-3,4$ ($13^2-19\cdot3^2=-2$, $4^2-19=-3$, and $4$ only improperly).
+\item (Opposite and negative.) Show $(a,-b,c)S=(c,b,a)$. So the class of the opposite of $f$
+contains $\sigma f$, and the cycle of the opposite class is the cycle of $f$ read backwards with
+each form reversed. A class is \emph{ambiguous} (equal to the class of its opposites) iff its
+cycle is stable under $\sigma$. \emph{Check:} for $\Delta=136$ there are four cycles, two stable
+under $\sigma$; for $\Delta=229$ three cycles, only the principal one stable.
+\item Show that $\tau$ maps cycles to cycles. For $\Delta=12$ it exchanges the two cycles; for
+$\Delta=40$ it fixes both. Section~\ref{sec:pell} explains the difference.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+For fundamental $\Delta$, $h(\Delta)$ as defined here is the number of \emph{narrow} ideal classes
+of the field $\Q(\rD)$ (Chapter~6). It equals the usual class number when $t^2-\Delta u^2=-4$ is
+solvable and twice it otherwise; for example $h(12)=2$ although $\Z[\sqrt3]$ is a principal ideal
+domain.
+\end{remark}
+
+%======================================================================
+\section{Automorphs and Pell's equation (\S3.2)}\label{sec:pell}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:pell4}
+Find the solution of $t^2-\Delta u^2=4$ with $t,u>0$ and $u$ least, for $\Delta=5,8,12,13,21$.
+\end{warmup}
+\begin{warmup}\label{wu:pellneg}
+For which of $\Delta=5,8,12,13,21$ does $t^2-\Delta u^2=-4$ have a solution?
+\end{warmup}
+\begin{warmup}\label{wu:pell1}
+Find the least solution in positive integers of $x^2-dy^2=1$ for $d=2,3,5,6,7$.
+\end{warmup}
+\begin{warmup}\label{wu:automat}
+For $f=(1,4,-3)$ and $(t,u)=(16,3)$ write down the matrix
+$\smat{(t-bu)/2}{-cu}{au}{(t+bu)/2}$ and check that it has determinant $1$ and fixes $f$.
+\end{warmup}
+\begin{warmup}\label{wu:powers}
+Let $\varepsilon=(3+\sqrt5)/2$. Compute $\varepsilon^2$ and $\varepsilon^3$ in the form
+$(t+u\sqrt5)/2$ and check $t^2-5u^2=4$ each time.
+\end{warmup}
+\end{warmups}
+
+\subsection{The automorphs of a form}
+
+Recall that an automorph of $f$ is a $T\in\SL$ with $fT=f$. The next theorem holds for both signs
+of $\Delta$; it completes Exercise~2.6(e) of the Ch.~1--2 guide.
+
+\begin{result}{Theorem (automorphs and the Pell equation)}
+Let $f=(a,b,c)$ be primitive of nonsquare discriminant $\Delta$. The automorphs of $f$ are exactly
+the matrices
+\[
+T(t,u)=\mat{(t-bu)/2}{-cu}{au}{(t+bu)/2},\qquad t,u\in\Z,\quad t^2-\Delta u^2=4 .
+\]
+Moreover $T(t,u)=\tfrac t2I+uN$ with $N=\smat{-b/2}{-c}{a}{b/2}$, $N^2=\tfrac\Delta4I$, so
+\[
+\frac{t+u\rD}2\ \longmapsto\ T(t,u)
+\]
+turns multiplication of numbers into multiplication of matrices.
+\end{result}
+
+\begin{outline}
+Let $M=\smat a{b/2}{b/2}c$ and $T=\smat\alpha\beta\gamma\delta\in\SL$. Then $fT=f$ means
+$T^{\mathsf t}MT=M$, that is $MT=(T^{\mathsf t})^{-1}M$ with
+$(T^{\mathsf t})^{-1}=\smat\delta{-\gamma}{-\beta}\alpha$. Comparing entries gives three
+\emph{linear} equations,
+\[
+a\beta=-c\gamma,\qquad a(\delta-\alpha)=b\gamma,\qquad c(\delta-\alpha)=-b\beta .
+\]
+So $a$ divides $a\gamma$, $b\gamma$ and $c\gamma$, hence $a\mid\gamma$ by primitivity. Put
+$\gamma=au$; then $\beta=-cu$ and $\delta-\alpha=bu$. With $t=\alpha+\delta$ this is $T(t,u)$, and
+$\det T=(t^2-\Delta u^2)/4$ \gapref{gap:auto}. Conversely $T(t,u)$ has integer entries, satisfies
+the three equations, and has determinant $1$.
+\end{outline}
+
+\begin{gap}[Automorphs]\label{gap:auto}
+\begin{enumerate}[(a)]
+\item Carry out the comparison of entries and the computation of $\det T(t,u)$.
+\item Why are the entries of $T(t,u)$ integers? Show $t\equiv bu\pmod2$ from $t^2-\Delta u^2=4$.
+\item Verify $N^2=\frac\Delta4I$ and deduce: if
+$\frac{t+u\rD}2\cdot\frac{t'+u'\rD}2=\frac{t''+u''\rD}2$ then $T(t,u)T(t',u')=T(t'',u'')$. Which
+$(t,u)$ give $\pm I$? What is $T(t,u)^{-1}$?
+\item Show $MN=\frac\Delta4\smat01{-1}0$ and deduce
+$T^{\mathsf t}MT=\det(T)\,M$ for every $T=\frac t2I+uN$ with $t,u$ rational. So integer solutions of
+$t^2-\Delta u^2=-4$ give matrices of determinant $-1$ with $fT=-f$.
+\item Conversely, for primitive $f$ show that every integer $T$ with $\det T=-1$ and $fT=-f$ is
+$\frac t2I+uN$ with $t^2-\Delta u^2=-4$. The outline above works with one sign changed.
+\item Show $\tau f=-(fD)$ with $D=\smat100{-1}$, and deduce for primitive $f$:
+$f\sim\tau f$ iff $t^2-\Delta u^2=-4$ is solvable. The condition does not depend on $f$.
+\item If $f$ has content $g$, what are its automorphs? (Those of $f/g$, of discriminant $\Delta/g^2$.)
+\end{enumerate}
+\end{gap}
+
+\subsection{Pell's equation}
+
+\begin{result}{Theorem (solutions of $t^2-\Delta u^2=4$)}
+Let $\Delta>0$ be a nonsquare discriminant.
+\begin{enumerate}[(i)]
+\item There is a solution with $u\ne0$.
+\item Let $(t_1,u_1)$ be the solution with $t_1,u_1>0$ and $u_1$ least, and
+$\varepsilon=(t_1+u_1\rD)/2$. Then the solutions are exactly the $(t,u)$ with
+\[
+\frac{t+u\rD}2=\pm\varepsilon^n,\qquad n\in\Z .
+\]
+\item The automorph group of a primitive form of discriminant $\Delta$ is
+$\{\pm T(t_1,u_1)^n:n\in\Z\}$. It is infinite, isomorphic to $\Z/2\times\Z$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) Take a reduced form $f$ with $a>0$ and let $n$ be the length of its cycle. With the integers
+$m_0,\dots,m_{n-1}\ge1$ of the proposition on neighbours,
+\[
+T_f=R_{-m_0}R_{m_1}R_{-m_2}\cdots R_{m_{n-1}}
+\]
+satisfies $fT_f=\rho^nf=f$. With $A(m)=\smat011m$ one has $R_{-m}R_{m'}=-A(m)A(m')$, so
+$T_f=(-1)^{n/2}A(m_0)\cdots A(m_{n-1})$. A product of at least two matrices $A(m)$, $m\ge1$, has
+positive entries. So $T_f\ne\pm I$, and $T_f=T(t,u)$ with $u\ne0$ \gapref{gap:pell}.
+
+(ii) Solutions correspond to numbers $\eta=(t+u\rD)/2$ with $\eta\eta'=1$. One checks
+$\eta>1$ iff $t,u>0$, and then $\eta$ increases with $u$; so $\varepsilon$ is the least
+$\eta>1$. Given $\eta>1$, choose $n$ with $\varepsilon^n\le\eta<\varepsilon^{n+1}$; then
+$\eta\varepsilon^{-n}$ is a solution in $[1,\varepsilon)$, so it is $1$ \gapref{gap:pell}.
+(iii) follows from (ii) and the theorem on automorphs.
+\end{outline}
+
+\begin{gap}[Pell's equation]\label{gap:pell}
+\begin{enumerate}[(a)]
+\item In (i), verify $R_m=EA(m)$ and $R_{-m}=-A(m)E$ with $E=\smat{-1}001$, and deduce the formula
+for $T_f$. Why do the signs of the $k$'s alternate, starting with a negative one when $a>0$?
+\item In (ii), show: for a solution $\eta=(t+u\rD)/2$ the four numbers $\pm\eta,\pm\eta^{-1}$ are
+$(\pm t\pm u\rD)/2$; exactly one of them is $>1$ unless $u=0$; and $\eta>1$ iff $t,u>0$.
+\item Complete (ii) and (iii).
+\item Compute $T_f$ for $f=(1,4,-3)$ by multiplying the four matrices $R_k$, and read off $(t,u)$.
+\emph{Check:} $k=-1,1,-1,4$, $T_f=\smat29314$, $(t,u)=(16,3)$.
+\item Find $(t_1,u_1)$ for the discriminants below. \emph{Check:}
+\begin{center}
+\begin{tabular}{r|ccccccccccc}
+$\Delta$&5&8&12&13&17&20&21&24&28&29&40\\ \hline
+$t_1$&3&6&4&11&66&18&5&10&16&27&38\\
+$u_1$&1&2&1&3&16&4&1&2&3&5&6
+\end{tabular}
+\end{center}
+and $(4098,640)$ for $\Delta=41$, $(1523,195)$ for $\Delta=61$.
+\item (The classical Pell equation.) For $d>0$ not a square, show that the solutions of
+$x^2-dy^2=1$ are the $(t/2,u)$ for solutions of $t^2-4du^2=4$. So they are $\pm(x_1+y_1\sqrt d)^n$.
+\emph{Check} of $(x_1,y_1)$:
+\begin{center}
+\begin{tabular}{r|cccccccccccc}
+$d$&2&3&5&6&7&10&11&13&14&15&17&19\\ \hline
+$x_1$&3&2&9&5&8&19&10&649&15&4&33&170\\
+$y_1$&2&1&4&2&3&6&3&180&4&1&8&39
+\end{tabular}
+\end{center}
+and $(1766319049,\ 226153980)$ for $d=61$.
+\item Let $d\equiv1\pmod4$ and suppose the least solution of $t^2-du^2=4$ has $u_1$ odd. Show that
+the fundamental solution for $\Delta=4d$ is given by $\varepsilon^3$. Compare $\Delta=5$ with
+$d=5$ and $\Delta=13$ with $d=13$ in the two tables.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Proposition (the negative Pell equation)}
+Let $\varepsilon$ be as in the theorem. If $t^2-\Delta u^2=-4$ has a solution, let
+$\varepsilon_-=(t+u\rD)/2$ be the one with $t,u>0$ and $u$ least. Then
+$\varepsilon=\varepsilon_-^2$, and the solutions of $t^2-\Delta u^2=\pm4$ together are the
+$\pm\varepsilon_-^n$. For a primitive reduced form $f$ with cycle of length $n$, the following are
+equivalent:
+\begin{enumerate}[(i)]
+\item $t^2-\Delta u^2=-4$ is solvable;
+\item $f\sim\tau f$;
+\item the cycle of $f$ is stable under $\tau$;
+\item $n/2$ is odd and $\rho^{n/2}f=\tau f$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i)$\Leftrightarrow$(ii) is Exercise~\ref{gap:auto}(f). (ii)$\Leftrightarrow$(iii) is the theorem
+that classes are cycles. (iii)$\Rightarrow$(iv): on the cycle, $\tau$ commutes with $\rho$, so it is
+a power $\rho^j$; from $\tau^2=1$ and $\tau f\ne f$ get $j=n/2$; the signs of the first
+coefficients alternate, so $n/2$ is odd \gapref{gap:negpell}.
+\end{outline}
+
+\begin{gap}[The negative Pell equation]\label{gap:negpell}
+\begin{enumerate}[(a)]
+\item Prove $\varepsilon=\varepsilon_-^2$ and the description of all solutions of
+$t^2-\Delta u^2=\pm4$, by the argument of (ii) of the previous theorem.
+\item Write out (iii)$\Rightarrow$(iv).
+\item Show that $t^2-\Delta u^2=-4$ has no solution if $\Delta$ is divisible by a prime
+$p\equiv3\pmod4$, or by $16$. The converse fails: for $\Delta=136=8\cdot17$ there is no solution.
+\item Show that when the negative equation is unsolvable, $h(\Delta)$ is even. Compare the table of
+Exercise~\ref{gap:cycles}(e).
+\item \emph{Check} of the least solution of $t^2-\Delta u^2=-4$: $(1,1)$, $(2,1)$, $(3,1)$, $(8,2)$,
+$(4,1)$, $(5,1)$, $(12,2)$, $(6,1)$, $(64,10)$ for $\Delta=5,8,13,17,20,29,37,40,41$; none for
+$12,21,24,28,32,33$. Check $\varepsilon=\varepsilon_-^2$ against Exercise~\ref{gap:pell}(e) in
+three cases.
+\item The least solutions of $x^2-dy^2=-1$ are $(1,1)$, $(2,1)$, $(3,1)$, $(18,5)$, $(4,1)$,
+$(29718,3805)$ for $d=2,5,10,13,17,61$. Square $18+5\sqrt{13}$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Representations come in orbits}
+
+\begin{result}{Proposition (orbits of representations)}
+Let $f$ be primitive of discriminant $\Delta>0$ and $n\ne0$. If $f(x,y)=n$ and $T$ is an automorph,
+then $T\binom xy$ is another solution, proper iff $(x,y)$ is. So the solutions of $f(x,y)=n$ fall
+into orbits under the automorph group; each orbit is infinite, and there are finitely many orbits.
+\end{result}
+
+\begin{gap}[Orbits]\label{gap:orbits}
+\begin{enumerate}[(a)]
+\item Prove the first two sentences. For $f=(1,0,-d)$ show that $T(2x_1,y_1)$ sends $(x,y)$ to the
+coefficients of $(x+y\sqrt d)(x_1+y_1\sqrt d)$.
+\item From $3^2-7\cdot1^2=2$ produce two more solutions of $x^2-7y^2=2$.
+\emph{Check:} $(45,17)$, $(717,271)$.
+\item Finiteness of the number of orbits: the proper solutions of $f(x,y)=n$ correspond, as in
+Exercise~2.6(d) of the Ch.~1--2 guide, to the equivalences $f\sim(n,b,c)$ with $0\le b<2|n|$; two
+solutions give the same $b$ iff they are in one orbit. Fill in the details, and bound the number of
+orbits of proper solutions by the number of $b$ modulo $2|n|$ with $b^2\equiv\Delta\pmod{4|n|}$.
+\item Decide whether $x^2-13y^2=3$ and $x^2-13y^2=-3$ are solvable, using the principal cycle
+\begin{gather*}
+(1,6,-4),\ (-4,2,3),\ (3,4,-3),\ (-3,2,4),\ (4,6,-1),\\
+(-1,6,4),\ (4,2,-3),\ (-3,4,3),\ (3,2,-4),\ (-4,6,1)
+\end{gather*}
+of $\Delta=52$. \emph{Check:} both: $4^2-13=3$, $7^2-13\cdot2^2=-3$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Continued fractions and indefinite forms (\S3.3)}\label{sec:cf}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:cfsqrt}
+Compute the continued fractions of $\sqrt7$, $\sqrt{13}$ and $\sqrt{19}$ up to the first repetition.
+\end{warmup}
+\begin{warmup}\label{wu:cfother}
+Compute the continued fractions of $(1+\sqrt5)/2$ and of $(3+\sqrt{13})/2$.
+\end{warmup}
+\begin{warmup}\label{wu:conv}
+Compute the first four convergents $A/B$ of $\sqrt7$ and the values $A^2-7B^2$.
+\end{warmup}
+\begin{warmup}\label{wu:redirr}
+Which of $(1+\sqrt5)/2$, $\sqrt7$, $2+\sqrt7$, $(1+\sqrt{13})/2$, $(3+\sqrt{13})/2$ satisfy
+$\omega>1$ and $-1<\omega'<0$?
+\end{warmup}
+\begin{warmup}\label{wu:omega}
+For $f=(1,4,-3)$ and its three successors in the cycle compute
+$\omega=(b+\rD)/(2|c|)$ and $\lfloor\omega\rfloor$.
+\end{warmup}
+\end{warmups}
+
+\subsection{Continued fractions}
+
+\begin{defn}{Definition (continued fraction expansion)}
+For a real irrational $\omega$ put $\omega_0=\omega$ and
+\[
+m_i=\lfloor\omega_i\rfloor,\qquad \omega_{i+1}=\frac1{\omega_i-m_i}\ (>1).
+\]
+The $m_i$ are the \emph{partial quotients}, the $\omega_i$ the \emph{complete quotients}, and
+$\omega=[m_0;m_1,m_2,\dots]$. The \emph{convergents} $p_i/q_i$ are defined by
+\[
+p_{-1}=1,\ q_{-1}=0,\quad p_0=m_0,\ q_0=1,\quad p_i=m_ip_{i-1}+p_{i-2},\quad q_i=m_iq_{i-1}+q_{i-2}.
+\]
+\end{defn}
+
+\begin{result}{Proposition (facts about continued fractions)}
+\begin{enumerate}[(i)]
+\item $\smat{m_0}110\smat{m_1}110\cdots\smat{m_j}110=\smat{p_j}{p_{j-1}}{q_j}{q_{j-1}}$, so
+$p_jq_{j-1}-p_{j-1}q_j=(-1)^{j+1}$.
+\item $\omega=\dfrac{p_j\omega_{j+1}+p_{j-1}}{q_j\omega_{j+1}+q_{j-1}}$ for $j\ge-1$.
+\item $p_j/q_j\to\omega$, and $|\omega-p_j/q_j|<1/q_j^2$.
+\item (Recognizing a complete quotient.) Suppose
+\[
+\omega=\frac{P\zeta+R}{Q\zeta+S},\qquad \zeta>1,\quad P,Q,R,S\in\Z,\quad Q>S>0,\quad PS-QR=\pm1 .
+\]
+Then there is $j\ge1$ with $\smat PRQS=\smat{p_j}{p_{j-1}}{q_j}{q_{j-1}}$ and $\zeta=\omega_{j+1}$.
+In particular $PS-QR=(-1)^{j+1}$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) and (ii) by induction. (iii) from (ii) and (i). (iv) Expand the rational number $P/Q$ as a
+finite continued fraction $[m_0;\dots,m_j]$; of its two expansions (the last quotient $m$ may be
+written $m-1,1$) choose the one with $(-1)^{j+1}=PS-QR$. Then $P=p_j$, $Q=q_j$, and comparing
+determinants, $q_j\mid S-q_{j-1}$, which forces $S=q_{j-1}$ and $R=p_{j-1}$. Then
+$\omega=[m_0;\dots,m_j,\zeta]$ with $\zeta>1$, and the expansion of $\omega$ is unique
+\gapref{gap:cf}. This is Hardy and Wright, \emph{An Introduction to the Theory of Numbers},
+Theorem~172.
+\end{outline}
+
+\begin{gap}[Continued fractions]\label{gap:cf}
+\begin{enumerate}[(a)]
+\item Prove (i), (ii) and (iii).
+\item Prove (iv) along the outline. Why is $|S-q_{j-1}|<q_j$?
+\item Deduce from (iv): if $\zeta>1$ and $\omega=[m_0;\dots,m_j,\zeta]$ then $\zeta$ is the
+complete quotient $\omega_{j+1}$ of $\omega$.
+\end{enumerate}
+\end{gap}
+
+\subsection{The continued fraction of a reduced form}
+
+\begin{defn}{Definition (the number $\omega_f$)}
+For a form $f=(a,b,c)$ of discriminant $\Delta>0$ put
+\[
+\omega_f=\frac{b+\rD}{2|c|},\qquad\text{so}\qquad \omega_f'=\frac{b-\rD}{2|c|},\qquad
+|c|\,\omega_f^2-b\,\omega_f-|a|\cdot\sgn(-ac)=0 .
+\]
+\end{defn}
+
+\begin{result}{Proposition (one step of the cycle is one step of the continued fraction)}
+\begin{enumerate}[(i)]
+\item $f$ is reduced iff $\omega_f>1$ and $-1<\omega_f'<0$.
+\item A reduced form is determined by $\omega_f$ and the sign of $c$.
+\item If $f$ is reduced and $m=\lfloor\omega_f\rfloor$, then
+\[
+\omega_{\rho f}=\frac1{\omega_f-m} .
+\]
+So the complete quotients of $\omega_f$ are the numbers $\omega_{\rho^if}$, and its partial
+quotients are the integers $m_i$ with $\rho^{i+1}f=(\rho^if)R_{\pm m_i}$.
+\item The continued fraction of $\omega_f$ is purely periodic. Its period is $n$ if the cycle of
+$f$ (of length $n$) is not stable under $\tau$, and $n/2$ if it is.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) The inequalities $\omega_f>1$, $\omega_f'<0$, $\omega_f'>-1$ read $2|c|<\rD+b$, $b<\rD$,
+$\rD-b<2|c|$; and $b>0$ follows from $\omega_f+\omega_f'>0$. This is the definition with $c$ in
+place of $a$. (iii) $m$ is the integer of the proposition on neighbours, $b'=2|c|m-b$, and
+\[
+\frac1{\omega_f-m}=\frac{2|c|}{\rD-b'}=\frac{2|c|(\rD+b')}{\Delta-b'^2}=\frac{\rD+b'}{2|a'|}
+\]
+because $\Delta-b'^2=4|c|\,|a'|$. (ii), (iv) \gapref{gap:cfform}.
+\end{outline}
+
+\begin{gap}[Forms and continued fractions]\label{gap:cfform}
+\begin{enumerate}[(a)]
+\item Write out (i) and (iii). Prove (ii): $\rD$ is irrational, so $\omega_f$ gives $b$ and $|c|$.
+\item Prove (iv). If $\omega_{\rho^if}=\omega_{\rho^jf}$, then $\rho^jf$ is $\rho^if$ or
+$\tau\rho^if$; use the proposition on the negative Pell equation.
+\item (Galois.) A quadratic irrational $\omega$ is called \emph{reduced} if $\omega>1$ and
+$-1<\omega'<0$. Show that every reduced quadratic irrational is $\omega_f$ for a reduced form $f$:
+if $C\omega^2-B\omega-A=0$ with integers $C>0$, then $A>0$, $B>0$; take $f=(A,B,-C)$. Deduce that
+reduced quadratic irrationals have purely periodic continued fractions.
+\item For the principal reduced form $f_0=(1,b_0,c_0)$ show $\lambda f_0=(c_0,b_0,1)$ and
+$\omega_{\lambda f_0}=(b_0+\rD)/2$. For $\Delta=4d$ this is $\lfloor\sqrt d\rfloor+\sqrt d$. So if
+$\sqrt d=[q_0;\overline{q_1,\dots,q_{\ell-1},2q_0}]$, the integers $m_i$ along the principal cycle,
+starting from $f_0$, are $q_1,\dots,q_{\ell-1},2q_0$ repeated.
+\emph{Check:} $\Delta=28$: $1,1,1,4$; $\Delta=52$: $1,1,1,1,6$ twice; $\Delta=76$: $2,1,3,1,2,8$.
+\item Deduce from (iv) and the proposition on the negative Pell equation: $x^2-dy^2=-1$ is solvable
+iff the period $\ell$ of $\sqrt d$ is odd. Check with Warm-up~\ref{wu:cfsqrt}.
+\item (Values along the cycle.) Let $A_i/B_i$ be the convergents of $\sqrt d$ and
+$f_i=\rho^if_0=(a_i,b_i,c_i)$ the principal cycle of $\Delta=4d$. Show
+\[
+a_i=A_{i-1}^2-dB_{i-1}^2\qquad(i\ge0).
+\]
+\emph{Hint:} $f_i=f_0\cdot(\pm A(q_1)\cdots A(q_i))$ as in the proof of the Pell theorem, $a_i$ is
+$f_0$ at the first column, $f_0(x,y)=(x+q_0y)^2-dy^2$, and the first column is
+$(q',p')$ with $p'/q'=[q_1;\dots,q_{i-1}]$. \emph{Check:} $d=13$: the values
+$A^2-13B^2$ at $3/1,4/1,7/2,11/3,18/5,119/33$ are $-4,3,-3,4,-1,4$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Equivalent reduced forms lie in one cycle}
+
+\begin{result}{Lemma (roots under equivalence)}
+For a form $f=(a,b,c)$ let $\theta_f=(-b+\rD)/(2a)$, the \emph{first root} of $f(x,1)=0$, and
+$\epsilon_f=\sgn(c)$. Then $\theta_f=-\epsilon_f/\omega_f$. If $g=fT$ with
+$T=\smat\alpha\beta\gamma\delta\in\SL$, then
+\[
+\theta_f=\frac{\alpha\theta_g+\beta}{\gamma\theta_g+\delta},\qquad\text{and}\qquad
+\omega_f=\frac{P\omega_g+R}{Q\omega_g+S}\quad\text{with}\quad
+\mat PRQS=\mat{-\epsilon_f\delta}{\epsilon_f\epsilon_g\gamma}{\beta}{-\epsilon_g\alpha},
+\]
+a matrix of determinant $\epsilon_f\epsilon_g$.
+\end{result}
+
+\begin{outline}
+$g(\theta,1)=0$ gives $f(\alpha\theta+\beta,\gamma\theta+\delta)=0$, so $T$ maps roots of $g$ to
+roots of $f$. To see that first roots correspond, compute the difference of the images of
+$\theta_g$ and $\theta_g'$: it is $\rD/a$, the difference $\theta_f-\theta_f'$, because $\det T=1$
+\gapref{gap:same}. The rest is substitution.
+\end{outline}
+
+\begin{result}{Theorem (equivalent reduced forms are in the same cycle)}
+Let $f$ and $g$ be reduced forms of discriminant $\Delta>0$ with $g=fT$, $T\in\SL$. Then
+$g=\rho^jf$ for some $j\ge0$.
+\end{result}
+
+\begin{outline}
+Write $g_i=\rho^ig$, $f_j=\rho^jf$. It is enough to show that some $g_i$ is some $f_j$.
+\begin{enumerate}[(1)]
+\item By the lemma, $\omega_f=U\cdot\omega_g$ for an integer matrix $U$ of determinant
+$\epsilon_f\epsilon_g$.
+\item Let $p_i'/q_i'$ be the convergents of $\omega_g$ and
+$V_i=\smat{p'_{i-1}}{p'_{i-2}}{q'_{i-1}}{q'_{i-2}}$. Then $\omega_g=V_i\cdot\omega_{g_i}$,
+$\det V_i=(-1)^i$, and $\epsilon_{g_i}=(-1)^i\epsilon_g$. So
+$\omega_f=(UV_i)\cdot\omega_{g_i}$ with $\det(UV_i)=\epsilon_f\epsilon_{g_i}$.
+\item Write $\pm UV_i=\smat PRQS$. For $i$ large and a suitable sign, $Q>S>0$ \gapref{gap:same}.
+\item By the proposition on continued fractions, (iv), $\omega_{g_i}$ is a complete quotient
+$\omega_{f_{j+1}}$ of $\omega_f$, and $(-1)^{j+1}=PS-QR=\epsilon_f\epsilon_{g_i}$.
+\item So $\epsilon_{f_{j+1}}=(-1)^{j+1}\epsilon_f=\epsilon_{g_i}$. The reduced forms $g_i$ and
+$f_{j+1}$ have the same $\omega$ and the same sign of $c$, hence are equal.
+\end{enumerate}
+\end{outline}
+
+\begin{gap}[Same class, same cycle]\label{gap:same}
+\begin{enumerate}[(a)]
+\item Prove the lemma. For the difference of the images you need
+$(\gamma\theta_g+\delta)(\gamma\theta_g'+\delta)=g(\delta,-\gamma)/a_g$ and
+$g(\delta,-\gamma)=a_f$.
+\item Check the lemma on $T=R_k$, $g=\rho f$: it must give $\omega_f=m+1/\omega_g$.
+\item Step (3). With $U=\smat{u_{11}}{u_{12}}{u_{21}}{u_{22}}$ the bottom row of $UV_i$ is
+$Q=u_{21}p'_{i-1}+u_{22}q'_{i-1}$, $S=u_{21}p'_{i-2}+u_{22}q'_{i-2}$. Put
+$\kappa=u_{21}\omega_g+u_{22}\ne0$ and use $|p'/q'-\omega_g|<1/q'^2$ to show
+$Q=\kappa q'_{i-1}+O(1/q'_{i-1})$ and $Q-S=\kappa(q'_{i-1}-q'_{i-2})+O(1)$. Why does
+$q'_{i-1}-q'_{i-2}\ge q'_{i-3}$ tend to infinity?
+\item Steps (4) and (5): why does replacing $UV_i$ by $-UV_i$ change nothing? Where is
+Exercise~\ref{gap:cfform}(a) used?
+\item Why is it enough that some $g_i$ equals some $f_j$?
+\item Go back and check that the proofs of the corollary on small values, of the proposition on
+the negative Pell equation and of Exercise~\ref{gap:cfform}(b) used this theorem and nothing later.
+\end{enumerate}
+\end{gap}
+
+\subsection{The cycle gives the fundamental solution}
+
+\begin{result}{Theorem (fundamental automorph)}
+Let $f=(a,b,c)$ be a primitive reduced form with $a>0$, with cycle of length $n$ and integers
+$m_0,\dots,m_{n-1}$, and let $p_i/q_i$ be the convergents of $\omega_f=[\overline{m_0;\dots,m_{n-1}}]$.
+Then the automorph obtained by going once round the cycle is
+\[
+T_f=(-1)^{n/2}\mat{q_{n-2}}{q_{n-1}}{p_{n-2}}{p_{n-1}},
+\]
+and $T_f=\pm T(t_1,u_1)$: one trip round the cycle gives the least solution of
+$t^2-\Delta u^2=4$, namely
+\[
+u_1=\frac{p_{n-2}}a,\qquad t_1=q_{n-2}+p_{n-1}.
+\]
+\end{result}
+
+\begin{outline}
+The formula for $T_f$ is the one in the proof of the Pell theorem, with
+$A(m)=J\smat m110J$, $J=\smat0110$, and the proposition on continued fractions, (i). For the second
+claim let $T$ be any automorph of $f$, and run the proof of the previous theorem with $g=f$: it
+shows that $T$ is, up to sign, a product of the step matrices $R_{\pm m_i}$ along a path in the
+cycle from $f$ back to $f$, or the inverse of one. Such a path is a whole number of round trips, so
+$T=\pm T_f^r$ \gapref{gap:fund}.
+\end{outline}
+
+\begin{gap}[Fundamental automorph]\label{gap:fund}
+\begin{enumerate}[(a)]
+\item Derive the formula for $T_f$, and the formulas for $t_1$ and $u_1$ by comparing with $T(t,u)$.
+\item For $f=(1,4,-3)$: $\omega_f=[\overline{1;1,1,4}]$, convergents $1,2,3/2,14/9$. Recover
+$T_f=\smat29314$ and $(t_1,u_1)=(16,3)$, hence $8^2-7\cdot3^2=1$.
+\item Do the same for $f=(1,3,-2)$, $\Delta=17$ ($n=6$, $m=1,1,3,1,1,3$) and for $f=(1,6,-4)$,
+$\Delta=52$ ($n=10$). \emph{Check:} $T_f=-\smat9{32}{16}{57}$, $(t_1,u_1)=(66,16)$;\ \
+$T_f=-\smat{109}{720}{180}{1189}$, $(t_1,u_1)=(1298,180)$, hence $649^2-13\cdot180^2=1$.
+\item ($\star$) Write out the second claim. In the notation of the previous proof, $U$ comes from
+$T$, and step (4) gives $\pm UV_i=\smat{p_j}{p_{j-1}}{q_j}{q_{j-1}}$ with $f_{j+1}=f_i$, so
+$j+1\equiv i\pmod n$. If $j+1\ge i$, conclude that $\pm U$ is the product of the first
+$j+1-i$ matrices $\smat{m}110$ of $\omega_f$, a multiple of $n$ of them (the $m$'s are periodic,
+so the first $i$ factors can be moved to the end and cancelled); otherwise apply the
+argument to $T^{-1}$. Then translate from $U$ back to $T$.
+\item (Half way round.) If the cycle is stable under $\tau$, show that the product of the first
+$n/2$ step matrices, times $D=\smat100{-1}$, is a matrix of determinant $-1$ taking $f$ to $-f$,
+and that it gives the least solution of $t^2-\Delta u^2=-4$. Try $f=(1,3,-2)$.
+\emph{Check:} $(t,u)=(8,2)$.
+\item (Classical statement.) For $\sqrt d=[q_0;\overline{q_1,\dots,q_{\ell-1},2q_0}]$ with
+convergents $A_i/B_i$, deduce from Exercise~\ref{gap:cfform}(f):
+$A_{\ell-1}^2-dB_{\ell-1}^2=(-1)^\ell$, and $(A_{\ell-1},B_{\ell-1})$ is the least solution of
+$x^2-dy^2=\pm1$. \emph{Check:} $d=7$: $8/3$; $d=13$: $18/5$; $d=19$: $170/39$.
+\item (Lagrange.) Deduce from the corollary on small values and Exercise~\ref{gap:cfform}(f): if
+$x,y>0$ are coprime and $|x^2-dy^2|<\sqrt d$, then $x^2-dy^2$ is one of the values
+$A_i^2-dB_i^2$. (That $x/y$ itself is a convergent needs a little more; see Hardy and Wright,
+Theorem~184.)
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}[leftmargin=1.5em,font=\normalfont\bfseries]
+\item[\ref{wu:isred}] Reduced: $(1,4,-3)$, $(3,2,-2)$, $(-3,4,1)$ (all $\Delta=28$,
+$\lfloor\rD\rfloor=5$) and $(5,3,-7)$ ($\Delta=149$, $\lfloor\rD\rfloor=12$: $9.2<10<15.2$).
+Not reduced: $(1,0,-7)$ ($b=0$); $(4,2,-9)$ ($\Delta=148$, $\rD-b\approx10.2>8$); $(7,12,3)$
+($\Delta=60$, $b>\rD$).
+\item[\ref{wu:nbr}] $(-3,2,2)$;\quad $(-3,2,3)$;\quad $(-3,4,5)$;\quad $(-2,6,5)$.
+\item[\ref{wu:reduce}] $(1,0,-7)\to(-7,0,1)\to(1,4,-3)$.\quad
+$(1,1,-5)\to(-5,-1,1)\to(1,3,-3)$.\quad $(7,12,3)\to(3,6,-2)$.\\
+$(10,26,15)\to(15,4,-1)\to(-1,8,3)$.\quad $(5,16,10)\to(10,4,-1)\to(-1,6,5)$.
+\item[\ref{wu:list}] $\Delta=5$: $(1,1,-1)$, $(-1,1,1)$.\quad $\Delta=8$: $(1,2,-1)$, $(-1,2,1)$.\quad
+$\Delta=12$: $(1,2,-2)$, $(-2,2,1)$, $(-1,2,2)$, $(2,2,-1)$.\quad
+$\Delta=13$: $(1,3,-1)$, $(-1,3,1)$.
+\item[\ref{wu:cycle}] $(1,4,-3)\to(-3,2,2)\to(2,2,-3)\to(-3,4,1)\to(1,4,-3)$.\\
+$(2,4,-3)\to(-3,2,3)\to(3,4,-2)\to(-2,4,3)\to(3,2,-3)\to(-3,4,2)\to(2,4,-3)$.
+\item[\ref{wu:left}] $(-3,4,2)$ and $(-3,4,1)$.
+\item[\ref{wu:pell4}] $(3,1)$, $(6,2)$, $(4,1)$, $(11,3)$, $(5,1)$.
+\item[\ref{wu:pellneg}] $\Delta=5$: $(1,1)$; $8$: $(2,1)$; $13$: $(3,1)$. For $12$ and $21$ there is
+none: modulo $3$ the equation reads $t^2\equiv2$.
+\item[\ref{wu:pell1}] $(3,2)$, $(2,1)$, $(9,4)$, $(5,2)$, $(8,3)$.
+\item[\ref{wu:automat}] $\smat29314$; $\det=28-27=1$; first coefficient
+$f(2,3)=4+24-27=1$, last $f(9,14)=81+504-588=-3$, middle
+$2\cdot2\cdot9+4(28+27)-6\cdot3\cdot14=36+220-252=4$.
+\item[\ref{wu:powers}] $\varepsilon^2=(7+3\sqrt5)/2$, $49-45=4$;\quad
+$\varepsilon^3=(18+8\sqrt5)/2=9+4\sqrt5$, $324-320=4$.
+\item[\ref{wu:cfsqrt}] $\sqrt7=[2;\overline{1,1,1,4}]$,\quad
+$\sqrt{13}=[3;\overline{1,1,1,1,6}]$,\quad $\sqrt{19}=[4;\overline{2,1,3,1,2,8}]$.
+\item[\ref{wu:cfother}] $[\overline1]$ and $[\overline3]$.
+\item[\ref{wu:conv}] $2/1$, $3/1$, $5/2$, $8/3$, with values $-3$, $2$, $-3$, $1$.
+\item[\ref{wu:redirr}] $(1+\sqrt5)/2$, $2+\sqrt7$ and $(3+\sqrt{13})/2$. Not $\sqrt7$
+($\omega'<-1$) and not $(1+\sqrt{13})/2$ ($\omega'\approx-1.30$).
+\item[\ref{wu:omega}] $(1,4,-3)$: $(4+\sqrt{28})/6\approx1.55$, floor $1$.\quad
+$(-3,2,2)$: $(2+\sqrt{28})/4\approx1.82$, floor $1$.\quad
+$(2,2,-3)$: $(2+\sqrt{28})/6\approx1.22$, floor $1$.\quad
+$(-3,4,1)$: $(4+\sqrt{28})/2\approx4.65$, floor $4$.
+\end{description}
+
+%======================================================================
+\section*{Where this goes next}
+\addcontentsline{toc}{section}{Where this goes next}
+%======================================================================
+\begin{itemize}
+\item Chapter~4: composition makes the classes of primitive forms into a finite abelian group, for
+both signs of $\Delta$. For $\Delta>0$ a group element is a whole cycle, the identity is the
+principal cycle, and the inverse is the reversed cycle of Exercise~\ref{gap:cycles}(h).
+\item Chapter~6: for fundamental $\Delta>0$, $\varepsilon$ and $\varepsilon_-$ are the fundamental
+units of norm $1$ and of any norm in $\Q(\rD)$, and the cycles are the narrow ideal classes
+(Marcus Ch.~5; Track~1, Unit~6).
+\item Chapter~9, \S9.1: when $t^2-\Delta u^2=-4$ is solvable, in terms of the $2$-part of the class
+group.
+\item Chapter~10: SQUFOF factors $N$ by walking along the principal cycle of discriminant $4N$
+until a square first coefficient appears; CFRAC uses the values of Exercise~\ref{gap:cfform}(f).
+\end{itemize}
+
+%======================================================================
+\section*{Aligning this guide with your copy}
+\addcontentsline{toc}{section}{Aligning this guide with your copy}
+%======================================================================
+Things to check against the book, since this guide was not made from its text:
+\begin{itemize}
+\item \textbf{Reduced forms.} Whether Buell's definition is the one used here
+($0<b<\rD$, $\rD-b<2|a|<\rD+b$), and whether his neighbour of $(a,b,c)$ is $(c,b',a')$ with
+$b'\equiv-b\pmod{2c}$ in the same ranges.
+\item \textbf{Class numbers.} Whether his $h(\Delta)$ for $\Delta>0$ counts proper classes (cycles),
+as here, and what exactly Appendix~2 tabulates; the table in Exercise~\ref{gap:cycles}(e) may differ
+from his by the factor $2$ of the remark after that exercise, or list only fundamental
+discriminants.
+\item \textbf{Pell.} Whether he writes the equation as $t^2-\Delta u^2=4$ and the automorph matrix
+with the same placement of $a$ and $c$.
+\item \textbf{Continued fractions.} Which number he attaches to a form (here
+$\omega_f=(b+\rD)/(2|c|)$), and how he proves that equivalent reduced forms lie in one cycle.
+\item \textbf{Labels and coverage.} His theorem and equation numbers for the results above, and
+results or examples of Chapter~3 (28 pages) that are missing here.
+\end{itemize}
+
+\end{document}
