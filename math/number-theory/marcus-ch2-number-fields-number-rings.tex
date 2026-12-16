@@ -1,0 +1,2329 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\A}{\mathbb{A}}
+\newcommand{\N}{\operatorname{N}}
+\newcommand{\T}{\operatorname{T}}
+\newcommand{\Zw}{\Z[\omega]}
+\newcommand{\Qw}{\Q[\omega]}
+\newcommand{\Zmod}[1]{\Z/#1\Z}
+\newcommand{\units}[1]{(\Z/#1\Z)^{\times}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\cj}[1]{\overline{#1}}
+\newcommand{\cbrt}[1]{\sqrt[3]{#1}}
+\DeclareMathOperator{\disc}{disc}
+\DeclareMathOperator{\lcm}{lcm}
+
+% Results keep the book's numbers (Theorem 1--13, corollaries and lemmas numbered per theorem);
+% claims the text makes without a number get descriptive tags.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Marcus, \emph{Number Fields} (2nd ed., 2018), Chapter 2\\[2pt]
+\large Number Fields and Number Rings\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~2 of Marcus is twenty pages of text (pp.~9--28) followed by 48 exercises (pp.~28--38). The
+text has six parts: an untitled opening on algebraic integers, then \emph{The Cyclotomic Fields},
+\emph{Embeddings in $\C$}, \emph{The Trace and the Norm} (with \emph{Some Applications}),
+\emph{The Discriminant of an $n$-tuple}, and \emph{The Additive Structure of a Number Ring}. The
+last of these is long, so it is split here into three sections (integral bases; composite
+fields; Theorem~13). An eighth section collects the book's closing exercises on discriminants of
+trinomials.
+
+Results keep the book's numbers: Theorems~1--13, with corollaries and lemmas numbered under their
+theorem (``Corollary~2 to Theorem~3''). Claims the text makes without a number get a tag such as
+Claim~4.A (the first unnumbered claim of Section~4), with the page.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped,
+marked ``(why?)'', or left to an exercise is marked \gapref{gap:gauss} and points to a numbered
+\emph{gap exercise}. Doing every gap exercise in a section gives complete proofs of that
+section's results from earlier material, the facts under ``Standing assumptions'', and the
+results the book defers (listed at the end).
+
+Each section opens with \emph{warm-ups}: short computations that drill the section's definitions
+(Warm-up~4.2 belongs to Section~4). Answers are collected at the end.
+
+Where a gap exercise or warm-up is one of the book's exercises, that is noted as
+``(= Book Ex.~$n$)''. All 48 book exercises appear, and the index at the end says where. The book
+has no solutions section. The numerical facts quoted here (minimal polynomials, discriminants,
+the \emph{Check} values, the warm-up answers) were checked by machine. Parts marked
+\emph{(beyond the book)} are not in Marcus.
+
+\subsection*{Standing assumptions}
+The chapter uses the following without proof. The ring facts are in Marcus's Appendix~A, the
+field facts in Appendix~B, and the facts about $\Zw$ for $p$ prime in the Chapter~1 notes.
+\begin{itemize}
+\item Chapter~1: $\Phi_p(x)=1+x+\dots+x^{p-1}$ is irreducible; $\prod_{k=1}^{p-1}(1-\omega^k)=p$
+for $\omega=e^{2\pi i/p}$ (Ch.~1 Ex.~16); congruences mod $p$ in $\Zw$ (Ch.~1 Ex.~22--25).
+\item Appendix~A: $F[x]$ is a UFD for a field $F$ (used for $F=\Zmod p$ and $F=\Q$); in a UFD
+irreducibles are prime. The book writes $\Z_p$ for $\Zmod p$ and $\Z_m^*$ for $\units m$.
+\item Appendix~B: every number field is $\Q[\alpha]$ for some $\alpha$; a number field of degree
+$n$ has exactly $n$ embeddings in $\C$; for $K\subset L$ each embedding of $K$ in $\C$ extends to
+exactly $[L:K]$ embeddings of $L$; every number field lies in a normal extension $L$ of $\Q$, and
+every embedding of such an $L$ in $\C$ is an automorphism of $L$; the Galois correspondence
+between subgroups and subfields; the composite $KL$ is the set of finite sums $\sum\alpha_i\beta_i$,
+$\alpha_i\in K$, $\beta_i\in L$. An element $\beta\in\C$ is a \emph{conjugate} of $\alpha$ (over
+$\Q$) if it is a root of the monic irreducible polynomial of $\alpha$ over $\Q$.
+\item Linear algebra over a commutative ring: $|AB|=|A||B|$, $|A^{T}|=|A|$, Cramer's rule, and
+that $Mv=0$ with $v\neq0$ over a field forces $|M|=0$. Trace and determinant of a linear map do
+not depend on the basis.
+\item $\varphi(m)=|\units m|$ is multiplicative, $\varphi(p^r)=(p-1)p^{r-1}$, and $\units p$ is
+cyclic.
+\item The structure theorem for finite abelian groups (only in Book Ex.~27(b)).
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from the page images; the PDF page is the book page $+17$. Throughout,
+$\A$ is the ring of all algebraic integers, and $|a_{ij}|$ is the determinant of the matrix
+$[a_{ij}]$. The book has a few slips, each confirmed on the page image or forced by the
+mathematics. They are corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~11, Theorem~2(4): ``$\alpha A\subset A$ for some finitely generated additive subgroup
+$A\subset\C$'' needs $A\neq\{0\}$. (The proof says ``since the $a_i$ are not all zero''; with
+$A=\{0\}$ every $\alpha$ would qualify.)
+\item p.~18: ``the $n$ embeddings of $K\in\C$'' should be ``of $K$ in $\C$''.
+\item p.~27, proof of Theorem~13: ``this has been selected so that $y\in R_k$'' should be
+$\gamma\in R_k$.
+\item Book Ex.~8(c): ``$\Q[\sqrt m]$ is contained in the $d$th cyclotomic field, where
+$d=\disc(\A\cap\Q[\sqrt m])$'' needs $|d|$; $d<0$ for $m<0$.
+\item Book Ex.~35(g), hint: ``$(\omega+\omega^{-1})^2=\omega^{-2}(\omega-1)(\omega+1)$'' is
+false. What the exercise needs is $(\omega-\omega^{-1})^2=\omega^{-2}(\omega-1)^2(\omega+1)^2$,
+the relative discriminant of $\{1,\omega\}$ over $\Q[\omega+\omega^{-1}]$.
+\item Book Ex.~40(a),(b): ``$(d_1d_2,\dots,d_{n-1})^2$'' and ``$d_1d_2,\dots,d_{n-1}$ is the
+order'' are the product $d_1d_2\cdots d_{n-1}$.
+\item Book Ex.~41(a): ``$\disc(\alpha)=-27^2m$'' should be $-27m^2$ (the discriminant of
+$x^3-m$).
+\end{itemize}
+
+%======================================================================
+\section{Number fields and algebraic integers (pp.~9--12; Book Ex.~1--4)}
+%======================================================================
+
+\begin{defn}{Definition (number field, p.~9)}
+A \emph{number field} is a subfield of $\C$ of finite degree (dimension as a vector space) over
+$\Q$. Every number field is $\Q[\alpha]$ for some algebraic $\alpha\in\C$ (Appendix~B). If
+$\alpha$ is a root of an irreducible polynomial over $\Q$ of degree $n$, then
+\[
+\Q[\alpha]=\{a_0+a_1\alpha+\dots+a_{n-1}\alpha^{n-1}:a_i\in\Q\}
+\]
+and $\{1,\alpha,\dots,\alpha^{n-1}\}$ is a basis of $\Q[\alpha]$ over $\Q$.
+\end{defn}
+
+\begin{defn}{Definition (cyclotomic field, p.~9)}
+For $m\ge1$ and $\omega=e^{2\pi i/m}$, the field $\Qw$ is the \emph{$m$th cyclotomic field}.
+$\varphi(m)$ is the number of $k$ with $1\le k\le m$ and $\gcd(k,m)=1$.
+\end{defn}
+
+\begin{defn}{Definition (quadratic field, p.~9)}
+A \emph{quadratic field} is $\Q[\sqrt m]$ with $m\in\Z$ not a perfect square. It has degree $2$
+and basis $\{1,\sqrt m\}$. It is a \emph{real quadratic field} if $m>0$ and an \emph{imaginary
+quadratic field} if $m<0$.
+\end{defn}
+
+\begin{defn}{Definition (algebraic integer, p.~10; $\A$ and number ring, p.~12)}
+A complex number is an \emph{algebraic integer} iff it is a root of some monic polynomial with
+coefficients in $\Z$. The polynomial need not be irreducible. $\A$ denotes the set of all
+algebraic integers in $\C$; it is a ring (Corollary~1 to Theorem~2). For a number field $K$, the
+ring $\A\cap K$ is the \emph{number ring} corresponding to $K$.
+\end{defn}
+
+\begin{result}{Claim 1.A (first facts on cyclotomic and quadratic fields, pp.~9--10)}
+\leavevmode
+\begin{enumerate}[(a)]
+\item The first and second cyclotomic fields are $\Q$. For odd $m$ the $m$th cyclotomic field
+equals the $2m$th; for example the third equals the sixth.
+\item $\Q[\sqrt m]$ depends only on the squarefree part of $m$ ($\Q[\sqrt{12}]=\Q[\sqrt3]$),
+and the fields $\Q[\sqrt m]$, $m$ squarefree, $m\neq1$, are pairwise distinct \textup{(Book
+Ex.~1)}.
+\item $\Q[i]$ is the fourth cyclotomic field and $\Q[\sqrt{-3}]$ is the third.
+\item With $\omega=e^{2\pi i/3}=\frac{-1+\sqrt{-3}}{2}$,
+\[
+\Zw=\Bigl\{\frac{a+b\sqrt{-3}}{2}:a,b\in\Z,\ a\equiv b\pmod 2\Bigr\}.
+\]
+\item Ideals of $\Z[\sqrt{-3}]$ do not factor uniquely into prime ideals \textup{(Book Ex.~2)}.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(a) If $\omega=e^{2\pi i/2m}$ with $m$ odd, then $\omega=-\omega^{m+1}\in\Q[\omega^2]$
+\gapref{gap:quadfields}(a). (b) \gapref{gap:quadfields}(b)--(d). (c),(d)
+\gapref{gap:quadfields}(e). (e) \gapref{gap:zsqrt3}.
+\end{outline}
+
+\begin{result}{Lemma (for Theorem 1, p.~10)}
+Let $f$ be a monic polynomial with coefficients in $\Z$, and suppose $f=gh$ where $g$ and $h$ are
+monic polynomials with coefficients in $\Q$. Then $g$ and $h$ have coefficients in $\Z$.
+\end{result}
+
+\begin{outline}
+(1) Let $m$ (resp.\ $n$) be the smallest positive integer with $mg$ (resp.\ $nh$) in $\Z[x]$.
+(2) The coefficients of $mg$ have no common factor, and likewise for $nh$
+\gapref{gap:gauss}(a). (3) If $mn>1$, take a prime $p\mid mn$ and reduce $mnf=(mg)(nh)$ mod $p$:
+$0=\cj{mg}\cdot\cj{nh}$ in $(\Zmod p)[x]$. (4) $(\Zmod p)[x]$ is an integral domain, so
+$\cj{mg}=0$ or $\cj{nh}=0$: $p$ divides every coefficient of $mg$ or of $nh$, contradicting (2)
+\gapref{gap:gauss}(b). So $m=n=1$.
+\end{outline}
+
+\begin{result}{Theorem 1 (p.~10)}
+Let $\alpha$ be an algebraic integer, and let $f$ be a monic polynomial over $\Z$ of least degree
+having $\alpha$ as a root. Then $f$ is irreducible over $\Q$. (Equivalently, the monic
+irreducible polynomial over $\Q$ having $\alpha$ as a root has coefficients in $\Z$.)
+\end{result}
+
+\begin{outline}
+If $f=gh$ with $g,h\in\Q[x]$ nonconstant, we may take $g,h$ monic; by the Lemma $g,h\in\Z[x]$;
+$\alpha$ is a root of one of them, of smaller degree than $f$ \gapref{gap:gauss}(c),(d).
+\end{outline}
+
+\begin{result}{Corollary 1 to Theorem 1 (p.~11)}
+The only algebraic integers in $\Q$ are the ordinary integers.
+\end{result}
+
+\begin{result}{Corollary 2 to Theorem 1 (p.~11)}
+Let $m$ be a squarefree integer. The set of algebraic integers in $\Q[\sqrt m]$ is
+\begin{align*}
+&\{a+b\sqrt m:a,b\in\Z\}&&\text{if }m\equiv2\text{ or }3\pmod 4,\\
+&\Bigl\{\frac{a+b\sqrt m}{2}:a,b\in\Z,\ a\equiv b\pmod 2\Bigr\}&&\text{if }m\equiv1\pmod 4.
+\end{align*}
+\end{result}
+
+\begin{outline}
+Let $\alpha=r+s\sqrt m$, $r,s\in\Q$. If $s\neq0$ the monic irreducible polynomial of $\alpha$ is
+$x^2-2rx+r^2-ms^2$. So $\alpha$ is an algebraic integer iff $2r$ and $r^2-ms^2$ are integers
+(Theorem~1), and this gives the stated sets \gapref{gap:quadint} (= Book Ex.~3).
+\end{outline}
+
+\begin{result}{Theorem 2 (p.~11; corrected)}
+The following are equivalent for $\alpha\in\C$:
+\begin{enumerate}[(1)]
+\item $\alpha$ is an algebraic integer;
+\item the additive group of the ring $\Z[\alpha]$ is finitely generated;
+\item $\alpha$ is a member of some subring of $\C$ having a finitely generated additive group;
+\item $\alpha A\subset A$ for some finitely generated additive subgroup $A\neq\{0\}$ of $\C$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(1)$\Rightarrow$(2): if $\alpha$ is a root of a monic polynomial over $\Z$ of degree $n$, then
+$1,\alpha,\dots,\alpha^{n-1}$ generate $\Z[\alpha]$ \gapref{gap:thm2}(a).
+(2)$\Rightarrow$(3)$\Rightarrow$(4) trivially \gapref{gap:thm2}(b). (4)$\Rightarrow$(1): let
+$a_1,\dots,a_n$ generate $A$. Writing each $\alpha a_i$ as a $\Z$-combination of the $a_j$ gives
+$\alpha v=Mv$ with $v=(a_1,\dots,a_n)^{T}$ and $M$ an $n\times n$ integer matrix. So
+$(\alpha I-M)v=0$ with $v\neq0$, hence $|\alpha I-M|=0$, and expanding the determinant gives
+$\alpha^n+\text{lower degree terms}=0$ with integer coefficients \gapref{gap:thm2}(c).
+\end{outline}
+
+\begin{result}{Corollary 1 to Theorem 2 (p.~12)}
+If $\alpha$ and $\beta$ are algebraic integers, then so are $\alpha+\beta$ and $\alpha\beta$.
+Hence $\A$ is a ring, and $\A\cap K$ is a subring of $K$ for every number field $K$.
+\end{result}
+
+\begin{outline}
+If $\alpha_1,\dots,\alpha_m$ generate $\Z[\alpha]$ and $\beta_1,\dots,\beta_n$ generate
+$\Z[\beta]$, the $mn$ products $\alpha_i\beta_j$ generate $\Z[\alpha,\beta]$
+\gapref{gap:ring}(a). This ring contains $\alpha+\beta$ and $\alpha\beta$; apply (3).
+\end{outline}
+
+\begin{result}{Claim 1.B (number rings found so far, p.~12)}
+$\A\cap\Q=\Z$; $\A\cap\Q[\sqrt m]$ is given by Corollary~2 to Theorem~1; and
+$\A\cap\Qw\supset\Zw$ for $\omega=e^{2\pi i/m}$. (Equality is Theorem~10 for $m$ a prime power
+and Corollary~2 to Theorem~12 in general.)
+\end{result}
+
+\begin{warmups}
+\begin{warmup}\label{wu:minpoly}
+Find the monic irreducible polynomial over $\Q$ of each number and say whether it is an algebraic
+integer: $\frac{1+\sqrt5}{2}$, $\frac{1+\sqrt3}{2}$, $\frac{3+\sqrt{-7}}{2}$,
+$\frac{1+\sqrt{-5}}{2}$, $\frac1{\sqrt2}$, $\frac{1+i}{\sqrt2}$, $\frac{5+\sqrt{13}}{2}$.
+\end{warmup}
+\begin{warmup}\label{wu:sqfree}
+For each field give the squarefree $m$ with $\Q[\sqrt m]$ equal to it, and say whether it is real
+or imaginary: $\Q[\sqrt{12}]$, $\Q[\sqrt{18}]$, $\Q[\sqrt{-50}]$, $\Q[\sqrt{3/4}]$,
+$\Q[\sqrt{2/3}]$.
+\end{warmup}
+\begin{warmup}\label{wu:sixth}
+Let $\omega=e^{2\pi i/6}=\frac{1+\sqrt{-3}}2$. Compute $\omega^2$ and $\omega^4$ and check
+$\omega=-\omega^4$. For $\omega=e^{2\pi i/10}$ write $\omega$ as $\pm$ a power of $e^{2\pi i/5}$.
+\end{warmup}
+\begin{warmup}[the Exercise on p.~12]\label{wu:detproc}
+Let $\phi=\frac{1+\sqrt5}2$ (so $\phi^2=\phi+1$) and let $A$ be the additive group generated by
+$1,\sqrt2,\phi,\sqrt2\phi$. Write the integer matrix $M$ with $\gamma v=Mv$,
+$v=(1,\sqrt2,\phi,\sqrt2\phi)^{T}$, for $\gamma=\sqrt2+\phi$ and for $\gamma=\sqrt2\phi$. Compute
+$|xI-M|$ in each case.
+\end{warmup}
+\begin{warmup}\label{wu:quadring}
+Using Corollary~2 to Theorem~1, decide which are algebraic integers: $\frac{3+5\sqrt{13}}2$,
+$\frac{1+\sqrt7}2$, $\frac{4+2\sqrt{-3}}{2}$, $\frac{1+3\sqrt{-11}}2$, $\frac{1+\sqrt{21}}{4}$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Cyclotomic and quadratic fields (= Book Ex.~1)]\label{gap:quadfields}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (p.~9: ``Show that\dots'') Let $m$ be odd and $\omega=e^{2\pi i/2m}$. Show $\omega^m=-1$,
+hence $\omega=-\omega^{m+1}$, and that $m+1$ is even, so $\omega\in\Q[\omega^2]$. Conclude that
+the $2m$th cyclotomic field equals the $m$th.
+\item Write $m=k^2m'$ with $m'$ squarefree. Show $\Q[\sqrt m]=\Q[\sqrt{m'}]$.
+\item (Book Ex.~1(a)) Let $K$ have degree $2$ over $\Q$ and $\alpha\in K-\Q$. Show $\alpha$ is a
+root of some $ax^2+bx+c$ with $a,b,c\in\Z$, $a\neq0$, and that $K=\Q[\sqrt{b^2-4ac}]$.
+\item (Book Ex.~1(b)) Let $m\neq n$ be squarefree and $\neq1$. Suppose $\sqrt m=a+b\sqrt n$
+with $a,b\in\Q$. Square, and show $ab=0$; rule out $b=0$; from $a=0$ get $m=b^2n$ and a
+contradiction with squarefreeness. Conclude $\Q[\sqrt m]\neq\Q[\sqrt n]$, and that the two fields
+are not even isomorphic (an isomorphism fixes $\Q$ and would send $\sqrt m$ to a square root of
+$m$ in $\Q[\sqrt n]$).
+\item (p.~10: ``Verify this'') For $\omega=e^{2\pi i/3}$ show
+$a+b\omega=\frac{(2a-b)+b\sqrt{-3}}{2}$ and deduce Claim~1.A(d). Show
+$\Q[\sqrt{-3}]=\Q[\omega]$ and $\Q[i]=\Q[e^{2\pi i/4}]$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[{Failure in $\Z[\sqrt{-3}]$ (= Book Ex.~2)}]\label{gap:zsqrt3}
+Let $R=\Z[\sqrt{-3}]$ and $I=(2,1+\sqrt{-3})$.
+\begin{enumerate}[(a)]
+\item Show $I=\{a+b\sqrt{-3}:a\equiv b\pmod 2\}$, that $I$ has index $2$ in $R$, and that
+$I\neq(2)$ ($(2)$ has index $4$).
+\item Compute the generators of $I^2$ and show $I^2=2I$.
+\item Conclude that ideals of $R$ do not factor uniquely into prime ideals: if they did, then
+ideals could be cancelled, and $I\cdot I=(2)\cdot I$ would give $I=(2)$. (Unique factorization
+gives cancellation: compare the factorizations of both sides.)
+\item Show $I$ is a prime ideal ($R/I\cong\Zmod2$), and that it is the only prime ideal
+containing $(2)$: if $P\supset(2)$ is prime, then $P\ni(1+\sqrt{-3})(1-\sqrt{-3})=4$, so
+$P$ contains one of $1\pm\sqrt{-3}$, and then both, as their sum is $2\in P$. So $P\supset I$,
+and $I$ is maximal.
+\item Conclude that $(2)$ is not a product of prime ideals: such a product would be a power
+$I^k$, and $I^2=2I\subsetneq(2)\subsetneq I$, with $I^k\subset I^2$ for $k\ge2$.
+\item \emph{(beyond the book)} Show that in $\Zw$ the ideal generated by $2$ and $1+\sqrt{-3}$
+is $(2)$, because $\frac{1+\sqrt{-3}}{2}$ is a unit there. So the problem disappears in the
+full number ring.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Lemma and Theorem 1]\label{gap:gauss}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (p.~10: ``Show that if they did\dots'') With $m$ as in the Lemma's proof, show that the
+leading coefficient of $mg$ is $m$. Deduce that if a prime $q$ divided every coefficient of
+$mg$, then $q\mid m$ and $(m/q)g\in\Z[x]$, contradicting the choice of $m$.
+\item Show that $\Zmod p$ is a field, hence $(\Zmod p)[x]$ is an integral domain (look at leading
+coefficients). Show that reducing coefficients mod $p$ is a ring homomorphism
+$\Z[x]\to(\Zmod p)[x]$.
+\item Complete the proof of Theorem~1: why may $g$ and $h$ be taken monic, and why is $\alpha$ a
+root of $g$ or $h$?
+\item Prove the ``equivalently'': let $f$ be as in Theorem~1 and $g$ the monic irreducible
+polynomial of $\alpha$ over $\Q$. Show $g\mid f$ in $\Q[x]$ and conclude $f=g$. Conversely, if
+$g\in\Z[x]$ show it is a monic polynomial over $\Z$ of least degree with root $\alpha$.
+\item Prove Corollary~1 to Theorem~1: what is the monic irreducible polynomial of $r\in\Q$?
+\item \emph{(beyond the book)} Show the Lemma fails without ``monic'':
+$x^2=(2x)(\tfrac12x)$. Where does the proof use that $g$ and $h$ are monic?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Algebraic integers in quadratic fields (= Book Ex.~3)]\label{gap:quadint}
+Let $m$ be squarefree, $\alpha=r+s\sqrt m$ with $r,s\in\Q$.
+\begin{enumerate}[(a)]
+\item For $s\neq0$ show that $x^2-2rx+r^2-ms^2$ is the monic irreducible polynomial of $\alpha$.
+Treat $s=0$ by Corollary~1.
+\item Suppose $2r$ and $r^2-ms^2$ are integers. Put $a=2r$. Show $m(2s)^2=a^2-4(r^2-ms^2)\in\Z$,
+and, since $m$ is squarefree, that $b=2s\in\Z$. (If a prime $q$ divided the denominator of $2s$,
+then $q^2\mid m$.)
+\item So $\alpha=\frac{a+b\sqrt m}2$ with $a,b\in\Z$ and $a^2\equiv mb^2\pmod 4$. Using that
+squares are $0$ or $1$ mod $4$, show: if $m\equiv2,3\pmod 4$ then $a,b$ are both even; if
+$m\equiv1\pmod4$ then $a\equiv b\pmod 2$. Check the converse in each case.
+\item Why is $m\equiv0\pmod 4$ not on the list?
+\item Verify directly that each set in Corollary~2 is closed under multiplication. (For
+$m\equiv1$: it is $\Z[\frac{1+\sqrt m}2]$, and $\theta=\frac{1+\sqrt m}2$ satisfies
+$\theta^2=\theta+\frac{m-1}4$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 2]\label{gap:thm2}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $\alpha^n=-(c_{n-1}\alpha^{n-1}+\dots+c_0)$ with $c_i\in\Z$. Show by induction on $k$
+that $\alpha^k$ is a $\Z$-combination of $1,\alpha,\dots,\alpha^{n-1}$ for all $k\ge0$.
+\item Check (2)$\Rightarrow$(3)$\Rightarrow$(4): which ring, and which $A$? Why is $A\neq\{0\}$?
+\item In (4)$\Rightarrow$(1): show $|xI-M|$ is a monic polynomial of degree $n$ with integer
+coefficients (which term of the expansion gives $x^n$?). Where is $A\neq\{0\}$ used? Show that
+with $A=\{0\}$ allowed, condition (4) would hold for every $\alpha\in\C$.
+\item \emph{(beyond the book)} Show that $\Z[\tfrac12]$ is not finitely generated as an additive
+group. (Finitely many elements have bounded denominators.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\A$ is a ring (p.~12; = Book Ex.~4)]\label{gap:ring}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that if $\alpha_1,\dots,\alpha_m$ generate the additive group of $\Z[\alpha]$ and
+$\beta_1,\dots,\beta_n$ that of $\Z[\beta]$, then the products $\alpha_i\beta_j$ generate the
+additive group of $\Z[\alpha,\beta]$. Finish the proof of Corollary~1 to Theorem~2, and show
+$-\alpha\in\A$.
+\item (The Exercise on p.~12.) Apply the determinant procedure of (4)$\Rightarrow$(1) to
+$\alpha=\sqrt2$, $\beta=\sqrt3$ with $A$ generated by $1,\sqrt2,\sqrt3,\sqrt6$: find monic
+integer polynomials with roots $\sqrt2+\sqrt3$ and $\sqrt6$. \emph{Check:} $x^4-10x^2+1$ and
+$(x^2-6)^2$. The second shows that the procedure need not give the irreducible polynomial.
+\item (Book Ex.~4) Let $a_0,\dots,a_{n-1}\in\A$ and
+$\alpha^n+a_{n-1}\alpha^{n-1}+\dots+a_0=0$. Let $d_i$ be the degree of a monic integer
+polynomial with root $a_i$. Show that the products
+$a_0^{m_0}\cdots a_{n-1}^{m_{n-1}}\alpha^{m}$ with $0\le m_i<d_i$ and $0\le m<n$ generate the
+additive group of $\Z[a_0,\dots,a_{n-1},\alpha]$. Conclude that $\alpha\in\A$: a root of a monic
+polynomial with algebraic integer coefficients is an algebraic integer.
+\item Deduce: if $\alpha\in\A$ then $\sqrt[k]{\alpha}\in\A$ for every $k$th root.
+\item Prove Claim~1.B: $\omega=e^{2\pi i/m}\in\A$ since it is a root of $x^m-1$, and
+$\A\cap\Qw$ is a ring containing $\omega$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The cyclotomic fields (pp.~12--14; Book Ex.~5--7, 9--12)}
+%======================================================================
+Throughout, $\omega=e^{2\pi i/m}$.
+
+\begin{result}{Claim 2.A (p.~12)}
+Every conjugate of $\omega$ is an $m$th root of $1$ and is not an $n$th root of $1$ for any
+$n<m$. So the conjugates of $\omega$ are among the $\omega^k$, $1\le k\le m$, $\gcd(k,m)=1$.
+\end{result}
+
+\begin{outline}
+The irreducible polynomial of $\omega$ divides $x^m-1$ but not $x^n-1$ for $n<m$, since
+$\omega^n\neq1$ \gapref{gap:conj}(a),(b).
+\end{outline}
+
+\begin{result}{Theorem 3 (p.~13)}
+All $\omega^k$, $1\le k\le m$, $\gcd(k,m)=1$, are conjugates of $\omega$.
+\end{result}
+
+\begin{outline}
+(1) It is enough to show: for each $\theta=\omega^k$ with $\gcd(k,m)=1$ and each prime
+$p\nmid m$, $\theta^p$ is a conjugate of $\theta$. Conjugacy is transitive, so repeating this
+gives the theorem; for $m=35$, $k=12$: $\omega\sim\omega^2\sim\omega^4\sim\omega^{12}$
+\gapref{gap:conj}(c). (2) Let $f$ be the monic irreducible polynomial of $\theta$ over $\Q$. Then
+$x^m-1=f(x)g(x)$ with $g\in\Q[x]$ monic, and by the Lemma $f,g\in\Z[x]$. (3) $\theta^p$ is a root
+of $x^m-1$, so of $f$ or of $g$. Suppose $g(\theta^p)=0$. (4) Then $\theta$ is a root of
+$g(x^p)$, so $f(x)\mid g(x^p)$ in $\Q[x]$, and by the Lemma again in $\Z[x]$
+\gapref{gap:thm3}(a). (5) Reduce mod $p$: $\cj f(x)\mid\cj g(x^p)=(\cj g(x))^p$ in
+$(\Zmod p)[x]$ \gapref{gap:frobpoly}(a). (6) $(\Zmod p)[x]$ is a UFD, so $\cj f$ and $\cj g$
+have a common factor $h$, and $h^2\mid\cj f\cj g=x^m-1$. (7) Then $h$ divides the derivative
+$\cj mx^{m-1}$ \gapref{gap:frobpoly}(b). Since $p\nmid m$, $\cj m\neq0$, so $h$ is a monomial;
+impossible since $h\mid x^m-1$ \gapref{gap:thm3}(b).
+\end{outline}
+
+\begin{result}{Corollary 1 to Theorem 3 (p.~13)}
+$\Qw$ has degree $\varphi(m)$ over $\Q$.
+\end{result}
+
+\begin{result}{Corollary 2 to Theorem 3 (p.~13)}
+The Galois group of $\Qw$ over $\Q$ is isomorphic to the multiplicative group of integers mod
+$m$,
+\[
+\units m=\{k:1\le k\le m,\ \gcd(k,m)=1\}.
+\]
+For each $k\in\units m$ the corresponding automorphism sends $\omega$ to $\omega^k$ (and hence
+$g(\omega)\mapsto g(\omega^k)$ for each $g\in\Z[x]$).
+\end{result}
+
+\begin{outline}
+An automorphism of $\Qw$ is determined by the image of $\omega$, which must be a conjugate; by
+Theorem~3 these are the $\omega^k$. That composition corresponds to multiplication mod $m$ is
+\gapref{gap:galois}(a),(b) (= Book Ex.~7).
+\end{outline}
+
+\begin{result}{Claim 2.B (subfields, pp.~13--14)}
+The subfields of $\Qw$ correspond to the subgroups of $\units m$. For $p$ prime the $p$th
+cyclotomic field contains a unique subfield of each degree dividing $p-1$. For $p$ odd it
+contains a unique quadratic field, which is $\Q[\sqrt{\pm p}]$ with $+$ iff $p\equiv1\pmod 4$
+\textup{(Book Ex.~8; here Ex.~\ref{gap:quadsub})}.
+\end{result}
+
+\begin{result}{Corollary 3 to Theorem 3 (p.~14)}
+If $m$ is even, the only roots of $1$ in $\Qw$ are the $m$th roots of $1$. If $m$ is odd, the
+only ones are the $2m$th roots of $1$.
+\end{result}
+
+\begin{outline}
+By Claim~1.A(a) it is enough to treat $m$ even. Let $\theta\in\Qw$ be a primitive $k$th root of
+$1$ (a $k$th root of $1$ that is not an $n$th root for $n<k$). Then $\Qw$ contains a primitive
+$r$th root of $1$, $r=\lcm(k,m)$ \gapref{gap:roots}(a),(b) (= Book Ex.~9). So $\Qw$ contains the
+$r$th cyclotomic field and $\varphi(r)\le\varphi(m)$. For $m$ even with $m\mid r$ this forces
+$r=m$ \gapref{gap:roots}(c) (= Book Ex.~10). Hence $k\mid m$.
+\end{outline}
+
+\begin{result}{Corollary 4 to Theorem 3 (p.~14)}
+The $m$th cyclotomic fields, for $m$ even, are all distinct, and in fact pairwise
+non-isomorphic.
+\end{result}
+
+\begin{result}{Claim 2.C (Kummer's lemma on units; Book Ex.~11, 12)}
+An algebraic integer all of whose conjugates have absolute value $1$ is a root of $1$
+\textup{(Kronecker)}. If $p$ is an odd prime, $\omega=e^{2\pi i/p}$ and $u$ is a unit of $\Zw$,
+then $u/\cj u$ is a power of $\omega$. This is the lemma quoted in Chapter~1.
+\end{result}
+
+\begin{warmups}
+\begin{warmup}\label{wu:unitgroups}
+List $\units m$ and give $\varphi(m)$ for $m=5,8,12,15$. Which of these groups are cyclic?
+\end{warmup}
+\begin{warmup}[step (1) of Theorem 3]\label{wu:chain}
+As in the book's example $\omega\sim\omega^2\sim\omega^4\sim\omega^{12}$ for $m=35$, write a chain
+of $p$th powers ($p$ prime, $p\nmid m$) from $\omega$ to $\omega^k$ for: $m=15$, $k=8$; $m=15$,
+$k=14$; $m=20$, $k=9$; $m=9$, $k=8$.
+\end{warmup}
+\begin{warmup}\label{wu:cycpoly}
+Find the monic irreducible polynomial of $e^{2\pi i/m}$ for $m=1,2,3,4,6,8,12$. (Divide $x^m-1$
+by the polynomials already found for the proper divisors of $m$; check the degree is
+$\varphi(m)$.)
+\end{warmup}
+\begin{warmup}\label{wu:rootsof1}
+How many roots of $1$ are there in $\Q$, $\Q[i]$, $\Q[\sqrt{-3}]$, the $5$th, $8$th and $15$th
+cyclotomic fields?
+\end{warmup}
+\begin{warmup}\label{wu:subfields}
+Using Claim~2.B: list the degrees of the subfields of the $7$th and of the $13$th cyclotomic
+field. How many quadratic subfields does the $8$th cyclotomic field have, and what are they?
+\end{warmup}
+\begin{warmup}\label{wu:autos}
+Let $m=5$. Which $k\in\units5$ gives complex conjugation? Apply the automorphism with $k=2$ to
+$\omega+\omega^4$ and to $\omega-\omega^2-\omega^3+\omega^4$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Conjugates of $\omega$]\label{gap:conj}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $f$ be the monic irreducible polynomial of $\omega$ over $\Q$. Show $f\mid x^m-1$, and
+$f\nmid x^n-1$ for $1\le n<m$.
+\item Show that an $m$th root of $1$ that is not an $n$th root of $1$ for any $n<m$ is $\omega^k$
+with $\gcd(k,m)=1$. (If $\gcd(k,m)=d>1$ then $(\omega^k)^{m/d}=1$.) This proves Claim~2.A.
+\item Show ``is a conjugate of'' is an equivalence relation on algebraic numbers. Show that every
+$k$ with $\gcd(k,m)=1$, $1\le k\le m$, is a product of primes not dividing $m$, and deduce
+Theorem~3 from the statement in step~(1).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Polynomials mod $p$ (= Book Ex.~5, 6)]\label{gap:frobpoly}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~5) Let $f\in(\Zmod p)[x]$. Show $f(x^p)=(f(x))^p$ by induction on the number of
+terms. (Use $(u+v)^p=u^p+v^p$ in characteristic $p$ and $a^p=a$ for $a\in\Zmod p$.)
+\item (Book Ex.~6) Let $f,g\in K[x]$, $K$ a field, with $f^2\mid g$. Show $f\mid g'$. (Write
+$g=f^2h$ and differentiate.)
+\item \emph{(beyond the book)} Deduce: if $p\nmid m$ then $x^m-1$ has no repeated factor in
+$(\Zmod p)[x]$. Show this fails for $p\mid m$: factor $x^p-1$ in $(\Zmod p)[x]$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 3]\label{gap:thm3}
+\leavevmode
+\begin{enumerate}[(a)]
+\item In step (4): $f\mid g(x^p)$ in $\Q[x]$ because $f$ is the irreducible polynomial of
+$\theta$. Write $g(x^p)=f(x)q(x)$ with $q\in\Q[x]$. Show $q$ is monic and apply the Lemma to get
+$q\in\Z[x]$.
+\item In step (7): show that a divisor of $\cj m x^{m-1}$ in $(\Zmod p)[x]$, $\cj m\neq0$, is
+$cx^j$ with $c\neq0$. Show $h$ is nonconstant (it is a common factor of $\cj f$ and
+$\cj g^{\,p}$; take $h$ to be an irreducible factor of $\cj f$). Why can $x^j$, $j\ge1$, not
+divide $x^m-1$?
+\item Where does the proof use $p\nmid m$? Where does it use that $f$ and $g$ have
+\emph{integer} coefficients?
+\item Prove Corollary~1 to Theorem~3.
+\item \emph{(beyond the book)} Deduce that $\Phi_m(x)=\prod_{\gcd(k,m)=1}(x-\omega^k)$ is in
+$\Z[x]$ and irreducible over $\Q$, and that $x^m-1=\prod_{d\mid m}\Phi_d(x)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Galois group (= Book Ex.~7)]\label{gap:galois}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that $\Qw$ is normal over $\Q$ (it contains all conjugates of $\omega$), and that for
+each $k\in\units m$ there is exactly one automorphism $\sigma_k$ with
+$\sigma_k(\omega)=\omega^k$. Show $\sigma_k(g(\omega))=g(\omega^k)$ for $g\in\Q[x]$.
+\item (Book Ex.~7) Show $\sigma_j\sigma_k=\sigma_{jk}$, where $jk$ is reduced mod $m$. Conclude
+that $k\mapsto\sigma_k$ is an isomorphism from $\units m$ to the Galois group. In particular the
+Galois group is abelian.
+\item Prove Claim~2.B except for the identification of the quadratic field: a cyclic group of
+order $p-1$ has exactly one subgroup of each order dividing $p-1$.
+\item Show that complex conjugation restricted to $\Qw$ is $\sigma_{-1}$, and that it commutes
+with every $\sigma_k$. Deduce $\sigma(\cj\beta)=\cj{\sigma(\beta)}$ for all $\beta\in\Qw$ and all
+automorphisms $\sigma$, and $|\sigma(\beta)|^2=\sigma(|\beta|^2)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Roots of $1$ in $\Qw$ (= Book Ex.~9, 10)]\label{gap:roots}
+Let $m$ be even and $\theta\in\Qw$ a primitive $k$th root of $1$, $r=\lcm(k,m)$.
+\begin{enumerate}[(a)]
+\item Write $\theta=e^{2\pi ih/k}$ with $\gcd(h,k)=1$. Show $\gcd(r/m,\,hr/k)=1$. (Note
+$r/m=k/\gcd(k,m)$ divides $k$, and $\gcd(r/m,r/k)=1$.)
+\item (Book Ex.~9) Take $u,v\in\Z$ with $u\,(r/m)+v\,(hr/k)=1$ and show
+$e^{2\pi i/r}=\omega^u\theta^v$.
+\item (Book Ex.~10) Let $m$ be even, $m\mid r$, and $\varphi(r)\le\varphi(m)$. Show $r=m$. (If
+$r>m$: either some prime $q\mid r$ does not divide $m$, and then $q$ is odd and
+$\varphi(r)\ge(q-1)\varphi(m)$; or every prime dividing $r$ divides $m$, and then
+$\varphi(r)=\frac rm\varphi(m)$.)
+\item Why is $\varphi(r)\le\varphi(m)$? Finish Corollary~3 for $m$ even, then for $m$ odd.
+\item Prove Corollary~4: an isomorphism of fields maps roots of $1$ to roots of $1$ of the same
+order, so the number of roots of $1$ is an isomorphism invariant.
+\item Where does (c) fail for $m$ odd? Give the example.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Kronecker's theorem (= Book Ex.~11)]\label{gap:kronecker}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~11(a)) Let $f\in\Q[x]$ be monic of degree $n$ with all roots of absolute value
+$1$. Show the coefficient of $x^r$ has absolute value $\le\binom nr$. (It is $\pm$ a sum of
+$\binom nr$ products of roots.)
+\item (Book Ex.~11(b)) Show there are only finitely many algebraic integers $\alpha$ of degree
+$\le n$ all of whose conjugates (including $\alpha$) have absolute value $1$. (By Theorem~1 the
+irreducible polynomial has integer coefficients; count the possible polynomials. The book says
+``of fixed degree $n$''; part (c) needs every degree up to $n$.)
+\item (Book Ex.~11(c)) For such $\alpha$ show that every power $\alpha^j$ is again an algebraic
+integer of degree $\le n$ with all conjugates of absolute value $1$ (the conjugates of $\alpha^j$
+are among the $j$th powers of the conjugates of $\alpha$). Conclude $\alpha^j=\alpha^k$ for some
+$j<k$, so $\alpha$ is a root of $1$.
+\item \emph{(beyond the book)} Show ``algebraic integer'' is needed: $\frac{3+4i}{5}$ has
+absolute value $1$, as does its conjugate, and it is not a root of $1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Kummer's lemma on units (= Book Ex.~12)]\label{gap:kummerunits}
+Let $p$ be an odd prime, $\omega=e^{2\pi i/p}$, $u$ a unit of $\Zw$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~12(a)) Show $\cj u$ is a unit of $\Zw$ and $u/\cj u\in\Zw\subset\A$. Using
+Ex.~\ref{gap:galois}(d), show every conjugate of $u/\cj u$ has absolute value $1$. By
+Ex.~\ref{gap:kronecker}, $u/\cj u$ is a root of $1$ in $\Qw$, hence $\pm\omega^k$
+(Corollary~3 to Theorem~3).
+\item (Book Ex.~12(b)) Suppose $u/\cj u=-\omega^k$. Show $u^p=-\cj u^{\,p}$. By Ch.~1 Ex.~25,
+$u^p\equiv a\pmod p$ for some $a\in\Z$, and by Ch.~1 Ex.~23, $\cj u^{\,p}\equiv a$. Deduce
+$2a\equiv0$, so $p\mid a$ and $p\mid u^p$ in $\Zw$.
+\item Show that $p$ does not divide a unit of $\Zw$ ($1/p\notin\Zw$). Conclude
+$u/\cj u=\omega^k$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Embeddings, trace and norm (pp.~14--17; Book Ex.~13--18)}
+%======================================================================
+
+\begin{defn}{Definition (embeddings, p.~14)}
+Let $K$ be a number field of degree $n$. An \emph{embedding of $K$ in $\C$} is an injective ring
+homomorphism $K\to\C$. There are exactly $n$ (Appendix~B): writing $K=\Q[\alpha]$, each conjugate
+$\beta$ of $\alpha$ gives the embedding $g(\alpha)\mapsto g(\beta)$, $g\in\Q[x]$. If $K\subset L$,
+every embedding of $K$ extends to exactly $[L:K]$ embeddings of $L$; in particular $L$ has
+$[L:K]$ embeddings that fix $K$ pointwise.
+\end{defn}
+
+\begin{result}{Examples (p.~14)}
+$\Q[\sqrt m]$, $m$ squarefree, has two embeddings: the identity and
+$a+b\sqrt m\mapsto a-b\sqrt m$. The $m$th cyclotomic field has $\varphi(m)$ embeddings, the
+$\varphi(m)$ automorphisms. $\Q[\cbrt2]$ has three embeddings, only one of which (the identity)
+is an automorphism; the others send $\cbrt2$ to $\omega\cbrt2$ and $\omega^2\cbrt2$,
+$\omega=e^{2\pi i/3}$, which are not real.
+\end{result}
+
+\begin{result}{Claim 3.A (replacing embeddings by automorphisms, p.~15)}
+Let $K$ be a number field and $L\supset K$ a normal extension of $\Q$. Each embedding of $K$
+extends to $[L:K]$ embeddings of $L$, all of which are automorphisms of $L$. Example:
+$K=\Q[\cbrt2]\subset L=\Q[\cbrt2,\omega]$; each embedding of $K$ extends to two automorphisms of
+$L$.
+\end{result}
+
+\begin{defn}{Definition (trace and norm, p.~15)}
+Let $K$ be a number field, $n=[K:\Q]$, and $\sigma_1,\dots,\sigma_n$ its embeddings in $\C$. For
+$\alpha\in K$,
+\[
+\T(\alpha)=\sigma_1(\alpha)+\dots+\sigma_n(\alpha),\qquad
+\N(\alpha)=\sigma_1(\alpha)\sigma_2(\alpha)\cdots\sigma_n(\alpha).
+\]
+Written $\T^K$, $\N^K$ when the field matters. For $\alpha,\beta\in K$ and $r\in\Q$:
+$\T(\alpha+\beta)=\T(\alpha)+\T(\beta)$, $\N(\alpha\beta)=\N(\alpha)\N(\beta)$, $\T(r)=nr$,
+$\N(r)=r^n$, $\T(r\alpha)=r\T(\alpha)$, $\N(r\alpha)=r^n\N(\alpha)$.
+\end{defn}
+
+\begin{result}{Theorem 4 (p.~15)}
+Let $\alpha\in K$ have degree $d$ over $\Q$, and let $t(\alpha)$ and $n(\alpha)$ be the sum and
+product of the $d$ conjugates of $\alpha$ over $\Q$. Then
+\[
+\T(\alpha)=\frac nd\,t(\alpha),\qquad\N(\alpha)=(n(\alpha))^{n/d},
+\]
+where $n=[K:\Q]$ and $\frac nd=[K:\Q[\alpha]]$.
+\end{result}
+
+\begin{outline}
+$t(\alpha)$ and $n(\alpha)$ are $\T^{\Q[\alpha]}(\alpha)$ and $\N^{\Q[\alpha]}(\alpha)$. Each
+embedding of $\Q[\alpha]$ extends to exactly $\frac nd$ embeddings of $K$ \gapref{gap:thm4}(a).
+\end{outline}
+
+\begin{result}{Corollary 1 to Theorem 4 (p.~15)}
+$\T(\alpha)$ and $\N(\alpha)$ are rational.
+\end{result}
+
+\begin{result}{Corollary 2 to Theorem 4 (p.~16)}
+If $\alpha$ is an algebraic integer, then $\T(\alpha)$ and $\N(\alpha)$ are integers.
+\end{result}
+
+\begin{outline}
+$-t(\alpha)$ is the second coefficient of the monic irreducible polynomial of $\alpha$ and
+$\pm n(\alpha)$ is its constant term \gapref{gap:thm4}(b). For Corollary~2 use Theorem~1.
+\end{outline}
+
+\begin{result}{Example (p.~16)}
+For $K=\Q[\sqrt m]$ and $a,b\in\Q$: $\T(a+b\sqrt m)=2a$, $\N(a+b\sqrt m)=a^2-mb^2$. Here $\alpha$
+is an algebraic integer iff its norm and trace are both integers. That is not true in general:
+consider a root of $x^3+\frac12x+1$.
+\end{result}
+
+\begin{result}{Claim 3.B (units and irreducibles, p.~16)}
+Let $K$ be a number field and $\alpha\in\A\cap K$.
+\begin{enumerate}[(a)]
+\item $\alpha$ is a unit of $\A\cap K$ iff $\N(\alpha)=\pm1$.
+\item The units of $\Z[\sqrt{-2}]$ are $\pm1$; the same holds in $\A\cap\Q[\sqrt m]$ for all
+squarefree $m<0$ except $m=-1,-3$ \textup{(Book Ex.~13)}. $\Z[\sqrt2]$ has infinitely many units
+\textup{(Book Ex.~14)}.
+\item If $\N(\alpha)$ is a prime of $\Z$, then $\alpha$ is irreducible in $\A\cap K$ (the
+converse fails). Example: $9+\sqrt{10}$ is irreducible in $\Z[\sqrt{10}]$.
+\item $\sqrt3\notin\Q[\sqrt[4]2]$ \textup{(Book Ex.~16)}.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(a) Units have norm $\pm1$ by multiplicativity and Corollary~2. Conversely, if
+$\N(\alpha)=\pm1$ then $\frac1\alpha$ is $\pm$ the product of the other conjugates of $\alpha$
+(counted as in Theorem~4), which are algebraic integers \gapref{gap:units}(a),(b). (c)
+\gapref{gap:irred}. (d) \gapref{gap:fourthroot}.
+\end{outline}
+
+\begin{defn}{Definition (relative trace and norm, p.~16)}
+Let $K\subset L$ be number fields and $\sigma_1,\dots,\sigma_n$ the $n=[L:K]$ embeddings of $L$
+in $\C$ that fix $K$ pointwise. For $\alpha\in L$,
+\[
+\T^L_K(\alpha)=\sigma_1(\alpha)+\dots+\sigma_n(\alpha),\qquad
+\N^L_K(\alpha)=\sigma_1(\alpha)\cdots\sigma_n(\alpha).
+\]
+So $\T^K=\T^K_\Q$ and $\N^K=\N^K_\Q$. For $\alpha,\beta\in L$, $\delta\in K$:
+$\T^L_K(\alpha+\beta)=\T^L_K(\alpha)+\T^L_K(\beta)$,
+$\N^L_K(\alpha\beta)=\N^L_K(\alpha)\N^L_K(\beta)$, $\T^L_K(\delta)=n\delta$,
+$\N^L_K(\delta)=\delta^n$, $\T^L_K(\delta\alpha)=\delta\T^L_K(\alpha)$,
+$\N^L_K(\delta\alpha)=\delta^n\N^L_K(\alpha)$.
+\end{defn}
+
+\begin{result}{Theorem $4'$ (p.~17)}
+Let $\alpha\in L$ have degree $d$ over $K$, and let $t(\alpha)$ and $n(\alpha)$ be the sum and
+product of the $d$ conjugates of $\alpha$ over $K$. Then
+$\T^L_K(\alpha)=\frac nd\,t(\alpha)$ and $\N^L_K(\alpha)=(n(\alpha))^{n/d}$, $n=[L:K]$.
+\end{result}
+
+\begin{result}{Corollary to Theorem $4'$ (p.~17)}
+$\T^L_K(\alpha)$ and $\N^L_K(\alpha)$ are in $K$. If $\alpha\in\A\cap L$, they are in $\A\cap K$.
+\end{result}
+
+\begin{result}{Theorem 5 (transitivity, p.~17)}
+Let $K\subset L\subset M$ be number fields. Then for all $\alpha\in M$,
+\[
+\T^L_K(\T^M_L(\alpha))=\T^M_K(\alpha),\qquad\N^L_K(\N^M_L(\alpha))=\N^M_K(\alpha).
+\]
+\end{result}
+
+\begin{outline}
+(1) Let $\sigma_1,\dots,\sigma_n$ be the embeddings of $L$ fixing $K$, and
+$\tau_1,\dots,\tau_m$ those of $M$ fixing $L$. (2) Fix a normal extension $N$ of $\Q$ with
+$M\subset N$, extend every $\sigma_i$ and $\tau_j$ to an automorphism of $N$, and keep the names.
+(3) Then
+$\T^L_K(\T^M_L(\alpha))=\sum_i\sigma_i\bigl(\sum_j\tau_j(\alpha)\bigr)=\sum_{i,j}\sigma_i\tau_j
+(\alpha)$, and likewise for the norm with products. (4) The $mn$ maps $\sigma_i\tau_j$ fix $K$
+pointwise, and $mn=[M:L][L:K]=[M:K]$, so it is enough that their restrictions to $M$ are
+distinct \gapref{gap:trans} (= Book Ex.~18).
+\end{outline}
+
+\begin{warmups}
+\begin{warmup}\label{wu:tnquad}
+In $K=\Q[\sqrt5]$ compute $\T$ and $\N$ of $\frac{1+\sqrt5}2$, $3+2\sqrt5$, $7$.
+\end{warmup}
+\begin{warmup}\label{wu:tncubic}
+Let $K=\Q[\alpha]$, $\alpha=\cbrt2$. Compute $\T$ and $\N$ of $\alpha$, $\alpha^2$, $1+\alpha$,
+$1+\alpha+\alpha^2$. (For $1+\alpha$: it is a root of $(x-1)^3-2$.) Find the inverse of
+$1+\alpha+\alpha^2$.
+\end{warmup}
+\begin{warmup}[Theorem 4]\label{wu:tnfourth}
+Let $K=\Q[\sqrt[4]2]$. Compute $\T^K$ and $\N^K$ of $\sqrt2$, of $5$, and of $\sqrt[4]2$.
+\end{warmup}
+\begin{warmup}\label{wu:halfcubic}
+Let $\alpha$ be a root of $x^3+\frac12x+1$ (irreducible over $\Q$). Find $\T(\alpha)$ and
+$\N(\alpha)$ in $\Q[\alpha]$. Is $\alpha$ an algebraic integer?
+\end{warmup}
+\begin{warmup}\label{wu:unitsnorm}
+Compute the norms of $2+\sqrt3$, $3+\sqrt{10}$, $1+\sqrt3$, $9+\sqrt{10}$. Which are units of
+their number rings? Give the inverses of the units.
+\end{warmup}
+\begin{warmup}[relative norm, Theorem 5]\label{wu:relnorm}
+Let $\zeta=e^{2\pi i/8}$, $L=\Q[\zeta]$, $K=\Q[i]$ (note $\zeta^2=i$). Find the conjugates of
+$\zeta$ over $K$, then $\T^L_K$ and $\N^L_K$ of $\zeta$ and of $1+\zeta$. Check Theorem~5 for the
+norm of $1+\zeta$ using $\N^L(1+\zeta)=\prod_{k\text{ odd}}(1+\zeta^k)$.
+\end{warmup}
+\begin{warmup}\label{wu:embcount}
+Count the embeddings in $\C$ and the automorphisms of $\Q[\cbrt2]$, $\Q[\sqrt2,\sqrt3]$,
+$\Q[\sqrt[4]2]$, $\Q[\cbrt2,e^{2\pi i/3}]$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Embeddings and automorphisms (pp.~14--15)]\label{gap:embed}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $K=\Q[\alpha]$ and $\beta$ a conjugate of $\alpha$. Show
+$g(\alpha)\mapsto g(\beta)$, $g\in\Q[x]$, is a well defined embedding, and that every embedding
+has this form.
+\item Verify the three Examples. Why are $\omega\cbrt2$ and $\omega^2\cbrt2$ the other
+conjugates of $\cbrt2$, and why does that show the two other embeddings are not automorphisms?
+\item (p.~15: ``Exercise'') Let $L=\Q[\cbrt2,\omega]$, $\omega=e^{2\pi i/3}$. Show $[L:\Q]=6$
+and $L$ is normal over $\Q$. Describe the six automorphisms by where they send $\cbrt2$ and
+$\omega$: $\cbrt2\mapsto\omega^j\cbrt2$ ($j=0,1,2$), $\omega\mapsto\omega^{\pm1}$. Which pairs
+extend each embedding of $\Q[\cbrt2]$? Find two that do not commute.
+\item Prove Claim~3.A from the Appendix~B facts.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 4 and its corollaries]\label{gap:thm4}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Prove Theorem~4: the $n$ embeddings of $K$ restrict to the $d$ embeddings of
+$\Q[\alpha]$, each occurring $\frac nd$ times, and the embeddings of $\Q[\alpha]$ send $\alpha$
+to its $d$ conjugates.
+\item Let $x^d+c_{d-1}x^{d-1}+\dots+c_0=\prod(x-\alpha_i)$ be the monic irreducible polynomial
+of $\alpha$. Show $t(\alpha)=-c_{d-1}$ and $n(\alpha)=(-1)^dc_0$. Prove Corollaries~1 and~2.
+\item Verify the basic properties listed in the definition of $\T$ and $\N$, including
+$\T(r)=nr$ and $\N(r)=r^n$.
+\item Verify the Example: $\T$ and $\N$ on $\Q[\sqrt m]$, and (using
+Ex.~\ref{gap:quadint}) that there integral trace and norm force an algebraic integer.
+\item Show $x^3+\frac12x+1$ is irreducible over $\Q$ (a rational root $\frac uv$ of
+$2x^3+x+2$ has $u\mid2$, $v\mid2$). A root has integer trace and norm in $\Q[\alpha]$ and is
+not an algebraic integer; why not?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Units (= Book Ex.~13, 14)]\label{gap:units}
+Let $R=\A\cap K$.
+\begin{enumerate}[(a)]
+\item Show a unit of $R$ has norm $\pm1$.
+\item Let $\alpha\in R$ with $\N(\alpha)=\pm1$. Then
+$\frac1\alpha=\pm\sigma_2(\alpha)\cdots\sigma_n(\alpha)$, where $\sigma_1$ is the identity. Show
+each $\sigma_i(\alpha)$ is an algebraic integer (it is a root of the same monic integer
+polynomial), so $\frac1\alpha\in\A\cap K=R$.
+\item (Book Ex.~13) Let $m<0$ be squarefree, $m\neq-1,-3$. Show the only units of
+$\A\cap\Q[\sqrt m]$ are $\pm1$: solve $a^2-mb^2=1$ for $m\equiv2,3\pmod 4$ and
+$a^2-mb^2=4$ for $m\equiv1\pmod4$. Find the four units for $m=-1$ and the six for $m=-3$.
+\item (Book Ex.~14) Show $1+\sqrt2$ is a unit of $\Z[\sqrt2]$ and not a root of $1$ (it is real
+and $>1$). Show its powers are distinct units, and that $(1+\sqrt2)^k=a+b\sqrt2$ gives
+$a^2-2b^2=(-1)^k$. List the solutions from $k=1,\dots,5$. \emph{Check:}
+$(1,1),(3,2),(7,5),(17,12),(41,29)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[{Irreducible elements (p.~16; = Book Ex.~15)}]\label{gap:irred}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that if $\alpha\in\A\cap K$ and $\N(\alpha)$ is a prime of $\Z$, then $\alpha$ is
+irreducible in $\A\cap K$.
+\item Compute $\N(9+\sqrt{10})$ and conclude it is irreducible in $\Z[\sqrt{10}]$.
+\item (Book Ex.~15(a)) Show $\Z[\sqrt{-5}]$ contains no element of norm $2$ or $3$.
+\item (Book Ex.~15(b)) Show $2$, $3$, $1+\sqrt{-5}$, $1-\sqrt{-5}$ are irreducible in
+$\Z[\sqrt{-5}]$ (their norms are $4,9,6,6$), that neither $2$ nor $3$ is an associate of
+$1+\sqrt{-5}$ or $1-\sqrt{-5}$, and so $2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})$ is a non-unique factorization.
+\item Deduce that the converse in (a) fails: $2$ is irreducible in $\Z[\sqrt{-5}]$ with norm $4$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[{$\sqrt3\notin\Q[\sqrt[4]2]$ (= Book Ex.~16)}]\label{gap:fourthroot}
+Let $\alpha=\sqrt[4]2$, $K=\Q[\alpha]$, $\T=\T^K$. Suppose
+$\sqrt3=a+b\alpha+c\alpha^2+d\alpha^3$ with $a,b,c,d\in\Q$.
+\begin{enumerate}[(a)]
+\item Show $\T(\alpha)=\T(\alpha^2)=\T(\alpha^3)=0$ and $\T(\sqrt3)=0$ (Theorem~4; $\sqrt3$
+would have degree $2$). Conclude $a=0$.
+\item Show $\sqrt3/\alpha$ is a real root of $x^4-\frac92$ whose square $3/\sqrt2$ is
+irrational. Show a real number of degree $2$ in $K$ whose fourth power is rational has rational
+square (its other conjugate lies in the same quadratic field, so it is real, and it is $i^j$
+times it). The degree of $\sqrt3/\alpha$ divides $4$ and is not $1$ or $2$, so it is $4$,
+its irreducible polynomial is $x^4-\frac92$, and $\T(\sqrt3/\alpha)=0$. Conclude $b=0$.
+\item Show $\T(\sqrt3/\alpha^2)=\T(\sqrt6/2)=0$ and conclude $c=0$.
+\item From $\sqrt3=d\alpha^3$ obtain a contradiction by squaring.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Relative trace and norm; Theorem $4'$ (= Book Ex.~17)]\label{gap:rel}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Verify the properties listed in the definition of $\T^L_K$ and $\N^L_K$.
+\item Prove Theorem~$4'$ ``exactly as before'': the embeddings of $K[\alpha]$ fixing $K$ send
+$\alpha$ to its $d$ conjugates over $K$, and each extends to $\frac nd$ embeddings of $L$.
+\item Prove the Corollary: $t(\alpha)$ and $n(\alpha)$ are, up to sign, coefficients of the monic
+irreducible polynomial of $\alpha$ over $K$. If $\alpha\in\A$, its conjugates over $K$ are also
+conjugates over $\Q$, hence in $\A$.
+\item (Book Ex.~17) Fix $\alpha\in L$ and let $A$ be the matrix of multiplication by $\alpha$ on
+$L$ with respect to a basis of $L$ over $K$. Show $\T^L_K(\alpha)$ is the trace of $A$ and
+$\N^L_K(\alpha)$ its determinant. (Take a basis $\beta_1,\dots,\beta_{n/d}$ of $L$ over
+$K[\alpha]$ and the basis $\beta_i\alpha^j$, $0\le j<d$, of $L$ over $K$. In this basis $A$ is
+block diagonal with $\frac nd$ copies of the companion matrix of the irreducible polynomial of
+$\alpha$ over $K$. Then use Theorem~$4'$.)
+\item \emph{(beyond the book)} Use (d) to compute $\N(a+b\alpha+c\alpha^2)$ for $\alpha=\cbrt2$:
+$a^3+2b^3+4c^3-6abc$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Transitivity (= Book Ex.~18)]\label{gap:trans}
+Notation as in the outline of Theorem~5.
+\begin{enumerate}[(a)]
+\item Why can the $\sigma_i$ and $\tau_j$ not be composed before step~(2)?
+\item (Book Ex.~18) Suppose $\sigma_i\tau_j$ and $\sigma_k\tau_l$ agree on $M$. Show they agree
+on $L$, where they are $\sigma_i$ and $\sigma_k$; so $i=k$. Then $\sigma_i\tau_j=\sigma_i\tau_l$
+on $M$ and $\sigma_i$ is injective, so $j=l$.
+\item Conclude that the restrictions of the $\sigma_i\tau_j$ to $M$ are exactly the embeddings
+of $M$ fixing $K$ pointwise, and finish Theorem~5.
+\item Check Theorem~5 on $\Q\subset\Q[\sqrt2]\subset\Q[\sqrt[4]2]$ with $\alpha=1+\sqrt[4]2$:
+$\N^M_L(\alpha)=1-\sqrt2$, $\N^L_\Q(1-\sqrt2)=-1$, and $\N^M_\Q(\alpha)$ is the constant term of
+$(x-1)^4-2$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The discriminant of an $n$-tuple (pp.~18--20; Book Ex.~8, 19--23, 33)}
+%======================================================================
+$K$ is a number field of degree $n$ with embeddings $\sigma_1,\dots,\sigma_n$ in $\C$, and
+$\T=\T^K$, $\N=\N^K$.
+
+\begin{defn}{Definition (discriminant, p.~18; corrected)}
+For $\alpha_1,\dots,\alpha_n\in K$,
+\[
+\disc(\alpha_1,\dots,\alpha_n)=|\sigma_i(\alpha_j)|^2,
+\]
+the square of the determinant of the matrix with $\sigma_i(\alpha_j)$ in row $i$, column $j$. The
+square makes it independent of the ordering of the $\sigma_i$ and of the $\alpha_j$. For an
+algebraic number $\alpha$ of degree $n$, $\disc(\alpha)$ means
+$\disc(1,\alpha,\dots,\alpha^{n-1})$, computed in $K=\Q[\alpha]$ (p.~20).
+\end{defn}
+
+\begin{result}{Theorem 6 (p.~18)}
+$\disc(\alpha_1,\dots,\alpha_n)=|\T(\alpha_i\alpha_j)|$.
+\end{result}
+
+\begin{outline}
+$[\sigma_j(\alpha_i)][\sigma_i(\alpha_j)]=[\sigma_1(\alpha_i\alpha_j)+\dots+\sigma_n(\alpha_i
+\alpha_j)]=[\T(\alpha_i\alpha_j)]$, with $|a_{ij}|=|a_{ji}|$ and $|AB|=|A||B|$
+\gapref{gap:discdef}(b).
+\end{outline}
+
+\begin{result}{Corollary to Theorem 6 (p.~18)}
+$\disc(\alpha_1,\dots,\alpha_n)\in\Q$; and if all $\alpha_i$ are algebraic integers, then
+$\disc(\alpha_1,\dots,\alpha_n)\in\Z$.
+\end{result}
+
+\begin{result}{Theorem 7 (p.~18)}
+$\disc(\alpha_1,\dots,\alpha_n)=0$ iff $\alpha_1,\dots,\alpha_n$ are linearly dependent over
+$\Q$.
+\end{result}
+
+\begin{outline}
+(1) If the $\alpha_j$ are dependent over $\Q$, so are the columns of $[\sigma_i(\alpha_j)]$.
+(2) Conversely, if the discriminant is $0$, the rows $R_i$ of $[\T(\alpha_i\alpha_j)]$ are
+dependent: there are rationals $a_i$, not all $0$, with $a_1R_1+\dots+a_nR_n=0$
+\gapref{gap:thm7}(a),(b). (3) Suppose the $\alpha_j$ are independent, and put
+$\alpha=a_1\alpha_1+\dots+a_n\alpha_n\neq0$. The $j$th coordinate gives $\T(\alpha\alpha_j)=0$
+for each $j$. (4) The $\alpha_j$ form a basis of $K$, and so do the $\alpha\alpha_j$; hence
+$\T(\beta)=0$ for every $\beta\in K$ \gapref{gap:thm7}(c). But $\T(1)=n$.
+\end{outline}
+
+\begin{result}{Theorem 8 (p.~19)}
+Suppose $K=\Q[\alpha]$, and let $\alpha_1,\dots,\alpha_n$ denote the conjugates of $\alpha$ over
+$\Q$. Then
+\[
+\disc(1,\alpha,\dots,\alpha^{n-1})=\prod_{1\le r<s\le n}(\alpha_r-\alpha_s)^2=\pm\N(f'(\alpha)),
+\]
+where $f$ is the monic irreducible polynomial for $\alpha$ over $\Q$; the $+$ sign holds iff
+$n\equiv0$ or $1\pmod 4$.
+\end{result}
+
+\begin{outline}
+(1) $|\sigma_i(\alpha^{j-1})|=|\alpha_i^{\,j-1}|$ is a Vandermonde determinant, and
+$|a_i^{\,j-1}|=\prod_{1\le r<s\le n}(a_s-a_r)$ over any commutative ring \gapref{gap:vander}
+(= Book Ex.~19). (2) $\prod_{r<s}(\alpha_r-\alpha_s)^2=\pm\prod_{r\neq s}(\alpha_r-\alpha_s)$,
+with $+$ iff $n\equiv0,1\pmod 4$ \gapref{gap:thm8}(a). (3) Since $f'$ has rational coefficients,
+$\N(f'(\alpha))=\prod_r\sigma_r(f'(\alpha))=\prod_rf'(\alpha_r)$ \gapref{gap:thm8}(b). (4)
+$f'(\alpha_r)=\prod_{s\neq r}(\alpha_r-\alpha_s)$ \gapref{gap:thm8}(c) (= Book Ex.~20).
+\end{outline}
+
+\begin{result}{Claim 4.A (discriminant of $\omega=e^{2\pi i/p}$, pp.~19--20)}
+For $p$ an odd prime, $\N(f'(\omega))=p^{p-2}$ and $\disc(\omega)=\pm p^{p-2}$, with $+$ iff
+$p\equiv1\pmod4$ \textup{(the sign is stated in Book Ex.~8)}.
+\end{result}
+
+\begin{outline}
+$f(x)=1+x+\dots+x^{p-1}$ and $x^p-1=(x-1)f(x)$. Differentiating,
+$px^{p-1}=f(x)+(x-1)f'(x)$, so $f'(\omega)=\frac{p}{\omega(\omega-1)}$. Taking norms,
+$\N(f'(\omega))=\frac{\N(p)}{\N(\omega)\N(\omega-1)}$, with $\N(p)=p^{p-1}$, $\N(\omega)=1$, and
+$\N(\omega-1)=\N(1-\omega)=p$ by Ch.~1 Ex.~16 \gapref{gap:discp}.
+\end{outline}
+
+\begin{result}{Claim 4.B (p.~20)}
+For $\omega=e^{2\pi i/m}$, $\disc(\omega)$ divides $m^{\varphi(m)}$.
+\end{result}
+
+\begin{outline}
+Let $f$ be the monic irreducible polynomial of $\omega$; $x^m-1=f(x)g(x)$ with $g\in\Z[x]$.
+Differentiate and substitute $\omega$: $m=\omega f'(\omega)g(\omega)$. Taking norms,
+$m^{\varphi(m)}=\pm\disc(\omega)\N(\omega g(\omega))$, and $\N(\omega g(\omega))\in\Z$
+\gapref{gap:discm}.
+\end{outline}
+
+\begin{result}{Claim 4.C (Stickelberger's criterion, Book Ex.~22)}
+If $\alpha_1,\dots,\alpha_n\in K$ are algebraic integers, then
+$\disc(\alpha_1,\dots,\alpha_n)\equiv0$ or $1\pmod4$.
+\end{result}
+
+\begin{defn}{Definition (relative discriminant, Book Ex.~23)}
+For number fields $K\subset L$ with $[L:K]=n$, embeddings $\sigma_1,\dots,\sigma_n$ of $L$ fixing
+$K$ pointwise, and $\alpha_1,\dots,\alpha_n\in L$:
+$\disc^L_K(\alpha_1,\dots,\alpha_n)=|\sigma_i(\alpha_j)|^2$.
+\end{defn}
+
+\begin{warmups}
+\begin{warmup}\label{wu:discquad}
+In $\Q[\sqrt m]$ compute from the definition $\disc(1,\sqrt m)$ and
+$\disc\bigl(1,\frac{1+\sqrt m}2\bigr)$.
+\end{warmup}
+\begin{warmup}[Theorem 6]\label{wu:tracematrix}
+Let $\alpha=\cbrt2$. Compute $\T(\alpha^k)$ for $k=0,\dots,4$, write the matrix
+$[\T(\alpha^{i-1}\alpha^{j-1})]$, and find $\disc(\alpha)$. Do the same for a root of $x^3-x-1$,
+given $\T(\alpha^k)=3,0,2,3,2$ for $k=0,\dots,4$.
+\end{warmup}
+\begin{warmup}[Theorem 8]\label{wu:discpoly}
+Find $\disc(\alpha)$ for a root of an irreducible $x^2+bx+c$ from
+$\prod(\alpha_r-\alpha_s)^2$, and again as $\pm\N(f'(\alpha))$ (which sign?).
+\end{warmup}
+\begin{warmup}\label{wu:discprime}
+Give $\disc(e^{2\pi i/p})$ for $p=3,5,7,11$, with sign.
+\end{warmup}
+\begin{warmup}\label{wu:discdiv}
+Given $\disc(e^{2\pi i/8})=256$ and $\disc(e^{2\pi i/12})=144$, check Claim~4.B and find the
+cofactor $\pm\N(\omega g(\omega))$ in each case.
+\end{warmup}
+\begin{warmup}\label{wu:discchange}
+In $\Q[\sqrt2]$, compute $\disc(\sqrt2,1+\sqrt2)$, $\disc(2,\sqrt2)$ and
+$\disc(1+\sqrt2,2+2\sqrt2)$.
+\end{warmup}
+\begin{warmup}[Claim 4.C]\label{wu:stick}
+Which of $-23$, $6$, $7$, $8$, $-3$, $-31$, $49$, $10$, $-4$ can be the discriminant of an
+$n$-tuple of algebraic integers?
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[The definition and Theorem 6]\label{gap:discdef}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show that reordering the $\sigma_i$ or the $\alpha_j$ changes $|\sigma_i(\alpha_j)|$ by a
+sign, so $\disc$ is well defined.
+\item Compute the $(i,j)$ entry of $[\sigma_j(\alpha_i)][\sigma_i(\alpha_j)]$ (the first factor
+is the transpose of the second) and prove Theorem~6.
+\item Prove the Corollary (Corollaries~1 and~2 to Theorem~4).
+\item Let $(\beta_1,\dots,\beta_n)^{T}=M(\alpha_1,\dots,\alpha_n)^{T}$ with $M$ an $n\times n$
+rational matrix. Show $[\sigma_j(\beta_i)]=M[\sigma_j(\alpha_i)]$ and
+\[
+\disc(\beta_1,\dots,\beta_n)=|M|^2\disc(\alpha_1,\dots,\alpha_n).
+\]
+This is used in Theorem~11 and Book Ex.~26, 27.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 7]\label{gap:thm7}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Step (1): if $\sum c_j\alpha_j=0$ with $c_j\in\Q$ not all $0$, apply each $\sigma_i$.
+\item Step (2): $[\T(\alpha_i\alpha_j)]$ is a rational matrix of determinant $0$. Why can the
+$a_i$ be taken rational?
+\item Step (4), ``(why?)'': show $\T$ is $\Q$-linear, that $\alpha\neq0$ makes
+$\alpha\alpha_1,\dots,\alpha\alpha_n$ a basis of $K$, and conclude $\T(\beta)=0$ for all
+$\beta\in K$.
+\item \emph{(beyond the book)} Restate Theorem~7 as: the symmetric bilinear form
+$(\alpha,\beta)\mapsto\T(\alpha\beta)$ on $K$ is nondegenerate. Deduce that every $\Q$-linear map
+$K\to\Q$ is $\beta\mapsto\T(\gamma\beta)$ for a unique $\gamma\in K$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Vandermonde determinant (= Book Ex.~19)]\label{gap:vander}
+Let $R$ be a commutative ring, $a_1,a_2,\dots\in R$, and $V_n=|a_i^{\,j-1}|_{1\le i,j\le n}$.
+Claim: $V_n=\prod_{1\le r<s\le n}(a_s-a_r)$.
+\begin{enumerate}[(a)]
+\item Check $n=1,2$.
+\item Assume the claim for $n$. Show that in $V_{n+1}$ the last column $(a_i^{\,n})$ can be
+replaced by $(f(a_i))$ for any monic $f\in R[x]$ of degree $n$ without changing the determinant
+(add multiples of the earlier columns).
+\item Choose $f(x)=(x-a_1)\cdots(x-a_n)$. Expand along the last column and get
+$V_{n+1}=f(a_{n+1})V_n$. Finish the induction.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 8 (= Book Ex.~20)]\label{gap:thm8}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show $\prod_{r<s}(\alpha_r-\alpha_s)^2=(-1)^{n(n-1)/2}\prod_{r\neq s}(\alpha_r-\alpha_s)$
+and that $n(n-1)/2$ is even iff $n\equiv0$ or $1\pmod 4$.
+\item Show $\sigma_r(f'(\alpha))=f'(\alpha_r)$ when $\sigma_r(\alpha)=\alpha_r$.
+\item (Book Ex.~20) Let $f$ be a monic irreducible polynomial over a number field $K$ and
+$\alpha$ one of its roots in $\C$. Show $f'(\alpha)=\prod_{\beta\neq\alpha}(\alpha-\beta)$, the
+product over the other roots. (Write $f(x)=(x-\alpha)g(x)$.)
+\item Conclude Theorem~8. In particular $\disc(\alpha)\neq0$: where was irreducibility used?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Non-minimal polynomials (= Book Ex.~21)]\label{gap:nonmin}
+Let $\alpha$ be an algebraic integer and $f$ a monic polynomial over $\Z$, not necessarily
+irreducible, with $f(\alpha)=0$. Let $g$ be the monic irreducible polynomial of $\alpha$. Show
+$f=gh$ with $g,h\in\Z[x]$ (Theorem~1 and the Lemma), $f'(\alpha)=g'(\alpha)h(\alpha)$, and
+conclude $\disc(\alpha)$ divides $\N^{\Q[\alpha]}(f'(\alpha))$.
+\end{gap}
+
+\begin{gap}[Claim 4.A (includes Book Ex.~33)]\label{gap:discp}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Derive $f'(\omega)=\frac p{\omega(\omega-1)}$ from $px^{p-1}=f(x)+(x-1)f'(x)$.
+\item (Book Ex.~33) Let $\omega=e^{2\pi i/m}$, $m\ge3$. Then $\N(\omega)=\pm1$ since $\omega$ is
+a unit. Show the $+$ sign holds. (The embeddings come in complex conjugate pairs, and
+$\sigma(\omega)\cj{\sigma(\omega)}=1$.)
+\item ``(why?)'': show $\N(\omega-1)=\N(1-\omega)$ for $p$ odd, and $\N(1-\omega)=p$ from
+Ch.~1 Ex.~16.
+\item Conclude $\N(f'(\omega))=p^{p-2}$, and by Theorem~8 with $n=p-1$ that
+$\disc(\omega)=p^{p-2}$ if $p\equiv1\pmod 4$ and $-p^{p-2}$ if $p\equiv3\pmod4$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Claim 4.B]\label{gap:discm}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Why is $g\in\Z[x]$? Derive $m=\omega f'(\omega)g(\omega)$ from $x^m-1=f(x)g(x)$.
+\item ``(why?)'': show $\N(\omega g(\omega))\in\Z$.
+\item Conclude $\disc(\omega)\mid m^{\varphi(m)}$. In particular, for $m=p^r$ the discriminant
+is $\pm$ a power of $p$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Quadratic subfields of cyclotomic fields (= Book Ex.~8)]\label{gap:quadsub}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~8(a)) Let $p$ be an odd prime, $\omega=e^{2\pi i/p}$, and
+$\delta=\prod_{r<s}(\omega^r-\omega^s)\in\Qw$ ($1\le r<s\le p-1$). By Theorem~8 and Claim~4.A,
+$\delta^2=\pm p^{p-2}$. Since $p-2$ is odd, show $\Qw$ contains $\sqrt p$ if $p\equiv1\pmod 4$
+and $\sqrt{-p}$ if $p\equiv3\pmod4$. By Claim~2.B this is the unique quadratic subfield.
+\item Express $\sqrt{-3}$ and $\sqrt5$ as polynomials in the appropriate $\omega$. \emph{Check:}
+$\sqrt{-3}=1+2\omega$ ($p=3$); $\sqrt5=\omega-\omega^2-\omega^3+\omega^4=1+2\omega+2\omega^4$
+($p=5$).
+\item (Book Ex.~8(b)) Show the $8$th cyclotomic field contains $\sqrt2$: compute
+$(\zeta+\zeta^{-1})^2$ for $\zeta=e^{2\pi i/8}$. It also contains $i$ and $\sqrt{-2}$.
+\item (Book Ex.~8(c); corrected) Let $m$ be squarefree and $d=\disc(\A\cap\Q[\sqrt m])$, which is
+$m$ if $m\equiv1\pmod 4$ and $4m$ otherwise (Section~5). Show $\Q[\sqrt m]$ is contained in the
+$|d|$th cyclotomic field. Steps: write $p^*=(-1)^{(p-1)/2}p\equiv1\pmod4$ for an odd prime $p$,
+so $\sqrt{p^*}$ is in the $p$th cyclotomic field. The $a$th and $b$th cyclotomic fields lie in
+the $\lcm(a,b)$th. If $m$ is odd, $m=\varepsilon\prod p_i^*$ with $\varepsilon=\pm1$, and
+$\varepsilon=1$ iff $m\equiv1\pmod 4$. If $m=2m'$, use (c).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Stickelberger's criterion (= Book Ex.~22)]\label{gap:stick}
+Let $\alpha_1,\dots,\alpha_n\in\A\cap K$ and $d=\disc(\alpha_1,\dots,\alpha_n)$. The determinant
+$|\sigma_i(\alpha_j)|$ is a sum of $n!$ terms, one for each permutation of $\{1,\dots,n\}$. Let
+$P$ be the sum of the terms for even permutations and $N$ the sum of the terms (without negative
+signs) for odd permutations, so $d=(P-N)^2=(P+N)^2-4PN$.
+\begin{enumerate}[(a)]
+\item Show $P+N$ and $PN$ are algebraic integers.
+\item Extend all $\sigma_i$ to automorphisms of a normal extension $L$ of $\Q$. Show that each
+automorphism $\tau$ of $L$ permutes the rows of $[\sigma_i(\alpha_j)]$, and therefore either
+fixes both $P$ and $N$ or exchanges them. Conclude $P+N$ and $PN$ are fixed by every $\tau$,
+hence rational, hence in $\Z$.
+\item Conclude $d\equiv(P+N)^2\equiv0$ or $1\pmod4$. In particular
+$\disc(\A\cap K)\equiv0$ or $1\pmod4$ (Section~5).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The relative discriminant (= Book Ex.~23(a),(b))]\label{gap:reldisc}
+Let $K\subset L$, $[L:K]=n$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~23(a)) State and prove the relative versions of Theorems~6--8 and the Corollary
+to Theorem~6: $\disc^L_K(\alpha_1,\dots,\alpha_n)=|\T^L_K(\alpha_i\alpha_j)|\in K$, and it is in
+$\A\cap K$ if the $\alpha_i\in\A$; it is $0$ iff the $\alpha_i$ are linearly dependent over $K$;
+and if $L=K[\alpha]$ with $f$ the monic irreducible polynomial of $\alpha$ over $K$, then
+$\disc^L_K(1,\alpha,\dots,\alpha^{n-1})=\prod_{r<s}(\alpha_r-\alpha_s)^2=\pm\N^L_K(f'(\alpha))$.
+\item (Book Ex.~23(b)) Let $K\subset L\subset M$, $[L:K]=n$, $[M:L]=m$, and let
+$\{\alpha_1,\dots,\alpha_n\}$ and $\{\beta_1,\dots,\beta_m\}$ be bases for $L$ over $K$ and $M$
+over $L$. Establish
+\[
+\disc^M_K(\alpha_1\beta_1,\dots,\alpha_n\beta_m)=\bigl(\disc^L_K(\alpha_1,\dots,\alpha_n)\bigr)^m
+\,\N^L_K\disc^M_L(\beta_1,\dots,\beta_m).
+\]
+Suggestion: let $\sigma_1,\dots,\sigma_n$ be the embeddings of $L$ fixing $K$ and
+$\tau_1,\dots,\tau_m$ those of $M$ fixing $L$, extended to automorphisms of a normal extension
+of $\Q$ as in Theorem~5. Define $(mn)\times(mn)$ matrices: $A$ has $\sigma_i\tau_h(\beta_k)$ in
+row $m(i-1)+h$ and column $m(i-1)+k$, and zeroes elsewhere ($n$ diagonal $m\times m$ blocks);
+$B$ has $\sigma_i(\alpha_j)$ in row $m(i-1)+t$ and column $m(j-1)+t$ for $1\le t\le m$, and
+zeroes elsewhere ($[\sigma_i(\alpha_j)]$ with each entry replaced by that multiple of the
+$m\times m$ identity). Show $AB$ is the matrix $[\sigma_i\tau_h(\alpha_j\beta_k)]$, that
+$|A|^2=\prod_i\sigma_i(\disc^M_L(\beta_1,\dots,\beta_m))$, and, rearranging rows and columns of
+$B$, that $|B|^2=(\disc^L_K(\alpha_1,\dots,\alpha_n))^m$.
+\item Check (b) on $\Q\subset\Q[i]\subset\Q[\zeta]$, $\zeta=e^{2\pi i/8}$, with bases $\{1,i\}$
+and $\{1,\zeta\}$: $\disc^L_\Q(1,i)=-4$, $\disc^M_L(1,\zeta)=(2\zeta)^2=4i$,
+$\N^L_\Q(4i)=16$, and $(-4)^2\cdot16=256=\disc(\zeta)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Integral bases (pp.~20--24; Book Ex.~24--28, 34)}
+%======================================================================
+$K$ is a number field of degree $n$ and $R=\A\cap K$.
+
+\begin{defn}{Definition (free abelian group, p.~20)}
+A \emph{free abelian group of rank $n$} is a group that is the direct sum of $n$ subgroups each
+isomorphic to $\Z$; equivalently, it is isomorphic to $\Z^n$. The rank is well defined, because
+$\Z^n/2\Z^n$ has $2^n$ elements.
+\end{defn}
+
+\begin{result}{Fact 5.A (p.~20; Book Ex.~24)}
+Every subgroup of a free abelian group of rank $n$ is free abelian of rank $\le n$. Hence if
+$A\subset B\subset C$ and $A$, $C$ are free abelian of rank $n$, then so is $B$.
+\end{result}
+
+\begin{result}{Claim 5.B (pp.~20--21; Book Ex.~25)}
+For each $\alpha\in K$ there is an integer $m\neq0$ with $m\alpha\in\A$. Hence $K$ has bases
+over $\Q$ consisting entirely of algebraic integers, obtained from any basis by multiplying all
+members by a fixed integer. For such a basis $\{\alpha_1,\dots,\alpha_n\}\subset R$, the group
+$A=\Z\alpha_1\oplus\dots\oplus\Z\alpha_n$ is free abelian of rank $n$ and $A\subset R$.
+\end{result}
+
+\begin{result}{Theorem 9 (p.~21)}
+Let $\{\alpha_1,\dots,\alpha_n\}$ be a basis for $K$ over $\Q$ consisting entirely of algebraic
+integers, and set $d=\disc(\alpha_1,\dots,\alpha_n)$. Then every $\alpha\in R$ can be expressed
+in the form
+\[
+\frac{m_1\alpha_1+\dots+m_n\alpha_n}{d}
+\]
+with all $m_j\in\Z$ and all $m_j^2$ divisible by $d$. (Here $d\neq0$ by Theorem~7 and $d\in\Z$ by
+the Corollary to Theorem~6.)
+\end{result}
+
+\begin{outline}
+(1) Write $\alpha=x_1\alpha_1+\dots+x_n\alpha_n$ with $x_j\in\Q$ and apply each $\sigma_i$:
+$\sigma_i(\alpha)=x_1\sigma_i(\alpha_1)+\dots+x_n\sigma_i(\alpha_n)$. (2) By Cramer's rule
+$x_j=y_j/\delta$, where $\delta=|\sigma_i(\alpha_j)|$ and $y_j$ is obtained from $\delta$ by
+replacing the $j$th column by the $\sigma_i(\alpha)$. (3) $y_j$ and $\delta$ are algebraic
+integers and $\delta^2=d$, so $dx_j=\delta y_j$ is a rational algebraic integer: an integer
+$m_j$. (4) $m_j^2/d=y_j^2$ is rational and an algebraic integer \gapref{gap:thm9}.
+\end{outline}
+
+\begin{result}{Corollary to Theorem 9 (p.~22)}
+$R$ is a free abelian group of rank $n$.
+\end{result}
+
+\begin{outline}
+$A\subset R\subset\frac1dA=\Z\frac{\alpha_1}d\oplus\dots\oplus\Z\frac{\alpha_n}d$; apply
+Fact~5.A.
+\end{outline}
+
+\begin{defn}{Definition (integral basis, p.~22)}
+$\{\beta_1,\dots,\beta_n\}\subset R$ is an \emph{integral basis} for $R$ (a basis for $R$ over
+$\Z$) if every $\alpha\in R$ is uniquely $m_1\beta_1+\dots+m_n\beta_n$ with $m_i\in\Z$. An
+integral basis is also a basis for $K$ over $\Q$.
+\end{defn}
+
+\begin{result}{Example (p.~22)}
+For $m$ squarefree, an integral basis of $\A\cap\Q[\sqrt m]$ is $\{1,\sqrt m\}$ when
+$m\equiv2$ or $3\pmod 4$, and $\bigl\{1,\frac{1+\sqrt m}2\bigr\}$ when $m\equiv1\pmod4$.
+\end{result}
+
+\begin{result}{Theorem 10 (p.~22)}
+Let $\omega=e^{2\pi i/m}$, where $m=p^r$, $p$ a prime. Then $\A\cap\Qw=\Zw$.
+\end{result}
+
+\begin{result}{Lemma 1 for Theorem 10 (p.~22; valid for all $m\ge3$)}
+$\Z[1-\omega]=\Zw$ and $\disc(1-\omega)=\disc(\omega)$.
+\end{result}
+
+\begin{result}{Lemma 2 for Theorem 10 (p.~22; for $m=p^r$)}
+\[
+\prod_k(1-\omega^k)=p,
+\]
+where the product is taken over all $k$, $1\le k\le m$, such that $p\nmid k$.
+\end{result}
+
+\begin{outline}
+Lemma~1: $\omega=1-(1-\omega)$; as $\alpha_i$ runs through the conjugates of $\omega$,
+$1-\alpha_i$ runs through those of $1-\omega$, and
+$\prod(\alpha_r-\alpha_s)^2=\prod((1-\alpha_r)-(1-\alpha_s))^2$ (Theorem~8). Lemma~2: with
+\[
+f(x)=\frac{x^{p^r}-1}{x^{p^{r-1}}-1}=1+x^{p^{r-1}}+x^{2p^{r-1}}+\dots+x^{(p-1)p^{r-1}},
+\]
+all $\omega^k$ ($p\nmid k$) are roots of $f$, and there are $\varphi(p^r)=(p-1)p^{r-1}=\deg f$
+of them, so $f(x)=\prod_k(x-\omega^k)$; set $x=1$ \gapref{gap:lemmas}.
+\end{outline}
+
+\begin{outline}
+(Theorem 10.) (1) Let $n=\varphi(p^r)$. By Theorem~9 every $\alpha\in R=\A\cap\Qw$ is
+\[
+\alpha=\frac{m_1+m_2(1-\omega)+\dots+m_n(1-\omega)^{n-1}}{d},\qquad m_i\in\Z,
+\]
+with $d=\disc(1-\omega)=\disc(\omega)$, which is $\pm$ a power of $p$ by Claim~4.B. (2) It is
+enough to show $R=\Z[1-\omega]$ (Lemma~1). (3) If not, some $\alpha$ has not all $m_i$ divisible
+by $d$, and then $R$ contains an element
+\[
+\beta=\frac{m_i(1-\omega)^{i-1}+m_{i+1}(1-\omega)^{i}+\dots+m_n(1-\omega)^{n-1}}{p}
+\]
+for some $i\le n$ and integers $m_j$ with $p\nmid m_i$ \gapref{gap:thm10}(a). (4) By Lemma~2,
+$p/(1-\omega)^n\in\Zw$, since each $1-\omega^k$ is divisible by $1-\omega$ in $\Zw$. So
+$p/(1-\omega)^i\in\Zw$ and $\beta p/(1-\omega)^i\in R$ \gapref{gap:thm10}(b). (5) Subtracting
+terms that are in $R$ leaves $m_i/(1-\omega)\in R$. (6) Then $\N(1-\omega)\mid\N(m_i)=m_i^n$;
+but $\N(1-\omega)=p$ by Lemma~2 and $p\nmid m_i$ \gapref{gap:thm10}(c).
+\end{outline}
+
+\begin{result}{Theorem 11 (p.~23)}
+Let $\{\beta_1,\dots,\beta_n\}$ and $\{\gamma_1,\dots,\gamma_n\}$ be two integral bases for
+$R=\A\cap K$. Then $\disc(\beta_1,\dots,\beta_n)=\disc(\gamma_1,\dots,\gamma_n)$.
+\end{result}
+
+\begin{outline}
+$(\beta_i)=M(\gamma_i)$ with $M$ an integer matrix, so
+$\disc(\beta_1,\dots,\beta_n)=|M|^2\disc(\gamma_1,\dots,\gamma_n)$ with $|M|\in\Z$. So
+$\disc(\gamma)$ divides $\disc(\beta)$ and they have the same sign; by symmetry they are equal
+\gapref{gap:thm11}.
+\end{outline}
+
+\begin{defn}{Definition ($\disc(R)$, $\disc(K)$, p.~24)}
+$\disc(R)$ is the discriminant of any integral basis of $R$. It is also written $\disc(K)$ when
+$R=\A\cap K$.
+\end{defn}
+
+\begin{result}{Claim 5.C (p.~24)}
+For $m$ squarefree,
+\[
+\disc(\A\cap\Q[\sqrt m])=\begin{cases}\disc(\sqrt m)=4m&\text{if }m\equiv2\text{ or }3\pmod4,\\[2pt]
+\disc\bigl(\frac{1+\sqrt m}{2}\bigr)=m&\text{if }m\equiv1\pmod 4.\end{cases}
+\]
+\end{result}
+
+\begin{result}{Claim 5.D (recognizing integral bases, p.~24; Book Ex.~27(d),(e))}
+Elements $\alpha_1,\dots,\alpha_n\in R$ form an integral basis for $R$ iff
+$\disc(\alpha_1,\dots,\alpha_n)=\disc R$. In particular they do if
+$\disc(\alpha_1,\dots,\alpha_n)$ is squarefree.
+\end{result}
+
+\begin{warmups}
+\begin{warmup}[Theorem 9]\label{wu:thm9}
+Let $K=\Q[\sqrt5]$ with the basis $\{1,\sqrt5\}$. Find $d$. Write $\frac{1+\sqrt5}2$ in the form
+of Theorem~9 and check that $d\mid m_j^2$.
+\end{warmup}
+\begin{warmup}[Lemma 2]\label{wu:lemma2}
+Verify $\prod_k(1-\omega^k)=p$ directly for $m=4$, and via $f(1)$ for $m=8$ and $m=9$. (Write $f$
+in each case.)
+\end{warmup}
+\begin{warmup}[Claim 5.C]\label{wu:disclist}
+Give $\disc(\Q[\sqrt m])$ for $m=-1,2,3,5,-5,6,-7,13,-15,21$.
+\end{warmup}
+\begin{warmup}[Book Ex.~27(c)]\label{wu:index}
+Find the index $|G/H|$ and check $\disc(H)=|G/H|^2\disc(G)$ for: $G=\Z[\frac{1+\sqrt5}2]$,
+$H=\Z[\sqrt5]$; and $G=\Z[\sqrt2]$, $H=\Z[3\sqrt2]$.
+\end{warmup}
+\begin{warmup}[Claim 5.D]\label{wu:sqfreedisc}
+For a root $\alpha$ of each polynomial, find $\disc(\alpha)$ (use $-(4a^3+27b^2)$ for
+$x^3+ax+b$) and say whether Claim~5.D shows $\A\cap\Q[\alpha]=\Z[\alpha]$: $x^3-x-1$, $x^3+x+1$,
+$x^3-2$, $x^3-3x+1$.
+\end{warmup}
+\begin{warmup}\label{wu:intbasis}
+Write $\frac{7-3\sqrt{13}}2$ in the integral basis $\{1,\frac{1+\sqrt{13}}2\}$, and
+$5+4\omega^2$ ($\omega=e^{2\pi i/3}$) in the integral basis $\{1,\omega\}$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Free abelian groups (= Book Ex.~24)]\label{gap:free}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show $\Z^n/2\Z^n$ has $2^n$ elements, and that an isomorphism $\Z^n\cong\Z^k$ induces
+$\Z^n/2\Z^n\cong\Z^k/2\Z^k$. Conclude $n=k$.
+\item (Book Ex.~24) Let $G=\Z^n$ and $H$ a subgroup. Prove by induction on $n$ that $H$ is free
+abelian of rank $\le n$. For $n=1$: subgroups of $\Z$ are $k\Z$. For the step, let
+$\pi:G\to\Z$ be projection on the first factor, with kernel $K\cong\Z^{n-1}$.
+\begin{enumerate}[(i)]
+\item (Book Ex.~24(a)) $H\cap K$ is free abelian of rank $\le n-1$.
+\item (Book Ex.~24(b)) $\pi(H)\subset\Z$ is $\{0\}$ or infinite cyclic. If it is $\{0\}$, then
+$H=H\cap K$. Otherwise fix $h\in H$ with $\pi(h)$ generating $\pi(H)$ and show
+$H=\Z h\oplus(H\cap K)$.
+\end{enumerate}
+\item Prove the sandwich statement of Fact~5.A. (If $A\subset B$ with $A$ of rank $n$ and $B$ of
+rank $r$, then $n\le r$ by (b).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Clearing denominators (= Book Ex.~25)]\label{gap:denoms}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~25) Let $\alpha$ be an algebraic number, a root of
+$f(x)=ax^k+c_{k-1}x^{k-1}+\dots+c_0\in\Z[x]$, $a\neq0$. Multiply $f(\alpha)=0$ by $a^{k-1}$ and
+show $a\alpha$ is a root of a monic polynomial over $\Z$.
+\item Show that for every finite set of algebraic numbers $\alpha_i$ there is $m\in\Z$,
+$m\neq0$, with all $m\alpha_i\in\A$.
+\item Prove Claim~5.B, including that $\Z\alpha_1+\dots+\Z\alpha_n$ is a direct sum.
+\item \emph{(beyond the book)} Deduce that $K$ is the field of fractions of $R$; in fact every
+element of $K$ is $\beta/m$ with $\beta\in R$, $m\in\Z$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 9 and its corollary]\label{gap:thm9}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Why does Cramer's rule apply in step (2)?
+\item Show $\delta$ and the $y_j$ are algebraic integers (each $\sigma_i$ maps $\A$ to $\A$), and
+$\delta^2=d$.
+\item Show $dx_j=\delta y_j$ and conclude $dx_j\in\A\cap\Q=\Z$.
+\item (p.~21: ``We leave it to the reader'') Show $m_j^2/d=y_j^2$ and conclude $d\mid m_j^2$.
+\item Prove the Corollary, and that an integral basis is a basis of $K$ over $\Q$.
+\item Deduce: if $d$ is squarefree then every $m_j$ is divisible by $d$, so
+$R=\Z\alpha_1\oplus\dots\oplus\Z\alpha_n$. (This is the second proof of Book Ex.~27(e).)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Quadratic integral bases (p.~22, p.~24)]\label{gap:quadbasis}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (p.~22: ``Verify this'') Prove the Example from Corollary~2 to Theorem~1.
+\item (p.~24: ``Exercise: Verify this computation in four different ways'') Compute
+$\disc(\sqrt m)=4m$ and $\disc\bigl(\frac{1+\sqrt m}2\bigr)=m$ from: the definition; the trace
+matrix of Theorem~6; the product $\prod(\alpha_r-\alpha_s)^2$ of Theorem~8; and
+$\pm\N(f'(\alpha))$.
+\item Check Claim~4.C on Claim~5.C.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemmas 1 and 2]\label{gap:lemmas}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Lemma~1: show the conjugates of $1-\omega$ are the $1-\alpha_i$, and finish.
+\item Lemma~2: verify the formula for $f$ (a geometric sum in $y=x^{p^{r-1}}$), that the
+$\omega^k$ with $p\nmid k$ are roots of $x^{p^r}-1$ but not of $x^{p^{r-1}}-1$, and that there
+are $\deg f$ of them. Conclude.
+\item Deduce $\N^{\Qw}(1-\omega)=p$ for $m=p^r$.
+\item \emph{(beyond the book)} Show that if $m$ is divisible by two distinct primes then
+$\prod_{\gcd(k,m)=1}(1-\omega^k)=1$, so $1-\omega$ is a unit. (Divide $x^m-1$ by $x-1$, set
+$x=1$ to get $m=\prod_{d\mid m,\,d>1}\Phi_d(1)$, use Lemma~2 for the prime power divisors, and induct on $m$ for the other proper divisors.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 10]\label{gap:thm10}
+\leavevmode
+\begin{enumerate}[(a)]
+\item ``(why?)'' in step (3). Let $d=\pm p^e$. Take $\alpha\in R$ with not all $m_j$ divisible
+by $p^e$, and let $p^t$ ($t<e$) be the largest power of $p$ dividing all $m_j$. Show
+$p^{e-t-1}\alpha\in R$ has the form $\frac1p\sum_jm_j'(1-\omega)^{j-1}$ with not all $m_j'$
+divisible by $p$. Let $i$ be the least index with $p\nmid m_i'$, and subtract the earlier terms,
+which are in $\Z[1-\omega]\subset R$, to get $\beta$.
+\item Show $\frac{1-\omega^k}{1-\omega}=1+\omega+\dots+\omega^{k-1}\in\Zw$. Deduce from Lemma~2
+that $p/(1-\omega)^n\in\Zw$, and hence $p/(1-\omega)^i\in\Zw$ for $i\le n$. Compute
+$\beta p/(1-\omega)^i$ and show $m_i/(1-\omega)\in R$.
+\item If $m_i=(1-\omega)\gamma$ with $\gamma\in R$, take norms: $m_i^n=p\,\N(\gamma)$ with
+$\N(\gamma)\in\Z$. Conclude $p\mid m_i$, a contradiction.
+\item Where does the proof use that $m$ is a prime power?
+\item Conclude: for $m=p^r$ an integral basis of $\A\cap\Qw$ is
+$1,\omega,\dots,\omega^{\varphi(m)-1}$ and $\disc(\Qw)=\disc(\omega)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cyclotomic units (= Book Ex.~34)]\label{gap:cycunits}
+Let $\omega=e^{2\pi i/m}$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~34(a)) Let $\gcd(k,m)=1$. Show $1+\omega+\dots+\omega^{k-1}$ is a unit in $\Zw$:
+its inverse is $\frac{\omega-1}{\omega^k-1}$, and $\omega=\omega^{hk}$ for some $h\in\Z$.
+\item (Book Ex.~34(b)) Let $m=p^r$ and $n=\varphi(p^r)$. Show $p=u(1-\omega)^n$ with $u$ a unit
+of $\Zw$ (Lemma~2 and (a)).
+\item \emph{(beyond the book)} Deduce the equality of ideals $(p)=(1-\omega)^n$ in $\Zw$. For
+$r=1$ compare with $3=-\omega^2(1-\omega)^2$ from Chapter~1.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 11 and a generalization (= Book Ex.~26)]\label{gap:thm11}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Prove Theorem~11 with Ex.~\ref{gap:discdef}(d): why is $M$ an integer matrix, and why do
+divisibility in both directions and equal signs give equality?
+\item Deduce that the matrix $M$ between two integral bases has $|M|=\pm1$.
+\item (Book Ex.~26) Let $\beta_1,\dots,\beta_n$ and $\gamma_1,\dots,\gamma_n$ be members of $K$
+generating the same additive subgroup $G$ of $K$. Show
+$\disc(\beta_1,\dots,\beta_n)=\disc(\gamma_1,\dots,\gamma_n)$. (If they are dependent over $\Q$
+both are $0$. Otherwise argue as in Theorem~11, but note the discriminants are now only
+rational: use $|M||M'|=1$ for the two integer transition matrices.) So $\disc(G)$ is defined
+for any additive subgroup $G$ of $K$ generated by $n$ elements.
+\item Use (c) to reprove $\disc(1-\omega)=\disc(\omega)$ (Lemma~1).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Index and discriminant (= Book Ex.~27)]\label{gap:index}
+Let $G$ and $H$ be free abelian subgroups of rank $n$ in $K$, with $H\subset G$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~27(a)) Show $G/H$ is finite. (A $\Z$-basis of $H$ is a $\Q$-basis of $K$; write
+a $\Z$-basis of $G$ in terms of it and clear denominators to get $NG\subset H$.)
+\item (Book Ex.~27(b)) Show $G$ has a generating set $\beta_1,\dots,\beta_n$ such that, for
+appropriate integers $d_i$, $d_1\beta_1,\dots,d_n\beta_n$ is a generating set for $H$. (The book
+derives this from the structure theorem for finite abelian groups applied to $G/H$.
+Alternatively: write a basis of $H$ in terms of a basis of $G$ by an integer matrix and reduce
+it to Smith normal form by integer row and column operations, which change the two bases.)
+\item (Book Ex.~27(c)) Show $\disc(H)=|G/H|^2\disc(G)$.
+\item (Book Ex.~27(d)) Show $\alpha_1,\dots,\alpha_n\in R$ form an integral basis for $R$ iff
+$\disc(\alpha_1,\dots,\alpha_n)=\disc(R)$. (Without (c): write the $\alpha_i$ in an integral
+basis; the integer matrix is invertible over $\Z$ iff its determinant is $\pm1$.)
+\item (Book Ex.~27(e)) Show that if $\alpha_1,\dots,\alpha_n\in R$ and
+$\disc(\alpha_1,\dots,\alpha_n)$ is squarefree, then the $\alpha_i$ form an integral basis.
+\item \emph{(beyond the book)} Show the converse of (e) fails: $\disc(\Z[i])=-4$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cubics $x^3+ax+b$ (= Book Ex.~28)]\label{gap:cubic}
+Let $f(x)=x^3+ax+b$, $a,b\in\Z$, be irreducible over $\Q$ and $\alpha$ a root.
+\begin{enumerate}[(a)]
+\item (Book Ex.~28(a)) Show $f'(\alpha)=-(2a\alpha+3b)/\alpha$.
+\item (Book Ex.~28(b)) Show $2a\alpha+3b$ is a root of
+$\bigl(\frac{x-3b}{2a}\bigr)^3+a\bigl(\frac{x-3b}{2a}\bigr)+b$, and use this to find
+$\N^{\Q[\alpha]}_{\Q}(2a\alpha+3b)$. \emph{Check:} $b(4a^3+27b^2)$. (For $a=0$ compute
+$\N(3b)$ directly.)
+\item (Book Ex.~28(c)) Show $\disc(\alpha)=-(4a^3+27b^2)$. ($\N(\alpha)=-b$, and the sign in
+Theorem~8 is $-$ for $n=3$.)
+\item (Book Ex.~28(d)) Suppose $\alpha^3=\alpha+1$. Prove $\{1,\alpha,\alpha^2\}$ is an integral
+basis for $\A\cap\Q[\alpha]$ (Ex.~\ref{gap:index}(e)). Do the same if $\alpha^3+\alpha=1$.
+\emph{Check:} discriminants $-23$ and $-31$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Composite fields (pp.~24--26; Book Ex.~23(c), 29--32, 35, 42)}
+%======================================================================
+
+\begin{defn}{Definition (composite field, $RS$, p.~24)}
+For number fields $K$ and $L$, the \emph{composite} $KL$ is the smallest subfield of $\C$
+containing $K$ and $L$; it consists of all finite sums $\alpha_1\beta_1+\dots+\alpha_r\beta_r$
+with $\alpha_i\in K$, $\beta_i\in L$ (Appendix~B). Let $R$, $S$, $T$ be the rings of algebraic
+integers of $K$, $L$, $KL$. Then $T$ contains the ring
+\[
+RS=\{\alpha_1\beta_1+\dots+\alpha_r\beta_r:\alpha_i\in R,\ \beta_i\in S\}.
+\]
+Throughout the section $m=[K:\Q]$, $n=[L:\Q]$ and $d=\gcd(\disc R,\disc S)$.
+\end{defn}
+
+\begin{result}{Theorem 12 (p.~24)}
+Assume that $[KL:\Q]=mn$. Then $T\subset\frac1dRS$.
+\end{result}
+
+\begin{result}{Corollary 1 to Theorem 12 (p.~24)}
+If $[KL:\Q]=mn$ and $d=1$, then $T=RS$.
+\end{result}
+
+\begin{result}{Lemma 1 for Theorem 12 (p.~25)}
+Assume that $[KL:\Q]=mn$. Let $\sigma$ be an embedding of $K$ in $\C$, and let $\tau$ be an
+embedding of $L$ in $\C$. Then there is an embedding of $KL$ in $\C$ which restricts to $\sigma$
+on $K$ and to $\tau$ on $L$.
+\end{result}
+
+\begin{outline}
+(Lemma 1.) $\sigma$ has $n$ distinct extensions to embeddings of $KL$; no two agree on $L$, so
+they have $n$ distinct restrictions to $L$. One of these must be $\tau$, since $L$ has only $n$
+embeddings \gapref{gap:composite}.
+\end{outline}
+
+\begin{outline}
+(Theorem 12.) (1) Let $\{\alpha_1,\dots,\alpha_m\}$ be an integral basis for $R$ and
+$\{\beta_1,\dots,\beta_n\}$ one for $S$. The $mn$ products $\alpha_i\beta_j$ form a basis for
+$RS$ over $\Z$ and for $KL$ over $\Q$ \gapref{gap:thm12}(a). (2) Any $\alpha\in T$ is
+$\alpha=\sum_{i,j}\frac{m_{ij}}{r}\alpha_i\beta_j$ with $r,m_{ij}\in\Z$ and
+$\gcd(r,\gcd(m_{ij}))=1$ \gapref{gap:thm12}(b). (3) We must show $r\mid d$; it is enough to show
+$r\mid\disc(R)$, by symmetry. (4) By Lemma~1 each embedding $\sigma$ of $K$ extends to an
+embedding of $KL$ fixing each point of $L$; so
+$\sigma(\alpha)=\sum_{i,j}\frac{m_{ij}}r\sigma(\alpha_i)\beta_j$. (5) With
+$x_i=\sum_{j=1}^n\frac{m_{ij}}r\beta_j$ this reads $\sum_{i=1}^m\sigma(\alpha_i)x_i=\sigma(\alpha)$,
+one equation for each $\sigma$. (6) By Cramer's rule $x_i=\gamma_i/\delta$, where
+$\delta=|\sigma(\alpha_i)|$ and $\gamma_i$ is $\delta$ with the $i$th column replaced by the
+$\sigma(\alpha)$. Both are algebraic integers and $\delta^2=\disc(R)=:e$, so
+$ex_i=\delta\gamma_i\in\A$. (7) Thus $ex_i=\sum_j\frac{em_{ij}}r\beta_j\in\A\cap L=S$. As the
+$\beta_j$ are an integral basis of $S$, the rationals $em_{ij}/r$ are integers; $r$ divides all
+$em_{ij}$ and is prime to $\gcd(m_{ij})$, so $r\mid e$ \gapref{gap:thm12}(c),(d).
+\end{outline}
+
+\begin{result}{Corollary 2 to Theorem 12 (p.~26)}
+Let $K=\Qw$, $\omega=e^{2\pi i/m}$, $R=\A\cap K$. Then $R=\Zw$.
+\end{result}
+
+\begin{outline}
+Theorem~10 covers prime powers. Otherwise $m=m_1m_2$ with $m_1,m_2>1$ relatively prime; put
+$\omega_i=e^{2\pi i/m_i}$, $K_i=\Q[\omega_i]$, $R_i=\A\cap K_i$, and assume
+$R_i=\Z[\omega_i]$ (induction on $m$). Then $\omega^{m_1}=\omega_2$, $\omega^{m_2}=\omega_1$ and
+$\omega=\omega_1^r\omega_2^s$ for some $r,s\in\Z$, so $K=K_1K_2$ and
+$\Zw=\Z[\omega_1]\Z[\omega_2]$. The degree condition holds since
+$\varphi(m)=\varphi(m_1)\varphi(m_2)$. The discriminant condition holds since $\disc(\omega_i)$
+divides a power of $m_i$ (Claim~4.B). By Corollary~1,
+$R=R_1R_2=\Z[\omega_1]\Z[\omega_2]=\Zw$ \gapref{gap:cyclo}.
+\end{outline}
+
+\begin{result}{Claim 6.A (discriminant of a composite, Book Ex.~23(c))}
+If $[KL:\Q]=mn$ and $d=1$, then $\disc T=(\disc R)^{[L:\Q]}(\disc S)^{[K:\Q]}$.
+\end{result}
+
+\begin{result}{Claim 6.B (the conditions are needed; p.~24, p.~26; Book Ex.~30--32)}
+$T\neq RS$ in general, even when $[KL:\Q]=mn$ \textup{(Book Ex.~31)}; the degree condition can
+fail \textup{(Book Ex.~32)}; and a number ring need not have the form $\Z[\alpha]$: for
+$K=\Q[\sqrt7,\sqrt{10}]$, $\A\cap K\neq\Z[\alpha]$ for every $\alpha$ \textup{(Book Ex.~30)}.
+\end{result}
+
+\begin{result}{Claim 6.C (biquadratic fields, Book Ex.~29, 42)}
+Let $K=\Q[\sqrt m,\sqrt n]$ with $m,n$ distinct squarefree integers $\neq1$,
+$k=mn/\gcd(m,n)^2$, $R=\A\cap K$. Up to rearranging $m,n,k$, exactly one of the following
+holds, and an integral basis and $\disc(R)$ are:
+\begin{center}
+\begin{tabular}{lll}
+$m\equiv3$, $n\equiv k\equiv2\pmod4$ & $1,\ \sqrt m,\ \sqrt n,\ \frac{\sqrt n+\sqrt k}2$ & $64mnk$\\[3pt]
+$m\equiv1$, $n\equiv k\equiv2$ or $3\pmod4$ & $1,\ \frac{1+\sqrt m}2,\ \sqrt n,\ \frac{\sqrt n+\sqrt k}2$ & $16mnk$\\[3pt]
+$m\equiv n\equiv k\equiv1\pmod4$ & $1,\ \frac{1+\sqrt m}2,\ \frac{1+\sqrt n}2,\ \frac{1+\sqrt m}2\cdot\frac{1+\sqrt k}2$ & $mnk$
+\end{tabular}
+\end{center}
+In all cases $\disc(R)$ is the product of the discriminants of the three quadratic subfields.
+\end{result}
+
+\begin{result}{Claim 6.D (the real subfield, Book Ex.~35)}
+Let $\omega=e^{2\pi i/m}$, $m\ge3$, $\theta=\omega+\omega^{-1}=2\cos(2\pi/m)$. Then
+$\Q[\theta]=\R\cap\Qw$, $[\Qw:\Q[\theta]]=2$, and $\A\cap\Q[\theta]=\Z[\theta]$. For $m=p$ an odd
+prime, $\disc(\theta)=p^{(p-3)/2}$.
+\end{result}
+
+\begin{warmups}
+\begin{warmup}[Corollary 1]\label{wu:comp1}
+Let $K=\Q[\sqrt5]$, $L=\Q[\sqrt{-3}]$. Check the hypotheses of Corollary~1, write an integral
+basis of $T$, and find $\disc T$ by Claim~6.A.
+\end{warmup}
+\begin{warmup}[Theorem 12]\label{wu:comp2}
+Let $K=\Q[\sqrt2]$, $L=\Q[\sqrt3]$. Find $d$. What does Theorem~12 say? Show
+$\frac{\sqrt2+\sqrt6}2\in T$ (square it twice) and $\notin RS$.
+\end{warmup}
+\begin{warmup}[Corollary 2]\label{wu:crt}
+Let $\omega=e^{2\pi i/15}$, $\omega_1=e^{2\pi i/3}$, $\omega_2=e^{2\pi i/5}$. Express $\omega_1$
+and $\omega_2$ as powers of $\omega$, and find $r,s$ with $\omega=\omega_1^r\omega_2^s$.
+\end{warmup}
+\begin{warmup}[Claim 6.A]\label{wu:disccomp}
+From $\disc(e^{2\pi i/3})=-3$, $\disc(i)=-4$, $\disc(e^{2\pi i/5})=125$, compute the
+discriminants of the $12$th, $15$th and $20$th cyclotomic fields.
+\end{warmup}
+\begin{warmup}[Claim 6.C]\label{wu:biquad}
+For each field identify $m,n,k$ and the case, and give an integral basis and the discriminant:
+$\Q[\sqrt2,\sqrt3]$, $\Q[i,\sqrt5]$, $\Q[\sqrt5,\sqrt{13}]$, $\Q[\sqrt{-3},\sqrt5]$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Composites and Lemma 1]\label{gap:composite}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Show $RS$ is a ring and $RS\subset T$.
+\item Show $[KL:K]\le n$ always, and $[KL:K]=n$ iff $[KL:\Q]=mn$. So under the hypothesis
+$\sigma$ has exactly $n$ extensions to $KL$.
+\item Show two embeddings of $KL$ that agree on $K$ and on $L$ are equal. Finish Lemma~1.
+\item Deduce the special case used in Theorem~12: each embedding of $K$ extends to an embedding
+of $KL$ that fixes $L$ pointwise.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 12]\label{gap:thm12}
+\leavevmode
+\begin{enumerate}[(a)]
+\item ``(why?)'' in step (1): show the $\alpha_i\beta_j$ span $KL$ over $\Q$; there are $mn$ of
+them and $[KL:\Q]=mn$, so they are a basis. Deduce they are independent over $\Z$ and generate
+$RS$ as an additive group.
+\item Step (2): write $\alpha\in T$ with rational coefficients, take a common denominator, and
+cancel common factors.
+\item Step (6): why are $\gamma_i$ and $\delta$ algebraic integers, and why is
+$\delta^2=\disc(R)$?
+\item Step (7): prove $r\mid e$ from $r\mid em_{ij}$ for all $i,j$ and
+$\gcd(r,\gcd(m_{ij}))=1$. Conclude Theorem~12 and Corollary~1.
+\item Where is $[KL:\Q]=mn$ used? (Twice.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The ring of integers of a cyclotomic field (Corollary 2)]\label{gap:cyclo}
+\leavevmode
+\begin{enumerate}[(a)]
+\item ``(why?)'': show $\omega^{m_1}=\omega_2$ and $\omega^{m_2}=\omega_1$. With
+$rm_2+sm_1=1$ show $\omega=\omega_1^r\omega_2^s$.
+\item Deduce $K=K_1K_2$ and $\Zw=\Z[\omega_1]\Z[\omega_2]$.
+\item Check the degree and discriminant conditions. (For the latter: under the inductive
+hypothesis $\disc(R_i)=\disc(\omega_i)$.)
+\item Organize the induction: on what, and what is the base case?
+\item Conclude: for every $m$, an integral basis of $\A\cap\Qw$ is
+$1,\omega,\dots,\omega^{\varphi(m)-1}$, and $\disc(\Qw)=\disc(\omega)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The discriminant of a composite (= Book Ex.~23(c))]\label{gap:disccomp}
+Assume $[KL:\Q]=mn$ and $d=1$.
+\begin{enumerate}[(a)]
+\item With integral bases $\{\alpha_i\}$ of $R$ and $\{\beta_j\}$ of $S$, the $\alpha_i\beta_j$
+are an integral basis of $T$ (Corollary~1). Apply Ex.~\ref{gap:reldisc}(b) to
+$\Q\subset K\subset KL$. Show $\{\beta_j\}$ is a basis of $KL$ over $K$ and, using Lemma~1, that
+$\disc^{KL}_K(\beta_1,\dots,\beta_n)=\disc S$. Conclude
+$\disc T=(\disc R)^{n}(\disc S)^{m}$.
+\item \emph{(beyond the book)} For $m=p^r$ show
+$\disc(\omega)=\pm p^{\,p^{r-1}(pr-r-1)}$. (Differentiate
+$x^{p^r}-1=(x^{p^{r-1}}-1)f(x)$ to get
+$p^r\omega^{-1}=(\omega^{p^{r-1}}-1)f'(\omega)$, and note $\omega^{p^{r-1}}$ is a primitive
+$p$th root of $1$, so $\N^{\Qw}(\omega^{p^{r-1}}-1)=\pm p^{\,p^{r-1}}$ by Theorem~4.)
+\item (``This can be used to obtain a formula for $\disc(\omega)$.'') Deduce, for
+$m=\prod p_i^{r_i}$,
+\[
+\disc(e^{2\pi i/m})=(-1)^{\varphi(m)/2}\,\frac{m^{\varphi(m)}}{\prod_{p\mid m}p^{\varphi(m)/(p-1)}}
+\qquad(m\ge3).
+\]
+\emph{Check:} $m=8$: $256$; $m=9$: $-3^9$; $m=12$: $144$; $m=15$: $3^45^6$; $m=20$: $2^85^6$.
+(For the sign: by Theorem~8 it is $+$ iff $\varphi(m)\equiv0\pmod 4$, as $\N(f'(\omega))>0$ in a field with no real embeddings.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Biquadratic fields, first cases (= Book Ex.~29)]\label{gap:biquad1}
+Let $K=\Q[\sqrt m,\sqrt n]=\{a+b\sqrt m+c\sqrt n+d\sqrt{mn}:a,b,c,d\in\Q\}$, where $m$ and $n$
+are distinct squarefree integers, relatively prime. Find an integral basis and the discriminant
+of $\A\cap K$ when:
+\begin{enumerate}[(a)]
+\item (Book Ex.~29(a)) $m,n\equiv1\pmod 4$. \emph{Check:} $\disc=m^2n^2$.
+\item (Book Ex.~29(b)) $m\equiv1\pmod4$, $n\not\equiv1\pmod 4$. \emph{Check:} $\disc=16m^2n^2$.
+\end{enumerate}
+(Use Corollary~1 with the fields $\Q[\sqrt m]$, $\Q[\sqrt n]$ and Claim~6.A. Why is $[K:\Q]=4$?)
+The general case is Ex.~\ref{gap:biquad2}.
+\end{gap}
+
+\begin{gap}[{A number ring that is not $\Z[\alpha]$ (= Book Ex.~30)}]\label{gap:nopower}
+Let $K=\Q[\sqrt7,\sqrt{10}]$ and fix any $\alpha\in\A\cap K$. Let $f$ be the monic irreducible
+polynomial for $\alpha$ over $\Z$, and for $g\in\Z[x]$ let $\cj g\in(\Zmod3)[x]$ be its reduction
+mod $3$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~30(a)) Show $g(\alpha)$ is divisible by $3$ in $\Z[\alpha]$ iff $\cj g$ is
+divisible by $\cj f$ in $(\Zmod3)[x]$.
+\item (Book Ex.~30(b)) Suppose $\A\cap K=\Z[\alpha]$. Consider
+\begin{align*}
+\alpha_1&=(1+\sqrt7)(1+\sqrt{10}),&\alpha_2&=(1+\sqrt7)(1-\sqrt{10}),\\
+\alpha_3&=(1-\sqrt7)(1+\sqrt{10}),&\alpha_4&=(1-\sqrt7)(1-\sqrt{10}).
+\end{align*}
+Show all products $\alpha_i\alpha_j$ ($i\neq j$) are divisible by $3$ in $\Z[\alpha]$, but $3$
+does not divide any power of any $\alpha_i$. (Show $\alpha_i^n/3$ is not an algebraic integer by
+its trace: $\T^K(\alpha_i^n)=\alpha_1^n+\alpha_2^n+\alpha_3^n+\alpha_4^n$, which is congruent mod
+$3$ in $\Z[\alpha]$ to $(\alpha_1+\alpha_2+\alpha_3+\alpha_4)^n=4^n$. Why does this imply
+$\T^K(\alpha_i^n)\equiv1\pmod3$ in $\Z$?)
+\item (Book Ex.~30(c)) Let $\alpha_i=f_i(\alpha)$, $f_i\in\Z[x]$. Show
+$\cj f\mid\cj f_i\cj f_j$ ($i\neq j$) but $\cj f\nmid\cj f_i^{\,n}$. Conclude that for each $i$,
+$\cj f$ has an irreducible factor which does not divide $\cj f_i$ but does divide all
+$\cj f_j$, $j\neq i$.
+\item (Book Ex.~30(d)) So $\cj f$ has at least four distinct irreducible factors over $\Zmod3$,
+while $f$ has degree at most $4$. Why is that a contradiction?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The hypotheses of Theorem 12 (= Book Ex.~31, 32)]\label{gap:necessary}
+\leavevmode
+\begin{enumerate}[(a)]
+\item (Book Ex.~31) Show $\frac{\sqrt3+\sqrt7}2$ is an algebraic integer. \emph{Check:} it is a
+root of $x^4-5x^2+1$. Conclude that for $K=\Q[\sqrt3]$, $L=\Q[\sqrt7]$ we have $T\neq RS$ although
+$[KL:\Q]=4$: the discriminant condition in Corollary~1 is necessary. What is $d$?
+\item (Book Ex.~32) Find two fields of degree $3$ over $\Q$ whose composite has degree $6$.
+(Two conjugate fields $\Q[\cbrt2]$ and $\Q[\omega\cbrt2]$.)
+\item \emph{(beyond the book)} For the fields in (b), show the conclusion of Lemma~1 fails:
+find embeddings $\sigma$ of $K$ and $\tau$ of $L$ with no common extension.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The real subfield of a cyclotomic field (= Book Ex.~35; hint corrected)]\label{gap:realsub}
+Set $\theta=\omega+\omega^{-1}$, where $\omega=e^{2\pi i/m}$, $m\ge3$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~35(a)) Show $\omega$ is a root of a polynomial of degree $2$ over $\Q[\theta]$.
+\item (Book Ex.~35(b)) Show $\Q[\theta]=\R\cap\Qw$ and that $\Qw$ has degree $2$ over this
+field. ($\Qw\supsetneq\R\cap\Qw\supset\Q[\theta]$.)
+\item (Book Ex.~35(c)) Show $\Q[\theta]$ is the fixed field of the automorphism $\sigma$ of
+$\Qw$ determined by $\sigma(\omega)=\omega^{-1}$; $\sigma$ is complex conjugation.
+\item (Book Ex.~35(d)) Show $\A\cap\Q[\theta]=\R\cap\Zw$ (Corollary~2 to Theorem~12).
+\item (Book Ex.~35(e)) Let $n=\varphi(m)/2$. Show
+$\{1,\omega,\omega^{-1},\omega^2,\omega^{-2},\dots,\omega^{n-1},\omega^{-(n-1)},\omega^n\}$ is an
+integral basis for $\Zw$ (it is $\omega^{-(n-1)}$ times the usual one). Use this to show
+$\{1,\omega,\theta,\theta\omega,\theta^2,\theta^2\omega,\dots,\theta^{n-1},\theta^{n-1}\omega\}$
+is another integral basis for $\Zw$. (Write these in terms of the other basis and look at the
+resulting matrix.)
+\item (Book Ex.~35(f)) Show $\{1,\theta,\theta^2,\dots,\theta^{n-1}\}$ is an integral basis for
+$\A\cap\Q[\theta]$. Conclude $\A\cap\Q[\theta]=\Z[\theta]$. (Write a real element of $\Zw$ in
+the basis of (e) and take imaginary parts.)
+\item (Book Ex.~35(g)) Suppose $m$ is an odd prime $p$. Use Ex.~\ref{gap:reldisc}(b) with
+$\Q\subset\Q[\theta]\subset\Qw$ and the bases $\{1,\theta,\dots,\theta^{n-1}\}$, $\{1,\omega\}$
+to show $\disc(\theta)=\pm p^{(p-3)/2}$. Steps: $\disc^{\Qw}_{\Q[\theta]}(1,\omega)=
+(\omega-\omega^{-1})^2=\omega^{-2}(\omega-1)^2(\omega+1)^2$; since
+$\N^{\Qw}_{\Q[\theta]}(\omega-\omega^{-1})=-(\omega-\omega^{-1})^2$, its norm from $\Q[\theta]$
+to $\Q$ is $(-1)^{n}\N^{\Qw}_\Q(\omega-\omega^{-1})$, $n=\frac{p-1}2$, and
+$\N^{\Qw}_\Q(\omega-\omega^{-1})=\N(\omega^{-1})\N(\omega-1)\N(\omega+1)=p$ (why is $\omega+1$ a
+unit?); and the left side is $\disc(\omega)=(-1)^{(p-1)/2}p^{p-2}$. So
+$\disc(\theta)^2=p^{p-3}$. Show the $+$ sign must hold in $\disc(\theta)$: $\Q[\theta]$ contains $\sqrt{\disc(\theta)}$ and is real.
+\item \emph{(beyond the book)} Check (g) for $p=5$ ($\theta^2+\theta-1=0$) and $p=7$
+($\theta^3+\theta^2-2\theta-1=0$, discriminant $49$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Biquadratic fields in general (= Book Ex.~42)]\label{gap:biquad2}
+Let $K=\Q[\sqrt m,\sqrt n]$ where $m$ and $n$ are distinct squarefree integers $\neq1$. Then $K$
+contains $\Q[\sqrt k]$, where $k=mn/\gcd(m,n)^2$. Let $R=\A\cap K$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~42(a)) For $\alpha\in K$, show $\alpha\in R$ iff the relative norm and trace
+$\N^K_{\Q[\sqrt m]}(\alpha)$ and $\T^K_{\Q[\sqrt m]}(\alpha)$ are algebraic integers.
+\item (Book Ex.~42(b)) Suppose $m\equiv3$, $n\equiv k\equiv2\pmod 4$. Show every $\alpha\in R$
+has the form $\frac{a+b\sqrt m+c\sqrt n+d\sqrt k}2$ with $a,b,c,d\in\Z$. (Write $\alpha$ as a
+rational combination of $1,\sqrt m,\sqrt n,\sqrt k$ and consider all three relative traces.)
+Show $a$ and $b$ must be even and $c\equiv d\pmod2$ by considering
+$\N^K_{\Q[\sqrt m]}(\alpha)$. Conclude that an integral basis for $R$ is
+$\bigl\{1,\sqrt m,\sqrt n,\frac{\sqrt n+\sqrt k}2\bigr\}$.
+\item (Book Ex.~42(c)) Next suppose $m\equiv1$, $n\equiv k\equiv2$ or $3\pmod 4$. Again show
+each $\alpha\in R$ has the form $\frac{a+b\sqrt m+c\sqrt n+d\sqrt k}2$. Show $a\equiv b$ and
+$c\equiv d\pmod 2$. Conclude that an integral basis is
+$\bigl\{1,\frac{1+\sqrt m}2,\sqrt n,\frac{\sqrt n+\sqrt k}2\bigr\}$.
+\item (Book Ex.~42(d)) Now suppose $m\equiv n\equiv k\equiv1\pmod 4$. Show every $\alpha\in R$
+has the form $\frac{a+b\sqrt m+c\sqrt n+d\sqrt k}4$ with $a\equiv b\equiv c\equiv d\pmod 2$.
+Show that by adding an appropriate integer multiple of
+$\bigl(\frac{1+\sqrt m}2\bigr)\bigl(\frac{1+\sqrt k}2\bigr)$ we can obtain a member of $R$ of the
+form $\frac{r+s\sqrt m+t\sqrt n}2$ with $r,s,t\in\Z$; moreover $r+s+t\equiv0\pmod2$. Conclude
+that an integral basis is
+$\bigl\{1,\frac{1+\sqrt m}2,\frac{1+\sqrt n}2,\bigl(\frac{1+\sqrt m}2\bigr)
+\bigl(\frac{1+\sqrt k}2\bigr)\bigr\}$.
+\item (Book Ex.~42(e)) Show (b), (c), (d) cover all cases except for rearrangements of $m$, $n$
+and $k$.
+\item (Book Ex.~42(f)) Show $\disc(R)$ is $64mnk$ in (b), $16mnk$ in (c), and $mnk$ in (d).
+(In (b), for example, compare $\disc(R)$ with $\disc(1,\sqrt m,\sqrt n,\sqrt{mn})$ and use
+Ex.~\ref{gap:reldisc}(b) to compute the latter.) Verify that in all cases $\disc(R)$ is the
+product of the discriminants of the three quadratic subfields.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Integral bases of a special form (pp.~26--28; Book Ex.~36--41)}
+%======================================================================
+
+\begin{result}{Theorem 13 (p.~26)}
+Let $\alpha\in R$ and suppose $\alpha$ has degree $n$ over $\Q$ (so $K=\Q[\alpha]$). Then there
+is an integral basis
+\[
+1,\ \frac{f_1(\alpha)}{d_1},\ \dots,\ \frac{f_{n-1}(\alpha)}{d_{n-1}}
+\]
+where the $d_i$ are in $\Z$ and satisfy $d_1\mid d_2\mid\dots\mid d_{n-1}$; the $f_i$ are monic
+polynomials over $\Z$, and $f_i$ has degree $i$. The $d_i$ are uniquely determined (taken
+positive).
+\end{result}
+
+\begin{outline}
+(1) Let $d=\disc(\alpha)$. For $1\le k\le n$ let $F_k$ be the free abelian group of rank $k$
+generated by $1/d,\alpha/d,\dots,\alpha^{k-1}/d$, and $R_k=R\cap F_k$. Then $R_1=\Z$ and $R_n=R$
+\gapref{gap:thm13}(a). (2) We define the $d_i$ and $f_i$ so that for each $k$,
+$\bigl\{1,\frac{f_1(\alpha)}{d_1},\dots,\frac{f_{k-1}(\alpha)}{d_{k-1}}\bigr\}$ is a basis over
+$\Z$ for $R_k$. This holds for $k=1$. (3) Fix $k<n$ and assume it for $k$ (put $f_0=1$,
+$d_0=1$). Let $\pi$ be the projection of
+$F_{k+1}=\Z\frac1d\oplus\dots\oplus\Z\frac{\alpha^k}d$ on its last factor. Then $\pi(R_{k+1})$
+is a subgroup of the infinite cyclic group $\Z\frac{\alpha^k}d$, hence cyclic. Fix
+$\beta\in R_{k+1}$ with $\pi(\beta)$ generating it. Then
+$\bigl\{1,\frac{f_1(\alpha)}{d_1},\dots,\frac{f_{k-1}(\alpha)}{d_{k-1}},\beta\bigr\}$ is a basis
+over $\Z$ for $R_{k+1}$ \gapref{gap:thm13}(b) (= Book Ex.~36). (4)
+$\frac{\alpha^k}{d_{k-1}}=\pi\bigl(\frac{\alpha f_{k-1}(\alpha)}{d_{k-1}}\bigr)$ is in
+$\pi(R_{k+1})$ \gapref{gap:thm13}(c), so $\frac{\alpha^k}{d_{k-1}}=m\pi(\beta)$ for some
+$m\in\Z$. Define $d_k=md_{k-1}$. Then $\pi(\beta)=\alpha^k/d_k$, so $\beta=f_k(\alpha)/d_k$ with
+$f_k(\alpha)=\alpha^k+{}$lower degree terms. (5) $f_k$ has integer coefficients: since
+$f_k(\alpha)/d_{k-1}=m\beta\in R$,
+\[
+\frac{f_k(\alpha)-\alpha f_{k-1}(\alpha)}{d_{k-1}}=\gamma\in R,
+\]
+and in fact $\gamma\in R_k$. By the basis for $R_k$, $\gamma=g(\alpha)/d_{k-1}$ with
+$g\in\Z[x]$ of degree $<k$. Then $f_k(x)-xf_{k-1}(x)=g(x)$ \gapref{gap:thm13}(d),(e) (= Book
+Ex.~37). (6) Uniqueness: $d_k$ is the smallest positive integer $m$ such that
+$mR_{k+1}\subset\Z[\alpha]$ \gapref{gap:dunique} (= Book Ex.~38).
+\end{outline}
+
+\begin{result}{Claim 7.A (pure cubic fields, p.~28; Book Ex.~41)}
+Let $m$ be a cubefree integer, $\alpha=\cbrt m$, $R=\A\cap\Q[\alpha]$. Write $m=hk^2$ with $h,k$
+squarefree and relatively prime. An integral basis for $R$ is
+\begin{align*}
+&1,\ \alpha,\ \frac{\alpha^2}{k}&&\text{if }m\not\equiv\pm1\pmod 9,\\
+&1,\ \alpha,\ \frac{\alpha^2\pm k^2\alpha+k^2}{3k}&&\text{if }m\equiv\pm1\pmod 9,
+\end{align*}
+with the $\pm$ signs corresponding. For $m$ squarefree ($k=1$) this is $1,\alpha,\alpha^2$,
+resp.\ $1,\alpha,\frac{\alpha^2\pm\alpha+1}{3}$.
+\end{result}
+
+\begin{warmups}
+\begin{warmup}[Theorem 13, $n=2$]\label{wu:thm13quad}
+For $\alpha=\sqrt5$, $\sqrt{12}$, $\sqrt{20}$, $\sqrt2$, find $d_1$ and a suitable $f_1$, and
+check $\disc(\alpha)=d_1^2\disc(R)$ (Book Ex.~40(a)).
+\end{warmup}
+\begin{warmup}[Claim 7.A]\label{wu:purecubic}
+For $m=2,3,10,12,17,28$ write $m=hk^2$, give the integral basis of Claim~7.A, the numbers
+$d_1,d_2$, and $\disc(R)=\disc(\alpha)/(d_1d_2)^2$ with $\disc(\alpha)=-27m^2$.
+\end{warmup}
+\begin{warmup}\label{wu:cubiccheck}
+For $m=10$, $\alpha=\cbrt{10}$, verify that $\beta=\frac{\alpha^2+\alpha+1}3$ is an algebraic
+integer by the formula of Book Ex.~41(d) with $\beta=\frac{(\alpha-1)^2}{3}+\alpha$; or check
+directly that $\beta$ is a root of $x^3-x^2-3x-3$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Filling in Theorem 13 (= Book Ex.~36, 37)]\label{gap:thm13}
+\leavevmode
+\begin{enumerate}[(a)]
+\item ``(why?)'': show $R_1=\Z$ and $R_n=R$ (Theorem~9 for the basis
+$1,\alpha,\dots,\alpha^{n-1}$).
+\item (Book Ex.~36) Show $\pi(\beta)\neq0$ (consider $\pi(\alpha^k)$). Show the kernel of $\pi$
+on $R_{k+1}$ is $R_k$ and conclude $R_{k+1}=R_k\oplus\Z\beta$, so
+$\{1,\dots,\frac{f_{k-1}(\alpha)}{d_{k-1}},\beta\}$ is a basis for $R_{k+1}$ over $\Z$.
+\item ``(why?)'': show $\frac{\alpha f_{k-1}(\alpha)}{d_{k-1}}\in R_{k+1}$ and that its image
+under $\pi$ is $\frac{\alpha^k}{d_{k-1}}$. Why can $m$ be taken positive?
+\item Show $\gamma\in R_k$: it is in $R$, and it is a polynomial in $\alpha$ of degree $<k$.
+(An element of $F_n$ of degree $<k$ in $\alpha$ is in $F_k$.) Using the basis of $R_k$ and
+$d_i\mid d_{k-1}$ for $i<k$, write $\gamma=g(\alpha)/d_{k-1}$ with $g\in\Z[x]$, $\deg g<k$.
+\item (Book Ex.~37) Let $\alpha$ have degree $n$ over $\Q$ and let $f$, $g$ be polynomials over
+$\Q$, each of degree $<n$, with $f(\alpha)=g(\alpha)$. Show $f=g$. Apply this to
+$f_k(x)-xf_{k-1}(x)$ and $g(x)$ (why are the degrees $<n$?) and conclude $f_k\in\Z[x]$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Uniqueness and freedom (= Book Ex.~38, 39)]\label{gap:dunique}
+Let integers $d_i$ and polynomials $f_i$ be as in the \emph{statement} of Theorem~13.
+\begin{enumerate}[(a)]
+\item (Book Ex.~38) Show that for each $k\le n$,
+$1,\frac{f_1(\alpha)}{d_1},\dots,\frac{f_{k-1}(\alpha)}{d_{k-1}}$ must be a basis over $\Z$ for
+$R_k$. ($R_k$ is the set of elements of $R$ of degree $<k$ in $\alpha$; in a $\Z$-combination of
+the whole basis look at the term of highest degree.)
+\item Use (a) to show $d_{k-1}$ is the smallest positive integer $m$ such that
+$mR_k\subset\Z[\alpha]$. ($m\frac{f_i(\alpha)}{d_i}\in\Z[\alpha]$ iff $d_i\mid m$, by
+Ex.~\ref{gap:thm13}(e); and $d_i\mid d_{k-1}$.) So the $d_i$ are determined by $\alpha$.
+\item (Book Ex.~39) Show the $f_i$ can be replaced by any other monic polynomials $g_i\in\Z[x]$
+such that $g_i$ has degree $i$ and all $g_i(\alpha)/d_i$ are algebraic integers.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Index and the $d_i$ (= Book Ex.~40; corrected)]\label{gap:dindex}
+Notation as in Theorem~13.
+\begin{enumerate}[(a)]
+\item (Book Ex.~40(a)) Establish $\disc(\alpha)=(d_1d_2\cdots d_{n-1})^2\disc(R)$. (First show
+$\disc(\alpha)=\disc(1,f_1(\alpha),\dots,f_{n-1}(\alpha))$; see Ex.~\ref{gap:thm11}(c).)
+\item (Book Ex.~40(b)) Show $d_1d_2\cdots d_{n-1}$ is the order of the group $R/\Z[\alpha]$.
+\item (Book Ex.~40(c)) Show that if $i+j<n$ then $d_id_j\mid d_{i+j}$. (Consider
+$f_i(\alpha)f_j(\alpha)/d_id_j$.)
+\item (Book Ex.~40(d)) Show that for $i<n$, $d_1^{\,i}\mid d_i$; conclude
+$d_1^{\,n(n-1)}\mid\disc(\alpha)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Pure cubic fields (= Book Ex.~41; corrected)]\label{gap:purecubic}
+Let $\alpha=\cbrt m$, $m$ a cubefree integer, $m=hk^2$ with $h$ and $k$ relatively prime and
+squarefree. By Theorem~13, $R=\A\cap\Q[\alpha]$ has an integral basis
+$1,f_1(\alpha)/d_1,f_2(\alpha)/d_2$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~41(a)) Show $\disc(\alpha)=-27m^2$. Using Ex.~\ref{gap:dindex}(d), conclude
+$d_1=1$ except possibly when $9\mid m$, in which case $d_1=1$ or $3$.
+\item (Book Ex.~41(b)) Show $d_1=1$ even when $9\mid m$. (Suppose
+$\beta=(\alpha+a)/3\in R$, $a\in\Z$, and consider the trace of $\beta^3$; conclude $3\mid a$,
+hence $\alpha/3\in R$. Why is that a contradiction?) Since $d_1=1$ we can take
+$f_1(\alpha)=\alpha$.
+\item (Book Ex.~41(c)) Show $\alpha^2/k\in R$. (This will turn out to be $f_2(\alpha)/d_2$ when
+$m\not\equiv\pm1\pmod9$.)
+\item (Book Ex.~41(d)) Suppose $m\equiv\pm1\pmod 9$. Set $\beta=(\alpha\mp1)^2/3$, with the
+signs corresponding. Show
+\[
+\beta^3-\beta^2+\Bigl(\frac{1\pm2m}3\Bigr)\beta-\frac{(m\mp1)^2}{27}=0.
+\]
+(Compute $(\beta-\frac13)^3$ in two different ways.) Show this implies $\beta\in R$.
+\item (Book Ex.~41(e)) Using (c) and (d), show that if $m\equiv\pm1\pmod 9$ then
+$\frac{\alpha^2\pm k^2\alpha+k^2}{3k}\in R$. (This will turn out to be $f_2(\alpha)/d_2$.)
+
+It remains to show $d_2=k$ when $m\not\equiv\pm1\pmod 9$, and $3k$ when $m\equiv\pm1\pmod 9$. We
+know $k\mid d_2$ in the first case and $3k\mid d_2$ in the second; we have to show $d_2$ is no
+larger.
+\item (Book Ex.~41(f)) Show $d_2\mid3m$. (See Ex.~\ref{gap:dindex}(a).) Now set
+$f_2(\alpha)=\alpha^2+a\alpha+b$, $a,b\in\Z$.
+\item (Book Ex.~41(g)) Suppose $p$ is a prime such that $p\neq3$, $p\mid m$, $p^2\nmid m$. Show
+that if $p\mid d_2$, then $(\alpha^2+a\alpha+b)/p\in R$. By considering the trace, obtain
+$p\mid b$; hence $(\alpha^2+a\alpha)/p\in R$. By cubing and considering the trace, show
+$p^3\mid m(m+a^3)$. Obtain a contradiction, showing $p\nmid d_2$.
+\item (Book Ex.~41(h)) Let $p$ be a prime such that $p\neq3$ and $p^2\mid m$. Show
+$p^2\nmid d_2$. (We already know $p\mid d_2$.)
+\item (Book Ex.~41(i)) Show $a^2+2b$, $m+2ab$, and $b^2+2am$ are all divisible by $d_2$.
+(Square $f_2(\alpha)/d_2$.)
+\item (Book Ex.~41(j)) It remains to consider the power of $3$ dividing $d_2$. Suppose first
+that $3\nmid m$; (f) shows $9\nmid d_2$. Hence we are finished when $m\equiv\pm1\pmod 9$, since
+in that case $3\mid d_2$. Assuming $3\nmid m$ and $m\not\equiv\pm1\pmod 9$, show $3\nmid d_2$.
+(Assuming $3\mid d_2$, use (i) to show $b\equiv1\pmod3$ and $a\equiv m\pmod3$. Obtain
+$(\alpha^2+m\alpha+1)/3\in R$. If $m\equiv1\pmod 3$, then $(\alpha-1)^2/3\in R$. Raise this to
+the fourth power and consider the trace: this implies $m\equiv1\pmod9$, contrary to assumption.
+Obtain a similar contradiction if $m\equiv2\pmod3$.)
+\item (Book Ex.~41(k)) Now suppose $3\mid m$ but $9\nmid m$. Show $3\nmid d_2$. (Assuming
+$3\mid d_2$, use (i) to show $3\mid a$ and $3\mid b$; conclude $\alpha^2/3\in R$ and obtain a
+contradiction.)
+\item (Book Ex.~41(l)) Finally, suppose $9\mid m$. Show $9\nmid d_2$. (Assuming $9\mid d_2$, use
+(i) to show $9\mid b$, hence $(\alpha^2+a\alpha)/9\in R$. Proceed as in (g) to obtain a
+contradiction.)
+\item Assemble (a)--(l) into a proof of Claim~7.A, and deduce
+$\disc(R)=-27h^2k^2$ if $m\not\equiv\pm1\pmod9$ and $-3h^2k^2$ if $m\equiv\pm1\pmod 9$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Discriminants of trinomials (Book Ex.~43--48)}
+%======================================================================
+The chapter's last six exercises compute $\disc(\alpha)$ for roots of trinomials and use
+Theorem~13 to bound the index of $\Z[\alpha]$. They have no counterpart in the text.
+
+\begin{result}{Claim 8.A (Book Ex.~45; formulas checked by machine for $2\le n\le7$)}
+Let $\alpha$ be a root of an irreducible polynomial $f$ of degree $n$ over $\Q$.
+\begin{align*}
+f=x^n+ax+b:&\quad\disc(\alpha)=(-1)^{n(n-1)/2}\bigl(n^nb^{n-1}+(-1)^{n-1}(n-1)^{n-1}a^n\bigr),\\
+f=x^n+ax^{n-1}+b:&\quad\disc(\alpha)=(-1)^{n(n-1)/2}\,b^{n-2}\bigl(n^nb+(-1)^{n-1}(n-1)^{n-1}a^n
+\bigr).
+\end{align*}
+For $n=5$: $4^4a^5+5^5b^4$ and $b^3(4^4a^5+5^5b)$ \textup{(Book Ex.~43(a), 44(a))}.
+\end{result}
+
+\begin{result}{Claim 8.B (evaluating $\N(f'(\alpha))$ by values of $f$, Book Ex.~46)}
+Let $f\in\Z[x]$ be monic irreducible of degree $n$ with root $\alpha$, and $u,v\in\Q$, $u\neq0$.
+Then $\N^{\Q[\alpha]}(u\alpha-v)=(-1)^nu^nf(v/u)$. Hence if $g(x)f'(x)\equiv h(x)\pmod{f(x)}$
+with $g$ and $h$ products of linear factors over $\Q$, then
+$\disc(\alpha)=\pm\N(h(\alpha))/\N(g(\alpha))$ is a quotient of products of values of $f$.
+\end{result}
+
+\begin{warmups}
+\begin{warmup}\label{wu:trinomial}
+Write out both formulas of Claim~8.A for $n=2,3,4$.
+\end{warmup}
+\begin{warmup}\label{wu:quintic}
+Compute $\disc(\alpha)$ for a root of $x^5-x-1$ and of $x^5-2x^4+5$, and factor the results.
+\end{warmup}
+\begin{warmup}[Claim 8.B]\label{wu:normlinear}
+For a root $\alpha$ of $x^3-x-1$ compute $\N(\alpha-2)$, $\N(\alpha+1)$ and $\N(2\alpha-1)$.
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[$x^5+ax+b$ (= Book Ex.~43)]\label{gap:q43}
+Let $f(x)=x^5+ax+b$, $a,b\in\Z$, irreducible over $\Q$, $\alpha$ a root.
+\begin{enumerate}[(a)]
+\item (Book Ex.~43(a)) Show $\disc(\alpha)=4^4a^5+5^5b^4$. (As in Ex.~\ref{gap:cubic}:
+$f'(\alpha)=-(4a\alpha+5b)/\alpha$.)
+\item (Book Ex.~43(b)) Suppose $\alpha^5=\alpha+1$. Prove $\A\cap\Q[\alpha]=\Z[\alpha]$.
+($x^5-x-1$ is irreducible over $\Q$; this can be shown by reducing mod $3$; Appendix~C.)
+\emph{Check:} $\disc(\alpha)=2869=19\cdot151$.
+\item (Book Ex.~43(c)) Let $a$ be squarefree and not $\pm1$. Then $x^5+ax+a$ is irreducible by
+Eisenstein. Let $\alpha$ be a root and $d_1,d_2,d_3,d_4$ as in Theorem~13. Prove that if
+$4^4a+5^5$ is also squarefree then $d_1=d_2=1$ and $d_3d_4\mid a^2$ (Ex.~\ref{gap:dindex}).
+(Actually $d_3=d_4=1$: Chapter~3, Ex.~28(d).) Verify $4^4a+5^5$ is squarefree when
+$a=-2,-3,-6,-7,-10,-11,-13,-15$. \emph{Check:} the values are $2613=3\cdot13\cdot67$, $2357$,
+$1589=7\cdot227$, $1333=31\cdot43$, $565=5\cdot113$, $309=3\cdot103$, $-203=-7\cdot29$,
+$-715=-5\cdot11\cdot13$. (If a positive integer $m$ is not a square and not divisible by any
+prime $p\le\cbrt m$, then $m$ is squarefree.)
+\item (Book Ex.~43(d)) Let $\alpha$ be as in (c). Prove $\alpha+1$ is a unit in
+$\A\cap\Q[\alpha]$. (Write $\alpha^5=-a(\alpha+1)$ and take norms.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$x^5+ax^4+b$ (= Book Ex.~44)]\label{gap:q44}
+Let $f(x)=x^5+ax^4+b$, $a,b\in\Z$, irreducible over $\Q$, $\alpha$ a root, and $d_1,\dots,d_4$
+as in Theorem~13.
+\begin{enumerate}[(a)]
+\item (Book Ex.~44(a)) Show $\disc(\alpha)=b^3(4^4a^5+5^5b)$.
+\item (Book Ex.~44(b)) Suppose $b$ is relatively prime to $2a$ and both $b$ and $4^4a^5+5^5b$
+are squarefree. Prove $d_1=d_2=d_3=1$ and $d_4\mid b$. Verify this is the case when $b=5$ and
+$a=-2$. ($x^5-2x^4+5$ is irreducible over $\Q$, by reducing mod $3$.) \emph{Check:}
+$4^4(-2)^5+5^6=7433$, a prime.
+\item (Book Ex.~44(c)) Now let $a=b$ and suppose both $a$ and $(4a)^4+5^5$ are squarefree. Prove
+$d_1=d_2=1$ and $d_3d_4\mid a^2$. Do the same for $a=-b$ if both $a$ and $(4a)^4-5^5$ are
+squarefree. For example when $a=2$, $8^4-5^5=971$, which is a prime. (Actually these conditions
+imply $d_3=d_4=1$: Chapter~3, Ex.~28(d).)
+\item (Book Ex.~44(d)) Prove that when $a=b$, $\alpha^4+1$ is a unit in $\A\cap\Q[\alpha]$.
+Obtain a similar statement when $a=-b$. \emph{Check:} $\alpha^4-1$ is a unit.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[General trinomials (= Book Ex.~45)]\label{gap:q45}
+\leavevmode
+\begin{enumerate}[(a)]
+\item Let $\alpha$ be a root of an irreducible $x^n+ax+b$ over $\Q$. Show
+$f'(\alpha)=-\bigl((n-1)a\alpha+nb\bigr)/\alpha$, compute
+$\N\bigl((n-1)a\alpha+nb\bigr)$ by Claim~8.B, and obtain the first formula of Claim~8.A.
+\item Do the same for $x^n+ax^{n-1}+b$: here
+$f'(\alpha)=\alpha^{n-2}\bigl(n\alpha+(n-1)a\bigr)$.
+\item Recover Ex.~\ref{gap:cubic}(c), \ref{gap:q43}(a) and \ref{gap:q44}(a).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Roots of $f'$ (= Book Ex.~46)]\label{gap:q46}
+Let $f$ be a monic irreducible polynomial over $\Z$ of degree $n$, and $\alpha$ a root.
+\begin{enumerate}[(a)]
+\item Prove the norm formula of Claim~8.B: $\N(u\alpha-v)=\prod_i(u\alpha_i-v)$ and
+$f(x)=\prod_i(x-\alpha_i)$.
+\item (Book Ex.~46(a)) Suppose $f'$ has a root $r\in\Z$. Prove $\disc(\alpha)$ is divisible by
+$f(r)$. (First show $f'(x)=(x-r)g(x)$ with $g\in\Z[x]$: divide by the monic $x-r$; or use
+Chapter~3, Ex.~8(c).)
+\item (Book Ex.~46(b)) What can you prove if $f'$ has a rational root $r/s$, $r,s\in\Z$
+relatively prime? \emph{Check:} $f'(x)=(sx-r)g(x)$ with $g\in\Z[x]$, and $\disc(\alpha)$ is
+divisible by the integer $s^nf(r/s)$.
+\item (Book Ex.~46(c)) Suppose there exist polynomials $g$ and $h$ over $\Z$, both of which
+split into linear factors over $\Q$, such that $g(x)f'(x)\equiv h(x)\pmod{f(x)}$. Describe a
+simple procedure for calculating $\disc(\alpha)$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$x^5-x^2+15$ (= Book Ex.~47)]\label{gap:q47}
+Let $\alpha$ be a root of $f(x)=x^5-x^2+15$. (It is irreducible over $\Zmod2$, hence over $\Z$,
+hence over $\Q$; Appendix~C.) Find $\disc(\alpha)$: reduce $xf'(x)$ mod $f(x)$ to get
+$3(x-5)(x+5)$, and apply Ex.~\ref{gap:q46}. \emph{Check:} $\N(\alpha)=-15$,
+$\N(\alpha-5)=-f(5)=-3115$, $\N(\alpha+5)=-f(-5)=3135$, and
+$\disc(\alpha)=3^5\cdot3115\cdot3135/15=158201505=3^5\cdot5\cdot7\cdot11\cdot19\cdot89$.
+\end{gap}
+
+\begin{gap}[Cubics $x^3+ax^2+bx+c$ (= Book Ex.~48)]\label{gap:q48}
+Suppose $f(x)=x^3+ax^2+bx+c$ is irreducible over $\Q$ (the book's formulas need only
+$a,b,c\in\Q$). Let $\alpha$ be a root.
+\begin{enumerate}[(a)]
+\item (Book Ex.~48(a)) Suppose $a^2-3b=d^2$ for some $d\in\Q$. Establish
+\[
+\disc(\alpha)=-27f\Bigl(\frac{-a+d}3\Bigr)f\Bigl(\frac{-a-d}3\Bigr).
+\]
+\item (Book Ex.~48(b)) The formula in (a) holds even if $d\notin\Q$. Why?
+\item (Book Ex.~48(c)) Prove
+\[
+\disc(\alpha)=\frac{8(3b-a^2)^3f\bigl(\frac{9c-ab}{2a^2-6b}\bigr)}{27f\bigl(-\frac a3\bigr)}.
+\]
+(Reduce $(x+\frac a3)f'(x)$ mod $f(x)$. \emph{Check:} the remainder is
+$\frac{2a^2-6b}3x+\frac{ab-9c}3$.)
+\item (Book Ex.~48(d)) Find $\disc(\alpha)$ if $\alpha^3-6\alpha^2+9\alpha+3=0$; if
+$\alpha^3-6\alpha^2-9\alpha+3=0$. \emph{Check:} $-567=-3^4\cdot7$ (by (a) with $d=3$:
+$-27f(3)f(1)=-27\cdot3\cdot7$) and $11097=3^4\cdot137$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}
+\item[Section 1]
+\begin{itemize}
+\item[\ref{wu:minpoly}.] $x^2-x-1$, yes; $x^2-x-\frac12$, no; $x^2-3x+4$, yes;
+$x^2-x+\frac32$, no; $x^2-\frac12$, no; $x^4+1$, yes; $x^2-5x+3$, yes.
+\item[\ref{wu:sqfree}.] $3$, real; $2$, real; $-2$, imaginary; $3$, real; $6$, real
+($\sqrt{2/3}=\sqrt6/3$).
+\item[\ref{wu:sixth}.] $\omega^2=\frac{-1+\sqrt{-3}}2$, $\omega^4=\frac{-1-\sqrt{-3}}2=-\omega$.
+$e^{2\pi i/10}=-(e^{2\pi i/5})^3$.
+\item[\ref{wu:detproc}.] For $\sqrt2+\phi$:
+$M=\left(\begin{smallmatrix}0&1&1&0\\2&0&0&1\\1&0&1&1\\0&1&2&1\end{smallmatrix}\right)$,
+$|xI-M|=x^4-2x^3-5x^2+6x-1$. For $\sqrt2\phi$:
+$M=\left(\begin{smallmatrix}0&0&0&1\\0&0&2&0\\0&1&0&1\\2&0&2&0\end{smallmatrix}\right)$,
+$|xI-M|=x^4-6x^2+4$.
+\item[\ref{wu:quadring}.] Yes ($13\equiv1$, $3\equiv5\bmod2$); no ($7\equiv3\pmod 4$); yes
+($=2+\sqrt{-3}$); yes ($-11\equiv1\pmod4$); no.
+\end{itemize}
+\item[Section 2]
+\begin{itemize}
+\item[\ref{wu:unitgroups}.] $\{1,2,3,4\}$, $\varphi=4$, cyclic; $\{1,3,5,7\}$, $4$, not cyclic;
+$\{1,5,7,11\}$, $4$, not cyclic; $\{1,2,4,7,8,11,13,14\}$, $8$, not cyclic
+($\cong\Zmod2\times\Zmod4$).
+\item[\ref{wu:chain}.] $\omega\sim\omega^2\sim\omega^4\sim\omega^8$;
+$\omega\sim\omega^2\sim\omega^{14}$ ($p=2$, then $7$); $\omega\sim\omega^3\sim\omega^9$;
+$\omega\sim\omega^2\sim\omega^4\sim\omega^8$.
+\item[\ref{wu:cycpoly}.] $x-1$, $x+1$, $x^2+x+1$, $x^2+1$, $x^2-x+1$, $x^4+1$, $x^4-x^2+1$.
+\item[\ref{wu:rootsof1}.] $2$, $4$, $6$, $10$, $8$, $30$.
+\item[\ref{wu:subfields}.] $7$th: $1,2,3,6$. $13$th: $1,2,3,4,6,12$. $8$th: three,
+$\Q[i]$, $\Q[\sqrt2]$, $\Q[\sqrt{-2}]$ ($\units8$ has three subgroups of order $2$).
+\item[\ref{wu:autos}.] $k=4$. $\omega+\omega^4\mapsto\omega^2+\omega^3$;
+$\omega-\omega^2-\omega^3+\omega^4\mapsto\omega^2-\omega^4-\omega+\omega^3$, the negative (this
+is $\sqrt5\mapsto-\sqrt5$).
+\end{itemize}
+\item[Section 3]
+\begin{itemize}
+\item[\ref{wu:tnquad}.] $(\T,\N)=(1,-1)$, $(6,-11)$, $(14,49)$.
+\item[\ref{wu:tncubic}.] $(0,2)$, $(0,4)$, $(3,3)$, $(3,1)$. Inverse: $\alpha-1$, since
+$(\alpha-1)(\alpha^2+\alpha+1)=\alpha^3-1=1$.
+\item[\ref{wu:tnfourth}.] $\sqrt2$: $d=2$, $t=0$, $n=-2$, so $\T=0$, $\N=(-2)^2=4$. $5$:
+$\T=20$, $\N=625$. $\sqrt[4]2$: $\T=0$, $\N=-2$.
+\item[\ref{wu:halfcubic}.] $\T=0$, $\N=-1$. Not an algebraic integer: its monic irreducible
+polynomial is not in $\Z[x]$ (Theorem~1).
+\item[\ref{wu:unitsnorm}.] $1$, $-1$, $-2$, $71$. Units: $2+\sqrt3$ (inverse $2-\sqrt3$) and
+$3+\sqrt{10}$ (inverse $-3+\sqrt{10}$).
+\item[\ref{wu:relnorm}.] Conjugates $\pm\zeta$ (roots of $x^2-i$). $\T^L_K(\zeta)=0$,
+$\N^L_K(\zeta)=-i$; $\T^L_K(1+\zeta)=2$, $\N^L_K(1+\zeta)=1-\zeta^2=1-i$.
+$\N^K_\Q(1-i)=2$, and $\prod_{k\text{ odd}}(1+\zeta^k)=\Phi_8(-1)=2$.
+\item[\ref{wu:embcount}.] Embeddings, automorphisms: $3,1$; $4,4$; $4,2$; $6,6$.
+\end{itemize}
+\item[Section 4]
+\begin{itemize}
+\item[\ref{wu:discquad}.]
+$\left|\begin{smallmatrix}1&\sqrt m\\1&-\sqrt m\end{smallmatrix}\right|^2=(-2\sqrt m)^2=4m$;
+$\left|\begin{smallmatrix}1&(1+\sqrt m)/2\\1&(1-\sqrt m)/2\end{smallmatrix}\right|^2=
+(-\sqrt m)^2=m$.
+\item[\ref{wu:tracematrix}.] $\T(\alpha^k)=3,0,0,6,0$;
+$\left|\begin{smallmatrix}3&0&0\\0&0&6\\0&6&0\end{smallmatrix}\right|=-108$. For $x^3-x-1$:
+$\left|\begin{smallmatrix}3&0&2\\0&2&3\\2&3&2\end{smallmatrix}\right|=-23$.
+\item[\ref{wu:discpoly}.] $(\alpha_1-\alpha_2)^2=(\alpha_1+\alpha_2)^2-4\alpha_1\alpha_2=b^2-4c$.
+$\N(2\alpha+b)=4c-b^2$, and the sign is $-$ for $n=2$.
+\item[\ref{wu:discprime}.] $-3$, $125$, $-7^5=-16807$, $-11^9=-2357947691$.
+\item[\ref{wu:discdiv}.] $8^4=4096=256\cdot16$; $12^4=20736=144\cdot144$.
+\item[\ref{wu:discchange}.] $8$ (transition matrix from $(1,\sqrt2)$ has determinant $-1$);
+$4\cdot8=32$; $0$ (dependent).
+\item[\ref{wu:stick}.] Possible ($\equiv0,1\bmod4$): $-23,8,-3,-31,49,-4$. Impossible:
+$6,7,10$.
+\end{itemize}
+\item[Section 5]
+\begin{itemize}
+\item[\ref{wu:thm9}.] $d=20$; $\frac{1+\sqrt5}2=\frac{10+10\sqrt5}{20}$, and $20\mid100$.
+\item[\ref{wu:lemma2}.] $(1-i)(1+i)=2$. $m=8$: $f=x^4+1$, $f(1)=2$. $m=9$: $f=x^6+x^3+1$,
+$f(1)=3$.
+\item[\ref{wu:disclist}.] $-4,8,12,5,-20,24,-7,13,-15,21$.
+\item[\ref{wu:index}.] Index $2$: $20=2^2\cdot5$. Index $3$: $\disc(1,3\sqrt2)=72=3^2\cdot8$.
+\item[\ref{wu:sqfreedisc}.] $-23$, yes. $-31$, yes. $-108=-2^2\cdot3^3$, no conclusion (true by
+Claim~7.A). $81$, no conclusion (true by Claim~6.D: the roots are $2\cos(2\pi k/9)$).
+\item[\ref{wu:intbasis}.] $5-3\cdot\frac{1+\sqrt{13}}2$; $1-4\omega$.
+\end{itemize}
+\item[Section 6]
+\begin{itemize}
+\item[\ref{wu:comp1}.] $[KL:\Q]=4$ and $\gcd(5,-3)=1$. Basis
+$1,\phi,\omega,\phi\omega$ with $\phi=\frac{1+\sqrt5}2$, $\omega=\frac{-1+\sqrt{-3}}2$.
+$\disc T=5^2(-3)^2=225$.
+\item[\ref{wu:comp2}.] $d=\gcd(8,12)=4$; $T\subset\frac14\Z[\sqrt2,\sqrt3]$.
+$\bigl(\frac{\sqrt2+\sqrt6}2\bigr)^2=2+\sqrt3$, so it is a root of $x^4-4x^2+1$. $RS$ is the
+$\Z$-span of $1,\sqrt2,\sqrt3,\sqrt6$.
+\item[\ref{wu:crt}.] $\omega_1=\omega^5$, $\omega_2=\omega^3$. $5r+3s\equiv1\pmod{15}$:
+$r=2$, $s=-3$ (or $r=-1$, $s=2$).
+\item[\ref{wu:disccomp}.] $(-4)^2(-3)^2=144$; $(-3)^4\cdot125^2=1265625$;
+$(-4)^4\cdot125^2=4000000$.
+\item[\ref{wu:biquad}.] $\Q[\sqrt2,\sqrt3]$: $(m,n,k)=(3,2,6)$, first case, basis
+$1,\sqrt3,\sqrt2,\frac{\sqrt2+\sqrt6}2$, $\disc=64\cdot36=2304$. $\Q[i,\sqrt5]$:
+$(5,-1,-5)$, second case, $1,\frac{1+\sqrt5}2,i,\frac{i+\sqrt{-5}}2$, $\disc=16\cdot25=400$.
+$\Q[\sqrt5,\sqrt{13}]$: $(5,13,65)$, third case,
+$1,\frac{1+\sqrt5}2,\frac{1+\sqrt{13}}2,\frac{1+\sqrt5}2\cdot\frac{1+\sqrt{65}}2$,
+$\disc=4225$. $\Q[\sqrt{-3},\sqrt5]$: $(-3,5,-15)$, third case, $\disc=225$ (as in
+\ref{wu:comp1}).
+\end{itemize}
+\item[Section 7]
+\begin{itemize}
+\item[\ref{wu:thm13quad}.] $\sqrt5$: $d_1=2$, $f_1=x+1$, $20=2^2\cdot5$. $\sqrt{12}$: $d_1=2$,
+$f_1=x$, $48=2^2\cdot12$. $\sqrt{20}$: $d_1=4$, $f_1=x+2$, $80=4^2\cdot5$. $\sqrt2$: $d_1=1$,
+$f_1=x$, $8=8$. (The $f_1$ are not unique: Book Ex.~39.)
+\item[\ref{wu:purecubic}.] With $(d_1,d_2)$ and $\disc(R)$:
+$m=2$: $1,\alpha,\alpha^2$; $(1,1)$; $-108$.
+$m=3$: $1,\alpha,\alpha^2$; $(1,1)$; $-243$.
+$m=10$: $1,\alpha,\frac{\alpha^2+\alpha+1}3$; $(1,3)$; $-300$.
+$m=12=3\cdot2^2$: $1,\alpha,\frac{\alpha^2}2$; $(1,2)$; $-972$.
+$m=17$: $1,\alpha,\frac{\alpha^2-\alpha+1}3$; $(1,3)$; $-867$.
+$m=28=7\cdot2^2$: $1,\alpha,\frac{\alpha^2+4\alpha+4}6$; $(1,6)$; $-588$.
+\item[\ref{wu:cubiccheck}.] By Book Ex.~41(d) with $m=10$, $(\alpha-1)^2/3$ is a root of
+$x^3-x^2+7x-3$, so it and $\beta$ are algebraic integers.
+\end{itemize}
+\item[Section 8]
+\begin{itemize}
+\item[\ref{wu:trinomial}.] $x^n+ax+b$: $a^2-4b$; $-(27b^2+4a^3)$; $256b^3-27a^4$.
+$x^n+ax^{n-1}+b$: $a^2-4b$; $-b(27b+4a^3)$; $b^2(256b-27a^4)$.
+\item[\ref{wu:quintic}.] $-256+3125=2869=19\cdot151$;
+$5^3(256\cdot(-32)+3125\cdot5)=125\cdot7433=929125$.
+\item[\ref{wu:normlinear}.] $-f(2)=-5$; $-f(-1)=1$; $-8f(\frac12)=11$.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 2 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions'': unique factorization in $(\Zmod p)[x]$
+(Appendix~A); every number field is $\Q[\alpha]$, the count and extension of embeddings, normal
+extensions, the Galois correspondence, the description of the composite $KL$ (Appendix~B).
+\item Irreducibility tests by reduction mod $p$, used in Book Ex.~43, 44, 47 (Appendix~C).
+\item Unique factorization of ideals in every number ring, promised on p.~10 (Chapter~3).
+\item The quadratic reciprocity law from $\Q[\sqrt{\pm p}]\subset\Q[e^{2\pi i/p}]$, p.~14
+(Chapter~4).
+\item Kronecker--Weber: every abelian extension of $\Q$ is contained in a cyclotomic field,
+Book Ex.~8(c) (Chapter~4 exercises); class field theory (Chapter~8).
+\item All units of $\Z[\sqrt2]$ are $\pm(1+\sqrt2)^k$, $k\in\Z$, Book Ex.~14 (Chapter~5).
+\item $d_3=d_4=1$ in Book Ex.~43(c) and 44(c) (Chapter~3, Ex.~28(d)); the factorization
+$f'(x)=(x-r)g(x)$ over $\Z$ in Book Ex.~46(a) (Chapter~3, Ex.~8(c)).
+\item The structure theorem for finite abelian groups, Book Ex.~27(b) (not proved in the book).
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:quadfields}(c),(d) & 1 & Claim 1.A (quadratic fields) \\
+\ref{gap:zsqrt3} & 2 & Claim 1.A ($\Z[\sqrt{-3}]$) \\
+\ref{gap:quadint} & 3 & Corollary 2 to Theorem 1 \\
+\ref{gap:ring}(c) & 4 & roots of monic polynomials over $\A$ \\
+\ref{gap:frobpoly}(a),(b) & 5, 6 & Theorem 3 \\
+\ref{gap:galois}(b) & 7 & Corollary 2 to Theorem 3 \\
+\ref{gap:quadsub} & 8 & Claim 2.B (quadratic subfields) \\
+\ref{gap:roots}(b),(c) & 9, 10 & Corollary 3 to Theorem 3 \\
+\ref{gap:kronecker} & 11 & Claim 2.C (Kronecker) \\
+\ref{gap:kummerunits} & 12 & Claim 2.C (Kummer's lemma) \\
+\ref{gap:units}(c),(d) & 13, 14 & Claim 3.B (units) \\
+\ref{gap:irred}(c),(d) & 15 & Claim 3.B ($\Z[\sqrt{-5}]$) \\
+\ref{gap:fourthroot} & 16 & Claim 3.B ($\sqrt3\notin\Q[\sqrt[4]2]$) \\
+\ref{gap:rel}(d) & 17 & trace and norm as trace and determinant \\
+\ref{gap:trans}(b) & 18 & Theorem 5 \\
+\ref{gap:vander} & 19 & Theorem 8 (Vandermonde) \\
+\ref{gap:thm8}(c) & 20 & Theorem 8 \\
+\ref{gap:nonmin} & 21 & $\disc(\alpha)\mid\N(f'(\alpha))$ \\
+\ref{gap:stick} & 22 & Claim 4.C (Stickelberger) \\
+\ref{gap:reldisc}(a),(b); \ref{gap:disccomp}(a) & 23 & relative discriminant; Claim 6.A \\
+\ref{gap:free}(b) & 24 & Fact 5.A \\
+\ref{gap:denoms}(a),(b) & 25 & Claim 5.B \\
+\ref{gap:thm11}(c) & 26 & Theorem 11, Lemma 1 \\
+\ref{gap:index} & 27 & Claim 5.D \\
+\ref{gap:cubic} & 28 & cubics $x^3+ax+b$ \\
+\ref{gap:biquad1} & 29 & Claim 6.C \\
+\ref{gap:nopower} & 30 & Claim 6.B \\
+\ref{gap:necessary}(a),(b) & 31, 32 & Claim 6.B \\
+\ref{gap:discp}(b) & 33 & Claim 4.A ($\N(\omega)=1$) \\
+\ref{gap:cycunits} & 34 & Theorem 10 (cyclotomic units) \\
+\ref{gap:realsub} & 35 & Claim 6.D \\
+\ref{gap:thm13}(b) & 36 & Theorem 13 \\
+\ref{gap:thm13}(e) & 37 & Theorem 13 \\
+\ref{gap:dunique}(a),(b) & 38 & Theorem 13 (uniqueness) \\
+\ref{gap:dunique}(c) & 39 & Theorem 13 \\
+\ref{gap:dindex} & 40 & index of $\Z[\alpha]$ \\
+\ref{gap:purecubic} & 41 & Claim 7.A \\
+\ref{gap:biquad2} & 42 & Claim 6.C \\
+\ref{gap:q43}, \ref{gap:q44} & 43, 44 & Claim 8.A, Theorem 13 \\
+\ref{gap:q45} & 45 & Claim 8.A \\
+\ref{gap:q46}, \ref{gap:q47}, \ref{gap:q48} & 46, 47, 48 & Claim 8.B \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text calls clear, easy or obvious, marks ``(why?)'', asks
+the reader to verify, or omits. The parts marked \emph{(beyond the book)} go beyond Marcus:
+\ref{gap:zsqrt3}(f), \ref{gap:gauss}(f), \ref{gap:thm2}(d), \ref{gap:frobpoly}(c),
+\ref{gap:thm3}(e), \ref{gap:kronecker}(d), \ref{gap:rel}(e), \ref{gap:thm7}(d),
+\ref{gap:denoms}(d), \ref{gap:lemmas}(d), \ref{gap:cycunits}(c), \ref{gap:index}(f),
+\ref{gap:disccomp}(b), \ref{gap:necessary}(c), \ref{gap:realsub}(h).
+
+\end{document}
