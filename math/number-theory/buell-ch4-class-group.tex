@@ -1,0 +1,1232 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\legendre}[2]{\Bigl(\frac{#1}{#2}\Bigr)}
+\newcommand{\tlegendre}[2]{\bigl(\tfrac{#1}{#2}\bigr)}
+\newcommand{\SL}{\mathrm{SL}_2(\Z)}
+\newcommand{\GL}{\mathrm{GL}_2(\Z)}
+\newcommand{\mat}[4]{\begin{pmatrix}#1&#2\\#3&#4\end{pmatrix}}
+\newcommand{\rD}{\sqrt{\Delta}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Nm}{\operatorname{N}}
+\newcommand{\smat}[4]{\bigl(\begin{smallmatrix}#1&#2\\#3&#4\end{smallmatrix}\bigr)}
+\newcommand{\G}{G(\Delta)}
+\newcommand{\pmo}{\{\pm1\}}
+
+% Results carry descriptive titles, not the book's numbers (see "How to use this document").
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Proof, step by step.}\ }{\par\smallskip}
+
+\title{Buell, \emph{Binary Quadratic Forms: Classical Theory and Modern Computations}, Chapter 4\\[2pt]
+\large The Class Group: Representation and Genera; Composition; Generic Characters Revisited;
+Representation of Integers\\[2pt]
+\normalsize Definitions and results in the chapter's order, with warm-up drills and exercises that complete the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+This guide covers the material of Buell's Chapter~4: \S4.1 (representation and genera), \S4.2
+(composition algorithms), \S4.3 (generic characters revisited) and \S4.4 (representation of
+integers). Sections~1--4 here go with \S\S4.1--4.4. It continues the guides for Chapters~1--2
+(\texttt{buell-ch1-2-forms-reduction.pdf}) and Chapter~3 (\texttt{buell-ch3-indefinite-forms.pdf}),
+cited below as ``Ch.~1--2 guide'' and ``Ch.~3 guide''.
+
+\textbf{Like those guides, it was written without access to the text of the book}, only its table
+of contents. It does \emph{not} carry Buell's theorem and equation numbers, his wording, or page
+references, and the proof outlines are standard arguments rather than transcriptions of his. Every
+result has a descriptive title instead. The conventions are listed below so that you can spot any
+difference from your copy; the last section says what to check.
+
+After each result comes a proof outline. Every step that needs work is marked \gapref{gap:values}
+and points to a numbered exercise. Doing all exercises of a section gives complete proofs of its
+results, with three exceptions, each stated again where it occurs:
+\begin{itemize}
+\item the composition formula of Section~\ref{sec:comp} is proved only for united forms (the case
+$n=1$); the case $n>1$ is easiest with ideals (Chapter~6);
+\item the theorem on the number of genera in Section~\ref{sec:char} quotes Dirichlet's theorem on
+primes in arithmetic progressions for one inequality;
+\item the count of ambiguous classes in Section~\ref{sec:char} is proved for $\Delta<0$ only. So
+the theorem that the principal genus consists of the squares is proved in full for $\Delta<0$, and
+for $\Delta>0$ up to that count.
+\end{itemize}
+Each section opens with \emph{warm-ups}, with answers at the end. Numerical \emph{Check} values were
+computed by machine. The statements of Sections~\ref{sec:genera}--\ref{sec:char} (the table of
+characters, the composition formula for every $n$, the group axioms, the number of genera, the
+number of ambiguous classes, principal genus $=$ squares) were also verified by machine for every
+discriminant $-1500\le\Delta<0$ and every nonsquare discriminant $0<\Delta<1200$, and the counting
+formulas of Section~\ref{sec:count} for $-300\le\Delta<0$ and $n<80$.
+
+\subsection*{Notation and conventions}
+\begin{itemize}
+\item As in the earlier guides: $f=(a,b,c)$ is $ax^2+bxy+cy^2$, $\Delta=b^2-4ac$, a matrix
+$T=\smat\alpha\beta\gamma\delta$ acts by $(fT)(x,y)=f(\alpha x+\beta y,\gamma x+\delta y)$,
+$f\sim g$ means $g=fT$ with $T\in\SL$, $S=\smat0{-1}10$, $T_k=\smat1k01$, and the \emph{opposite}
+of $(a,b,c)$ is $(a,-b,c)$.
+\item Throughout, $\Delta$ is a discriminant that is \emph{not a square}, and all forms are
+\emph{primitive}; for $\Delta<0$ they are positive definite. $\G$ is the set of classes of such
+forms, $[f]$ is the class of $f$, and $h(\Delta)=\#\G$.
+\item $\rD$ is the positive square root if $\Delta>0$ and $i\sqrt{|\Delta|}$ if $\Delta<0$. For
+$\xi=x+y\rD$ with $x,y\in\Q$: $\xi'=x-y\rD$ and $\Nm(\xi)=\xi\xi'=x^2-\Delta y^2$.
+\item $w$ is the number of automorphs of a form of discriminant $\Delta<0$: $w=6,4,2$ for
+$\Delta=-3$, $\Delta=-4$, $\Delta<-4$.
+\item For odd $n$: $\delta(n)=(-1)^{(n-1)/2}$ and $\varepsilon(n)=(-1)^{(n^2-1)/8}$. So
+$\delta(n)=1$ iff $n\equiv1\pmod4$, and $\varepsilon(n)=1$ iff $n\equiv\pm1\pmod8$. Both are
+multiplicative and make sense for negative $n$.
+\item $\tlegendre np$ is the Legendre symbol, $\tlegendre mn$ for odd $n>0$ the Jacobi symbol.
+\end{itemize}
+
+\subsection*{Standing assumptions}
+\begin{itemize}
+\item Ch.~1--2 guide: $f$ properly represents $n$ iff $f\sim(n,b,c)$; an odd prime $p\nmid\Delta$ is
+represented by some form of discriminant $\Delta$ iff $\tlegendre\Delta p=1$; reduction and the
+class number for $\Delta<0$; the number $w$ of automorphs.
+\item Ch.~3 guide: for $\Delta>0$ the classes are the cycles of reduced forms; automorphs and
+$t^2-\Delta u^2=\pm4$.
+\item Quadratic reciprocity for the Jacobi symbol with its two supplements
+(Nathanson Ch.~3), and the Chinese remainder theorem.
+\item Finite abelian groups: for such a group $G$, with $G^2=\{x^2\}$ and $G[2]=\{x:x^2=1\}$, the
+map $x\mapsto x^2$ gives $[G:G^2]=\#G[2]$.
+\item Dirichlet's theorem: if $\gcd(r,m)=1$ there are infinitely many primes $q\equiv r\pmod m$.
+It is used once, in Section~\ref{sec:char}.
+\end{itemize}
+
+\tableofcontents
+
+%======================================================================
+\section{Representation and genera (\S4.1)}\label{sec:genera}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:symbols}
+Compute $\delta(n)$, $\varepsilon(n)$ and $\tlegendre n5$ for $n=3,7,9,11,-3$.
+\end{warmup}
+\begin{warmup}\label{wu:assigned}
+After reading the definition of the assigned characters, list them for
+$\Delta=-15,-20,-23,-24,-32,-56,-84$ and for $\Delta=12,40,60$.
+\end{warmup}
+\begin{warmup}\label{wu:values}
+List the integers below $50$ that are coprime to $10$ and represented by $(1,0,5)$; the same for
+$(2,2,3)$. Reduce both lists modulo $20$.
+\end{warmup}
+\begin{warmup}\label{wu:psi}
+For each reduced form of discriminant $-56$, namely $(1,0,14)$, $(2,0,7)$, $(3,2,5)$, $(3,-2,5)$,
+find a represented integer coprime to $14$ and compute $\tlegendre n7$ and $\varepsilon(n)$ for it.
+\end{warmup}
+\begin{warmup}\label{wu:identity}
+For $f=(2,1,3)$, $(x,y)=(1,0)$ and $(z,w)=(0,1)$ compute $X=2axz+b(xw+yz)+2cyw$ and $Y=xw-yz$, and
+check $4f(x,y)f(z,w)=X^2-\Delta Y^2$.
+\end{warmup}
+\end{warmups}
+
+\subsection{Two values of one form}
+
+Exercise~1.4(g) of the Ch.~1--2 guide found that $x^2+5y^2$ takes only the classes $1,9$ modulo $20$
+among the integers coprime to $20$, and $2x^2+2xy+3y^2$ only the classes $3,7$. The reason is an
+identity for the product of two values of the same form.
+
+\begin{result}{Lemma (product of two values)}
+For $f=(a,b,c)$ of discriminant $\Delta$ and integers $x,y,z,w$,
+\[
+4f(x,y)f(z,w)=X^2-\Delta Y^2,\qquad X=2axz+b(xw+yz)+2cyw,\quad Y=xw-yz .\tag{$\dagger$}
+\]
+If $\Delta=4m$ then $X=2X'$ is even and $f(x,y)f(z,w)=X'^2-mY^2$.
+\end{result}
+
+\begin{result}{Lemma (values coprime to a given integer)}
+Let $f$ be primitive and $M\ne0$. Then $f$ properly represents an integer coprime to $M$. So every
+class contains a form $(a,b,c)$ with $\gcd(a,M)=1$.
+\end{result}
+
+\begin{outline}
+For a prime $p\mid M$ one of $f(1,0)=a$, $f(0,1)=c$, $f(1,1)=a+b+c$ is not divisible by $p$. Choose
+such a point modulo each $p\mid M$ and combine them by the Chinese remainder theorem; then remove a
+common factor of $x$ and $y$ \gapref{gap:values}. The second sentence is the lemma on proper
+representation.
+\end{outline}
+
+\begin{gap}[Values]\label{gap:values}
+\begin{enumerate}[(a)]
+\item Verify $(\dagger)$. \emph{Hint:} with $M_f=\smat a{b/2}{b/2}c$, $v=\binom xy$ and
+$u=\binom zw$, the right side is $4(v^{\mathsf t}M_fu)^2+4\det(M_f)\det(v\ u)^2$.
+\item Complete the proof of the second lemma. If $f(x,y)=n$ is coprime to $M$ and
+$g=\gcd(x,y)$, why is $n/g^2$ coprime to $M$ and properly represented?
+\item For $f=(6,10,15)$ find a properly represented integer coprime to $30$.
+\emph{Check:} $f(1,1)=31$.
+\end{enumerate}
+\end{gap}
+
+\subsection{The assigned characters}
+
+\begin{defn}{Definition (assigned characters of a discriminant)}
+The \emph{assigned characters} of $\Delta$ are the following functions on the integers coprime to
+$2\Delta$, with values in $\pmo$:
+\begin{itemize}
+\item $\chi_p(n)=\tlegendre np$ for every odd prime $p\mid\Delta$;
+\item if $\Delta=4m$, in addition the characters in this table:
+\begin{center}
+\begin{tabular}{l|cccccc}
+$m$ & $\equiv1\ (4)$ & $\equiv3\ (4)$ & $\equiv2\ (8)$ & $\equiv6\ (8)$ & $\equiv4\ (8)$ & $\equiv0\ (8)$\\ \hline
+characters & none & $\delta$ & $\varepsilon$ & $\delta\varepsilon$ & $\delta$ & $\delta$ and $\varepsilon$
+\end{tabular}
+\end{center}
+\end{itemize}
+Their number is denoted $\mu$, and they are written $\chi_1,\dots,\chi_\mu$ in a fixed order.
+\end{defn}
+
+Each assigned character depends only on $n$ modulo $|\Delta|$: $\chi_p$ on $n$ modulo $p$,
+$\delta$ on $n$ modulo $4$, $\varepsilon$ and $\delta\varepsilon$ on $n$ modulo $8$, and the table
+assigns $\varepsilon$ or $\delta\varepsilon$ only when $8\mid\Delta$.
+
+\begin{result}{Theorem (the characters are constant on a form)}
+Let $f$ be a form of discriminant $\Delta$, and let $n,n'$ be integers represented by $f$ and
+coprime to $2\Delta$. Then $\chi(n)=\chi(n')$ for every assigned character $\chi$ of $\Delta$.
+\end{result}
+
+\begin{outline}
+By $(\dagger)$, $4nn'=X^2-\Delta Y^2$. For an odd prime $p\mid\Delta$ this gives $4nn'\equiv X^2
+\pmod p$ with $p\nmid nn'$, so $\chi_p(nn')=1$. If $\Delta=4m$ then $nn'=X'^2-mY^2$ is odd, and
+reading this modulo $4$ or $8$ in the six cases of the table gives $\delta(nn')=1$,
+$\varepsilon(nn')=1$ or $\delta\varepsilon(nn')=1$ as assigned \gapref{gap:const}.
+\end{outline}
+
+\begin{gap}[The characters are constant]\label{gap:const}
+\begin{enumerate}[(a)]
+\item Write out the case of $\chi_p$.
+\item $m\equiv3\pmod4$: show $nn'\equiv X'^2+Y^2\pmod4$ and that exactly one of $X',Y$ is odd.
+\item $m\equiv2\pmod8$: show that $X'$ is odd and $nn'\equiv1-2Y^2\pmod8$, so $nn'\equiv\pm1$.
+Do $m\equiv6$, $m\equiv4$ and $m\equiv0\pmod8$ in the same way. \emph{Check:} the possible residues
+of $nn'$ modulo $8$ are $\{1,7\}$, $\{1,3\}$, $\{1,5\}$, $\{1\}$.
+\item $m\equiv1\pmod4$: show that nothing can be assigned. The form $(1,0,-m)$ represents
+$1$, $4-m$ and $1-4m$, all coprime to $2\Delta$. Show $\delta(4-m)=-1$ and
+$1-4m\equiv5\pmod8$, so none of $\delta$, $\varepsilon$, $\delta\varepsilon$ is constant.
+\item In the same way show that for $m\equiv3\pmod4$ neither $\varepsilon$ nor
+$\delta\varepsilon$ is constant on $(1,0,-m)$ (again $1-4m\equiv5\pmod8$). For odd $\Delta$ none
+of $\delta,\varepsilon,\delta\varepsilon$ is constant on the principal form; try $(1,1,2)$, which
+represents $1,11,23$. (For every discriminant in the range stated at the beginning, the table
+was checked by machine to list all characters of this kind that are constant on every form.)
+\end{enumerate}
+\end{gap}
+
+\subsection{Genera}
+
+\begin{defn}{Definition (generic characters of a class, genus)}
+For a form $f$ of discriminant $\Delta$ choose an integer $n$ represented by $f$ and coprime to
+$2\Delta$, and put
+\[
+\Psi(f)=\bigl(\chi_1(n),\dots,\chi_\mu(n)\bigr)\in\pmo^\mu .
+\]
+By the two lemmas and the theorem this is defined and independent of $n$. Equivalent forms
+represent the same integers, so $\Psi$ is a function on $\G$. Two classes are in the same
+\emph{genus} if they have the same $\Psi$. The genus of the principal form, where
+$\Psi=(1,\dots,1)$, is the \emph{principal genus}.
+\end{defn}
+
+\begin{result}{Proposition (first properties of genera)}
+\begin{enumerate}[(i)]
+\item A class and the class of the opposite forms are in the same genus.
+\item If $n$ is coprime to $2\Delta$, all forms of discriminant $\Delta$ that represent $n$ are
+in one genus, and that genus depends only on $n$ modulo $|\Delta|$.
+\item For $\Delta>0$: $\Psi(\tau f)=\Psi(f)\cdot(\chi_1(-1),\dots,\chi_\mu(-1))$, where
+$\tau f=(-a,b,-c)$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) $(a,-b,c)$ at $(x,-y)$ is $(a,b,c)$ at $(x,y)$. (ii) $\Psi(f)=(\chi_i(n))$ for every such $f$.
+(iii) $(\tau f)(x,y)=-f(x,-y)$, so $\tau f$ represents $-n$ when $f$ represents $n$
+\gapref{gap:genera}.
+\end{outline}
+
+\begin{gap}[Computing genera]\label{gap:genera}
+\begin{enumerate}[(a)]
+\item Write out (i)--(iii).
+\item Compute $\Psi$ for every class of the discriminants below; a value $n$ coprime to $2\Delta$
+is often $a$, $c$ or $a\pm b+c$. \emph{Check:}
+\begin{center}
+\begin{tabular}{r|l|l}
+$\Delta$ & characters & $\Psi$\\ \hline
+$-15$ & $\chi_3,\chi_5$ & $(1,1,4)$: $++$;\quad $(2,1,2)$: $--$\\
+$-20$ & $\chi_5,\delta$ & $(1,0,5)$: $++$;\quad $(2,2,3)$: $--$\\
+$-24$ & $\chi_3,\varepsilon$ & $(1,0,6)$: $++$;\quad $(2,0,3)$: $--$\\
+$-39$ & $\chi_3,\chi_{13}$ & $(1,1,10)$, $(3,3,4)$: $++$;\quad $(2,\pm1,5)$: $--$\\
+$-56$ & $\chi_7,\varepsilon$ & $(1,0,14)$, $(2,0,7)$: $++$;\quad $(3,\pm2,5)$: $--$\\
+$-84$ & $\chi_3,\chi_7,\delta$ & $(1,0,21)$: $+++$;\quad $(2,2,11)$: $-+-$\\
+ & & $(3,0,7)$: $+--$;\quad $(5,4,5)$: $--+$\\
+$-120$ & $\chi_3,\chi_5,\varepsilon$ & $(1,0,30)$: $+++$;\quad $(2,0,15)$: $--+$\\
+ & & $(3,0,10)$: $+--$;\quad $(5,0,6)$: $-+-$\\
+$12$ & $\chi_3,\delta$ & $(1,0,-3)$: $++$;\quad $(-1,0,3)$: $--$\\
+$40$ & $\chi_5,\varepsilon$ & $(1,0,-10)$: $++$;\quad $(2,0,-5)$: $--$\\
+$60$ & $\chi_3,\chi_5,\delta$ & $(1,0,-15)$: $+++$;\quad $(-1,0,15)$: $-+-$\\
+ & & $(2,6,-3)$: $--+$;\quad $(3,6,-2)$: $+--$
+\end{tabular}
+\end{center}
+\item $\Delta=-23$ has $\mu=1$. Show without computing that all three classes have
+$\Psi=(+)$: what does $\tlegendre\Delta p=1$ say about $\tlegendre p{23}$ for a represented prime
+$p$? (Section~\ref{sec:char} turns this into a general relation.)
+\item (A nonfundamental example.) For $\Delta=-72$ the characters are $\chi_3$ and
+$\delta\varepsilon$, and $h=2$ with reduced forms $(1,0,18)$ and $(2,0,9)$. \emph{Check:}
+$\Psi=(+,+)$ and $(-,+)$.
+\item For $\Delta=12$ and $\Delta=60$ check (iii) on the table in (b).
+\end{enumerate}
+\end{gap}
+
+\subsection{Genera and primes}
+
+\begin{result}{Corollary (which genus represents a prime)}
+Let $p$ be an odd prime, $p\nmid\Delta$, with $\tlegendre\Delta p=1$. Then $p$ is represented by a
+class $C$ and by the class of the opposite forms, and by no other class. The genus of $C$ is
+determined by $p$ modulo $|\Delta|$: it is the genus with $\Psi=(\chi_1(p),\dots,\chi_\mu(p))$.
+\end{result}
+
+\begin{outline}
+The first sentence is Exercise~2.5(e) of the Ch.~1--2 guide, whose proof works for both signs of
+$\Delta$. The second is (ii) of the proposition.
+\end{outline}
+
+So congruences modulo $\Delta$ decide which \emph{genus} represents $p$. They decide which
+\emph{class} only when the genus consists of a single class or of a class and its opposite.
+
+\begin{gap}[Primes and genera]\label{gap:primes}
+\begin{enumerate}[(a)]
+\item $\Delta=-20$: recover Exercise~1.4(g) of the Ch.~1--2 guide from the table above.
+\item $\Delta=-84$: each genus is one class. Show that a prime $p\nmid42$ is represented by
+\[
+x^2+21y^2,\quad 2x^2+2xy+11y^2,\quad 3x^2+7y^2,\quad 5x^2+4xy+5y^2
+\]
+iff $p$ modulo $84$ is in $\{1,25,37\}$, $\{11,23,71\}$, $\{19,31,55\}$, $\{5,17,41\}$
+respectively. \emph{Check:} $37,109,193$;\ \ $11,23,71$;\ \ $19,31,103$;\ \ $5,17,41$.
+\item $\Delta=-56$: the principal genus is $\{[(1,0,14)],[(2,0,7)]\}$. Show that a prime
+$p\nmid14$ is represented by one of these two forms iff $p\equiv1,9,15,23,25,39\pmod{56}$, and by
+$3x^2\pm2xy+5y^2$ iff $p\equiv3,5,13,19,27,45\pmod{56}$. Then note $23=3^2+14\cdot1^2$ and
+$79=2\cdot6^2+7\cdot1^2$ although $79\equiv23\pmod{56}$.
+\item $\Delta=-23$: there is one genus with three classes. Which primes below $110$ does each
+class represent? (Exercise~2.5(d) of the Ch.~1--2 guide.)
+\item $\Delta=12$: show that for a prime $p>3$, $x^2-3y^2=p$ is solvable iff $p\equiv1\pmod{12}$,
+and $x^2-3y^2=-p$ iff $p\equiv11\pmod{12}$. \emph{Check:} $13=4^2-3$, $-11=1^2-3\cdot2^2$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Composition (\S4.2)}\label{sec:comp}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:united}
+After reading the definition: which of these pairs are united? $(2,1,3),(2,1,3)$;\ \
+$(2,1,3),(2,-1,3)$;\ \ $(2,2,3),(2,2,3)$;\ \ $(3,2,5),(2,0,7)$;\ \ $(2,1,6),(3,1,4)$.
+\end{warmup}
+\begin{warmup}\label{wu:B}
+Find $B$ with $B\equiv b\pmod{2a}$, $B\equiv b'\pmod{2a'}$ and $B^2\equiv\Delta\pmod{4aa'}$, and
+write down $(aa',B,C)$, for the pairs $(2,1,6),(3,1,4)$;\ \ $(3,2,5),(2,0,7)$;\ \ $(2,1,3),(2,1,3)$.
+\end{warmup}
+\begin{warmup}\label{wu:redcomp}
+Reduce the three forms found in Warm-up~\ref{wu:B}.
+\end{warmup}
+\begin{warmup}\label{wu:bilinear}
+For $f=(2,1,6)$, $f'=(3,1,4)$, $F=(6,1,2)$ and the points $(x,y)=(0,1)$, $(x',y')=(1,0)$ compute
+$X=xx'-Cyy'$ and $Y=axy'+a'x'y+Byy'$, and check $f(x,y)f'(x',y')=F(X,Y)$.
+\end{warmup}
+\begin{warmup}\label{wu:theta}
+Write down $\theta_f=(-b+\rD)/(2a)$ for $f=(2,1,3)$ and for $f=(1,4,-3)$.
+\end{warmup}
+\end{warmups}
+
+\subsection{United forms and Dirichlet's composition}
+
+The lemma $(\dagger)$ multiplies two values of one form. Composition multiplies values of two
+forms: it produces a third form $F$ with $f(x,y)f'(x',y')=F(X,Y)$, where $X$ and $Y$ are bilinear
+in $(x,y)$ and $(x',y')$. Dirichlet's way of doing this needs the two forms to share their middle
+coefficient.
+
+\begin{defn}{Definition (united forms)}
+Forms $f=(a,b,c)$ and $f'=(a',b',c')$ of the same discriminant are \emph{united} if
+\[
+\gcd\bigl(a,\ a',\ \tfrac{b+b'}2\bigr)=1 .
+\]
+(Note $b\equiv b'\equiv\Delta\pmod2$.) In particular forms with $\gcd(a,a')=1$ are united.
+\end{defn}
+
+\begin{result}{Lemma (common middle coefficient)}
+Let $f=(a,b,c)$ and $f'=(a',b',c')$ be united forms of discriminant $\Delta$. There is an integer
+$B$, unique modulo $2aa'$, with
+\[
+B\equiv b\pmod{2a},\qquad B\equiv b'\pmod{2a'},\qquad B^2\equiv\Delta\pmod{4aa'} .
+\]
+If $ta+ua'+v\frac{b+b'}2=1$, then $B=t\,ab'+u\,a'b+v\,\frac{bb'+\Delta}2$ is such an integer.
+\end{result}
+
+\begin{outline}
+Given the first two congruences, $(B-b)(B-b')\equiv0\pmod{4aa'}$, so the third congruence is
+equivalent to $(b+b')B\equiv bb'+\Delta\pmod{4aa'}$. Hence the three conditions are equivalent to
+\[
+a'B\equiv a'b,\qquad aB\equiv ab',\qquad \tfrac{b+b'}2B\equiv\tfrac{bb'+\Delta}2\pmod{2aa'} .
+\]
+This is a system $p_iB\equiv q_i$ with $\gcd(p_1,p_2,p_3)=1$ and
+$p_iq_j\equiv p_jq_i\pmod{2aa'}$; such a system has the unique solution $B\equiv\sum u_iq_i$ where
+$\sum u_ip_i=1$ \gapref{gap:united}.
+\end{outline}
+
+\begin{defn}{Definition (composition of united forms)}
+With $B$ as in the lemma and $C=(B^2-\Delta)/(4aa')$, the forms $f$ and $f'$ are equivalent, by
+moves $T_k$, to
+\[
+(a,\ B,\ a'C)\qquad\text{and}\qquad(a',\ B,\ aC),
+\]
+and their \emph{composite} is the form
+\[
+f\circ f'=(aa',\ B,\ C).
+\]
+Changing $B$ modulo $2aa'$ changes $f\circ f'$ by a move $T_k$.
+\end{defn}
+
+\begin{result}{Proposition (the composite represents the products)}
+$F=(aa',B,C)$ has discriminant $\Delta$ and is primitive, and
+\[
+(ax^2+Bxy+a'Cy^2)(a'x'^2+Bx'y'+aCy'^2)=aa'X^2+BXY+CY^2
+\]
+with
+\[
+X=xx'-Cyy',\qquad Y=a\,xy'+a'\,x'y+B\,yy' .
+\]
+So if $f$ represents $n$ and $f'$ represents $n'$, then $f\circ f'$ represents $nn'$.
+\end{result}
+
+\begin{gap}[United forms]\label{gap:united}
+\begin{enumerate}[(a)]
+\item Prove the statement about systems $p_iB\equiv q_i\pmod N$: uniqueness from $\sum u_ip_i=1$,
+and existence by checking that $B=\sum u_iq_i$ works when $p_iq_j\equiv p_jq_i$.
+\item Verify the three compatibility conditions $p_iq_j\equiv p_jq_i\pmod{2aa'}$ for the system of
+the lemma. One of them is $a'(b^2-\Delta)/2=2aa'c$.
+\item Check that $(a,B,a'C)=fT_k$ with $k=(B-b)/(2a)$.
+\item Verify the identity of the proposition. It is enough to compare the coefficients of
+$x^2x'^2$, $x^2x'y'$, $x^2y'^2$, $xyx'y'$, $xyy'^2$ and $y^2y'^2$, by symmetry.
+\item Show that $F$ is primitive: a prime dividing $aa'$, $B$ and $C$ divides all coefficients of
+$(a,B,a'C)$ or of $(a',B,aC)$.
+\item Compose $(2,1,9)$ with $(3,1,6)$, and $(3,1,6)$ with itself, for $\Delta=-71$.
+\emph{Check:} $(6,1,3)\sim(3,-1,6)$ and $(9,1,2)\sim(2,-1,9)$.
+\item From $3=f(1,0)$ for $f=(3,2,5)$ and $7=g(0,1)$ for $g=(2,0,7)$, $\Delta=-56$, produce a
+representation of $21$ by $f\circ g=(6,8,5)$. \emph{Check:} $(X,Y)=(-2,3)$ after writing
+$f\sim(3,8,10)$, $g\sim(2,8,15)$ and transporting the two points.
+\end{enumerate}
+\end{gap}
+
+\subsection{The class group}
+
+To see that composition is well defined on classes and associative, attach to each form a subgroup
+of the field $\Q(\rD)$.
+
+\begin{defn}{Definition (root and lattice of a form)}
+For $f=(a,b,c)$ put
+\[
+\theta_f=\frac{-b+\rD}{2a},\qquad \Lambda_f=\Z+\Z\theta_f\subset\Q(\rD).
+\]
+For subgroups $\Lambda,\Lambda'$ of $\Q(\rD)$, $\Lambda\Lambda'$ is the subgroup generated by the
+products $\xi\xi'$.
+\end{defn}
+
+The number $\theta_f$ is a root of $f(x,1)$ and determines $f$ among the forms of discriminant
+$\Delta$: its irrational part gives $a$, its rational part gives $b$. For $\Delta>0$ it is the
+first root of the Ch.~3 guide.
+
+\begin{result}{Lemma (equivalence in terms of lattices)}
+Let $f,g$ be forms of discriminant $\Delta$ with first coefficients $a_f,a_g$.
+\begin{enumerate}[(i)]
+\item If $g=fT$ with $T=\smat\alpha\beta\gamma\delta\in\SL$, then
+\[
+\theta_f=\frac{\alpha\theta_g+\beta}{\gamma\theta_g+\delta},\qquad
+\Lambda_g=\mu\Lambda_f\quad\text{with}\quad\mu=\gamma\theta_g+\delta,\qquad \Nm(\mu)=\frac{a_f}{a_g}.
+\]
+\item Conversely, if $\Lambda_g=\mu\Lambda_f$ for some $\mu\in\Q(\rD)$ with
+$\Nm(\mu)\,a_fa_g>0$, then $f\sim g$.
+\end{enumerate}
+So $f\sim g$ iff $\Lambda_g=\mu\Lambda_f$ with $\Nm(\mu)\,a_fa_g>0$. For $\Delta<0$ the sign
+condition always holds.
+\end{result}
+
+\begin{outline}
+(i) $T$ maps the roots of $g(x,1)$ to roots of $f(x,1)$. The images of $\theta_g$ and $\theta_g'$
+differ by
+\[
+\frac{\theta_g-\theta_g'}{\Nm(\gamma\theta_g+\delta)}=\frac{\rD/a_g}{g(\delta,-\gamma)/a_g}
+=\frac{\rD}{a_f},
+\]
+which is $\theta_f-\theta_f'$; so $\theta_g\mapsto\theta_f$. Then
+$\mu\Lambda_f=\Z(\gamma\theta_g+\delta)+\Z(\alpha\theta_g+\beta)=\Lambda_g$ because $\det T=1$.
+(ii) $\mu$ and $\mu\theta_f$ form a basis of $\Lambda_g$, so $\mu\theta_f=p\theta_g+q$ and
+$\mu=r\theta_g+s$ with $\smat pqrs\in\GL$. Comparing $\theta_f-\theta_f'$ with
+$\theta_g-\theta_g'$ as in (i) gives $\det\smat pqrs=\Nm(\mu)a_g/a_f>0$, so the determinant is $1$.
+Put $h=f\smat pqrs$. By (i), $\theta_f=(p\theta_h+q)/(r\theta_h+s)$, hence $\theta_h=\theta_g$ and
+$h=g$ \gapref{gap:lattice}.
+\end{outline}
+
+\begin{result}{Lemma (the lattice of a composite)}
+If $f$ and $f'$ are united, then
+\[
+\Lambda_{f\circ f'}=\Lambda_f\Lambda_{f'},
+\]
+and the first coefficient of $f\circ f'$ is the product of the first coefficients.
+\end{result}
+
+\begin{outline}
+Moves $T_k$ change $\theta$ by an integer, so we may take $f=(a,B,a'C)$ and $f'=(a',B,aC)$, where
+$\gcd(a,a',B)=1$. Put $\vartheta=(-B+\rD)/2$, so $\vartheta^2=-B\vartheta-aa'C$. Then
+$\Lambda_f\Lambda_{f'}$ is generated by
+\[
+1,\quad\frac\vartheta a,\quad\frac\vartheta{a'},\quad\frac{\vartheta^2}{aa'}=-\frac{B\vartheta}{aa'}-C,
+\]
+that is by $1$ and $\frac\vartheta{aa'}\,(a'\Z+a\Z+B\Z)=\frac\vartheta{aa'}\Z$ \gapref{gap:lattice}.
+\end{outline}
+
+\begin{result}{Theorem (the class group)}
+Let $\Delta$ be a nonsquare discriminant.
+\begin{enumerate}[(i)]
+\item Any two classes $C,C'\in\G$ contain united forms $f\in C$, $f'\in C'$.
+\item The class of $f\circ f'$ depends only on $C$ and $C'$. It is written $CC'$.
+\item With this product $\G$ is a finite abelian group of order $h(\Delta)$. The identity is the
+class of the principal form, and the inverse of the class of $(a,b,c)$ is the class of the
+opposite $(a,-b,c)$, which is also the class of $(c,b,a)$.
+\end{enumerate}
+$\G$ is the \emph{class group} of discriminant $\Delta$.
+\end{result}
+
+\begin{outline}
+(i) Take any $f=(a,b,c)\in C$ and, by the lemma on values coprime to $a$, a form $f'\in C'$ with
+$\gcd(a',a)=1$.
+
+(ii) Let also $g\in C$, $g'\in C'$ be united. By the first lemma $\Lambda_g=\mu\Lambda_f$ and
+$\Lambda_{g'}=\mu'\Lambda_{f'}$ with $\Nm(\mu)a_fa_g>0$ and $\Nm(\mu')a_{f'}a_{g'}>0$. By the second
+lemma $\Lambda_{g\circ g'}=\mu\mu'\Lambda_{f\circ f'}$, and
+$\Nm(\mu\mu')\,(a_fa_{f'})(a_ga_{g'})>0$. By the first lemma again, $g\circ g'\sim f\circ f'$.
+
+(iii) Commutativity is visible in the definition. For associativity, forms in $(CC')C''$ and in
+$C(C'C'')$ both have lattice $\nu\,\Lambda_f\Lambda_{f'}\Lambda_{f''}$ for suitable $\nu$, with the
+sign of $\Nm(\nu)$ tied in the same way to the first coefficients; apply the first lemma. Identity:
+$(1,b,ac)$ is in the principal class, is united with $(a,b,c)$, and the composite is $(a,b,c)$.
+Inverse: $(a,b,c)$ and $(c,b,a)$ are united with common $B=b$, and the composite is
+$(ac,b,1)\sim(1,-b,ac)$ \gapref{gap:group}.
+\end{outline}
+
+\begin{gap}[Lattices]\label{gap:lattice}
+\begin{enumerate}[(a)]
+\item Prove (i) of the first lemma. You need
+$\Nm(\gamma\theta+\delta)=g(\delta,-\gamma)/a_g$ for $\theta=\theta_g$, and
+$g(\delta,-\gamma)=a_f$. (For $\Delta>0$ this is Exercise~3.3(a) of the Ch.~3 guide.)
+\item Prove (ii). Why is a M\"obius transformation with determinant $1$ injective on the
+irrational numbers of $\Q(\rD)$, and why does $\theta_h=\theta_g$ force $h=g$?
+\item Check (i) on $f=(2,1,3)$, $T=S$, $g=fS=(3,-1,2)$: compute $\theta_f$, $\theta_g$ and
+$\mu=\theta_g$, and verify $\Nm(\mu)=a_f/a_g=2/3$.
+\item Write out the proof of the second lemma. Where is $\gcd(a,a',B)=1$ used, and why does it
+follow from the forms being united?
+\item For $\Delta>0$, $f=(1,0,-3)$ and $g=(-1,0,3)$ have $\Lambda_f=\Lambda_g$. Why does this not
+contradict the first lemma? (They are inequivalent: Ch.~3 guide, Exercise~1.3(i).)
+\item Show that $\Lambda_f$ and $\Lambda_{\bar f}$, for $\bar f$ the opposite of $f$, are
+conjugate: $\Lambda_{\bar f}=\{\xi':\xi\in\Lambda_f\}$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The group law]\label{gap:group}
+\begin{enumerate}[(a)]
+\item Write out (ii) of the theorem.
+\item Associativity. Given three classes choose $f_1=(a_1,b_1,c_1)$, then $f_2$ with
+$\gcd(a_2,a_1)=1$, then $f_3$ with $\gcd(a_3,a_1a_2)=1$. Show that $f_1\circ f_2$ is united with
+$f_3$ and $f_1$ with $f_2\circ f_3$, and that both $(f_1\circ f_2)\circ f_3$ and
+$f_1\circ(f_2\circ f_3)$ have first coefficient $a_1a_2a_3$ and lattice
+$\Lambda_{f_1}\Lambda_{f_2}\Lambda_{f_3}$. Conclude with the first lemma (take $\mu=1$).
+\item Write out identity and inverse. Why are $(a,b,c)$ and $(c,b,a)$ united, and why is
+$(c,b,a)\sim(a,-b,c)$?
+\item Deduce: a class $C$ satisfies $C^2=1$ iff its forms are equivalent to their opposites. Such
+classes are called \emph{ambiguous}. For $\Delta<0$ they are the classes whose reduced form has
+$b=0$, $b=a$ or $a=c$ (Ch.~1--2 guide, Exercise~2.4(g)); for $\Delta>0$ those whose cycle is stable
+under $\sigma$ (Ch.~3 guide, Exercise~1.3(h)).
+\item For $\Delta>0$: show that the class $J$ of $\tau f_0=(-1,b_0,-c_0)$, where $f_0$ is the
+principal reduced form, satisfies $J^2=1$, and that $[\tau f]=J[f]$ for every $f$. \emph{Hint:}
+for $f=(a,b,c)$ the form $(-1,b,-ac)=\tau(1,b,ac)$ is in $J$ and is united with $f$; their
+composite is $\tau f$. So $J=1$ iff $t^2-\Delta u^2=-4$ is solvable.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+In Chapter~6 the lattice $a\Lambda_f=\Z a+\Z\frac{-b+\rD}2$ becomes an ideal of the ring
+$\Z\bigl[\frac{\Delta+\rD}2\bigr]$, the product of lattices becomes the product of ideals, and the
+lemma on equivalence says that $\G$ is the group of ideal classes in the narrow sense. Gauss's
+original definition of composition (any $F$ with $f\cdot f'=F(X,Y)$ for bilinear $X,Y$ satisfying
+two side conditions) is the subject of Chapter~7.
+\end{remark}
+
+\subsection{The composition algorithm}
+
+Finding united representatives is not needed in practice: one formula covers all pairs of forms.
+
+\begin{result}{Theorem (composition formula)}
+Let $f_1=(a_1,b_1,c_1)$ and $f_2=(a_2,b_2,c_2)$ be primitive forms of discriminant $\Delta$. Put
+$\beta=(b_1+b_2)/2$, and write
+\[
+n=\gcd(a_1,a_2,\beta)=t\,a_1+u\,a_2+v\,\beta .
+\]
+Then
+\[
+a_3=\frac{a_1a_2}{n^2},\qquad
+b_3=\frac{t\,a_1b_2+u\,a_2b_1+v\,(b_1b_2+\Delta)/2}{n},\qquad
+c_3=\frac{b_3^2-\Delta}{4a_3}
+\]
+are integers, and $(a_3,b_3,c_3)$ is a primitive form in the class $[f_1][f_2]$. Here $b_3$ may
+be replaced by any integer congruent to it modulo $2a_3$.
+\end{result}
+
+\begin{outline}
+For $n=1$ the forms are united, $b_3$ is the integer $B$ of the lemma on the common middle
+coefficient, and $(a_3,b_3,c_3)=f_1\circ f_2$. The case $n>1$ is \emph{not proved here}: the
+shortest proof computes the product of the ideals $a_1\Lambda_{f_1}$ and $a_2\Lambda_{f_2}$
+(Chapter~6). It can always be avoided by first replacing $f_2$ by an equivalent form with first
+coefficient coprime to $a_1$ \gapref{gap:formula}.
+\end{outline}
+
+\begin{result}{Corollary (duplication)}
+Let $f=(a,b,c)$ be primitive and $n=\gcd(a,b)=ta+vb$. Then $[f]^2$ contains
+\[
+\Bigl(\frac{a^2}{n^2},\ b-\frac{2acv}{n},\ \ast\Bigr).
+\]
+\end{result}
+
+\noindent\textbf{Computing in the class group.} A class is stored as a reduced form ($\Delta<0$)
+or as one reduced form of its cycle ($\Delta>0$). To multiply: apply the formula, reduce $b_3$
+modulo $2a_3$, and reduce the form. For $\Delta<0$ two classes are equal iff the reduced forms are
+equal; for $\Delta>0$ iff one reduced form occurs in the cycle of the other. The coefficient $a_3$
+can be as large as $|\Delta|$, although reduced forms have coefficients of size
+$\sqrt{|\Delta|}$; Shanks's NUCOMP and NUDUPL variants interleave a partial Euclidean algorithm
+with the composition so that no intermediate number is much larger than $\sqrt{|\Delta|}$.
+
+\begin{gap}[The formula]\label{gap:formula}
+\begin{enumerate}[(a)]
+\item Prove the theorem for $n=1$ from the lemma, and deduce the corollary for $n=1$. For general
+$n$ derive the duplication formula from the theorem by taking $u=0$.
+\item Square $(2,1,3)$, $(2,1,6)$ and $(3,2,5)$ with the duplication formula and reduce.
+\emph{Check:} $(4,5,3)\sim(2,-1,3)$;\ \ $(4,1,3)\sim(3,-1,4)$;\ \ $(9,14,7)\sim(2,0,7)$.
+\item (Cases with $n>1$.) Square $(2,2,3)$, $\Delta=-20$, and compose $(2,2,11)$ with $(6,6,5)$,
+$\Delta=-84$. \emph{Check:} $n=2$ both times; $(1,0,5)$ and $(3,0,7)$.
+\item Confirm the second result of (c) without the case $n>1$: $(6,6,5)\sim(5,4,5)$, which is
+united with $(2,2,11)$. \emph{Check:} $(2,2,11)\circ(5,4,5)=(10,14,7)\sim(3,0,7)$.
+\item Show that a form $(a,b,c)$ with $a\mid b$ (in particular $(a,0,c)$ and $(a,a,c)$) has
+$[f]^2=1$ directly from the corollary.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Class groups]\label{gap:tables}
+\begin{enumerate}[(a)]
+\item $\Delta=-23$: with $C=[(2,1,3)]$ show $C^2=[(2,-1,3)]$ and $C^3=1$.
+\item $\Delta=-47$ and $\Delta=-71$: compute the powers of $C=[(2,1,6)]$ and of $C=[(2,1,9)]$.
+\emph{Check:} $(2,1,6)$, $(3,-1,4)$, $(3,1,4)$, $(2,-1,6)$, $(1,1,12)$;\\
+$(2,1,9)$, $(4,-3,5)$, $(3,1,6)$, $(3,-1,6)$, $(4,3,5)$, $(2,-1,9)$, $(1,1,18)$.
+\item $\Delta=-56$: show that $[(3,2,5)]$ has order $4$ with square $[(2,0,7)]$. $\Delta=-84$:
+show that the group is $\Z/2\times\Z/2$. \emph{Check:} $(2,2,11)\circ(3,0,7)=(6,6,5)\sim(5,4,5)$,
+$(3,0,7)\circ(5,4,5)=(15,24,11)\sim(2,2,11)$.
+\item $\Delta=-95$: $h=8$. Compute the powers of $[(3,1,8)]$. \emph{Check:} $(3,1,8)$, $(4,1,6)$,
+$(2,-1,12)$, $(5,5,6)$, $(2,1,12)$, $(4,-1,6)$, $(3,-1,8)$, $(1,1,24)$.
+\item Find the structure of $\G$ for the discriminants below. \emph{Check} ($C_k$ cyclic of
+order $k$):
+\begin{center}
+\begin{tabular}{r|ccccccccc}
+$\Delta$ & $-39$ & $-55$ & $-87$ & $-104$ & $-119$ & $-120$ & $-199$ & $-231$ & $-260$\\ \hline
+$\G$ & $C_4$ & $C_4$ & $C_6$ & $C_6$ & $C_{10}$ & $C_2^2$ & $C_9$ & $C_2\times C_6$ & $C_2\times C_4$
+\end{tabular}
+\end{center}
+and $C_2\times C_8$, $C_2^3$, $C_2\times C_{10}$ for $\Delta=-399,-420,-455$. Compare with
+Buell's Appendix~1. (All these groups have a cyclic odd part. The first fundamental $\Delta<0$ where that fails
+is $-3299$, with $C_3\times C_9$; $\Delta=-4027$ has $C_3\times C_3$. Among nonfundamental
+discriminants it fails already at $-972$, with $C_3\times C_3$.)
+\item $\Delta=60$: the four cycles are those of $(1,6,-6)$, $(-1,6,6)$, $(2,6,-3)$, $(-2,6,3)$
+(Ch.~3 guide, Exercise~1.3(d)). Show that the group is $C_2\times C_2$ and that
+$[(2,6,-3)]\,[(-1,6,6)]=[(-2,6,3)]$.
+\item $\Delta=136$: $h=4$, with cycles
+\begin{align*}
+&(1,10,-9),\ (-9,8,2),\ (2,8,-9),\ (-9,10,1);\\
+&(-1,10,9),\ (9,8,-2),\ (-2,8,9),\ (9,10,-1);\\
+&(5,6,-5),\ (-5,4,6),\ (6,8,-3),\ (-3,10,3),\ (3,8,-6),\ (-6,4,5);\\
+&(-5,6,5),\ (5,4,-6),\ (-6,8,3),\ (3,10,-3),\ (-3,8,6),\ (6,4,-5).
+\end{align*}
+Show that $A=[(5,6,-5)]$ has order $4$, with $A^2=[(-1,10,9)]$ and $A^3=[(-5,6,5)]$. So the group
+is $C_4$, and the class $J$ of Exercise~\ref{gap:group}(e) is a square.
+\item $\Delta=229$: $h=3$. Show $[(5,13,-3)]^2=[(3,13,-5)]$ and that the cube is the principal
+class, whose cycle is $(1,15,-1),(-1,15,1)$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Generic characters revisited (\S4.3)}\label{sec:char}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:kron}
+After reading the definition of the Kronecker symbol compute
+$\tlegendre{-20}3$, $\tlegendre{-20}{11}$, $\tlegendre{-23}2$, $\tlegendre{-3}2$,
+$\tlegendre{-23}5$, $\tlegendre{12}{11}$.
+\end{warmup}
+\begin{warmup}\label{wu:relation}
+For $\Delta=-84$ the relation of this section is $\chi_3\chi_7\delta=1$. List the sign vectors
+$(\chi_3,\chi_7,\delta)$ that satisfy it and compare with the table of
+Exercise~\ref{gap:genera}(b).
+\end{warmup}
+\begin{warmup}\label{wu:ambforms}
+List the primitive forms $(a,0,c)$ and $(a,a,c)$ with $a>0$ of discriminant $-20$, and of
+discriminant $-84$.
+\end{warmup}
+\begin{warmup}\label{wu:squares}
+From Exercise~\ref{gap:tables}(c),(d): list the squares and the elements of order at most $2$ in
+$G(-56)$, and the squares in $G(-95)$.
+\end{warmup}
+\end{warmups}
+
+\subsection{The characters are homomorphisms}
+
+\begin{result}{Theorem ($\Psi$ is a homomorphism)}
+$\Psi:\G\to\pmo^\mu$ is a homomorphism of groups. Consequently:
+\begin{enumerate}[(i)]
+\item the principal genus $P=\ker\Psi$ is a subgroup, and the genera are its cosets;
+\item every genus contains the same number of classes, namely $h(\Delta)/\#\Psi(\G)$;
+\item $\G^2\subseteq P$: every square is in the principal genus.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+Let $f,f'$ be united forms representing $n,n'$ coprime to $2\Delta$. Then $f\circ f'$ represents
+$nn'$, and each $\chi_i$ is multiplicative, so
+$\Psi(f\circ f')=\Psi(f)\Psi(f')$. The rest is group theory; (iii) because $\pmo^\mu$ has exponent
+$2$ \gapref{gap:hom}.
+\end{outline}
+
+\begin{gap}[Homomorphism]\label{gap:hom}
+\begin{enumerate}[(a)]
+\item Write out the proof.
+\item Check the homomorphism property on the tables for $\Delta=-84$ and $\Delta=60$ of
+Exercise~\ref{gap:genera}(b), using Exercise~\ref{gap:tables}(c),(f).
+\item Show that (iii) says: if $n$ is coprime to $2\Delta$ and represented by a form $g\circ g$,
+then $\chi(n)=1$ for every assigned character.
+\end{enumerate}
+\end{gap}
+
+\subsection{The number of genera}
+
+\begin{defn}{Definition (Kronecker symbol)}
+For a discriminant $\Delta$ and an integer $n>0$, $\tlegendre\Delta n$ is the completely
+multiplicative function of $n$ with $\tlegendre\Delta p$ the Legendre symbol for odd primes $p$
+and
+\[
+\legendre\Delta2=\begin{cases}0&\Delta\text{ even},\\ 1&\Delta\equiv1\pmod8,\\ -1&\Delta\equiv5\pmod8.\end{cases}
+\]
+For odd $n$ it is the Jacobi symbol.
+\end{defn}
+
+\begin{result}{Lemma (the relation between the characters)}
+Write $e_p$ for the exponent of the odd prime $p$ in $\Delta$, and define a character $\kappa$ by
+$\kappa=1$ if $\Delta$ is odd, and
+\[
+\kappa=\delta^{\,j}\varepsilon^{\,k}\qquad\text{if }\Delta=4m,\quad m=2^km',\ m'\text{ odd},\quad
+j=\begin{cases}0&m'\equiv1\pmod4\\1&m'\equiv3\pmod4.\end{cases}
+\]
+Put $\lambda=\kappa\prod_{p}\chi_p^{\,e_p}$, the product over the odd primes $p\mid\Delta$. Then:
+\begin{enumerate}[(i)]
+\item $\lambda$ is a product of assigned characters, and it is not the empty product;
+\item $\lambda(n)=\tlegendre\Delta{|n|}$ for every $n$ coprime to $2\Delta$ if $\Delta>0$, and
+for every such $n>0$ if $\Delta<0$;
+\item $\lambda(n)=1$ for every $n$ coprime to $2\Delta$ that is represented by a form of
+discriminant $\Delta$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(i) Compare $\kappa$ with the table of assigned characters; if all exponents were even and
+$\kappa$ trivial, $\Delta$ would be a square. (ii) For an odd prime $p$ put
+$p^*=(-1)^{(p-1)/2}p$. Reciprocity gives $\tlegendre{p^*}n=\tlegendre np$ for odd $n>0$, and the
+supplements give $\tlegendre{-1}n=\delta(n)$, $\tlegendre2n=\varepsilon(n)$. Now write $\Delta$,
+or $m$, as $\pm2^k\prod(p^*)^{e_p}$ and determine the sign. For $n<0$ and $\Delta>0$ check
+$\lambda(-1)=1$. (iii) If $n=g^2n_1$ with $n_1$ properly represented, then
+$b^2\equiv\Delta\pmod{4|n_1|}$ is solvable, so $\tlegendre\Delta q=1$ for every prime
+$q\mid n_1$ \gapref{gap:relation}.
+\end{outline}
+
+\begin{result}{Theorem (the number of genera)}
+Let $H=\{v\in\pmo^\mu:\lambda(v)=1\}$, where $\lambda$ is read as a product of coordinates. It
+is a subgroup of index $2$, and
+\[
+\Psi(\G)=H .
+\]
+So there are exactly $2^{\mu-1}$ genera, each containing $h(\Delta)/2^{\mu-1}$ classes.
+\end{result}
+
+\begin{outline}
+$\Psi(\G)\subseteq H$ by (iii) of the lemma, and $[\pmo^\mu:H]=2$ by (i). Conversely let $v\in H$.
+The assigned characters are functions of $n$ modulo $p$ for different primes $p$, and modulo $4$
+or $8$, so by the Chinese remainder theorem there is a residue class $r$ modulo $|\Delta|$,
+coprime to $\Delta$, with $\chi_i(r)=v_i$ for all $i$. By Dirichlet's theorem there is an odd
+prime $q\equiv r\pmod{|\Delta|}$. Then $\tlegendre\Delta q=\lambda(q)=\lambda(v)=1$, so $q$ is
+represented by a form $f$ of discriminant $\Delta$, and $\Psi(f)=v$ \gapref{gap:number}.
+\end{outline}
+
+\begin{gap}[The relation]\label{gap:relation}
+\begin{enumerate}[(a)]
+\item Prove (i): go through the six columns of the table of assigned characters.
+\item Prove (ii) for odd $\Delta$: show $\Delta=\prod(p^*)^{e_p}$ exactly, using
+$\Delta\equiv1\pmod4$.
+\item Prove (ii) for $\Delta=4m$ and $n>0$: $\tlegendre\Delta n=\tlegendre mn$ and
+$m'=(-1)^j\prod(p^*)^{e_p}$.
+\item Prove $\lambda(-1)=\sgn\Delta$ in both cases, which finishes (ii).
+\item Prove (iii). Why is $n_1$ coprime to $2\Delta$, and where is that used?
+\item Write down $\lambda$ for $\Delta=-15,-20,-23,-56,-72,-84,-96,-120$ and $12,40,60,136$.
+\emph{Check:} $\chi_3\chi_5$;\ \ $\chi_5\delta$;\ \ $\chi_{23}$;\ \ $\chi_7\varepsilon$;\ \
+$\delta\varepsilon$;\ \ $\chi_3\chi_7\delta$;\ \ $\chi_3\varepsilon$;\ \
+$\chi_3\chi_5\varepsilon$;\ \ $\chi_3\delta$;\ \ $\chi_5\varepsilon$;\ \ $\chi_3\chi_5\delta$;\ \
+$\chi_{17}\varepsilon$.
+\item Check (iii) against every row of the table of Exercise~\ref{gap:genera}(b) and against
+Exercise~\ref{gap:genera}(d).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The number of genera]\label{gap:number}
+\begin{enumerate}[(a)]
+\item Write out the proof. Why is the form $f$ representing $q$ primitive, and why is it positive
+definite when $\Delta<0$?
+\item Why is $r$ in the proof well defined modulo $|\Delta|$? (Which of $4$, $8$ divide $\Delta$
+when $\delta$, $\varepsilon$ or $\delta\varepsilon$ is assigned?)
+\item For the discriminants of the table in Exercise~\ref{gap:genera}(b) the existence part can be
+read off the table, so Dirichlet's theorem is not needed there. Confirm that the number of genera
+is $2^{\mu-1}$ in each row.
+\item Show that $h(\Delta)$ is divisible by $2^{\mu-1}$. \emph{Check:} $h(-420)=8$,
+$h(-1320)=8$, $h(-5460)=16$ with $\mu=4,4,5$.
+\item (Gauss's use of the relation.) Explain why the inclusion $\Psi(\G)\subseteq H$ for all
+$\Delta$ is \emph{equivalent} to quadratic reciprocity with its supplements, given (iii) in the
+form ``a represented prime $q$ has $\tlegendre\Delta q=1$''. Gauss proved that there are at most
+$2^{\mu-1}$ genera by counting ambiguous classes, and obtained his second proof of reciprocity.
+\end{enumerate}
+\end{gap}
+
+\subsection{Ambiguous classes}
+
+Recall that a class $C$ is ambiguous if $C^2=1$, that is if $C$ is the class of its opposites.
+
+\begin{defn}{Definition (ambiguous form)}
+A form $(a,b,c)$ is \emph{ambiguous} if $a\mid b$. Up to moves $T_k$ the ambiguous forms are the
+forms $(a,0,c)$ and $(a,a,c)$.
+\end{defn}
+
+An ambiguous form is equivalent to its opposite by $T_{b/a}$, so its class is ambiguous.
+
+\begin{result}{Theorem (the number of ambiguous classes)}
+The number of ambiguous classes in $\G$ is $2^{\mu-1}$. More precisely:
+\begin{enumerate}[(i)]
+\item the number of primitive forms $(a,0,c)$ and $(a,a,c)$ of discriminant $\Delta$ is $2^\mu$ if
+$\Delta<0$ (with $a>0$), and $2^{\mu+1}$ if $\Delta>0$ (with $a$ of either sign);
+\item every ambiguous class contains exactly two of them if $\Delta<0$, and exactly four if
+$\Delta>0$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+\emph{At least $2^{\mu-1}$.} By the two theorems above,
+$2^{\mu-1}=[\G:P]\le[\G:\G^2]=\#\G[2]$.
+
+\emph{At most $2^{\mu-1}$, for $\Delta<0$.} The reduced form of an ambiguous class is
+$(a,0,c)$, $(a,a,c)$ or $(a,b,a)$, and $(a,b,a)\sim(2a-b,2a-b,a)$; so every ambiguous class
+contains one of the forms in (i). They come in pairs of equivalent forms,
+\[
+(a,0,c)\sim(c,0,a),\qquad (a,a,c)\sim(4c-a,\,4c-a,\,c),
+\]
+and the two forms of a pair are different unless $\Delta=-4$. So each ambiguous class contains
+at least two, and there are at most $2^\mu/2$ ambiguous classes once (i) is proved by counting
+\gapref{gap:amb}.
+
+\emph{For $\Delta>0$} the statements (i) and (ii), and with them the upper bound, are \emph{not
+proved here}; they were checked by machine for all nonsquare $0<\Delta<1200$. The proof studies
+the matrices of determinant $-1$ fixing a form (Exercise~\ref{gap:amb}(g)).
+\end{outline}
+
+\begin{gap}[Counting ambiguous classes]\label{gap:amb}
+\begin{enumerate}[(a)]
+\item Show $(a,b,a)\smat10{-1}1=(2a-b,\,b-2a,\,a)$, and deduce $(a,b,a)\sim(2a-b,2a-b,a)$.
+\item Verify the two pairings: $(a,0,c)S=(c,0,a)$, and
+$(a,a,c)\,S\,T_1\smat1011=(4c-a,4c-a,c)$. When does a pair consist of one form?
+\item Count for odd $\Delta<0$: only $(a,a,c)$ occurs, $a(4c-a)=|\Delta|$, and the form is
+primitive iff $\gcd(a,|\Delta|/a)=1$. Why is $a+|\Delta|/a$ automatically divisible by $4$? Deduce
+that there are $2^\mu$ forms.
+\item Count for $\Delta=-4n$ with $n$ odd. Forms $(a,0,c)$: $ac=n$, $\gcd(a,c)=1$. Forms
+$(a,a,c)$: $a=2a_1$ and $a_1(2c-a_1)=n$; show that $c$ is odd, as primitivity requires, iff
+$n\equiv1\pmod4$. Compare with $\mu$.
+\item Count for $\Delta=-4n$ with $n$ even in the cases $n\equiv2\pmod4$, $n\equiv4\pmod8$,
+$n\equiv0\pmod8$. \emph{Check} of the number of forms: $4,4,4,4,2,4,8$ for
+$\Delta=-24,-40,-56,-32,-16,-64,-96$.
+\item Conclude that there are exactly $2^{\mu-1}$ ambiguous classes for $\Delta<0$, and prove (ii)
+for $\Delta<0$. \emph{Check} for $\Delta=-84$: $(1,0,21),(21,0,1)$;\ \ $(3,0,7),(7,0,3)$;\ \
+$(2,2,11),(42,42,11)$;\ \ $(6,6,5),(14,14,5)$, the last pair in the class of $(5,4,5)$.
+\item ($\star$, $\Delta>0$, a programme rather than an exercise.) An \emph{improper automorph} of
+$f$ is $W\in\GL$ with $\det W=-1$ and $fW=f$. Show: $W^2=I$; $W$ fixes a primitive vector $v$;
+completing $v$ to a basis turns $f$ into an ambiguous form; a class is ambiguous iff its forms
+have improper automorphs; if $W$ is one, the others are $WA$ for the automorphs
+$A=\pm T(t_1,u_1)^k$ of the Ch.~3 guide; and up to conjugation by automorphs there are four of
+them, $\pm W$ and $\pm WT(t_1,u_1)$. \emph{Check} of (i), (ii): for $\Delta=12$ the principal class
+contains $(1,0,-3)$, $(-3,0,1)$, $(-2,-2,1)$, $(6,6,1)$ and the other class their negatives; for
+$\Delta=60$ the principal class contains $(1,0,-15)$, $(-15,0,1)$, $(-6,-6,1)$, $(10,10,1)$ and
+the class of $(2,6,-3)$ contains $(2,2,-7)$, $(-3,0,5)$, $(5,0,-3)$, $(-30,-30,-7)$.
+\end{enumerate}
+\end{gap}
+
+\subsection{The principal genus consists of the squares}
+
+\begin{result}{Theorem (duplication)}
+$P=\G^2$: a class is in the principal genus iff it is a square. In other words a form $f$ has
+$\chi(n)=1$ for all assigned characters and all represented $n$ coprime to $2\Delta$ iff
+$f\sim g\circ g$ for some form $g$.
+\end{result}
+
+\begin{outline}
+$\G^2\subseteq P$, and $[\G:P]=2^{\mu-1}=\#\G[2]=[\G:\G^2]$.
+\end{outline}
+
+\begin{result}{Corollary (the $2$-part of the class group)}
+\begin{enumerate}[(i)]
+\item $\G/\G^2\cong(\Z/2)^{\mu-1}$; the class group is a product of $\mu-1$ cyclic groups of even
+order and a group of odd order.
+\item $h(\Delta)$ is odd iff $\mu=1$.
+\item Each genus is a single class iff every class is ambiguous, iff
+$\G\cong(\Z/2)^{\mu-1}$.
+\end{enumerate}
+\end{result}
+
+\begin{gap}[Duplication and its consequences]\label{gap:dup}
+\begin{enumerate}[(a)]
+\item Write out the proofs of the theorem and of the corollary.
+\item Verify the theorem on examples: $\Delta=-56$, $P=\{1,[(2,0,7)]\}$ and
+$(2,0,7)\sim(3,2,5)\circ(3,2,5)$;\ \ $\Delta=-39$, $(3,3,4)\sim(2,1,5)\circ(2,1,5)$;\ \
+$\Delta=-95$, $P=\{[(1,1,24)],[(4,\pm1,6)],[(5,5,6)]\}$.
+\item List the discriminants with $\mu=1$ from the definition of the assigned characters.
+\emph{Check:} $\Delta=-4,-8,8,-16$, and $\Delta=p^*p^{2j}$ or $4p^*p^{2j}$ for an odd prime $p$,
+$p^*=(-1)^{(p-1)/2}p$ and $j\ge0$. In particular $\Delta=-p$ for a prime $p\equiv3\pmod4$ and
+$\Delta=p$ for a prime $p\equiv1\pmod4$ have odd class number.
+\item Let $p\equiv1\pmod4$ be prime. Deduce from (ii) of the corollary and
+Exercise~\ref{gap:group}(e) that $t^2-pu^2=-4$ is solvable. Compare the Ch.~3 guide,
+Exercise~2.3(e).
+\item Let $\Delta>0$ be divisible by a prime $p\equiv3\pmod4$. Use
+$\Psi(J)=(\chi_i(-1))$ to show $J\ne1$, recovering Exercise~2.3(c) of the Ch.~3 guide. For
+$\Delta=136$ show $\Psi(J)=(+,+)$ although $J\ne1$; by the theorem $J$ must be a square, as
+found in Exercise~\ref{gap:tables}(g).
+\item Show that for $\Delta<0$ the number of ambiguous classes can be read off the reduced forms,
+and check $\#\G[2]=2^{\mu-1}$ on $\Delta=-231$ ($\mu=3$) and $\Delta=-260$ ($\mu=3$).
+\end{enumerate}
+\end{gap}
+
+\subsection{One class per genus}
+
+\begin{result}{Corollary (representation by congruences)}
+Suppose every genus of discriminant $\Delta$ is a single class. Let $f$ be a form and $n$ an
+integer coprime to $2\Delta$ that is represented by some form of discriminant $\Delta$. Then $f$
+represents $n$ iff $\chi_i(n)=\Psi(f)_i$ for all $i$. For a prime $p\nmid2\Delta$:
+\[
+f\text{ represents }p\iff \chi_i(p)=\Psi(f)_i\text{ for all }i ,
+\]
+a condition on $p$ modulo $|\Delta|$.
+\end{result}
+
+\begin{gap}[One class per genus]\label{gap:oneclass}
+\begin{enumerate}[(a)]
+\item Prove the corollary. For the prime case use the relation $\lambda$: why is the condition
+$\tlegendre\Delta p=1$ automatic?
+\item $\Delta=-120$: show that a prime $p\nmid30$ is of the form $x^2+30y^2$ iff
+$p\equiv1,31,49,79\pmod{120}$, and find the classes for $2x^2+15y^2$, $3x^2+10y^2$, $5x^2+6y^2$.
+\emph{Check:} $\{17,23,47,113\}$, $\{13,37,43,67\}$, $\{11,29,59,101\}$.
+\item (Euler's convenient numbers.) The $n\le100$ for which $\Delta=-4n$ has one class per
+genus are
+\[
+1\text{--}10,\ 12,13,15,16,18,21,22,24,25,28,30,33,37,40,42,45,48,57,58,60,70,72,78,85,88,93 .
+\]
+Verify three of them, and show that $n=11,14,17$ fail. There are $65$ such $n$ up to $2000$, the
+largest being $1320,1365,1848$.
+\item For $\Delta=-56$ no condition on $p$ modulo $56$ separates $x^2+14y^2$ from $2x^2+7y^2$
+(Exercise~\ref{gap:primes}(c)). Explain in terms of the theorem on duplication which of the two
+classes is a fourth power.
+\end{enumerate}
+\end{gap}
+
+\begin{remark}
+When a genus contains two classes that are not opposite to each other, no congruence condition
+modulo any integer separates the primes represented by the one from those represented by the
+other. This is a theorem of class field theory and is not part of this chapter.
+\end{remark}
+
+%======================================================================
+\section{Representation of integers (\S4.4)}\label{sec:count}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:roots}
+Find all $b$ modulo $2n$ with $b^2\equiv\Delta\pmod{4n}$ for $(\Delta,n)=(-23,6)$ and
+$(\Delta,n)=(-20,21)$.
+\end{warmup}
+\begin{warmup}\label{wu:divsum}
+Compute $\sum_{d\mid n}\tlegendre\Delta d$ for $(\Delta,n)=(-4,65)$, $(-20,21)$, $(-20,9)$,
+$(-23,6)$.
+\end{warmup}
+\begin{warmup}\label{wu:count}
+List all $(x,y)$ with $x^2+5y^2=21$, and all with $x^2+5y^2=9$.
+\end{warmup}
+\end{warmups}
+
+\subsection{Proper representations and square roots of \texorpdfstring{$\Delta$}{Delta}}
+
+Fix representatives $f_1,\dots,f_h$ of the classes in $\G$, and for $n\ne0$ put
+\[
+N_\Delta(n)=\#\{b\bmod 2|n|:\ b^2\equiv\Delta\pmod{4|n|}\}.
+\]
+
+\begin{result}{Theorem (counting proper representations)}
+Let $n\ne0$ be coprime to $\Delta$, with $n>0$ if $\Delta<0$. To a proper representation
+$f_i(x,z)=n$ attach $b$ modulo $2|n|$, where $f_iT=(n,b,c)$ for a matrix $T\in\SL$ with first
+column $\binom xz$.
+\begin{enumerate}[(i)]
+\item This is well defined, and every $b$ with $b^2\equiv\Delta\pmod{4|n|}$ arises from exactly
+one $i$.
+\item Two proper representations of $n$ by the same $f_i$ give the same $b$ iff one is the image
+of the other under an automorph of $f_i$.
+\end{enumerate}
+Consequently, for $\Delta<0$ the total number of proper representations of $n$ by $f_1,\dots,f_h$
+is $w\,N_\Delta(n)$; for $\Delta>0$ the total number of orbits of proper representations under
+the automorph groups is $N_\Delta(n)$.
+\end{result}
+
+\begin{outline}
+Other completions of the first column are $TT_k$, which changes $b$ by $2nk$. Given $b$, the form
+$(n,b,c)$ with $c=(b^2-\Delta)/(4n)$ is primitive because $\gcd(n,\Delta)=1$, so it is equivalent
+to exactly one $f_i$. If $f_iT=f_iT'$ then $A=T'T^{-1}$ is an automorph and $T'=AT$
+\gapref{gap:roots}.
+\end{outline}
+
+\begin{result}{Lemma (the number of square roots)}
+If $\gcd(n,\Delta)=1$ then
+\[
+N_\Delta(n)=\prod_{p\mid n}\Bigl(1+\legendre\Delta p\Bigr),
+\]
+with the Kronecker symbol for $p=2$.
+\end{result}
+
+\begin{gap}[Square roots of $\Delta$]\label{gap:roots}
+\begin{enumerate}[(a)]
+\item Write out the proof of the theorem. For the last sentence in the case $\Delta<0$: why does
+an automorph $A\ne I$ of a positive definite form fix no nonzero vector?
+\item Prove the lemma for odd $n$: $b\mapsto b\bmod n$ is a bijection from the $b$ modulo $2n$
+with $b^2\equiv\Delta\pmod{4n}$ to the square roots of $\Delta$ modulo $n$; then use the Chinese
+remainder theorem and lifting of square roots modulo prime powers.
+\item Prove the lemma for $n=2^k$, $\Delta$ odd: $b^2\equiv\Delta\pmod{2^{k+2}}$ has $4$ solutions
+modulo $2^{k+2}$ if $\Delta\equiv1\pmod8$ and none if $\Delta\equiv5\pmod8$. Then combine with (b).
+\item Without the hypothesis $\gcd(n,\Delta)=1$ the theorem holds when $f_1,\dots,f_r$ represent
+the classes of \emph{all} forms of discriminant $\Delta$, primitive or not, and each
+representation by $f_i$ is counted with weight $1/w_i$, $w_i$ the number of automorphs of $f_i$.
+Check this for $\Delta=-12$, $n=4$: forms $(1,0,3)$ and $(2,2,2)$.
+\item $\Delta=28$: for $n=2,3,-3,57$ find the $b$ and decide which of the two classes contains
+$(n,b,c)$, using the two cycles
+\begin{gather*}
+(1,4,-3),\ (-3,2,2),\ (2,2,-3),\ (-3,4,1);\\
+(-1,4,3),\ (3,2,-2),\ (-2,2,3),\ (3,4,-1).
+\end{gather*}
+\emph{Check:} $x^2-7y^2=n$ has $1$, $0$, $2$, $4$ orbits of
+proper solutions.
+\end{enumerate}
+\end{gap}
+
+\subsection{The total number of representations}
+
+\begin{result}{Theorem (Dirichlet's count)}
+Let $\Delta<0$ and $n>0$ with $\gcd(n,\Delta)=1$. The total number of representations of $n$,
+proper or not, by the forms $f_1,\dots,f_h$ is
+\[
+R_\Delta(n)=w\sum_{d\mid n}\legendre\Delta d .
+\]
+\end{result}
+
+\begin{outline}
+$f_i(x,y)=n$ with $\gcd(x,y)=g$ is a proper representation of $n/g^2$. So
+$R_\Delta(n)=w\sum_{g^2\mid n}N_\Delta(n/g^2)$. Both sides of the claimed identity
+$\sum_{g^2\mid n}N_\Delta(n/g^2)=\sum_{d\mid n}\tlegendre\Delta d$ are multiplicative in $n$, and
+they agree on prime powers \gapref{gap:dirichlet}.
+\end{outline}
+
+\begin{result}{Corollary (one class, or one class per genus)}
+\begin{enumerate}[(i)]
+\item If $h(\Delta)=1$, the principal form represents $n$ in $w\sum_{d\mid n}\tlegendre\Delta d$
+ways. In particular, for odd $n$,
+\[
+\#\{x^2+y^2=n\}=4\sum_{d\mid n}\delta(d),\qquad
+\#\{x^2+xy+y^2=n\}=6\sum_{d\mid n}\legendre d3\quad(3\nmid n).
+\]
+\item If every genus is a single class and $n$ is coprime to $2\Delta$, then $f$ represents $n$
+in $w\sum_{d\mid n}\tlegendre\Delta d$ ways if $\chi_i(n)=\Psi(f)_i$ for all $i$, and not at all
+otherwise.
+\end{enumerate}
+\end{result}
+
+\begin{gap}[Dirichlet's count]\label{gap:dirichlet}
+\begin{enumerate}[(a)]
+\item Write out the proof. For $n=p^k$ with $\tlegendre\Delta p=1$ both sides are $k+1$; with
+$\tlegendre\Delta p=-1$ they are $1$ or $0$ according to the parity of $k$.
+\item Prove the corollary. For (ii) use (ii) of the proposition on genera.
+\item Count the representations of $5,25,65,325$ as sums of two squares. \emph{Check:}
+$8,12,16,24$.
+\item $\Delta=-20$: count the representations of $9,21,29,49,189,261$ by $x^2+5y^2$.
+\emph{Check:} $6,8,4,6,16,12$; and $2x^2+2xy+3y^2$ represents none of them.
+\item $\Delta=-84$: \emph{Check:} $x^2+21y^2$ represents $25,37,85$ in $6,4,8$ ways and not
+$5$ or $185$; $5x^2+4xy+5y^2$ represents $5$ and $185$ in $4$ and $8$ ways.
+\item $\Delta=-23$, where the count is only for the three forms together. \emph{Check:}
+$R(2)=R(3)=R(13)=4$, split as $0+2+2$ over $(1,1,6),(2,1,3),(2,-1,3)$;\ \ $R(59)=4$, split as
+$4+0+0$;\ \ $R(6)=8$, split as $4+2+2$;\ \ $R(78)=16$, split as $4+6+6$.
+\end{enumerate}
+\end{gap}
+
+\subsection{Which classes represent \texorpdfstring{$n$}{n}}
+
+Composition explains how the total count splits among the classes.
+
+\begin{result}{Proposition (the classes representing a product of primes)}
+Let $p_1,\dots,p_k$ be distinct primes not dividing $\Delta$ with $\tlegendre\Delta{p_j}=1$, and
+let $C_j$ be the class of a form $(p_j,b_j,c_j)$. Put $n=p_1\cdots p_k$. Then the $2^k$ forms
+$(n,b,c)$, $b$ modulo $2n$, lie in the classes
+\[
+C_1^{\pm1}C_2^{\pm1}\cdots C_k^{\pm1},
+\]
+one for each choice of signs. So for $\Delta<0$ the number of proper representations of $n$ by a
+form of class $C$ is $w$ times the number of sign choices with product $C$.
+\end{result}
+
+\begin{outline}
+$b\equiv\pm b_j\pmod{2p_j}$ for each $j$, and $(p_j,-b_j,c_j)$ is in $C_j^{-1}$. The forms
+$(p_j,b,\ast)$ are pairwise united with common middle coefficient $b$, and their composite is
+$(n,b,c)$ \gapref{gap:classes}.
+\end{outline}
+
+\begin{gap}[Classes and factorizations]\label{gap:classes}
+\begin{enumerate}[(a)]
+\item Write out the proof, composing one prime at a time.
+\item $\Delta=-23$, $C=[(2,1,3)]$. Show that $2$, $3$ and $13$ are represented by $C$ and
+$C^{-1}$, and deduce the splittings $4+2+2$ and $4+6+6$ of Exercise~\ref{gap:dirichlet}(f) for
+$n=6$ and $n=78$ from the exponent sums $\pm1\pm1$ and $\pm1\pm1\pm1$ modulo $3$.
+\item $\Delta=-56$: $3$ and $5$ are represented by $A=[(3,2,5)]$ and $A^{-1}$, a class of order
+$4$. Which classes represent $15$, and how often? \emph{Check:} $(1,0,14)$ and $(2,0,7)$, four
+times each; $15=1+14=2\cdot2^2+7$.
+\item Show that a prime power $p^k$, $p\nmid\Delta$, $\tlegendre\Delta p=1$, is properly
+represented exactly by the classes $C_p^{\,k}$ and $C_p^{-k}$. Deduce: if $p$ is represented by a
+class of order $r$, then $p^r$ is properly represented by the principal form. \emph{Check:}
+$\Delta=-23$: $2^3=1+1+6$;\ \ $\Delta=-47$: $2^5=x^2+xy+12y^2$ at $(4,1)$.
+\item (The other direction, used in Chapter~10.) An ambiguous form $(a,0,c)$ or $(a,a,c)$ of
+discriminant $\Delta$ gives a factorization of $\Delta$: $\Delta=-4ac$ or $\Delta=a(a-4c)$. Which
+factorizations of $84$ come from the forms of Exercise~\ref{gap:amb}(f)?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+\begin{description}[leftmargin=1.5em,font=\normalfont\bfseries]
+\item[\ref{wu:symbols}] $\delta$: $-1,-1,1,-1,1$.\quad $\varepsilon$: $-1,1,1,-1,-1$.\quad
+$\tlegendre n5$: $-1,-1,1,1,-1$.
+\item[\ref{wu:assigned}] $-15$: $\chi_3,\chi_5$.\quad $-20$: $\chi_5,\delta$ ($m=-5\equiv3$).\quad
+$-23$: $\chi_{23}$.\quad $-24$: $\chi_3,\varepsilon$ ($m=-6\equiv2\bmod8$).\quad
+$-32$: $\delta,\varepsilon$.\quad $-56$: $\chi_7,\varepsilon$ ($m=-14\equiv2$).\quad
+$-84$: $\chi_3,\chi_7,\delta$.\quad $12$: $\chi_3,\delta$.\quad $40$: $\chi_5,\varepsilon$.\quad
+$60$: $\chi_3,\chi_5,\delta$.
+\item[\ref{wu:values}] $(1,0,5)$: $1,9,21,29,41,49$, which are $1,9,1,9,1,9$ modulo $20$.\quad
+$(2,2,3)$: $3,7,23,27,43,47$, which are $3,7,3,7,3,7$.
+\item[\ref{wu:psi}] $(1,0,14)$: $n=1$, $(+,+)$.\quad $(2,0,7)$: $n=9$, $(+,+)$.\quad
+$(3,\pm2,5)$: $n=3$ or $5$, $(-,-)$.
+\item[\ref{wu:identity}] $X=1$, $Y=1$, and $4\cdot2\cdot3=24=1+23$.
+\item[\ref{wu:united}] $\gcd(2,2,1)=1$: united.\quad $\gcd(2,2,0)=2$: not.\quad
+$\gcd(2,2,2)=2$: not.\quad $\gcd(3,2,1)=1$: united.\quad $\gcd(2,3,1)=1$: united.
+\item[\ref{wu:B}] $B=1$, $(6,1,2)$.\quad $B=8$, $(6,8,5)$.\quad $B=5$, $(4,5,3)$.
+\item[\ref{wu:redcomp}] $(6,1,2)\to(2,-1,6)$.\quad
+$(6,8,5)\to(5,-8,6)\to(5,2,3)\to(3,-2,5)$.\quad
+$(4,5,3)\to(3,-5,4)\to(3,1,2)\to(2,-1,3)$.
+\item[\ref{wu:bilinear}] $X=0$, $Y=3$; $f(0,1)f'(1,0)=6\cdot3=18=F(0,3)=2\cdot9$.
+\item[\ref{wu:theta}] $(-1+\sqrt{-23})/4$ and $(-4+\sqrt{28})/2=-2+\sqrt7$.
+\item[\ref{wu:kron}] $1$ ($-20\equiv1\bmod3$);\quad $-1$ ($-20\equiv2\bmod11$);\quad $1$
+($-23\equiv1\bmod8$);\quad $-1$ ($-3\equiv5\bmod8$);\quad $-1$ ($-23\equiv2\bmod5$);\quad $1$
+($12\equiv1\bmod11$).
+\item[\ref{wu:relation}] $(+,+,+)$, $(-,+,-)$, $(+,-,-)$, $(-,-,+)$: exactly the four rows of the
+table.
+\item[\ref{wu:ambforms}] $-20$: $(1,0,5)$, $(5,0,1)$, $(2,2,3)$, $(10,10,3)$.\quad
+$-84$: $(1,0,21)$, $(21,0,1)$, $(3,0,7)$, $(7,0,3)$, $(2,2,11)$, $(6,6,5)$, $(14,14,5)$,
+$(42,42,11)$.
+\item[\ref{wu:squares}] $G(-56)$: squares $[(1,0,14)],[(2,0,7)]$, and the same two classes have
+order at most $2$.\quad $G(-95)$: $[(1,1,24)]$, $[(4,1,6)]$, $[(4,-1,6)]$, $[(5,5,6)]$.
+\item[\ref{wu:roots}] $b\equiv1,5,7,11\pmod{12}$.\quad $b\equiv8,20,22,34\pmod{42}$.
+\item[\ref{wu:divsum}] $4$ (all of $1,5,13,65$ are $\equiv1\bmod4$);\quad $4$;\quad $3$;\quad
+$4$.
+\item[\ref{wu:count}] $(\pm1,\pm2)$ and $(\pm4,\pm1)$: eight.\quad $(\pm3,0)$ and $(\pm2,\pm1)$:
+six.
+\end{description}
+
+%======================================================================
+\section*{Where this goes next}
+\addcontentsline{toc}{section}{Where this goes next}
+%======================================================================
+\begin{itemize}
+\item Chapter~5, \S5.1: computing $h(\Delta)$ and the structure of $\G$ for large $\Delta$, where
+listing reduced forms is too slow.
+\item Chapter~6: $a\Lambda_f$ is an ideal, and $\G$ is the narrow ideal class group of the
+quadratic order of discriminant $\Delta$ (Marcus Ch.~5; Track~1, Unit~6). The exception $n>1$ in
+the composition formula disappears there.
+\item Chapter~7: Gauss's general notion of composition, and composition of forms of different
+discriminants.
+\item Chapter~8: how class groups are distributed (Cohen--Lenstra), and how to decompose one.
+\item Chapter~9: the $2$-Sylow subgroup. The theorem on duplication gives its rank, $\mu-1$; the
+next question is which ambiguous classes are fourth powers, as in Exercise~\ref{gap:oneclass}(d).
+\item Chapter~10: an ambiguous form of discriminant $-4N$ or $N$ gives a factor of $N$
+(Exercise~\ref{gap:classes}(e)); the class group methods find one by computing in $\G$.
+\item The cross-subject sheet \texttt{separation-of-points.pdf}, \S5: the generic characters as a
+family of functions separating the genera.
+\end{itemize}
+
+%======================================================================
+\section*{Aligning this guide with your copy}
+\addcontentsline{toc}{section}{Aligning this guide with your copy}
+%======================================================================
+Things to check against the book, since this guide was not made from its text:
+\begin{itemize}
+\item \textbf{Characters.} His names for $\chi_p$, $\delta$, $\varepsilon$ and his table of which
+are assigned to which $\Delta$; whether he lets the characters act on all represented integers
+coprime to $2\Delta$, as here.
+\item \textbf{United forms and composition.} Whether his definition of united forms is
+$\gcd(a,a',(b+b')/2)=1$, the exact shape of his composition formula (the roles of $t,u,v$ and the
+sign conventions for $b_3$), and whether \S4.2 includes NUCOMP and NUDUPL, which are only mentioned
+here.
+\item \textbf{The group law.} How he proves that composition is well defined and associative. The
+lattice argument used here anticipates his Chapter~6.
+\item \textbf{\S4.3.} How he proves the number of genera and the duplication theorem (ambiguous
+classes, Dirichlet's theorem, or ternary forms), and what he proves for $\Delta>0$.
+\item \textbf{\S4.4.} Which counting statements he gives; the section is short (3 pages), so the
+proposition on classes and factorizations here may be more than he includes.
+\item \textbf{Labels and coverage.} His theorem and equation numbers for the results above, and
+results or examples of Chapter~4 (28 pages) that are missing here.
+\end{itemize}
+
+\end{document}
