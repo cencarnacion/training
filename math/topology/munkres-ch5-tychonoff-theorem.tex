@@ -1,0 +1,1095 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\eps}{\epsilon}
+% Chapter 3 additions
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\Zp}{\Z_{+}}
+\newcommand{\Rl}{\R_{\ell}}
+\newcommand{\Rw}{\R^{\omega}}
+\newcommand{\SO}{S_{\Omega}}
+\newcommand{\SOb}{\cl{S}_{\Omega}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\DeclareMathOperator{\Int}{Int}
+% Chapter 5 additions
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cU}{\mathcal{U}}
+\newcommand{\bA}{\mathbb{A}}
+\newcommand{\bB}{\mathbb{B}}
+\newcommand{\Cech}{\v{C}ech}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Munkres, \emph{Topology} (2nd ed.), Chapter 5\\[2pt]
+\large The Tychonoff Theorem\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~5 of Munkres consists of \S37 (the Tychonoff theorem) and \S38 (the Stone--\Cech{}
+compactification); it has no supplementary exercises. Section~$k$ here is Munkres's \S$k$ for
+$k=37,38$. Every result keeps the book's label (Lemma~37.1, Theorem~37.3, Theorem~38.4, \dots).
+Definitions are unnumbered in the book and get a descriptive tag. Examples keep the book's number
+within the section (``Example~3 of \S38''). Gap exercises and warm-ups are numbered by section:
+Exercise~37.4 is the fourth gap exercise of \S37. The book stars Book Ex.~5 of \S37 (a second proof
+of the Tychonoff theorem) as optional; it is covered.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+left to the reader is marked \gapref{gap:tych} and points to a numbered \emph{gap exercise}. Doing
+every gap exercise in a section gives complete proofs of that section's results, using only earlier
+material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short checks that drill the section's definitions
+(Warm-up~38.2 belongs to \S38). They need nothing beyond the section's statements. Answers are
+collected in ``Answers to the warm-ups'' at the end.
+
+Where a gap exercise or warm-up is one of the book's end-of-section exercises, that is noted as
+``(= Book Ex.~$n$, \S$k$)''. The chapter has $5+10=15$ book exercises (\S37: 5, \S38: 10), and every
+one appears somewhere; the index at the end says where. The book has no solutions section. Where a
+book exercise has a definite answer (yes/no, a counterexample, a condition), a \emph{Check} value is
+given. The last two sections list claims proved elsewhere and cross-reference gap exercises with
+book exercises.
+
+\emph{Mastery check for this unit:} prove the Tychonoff theorem (Theorem~37.3) cold, together with
+its two lemmas: existence of a collection maximal with respect to the finite intersection property
+(Lemma~37.1, by Zorn's lemma) and the two closure properties of such a collection (Lemma~37.2).
+Exercises~\ref{gap:zorn}, \ref{gap:maxfip}, \ref{gap:tych} and \ref{gap:tychcold} are written so
+that the proofs can be rebuilt from them without the book; Exercise~\ref{gap:tychcold} is the cold
+run.
+
+\subsection*{Standing assumptions}
+Chapter~5 uses the following from Chapters~1--4 without comment. Numbers are the book's.
+\begin{itemize}
+\item \emph{Order and choice (Ch.~1).} A \emph{strict partial order} $\prec$ (never $a\prec a$;
+transitive); proper inclusion $\subsetneq$ on a collection of sets is one. For $B\subset A$, an
+\emph{upper bound} on $B$ is $c\in A$ with $b=c$ or $b\prec c$ for every $b\in B$; a
+\emph{maximal element} is $m\in A$ with $m\prec a$ for no $a\in A$. \emph{Zorn's lemma} (\S11,
+unnumbered): if $A$ is strictly partially ordered and every simply ordered subset of $A$ has an
+upper bound in $A$, then $A$ has a maximal element. The book derives it from the \emph{maximum
+principle} (\S11: every strictly partially ordered set has a maximal simply ordered subset), which
+it derives informally from the \emph{well-ordering theorem} (\S10, unnumbered: every set has a
+well-ordering), which it accepts along with the axiom of choice. Theorem~10.1 (a nonempty finite
+ordered set has a largest element). $\SO$, $\SOb=\SO\cup\{\Omega\}$ and Theorem~10.3 (a countable
+subset of $\SO$ has an upper bound in $\SO$).
+\item \emph{Closure and continuity (Ch.~2).} Theorem~17.4 (the closure of $A$ in a subspace $Y$
+is $\cl A\cap Y$); Theorem~17.5 ($x\in\cl A$ iff every neighborhood, or
+every basis element, containing $x$ meets $A$); Theorem~18.1 ($f$ continuous iff $f(\cl
+A)\subset\cl{f(A)}$ for all $A$); Theorem~18.2 (restricting and expanding the range);
+Book Ex.~13 of \S18 (reproved as Lemma~38.3).
+\item \emph{Products (\S19).} The product topology on $\prod_{\alpha\in J}X_\alpha$ has as subbasis
+the sets $\pi_\beta^{-1}(U_\beta)$, $U_\beta$ open in $X_\beta$, and as basis their finite
+intersections, i.e.\ the sets $\prod U_\alpha$ with $U_\alpha$ open in $X_\alpha$ and
+$U_\alpha=X_\alpha$ for all but finitely many $\alpha$. Theorem~19.3 (a product of subspaces is a
+subspace of the product), Theorem~19.4 (products of Hausdorff spaces are Hausdorff), Theorem~19.6
+(a map into a product is continuous iff its coordinates are). $\Rw$ is metrizable (Theorem~20.5).
+The sequence lemma (Lemma~21.2). Closed continuous surjections are quotient maps (\S22).
+\item \emph{Connectedness and compactness (Ch.~3).} Theorem~23.4; components and quasicomponents
+(\S25 and its Book Ex.~10). Theorem~26.2 (closed subspaces of compact spaces are compact),
+Theorem~26.3 (compact subspaces of Hausdorff spaces are closed), Theorem~26.5 (continuous images of
+compact spaces are compact), Theorem~26.6 (a continuous bijection from a compact space to a
+Hausdorff space is a homeomorphism), Theorem~26.7 and the tube lemma (Lemma~26.8), Book Ex.~7 of
+\S26 ($\pi_1:X\times Y\to X$ is a closed map if $Y$ is compact), Book Ex.~11 of \S26. The
+\emph{finite intersection property} and Theorem~26.9: $X$ is compact iff every collection $\cC$ of
+closed sets with the finite intersection property has $\bigcap_{C\in\cC}C\ne\varnothing$.
+Theorem~27.1 (closed intervals in an ordered set with the least upper bound property are compact).
+The one-point compactification (Theorem~29.1) and the definition of compactification on p.~185.
+\item \emph{Countability and separation (Ch.~4).} Lindel\"of spaces (\S30); Theorem~30.2
+(subspaces of second-countable spaces); Book Ex.~4 of \S30 (a compact metrizable space has a
+countable basis); Book Ex.~16(a) of \S30 ($\R^I$ has a countable dense subset, $I=[0,1]$);
+Example~4 of \S30 ($\Rl\times\Rl$ is not Lindel\"of although $\Rl$ is). Theorem~32.2 (metrizable
+spaces are normal), Theorem~32.3 (compact Hausdorff spaces are normal). The Urysohn lemma
+(Theorem~33.1). \emph{Complete regularity} (\S33): one-point sets are closed, and for each $x_0$
+and each closed $A\not\ni x_0$ there is a continuous $f:X\to[0,1]$ with $f(x_0)=1$ and
+$f(A)=\{0\}$; normal $\Rightarrow$ completely regular $\Rightarrow$ regular. Theorem~33.2
+(subspaces and products of completely regular spaces are completely regular). The proof of the
+Urysohn metrization theorem (Theorem~34.1), which imbeds a regular space with a countable basis in
+$[0,1]^\omega$. The \emph{imbedding theorem} (Theorem~34.2): if one-point sets are closed in $X$
+and $\{f_\alpha\}_{\alpha\in J}$ is a family of continuous functions $X\to\R$ such that for each
+$x_0$ and each neighborhood $U$ of $x_0$ some $f_\alpha$ is positive at $x_0$ and vanishes outside
+$U$ (the family \emph{separates points from closed sets}), then $F(x)=(f_\alpha(x))_{\alpha\in J}$
+is an imbedding $X\to\R^J$, and into $[0,1]^J$ if every $f_\alpha$ maps into $[0,1]$.
+Theorem~34.3 ($X$ is completely regular iff it is homeomorphic to a subspace of $[0,1]^J$ for some
+$J$). The Tietze extension theorem (Theorem~35.1) is not needed for the text of this chapter; the
+Urysohn lemma suffices for Book Ex.~9 of \S38.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops overlines (closures!), primes,
+subscripts, the script and outline letters $\cA$, $\cD$, $\bA$, and symbols such as $\times$,
+$\ne$, $\subsetneq$, $\SO$. Every statement and every book exercise was restored from the page
+images. Page numbers below are the book's printed page numbers (the PDF page is the book page
+$+1$). The book has a few slips, each confirmed on the page image; they are corrected here and
+flagged where they occur:
+\begin{itemize}
+\item p.~233, after Lemma~37.1: ``a collection $\cD$ satisfying the conclusion of this theorem''
+refers to the lemma.
+\item p.~235, Book Ex.~1(c) of \S37: ``if $X$ satisfies the $T_1$ axiom, there is at most one point
+belonging to $\bigcap_{D\in\cD}\cl D$'' is false as printed. In an infinite set with the finite
+complement topology (a $T_1$ space) the closure of every infinite set is $X$, and a maximal $\cD$
+containing all the cofinite sets consists of infinite sets, so $\bigcap\cl D=X$. The statement
+holds for Hausdorff $X$ (Ex.~\ref{gap:ex1}(c)).
+\item p.~239, Example~4 of \S38: ``For the ``the two-point compactification''\,'' repeats ``the''.
+\item p.~240, proof of Lemma~38.3: ``$g,g':\cl A\to X$ are two different extensions'' should read
+$g,g':\cl A\to Z$.
+\end{itemize}
+Four places are not slips but need care, and are flagged in the gap exercises. (1)~The ``final
+remark'' on pp.~232--233 says that $\pi_1(A)$ need not be closed for closed $A\subset X_1\times
+X_2$; in the setting of that discussion $X_2$ is compact, so $\pi_1$ is a closed map (Book Ex.~7
+of \S26) and $\pi_1(A)$ \emph{is} closed. Closures are needed in the actual proof because it works
+with arbitrary subsets (Ex.~\ref{gap:ellipses}(e)). (2)~In the proof of Lemma~37.1 the upper bound
+$\bigcup_{\cB\in\bB}\cB$ is not an element of $\bA$ when the simply ordered $\bB$ is empty; that
+case needs its own (one-line) upper bound (Ex.~\ref{gap:zorn}(c)). (3)~Book Ex.~5(a) of \S37
+asserts ``$\cA$ covers $Y_\alpha$ for some $\alpha<\beta$'', which presupposes that $\beta$ is not
+the smallest element of $J$ (Ex.~\ref{gap:wo}). (4)~The definition of compactification ``recalled''
+on p.~237 omits the word ``proper'' of the definition on p.~185; with the \S38 wording a compact
+Hausdorff space is a compactification of itself, and this is the wording used in this chapter.
+
+%======================================================================
+\setcounter{section}{36}
+\section{The Tychonoff theorem (\S37)}
+%======================================================================
+The chapter returns to a problem left open in Chapter~3: an arbitrary product of compact spaces is
+compact (p.~230). The proof given in the text uses Zorn's lemma; a second proof, by well-ordering
+the index set, is Book Ex.~5. The theorem is applied in \S38 and in \S47 (Ascoli's theorem).
+
+\begin{warmups}
+\begin{warmup}\label{wu:fip}
+Which collections have the finite intersection property? For those that do, find $\bigcap A$ and
+$\bigcap\cl A$. (a) $\{(0,1/n)\mid n\in\Zp\}$ in $\R$. (b) $\{[n,\infty)\mid n\in\Zp\}$ in $\R$.
+(c) $\{\{1,2\},\{2,3\},\{1,3\}\}$ in $\{1,2,3\}$. (d) The cofinite subsets of $\Zp$ (discrete).
+(e) $\{\Q\cap(-1/n,1/n)\}\cup\{(\R-\Q)\cap(-1/n,1/n)\}$, $n\in\Zp$, in $\R$.
+\end{warmup}
+\begin{warmup}\label{wu:maxfinite}
+Let $X=\{1,2,3\}$. Which of these collections are maximal with respect to the finite intersection
+property? (a) $\{\{1\},\{1,2\},\{1,3\},X\}$. (b) $\{\{1,2\},\{1,3\},X\}$. (c)
+$\{\{1,2\},\{2,3\},\{1,3\},X\}$. How many maximal collections are there on $X$?
+\end{warmup}
+\begin{warmup}\label{wu:ellnum}
+Let $p=(\frac13,\frac13)$, $q=(\frac12,\frac23)$, and for $c>|p-q|$ let
+$A_c=\{z\in\R^2\mid|z-p|+|z-q|\le c\}$. Compute $|p-q|$ and the value of $|z-p|+|z-q|$ at
+$z=(\frac12,\frac12)$. For which $c$ does $A_c$ omit $(\frac12,\frac12)$?
+\end{warmup}
+\begin{warmup}\label{wu:projclosed}
+Let $A=\{x\times y\mid xy=1\}\subset\R\times\R$. Is $A$ closed? Is $\pi_1(A)$ closed? Now let
+$A$ be closed in $X_1\times X_2$ with $X_2$ compact: is $\pi_1(A)$ closed? (Book Ex.~7 of \S26.)
+\end{warmup}
+\begin{warmup}[= Book Ex.~1(b), \S37]\label{wu:superset}
+Let $\cD$ be maximal with respect to the finite intersection property and $D\in\cD$. Show that if
+$A\supset D$, then $A\in\cD$. (Use Lemma~37.2(b).)
+\end{warmup}
+\begin{warmup}\label{wu:tychq}
+Which are compact? (a) $[0,1]^\omega$, product topology. (b) $\{0,1\}^{\R}$, product topology.
+(c) $\prod_{n\in\Zp}[-n,n]$, product topology. (d) $\R^J$. (e) $\{0,1\}^\omega$, box topology.
+(f) $\prod_{\alpha\in J}X_\alpha$ where every $X_\alpha$ is a finite space.
+\end{warmup}
+\end{warmups}
+
+\subsection*{The three ideas of the proof (pp.~230--233)}
+The proof of Theorem~26.7 used open coverings: cover each slice $x\times Y$ by finitely many basis
+elements and use the tube lemma. For an arbitrary product this approach needs a well-ordering of
+the index set and transfinite induction (Book Ex.~5, Ex.~\ref{gap:wo}). The text instead uses the
+closed set formulation (Theorem~26.9).
+
+\emph{First idea.} Take two compact spaces $X_1$, $X_2$ and a collection $\cA$ of closed subsets
+of $X_1\times X_2$ with the finite intersection property. The collection $\{\pi_1(A)\mid A\in\cA\}$
+has the finite intersection property, and so does the collection of closures $\cl{\pi_1(A)}$. By
+compactness choose $x_1\in\bigcap_{A\in\cA}\cl{\pi_1(A)}$ and likewise
+$x_2\in\bigcap_{A\in\cA}\cl{\pi_2(A)}$. One would like to conclude
+$x_1\times x_2\in\bigcap_{A\in\cA}A$.
+
+That is false in general. Let $X_1=X_2=[0,1]$ and let $\cA$ consist of all closed elliptical
+regions bounded by ellipses with foci $p=(\frac13,\frac13)$ and $q=(\frac12,\frac23)$. (Figure~37.1
+shows three nested ellipses around the segment $pq$ in the unit square, and the point
+$\frac12\times\frac12$ lying outside the smaller ones.) $\cA$ has the finite intersection property.
+Any point of $[\frac13,\frac12]$ may serve as $x_1$ and any point of $[\frac13,\frac23]$ as $x_2$;
+the choice $x_1=x_2=\frac12$ gives a point $\frac12\times\frac12$ that is not in $\bigcap A$,
+whereas $x_1=\frac12$, $x_2=\frac23$ gives the point $q\in\bigcap A$ \gapref{gap:ellipses}. The
+tentative proof leaves too much freedom in the choice of $x_1$, $x_2$.
+
+\emph{Second idea.} Expand $\cA$, keeping the finite intersection property, so that the choices are
+forced. In the example let $\cD$ consist of all closed elliptical regions bounded by ellipses with
+one focus at $p$ and the other at any point of the segment $pq$ (Figure~37.2 shows such ellipses
+shrinking towards $p$). Then $\cD\supset\cA$ has the finite intersection property, and the only
+point of $\bigcap_{D\in\cD}\cl{\pi_1(D)}$ is $\frac13$, likewise for $\pi_2$; and
+$\frac13\times\frac13=p$ does lie in every $D$, hence in every $A$ \gapref{gap:ellipses}.
+
+\emph{Third idea.} In general take $\cD$ ``as large as possible'': such that no larger collection
+has the finite intersection property. Its existence needs Zorn's lemma (Lemma~37.1); it is then
+large enough to force the right choice (Lemma~37.2 and Theorem~37.3).
+
+\emph{Final remark of the text.} Closedness of the elements of $\cA$ was not used: one takes
+closures of the projections anyway. So one starts with an arbitrary collection $\cA$ of subsets of
+$X$ with the finite intersection property and proves $\bigcap_{A\in\cA}\cl A\ne\varnothing$. (On the
+book's reason for this, see Text notes~(1) and Ex.~\ref{gap:ellipses}(e).)
+
+\begin{gap}[The tentative proof and the ellipses]\label{gap:ellipses}
+\begin{enumerate}[(a)]
+\item Show that if $\cA$ has the finite intersection property, so do $\{\pi_1(A)\mid A\in\cA\}$ and
+$\{\cl{\pi_1(A)}\mid A\in\cA\}$. \emph{Hint:}
+$\pi_1(A_1\cap\dots\cap A_n)\subset\pi_1(A_1)\cap\dots\cap\pi_1(A_n)$.
+\item With $A_c$ as in Warm-up~\ref{wu:ellnum}, the collection is $\cA=\{A_c\mid c>|p-q|\}$ (keep
+only the $A_c$ lying in the unit square, or intersect with it; nothing changes). Show
+$\bigcap_cA_c$ is the segment $pq$ and that $\cA$ is nested, hence has the finite intersection
+property.
+\item Show $\bigcap_c\pi_1(A_c)=[\frac13,\frac12]$ and $\bigcap_c\pi_2(A_c)=[\frac13,\frac23]$.
+\emph{Hint:} each $\pi_i(A_c)$ contains $\pi_i(pq)$. The $A_c$ are compact and nested with
+intersection $pq$, so every open set $N\supset pq$ contains some $A_c$ (otherwise the compact sets
+$A_c-N$ would have the finite intersection property).
+\item For $\cD$: an element is $D_{r,c}=\{z\mid|z-p|+|z-r|\le c\}$ with $r$ on the segment $pq$
+and $c>|p-r|$ (for $r=p$, a closed disk about $p$). Show that $\cD\supset\cA$, that every element
+contains $p$, and that $\bigcap_{D\in\cD}\cl{\pi_i(D)}=\{\frac13\}$ for $i=1,2$.
+\item The text says that $\pi_1(A)$ need not be closed when $A$ is. Explain why this cannot happen
+when $X_2$ is compact (Warm-up~\ref{wu:projclosed}), and why the proof of Theorem~37.3 must
+nevertheless take closures of the sets $\pi_\alpha(D)$. (A maximal $\cD$ contains every superset of each of its elements, by
+Warm-up~\ref{wu:superset}; so its elements are arbitrary subsets of $X$, not closed sets.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 37.1}
+Let $X$ be a set; let $\cA$ be a collection of subsets of $X$ having the finite intersection
+property. Then there is a collection $\cD$ of subsets of $X$ such that $\cD$ contains $\cA$, and
+$\cD$ has the finite intersection property, and no collection of subsets of $X$ that properly
+contains $\cD$ has this property.
+\end{result}
+
+\begin{defn}{Definition (maximal with respect to the finite intersection property)}
+A collection $\cD$ of subsets of $X$ is \emph{maximal with respect to the finite intersection
+property} if it has the finite intersection property and no collection of subsets of $X$ that
+properly contains $\cD$ has it. (The book says ``satisfying the conclusion of this theorem'',
+meaning the lemma.)
+\end{defn}
+
+\begin{outline}
+Notation of the book: $c$ is an element of $X$, $C$ a subset of $X$, $\cC$ a collection of subsets
+of $X$, and $\mathbb C$ a ``superset'', a set whose elements are collections of subsets of $X$.
+Let $\bA$ be the superset of \emph{all} collections $\cB$ of subsets of $X$ with $\cB\supset\cA$
+and $\cB$ having the finite intersection property, strictly partially ordered by proper inclusion
+$\subsetneq$. A maximal element $\cD$ of $\bA$ is what the lemma asks for \gapref{gap:zorn}. To
+apply Zorn's lemma, let $\bB\subset\bA$ be simply ordered by proper inclusion; one shows that
+\[
+\cC=\bigcup_{\cB\in\bB}\cB
+\]
+is an element of $\bA$; it is then an upper bound on $\bB$. First, $\cC\supset\cA$ since each
+element of $\bB$ contains $\cA$ \gapref{gap:zorn}. Second, let $C_1,\dots,C_n\in\cC$. For each $i$
+choose $\cB_i\in\bB$ with $C_i\in\cB_i$. The superset $\{\cB_1,\dots,\cB_n\}$ is contained in
+$\bB$, so it is simply ordered by proper inclusion; being finite, it has a largest element $\cB_k$,
+so $\cB_i\subset\cB_k$ for all $i$. Then $C_1,\dots,C_n\in\cB_k$, and $\cB_k$ has the finite
+intersection property, so $C_1\cap\dots\cap C_n\ne\varnothing$.
+\end{outline}
+
+\begin{gap}[Filling in Lemma 37.1]\label{gap:zorn}
+\begin{enumerate}[(a)]
+\item State Zorn's lemma, with the definitions of strict partial order, upper bound and maximal
+element. Check that $\subsetneq$ is a strict partial order on $\bA$, and that $\cC$ is an upper
+bound on $\bB$ in the sense of the definition ($\cB=\cC$ or $\cB\subsetneq\cC$ for every
+$\cB\in\bB$).
+\item Why is $\bA$ nonempty?
+\item The union $\cC$ contains $\cA$ ``since each element of $\bB$ contains $\cA$''. This needs
+$\bB\ne\varnothing$. Give an upper bound in $\bA$ for the empty simply ordered subset.
+\item Which theorem gives the largest element of $\{\cB_1,\dots,\cB_n\}$? Where exactly is the
+simple order of $\bB$ used, and what goes wrong for a $\bB$ that is not simply ordered? (Try
+$X=\{1,2\}$, $\cA=\varnothing$, $\bB=\{\{\{1\}\},\{\{2\}\}\}$.)
+\item Let $\cD$ be a maximal element of $\bA$. The lemma claims that \emph{no} collection of
+subsets of $X$ properly containing $\cD$ has the finite intersection property, not only no element
+of $\bA$. Close this gap.
+\item Is $\cD$ unique? (Take $\cA=\{X\}$ and look at Warm-up~\ref{wu:maxfinite}.)
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Lemma 37.2}
+Let $X$ be a set; let $\cD$ be a collection of subsets of $X$ that is maximal with respect to the
+finite intersection property. Then:
+\begin{enumerate}[(a)]
+\item Any finite intersection of elements of $\cD$ is an element of $\cD$.
+\item If $A$ is a subset of $X$ that intersects every element of $\cD$, then $A$ is an element of
+$\cD$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(a) Let $B$ be the intersection of finitely many elements of $\cD$ and $\cE=\cD\cup\{B\}$. It
+suffices to show that $\cE$ has the finite intersection property: then maximality gives $\cE=\cD$,
+so $B\in\cD$. Take finitely many elements of $\cE$. If none is $B$, their intersection is nonempty
+because $\cD$ has the finite intersection property. If one is $B$, the intersection has the form
+$D_1\cap\dots\cap D_m\cap B$, a finite intersection of elements of $\cD$, hence nonempty
+\gapref{gap:maxfip}.
+
+(b) Let $\cE=\cD\cup\{A\}$; again show $\cE$ has the finite intersection property. A finite
+intersection not involving $A$ is nonempty; otherwise it has the form $D_1\cap\dots\cap D_n\cap A$.
+Now $D_1\cap\dots\cap D_n\in\cD$ by (a), so the intersection is nonempty by hypothesis on $A$
+\gapref{gap:maxfip}.
+\end{outline}
+
+\begin{gap}[Filling in Lemma 37.2]\label{gap:maxfip}
+\begin{enumerate}[(a)]
+\item In (a) and (b) the phrase ``maximality of $\cD$ implies $\cE=\cD$'' is the whole point.
+Write out the implication: $\cE\supset\cD$ has the finite intersection property, so $\cE$ does not
+properly contain $\cD$.
+\item In (b), the finite intersection may involve no $D_i$ at all (it is just $A$). Why is
+$A\ne\varnothing$? (It meets an element of $\cD$, provided $\cD\ne\varnothing$. Show that a maximal
+$\cD$ is empty exactly when $X=\varnothing$, that part (b) of the lemma fails in that case for
+$A=\varnothing$, and that this is harmless: the lemma is only used for $X\ne\varnothing$.)
+\item Show that $X\in\cD$ if $X\ne\varnothing$, and that $\varnothing\notin\cD$.
+\item Show the converse of (b): every element of $\cD$ intersects every element of $\cD$. So a
+maximal $\cD$ is exactly the collection of sets that meet all its elements.
+\item Show that for every $A\subset X$ exactly one of $A$, $X-A$ belongs to $\cD$. \emph{Hint:}
+if $A\notin\cD$, some $D\in\cD$ misses $A$ by (b); then $D\subset X-A$; use
+Warm-up~\ref{wu:superset}.
+\item Show that property (b) of the lemma characterizes maximality: if $\cD$ has the finite
+intersection property and satisfies (b), then it is maximal.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 37.3 (Tychonoff theorem)}
+An arbitrary product of compact spaces is compact in the product topology.
+\end{result}
+
+\begin{outline}
+Let $X=\prod_{\alpha\in J}X_\alpha$ with each $X_\alpha$ compact. Let $\cA$ be a collection of
+subsets of $X$ having the finite intersection property. It suffices to prove
+\[
+\bigcap_{A\in\cA}\cl A\ne\varnothing;
+\]
+compactness of $X$ follows \gapref{gap:tych}.
+
+\emph{Step 1.} By Lemma~37.1 choose $\cD\supset\cA$ maximal with respect to the finite intersection
+property. It suffices to show $\bigcap_{D\in\cD}\cl D\ne\varnothing$ \gapref{gap:tych}.
+
+\emph{Step 2.} For $\alpha\in J$ let $\pi_\alpha:X\to X_\alpha$ be the projection. The collection
+$\{\pi_\alpha(D)\mid D\in\cD\}$ of subsets of $X_\alpha$ has the finite intersection property
+because $\cD$ does. By compactness of $X_\alpha$, for each $\alpha$ choose
+\[
+x_\alpha\in\bigcap_{D\in\cD}\cl{\pi_\alpha(D)}
+\]
+\gapref{gap:tych}. Let $\mathbf x=(x_\alpha)_{\alpha\in J}$. The claim is that $\mathbf x\in\cl D$
+for every $D\in\cD$.
+
+\emph{Step 3.} If $\pi_\beta^{-1}(U_\beta)$ is a subbasis element containing $\mathbf x$, then it
+intersects every element of $\cD$: $U_\beta$ is a neighborhood of $x_\beta$, and
+$x_\beta\in\cl{\pi_\beta(D)}$, so $U_\beta$ meets $\pi_\beta(D)$ in a point $\pi_\beta(\mathbf y)$
+with $\mathbf y\in D$; then $\mathbf y\in\pi_\beta^{-1}(U_\beta)\cap D$.
+
+\emph{Step 4.} By Lemma~37.2(b), every subbasis element containing $\mathbf x$ \emph{belongs} to
+$\cD$. By Lemma~37.2(a), every \emph{basis} element containing $\mathbf x$ belongs to $\cD$. Since
+$\cD$ has the finite intersection property, every basis element containing $\mathbf x$ intersects
+every element of $\cD$; hence $\mathbf x\in\cl D$ for every $D\in\cD$ \gapref{gap:tych}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 37.3]\label{gap:tych}
+\begin{enumerate}[(a)]
+\item ``Compactness of $X$ follows.'' Deduce it from Theorem~26.9: for a collection $\cC$ of
+closed sets with the finite intersection property, $\bigcap\cl C=\bigcap C$.
+\item Step~1: why does $\bigcap_{D\in\cD}\cl D\ne\varnothing$ suffice?
+\item Step~2: prove that $\{\pi_\alpha(D)\}$ and then $\{\cl{\pi_\alpha(D)}\}$ have the finite
+intersection property (Ex.~\ref{gap:ellipses}(a)), and say which theorem produces $x_\alpha$. Which
+axiom is used to form $\mathbf x$? Besides this step, where else does the proof use a choice
+principle?
+\item Step~4: a basis element containing $\mathbf x$ is a finite intersection of subbasis elements
+containing $\mathbf x$; say why. Then quote Theorem~17.5(b) for the conclusion.
+\item The case $X=\varnothing$ (some $X_\alpha$ empty, or the proof run with $\cA=\varnothing$):
+check that nothing breaks, or dispose of it separately.
+\item Tychonoff's theorem fails for the box topology: show that $\{0,1\}^\omega$ in the box
+topology is an infinite discrete space. Which step of the proof uses the product topology?
+\item Show the converse: if $\prod X_\alpha$ is compact and nonempty, each $X_\alpha$ is compact.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Cold run of the Tychonoff theorem]\label{gap:tychcold}
+Without the book or the outlines above, write a complete proof of Theorem~37.3 in this order.
+\begin{enumerate}[(a)]
+\item State and prove Lemma~37.1 from Zorn's lemma (the superset $\bA$, the union of a simply
+ordered $\bB$, the largest of finitely many $\cB_i$).
+\item State and prove Lemma~37.2(a),(b) (adjoin the set and use maximality).
+\item Prove the theorem: reduce to $\bigcap\cl A\ne\varnothing$; enlarge to a maximal $\cD$;
+choose $x_\alpha\in\bigcap\cl{\pi_\alpha(D)}$; subbasis elements about $\mathbf x$ meet every $D$,
+so belong to $\cD$; basis elements belong to $\cD$; conclude $\mathbf x\in\bigcap\cl D$.
+\item Say in one sentence each what the three ideas of the proof are and why the first alone
+fails.
+\end{enumerate}
+\end{gap}
+
+\subsection*{The book's exercises for \S37}
+
+\begin{gap}[Convergence of a maximal collection (= Book Ex.~1(a),(c), \S37)]\label{gap:ex1}
+Let $X$ be a space and $\cD$ a collection of subsets of $X$ maximal with respect to the finite
+intersection property. (Part (b) of the book's exercise is Warm-up~\ref{wu:superset}.)
+\begin{enumerate}[(a)]
+\item Show that $x\in\cl D$ for every $D\in\cD$ if and only if every neighborhood of $x$ belongs to
+$\cD$. Which implication uses maximality of $\cD$? \emph{Check:} ($\Rightarrow$), through
+Lemma~37.2(b); ($\Leftarrow$) uses only the finite intersection property.
+\item[(c)] The book asks: show that if $X$ satisfies the $T_1$ axiom, there is at most one point
+belonging to $\bigcap_{D\in\cD}\cl D$. As printed this is false (Text notes). Prove it for
+Hausdorff $X$, using (a) and disjoint neighborhoods. Then verify the counterexample: $X$ infinite
+with the finite complement topology, $\cA$ the collection of cofinite sets, $\cD\supset\cA$
+maximal; show every $D\in\cD$ is infinite and $\bigcap\cl D=X$.
+\item[(d)] Show without any hypothesis on $X$ that $\bigcap_{D\in\cD}D$ (no closures) has at most
+one point. \emph{Hint:} if $x$ is in it, then $\{x\}\in\cD$.
+\item[(e)] Deduce from (c) that in the proof of Theorem~37.3 the point $x_\alpha$ is unique when
+$X_\alpha$ is Hausdorff. \emph{Hint:} show that $\{E\subset X_\alpha\mid\pi_\alpha^{-1}(E)\in
+\cD\}$ is maximal with respect to the finite intersection property (use
+Ex.~\ref{gap:maxfip}(e),(f)), that it contains every $\pi_\alpha(D)$, and that each of its elements
+$E$ contains $\pi_\alpha(D)$ for $D=\pi_\alpha^{-1}(E)\in\cD$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The countable intersection property (= Book Ex.~2, 3, \S37)]\label{gap:lindelof}
+A collection $\cA$ of subsets of $X$ has the \emph{countable intersection property} if every
+countable intersection of elements of $\cA$ is nonempty.
+\begin{enumerate}[(a)]
+\item (Book Ex.~2) Show that $X$ is a Lindel\"of space if and only if for every collection $\cA$ of
+subsets of $X$ having the countable intersection property, $\bigcap_{A\in\cA}\cl A$ is nonempty.
+\emph{Hint:} pass between an open covering $\cU$ and the collection $\{X-U\mid U\in\cU\}$, as in
+Theorem~26.9; for ($\Rightarrow$) use $\{X-\cl A\}$.
+\item (Book Ex.~3) Consider the three statements:
+\begin{enumerate}[(i)]
+\item If $X$ is a set and $\cA$ is a collection of subsets of $X$ having the countable intersection
+property, then there is a collection $\cD$ of subsets of $X$ such that $\cD\supset\cA$ and $\cD$ is
+maximal with respect to the countable intersection property.
+\item Suppose $\cD$ is maximal with respect to the countable intersection property. Then countable
+intersections of elements of $\cD$ are in $\cD$. Furthermore, if $A$ is a subset of $X$ that
+intersects every element of $\cD$, then $A$ is an element of $\cD$.
+\item Products of Lindel\"of spaces are Lindel\"of.
+\end{enumerate}
+(3a) Show that (i) and (ii) together imply (iii). \emph{Hint:} copy the proof of Theorem~37.3,
+with part~(a) of this exercise in place of Theorem~26.9; basis elements are still \emph{finite}
+intersections of subbasis elements.\\
+(3b) Show that (ii) holds. \emph{Hint:} the proof of Lemma~37.2; a countable union of countable
+sets is countable.\\
+(3c) Products of Lindel\"of spaces need not be Lindel\"of (see \S30). Therefore (i) does not hold.
+If one attempts to generalize the proof of Lemma~37.1 to the countable intersection property, at
+what point does the proof break down? \emph{Check:} at the largest element of
+$\{\cB_1,\dots,\cB_n\}$. Countably many sets $C_1,C_2,\dots\in\cC$ lie in elements
+$\cB_1,\cB_2,\dots$ of $\bB$, and a countably infinite simply ordered set need not have a largest
+element, so no single $\cB_k$ contains all the $C_i$; the union of a chain need not have the
+countable intersection property.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Quasicomponents in compact Hausdorff spaces (= Book Ex.~4, \S37)]\label{gap:quasi}
+Recall that if $A$ is a space and $x,y\in A$, then $x$ and $y$ belong to the same
+\emph{quasicomponent} of $A$ if there is no separation $A=C\cup D$ of $A$ into two disjoint sets
+open in $A$ such that $x\in C$ and $y\in D$.
+
+\emph{Theorem.} Let $X$ be a compact Hausdorff space. Then $x$ and $y$ belong to the same
+quasicomponent of $X$ if and only if they belong to the same component of $X$.
+
+One direction is Book Ex.~10(b) of \S25 (components lie in quasicomponents). For the other, let
+$x,y$ lie in the same quasicomponent of $X$.
+\begin{enumerate}[(a)]
+\item Let $\cA$ be the collection of all closed subspaces $A$ of $X$ such that $x$ and $y$ lie in
+the same quasicomponent of $A$. Let $\cB$ be a subcollection of $\cA$ that is simply ordered by
+proper inclusion. Show that the intersection of the elements of $\cB$ belongs to $\cA$. [The book's
+hint: compare Exercise~11 of \S26.] \emph{Hint:} let $Y=\bigcap_{B\in\cB}B$ and suppose $Y=C\cup D$
+is a separation with $x\in C$, $y\in D$. $C$ and $D$ are closed in $X$; choose disjoint open
+$U\supset C$, $V\supset D$ (Theorem~32.3). The closed sets $B-(U\cup V)$, $B\in\cB$, are nested
+with empty intersection, so one of them is empty; then $B\cap U$, $B\cap V$ separate $B$.
+\item Show $\cA$ has a minimal element $D$. \emph{Hint:} Zorn's lemma for the strict partial order
+``$A\prec A'$ iff $A\supsetneq A'$''; (a) gives upper bounds for nonempty chains, and $X\in\cA$
+handles the empty chain.
+\item Show $D$ is connected. \emph{Hint:} if $D=C\cup E$ is a separation, $x$ and $y$ lie on the
+same side, say in $C$. Show $C\in\cA$: a separation $C=C_1\cup C_2$ with $x\in C_1$, $y\in C_2$
+would give the separation $D=C_1\cup(C_2\cup E)$. This contradicts minimality.
+\item Conclude the theorem, and check on the subspace $A$ of Book Ex.~10(c) of \S25,
+$A=(K\times[0,1])\cup\{0\times0\}\cup\{0\times1\}$ with $K=\{1/n\}$, that compactness cannot be
+dropped.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Tychonoff by well-ordering (= Book Ex.~5, \S37, starred)]\label{gap:wo}
+This proof of the Tychonoff theorem relies on the well-ordering theorem rather than on Zorn's
+lemma.
+
+\emph{Lemma.} Let $\cA$ be a collection of basis elements for the topology of the product space
+$X\times Y$, such that no finite subcollection of $\cA$ covers $X\times Y$. If $X$ is compact,
+there is a point $x\in X$ such that no finite subcollection of $\cA$ covers the slice
+$\{x\}\times Y$.
+
+\emph{Theorem.} An arbitrary product of compact spaces is compact in the product topology.
+
+\emph{Setting of the book's proof.} Let $\{X_\alpha\}_{\alpha\in J}$ be an indexed family of
+compact spaces, $X=\prod_{\alpha\in J}X_\alpha$, and $\pi_\alpha:X\to X_\alpha$ the projection.
+Well-order $J$, once and for all, in such a way that $J$ has a largest element.
+\begin{enumerate}[(a)]
+\item[(0)] Prove the lemma. \emph{Hint:} otherwise each slice $\{x\}\times Y$ is covered by
+finitely many elements $U_1\times V_1,\dots,U_n\times V_n$ of $\cA$, each meeting the slice; then
+they cover $W_x\times Y$ with $W_x=U_1\cap\dots\cap U_n$; finitely many $W_x$ cover $X$. Also show
+that $J$ can be well-ordered with a largest element (assume $J\ne\varnothing$ and move the smallest
+element of a well-ordering to the top), and that a space is compact
+if every covering by basis elements has a finite subcovering.
+\item (Book part (a)) Let $\beta\in J$. Suppose points $p_i\in X_i$ are given, for all $i<\beta$.
+For any $\alpha<\beta$, let $Y_\alpha$ denote the subspace of $X$ defined by the equation
+\[
+Y_\alpha=\{\mathbf x\mid\pi_i(\mathbf x)=p_i\text{ for }i\le\alpha\}.
+\]
+Note that if $\alpha<\alpha'$, then $Y_\alpha\supset Y_{\alpha'}$. Show that if $\cA$ is a finite
+collection of basis elements for $X$ that covers the space
+\[
+Z_\beta=\bigcap_{\alpha<\beta}Y_\alpha=\{\mathbf x\mid\pi_i(\mathbf x)=p_i\text{ for }i<\beta\},
+\]
+then $\cA$ actually covers $Y_\alpha$ for some $\alpha<\beta$. [The book's hint: if $\beta$ has an
+immediate predecessor in $J$, let $\alpha$ be that immediate predecessor. Otherwise, for each
+$A\in\cA$, let $J_A$ denote the set of those indices $i<\beta$ for which $\pi_i(A)\ne X_i$; the
+union of the sets $J_A$, for $A\in\cA$, is finite; let $\alpha$ be the largest element of this
+union.] Here $\beta$ must not be the smallest element of $J$ (then there is no $\alpha<\beta$ and
+$Z_\beta=X$). \emph{Further hint:} discard empty $A$; if the union of the $J_A$ is empty take any
+$\alpha<\beta$. Given $\mathbf x\in Y_\alpha$, change its coordinates $x_i$, $\alpha<i<\beta$, to
+$p_i$ to get $\mathbf x'\in Z_\beta$; some $A=\prod\pi_i(A)$ contains $\mathbf x'$, and
+$\pi_i(A)=X_i$ for $\alpha<i<\beta$, so $\mathbf x\in A$.
+\item (Book part (b)) Assume $\cA$ is a collection of basis elements for $X$ such that no finite
+subcollection of $\cA$ covers $X$. Show that one can choose points $p_i\in X_i$ for all $i$, such
+that for each $\alpha$, the space $Y_\alpha$ defined in (a) cannot be finitely covered by $\cA$.
+When $\alpha$ is the largest element of $J$, one has a contradiction. [The book's hint: if $\alpha$
+is the smallest element of $J$, use the preceding lemma to choose $p_\alpha$. If $p_i$ is defined
+for all $i<\beta$, note that (a) implies that the space $Z_\beta$ cannot be finitely covered by
+$\cA$ and use the lemma to find $p_\beta$.] \emph{Further hint:} $Z_\beta$ is homeomorphic to
+$X_\beta\times\prod_{i>\beta}X_i$, the traces on $Z_\beta$ of basis elements of $X$ correspond to
+basis elements of this product, and the slice at $p_\beta$ is $Y_\beta$. For the largest $\alpha$,
+$Y_\alpha$ is a single point; so $\cA$ does not cover $X$.
+\item Compare with Theorem~26.7: for $J=\{1,2\}$ the argument is the tube lemma proof of
+compactness of $X_1\times X_2$. Where does this proof use a choice principle besides the
+well-ordering of $J$?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The Stone--\texorpdfstring{\Cech}{Cech} compactification (\S38)}
+%======================================================================
+The one-point compactification (\S29) is in some sense the minimal compactification of $X$; the
+Stone--\Cech{} compactification is in some sense the maximal one (p.~237; made precise in Book
+Ex.~4, Ex.~\ref{gap:maximal}). It was constructed by M.~Stone and E.~\Cech, independently, in 1937.
+
+\begin{warmups}
+\begin{warmup}\label{wu:compq}
+Is $Y$ a compactification of $X$ (definition below)? (a) $X=\Q\cap[0,1]$, $Y=[0,1]$. (b)
+$X=(0,1)$, $Y=[0,2]$. (c) $X=(0,1)$, $Y=[0,1)$. (d) $X=\{1/n\mid n\in\Zp\}$,
+$Y=X\cup\{0\}$. (e) $X=[0,1]$, $Y=[0,1]$. (f) $X=(0,1)$, $Y=[0,1]$ with the finite complement
+topology.
+\end{warmup}
+\begin{warmup}\label{wu:added}
+For the imbeddings $h$ of Examples~1, 2, 3 below (for Example~2, $h$ is the inclusion
+$(0,1)\to[0,1]$), describe the set $Y_0-X_0=\cl{h(X)}-h(X)$ of added points.
+\end{warmup}
+\begin{warmup}\label{wu:extq}
+Using the criteria of Example~4 (and a direct argument where they do not decide), say for each
+$f:(0,1)\to\R$ whether it extends to the compactification of Example~1, of Example~2, of
+Example~3: (a) $x$; (b) $x(1-x)$; (c)
+$\sin(1/x)$; (d) $x\sin(1/x)$; (e) $\sin(1/(1-x))$.
+\end{warmup}
+\begin{warmup}\label{wu:nonhaus}
+Lemma~38.3 needs $Z$ Hausdorff: let $Z=\{a,b\}$ with the indiscrete topology, $A=(0,1]\subset\R$
+and $f:A\to Z$ constant at $a$. How many continuous extensions $\cl A\to Z$ are there?
+\end{warmup}
+\begin{warmup}\label{wu:betacompact}
+Let $X$ be compact Hausdorff. Show that $X$ itself is a compactification of $X$ with the extension
+property of Theorem~38.2, so that $\beta(X)$ is equivalent to $X$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (compactification, equivalent compactifications)}
+A \emph{compactification} of a space $X$ is a compact Hausdorff space $Y$ containing $X$ as a
+subspace such that $\cl X=Y$. Two compactifications $Y_1$ and $Y_2$ of $X$ are said to be
+\emph{equivalent} if there is a homeomorphism $h:Y_1\to Y_2$ such that $h(x)=x$ for every $x\in X$.
+\end{defn}
+
+If $X$ has a compactification $Y$, then $X$ is completely regular, being a subspace of the
+completely regular space $Y$. Conversely, a completely regular $X$ can be imbedded in the compact
+Hausdorff space $[0,1]^J$ for some $J$, and any such imbedding gives a compactification by the next
+lemma \gapref{gap:induced}.
+
+\begin{result}{Lemma 38.1}
+Let $X$ be a space; suppose that $h:X\to Z$ is an imbedding of $X$ in the compact Hausdorff
+space $Z$. Then there exists a corresponding compactification $Y$ of $X$; it has the property that
+there is an imbedding $H:Y\to Z$ that equals $h$ on $X$. The compactification $Y$ is uniquely
+determined up to equivalence.
+\end{result}
+
+\begin{defn}{Definition (induced compactification)}
+The compactification $Y$ of Lemma~38.1 is called the compactification \emph{induced} by the
+imbedding $h$.
+\end{defn}
+
+\begin{outline}
+\emph{Existence.} Let $X_0=h(X)\subset Z$ and let $Y_0$ be its closure in $Z$. Then $Y_0$ is
+compact Hausdorff and $\cl{X_0}=Y_0$, so $Y_0$ is a compactification of $X_0$
+\gapref{gap:induced}. Now build a space $Y\supset X$ such that the pair $(X,Y)$ is homeomorphic to
+$(X_0,Y_0)$. Choose a set $A$ disjoint from $X$ and a bijection $k:A\to Y_0-X_0$. Let $Y=X\cup A$
+and define a bijection $H:Y\to Y_0$ by
+\[
+H(x)=h(x)\ \text{ for }x\in X,\qquad H(a)=k(a)\ \text{ for }a\in A.
+\]
+Declare $U\subset Y$ open iff $H(U)$ is open in $Y_0$. Then $H$ is a homeomorphism, and $X$ is a
+subspace of $Y$ because $H$ equals the homeomorphism $h$ when restricted to the subspace $X$ of
+$Y$ \gapref{gap:induced}. Expanding the range of $H$ gives the imbedding $Y\to Z$.
+
+\emph{Uniqueness.} Let $Y_i$ be a compactification of $X$ and $H_i:Y_i\to Z$ an imbedding
+extending $h$, $i=1,2$. Then $H_i$ maps $X$ onto $X_0$. By continuity $H_i(Y_i)\subset\cl{X_0}$;
+and $H_i(Y_i)$ contains $X_0$ and is closed (being compact), so it contains $\cl{X_0}$. Hence
+$H_i(Y_i)=\cl{X_0}$, and $H_2^{-1}\circ H_1$ defines a homeomorphism of $Y_1$ with $Y_2$ that
+equals the identity on $X$ \gapref{gap:induced}.
+\end{outline}
+
+\begin{gap}[Filling in Lemma 38.1 and the remarks before it]\label{gap:induced}
+\begin{enumerate}[(a)]
+\item A compact Hausdorff space is completely regular, and so is each of its subspaces. Give the
+three results used. Conversely, which theorem imbeds a completely regular $X$ in $[0,1]^J$, and
+why is $[0,1]^J$ compact Hausdorff?
+\item Why is $Y_0$ compact and Hausdorff? Why is the closure of $X_0$ \emph{in $Y_0$} equal to
+$Y_0$? (Theorem~17.4.)
+\item Why is there a set $A$ disjoint from $X$ in bijection with $Y_0-X_0$? (For instance
+$A=\{c\}\times(Y_0-X_0)$ for a suitable object $c$; or note that only the bijection matters.)
+\item Check that the declared open sets form a topology on $Y$ and that $H$ is a homeomorphism.
+Then prove that the subspace topology $X$ inherits from $Y$ is the given topology of $X$: for
+$V\subset X$, $V$ is open in the given topology iff $h(V)$ is open in $X_0$ iff $h(V)=X_0\cap W$
+with $W$ open in $Y_0$ iff $V=X\cap H^{-1}(W)$.
+\item Show $\cl X=Y$ in $Y$ and that $Y$ is compact Hausdorff, so $Y$ is a compactification.
+\item Uniqueness: justify $H_i(Y_i)\subset\cl{X_0}$ from Theorem~18.1(2). Why is each $H_i$ a
+homeomorphism of $Y_i$ onto $Y_0$? Why does $H_2^{-1}\circ H_1$ fix every point of $X$?
+\item Show conversely that every compactification $Y$ of $X$ is induced by an imbedding in the
+sense of the lemma (take $Z=Y$).
+\end{enumerate}
+\end{gap}
+
+\noindent In general there are many ways of compactifying a space. Examples from the text for
+$X=(0,1)$ (p.~238):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item Take the unit circle $S^1$ in $\R^2$ and let $h:(0,1)\to S^1$ be
+$h(t)=(\cos2\pi t)\times(\sin2\pi t)$. The compactification induced by the imbedding $h$ is
+equivalent to the one-point compactification of $X$ \gapref{gap:examples}.
+\item Let $Y=[0,1]$. Then $Y$ is a compactification of $X$, obtained by ``adding one point at each
+end of $(0,1)$''.
+\item Consider the square $[-1,1]^2$ in $\R^2$ and let $h:(0,1)\to[-1,1]^2$ be
+$h(x)=x\times\sin(1/x)$. The space $Y_0=\cl{h(X)}$ is the topologist's sine curve (Example~7 of
+\S24). The imbedding $h$ gives a compactification of $(0,1)$ quite different from the other two:
+it is obtained by adding one point at the right-hand end of $(0,1)$ and an entire line segment of
+points at the left-hand end \gapref{gap:examples}.
+\end{enumerate}
+
+\begin{gap}[Examples 1--3]\label{gap:examples}
+\begin{enumerate}[(a)]
+\item Show that each of the three maps $h$ (the inclusion in Example~2) is an imbedding. For
+Example~3 the inverse $h(X)\to X$ is a restriction of $\pi_1$; for Example~1 show that $h$ carries each interval $(a,b)\subset(0,1)$ onto an open arc of $S^1$, so
+that $h$ is a continuous open bijection onto $S^1-\{1\times0\}$.
+\item Example~1: $Y_0-X_0$ is the single point $1\times0$. Deduce from the uniqueness part of
+Theorem~29.1 that the induced compactification is equivalent to the one-point compactification.
+\item Example~3: show $\cl{h(X)}=h(X)\cup(0\times[-1,1])\cup\{1\times\sin1\}$. \emph{Hint:} for
+$y\in[-1,1]$ there are $x_n\to0$ with $\sin(1/x_n)=y$; conversely a point of the closure with first
+coordinate in $(0,1)$ lies on the graph, by continuity of $\sin(1/x)$.
+\item Show that no two of the three compactifications are equivalent. (Count the added points.)
+\end{enumerate}
+\end{gap}
+
+A basic problem in studying compactifications (p.~238): \emph{if $Y$ is a compactification of $X$,
+under what conditions can a continuous real-valued function $f$ defined on $X$ be extended
+continuously to $Y$?} Such an $f$ must be bounded, since its extension carries the compact space
+$Y$ into $\R$. Boundedness is not enough in general:
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=4]
+\item Let $X=(0,1)$ and let $f:(0,1)\to\R$ be bounded and continuous.
+\begin{itemize}
+\item $f$ is extendable to the one-point compactification of Example~1 if and only if the limits
+$\lim_{x\to0+}f(x)$ and $\lim_{x\to1-}f(x)$ exist and are equal.
+\item For the ``two-point compactification'' of Example~2, $f$ is extendable if and only if both
+these limits exist.
+\item For the compactification of Example~3, $f$ is extendable if both limits exist. But
+$f(x)=\sin(1/x)$ is also extendable: if $H$ is the imbedding of $Y$ in $\R^2$ that equals $h$ on
+$X$, then the composite $\pi_2\circ H:Y\to\R\times\R\to\R$ is an extension of $f$, since for
+$x\in X$, $H(x)=h(x)=x\times\sin(1/x)$ and $\pi_2(H(x))=\sin(1/x)$.
+\end{itemize}
+\end{enumerate}
+The last compactification was built from an imbedding $h:(0,1)\to\R^2$ whose component functions
+are $x$ and $\sin(1/x)$, and both of these extend to it. This suggests using a whole collection of
+bounded continuous functions as the components of an imbedding into $\R^J$, to get a
+compactification to which every function of the collection extends. That is the idea of the
+Stone--\Cech{} compactification.
+
+\begin{gap}[Example 4 (= Book Ex.~1, 2, \S38)]\label{gap:ex4}
+\begin{enumerate}[(a)]
+\item (Book Ex.~1) Verify the statements made in Example~4. \emph{Hints:} (i) For Example~2, an
+extension to $[0,1]$ is continuous at $0$ and $1$ iff the one-sided limits exist. (ii) For
+Example~1, transport $f$ to $S^1-\{1\times0\}$ by $h$; points $h(t)$ approach $1\times0$ exactly
+when $t\to0+$ or $t\to1-$. (iii) For Example~3, if both limits exist let
+$\tilde f:[0,1]\to\R$ be the extension of (i); then $\tilde f\circ\pi_1\circ H$ extends $f$.
+\item (Book Ex.~2) Show that the bounded continuous function $g:(0,1)\to\R$ defined by
+$g(x)=\cos(1/x)$ cannot be extended to the compactification of Example~3. Define an imbedding
+$h:(0,1)\to[0,1]^3$ such that the functions $x$, $\sin(1/x)$, and $\cos(1/x)$ are all extendable
+to the compactification induced by $h$. \emph{Hint:} $x_n=1/(2\pi n)$ and $x_n'=1/(2\pi n+\pi)$
+have $h(x_n)\to0\times0$ and $h(x_n')\to0\times0$, so both sequences converge in $Y$ to the same
+point, while $g(x_n)=1$ and $g(x_n')=-1$. \emph{Check:} e.g.\
+$h(x)=\bigl(x,\tfrac12(1+\sin(1/x)),\tfrac12(1+\cos(1/x))\bigr)$; then $\sin(1/x)$ extends as
+$2\,\pi_2\circ H-1$, and similarly for the others.
+\item Show that $\sin(1/x)$ is not extendable to the compactifications of Examples~1 and~2, and
+that $\sin(1/(1-x))$ is not extendable to that of Example~3.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 38.2}
+Let $X$ be a completely regular space. There exists a compactification $Y$ of $X$ having the
+property that every bounded continuous map $f:X\to\R$ extends uniquely to a continuous map of
+$Y$ into $\R$.
+\end{result}
+
+\begin{outline}
+Let $\{f_\alpha\}_{\alpha\in J}$ be the collection of \emph{all} bounded continuous real-valued
+functions on $X$, indexed by some set $J$. For each $\alpha$ choose a closed interval $I_\alpha$
+containing $f_\alpha(X)$; to be definite, $I_\alpha=[\inf f_\alpha(X),\sup f_\alpha(X)]$. Define
+\[
+h:X\to\prod_{\alpha\in J}I_\alpha,\qquad h(x)=(f_\alpha(x))_{\alpha\in J}.
+\]
+By the Tychonoff theorem, $\prod I_\alpha$ is compact. Because $X$ is completely regular, the
+collection $\{f_\alpha\}$ separates points from closed sets in $X$; so by Theorem~34.2, $h$ is an
+imbedding \gapref{gap:sc}. Let $Y$ be the compactification of $X$ induced by $h$ (Lemma~38.1),
+with imbedding $H:Y\to\prod I_\alpha$ equal to $h$ on $X$. A bounded continuous $f:X\to\R$ equals
+$f_\beta$ for some $\beta$. With $\pi_\beta:\prod I_\alpha\to I_\beta$ the projection, the
+continuous map $\pi_\beta\circ H:Y\to I_\beta$ extends $f$: for $x\in X$,
+\[
+\pi_\beta(H(x))=\pi_\beta(h(x))=\pi_\beta((f_\alpha(x))_{\alpha\in J})=f_\beta(x).
+\]
+Uniqueness of the extension follows from Lemma~38.3 \gapref{gap:sc}.
+\end{outline}
+
+\begin{result}{Lemma 38.3}
+Let $A\subset X$; let $f:A\to Z$ be a continuous map of $A$ into the Hausdorff space $Z$. There
+is at most one extension of $f$ to a continuous function $g:\cl A\to Z$.
+\end{result}
+
+\begin{outline}
+(This was Book Ex.~13 of \S18.) Suppose $g,g':\cl A\to Z$ are two different extensions of $f$
+(the book prints $\cl A\to X$); choose $x$ with $g(x)\ne g'(x)$. Let $U$, $U'$ be disjoint
+neighborhoods of $g(x)$, $g'(x)$. Choose a neighborhood $V$ of $x$ with $g(V)\subset U$ and
+$g'(V)\subset U'$ \gapref{gap:sc}. Now $V$ intersects $A$ in some point $y$; then $g(y)\in U$ and
+$g'(y)\in U'$. But $g(y)=f(y)=g'(y)$ since $y\in A$, contradicting $U\cap U'=\varnothing$.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 38.2 and Lemma 38.3]\label{gap:sc}
+\begin{enumerate}[(a)]
+\item Show that the family of all bounded continuous $f:X\to\R$ separates points from closed sets:
+given $x_0$ and a neighborhood $U$ of $x_0$, produce a member that is positive at $x_0$ and
+vanishes outside $U$. Which other hypothesis of Theorem~34.2 does complete regularity supply?
+\item Theorem~34.2 gives an imbedding $F:X\to\R^J$. Why is $h$, the same map with range
+$\prod I_\alpha$, an imbedding? (Theorem~19.3 and Theorem~18.2.) Why is $\prod I_\alpha$
+Hausdorff, as Lemma~38.1 requires?
+\item The interval $I_\alpha=[\inf f_\alpha(X),\sup f_\alpha(X)]$ needs $X\ne\varnothing$, and it
+may be a single point. Check that neither matters (for $X=\varnothing$ take $Y=\varnothing$).
+\item Uniqueness in Theorem~38.2: apply Lemma~38.3 with which $A$, which ambient space and which
+$Z$?
+\item Lemma~38.3: the neighborhood $V$ is a neighborhood of $x$ in the space $\cl A$. Say how it is
+obtained from continuity of $g$ and $g'$, and why it meets $A$ (it is $V'\cap\cl A$ with $V'$ open
+in $X$; use Theorem~17.5).
+\item Show by example that a continuous $f:A\to Z$ into a Hausdorff space need not have any
+continuous extension to $\cl A$, even when $f$ is bounded and $Z=\R$.
+\item The index set $J$ is as large as the set of bounded continuous functions. For $X=(0,1)$
+show that $J$ is uncountable, so $\prod I_\alpha$ is not the countable product of Theorem~20.5.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 38.4}
+Let $X$ be a completely regular space; let $Y$ be a compactification of $X$ satisfying the
+extension property of Theorem~38.2. Given any continuous map $f:X\to C$ of $X$ into a compact
+Hausdorff space $C$, the map $f$ extends uniquely to a continuous map $g:Y\to C$.
+\end{result}
+
+\begin{outline}
+$C$ is completely regular, so it can be imbedded in $[0,1]^J$ for some $J$; one may as well assume
+$C\subset[0,1]^J$ \gapref{gap:univ}. Then each component function $f_\alpha$ of $f$ is a bounded
+continuous real-valued function on $X$; by hypothesis it extends to a continuous
+$g_\alpha:Y\to\R$. Define $g:Y\to\R^J$ by $g(y)=(g_\alpha(y))_{\alpha\in J}$; it is continuous
+because $\R^J$ has the product topology. In fact $g$ maps $Y$ into the subspace $C$ of $\R^J$:
+by continuity of $g$,
+\[
+g(Y)=g(\cl X)\subset\cl{g(X)}=\cl{f(X)}\subset\cl C=C.
+\]
+Thus $g$ is the desired extension of $f$ \gapref{gap:univ}.
+\end{outline}
+
+\begin{result}{Theorem 38.5}
+Let $X$ be a completely regular space. If $Y_1$ and $Y_2$ are two compactifications of $X$
+satisfying the extension property of Theorem~38.2, then $Y_1$ and $Y_2$ are equivalent.
+\end{result}
+
+\begin{outline}
+The inclusion $j_2:X\to Y_2$ is a continuous map of $X$ into a compact Hausdorff space. Since
+$Y_1$ has the extension property, Theorem~38.4 extends $j_2$ to a continuous $f_2:Y_1\to Y_2$.
+Similarly the inclusion $j_1:X\to Y_1$ extends to a continuous $f_1:Y_2\to Y_1$. (The book draws
+the two commutative triangles: $X\subset Y_1$ with $j_2$ and $f_2$ into $Y_2$, and $X\subset Y_2$
+with $j_1$ and $f_1$ into $Y_1$.) The composite $f_1\circ f_2:Y_1\to Y_1$ satisfies
+$f_1(f_2(x))=x$ for $x\in X$, so it is a continuous extension of the identity map $i_X:X\to X$
+\gapref{gap:univ}. The identity map of $Y_1$ is another. By uniqueness of extensions
+(Lemma~38.3), $f_1\circ f_2$ is the identity of $Y_1$; similarly $f_2\circ f_1$ is the identity of
+$Y_2$. Thus $f_1$ and $f_2$ are homeomorphisms.
+\end{outline}
+
+\begin{defn}{Definition (Stone--\Cech{} compactification)}
+For each completely regular space $X$, choose, once and for all, a compactification of $X$
+satisfying the extension condition of Theorem~38.2. This compactification is denoted $\beta(X)$
+and called the \emph{Stone--\Cech{} compactification} of $X$. It is characterized by the fact that
+any continuous map $f:X\to C$ of $X$ into a compact Hausdorff space $C$ extends uniquely to a
+continuous map $g:\beta(X)\to C$.
+\end{defn}
+
+\begin{gap}[Filling in Theorems 38.4, 38.5 and the definition]\label{gap:univ}
+\begin{enumerate}[(a)]
+\item ``We may as well assume $C\subset[0,1]^J$.'' Let $e:C\to[0,1]^J$ be an imbedding
+(Theorem~34.3 with Theorem~32.3). Run the proof for $e\circ f$, obtaining $g':Y\to e(C)$, and
+show that $g=e^{-1}\circ g'$ extends $f$.
+\item In the displayed chain, closures are taken in $\R^J$ except the first. Justify each of the
+four relations: $\cl X=Y$; Theorem~18.1(2); $g=f$ on $X$; $C$ is compact in the Hausdorff space
+$\R^J$.
+\item Why is the extension $g$ in Theorem~38.4 unique?
+\item In Theorem~38.5, to what map, into what space, is Lemma~38.3 applied? ($i_X$ followed by the
+inclusion $j_1$, as a map $X\to Y_1$.) Conclude that $f_2$ is an equivalence of compactifications.
+\item ``Characterized'': show that a compactification $Y$ of $X$ with the extension property of
+Theorem~38.4 has that of Theorem~38.2. (A bounded $f$ maps into some $[a,b]$.) Conclude with
+Theorem~38.5 that any such $Y$ is equivalent to $\beta(X)$.
+\item Is the one-point compactification of $(0,1)$ equivalent to $\beta((0,1))$? The two-point
+one? The one of Example~3? Use Example~4 and Ex.~\ref{gap:ex4}. \emph{Check:} none of them
+($x$, $\sin(1/x)$, $\cos(1/x)$ respectively do not extend).
+\end{enumerate}
+\end{gap}
+
+\subsection*{The book's remaining exercises for \S38}
+
+\begin{gap}[Metrizable compactifications (= Book Ex.~3, \S38)]\label{gap:metrcomp}
+Under what conditions does a metrizable space have a metrizable compactification? \emph{Check:}
+exactly when it has a countable basis (for a metrizable space this is the same as being Lindel\"of,
+or having a countable dense subset; Book Ex.~5 of \S30). \emph{Hint:} ($\Rightarrow$) a compact
+metrizable space has a countable basis (Book Ex.~4 of \S30), and so do its subspaces. ($\Leftarrow$)
+the proof of the Urysohn metrization theorem imbeds $X$ in $[0,1]^\omega$, which is metrizable
+(Theorem~20.5) and compact (Tychonoff); apply Lemma~38.1.
+\end{gap}
+
+\begin{gap}[$\beta(X)$ is the maximal compactification (= Book Ex.~4, \S38)]\label{gap:maximal}
+Let $Y$ be an arbitrary compactification of $X$; let $\beta(X)$ be the Stone--\Cech{}
+compactification.
+\begin{enumerate}[(a)]
+\item Show there is a continuous surjective closed map $g:\beta(X)\to Y$ that equals the identity
+on $X$. \emph{Hint:} extend the inclusion $X\to Y$; a continuous map from a compact space to a
+Hausdorff space is closed; $g(\beta(X))$ is closed and contains $X$.
+\item Show $g(\beta(X)-X)=Y-X$. \emph{Hint:} suppose $g(z)=x\in X$ with $z\notin X$. Take disjoint
+neighborhoods $U$ of $z$ and $V$ of $x$ in $\beta(X)$, and $W$ open in $Y$ with $W\cap X=V\cap X$.
+The neighborhood $U\cap g^{-1}(W)$ of $z$ contains a point $x'$ of $X$; then $x'=g(x')\in W\cap
+X\subset V$.
+\item The book's comment: this makes precise the statement that $\beta(X)$ is the ``maximal''
+compactification of $X$; every compactification of $X$ is equivalent to a quotient space of
+$\beta(X)$. Prove it: $g$ is a quotient map, so $Y$ is homeomorphic to the quotient space
+$\beta(X)/{\sim}$ whose elements are the sets $g^{-1}(\{y\})$; by (b) the sets $\{x\}$, $x\in X$,
+are among them.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Compactifications of $\SO$ (= Book Ex.~5, \S38)]\label{gap:SOmega}
+\begin{enumerate}[(a)]
+\item Show that every continuous real-valued function defined on $\SO$ is ``eventually constant''.
+[The book's hint: first prove that for each $\eps$, there is an element $\alpha$ of $\SO$ such
+that $|f(\beta)-f(\alpha)|<\eps$ for all $\beta>\alpha$. Then let $\eps=1/n$ for $n\in\Zp$ and
+consider the corresponding points $\alpha_n$.] \emph{Further hint:} if the first claim fails for
+some $\eps$, build $\alpha_1<\alpha_2<\cdots$ with $|f(\alpha_{n+1})-f(\alpha_n)|\ge\eps$; the
+sequence converges to its supremum in $\SO$ (Theorem~10.3), contradicting continuity. For the
+second, take an upper bound $\alpha$ of the $\alpha_n$ and show $f(\beta)=f(\alpha)$ for
+$\beta\ge\alpha$.
+\item Show that the one-point compactification of $\SO$ and the Stone--\Cech{} compactification
+are equivalent. \emph{Hint:} the one-point compactification is $\SOb$ (Theorem~27.1 and
+Theorem~29.1); by (a) every continuous $f:\SO\to\R$ extends to $\SOb$ by its eventual value, and
+the extension is continuous at $\Omega$ because $(\alpha,\Omega]$ is open. $\SO$ is completely regular,
+as a subspace of $\SOb$. Apply Theorem~38.5.
+\item Conclude that every compactification of $\SO$ is equivalent to the one-point
+compactification. \emph{Hint:} $\SO$ is not compact, so $Y-\SO\ne\varnothing$. By
+Ex.~\ref{gap:maximal}(a),(b) with $\beta(\SO)=\SOb$: $Y-\SO=g(\{\Omega\})$ is one point,
+so $g$ is a continuous bijection of compact Hausdorff spaces.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Connectedness (= Book Ex.~6, \S38)]\label{gap:betaconn}
+Let $X$ be completely regular. Show that $X$ is connected if and only if $\beta(X)$ is connected.
+[The book's hint: if $X=A\cup B$ is a separation of $X$, let $f(x)=0$ for $x\in A$ and $f(x)=1$
+for $x\in B$.] \emph{Further hint:} ($\Rightarrow$) Theorem~23.4. ($\Leftarrow$) the extension
+$g:\beta(X)\to\R$ of $f$ has $g(\beta(X))\subset\cl{\{0,1\}}=\{0,1\}$; use $g^{-1}(0)$,
+$g^{-1}(1)$.
+\end{gap}
+
+\begin{gap}[$\beta$ of a discrete space (= Book Ex.~7, 8, \S38)]\label{gap:betadisc}
+Let $X$ be a discrete space; consider the space $\beta(X)$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~7(a)) Show that if $A\subset X$, then $\cl A$ and $\cl{X-A}$ are disjoint, where
+the closures are taken in $\beta(X)$. \emph{Hint:} the characteristic function of $A$ is
+continuous on $X$.
+\item (Book Ex.~7(b)) Show that if $U$ is open in $\beta(X)$, then $\cl U$ is open in $\beta(X)$.
+\emph{Hint:} $\cl U=\cl{U\cap X}$ because $X$ is dense and $U$ is open; and
+$\beta(X)=\cl A\cup\cl{X-A}$ for $A=U\cap X$.
+\item (Book Ex.~7(c)) Show that $\beta(X)$ is totally disconnected. \emph{Hint:} for $x\ne y$
+choose a neighborhood $U$ of $x$ with $y\notin\cl U$; $\cl U$ is open and closed.
+\item (Book Ex.~8) Show that $\beta(\Zp)$ has cardinality at least as great as $I^I$, where
+$I=[0,1]$. [The book's hint: the space $I^I$ has a countable dense subset.] \emph{Further hint:}
+map $\Zp$ onto a countable dense subset $D$ of $I^I$ (any map of a discrete space is continuous),
+extend to $g:\beta(\Zp)\to I^I$, and show $g$ is surjective: its image is compact and contains
+$D$. For the dense subset use Book Ex.~16(a) of \S30 and a continuous surjection $\R^I\to I^I$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Sequences and metrizability (= Book Ex.~9, \S38)]\label{gap:betaseq}
+\begin{enumerate}[(a)]
+\item If $X$ is normal and $y$ is a point of $\beta(X)-X$, show that $y$ is not the limit of a
+sequence of points of $X$. \emph{Hint:} if $x_n\to y$, pass to a subsequence of distinct points
+(why are there infinitely many distinct $x_n$?). Let $A=\{x_{2n}\}$ and $B=\{x_{2n+1}\}$. The set
+$A\cup\{y\}$ is compact, hence closed in $\beta(X)$, so $A$ is closed in $X$; likewise $B$. Take
+$f:X\to[0,1]$ with $f(A)=\{0\}$, $f(B)=\{1\}$ (Urysohn lemma) and look at its extension at $y$.
+\item Show that if $X$ is completely regular and noncompact, then $\beta(X)$ is not metrizable.
+\emph{Hint:} if $\beta(X)$ were metrizable, $X$ would be metrizable, hence normal; pick
+$y\in\beta(X)-X$ (why is this set nonempty?) and apply the sequence lemma to $y\in\cl X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\beta$ is a functor (= Book Ex.~10, \S38)]\label{gap:functor}
+We have a correspondence $X\to\beta(X)$ that assigns, to each completely regular space, its
+Stone--\Cech{} compactification. Now assign, to each continuous map $f:X\to Y$ of completely
+regular spaces, the unique continuous map $\beta(f):\beta(X)\to\beta(Y)$ that extends the map
+$i\circ f$, where $i:Y\to\beta(Y)$ is the inclusion map. Verify the following:
+\begin{enumerate}[(i)]
+\item If $1_X:X\to X$ is the identity map of $X$, then $\beta(1_X)$ is the identity map of
+$\beta(X)$.
+\item If $f:X\to Y$ and $g:Y\to Z$, then $\beta(g\circ f)=\beta(g)\circ\beta(f)$.
+\end{enumerate}
+\emph{Hint:} in each case both sides are continuous maps $\beta(X)\to$ (a compact Hausdorff space)
+that agree on $X$; compute the right side of (ii) at $x\in X$ and use Lemma~38.3. The book's
+comment: these properties say that the correspondence is a \emph{functor} from the ``category'' of
+completely regular spaces and continuous maps to the ``category'' of compact Hausdorff spaces and
+continuous maps; such properties reappear in Part~II of the book.
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+Numerical values were checked by hand and by direct computation; yes/no answers come with the
+reason.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S37]
+\begin{itemize}
+\item[\ref{wu:fip}.] (a) Yes; $\bigcap A=\varnothing$, $\bigcap\cl A=\{0\}$. (b) Yes; both
+intersections are empty (closed sets, so $\R$ is not compact). (c) No: the three sets have empty
+intersection, although any two meet. (d) Yes; $\bigcap A=\bigcap\cl A=\varnothing$ (every set is
+closed; $\Zp$ is not compact). (e) No: $\Q\cap(-1,1)$ and $(\R-\Q)\cap(-1,1)$ are disjoint.
+\item[\ref{wu:maxfinite}.] (a) Yes: it is the collection of all subsets containing $1$, and any
+further set misses $\{1\}$. (b) No: $\{1\}$ can be adjoined. (c) It does not have the finite
+intersection property at all. There are exactly three maximal collections, one for each point $b$
+(all sets containing $b$): for a maximal $\cD$ on a finite set, the intersection $B$ of all its
+elements is in $\cD$ by Lemma~37.2(a), and for $b\in B$ the set $\{b\}$ meets every element, so
+$\{b\}\in\cD$ by Lemma~37.2(b).
+\item[\ref{wu:ellnum}.] $|p-q|=\sqrt{1/36+1/9}=\sqrt5/6\approx0.3727$. At $z=(\frac12,\frac12)$:
+$|z-p|=\sqrt2/6$, $|z-q|=1/6$, sum $(1+\sqrt2)/6\approx0.4024$. So $A_c$ omits $z$ exactly for
+$\sqrt5/6<c<(1+\sqrt2)/6$.
+\item[\ref{wu:projclosed}.] $A$ is closed (zero set of $xy-1$); $\pi_1(A)=\R-\{0\}$ is not. With
+$X_2$ compact, $\pi_1$ is a closed map, so $\pi_1(A)$ is closed.
+\item[\ref{wu:superset}.] Every $D'\in\cD$ meets $D$ (finite intersection property), hence meets
+$A\supset D$; so $A\in\cD$ by Lemma~37.2(b).
+\item[\ref{wu:tychq}.] Compact: (a), (b), (c), (f), all by Theorem~37.3. Not compact: (d) unless
+$J=\varnothing$ (project to one factor $\R$); (e) is an infinite discrete space, since
+$\{\mathbf x\}=\prod\{x_n\}$ is open.
+\end{itemize}
+\item[\S38]
+\begin{itemize}
+\item[\ref{wu:compq}.] (a) Yes. (b) No: $\cl X=[0,1]\ne Y$. (c) No: $Y$ is not compact. (d) Yes
+(the one-point compactification of a countable discrete space). (e) Yes with the definition of
+\S38; no with that of p.~185, which asks for a proper subspace. (f) No: $Y$ is not Hausdorff (and
+$X$ does not carry the subspace topology).
+\item[\ref{wu:added}.] Example~1: the single point $1\times0$. Example~2: $\{0,1\}$. Example~3:
+the segment $0\times[-1,1]$ and the point $1\times\sin1$.
+\item[\ref{wu:extq}.] Limits at $0+$ and $1-$: (a) $0$, $1$; (b) $0$, $0$; (c) none, $\sin1$;
+(d) $0$, $\sin1$; (e) $\sin1$, none. Example~1 (limits exist and are equal): only (b). Example~2
+(both exist): (a), (b), (d). Example~3: (a), (b), (d) because both limits exist, and (c) by the
+text; not (e), since the sequences $x_n$, $x_n'\to1$ with $\sin(1/(1-x_n))=1$,
+$\sin(1/(1-x_n'))=-1$ converge in $Y$ to the same added point.
+\item[\ref{wu:nonhaus}.] Two: $g(0)=a$ or $g(0)=b$; every map into an indiscrete space is
+continuous.
+\item[\ref{wu:betacompact}.] $\cl X=X$ and $X$ is compact Hausdorff, so $X$ is a compactification
+of itself; every $f:X\to\R$ extends (by itself) uniquely. Theorem~38.5 gives the equivalence.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 5 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions''. In particular Zorn's lemma, the maximum principle
+and the well-ordering theorem (\S\S10--11), which the book accepts on the strength of the axiom of
+choice without a complete proof in the text.
+\item The imbedding theorem (Theorem~34.2), whose proof the book gives only as ``almost a copy'' of
+Step~2 of the Urysohn metrization theorem (Book Ex.~6 of \S34 asks for the details).
+\item The general version of Ascoli's theorem (\S47), announced on p.~230 as an application of the
+Tychonoff theorem.
+\item The applications of the Stone--\Cech{} compactification in analysis, said on p.~237 to lie
+outside the scope of the book; the attribution to M.~Stone and E.~\Cech{} (1937).
+\item Example~3 of \S38 relies on the topologist's sine curve of Example~7 of \S24.
+\item Book Ex.~3(c) of \S37 quotes from \S30 that products of Lindel\"of spaces need not be
+Lindel\"of (Example~4 of \S30, the Sorgenfrey plane).
+\item Book Ex.~4 of \S37 uses quasicomponents (Book Ex.~10 of \S25) and refers to Book Ex.~11 of
+\S26.
+\item Book Ex.~8 of \S38 uses a countable dense subset of $I^I$ (Book Ex.~16(a) of \S30 for
+$\R^I$).
+\item Functors and categories, mentioned in Book Ex.~10 of \S38, are taken up in Part~II.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:ex1}(a),(c), Warm-up \ref{wu:superset} & \S37: 1 & Lemma 37.2, Theorem 37.3 \\
+\ref{gap:lindelof}(a) & \S37: 2 & Theorem 26.9 \\
+\ref{gap:lindelof}(b) & \S37: 3 & Lemmas 37.1, 37.2, Theorem 37.3 \\
+\ref{gap:quasi} & \S37: 4 & Zorn's lemma \\
+\ref{gap:wo} & \S37: 5 (starred) & Theorem 37.3 \\
+\ref{gap:ex4}(a) & \S38: 1 & Example 4 \\
+\ref{gap:ex4}(b) & \S38: 2 & Examples 3, 4 \\
+\ref{gap:metrcomp} & \S38: 3 & Lemma 38.1 \\
+\ref{gap:maximal} & \S38: 4 & Theorem 38.4 \\
+\ref{gap:SOmega} & \S38: 5 & Theorem 38.5 \\
+\ref{gap:betaconn} & \S38: 6 & Theorem 38.2 \\
+\ref{gap:betadisc}(a)--(c) & \S38: 7 & Theorem 38.2 \\
+\ref{gap:betadisc}(d) & \S38: 8 & Theorem 38.4 \\
+\ref{gap:betaseq} & \S38: 9 & Theorem 38.2 \\
+\ref{gap:functor} & \S38: 10 & Theorem 38.4, Lemma 38.3 \\
+\end{tabular}
+\end{center}
+Gap exercises that are not book exercises: \ref{gap:ellipses} (the discussion on pp.~230--233),
+\ref{gap:zorn} (Lemma~37.1), \ref{gap:maxfip} (Lemma~37.2), \ref{gap:tych} and \ref{gap:tychcold}
+(Theorem~37.3), \ref{gap:induced} (Lemma~38.1), \ref{gap:examples} (Examples~1--3), \ref{gap:sc}
+(Theorem~38.2, Lemma~38.3), \ref{gap:univ} (Theorems~38.4, 38.5).
+
+\end{document}
