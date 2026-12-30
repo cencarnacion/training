@@ -1,0 +1,1586 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\eps}{\epsilon}
+% Chapter 3 additions
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\Zp}{\Z_{+}}
+\newcommand{\Rl}{\R_{\ell}}
+\newcommand{\RK}{\R_{K}}
+\newcommand{\Rw}{\R^{\omega}}
+\newcommand{\SO}{S_{\Omega}}
+\newcommand{\SOb}{\cl{S}_{\Omega}}
+\newcommand{\Io}{I_o^2}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\Bd}{Bd}
+\DeclareMathOperator{\diam}{diam}
+% Chapter 6 additions
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\rhob}{\bar\rho}
+\DeclareMathOperator{\Supp}{Support}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Munkres, \emph{Topology} (2nd ed.), Chapter 6\\[2pt]
+\large Metrization Theorems and Paracompactness\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~6 of Munkres consists of \S39--\S42; it has no supplementary exercises. Section~$k$ here is
+Munkres's \S$k$ for $k=39,\dots,42$. Every result keeps the book's label (Lemma~39.2,
+Theorem~40.3, Lemma~41.3, \dots). Definitions are unnumbered in the book and get a descriptive
+tag. Examples keep the book's number within the section (``Example~4 of \S41''). Gap exercises and
+warm-ups are numbered by section: Exercise~41.6 is the sixth gap exercise of \S41, Warm-up~40.2
+belongs to \S40. The book stars Lemma~41.6, Theorems~41.7 and~41.8 and Book Ex.~7 of \S41 as
+optional; they are all covered.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+left to the reader is marked \gapref{gap:shrink} and points to a numbered \emph{gap exercise}.
+Doing every gap exercise in a section gives complete proofs of that section's results, using only
+earlier material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short checks that drill the section's definitions
+(Warm-up~41.2 belongs to \S41). They need nothing beyond the section's statements, except where a
+warm-up says which result to quote. Answers are collected in ``Answers to the warm-ups'' at the
+end.
+
+Where a gap exercise or warm-up is one of the book's end-of-section exercises, that is noted as
+``(= Book Ex.~$n$, \S$k$)''. The chapter has $6+5+10+2=23$ book exercises (\S39: 6, \S40: 5,
+\S41: 10, \S42: 2), and every one appears somewhere; the index at the end says where. The book has
+no solutions section. Where a book exercise has a definite answer (yes/no, a counterexample), a
+\emph{Check} value is given. The last two sections list claims proved elsewhere and
+cross-reference gap exercises with book exercises.
+
+The sections depend on each other as follows (diagram on p.~244): \S39 is used in \S40 and in
+\S41; \S40 and \S41 are independent of each other; \S42 uses both.
+
+\emph{Mastery check for this unit:} prove cold (i) Lemma~39.2, that every open covering of a
+metrizable space has a countably locally finite open refinement that covers, and (ii) Lemma~41.3
+(the four equivalent refinement conditions for a regular space) together with its consequence
+Theorem~41.4, that every metrizable space is paracompact. Exercises~\ref{gap:shrink},
+\ref{gap:expand} and \ref{gap:392cold} rebuild (i); Exercises~\ref{gap:michael12},
+\ref{gap:michael23}, \ref{gap:michael34}, \ref{gap:stone} and \ref{gap:michaelcold} rebuild (ii).
+Exercises~\ref{gap:392cold} and~\ref{gap:michaelcold} are the cold runs.
+
+\subsection*{Standing assumptions}
+Chapter~6 uses the following from Chapters~1--5 without comment. Numbers are the book's, checked
+against the text of those chapters.
+\begin{itemize}
+\item \emph{Well-ordering (\S10).} The \emph{well-ordering theorem} (stated in \S10 without proof;
+equivalent to the axiom of choice): every set $A$ has an order relation that is a well-ordering.
+It is used in Lemma~39.2, applied to the covering $\cA$ itself. In a well-ordered set every
+nonempty subset has a smallest element. The \emph{section} of $X$ by $\alpha$ is
+$S_\alpha=\{x\mid x<\alpha\}$. $\SO$ is the minimal uncountable well-ordered set: every section of
+$\SO$ is countable, every countable subset of $\SO$ has an upper bound in $\SO$ (Theorem~10.3), and
+$\SOb=\SO\cup\{\Omega\}$. The axiom of choice is used freely.
+\item \emph{Topologies (\S\S13--19).} Lemma~13.2 (a collection $\cC$ of open sets such that for
+each open $U$ and each $x\in U$ there is $C\in\cC$ with $x\in C\subset U$ is a basis); Lemma~16.2
+(open in an open subspace $\Rightarrow$ open in $X$); Theorem~17.5 ($x\in\cl A$ iff every
+neighborhood of $x$ meets $A$; a \emph{neighborhood} of $x$ is an open set containing $x$);
+Theorem~18.2(f), the local formulation of continuity ($f$ is continuous if $X$ is a union of open
+sets on each of which $f$ is continuous); Theorem~19.5 ($\cl{\prod A_\alpha}=\prod\cl{A_\alpha}$
+in the product and in the box topology). The spaces $\Rl$, $\Rw$ (product, uniform, box
+topologies), $\R^\infty\subset\Rw$ (sequences that are eventually zero), $\R^J$, the ordered
+square $\Io$.
+\item \emph{Metric spaces (\S\S20--21).} Balls $B(x,\eps)$, diameter, the uniform metric
+$\rhob((x_\alpha),(y_\alpha))=\sup_\alpha\min\{|x_\alpha-y_\alpha|,1\}$ on $\R^J$;
+Theorem~20.4 (the uniform topology is finer than the product topology); Theorem~20.5 ($\Rw$ is
+metrizable in the product topology); Theorem~21.6 (uniform limit theorem).
+\item \emph{Compactness (Ch.~3 and \S37).} Theorems~26.2, 26.3 (closed subspaces of compact spaces
+are compact; compact subspaces of Hausdorff spaces are closed), Theorem~26.5 (continuous images),
+Theorem~26.7 (finite products), Lemma~26.8 (\emph{tube lemma}: if $Y$ is compact and $N$ is an
+open set of $X\times Y$ containing $x_0\times Y$, then $N\supset W\times Y$ for some neighborhood
+$W$ of $x_0$), Theorem~27.1 (closed intervals in an ordered set with the least upper bound
+property are compact), Theorem~27.3 (Heine--Borel), Theorem~28.2 and Example~3 of \S28 ($\SO$ is
+limit point compact but not compact, hence not metrizable; $\SOb$ is not metrizable),
+Theorem~29.2 and Corollary~29.3 (local compactness; closed subspaces of locally compact Hausdorff
+spaces are locally compact), components (\S25), Theorem~37.3 (Tychonoff). \emph{Perfect maps}
+(Ex.~12 of \S26, Ex.~7 of \S31): closed continuous surjections $p:X\to Y$ with every
+$p^{-1}(\{y\})$ compact. Topological groups (supplementary exercises of Ch.~2): they are $T_1$ by
+definition, hence Hausdorff and regular (Suppl.\ Ex.~7).
+\item \emph{Countability axioms (\S30).} First and second countability, \emph{Lindel\"of} spaces
+(every open covering contains a countable subcollection covering $X$), Theorem~30.2 (subspaces of
+spaces with a countable basis have a countable basis), Theorem~30.3 (a countable basis implies
+Lindel\"of and separable), Example~3 of \S30 ($\Rl$ is Lindel\"of), Example~5 of \S30 (the
+subspace $I\times(0,1)$ of the ordered square is not Lindel\"of).
+\item \emph{Separation axioms (\S\S31--32).} In Munkres \emph{regular} and \emph{normal} include
+``one-point sets are closed''. Lemma~31.1 ((a) $X$ is regular iff for every $x$ and neighborhood
+$U$ of $x$ there is a neighborhood $V$ of $x$ with $\cl V\subset U$; (b) the same for normal with
+a closed set $A$ in place of $x$); Theorem~31.2 (subspaces and products of Hausdorff, resp.\
+regular, spaces are Hausdorff, resp.\ regular); Example~2 of \S31 ($\Rl$ is normal) and Example~3
+of \S31 ($\Rl^2$ is not normal). Theorem~32.1 (regular $+$ countable basis $\Rightarrow$ normal),
+Theorem~32.2 (metrizable $\Rightarrow$ normal), Theorem~32.3 (compact Hausdorff $\Rightarrow$
+normal), Theorem~32.4 (well-ordered sets are normal in the order topology); Example~1 of \S32
+($\R^J$ is not normal for uncountable $J$; proof in Ex.~9 of \S32) and Example~2 of \S32
+($\SO\times\SOb$ is not normal).
+\item \emph{Urysohn lemma (Theorem~33.1).} If $A,B$ are disjoint closed subsets of a normal space
+$X$, there is a continuous $f:X\to[a,b]$ with $f(A)=\{a\}$, $f(B)=\{b\}$.
+\item \emph{$G_\delta$ sets.} Introduced in Ex.~1 of \S30 and Ex.~4 of \S33; the definition is
+repeated in \S40. Ex.~4 of \S33 is the two-sided form of Lemma~40.2.
+\item \emph{Urysohn metrization (\S34).} Theorem~34.1 (a regular space with a countable basis is
+metrizable) and Theorem~34.2 (\emph{imbedding theorem}): if one-point sets are closed in $X$ and
+$\{f_\alpha\}_{\alpha\in J}$ is a family of continuous functions $X\to\R$ such that for each $x_0$
+and each neighborhood $U$ of $x_0$ some $f_\alpha$ is positive at $x_0$ and vanishes outside $U$,
+then $F(x)=(f_\alpha(x))_{\alpha\in J}$ imbeds $X$ in $\R^J$ (in $[0,1]^J$ if every $f_\alpha$ maps
+into $[0,1]$). Such a family is said to \emph{separate points from closed sets}. Ex.~7 and~8 of
+\S34 (locally metrizable spaces) reappear in \S42.
+\item \emph{Finite partitions of unity (\S36).} The \emph{support} of $\phi:X\to\R$ is the closure
+of $\phi^{-1}(\R-\{0\})$; Theorem~36.1: a finite open covering $\{U_1,\dots,U_n\}$ of a normal space
+has a partition of unity dominated by it; Step~1 of its proof is the finite shrinking lemma.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops overlines (closures!), primes,
+subscripts such as $\Omega$ in $\SO$ and $\ell$ in $\Rl$, and symbols such as $\times$, $\ne$,
+$\eps$, $\Psi$. Every statement and every book exercise was restored from the page images. Page
+numbers below are the book's printed page numbers (the PDF page is the book page $+1$; the chapter
+runs from p.~243 to p.~262). The book has a few slips, each confirmed on the page image; they are
+corrected here and flagged where they occur:
+\begin{itemize}
+\item p.~243: ``Finding such condition is a delicate task'' lacks ``a''. p.~244: ``This we shall
+we prove'' and ``In this sections we prove''. p.~247: ``the collection $\cE_n$, will not cover
+$X$'' has a stray comma. p.~259: ``familes''. None affects the mathematics.
+\item p.~250, proof of Lemma~40.2: ``choose a continuous function $f_n:X\to[0,1]$ such that
+$f(x)=0$ for $x\in A$ and $f(x)=1$ for $x\in X-U_n$'' should read $f_n(x)=0$ and $f_n(x)=1$.
+\item p.~251, proof of Theorem~40.3: the index in $F(x)=(f_{n,B}(x))_{(n,b)\in J}$ should be
+$(n,B)\in J$. On the same page ``Here is where the condition $f_{n,B}(x)<1/n$ comes in'' refers
+to the condition $f_{n,B}(x)\le1/n$; the functions were chosen with values in $[0,1/n]$ (p.~250)
+and the proof uses only $\le$.
+\item p.~262, proof of Theorem~42.1: in the display $B_{C_i}(x,\eps)\subset(U\cap C_i)$ the radius
+should be $\eps_i$.
+\item p.~261, Book Ex.~10 of \S41: the theorem ``each component of $X$ has a countable basis'' is
+false as stated. The ordered square $\Io$ is compact Hausdorff (so locally compact and
+paracompact) and connected, but has no countable basis (Example~5 of \S30). The proof outlined in
+the exercise shows that each component is a countable union of compact sets; a countable basis
+follows if in addition every point of $X$ has a neighborhood with a countable basis
+(Ex.~\ref{gap:components}). This correction is a finding of these notes, not something the book
+acknowledges.
+\end{itemize}
+Two points of notation, not slips: in the proof of Lemma~41.6 (p.~258) the letter $K$ is both the
+index set of $\cB$ and the number of indices $\beta_1,\dots,\beta_K$, and $\cB_\alpha$ denotes a
+subcollection of $\cB$ while $B_\beta$ denotes an element; here the finite list is written
+$\beta_1,\dots,\beta_k$. Book Ex.~5 of \S41 opens ``Let $X$ be paracompact'' while its lemma
+assumes $X$ paracompact Hausdorff; the lemma's hypothesis is the one used.
+
+%======================================================================
+\setcounter{section}{38}
+\section{Local finiteness (\S39)}
+%======================================================================
+The chapter introduction (pp.~243--244) recalls that the Urysohn metrization theorem gives
+sufficient conditions for metrizability (regular with a countable basis), of which regularity is
+necessary and the countable basis is not. A basis is countable iff it is a countable union of
+\emph{finite} collections; the Nagata--Smirnov condition replaces ``finite'' by ``locally finite''.
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, \S39]\label{wu:ex1}
+Check the statements in Example~1: (a) $\cA=\{(n,n+2)\mid n\in\Z\}$ is locally finite in $\R$; at
+most how many elements of $\cA$ does $(x-\frac12,x+\frac12)$ meet? (b) For $x\in(0,1)$ find a
+neighborhood of $x$ in $(0,1)$ that meets $(0,1/n)$ for only finitely many $n$, and say for which
+$n$. Why is $\cB=\{(0,1/n)\mid n\in\Zp\}$ not locally finite in $\R$? (c) The same two questions for
+$\cC=\{(1/(n+1),1/n)\mid n\in\Zp\}$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~2, \S39]\label{wu:pointfinite}
+A collection $\cA$ is \emph{point-finite} if each point of $\R$ lies in only finitely many elements
+of $\cA$. Find a point-finite open covering $\cA$ of $\R$ that is not locally finite.
+\end{warmup}
+\begin{warmup}[= Book Ex.~3, \S39]\label{wu:closures}
+Give an example of a collection of sets $\cA$ that is not locally finite, such that the collection
+$\cB=\{\cl A\mid A\in\cA\}$ is locally finite. (How many \emph{distinct} closures are needed?)
+\end{warmup}
+\begin{warmup}[= Book Ex.~4, \S39]\label{wu:refine}
+Let $\cA=\{(n,n+2)\mid n\in\Z\}$, a collection of subsets of $\R$. Which of the following
+collections refine $\cA$?
+\[\cB=\{(x,x+1)\mid x\in\R\},\qquad \cC=\{(n,n+\tfrac32)\mid n\in\Z\},\qquad
+\cD=\{(x,x+\tfrac32)\mid x\in\R\}.\]
+\end{warmup}
+\begin{warmup}\label{wu:lfquick}
+True or false? (a) Every finite collection is locally finite. (b) $\{\{x\}\mid x\in\R\}$ is locally
+finite in $\R$. (c) $\{[n,n+1]\mid n\in\Z\}$ is locally finite in $\R$. (d) $\{\{1/n\}\mid
+n\in\Zp\}$ is locally finite in $\R$; in $(0,1]$. (e) A subcollection of $\cA$ refines $\cA$.
+(f) A refinement of a covering of $X$ covers $X$. (g) $\{X\}$ refines every covering of $X$.
+\end{warmup}
+\begin{warmup}\label{wu:STE}
+In the notation of Lemma~39.2 let $X=(0,3)$ with the usual metric and $\cA=\{U,V\}$ with
+$U=(0,2)<V=(1,3)$. For $n=2$ compute $S_2(U)$, $S_2(V)$, $T_2(U)$, $T_2(V)$, the distance between
+$T_2(U)$ and $T_2(V)$, then $E_2(U)$, $E_2(V)$ and the distance between them. Which points of $X$
+lie in neither $E_2(U)$ nor $E_2(V)$? (Balls are taken in $X$: $B(x,r)=(x-r,x+r)\cap(0,3)$.)
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (locally finite)}
+Let $X$ be a topological space. A collection $\cA$ of subsets of $X$ is \emph{locally finite in
+$X$} if every point of $X$ has a neighborhood that intersects only finitely many elements of $\cA$.
+\end{defn}
+
+\noindent Example from the text (p.~244):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item The collection of intervals $\cA=\{(n,n+2)\mid n\in\Z\}$ is locally finite in $\R$. The
+collection $\cB=\{(0,1/n)\mid n\in\Zp\}$ is locally finite in $(0,1)$ but not in $\R$, as is the
+collection $\cC=\{(1/(n+1),1/n)\mid n\in\Zp\}$ (Warm-up~\ref{wu:ex1}).
+\end{enumerate}
+Local finiteness therefore depends on the ambient space $X$, not only on the sets.
+
+\begin{result}{Lemma 39.1}
+Let $\cA$ be a locally finite collection of subsets of $X$. Then:
+\begin{enumerate}[(a)]
+\item Any subcollection of $\cA$ is locally finite.
+\item The collection $\cB=\{\cl A\}_{A\in\cA}$ of the closures of the elements of $\cA$ is locally
+finite.
+\item $\cl{\bigcup_{A\in\cA}A}=\bigcup_{A\in\cA}\cl A$.
+\end{enumerate}
+\end{result}
+
+\begin{outline}
+(a) is trivial. (b) An open set $U$ that intersects $\cl A$ intersects $A$ \gapref{gap:l391}. So
+a neighborhood $U$ of $x$ meeting only finitely many $A\in\cA$ meets at most the same number of
+sets of $\cB$ (possibly fewer: $\cl{A_1}=\cl{A_2}$ can happen with $A_1\ne A_2$).
+
+(c) Let $Y=\bigcup_{A\in\cA}A$. In general $\bigcup\cl A\subset\cl Y$ \gapref{gap:l391}. Conversely
+let $x\in\cl Y$ and let $U$ be a neighborhood of $x$ meeting only $A_1,\dots,A_k$ among the elements
+of $\cA$. Then $x$ lies in one of $\cl{A_1},\dots,\cl{A_k}$: otherwise
+$U-\cl{A_1}-\dots-\cl{A_k}$ would be a neighborhood of $x$ meeting no element of $\cA$, hence not
+meeting $Y$, contrary to $x\in\cl Y$ \gapref{gap:l391}.
+\end{outline}
+
+\begin{defn}{Definition (locally finite indexed family)}
+An indexed family $\{A_\alpha\}_{\alpha\in J}$ of subsets of $X$ is a \emph{locally finite indexed
+family in $X$} if every $x\in X$ has a neighborhood that intersects $A_\alpha$ for only finitely
+many values of $\alpha$.
+\end{defn}
+The relation between the two notions (p.~245): $\{A_\alpha\}_{\alpha\in J}$ is a locally finite
+indexed family if and only if it is locally finite as a \emph{collection} of sets and each nonempty
+subset $A$ of $X$ equals $A_\alpha$ for at most finitely many values of $\alpha$
+\gapref{gap:indexed}. Indexed families are used only in \S41, for partitions of unity.
+
+\begin{defn}{Definition (countably locally finite)}
+A collection $\cB$ of subsets of $X$ is \emph{countably locally finite} if $\cB$ can be written as
+the countable union of collections $\cB_n$, each of which is locally finite.
+\end{defn}
+Most authors say \emph{$\sigma$-locally finite}; the $\sigma$ stands for ``countable union of''.
+Both a countable collection and a locally finite collection are countably locally finite
+\gapref{gap:clf}.
+
+\begin{defn}{Definition (refinement)}
+Let $\cA$ be a collection of subsets of the space $X$. A collection $\cB$ of subsets of $X$ is a
+\emph{refinement} of $\cA$ (or \emph{refines} $\cA$) if for each element $B$ of $\cB$ there is an
+element $A$ of $\cA$ containing $B$. If the elements of $\cB$ are open sets, $\cB$ is an \emph{open
+refinement} of $\cA$; if they are closed sets, $\cB$ is a \emph{closed refinement}.
+\end{defn}
+A refinement is not required to cover what $\cA$ covers; when that is wanted it is said
+separately.
+
+\begin{result}{Lemma 39.2}
+Let $X$ be a metrizable space. If $\cA$ is an open covering of $X$, then there is an open covering
+$\cE$ of $X$ refining $\cA$ that is countably locally finite.
+\end{result}
+
+\begin{outline}
+Choose a well-ordering $<$ of the collection $\cA$ (well-ordering theorem) and a metric $d$ for
+$X$. Elements of $\cA$ are denoted $U,V,W,\dots$.
+
+\emph{Shrink.} Fix $n\in\Zp$. For $U\in\cA$ let
+\[S_n(U)=\{x\mid B(x,1/n)\subset U\},\qquad T_n(U)=S_n(U)-\bigcup_{V<U}V.\]
+($S_n(U)$ and $T_n(U)$ happen to be closed; this is not needed.) The sets $T_n(U)$ are disjoint,
+and more: if $V\ne W$ in $\cA$, then $d(x,y)\ge1/n$ whenever $x\in T_n(V)$ and $y\in T_n(W)$. Say
+$V<W$. Since $x\in S_n(V)$, the $1/n$-neighborhood of $x$ lies in $V$; since $V<W$ and
+$y\in T_n(W)$, $y\notin V$. So $y\notin B(x,1/n)$ \gapref{gap:shrink}. Figure~39.1 shows three
+overlapping discs $U<V<W$: $T_n(U)$ is the disc $U$ shrunk by $1/n$, $T_n(V)$ is the shrunken $V$
+with $U$ removed, $T_n(W)$ the shrunken $W$ with $U\cup V$ removed.
+
+\emph{Expand.} The $T_n(U)$ need not be open. Let $E_n(U)$ be the $1/3n$-neighborhood of $T_n(U)$,
+the union of the balls $B(x,1/3n)$ for $x\in T_n(U)$. If $V\ne W$, then $d(x,y)\ge1/3n$ whenever
+$x\in E_n(V)$, $y\in E_n(W)$, by the triangle inequality; and $E_n(V)\subset V$
+\gapref{gap:expand}. (Figure~39.2: the same picture with each $T_n$ slightly fattened; the three
+sets are still disjoint.)
+
+\emph{The collection.} Let $\cE_n=\{E_n(U)\mid U\in\cA\}$. It is a collection of open sets refining
+$\cA$, since $E_n(V)\subset V$; it is locally finite, since for any $x\in X$ the
+$1/6n$-neighborhood of $x$ can intersect at most one element of $\cE_n$ \gapref{gap:expand}.
+
+\emph{Covering.} $\cE_n$ need not cover $X$, but $\cE=\bigcup_{n\in\Zp}\cE_n$ does. Given $x$, let
+$U$ be the first element of $\cA$ (in the well-ordering) that contains $x$. As $U$ is open, choose
+$n$ with $B(x,1/n)\subset U$; then $x\in S_n(U)$. As $U$ is the first element containing $x$,
+$x\in T_n(U)\subset E_n(U)$ \gapref{gap:expand}.
+\end{outline}
+
+\begin{gap}[Filling in Lemma 39.1]\label{gap:l391}
+\begin{enumerate}[(a)]
+\item Prove (a), and prove the claim in (b): if $U$ is open and $U\cap\cl A\ne\varnothing$, then
+$U\cap A\ne\varnothing$ (Theorem~17.5). Is this true for $U$ not open?
+\item Prove $\bigcup_{A\in\cA}\cl A\subset\cl{\bigcup_{A\in\cA}A}$ for an arbitrary collection
+$\cA$.
+\item In (c), check that $U-\cl{A_1}-\dots-\cl{A_k}$ is open, contains $x$ if $x$ lies in no
+$\cl{A_i}$, and meets no element of $\cA$. What does the argument say when $k=0$?
+\item Show that (c) fails for $\cA=\{\{1/n\}\mid n\in\Zp\}$ in $\R$, and for
+$\cA=\{\{q\}\mid q\in\Q\}$. Where does each collection fail to be locally finite?
+\item Deduce from (b), (c): \emph{the union of a locally finite collection of closed sets is
+closed}, and so is the union of any subcollection. (This is the form used in Lemma~41.3.)
+\item The converse of (b) is false (Warm-up~\ref{wu:closures}). Show that it holds when distinct
+elements of $\cA$ have distinct closures: if $\{\cl A\}_{A\in\cA}$ is locally finite and
+$A\mapsto\cl A$ is injective on $\cA$, then $\cA$ is locally finite.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Collections versus indexed families]\label{gap:indexed}
+Let $\{A_\alpha\}_{\alpha\in J}$ be an indexed family of subsets of $X$ and $\cA=\{A_\alpha\mid
+\alpha\in J\}$ the collection of its values.
+\begin{enumerate}[(a)]
+\item Suppose the family is a locally finite indexed family. Show that $\cA$ is locally finite, and
+that no nonempty set $A$ equals $A_\alpha$ for infinitely many $\alpha$. \emph{Hint:} look at a
+neighborhood of a point of $A$.
+\item Prove the converse.
+\item Why is the empty set excluded? Give a locally finite indexed family in which
+$A_\alpha=\varnothing$ for infinitely many $\alpha$.
+\item Show that if a collection $\cB$ is locally finite and is indexed \emph{bijectively}, the
+result is a locally finite indexed family. (Used in Lemma~41.6.)
+\item State and prove Lemma~39.1(b), (c) for locally finite indexed families.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Countably locally finite collections and refinements]\label{gap:clf}
+\begin{enumerate}[(a)]
+\item Show that a countable collection is countably locally finite (use one-element collections)
+and that a locally finite collection is countably locally finite.
+\item Show that a countable union of countably locally finite collections is countably locally
+finite. (Used in Theorems~40.3 and~42.1.)
+\item Show: if $\cC$ refines $\cB$ and $\cB$ refines $\cA$, then $\cC$ refines $\cA$; a
+subcollection of $\cA$ refines $\cA$; and if $\cB$ refines $\cA$, then
+$\bigcup_{B\in\cB}B\subset\bigcup_{A\in\cA}A$.
+\item Let $\cB$ be a locally finite collection and suppose that for each $B\in\cB$ a subset
+$B'\subset B$ is chosen. Show $\{B'\mid B\in\cB\}$ is locally finite. Show the same when each $B$
+is replaced by finitely many subsets of $B$. (Used repeatedly in \S41.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 39.2: shrinking]\label{gap:shrink}
+Notation as in the outline; $n$ is fixed.
+\begin{enumerate}[(a)]
+\item Show $T_n(U)\subset S_n(U)\subset U$. Give an example in $\R$ where $S_n(U)=\varnothing$
+although $U\ne\varnothing$.
+\item Write out the proof that $d(x,y)\ge1/n$ for $x\in T_n(V)$, $y\in T_n(W)$, $V\ne W$. Where is
+it used that any two elements of $\cA$ are comparable?
+\item (The parenthetical remarks.) Show that $S_n(U)$ is closed: if $x\notin S_n(U)$ pick
+$y\notin U$ with $d(x,y)<1/n$ and find a ball about $x$ missing $S_n(U)$. Deduce that $T_n(U)$ is
+closed.
+\item Why can the sets $T_n(U)$ not be used directly? Show by example (Warm-up~\ref{wu:STE}) that
+$\{T_n(U)\mid U\in\cA\}$ need not cover $X$ and that $T_n(U)$ need not be open.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 39.2: expanding, local finiteness, covering]\label{gap:expand}
+\begin{enumerate}[(a)]
+\item Let $x\in E_n(V)$, $y\in E_n(W)$ with $V\ne W$. Choose $x'\in T_n(V)$, $y'\in T_n(W)$ with
+$d(x,x')<1/3n$, $d(y,y')<1/3n$, and deduce $d(x,y)>1/3n$ from $d(x',y')\ge1/n$.
+\item Show $E_n(V)$ is open and $E_n(V)\subset V$. \emph{Hint:} $B(x',1/3n)\subset B(x',1/n)$.
+\item Show that $B(x,1/6n)$ meets at most one element of $\cE_n$. Why does this give local
+finiteness even though $E_n(U)=E_n(V)$ may hold for $U\ne V$? (When exactly can that happen?)
+\item In the covering step, justify each claim: a first element $U$ of $\cA$ containing $x$ exists;
+$x\in S_n(U)$; $x\notin V$ for $V<U$; $x\in E_n(U)$.
+\item Why must $n$ depend on $x$? Why is $\cE$ countably locally finite but in general not locally
+finite?
+\item Identify exactly where the well-ordering is used (two places). What goes wrong with
+$T_n(U)=S_n(U)$, without subtracting?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 39.2, cold]\label{gap:392cold}
+Close the book and these notes. State Lemma~39.2 and prove it in full: the three definitions
+$S_n$, $T_n$, $E_n$; the separation constants $1/n$, $1/3n$ and the radius $1/6n$; refinement;
+local finiteness of each $\cE_n$; the covering argument. Then answer: (a) the proof shows more
+than local finiteness of $\cE_n$; what? (Each point has a neighborhood meeting \emph{at most one}
+element: $\cE_n$ is \emph{locally discrete}, see Ex.~\ref{gap:bing}.) (b) Would the radii $1/2n$
+and $1/4n$ in place of $1/3n$ and $1/6n$ work? \emph{Check:} with the $1/2n$-neighborhood one gets
+only $d(x,y)>0$ for $x\in E_n(V)$, $y\in E_n(W)$, not a uniform separation; any radius $r<1/2n$
+works with balls of radius $(1/n-2r)/2$.
+\end{gap}
+
+\begin{gap}[Spaces with a countable basis (= Book Ex.~5, \S39)]\label{gap:secondcount}
+Show that if $X$ has a countable basis, a collection $\cA$ of subsets of $X$ is countably locally
+finite if and only if it is countable. \emph{Hint:} ($\Leftarrow$) is
+Ex.~\ref{gap:clf}(a). ($\Rightarrow$) It suffices to show that a locally finite collection is
+countable. The basis elements that meet only finitely many elements of $\cA$ cover $X$; there are
+countably many of them, and every nonempty element of $\cA$ meets one of them.
+\end{gap}
+
+\begin{gap}[A collection in $\Rw$ (= Book Ex.~6, \S39)]\label{gap:Rwunif}
+Consider $\Rw$ in the uniform topology. Given $n$, let $\cB_n$ be the collection of all subsets of
+$\Rw$ of the form $\prod A_i$, where $A_i=\R$ for $i\le n$ and $A_i$ equals either $\{0\}$ or
+$\{1\}$ otherwise. Show that the collection $\cB=\bigcup\cB_n$ is countably locally finite, but
+neither countable nor locally finite. \emph{Hint:} two points in different elements of $\cB_n$
+differ by $1$ in some coordinate $i>n$, so their $\rhob$-distance is $1$; a ball of radius
+$\frac12$ meets at most one element of $\cB_n$. Count $\cB_n$. For the last claim find a point
+lying in an element of $\cB_n$ for every $n$.
+\end{gap}
+
+%======================================================================
+\section{The Nagata--Smirnov metrization theorem (\S40)}
+%======================================================================
+The section proves that regularity together with a countably locally finite basis is equivalent to
+metrizability. The sufficiency proof follows the second proof of the Urysohn metrization theorem
+step for step (pp.~248--249): (1) a regular space with a countably locally finite basis is normal
+(there: Theorem~32.1); (2) construct real-valued functions $f_\alpha$ separating points from
+closed sets (there: countably many $f_n$); (3) use them to imbed $X$ in the product space $\R^J$
+(there: $\Rw$); (4) if the functions are small enough, the map imbeds $X$ in the metric space
+$(\R^J,\rhob)$ (there: $f_n(x)\le1/n$).
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~2, \S40]\label{wu:fsigma}
+A subset $W$ of $X$ is an \emph{$F_\sigma$ set} in $X$ if $W$ equals a countable union of closed
+sets of $X$. Show that $W$ is an $F_\sigma$ set in $X$ if and only if $X-W$ is a $G_\delta$ set in
+$X$. (The terminology is French: ``F'' for \emph{ferm\'e}, closed, and ``$\sigma$'' for
+\emph{somme}, union.)
+\end{warmup}
+\begin{warmup}\label{wu:gdR}
+Write each of these subsets of $\R$ as a countable intersection of open sets: $[0,1]$, $\{0\}$,
+$(0,1]$, $\R-\Q$. Which of the four are also $F_\sigma$?
+\end{warmup}
+\begin{warmup}\label{wu:UA}
+In $\R$ compute $U(A,1/n)$ and $\bigcap_{n}U(A,1/n)$ for $A=[0,1]$ and for $A=(0,1)$. What is
+$\bigcap_nU(A,1/n)$ for a general subset $A$ of a metric space?
+\end{warmup}
+\begin{warmup}\label{wu:series}
+In the construction of Lemma~40.2 take $X=\R$, $A=[0,1]$, $U_n=U(A,1/n)$ and
+$f_n(x)=\min\{1,n\,d(x,A)\}$. Check that $f_n$ is $0$ on $A$ and $1$ outside $U_n$, and compute
+$f(2)$ and $f(\frac32)$ for $f=\sum_nf_n/2^n$.
+\end{warmup}
+\begin{warmup}\label{wu:N}
+In Step~1 of Theorem~40.3 let $\eps=\frac15$. Which $N$ does the proof choose? For which $n$ is
+$|f_{n,B}(x)-f_{n,B}(x_0)|\le\eps/2$ automatic, whatever $x$ is?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition ($G_\delta$ set)}
+A subset $A$ of a space $X$ is a \emph{$G_\delta$ set in $X$} if it equals the intersection of a
+countable collection of open subsets of $X$.
+\end{defn}
+
+\noindent Examples from the text (p.~249):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item Each open subset of $X$ is a $G_\delta$ set, trivially. In a first-countable Hausdorff
+space, each one-point set is a $G_\delta$ set. The one-point subset $\{\Omega\}$ of $\SOb$ is not
+a $G_\delta$ set \gapref{gap:gdelta}.
+\item In a metric space $X$, each closed set is a $G_\delta$ set. Given $A\subset X$, let
+$U(A,\eps)$ denote the $\eps$-neighborhood of $A$. If $A$ is closed, then
+$A=\bigcap_{n\in\Zp}U(A,1/n)$ \gapref{gap:gdelta}.
+\end{enumerate}
+
+\begin{result}{Lemma 40.1}
+Let $X$ be a regular space with a basis $\cB$ that is countably locally finite. Then $X$ is normal,
+and every closed set in $X$ is a $G_\delta$ set in $X$.
+\end{result}
+
+\begin{outline}
+\emph{Step 1.} Let $W$ be open in $X$. There is a countable collection $\{U_n\}$ of open sets with
+\[W=\bigcup U_n=\bigcup\cl{U_n}.\]
+Write $\cB=\bigcup\cB_n$ with each $\cB_n$ locally finite. Let $\cC_n$ be the collection of those
+$B\in\cB_n$ with $\cl B\subset W$; it is locally finite (Lemma~39.1(a)). Put
+$U_n=\bigcup_{B\in\cC_n}B$. Then $U_n$ is open and, by Lemma~39.1(c),
+$\cl{U_n}=\bigcup_{B\in\cC_n}\cl B\subset W$, so $\bigcup U_n\subset\bigcup\cl{U_n}\subset W$.
+For equality: given $x\in W$ there is, by regularity, a basis element $B\in\cB$ with $x\in B$ and
+$\cl B\subset W$ \gapref{gap:l401}; $B\in\cB_n$ for some $n$, so $B\in\cC_n$ and $x\in U_n$.
+
+\emph{Step 2.} Every closed $C$ is a $G_\delta$ set: apply Step~1 to $W=X-C$; then
+$C=\bigcap(X-\cl{U_n})$, a countable intersection of open sets.
+
+\emph{Step 3.} $X$ is normal. Let $C,D$ be disjoint closed sets. Step~1 applied to $X-D$ gives a
+countable collection $\{U_n\}$ of open sets with $\bigcup U_n=\bigcup\cl{U_n}=X-D$; so $\{U_n\}$
+covers $C$ and each $\cl{U_n}$ is disjoint from $D$. Similarly there is a countable covering
+$\{V_n\}$ of $D$ by open sets whose closures are disjoint from $C$. Now repeat the proof of
+Theorem~32.1 verbatim: define
+\[U_n'=U_n-\bigcup_{i=1}^n\cl{V_i},\qquad V_n'=V_n-\bigcup_{i=1}^n\cl{U_i}.\]
+Then $U'=\bigcup_{n\in\Zp}U_n'$ and $V'=\bigcup_{n\in\Zp}V_n'$ are disjoint open sets about $C$ and
+$D$ \gapref{gap:l401n}.
+\end{outline}
+
+\begin{result}{Lemma 40.2}
+Let $X$ be normal; let $A$ be a closed $G_\delta$ set in $X$. Then there is a continuous function
+$f:X\to[0,1]$ such that $f(x)=0$ for $x\in A$ and $f(x)>0$ for $x\notin A$.
+\end{result}
+
+\begin{outline}
+(This was Ex.~4 of \S33.) Write $A=\bigcap_{n\in\Zp}U_n$ with $U_n$ open. For each $n$ choose a
+continuous $f_n:X\to[0,1]$ with $f_n(x)=0$ for $x\in A$ and $f_n(x)=1$ for $x\in X-U_n$ (Urysohn
+lemma; the book prints $f$ for $f_n$ here). Define $f(x)=\sum f_n(x)/2^n$. The series converges
+uniformly, by comparison with $\sum1/2^n$, so $f$ is continuous. It vanishes on $A$ and is
+positive on $X-A$ \gapref{gap:l402}.
+\end{outline}
+
+\begin{result}{Theorem 40.3 (Nagata--Smirnov metrization theorem)}
+A space $X$ is metrizable if and only if $X$ is regular and has a basis that is countably locally
+finite.
+\end{result}
+
+\begin{outline}
+\emph{Step 1} ($\Leftarrow$). Let $X$ be regular with a countably locally finite basis
+$\cB=\bigcup\cB_n$, each $\cB_n$ locally finite. By Lemma~40.1, $X$ is normal and every closed set
+is a $G_\delta$ set. The plan is to imbed $X$ in the metric space $(\R^J,\rhob)$ for some $J$.
+
+\emph{The functions.} For each $n\in\Zp$ and each $B\in\cB_n$ choose a continuous
+\[f_{n,B}:X\longrightarrow[0,1/n]\]
+with $f_{n,B}(x)>0$ for $x\in B$ and $f_{n,B}(x)=0$ for $x\notin B$ \gapref{gap:ns1}. The
+collection $\{f_{n,B}\}$ separates points from closed sets: given $x_0$ and a neighborhood $U$ of
+$x_0$ there is a basis element $B$ with $x_0\in B\subset U$; $B\in\cB_n$ for some $n$, so
+$f_{n,B}(x_0)>0$ and $f_{n,B}$ vanishes outside $U$.
+
+\emph{The product imbedding.} Let $J$ be the subset of $\Zp\times\cB$ consisting of all pairs
+$(n,B)$ with $B\in\cB_n$. Define
+\[F:X\longrightarrow[0,1]^J,\qquad F(x)=(f_{n,B}(x))_{(n,B)\in J}.\]
+Relative to the product topology on $[0,1]^J$, $F$ is an imbedding, by Theorem~34.2
+\gapref{gap:ns1}.
+
+\emph{The uniform topology.} Give $[0,1]^J$ the topology induced by the uniform metric. It is
+finer than the product topology, so relative to it $F$ is still injective and still carries open
+sets of $X$ onto open sets of the image space $Z=F(X)$ \gapref{gap:ns2}. Continuity of $F$ needs
+a separate proof. On the subspace $[0,1]^J$ of $\R^J$ the uniform metric equals
+\[\rho((x_\alpha),(y_\alpha))=\sup\{|x_\alpha-y_\alpha|\}.\]
+Fix $x_0\in X$ and $\eps>0$; a neighborhood $W$ of $x_0$ is wanted with
+$x\in W\Rightarrow\rho(F(x),F(x_0))<\eps$.
+
+Fix $n$. Choose a neighborhood $U_n$ of $x_0$ that intersects only finitely many elements of
+$\cB_n$. Then, as $B$ ranges over $\cB_n$, all but finitely many of the functions $f_{n,B}$ are
+identically zero on $U_n$. By continuity of each of the remaining ones, choose a neighborhood
+$V_n\subset U_n$ of $x_0$ on which each of the remaining $f_{n,B}$, $B\in\cB_n$, varies by at most
+$\eps/2$ \gapref{gap:ns2}.
+
+Do this for every $n$. Choose $N$ with $1/N\le\eps/2$ and put $W=V_1\cap\dots\cap V_N$. Let
+$x\in W$. If $n\le N$, then $|f_{n,B}(x)-f_{n,B}(x_0)|\le\eps/2$, because $f_{n,B}$ either vanishes
+identically or varies by at most $\eps/2$ on $W$. If $n>N$, then
+$|f_{n,B}(x)-f_{n,B}(x_0)|\le1/n<\eps/2$, because $f_{n,B}$ maps $X$ into $[0,1/n]$. Hence
+$\rho(F(x),F(x_0))\le\eps/2<\eps$ \gapref{gap:ns2}.
+
+\emph{Step 2} ($\Rightarrow$). Let $X$ be metrizable. Then $X$ is regular. Choose a metric. For
+$m\in\Zp$ let $\cA_m$ be the covering of $X$ by all open balls of radius $1/m$. By Lemma~39.2 there
+is an open covering $\cB_m$ of $X$ refining $\cA_m$ that is countably locally finite. Each element
+of $\cB_m$ has diameter at most $2/m$. Let $\cB=\bigcup_{m\in\Zp}\cB_m$; it is countably locally
+finite. It is a basis: given $x\in X$ and $\eps>0$, choose $m$ with $1/m<\eps/2$ and $B\in\cB_m$
+containing $x$; since $B$ contains $x$ and has diameter at most $2/m<\eps$, it lies in $B(x,\eps)$
+\gapref{gap:ns3}.
+\end{outline}
+
+\begin{gap}[Examples 1 and 2 (= Book Ex.~1, \S40)]\label{gap:gdelta}
+\begin{enumerate}[(a)]
+\item Show that in a first-countable Hausdorff space each one-point set is a $G_\delta$ set.
+\emph{Hint:} intersect a countable basis at $x$. Only the $T_1$ axiom is used (this is Ex.~1(a)
+of \S30).
+\item Show that $\{\Omega\}$ is not a $G_\delta$ set in $\SOb$. \emph{Hint:} if
+$\{\Omega\}=\bigcap U_n$ with $U_n$ open, each $U_n$ contains an interval $(a_n,\Omega]$ with
+$a_n\in\SO$; the countable set $\{a_n\}$ has an upper bound $b\in\SO$ (Theorem~10.3), and
+$(b,\Omega]$ contains a point of $\SO$.
+\item Example~2: for $A\subset X$ in a metric space, show $U(A,\eps)=\{x\mid d(x,a)<\eps$ for some
+$a\in A\}$ is open and that $\bigcap_nU(A,1/n)=\cl A$. Conclude that every closed set is a
+$G_\delta$ set.
+\item Deduce from (b) and (c), once more, that $\SOb$ is not metrizable.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 40.1, Steps 1 and 2]\label{gap:l401}
+\begin{enumerate}[(a)]
+\item Justify ``there is by regularity a basis element $B\in\cB$ such that $x\in B$ and
+$\cl B\subset W$'': use Lemma~31.1(a) and then the definition of a basis.
+\item Where exactly is Lemma~39.1 used in Step~1, and which parts? Why would the argument fail for
+an arbitrary collection $\cC_n$ of sets whose closures lie in $W$? (Compare $\cC=\{(1/n,1)\mid
+n\in\Zp\}$ and $W=(0,1)$ in $\R$: what is the closure of the union?)
+\item In Step~2 verify $C=\bigcap_n(X-\cl{U_n})$ from $X-C=\bigcup_n\cl{U_n}$.
+\item Step~1 does not use that $\cB$ is a basis for all of its conclusions. Which property of
+$\cB$ is used for ``$\subset$'' and which for ``$\supset$''?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 40.1, Step 3]\label{gap:l401n}
+The book says ``repeat that proof verbatim''. Do so.
+\begin{enumerate}[(a)]
+\item Show each $U_n'$ and $V_n'$ is open.
+\item Show $C\subset U'$: a point of $C$ lies in some $U_n$ and in no $\cl{V_i}$. Likewise
+$D\subset V'$.
+\item Show $U'\cap V'=\varnothing$: if $x\in U_j'\cap V_k'$ with, say, $j\le k$, then $x\in U_j$
+and $x\notin\cl{U_j}$.
+\item Why does this prove that $X$ is normal in Munkres's sense? (One-point sets are closed
+because $X$ is regular.)
+\item Compare with Theorem~32.1: there the countable coverings $\{U_n\}$, $\{V_n\}$ came from a
+countable basis. What replaces the countable basis here?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 40.2]\label{gap:l402}
+\begin{enumerate}[(a)]
+\item Why do the functions $f_n$ exist? Name the two disjoint closed sets to which the Urysohn
+lemma is applied. What do you take for $f_n$ if $U_n=X$?
+\item Show that the partial sums $s_k=\sum_{n\le k}f_n/2^n$ converge uniformly to $f$:
+$|f(x)-s_k(x)|\le2^{-k}$ for all $x$. Conclude continuity from Theorem~21.6. Why does $f$ take
+values in $[0,1]$?
+\item Show $f(x)=0$ for $x\in A$, and $f(x)\ge2^{-n}$ if $x\notin U_n$. Conclude $f(x)>0$ for
+$x\notin A$.
+\item Prove the converse (the other half of Ex.~4 of \S33): if $f:X\to[0,1]$ is continuous on any
+space $X$, then $f^{-1}(0)$ is a closed $G_\delta$ set. \emph{Hint:}
+$f^{-1}(0)=\bigcap_nf^{-1}([0,1/n))$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 40.3, Step 1: the functions and the product imbedding]\label{gap:ns1}
+\begin{enumerate}[(a)]
+\item Construct $f_{n,B}$: apply Lemma~40.2 to the closed set $X-B$ (why is it a $G_\delta$ set?)
+to get $g:X\to[0,1]$ vanishing precisely on $X-B$, and put $f_{n,B}=g/n$.
+\item An element $B$ of $\cB$ may belong to $\cB_n$ for several $n$. Explain why the index set is a
+set of pairs $(n,B)$ and not $\cB$ itself.
+\item Check the hypotheses of Theorem~34.2 for the family $\{f_{n,B}\}_{(n,B)\in J}$. Where is it
+used that one-point sets are closed in $X$?
+\item Why does $F$ map into $[0,1]^J$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 40.3, Step 1: the uniform metric]\label{gap:ns2}
+\begin{enumerate}[(a)]
+\item Let $\T_p\subset\T_u$ be the product and uniform topologies on $[0,1]^J$ (Theorem~20.4).
+Show: if $F:X\to(Z,\T_p|_Z)$ is injective and carries open sets to open sets of $Z$, the same holds
+for $\T_u|_Z$. Why does continuity not transfer in this direction?
+\item Show that $\rhob=\rho$ on $[0,1]^J$.
+\item Why are all but finitely many $f_{n,B}$, $B\in\cB_n$, identically zero on $U_n$?
+\item Let $f_{n,B_1},\dots,f_{n,B_k}$ be the remaining ones. Write $V_n$ explicitly as a finite
+intersection of open sets so that $|f_{n,B_i}(x)-f_{n,B_i}(x_0)|<\eps/2$ on $V_n$.
+\item For $n>N$ justify $|f_{n,B}(x)-f_{n,B}(x_0)|\le1/n<\eps/2$ from $1/N\le\eps/2$. This is the
+only place the bound $f_{n,B}\le1/n$ is used; the book's text says ``$<1/n$''.
+\item Conclude $\rho(F(x),F(x_0))\le\eps/2$ for $x\in W$, and explain why the proof ends with
+``$\le\eps/2<\eps$'' and not with ``$<\eps/2$''.
+\item Conclude that $X$ is metrizable: a space homeomorphic to a subspace of a metric space is
+metrizable. Write down a metric on $X$.
+\item Why would the argument fail if the neighborhoods $V_n$ had to be intersected for all $n$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 40.3, Step 2]\label{gap:ns3}
+\begin{enumerate}[(a)]
+\item Why is a metrizable space regular?
+\item Show that a subset of a ball of radius $1/m$ has diameter at most $2/m$.
+\item Why is $\cB=\bigcup_m\cB_m$ countably locally finite (Ex.~\ref{gap:clf}(b))?
+\item Show that $\cB$ is a basis using Lemma~13.2. Why does a set containing $x$ of diameter less
+than $\eps$ lie in $B(x,\eps)$?
+\item Compare with Ex.~\ref{gap:secondcount}: what does Theorem~40.3 say for spaces with a
+countable basis?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Locally finite bases (= Book Ex.~3, \S40)]\label{gap:locfinbasis}
+Many spaces have \emph{countable} bases; but no $T_1$ space has a \emph{locally finite} basis
+unless it is discrete. Prove this. \emph{Hint:} let $\cB$ be a locally finite basis and $x\in X$.
+Only finitely many elements $B_1,\dots,B_k$ of $\cB$ contain $x$ (why? and why is $k\ge1$?). Put
+$W=B_1\cap\dots\cap B_k$. If $y\in W$, $y\ne x$, then $W-\{y\}$ is a neighborhood of $x$, so it
+contains some $B_i$, which contains $W$.
+\end{gap}
+
+\begin{gap}[No countable basis (= Book Ex.~4, \S40)]\label{gap:nonsep}
+Find a nondiscrete space that has a countably locally finite basis but does not have a countable
+basis. \emph{Hint:} by Theorem~40.3 any metrizable space has such a basis. \emph{Check:} for
+instance $\Rw$ in the uniform topology, or $\R\times Y$ with $Y$ an uncountable discrete space
+(each contains an uncountable collection of disjoint nonempty open sets). For $\R\times Y$ write
+the basis down explicitly.
+\end{gap}
+
+\begin{gap}[Bing metrization theorem (= Book Ex.~5, \S40)]\label{gap:bing}
+A collection $\cA$ of subsets of $X$ is \emph{locally discrete} if each point of $X$ has a
+neighborhood that intersects at most one element of $\cA$. A collection $\cB$ is \emph{countably
+locally discrete} (or \emph{$\sigma$-locally discrete}) if it equals a countable union of locally
+discrete collections. Prove:
+
+\emph{Theorem (Bing metrization theorem).} A space $X$ is metrizable if and only if it is regular
+and has a basis that is countably locally discrete.
+\begin{enumerate}[(a)]
+\item ($\Leftarrow$) A locally discrete collection is locally finite; quote Theorem~40.3.
+\item ($\Rightarrow$) Reread the proof of Lemma~39.2: each $\cE_n$ is locally discrete
+(Ex.~\ref{gap:expand}(c)). So every open covering of a metrizable space has a countably locally
+discrete open refinement that covers. Now repeat Step~2 of Theorem~40.3.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Paracompactness (\S41)}
+%======================================================================
+Every compact space and every metrizable space (A.~H.~Stone) is paracompact (p.~252). The section's
+single application in the book is the Smirnov metrization theorem of \S42.
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, \S41]\label{wu:subcoll}
+Give an example to show that if $X$ is paracompact, it does not follow that for every open
+covering $\cA$ of $X$ there is a locally finite \emph{subcollection} of $\cA$ that covers $X$.
+(Try a nested covering of $\R$.)
+\end{warmup}
+\begin{warmup}[= Book Ex.~4(a), \S41]\label{wu:discrete}
+Show that if $X$ has the discrete topology, then $X$ is paracompact. Name the refinement.
+\end{warmup}
+\begin{warmup}\label{wu:Rn}
+Run Example~1 for $X=\R$ and $\cA=\{(k-1,k+1)\mid k\in\Z\}$: with $B_m=(-m,m)$, choose finitely
+many elements of $\cA$ covering $\cl{B_1}$ and $\cl{B_2}$ and write down $\cC_1$ and $\cC_2$. Which
+elements of $\cC_1\cup\cC_2\cup\cdots$ can the open set $B_1$ meet?
+\end{warmup}
+\begin{warmup}\label{wu:pu}
+Let $U_1=(-\infty,1)$, $U_2=(0,\infty)$, an open covering of $\R$. (a) Let $\phi_2(x)=0$ for
+$x\le\frac14$, $\phi_2(x)=2x-\frac12$ for $\frac14\le x\le\frac34$, $\phi_2(x)=1$ for
+$x\ge\frac34$, and $\phi_1=1-\phi_2$. Find the supports and check that $\{\phi_1,\phi_2\}$ is a
+partition of unity dominated by $\{U_1,U_2\}$. (b) Is the same true for
+$\phi_2(x)=\max\{0,\min\{x,1\}\}$, $\phi_1=1-\phi_2$?
+\end{warmup}
+\begin{warmup}\label{wu:pclist}
+Paracompact or not? Quote a result of the section for each: $\R$; $\Q$; $\Rl$; $\Rl^2$; $\SOb$;
+$\SO\times\SOb$; $\R^J$ for $J$ uncountable; $[0,1]^J$ for $J$ uncountable; $\Rw$ in the uniform
+topology; $\Rw$ in the box topology.
+\end{warmup}
+\begin{warmup}\label{wu:thm418}
+In Theorem~41.8 let $X=\R$, $\cC=\{[n,n+1]\mid n\in\Z\}$ and $\eps_C=1/(|n|+1)$ for $C=[n,n+1]$.
+Write down an explicit continuous $f>0$ with $f(x)\le\eps_C$ for $x\in C$.
+\end{warmup}
+\end{warmups}
+
+Compactness can be restated (p.~253): \emph{a space $X$ is compact if every open covering $\cA$ of
+$X$ has a finite open refinement $\cB$ that covers $X$.} This is equivalent to the usual
+definition: given such a $\cB$, choose for each element of $\cB$ an element of $\cA$ containing it
+to get a finite subcollection of $\cA$ covering $X$ \gapref{gap:pcdef}.
+
+\begin{defn}{Definition (paracompact)}
+A space $X$ is \emph{paracompact} if every open covering $\cA$ of $X$ has a locally finite open
+refinement $\cB$ that covers $X$.
+\end{defn}
+Many authors, following Bourbaki, include the Hausdorff condition in the definition of
+\emph{paracompact} (and of \emph{compact}); Munkres does not.
+
+\noindent Example from the text (p.~253):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item \emph{The space $\R^n$ is paracompact.} Let $X=\R^n$ and let $\cA$ be an open covering of
+$X$. Let $B_0=\varnothing$, and for $m\in\Zp$ let $B_m$ be the open ball of radius $m$ centered at
+the origin. Given $m$, choose finitely many elements of $\cA$ that cover $\cl{B_m}$ and intersect
+each one with the open set $X-\cl{B_{m-1}}$; call this finite collection of open sets $\cC_m$.
+Then $\cC=\bigcup\cC_m$ is a refinement of $\cA$. It is locally finite, for the open set $B_m$
+intersects only finitely many elements of $\cC$, namely those belonging to
+$\cC_1\cup\dots\cup\cC_m$. And $\cC$ covers $X$: given $x$, let $m$ be the smallest integer such
+that $x\in\cl{B_m}$; then $x$ belongs to an element of $\cC_m$ \gapref{gap:pcdef}.
+\end{enumerate}
+A subspace of a paracompact space need not be paracompact, but a closed subspace is; a paracompact
+Hausdorff space is normal; the product of two paracompact spaces need not be paracompact
+(Theorems~41.1, 41.2 and Examples~3, 4).
+
+\begin{result}{Theorem 41.1}
+Every paracompact Hausdorff space $X$ is normal.
+\end{result}
+
+\begin{outline}
+\emph{Regularity.} Let $a\in X$ and let $B$ be a closed set not containing $a$. For each $b\in B$
+choose, by the Hausdorff condition, an open set $U_b$ about $b$ whose closure is disjoint from $a$
+\gapref{gap:pcnormal}. Cover $X$ by the sets $U_b$ together with $X-B$, and take a locally finite
+open refinement $\cC$ that covers $X$. Let $\cD$ be the subcollection of $\cC$ consisting of every
+element that intersects $B$. Then $\cD$ covers $B$. If $D\in\cD$, then $\cl D$ is disjoint from
+$a$: $D$ intersects $B$, so it lies in some $U_b$, whose closure is disjoint from $a$. Let
+$V=\bigcup_{D\in\cD}D$, an open set containing $B$. Because $\cD$ is locally finite,
+$\cl V=\bigcup_{D\in\cD}\cl D$, so $\cl V$ is disjoint from $a$ \gapref{gap:pcnormal}.
+
+\emph{Normality.} Repeat the argument, replacing $a$ by a closed set $A$ throughout and the
+Hausdorff condition by regularity \gapref{gap:pcnormal}.
+\end{outline}
+
+\begin{result}{Theorem 41.2}
+Every closed subspace of a paracompact space is paracompact.
+\end{result}
+
+\begin{outline}
+Let $Y$ be closed in the paracompact space $X$ and $\cA$ a covering of $Y$ by sets open in $Y$. For
+each $A\in\cA$ choose an open set $A'$ of $X$ with $A'\cap Y=A$. Cover $X$ by the sets $A'$
+together with $X-Y$, and let $\cB$ be a locally finite open refinement of this covering that
+covers $X$. Then $\cC=\{B\cap Y\mid B\in\cB\}$ is the required locally finite open refinement of
+$\cA$ \gapref{gap:pcclosed}.
+\end{outline}
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=2]
+\item \emph{A paracompact subspace of a Hausdorff space $X$ need not be closed in $X$.} The open
+interval $(0,1)$ is paracompact, being homeomorphic to $\R$, but it is not closed in $\R$.
+\item \emph{A subspace of a paracompact space need not be paracompact.} The space $\SOb\times\SOb$
+is compact and therefore paracompact. But the subspace $\SO\times\SOb$ is not paracompact, for it
+is Hausdorff but not normal \gapref{gap:pcclosed}.
+\end{enumerate}
+
+\begin{result}{Lemma 41.3}
+(E.~Michael.) Let $X$ be regular. Then the following conditions on $X$ are equivalent: Every open
+covering of $X$ has a refinement that is:
+\begin{enumerate}[(1)]
+\item An open covering of $X$ and countably locally finite.
+\item A covering of $X$ and locally finite.
+\item A closed covering of $X$ and locally finite.
+\item An open covering of $X$ and locally finite.
+\end{enumerate}
+\end{result}
+Condition (4) says that $X$ is paracompact. In (2) the elements of the refinement are arbitrary
+sets.
+
+\begin{outline}
+(4)$\Rightarrow$(1) is trivial. The content is (1)$\Rightarrow$(4), proved as
+(1)$\Rightarrow$(2)$\Rightarrow$(3)$\Rightarrow$(4).
+
+(1)$\Rightarrow$(2). Let $\cA$ be an open covering of $X$ and $\cB=\bigcup\cB_n$ an open refinement
+of $\cA$ that covers $X$, each $\cB_n$ locally finite. For each $i$ let
+$V_i=\bigcup_{U\in\cB_i}U$. For $n\in\Zp$ and $U\in\cB_n$ define
+\[S_n(U)=U-\bigcup_{i<n}V_i\]
+(not necessarily open, nor closed), and let $\cC_n=\{S_n(U)\mid U\in\cB_n\}$, $\cC=\bigcup\cC_n$.
+Then $\cC_n$ refines $\cB_n$, since $S_n(U)\subset U$. Claim: $\cC$ is a locally finite refinement
+of $\cA$ covering $X$. Let $x\in X$ and let $N$ be the smallest integer such that $x$ lies in an
+element of $\cB_N$; let $U\in\cB_N$ contain $x$. First, since $x$ lies in no element of $\cB_i$
+for $i<N$, $x\in S_N(U)\in\cC$. Second, for each $n=1,\dots,N$ choose a neighborhood $W_n$ of $x$
+that intersects only finitely many elements of $\cB_n$. If $W_n$ intersects $S_n(V)\in\cC_n$, it
+intersects $V\in\cB_n$; so $W_n$ intersects only finitely many elements of $\cC_n$. Furthermore,
+because $U\in\cB_N$, $U$ intersects no element of $\cC_n$ for $n>N$. So the neighborhood
+$W_1\cap W_2\cap\dots\cap W_N\cap U$ of $x$ intersects only finitely many elements of $\cC$
+\gapref{gap:michael12}.
+
+(2)$\Rightarrow$(3). Let $\cA$ be an open covering of $X$. Let $\cB$ be the collection of all open
+sets $U$ of $X$ such that $\cl U$ is contained in an element of $\cA$. By regularity, $\cB$ covers
+$X$. By (2) there is a refinement $\cC$ of $\cB$ that covers $X$ and is locally finite. Let
+$\cD=\{\cl C\mid C\in\cC\}$. Then $\cD$ covers $X$, is locally finite by Lemma~39.1, and refines
+$\cA$ \gapref{gap:michael23}.
+
+(3)$\Rightarrow$(4). Let $\cA$ be an open covering of $X$. By (3) choose a refinement $\cB$ of
+$\cA$ that covers $X$ and is locally finite (closed or not is irrelevant). Each $B\in\cB$ is to be
+expanded slightly to an open set, so that the result is still locally finite and still refines
+$\cA$. The trick used so far (order the sets and subtract the earlier ones) shrinks sets; to
+expand, introduce an auxiliary locally finite closed covering $\cC$ of $X$.
+
+Each point of $X$ has a neighborhood that intersects only finitely many elements of $\cB$, so the
+collection of all open sets that intersect only finitely many elements of $\cB$ is an open
+covering of $X$. By (3) again, let $\cC$ be a closed refinement of this covering that covers $X$
+and is locally finite. Each element of $\cC$ intersects only finitely many elements of $\cB$. For
+$B\in\cB$ let
+\[\cC(B)=\{C\mid C\in\cC\text{ and }C\subset X-B\},\qquad E(B)=X-\bigcup_{C\in\cC(B)}C.\]
+Because $\cC$ is a locally finite collection of closed sets, the union of the elements of any
+subcollection of $\cC$ is closed, by Lemma~39.1; so $E(B)$ is open. And $E(B)\supset B$ by
+definition. (Figure~41.1: the elements of $\cC$ are the closed squares of a grid, the elements of
+$\cB$ are closed discs and line segments; $E(B)$ is the region left after removing every square
+that misses $B$, i.e.\ the interior of the union of the squares that touch $B$.)
+
+The sets $E(B)$ may be too big to refine $\cA$. For each $B\in\cB$ choose an element $F(B)$ of
+$\cA$ containing $B$ and let
+\[\cD=\{E(B)\cap F(B)\mid B\in\cB\}.\]
+$\cD$ refines $\cA$; since $B\subset E(B)\cap F(B)$ and $\cB$ covers $X$, $\cD$ covers $X$.
+
+$\cD$ is locally finite: given $x$, choose a neighborhood $W$ of $x$ that intersects only finitely
+many elements of $\cC$, say $C_1,\dots,C_k$. Because $\cC$ covers $X$, $W$ is covered by
+$C_1,\dots,C_k$; so it suffices to show that each $C\in\cC$ intersects only finitely many elements
+of $\cD$. If $C$ intersects $E(B)\cap F(B)$, it intersects $E(B)$, so by definition of $E(B)$ it
+is not contained in $X-B$; hence $C$ intersects $B$. Since $C$ intersects only finitely many
+elements of $\cB$, it intersects at most the same number of elements of $\cD$
+\gapref{gap:michael34}.
+\end{outline}
+
+\begin{result}{Theorem 41.4}
+Every metrizable space is paracompact.
+\end{result}
+
+\begin{outline}
+Let $X$ be metrizable and $\cA$ an open covering. By Lemma~39.2, $\cA$ has an open refinement that
+covers $X$ and is \emph{countably} locally finite. By Lemma~41.3, $\cA$ has an open refinement that
+covers $X$ and is locally finite \gapref{gap:stone}.
+\end{outline}
+
+\begin{result}{Theorem 41.5}
+Every regular Lindel\"of space is paracompact.
+\end{result}
+
+\begin{outline}
+Let $X$ be regular and Lindel\"of. An open covering $\cA$ has a countable subcollection that covers
+$X$; it is automatically countably locally finite. Lemma~41.3 gives an open refinement of $\cA$
+that covers $X$ and is locally finite \gapref{gap:stone}.
+\end{outline}
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=4]
+\item \emph{The product of two paracompact spaces need not be paracompact.} The space $\Rl$ is
+paracompact, for it is regular and Lindel\"of. However, $\Rl\times\Rl$ is not paracompact, for it
+is Hausdorff but not normal.
+\item \emph{The space $\Rw$ is paracompact in both the product and uniform topologies}, being
+metrizable in these topologies. It is not known whether $\Rw$ is paracompact in the box topology
+(see the comment in Ex.~5 of \S32).
+\item \emph{The product space $\R^J$ is not paracompact if $J$ is uncountable.} For $\R^J$ is
+Hausdorff but not normal \gapref{gap:stone}.
+\end{enumerate}
+
+\subsection*{Partitions of unity}
+The finite version was treated in \S36. Recall that if $\phi:X\to\R$, the \emph{support} of $\phi$
+is the closure of the set of those $x$ for which $\phi(x)\ne0$.
+
+\begin{defn}{Definition (partition of unity)}
+Let $\{U_\alpha\}_{\alpha\in J}$ be an indexed open covering of $X$. An indexed family of continuous
+functions
+\[\phi_\alpha:X\to[0,1]\]
+is a \emph{partition of unity on $X$, dominated by $\{U_\alpha\}$}, if:
+\begin{enumerate}[(1)]
+\item $(\Supp\phi_\alpha)\subset U_\alpha$ for each $\alpha$.
+\item The indexed family $\{\Supp\phi_\alpha\}$ is locally finite.
+\item $\sum\phi_\alpha(x)=1$ for each $x$.
+\end{enumerate}
+\end{defn}
+Condition (2) implies that each $x\in X$ has a neighborhood on which $\phi_\alpha$ vanishes
+identically for all but finitely many $\alpha$. So the sum in (3) makes sense: it is the sum of the
+terms $\phi_\alpha(x)$ that are not zero \gapref{gap:pudef}.
+
+\begin{result}{Lemma 41.6}
+(Starred.) Let $X$ be a paracompact Hausdorff space; let $\{U_\alpha\}_{\alpha\in J}$ be an indexed
+family of open sets covering $X$. Then there exists a locally finite indexed family
+$\{V_\alpha\}_{\alpha\in J}$ of open sets covering $X$ such that $\cl{V_\alpha}\subset U_\alpha$ for
+each $\alpha$.
+\end{result}
+The condition $\cl{V_\alpha}\subset U_\alpha$ for each $\alpha$ is expressed by saying that the
+family $\{\cl{V_\alpha}\}$ is a \emph{precise refinement} of the family $\{U_\alpha\}$.
+
+\begin{outline}
+Let $\cA$ be the collection of all open sets $A$ such that $\cl A$ is contained in some element of
+$\{U_\alpha\}$. Regularity of $X$ implies that $\cA$ covers $X$. By paracompactness there is a
+locally finite collection $\cB$ of open sets covering $X$ that refines $\cA$. Index $\cB$
+bijectively with some index set $K$: $\cB=\{B_\beta\}_{\beta\in K}$, a locally finite indexed
+family. Since $\cB$ refines $\cA$, define $f:K\to J$ by choosing for each $\beta$ an element
+$f(\beta)\in J$ with $\cl{B_\beta}\subset U_{f(\beta)}$. For $\alpha\in J$ let $V_\alpha$ be the
+union of the elements of the collection
+\[\cB_\alpha=\{B_\beta\mid f(\beta)=\alpha\}\]
+($V_\alpha=\varnothing$ if no $\beta$ has $f(\beta)=\alpha$). For $B_\beta\in\cB_\alpha$ we have
+$\cl{B_\beta}\subset U_\alpha$. Because $\cB_\alpha$ is locally finite, $\cl{V_\alpha}$ equals the
+union of the closures of the elements of $\cB_\alpha$, so $\cl{V_\alpha}\subset U_\alpha$. Local
+finiteness: given $x$, choose a neighborhood $W$ of $x$ that intersects $B_\beta$ for only finitely
+many $\beta$, say $\beta_1,\dots,\beta_k$. Then $W$ can intersect $V_\alpha$ only if $\alpha$ is
+one of $f(\beta_1),\dots,f(\beta_k)$ \gapref{gap:shrinking}.
+\end{outline}
+
+\begin{result}{Theorem 41.7}
+(Starred.) Let $X$ be a paracompact Hausdorff space; let $\{U_\alpha\}_{\alpha\in J}$ be an indexed
+open covering of $X$. Then there exists a partition of unity on $X$ dominated by $\{U_\alpha\}$.
+\end{result}
+
+\begin{outline}
+Apply the shrinking lemma twice to get locally finite indexed families of open sets $\{W_\alpha\}$
+and $\{V_\alpha\}$ covering $X$ with $\cl{W_\alpha}\subset V_\alpha$ and
+$\cl{V_\alpha}\subset U_\alpha$ for each $\alpha$. Since $X$ is normal, choose for each $\alpha$ a
+continuous $\psi_\alpha:X\to[0,1]$ with $\psi_\alpha(\cl{W_\alpha})=\{1\}$ and
+$\psi_\alpha(X-V_\alpha)=\{0\}$. Since $\psi_\alpha$ is nonzero only at points of $V_\alpha$,
+\[(\Supp\psi_\alpha)\subset\cl{V_\alpha}\subset U_\alpha.\]
+The indexed family $\{\cl{V_\alpha}\}$ is locally finite (an open set intersects $\cl{V_\alpha}$
+only if it intersects $V_\alpha$); hence so is $\{\Supp\psi_\alpha\}$. Because $\{W_\alpha\}$ covers
+$X$, for each $x$ at least one $\psi_\alpha$ is positive at $x$.
+
+Put $\Psi(x)=\sum_\alpha\psi_\alpha(x)$. Each $x$ has a neighborhood $W_x$ that intersects
+$\Supp\psi_\alpha$ for only finitely many $\alpha$, so the sum means the sum of its finitely many
+nonzero terms; the restriction of $\Psi$ to $W_x$ is a finite sum of continuous functions, so
+$\Psi$ is continuous on each $W_x$ and therefore on $X$. It is positive. Define
+\[\phi_\alpha(x)=\psi_\alpha(x)/\Psi(x)\]
+to get the partition of unity \gapref{gap:pu}.
+\end{outline}
+
+Partitions of unity are used to patch locally defined functions into a global one, as in \S36.
+Another illustration:
+
+\begin{result}{Theorem 41.8}
+(Starred.) Let $X$ be a paracompact Hausdorff space; let $\cC$ be a collection of subsets of $X$;
+for each $C\in\cC$, let $\eps_C$ be a positive number. If $\cC$ is locally finite, there is a
+continuous function $f:X\to\R$ such that $f(x)>0$ for all $x$, and $f(x)\le\eps_C$ for $x\in C$.
+\end{result}
+
+\begin{outline}
+Cover $X$ by open sets each of which intersects at most finitely many elements of $\cC$, and index
+this collection as $\{U_\alpha\}_{\alpha\in J}$. Choose a partition of unity $\{\phi_\alpha\}$
+dominated by $\{U_\alpha\}$. Given $\alpha$, let $\delta_\alpha$ be the minimum of the numbers
+$\eps_C$ as $C$ ranges over those elements of $\cC$ that intersect the support of $\phi_\alpha$; if
+there are none, set $\delta_\alpha=1$. Define
+\[f(x)=\sum\delta_\alpha\phi_\alpha(x).\]
+All $\delta_\alpha$ are positive, so $f$ is positive. To see $f(x)\le\eps_C$ for $x\in C$ it
+suffices to show, for $x\in C$ and arbitrary $\alpha$,
+\[\delta_\alpha\phi_\alpha(x)\le\eps_C\phi_\alpha(x);\tag{$*$}\]
+then sum, using $\sum\phi_\alpha(x)=1$. If $x\notin\Supp\phi_\alpha$, $(*)$ is trivial because
+$\phi_\alpha(x)=0$. If $x\in\Supp\phi_\alpha$ and $x\in C$, then $C$ intersects the support of
+$\phi_\alpha$, so $\delta_\alpha\le\eps_C$ by construction \gapref{gap:pu8}.
+\end{outline}
+
+\begin{gap}[The definition and Example 1]\label{gap:pcdef}
+\begin{enumerate}[(a)]
+\item Prove that the reformulation of compactness is equivalent to the usual definition. In which
+direction is the refinement simply a subcollection?
+\item Show that every compact space is paracompact.
+\item Example~1: why can $\cl{B_m}$ be covered by finitely many elements of $\cA$? Why are the
+elements of $\cC_m$ open, and why does $\cC$ refine $\cA$?
+\item Show that $B_m$ meets no element of $\cC_k$ for $k>m$, and that every $x$ lies in some $B_m$.
+Conclude local finiteness.
+\item In the covering step, why does $x$ lie in an element of $\cC_m$ when $m$ is the smallest
+integer with $x\in\cl{B_m}$?
+\item The argument uses only this about $\R^n$: it is a union of open sets $B_1\subset B_2\subset
+\cdots$ with $\cl{B_m}$ compact and $\cl{B_m}\subset B_{m+1}$. State the general fact proved.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 41.1]\label{gap:pcnormal}
+\begin{enumerate}[(a)]
+\item Construct $U_b$: take disjoint open sets $U_b\ni b$ and $W\ni a$ and show $a\notin\cl{U_b}$.
+\item Why does $\cD$ cover $B$? Why does an element $D$ of $\cC$ that intersects $B$ lie in some
+$U_b$ (and not merely in an element of the covering)?
+\item Which part of Lemma~39.1 gives $\cl V=\bigcup_{D\in\cD}\cl D$? Exhibit the disjoint open sets
+about $a$ and $B$, and say why one-point sets are closed.
+\item Write out the normality proof: given disjoint closed $A$, $B$, how is $U_b$ chosen now, and
+what is the covering?
+\item The proof is ``somewhat similar'' to that of Theorem~32.3 (compact Hausdorff $\Rightarrow$
+normal). There a finite union of closures is taken. What replaces finiteness here?
+\item The Hausdorff hypothesis cannot be dropped: show that a two-point indiscrete space is
+paracompact but not normal in Munkres's sense.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 41.2 and Examples 2, 3]\label{gap:pcclosed}
+\begin{enumerate}[(a)]
+\item Where is it used that $Y$ is closed?
+\item Show that $\cC$ consists of sets open in $Y$, covers $Y$, and is locally finite in $Y$.
+\item Show that $\cC$ refines $\cA$. (An element $B$ of $\cB$ lies in some $A'$ or in $X-Y$; in
+the second case $B\cap Y=\varnothing$. Assume $Y\ne\varnothing$.)
+\item Example~2: why is $(0,1)$ homeomorphic to $\R$, and why is paracompactness a topological
+property?
+\item Example~3: why is $\SOb\times\SOb$ compact, and why is $\SO\times\SOb$ Hausdorff? Which
+theorem then shows it is not paracompact?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 41.3, (1)$\Rightarrow$(2)]\label{gap:michael12}
+\begin{enumerate}[(a)]
+\item Why does $N$ exist, and why is $x\in S_N(U)$?
+\item Show that $U\in\cB_N$ intersects no element of $\cC_n$ for $n>N$. \emph{Hint:}
+$U\subset V_N$.
+\item Why does $W_n$ intersect only finitely many elements of $\cC_n$? Note that $S_n(V)=S_n(V')$
+is possible for $V\ne V'$; does that hurt?
+\item Why is $\cC$ a refinement of $\cA$?
+\item Compare the shrinking $S_n(U)=U-\bigcup_{i<n}V_i$ with $T_n(U)$ in Lemma~39.2 and with
+$U_n'$ in Lemma~40.1. What is ordered in each case, and what is subtracted?
+\item Give an example in $\R$ with $\cB_1=\{(0,2)\}$, $\cB_2=\{(1,3)\}$ showing that $S_2(U)$ need
+not be open.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 41.3, (2)$\Rightarrow$(3)]\label{gap:michael23}
+\begin{enumerate}[(a)]
+\item Show that $\cB$ covers $X$ (Lemma~31.1(a)).
+\item Show that $\cD$ refines $\cA$: if $C\subset U\in\cB$ then $\cl C\subset\cl U$.
+\item Which part of Lemma~39.1 shows $\cD$ is locally finite?
+\item This is the only implication that uses regularity; check that (1)$\Rightarrow$(2) and
+(3)$\Rightarrow$(4) use no separation axiom. Then see the step fail without it: in $X=\RK$
+(Hausdorff but not regular, Example~1 of \S31) take the open covering
+$\cA=\{(-1,1)-K,\ \R-\{0\}\}$, $K=\{1/n\mid n\in\Zp\}$, and show that the collection $\cB$ does not
+cover $X$. \emph{Hint:} the closure of any neighborhood of $0$ contains points of $K$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 41.3, (3)$\Rightarrow$(4)]\label{gap:michael34}
+\begin{enumerate}[(a)]
+\item Why does each element of $\cC$ intersect only finitely many elements of $\cB$?
+\item Show $E(B)$ is open (Ex.~\ref{gap:l391}(e)) and $B\subset E(B)$. Where would the proof stop
+if $\cC$ were locally finite but not closed?
+\item Show that $\cD$ is an open covering of $X$ refining $\cA$. Which choice is made in defining
+$F(B)$?
+\item Why is $W$ covered by $C_1,\dots,C_k$? Why does it then suffice to show that each $C\in\cC$
+intersects only finitely many elements of $\cD$?
+\item Show: if $C\in\cC$ intersects $E(B)$, then $C$ intersects $B$. (Contrapositive: if
+$C\cap B=\varnothing$ then $C\in\cC(B)$.) Conclude.
+\item Hypothesis (3) is used twice. For which two open coverings?
+\item In Figure~41.1, with $\cC$ the closed unit squares of a grid in $\R^2$ and $B$ a closed disc,
+describe $E(B)$ in words. Is $E(B)$ the union of the squares that meet $B$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorems 41.4, 41.5 and Examples 4--6]\label{gap:stone}
+\begin{enumerate}[(a)]
+\item Lemma~41.3 needs $X$ regular. Why is that available in Theorem~41.4? Which implication of
+Lemma~41.3 is used, and for which open coverings must condition (1) be known?
+\item In Theorem~41.5, why is a countable subcollection of $\cA$ a countably locally finite open
+refinement of $\cA$ that covers $X$?
+\item Deduce from Theorem~41.5 that every regular space with a countable basis is paracompact, and
+recover Example~1.
+\item Example~4: quote the results that make $\Rl$ regular and Lindel\"of, and $\Rl\times\Rl$
+Hausdorff and not normal. Which theorem of this section is contradicted if $\Rl^2$ is paracompact?
+\item Example~5: name the metrics. Example~6: where is the non-normality of $\R^J$ proved?
+\item Theorem~41.4 for a metric space with a countable basis follows from Theorem~41.5 without the
+well-ordering theorem. Where does the general proof use it?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 41.3 and Theorem 41.4, cold]\label{gap:michaelcold}
+Close the book and these notes. State Lemma~41.3 and prove
+(1)$\Rightarrow$(2)$\Rightarrow$(3)$\Rightarrow$(4) in full: the sets $V_i$ and $S_n(U)$; the
+collection of open sets whose closures lie in elements of $\cA$; the auxiliary closed covering
+$\cC$, the sets $E(B)$, $F(B)$, and the reduction of local finiteness of $\cD$ to ``each $C$ meets
+finitely many elements of $\cD$''. Then deduce Theorem~41.4 from Lemma~39.2 and Theorem~41.5 from
+the Lindel\"of condition. Finally list, for each implication, which part of Lemma~39.1 it uses and
+whether it uses regularity. \emph{Check:} (1)$\Rightarrow$(2): 39.1 not used, no regularity;
+(2)$\Rightarrow$(3): 39.1(b), regularity; (3)$\Rightarrow$(4): 39.1(c) for closed sets, no
+regularity.
+\end{gap}
+
+\begin{gap}[Partitions of unity: the definition]\label{gap:pudef}
+\begin{enumerate}[(a)]
+\item Show that if $x\notin\Supp\phi$ then $\phi$ vanishes on a neighborhood of $x$.
+\item Show that condition (2) gives each $x$ a neighborhood $W_x$ and a finite set
+$J_x\subset J$ with $\phi_\alpha|W_x\equiv0$ for $\alpha\notin J_x$. Hence
+$\sum_\alpha\phi_\alpha=\sum_{\alpha\in J_x}\phi_\alpha$ on $W_x$.
+\item Why is (2) stated for the \emph{indexed family} of supports and not for the collection of
+supports? (Could infinitely many $\phi_\alpha$ have the same nonempty support under the collection
+version? What would happen to the sum?)
+\item Show that for $J$ finite the definition agrees with the one of \S36.
+\item Let $\{\phi_\alpha\}$ be a partition of unity and $g_\alpha:U_\alpha\to\R$ continuous for
+each $\alpha$. Show that $g=\sum_\alpha\phi_\alpha g_\alpha$ (with $\phi_\alpha g_\alpha$ extended
+by $0$ outside $\Supp\phi_\alpha$) is a well-defined continuous function on $X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Lemma 41.6]\label{gap:shrinking}
+\begin{enumerate}[(a)]
+\item Why is $X$ regular, and why does regularity imply that $\cA$ covers $X$?
+\item Why must $\cB$ be indexed bijectively (Ex.~\ref{gap:indexed}(d))? Which axiom gives $f$?
+\item Show $\{V_\alpha\}$ covers $X$: $B_\beta\subset V_{f(\beta)}$.
+\item Justify $\cl{V_\alpha}=\bigcup_{B_\beta\in\cB_\alpha}\cl{B_\beta}$, and conclude
+$\cl{V_\alpha}\subset U_\alpha$.
+\item Write out the local finiteness argument. Why is the conclusion about the \emph{indexed
+family} $\{V_\alpha\}$, although many $V_\alpha$ may be equal (to $\varnothing$)?
+\item Compare with the finite shrinking of Theorem~36.1, Step~1, which uses induction and
+normality only. Why does that induction not work as it stands for infinite $J$? (After
+infinitely many replacements the sets need no longer cover $X$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 41.7]\label{gap:pu}
+\begin{enumerate}[(a)]
+\item Say precisely how the shrinking lemma is applied twice: to which covering first, to which
+second.
+\item Why is $X$ normal? To which two closed sets is the Urysohn lemma applied to get
+$\psi_\alpha$? What if $W_\alpha=\varnothing$ or $V_\alpha=X$?
+\item Show $\Supp\psi_\alpha\subset\cl{V_\alpha}$ and that the indexed family
+$\{\Supp\psi_\alpha\}$ is locally finite.
+\item Show $\Psi$ is continuous (Theorem~18.2(f)) and $\Psi(x)\ge1$ for all $x$.
+\item Check conditions (1)--(3) for $\phi_\alpha=\psi_\alpha/\Psi$: continuity, values in $[0,1]$,
+$\Supp\phi_\alpha=\Supp\psi_\alpha$, and $\sum\phi_\alpha=1$.
+\item Why was one shrinking not enough? (With $\psi_\alpha$ equal to $1$ on $\cl{V_\alpha}$ and $0$
+off $U_\alpha$, what can be said about $\Supp\psi_\alpha$ and about local finiteness?)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 41.8]\label{gap:pu8}
+\begin{enumerate}[(a)]
+\item Why do the open sets meeting at most finitely many elements of $\cC$ cover $X$? How do you
+index a collection?
+\item Why is $\delta_\alpha$ a minimum over a \emph{finite} set of numbers?
+\item Show that $f$ is continuous and positive. \emph{Hint:} at each $x$ some $\phi_\alpha(x)>0$.
+\item Sum $(*)$ over $\alpha$ to get $f(x)\le\eps_C$.
+\item For $X=\R^n$ and $\cC=\{\cl{B_m}-B_{m-1}\}$ with $\eps_m=1/m$, what does the theorem give?
+Compare Warm-up~\ref{wu:thm418}.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Products with a compact space (= Book Ex.~2, 3, \S41)]\label{gap:pccompact}
+\begin{enumerate}[(a)]
+\item (Book Ex.~2(a)) Show that the product of a paracompact space $X$ and a compact space $Y$ is
+paracompact. \emph{Hint:} let $\cA$ be an open covering of $X\times Y$. For each $x$, finitely many
+elements $A_{x,1},\dots,A_{x,k_x}$ of $\cA$ cover $x\times Y$; by the tube lemma there is a
+neighborhood $W_x$ of $x$ with $W_x\times Y\subset A_{x,1}\cup\dots\cup A_{x,k_x}$. Take a locally
+finite open refinement $\cB$ of $\{W_x\}$ covering $X$, choose for each $B\in\cB$ a point $x(B)$
+with $B\subset W_{x(B)}$, and consider the sets $(B\times Y)\cap A_{x(B),i}$.
+\item (Book Ex.~2(b)) Conclude that $\SO$ is not paracompact. \emph{Hint:} $\SO\times\SOb$.
+\item (Book Ex.~3) Is every locally compact Hausdorff space paracompact? \emph{Check:} no; $\SO$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Continuous images (= Book Ex.~4(b), \S41)]\label{gap:pcimage}
+Show that if $f:X\to Y$ is continuous and $X$ is paracompact, the subspace $f(X)$ of $Y$ need not
+be paracompact. \emph{Check:} the identity map from $\SO$ with the discrete topology
+(Warm-up~\ref{wu:discrete}) to $\SO$ with the order topology (Ex.~\ref{gap:pccompact}(b)).
+\end{gap}
+
+\begin{gap}[Expansion lemma (= Book Ex.~5, \S41)]\label{gap:expansion}
+The shrinking lemma has a counterpart for locally finite indexed families.
+
+\emph{Lemma.} Let $\{B_\alpha\}_{\alpha\in J}$ be a locally finite indexed family of subsets of the
+paracompact Hausdorff space $X$. Then there is a locally finite indexed family
+$\{U_\alpha\}_{\alpha\in J}$ of open sets in $X$ such that $B_\alpha\subset U_\alpha$ for each
+$\alpha$.
+
+\emph{Hint:} imitate (3)$\Rightarrow$(4) of Lemma~41.3. The open sets that intersect $B_\alpha$ for
+only finitely many $\alpha$ cover $X$; let $\cC$ be a locally finite closed refinement covering $X$
+(Lemma~41.3(3); $X$ is regular). Put $U_\alpha=X-\bigcup\{C\in\cC\mid C\cap B_\alpha=\varnothing\}$.
+Show $U_\alpha$ is open and contains $B_\alpha$, and that each $C\in\cC$ intersects $U_\alpha$ for
+only finitely many $\alpha$.
+\end{gap}
+
+\begin{gap}[Countable unions of compact sets (= Book Ex.~6, \S41)]\label{gap:sigmacompact}
+\begin{enumerate}[(a)]
+\item Let $X$ be a regular space. If $X$ is a countable union of compact subspaces of $X$, then
+$X$ is paracompact. \emph{Hint:} show $X$ is Lindel\"of and quote Theorem~41.5.
+\item Show $\R^\infty$ is paracompact as a subspace of $\Rw$ in the box topology. \emph{Hint:}
+$\R^\infty=\bigcup_n\bigl([-n,n]^n\times\{0\}\times\{0\}\times\cdots\bigr)$; each piece is compact
+(on it the box topology agrees with the product topology). For regularity of $\Rw$ in the box
+topology shrink a basis element $\prod(a_i,b_i)$ about $\mathbf x$ to $\prod(c_i,d_i)$ with
+$a_i<c_i<x_i<d_i<b_i$ and use Theorem~19.5; subspaces of regular spaces are regular.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Unions of closed paracompact subspaces (= Book Ex.~7, \S41; starred)]\label{gap:pcunions}
+Let $X$ be a regular space.
+\begin{enumerate}[(a)]
+\item If $X$ is a finite union of closed paracompact subspaces of $X$, then $X$ is paracompact.
+\emph{Hint:} let $X=X_1\cup\dots\cup X_k$ and let $\cA$ be an open covering of $X$. For each $i$
+the sets $A\cap X_i$ have a refinement $\cB_i$ covering $X_i$ that is locally finite in $X_i$.
+Because $X_i$ is closed, $\cB_i$ is locally finite in $X$. Then $\cB_1\cup\dots\cup\cB_k$ is a
+locally finite refinement of $\cA$ covering $X$ (not open in general); apply Lemma~41.3,
+(2)$\Rightarrow$(4).
+\item If $X$ is a countable union of closed paracompact subspaces of $X$ whose interiors cover
+$X$, show $X$ is paracompact. \emph{Hint:} with $\cB_n$ as in (a), consisting of sets open in
+$X_n$, the sets $B\cap\Int X_n$, $B\in\cB_n$, are open in $X$ and form a locally finite collection
+$\cC_n$. Then $\bigcup\cC_n$ is a countably locally finite open refinement of $\cA$ covering $X$;
+apply Lemma~41.3, (1)$\Rightarrow$(4).
+\item Where does (a) fail for a countable union without the hypothesis on interiors? (The
+collection $\bigcup\cB_n$ is countably locally finite but its elements are not open.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Perfect maps (= Book Ex.~8, \S41)]\label{gap:perfectpc}
+Let $p:X\to Y$ be a perfect map (Ex.~7 of \S31): a closed continuous surjective map with
+$p^{-1}(\{y\})$ compact for each $y\in Y$.
+\begin{enumerate}[(a)]
+\item Show that if $Y$ is paracompact, so is $X$. \emph{Hint (book):} if $\cA$ is an open covering
+of $X$, find a locally finite open covering of $Y$ by sets $B$ such that $p^{-1}(B)$ can be covered
+by finitely many elements of $\cA$; then intersect $p^{-1}(B)$ with these elements of $\cA$.
+\emph{Further hint:} if $U$ is open in $X$ and contains $p^{-1}(\{y\})$, then $W=Y-p(X-U)$ is a
+neighborhood of $y$ with $p^{-1}(W)\subset U$.
+\item Show that if $X$ is a paracompact Hausdorff space, then so is $Y$. \emph{Hint (book):} if
+$\cB$ is a locally finite closed covering of $X$, then $\{p(B)\mid B\in\cB\}$ is a locally finite
+closed covering of $Y$. \emph{Further hint:} $Y$ is Hausdorff and regular by Ex.~7(a), (b) of
+\S31. Given an open covering $\cA$ of $Y$, take a locally finite closed refinement $\cB$ of
+$\{p^{-1}(A)\}$ covering $X$ (Lemma~41.3(3)). For local finiteness of $\{p(B)\}$ at $y$, cover the
+compact set $p^{-1}(\{y\})$ by finitely many open sets each meeting finitely many elements of
+$\cB$, let $U$ be their union and use $W$ as in (a). Finish with Lemma~41.3,
+(3)$\Rightarrow$(4), for $Y$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Topological groups (= Book Ex.~9, \S41)]\label{gap:grouppc}
+Let $G$ be a locally compact, connected topological group. Show that $G$ is paracompact.
+\emph{Hint (book):} let $U_1$ be a neighborhood of $e$ having compact closure. In general, define
+$U_{n+1}=\cl{U_n}\cdot U_1$. Show the union of the sets $\cl{U_n}$ is both open and closed in $G$.
+\begin{enumerate}[(a)]
+\item Show $U_{n+1}=\bigcup_{x\in\cl{U_n}}xU_1$ is open and contains $\cl{U_n}$; so
+$\bigcup\cl{U_n}=\bigcup U_n$ is open.
+\item Show by induction that $\cl{U_n}$ is compact: $\cl{U_{n+1}}\subset\cl{U_n}\cdot\cl{U_1}$,
+which is compact (a continuous image of $\cl{U_n}\times\cl{U_1}$), hence closed in the Hausdorff
+space $G$.
+\item Show $H=\bigcup\cl{U_n}$ is closed: if $x\in\cl H$, the neighborhood $xU_1^{-1}$ of $x$
+contains a point $v$ of some $\cl{U_n}$; then $x\in vU_1\subset U_{n+1}$.
+\item Conclude $G=H$ and apply Ex.~\ref{gap:sigmacompact}(a); $G$ is regular.
+\end{enumerate}
+The book remarks that the result holds without assuming $G$ connected, with more effort.
+\end{gap}
+
+\begin{gap}[Components of locally compact paracompact spaces (= Book Ex.~10, \S41)]\label{gap:components}
+The book states: \emph{Theorem. If $X$ is a Hausdorff space that is locally compact and
+paracompact, then each component of $X$ has a countable basis.} Its proof outline: if $X_0$ is a
+component of $X$, then $X_0$ is locally compact and paracompact. Let $\cC$ be a locally finite
+covering of $X_0$ by sets open in $X_0$ that have compact closures. Let $U_1$ be a nonempty element
+of $\cC$, and in general let $U_n$ be the union of all elements of $\cC$ that intersect
+$\cl{U_{n-1}}$. Show $\cl{U_n}$ is compact, and the sets $U_n$ cover $X_0$.
+\begin{enumerate}[(a)]
+\item Show $X_0$ is closed in $X$, hence paracompact (Theorem~41.2) and locally compact
+(Corollary~29.3). Why does $\cC$ exist?
+\item Show by induction that $\cl{U_n}$ is compact. \emph{Hint:} a compact set is covered by
+finitely many open sets each meeting finitely many elements of $\cC$; so only finitely many
+elements of $\cC$ intersect $\cl{U_{n-1}}$, and $\cl{U_n}$ is a finite union of compact closures.
+\item Show $\cl{U_{n-1}}\subset U_n$, and that $\bigcup U_n$ is open and closed in $X_0$: if
+$x\in\cl{\bigcup U_n}$ and $x\in C\in\cC$, then $C$ meets some $U_n$, so $C\subset U_{n+1}$.
+Conclude $X_0=\bigcup U_n=\bigcup\cl{U_n}$, a countable union of compact sets.
+\item The stated conclusion does not follow. Show that the ordered square $\Io$ is a compact
+connected Hausdorff space without a countable basis (Theorem~27.1, Example~1 of \S24, Example~5 of
+\S30 with Theorems~30.2 and~30.3), so the theorem is false as printed.
+\item Prove the corrected statement: \emph{if in addition every point of $X$ has a neighborhood
+with a countable basis (for instance if $X$ is locally euclidean), then each component of $X$ has a countable basis.} \emph{Hint:} cover the compact set
+$\cl{U_n}$ by finitely many open subsets of $X_0$ having countable bases; their union $O_n$ has a
+countable basis, and $X_0=\bigcup O_n$.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{The Smirnov metrization theorem (\S42)}
+%======================================================================
+The theorem of this section is a corollary of the Nagata--Smirnov theorem and gives a second set
+of necessary and sufficient conditions for metrizability (p.~261).
+
+\begin{warmups}
+\begin{warmup}[= Book Ex.~1, \S42]\label{wu:compare}
+Compare Theorem~42.1 with Ex.~7 and~8 of \S34: (7) a compact Hausdorff space is metrizable if it
+is locally metrizable; (8) a regular Lindel\"of space is metrizable if it is locally metrizable.
+Deduce both from Theorem~42.1, naming the result that gives paracompactness in each case.
+\end{warmup}
+\begin{warmup}\label{wu:whichfails}
+None of the following spaces is metrizable. For each, say which hypothesis of Theorem~42.1 fails:
+(a) $\SO$; (b) $\Rl$; (c) $\SOb$; (d) $\R^J$ with $J$ uncountable.
+\end{warmup}
+\begin{warmup}\label{wu:m}
+In the proof of Theorem~42.1 suppose $x$ lies in exactly two elements $C_1,C_2$ of $\cC$, with
+$\eps_1=\frac13$ and $\eps_2=\frac1{10}$. Which $m$ does the proof allow? Why is the bound $2/m$
+and not $1/m$?
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (locally metrizable)}
+A space $X$ is \emph{locally metrizable} if every point $x$ of $X$ has a neighborhood $U$ that is
+metrizable in the subspace topology.
+\end{defn}
+
+\begin{result}{Theorem 42.1 (Smirnov metrization theorem)}
+A space $X$ is metrizable if and only if it is a paracompact Hausdorff space that is locally
+metrizable.
+\end{result}
+
+\begin{outline}
+($\Rightarrow$) A metrizable space is locally metrizable, and paracompact by Theorem~41.4
+\gapref{gap:locmet}.
+
+($\Leftarrow$) Let $X$ be paracompact Hausdorff and locally metrizable. It suffices to show that
+$X$ has a countably locally finite basis: $X$ is regular, so the Nagata--Smirnov theorem then
+applies. The argument adapts Step~2 of Theorem~40.3.
+
+Cover $X$ by open sets that are metrizable, and choose a locally finite open refinement $\cC$ of
+this covering that covers $X$. Each $C\in\cC$ is metrizable; let $d_C:C\times C\to\R$ be a metric
+giving the topology of $C$. For $x\in C$ let $B_C(x,\eps)$ be the set of all $y\in C$ with
+$d_C(x,y)<\eps$. Being open in $C$, it is open in $X$. For $m\in\Zp$ let
+\[\cA_m=\{B_C(x,1/m)\mid x\in C\text{ and }C\in\cC\},\]
+the covering of $X$ by all these balls of radius $1/m$. By paracompactness let $\cD_m$ be a locally
+finite open refinement of $\cA_m$ that covers $X$, and let $\cD=\bigcup_m\cD_m$. Then $\cD$ is
+countably locally finite. Claim: $\cD$ is a basis for $X$.
+
+Let $x\in X$ and let $U$ be a neighborhood of $x$. The point $x$ belongs to only finitely many
+elements of $\cC$, say $C_1,\dots,C_k$. Then $U\cap C_i$ is a neighborhood of $x$ in $C_i$, so there
+is $\eps_i>0$ with
+\[B_{C_i}(x,\eps_i)\subset(U\cap C_i)\]
+(the book prints $\eps$ for $\eps_i$ in this display). Choose $m$ so that
+$2/m<\min\{\eps_1,\dots,\eps_k\}$. Since $\cD_m$ covers $X$, some $D\in\cD_m$ contains $x$. Since
+$\cD_m$ refines $\cA_m$, some element $B_C(y,1/m)$ of $\cA_m$, with $C\in\cC$ and $y\in C$, contains
+$D$. Because $x\in D\subset B_C(y,1/m)$, the point $x$ belongs to $C$, so $C=C_i$ for some $i$.
+Since $B_C(y,1/m)$ has diameter at most $2/m<\eps_i$,
+\[x\in D\subset B_{C_i}(y,1/m)\subset B_{C_i}(x,\eps_i)\subset U\]
+\gapref{gap:smirnov}.
+\end{outline}
+
+\begin{gap}[The definition and the easy direction]\label{gap:locmet}
+\begin{enumerate}[(a)]
+\item Show that a metrizable space is locally metrizable and Hausdorff, and that a subspace of a
+metrizable space is metrizable.
+\item Show that if every point of $X$ has a metrizable neighborhood, then every neighborhood of
+each point contains a metrizable neighborhood of it.
+\item Show that every locally metrizable space is first-countable and $T_1$. Must it be Hausdorff?
+\emph{Check:} no; the line with two origins ($\R$ with the point $0$ doubled, a set being open iff
+its intersections with the two copies of $\R$ are open) is locally metrizable and not Hausdorff.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 42.1, the converse]\label{gap:smirnov}
+\begin{enumerate}[(a)]
+\item Why is $X$ regular?
+\item Why is each element of $\cC$ metrizable, and why is $B_C(x,\eps)$ open in $X$ (Lemma~16.2)?
+\item Why does $\cA_m$ cover $X$, and why is $\cD$ countably locally finite?
+\item Why does $x$ belong to only finitely many elements of $\cC$? (At least one.) This is the
+only use of local finiteness of $\cC$; where would the proof break if $\cC$ were merely an open
+covering by metrizable sets?
+\item Why does $\eps_i$ exist? The metrics $d_{C_i}$ for different $i$ are unrelated; where does
+the proof cope with that?
+\item Show that $B_{C_i}(y,1/m)\subset B_{C_i}(x,\eps_i)$ when $x\in B_{C_i}(y,1/m)$ and
+$2/m<\eps_i$ (triangle inequality in $d_{C_i}$).
+\item Conclude with Lemma~13.2 that $\cD$ is a basis, and with Theorem~40.3 that $X$ is metrizable.
+\item Compare with Step~2 of Theorem~40.3: which collection plays the role of ``all balls of
+radius $1/m$'', and what replaces Lemma~39.2?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\SO$ once more (= Book Ex.~2, \S42)]\label{gap:SOmet}
+\begin{enumerate}[(a)]
+\item Show that for each $x\in\SO$, the section of $\SO$ by $x$ has a countable basis and hence is
+metrizable. \emph{Hint:} the section $S_x$ is countable, and on it the subspace topology equals the
+order topology; an ordered set with countably many points has countably many intervals and rays.
+It is regular (Theorem~32.4 and Theorem~31.2), so Theorem~34.1 applies.
+\item Conclude that $\SO$ is not paracompact. \emph{Hint:} each $x$ lies in the open set $S_y$ for
+any $y>x$, so $\SO$ is locally metrizable; it is Hausdorff and not metrizable (Example~3 of \S28).
+\item Compare with the proof in Ex.~\ref{gap:pccompact}(b).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+Numerical values (intervals, distances, sums) were checked by hand; yes/no answers come with the
+reason.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S39]
+\begin{itemize}
+\item[\ref{wu:ex1}.] (a) $(x-\frac12,x+\frac12)$ meets $(n,n+2)$ iff $x-\frac52<n<x+\frac12$, an
+open interval of length $3$: at most $3$ integers. (b) $(x/2,1)$ meets $(0,1/n)$ iff $n<2/x$. In
+$\R$ every neighborhood of $0$ meets every $(0,1/n)$. (c) $(x/2,1)$ meets $(1/(n+1),1/n)$ iff
+$n<2/x$; a neighborhood $(-\delta,\delta)$ of $0$ in $\R$ meets it whenever $1/(n+1)<\delta$.
+\item[\ref{wu:pointfinite}.] $\cA=\{\R\}\cup\{(1/(n+1),1/n)\mid n\in\Zp\}$: each point lies in at
+most two elements; not locally finite at $0$.
+\item[\ref{wu:closures}.] $\cA=\{\Q-\{n\}\mid n\in\Zp\}$ in $\R$: infinitely many distinct sets, every
+nonempty open set meets all of them, and $\cB=\{\R\}$. One closure suffices.
+\item[\ref{wu:refine}.] $\cB$ yes ($(x,x+1)\subset(n,n+2)$ for $n=\lfloor x\rfloor$). $\cC$ yes.
+$\cD$ no: $(\frac34,\frac94)$ has length $\frac32$ and would need $n\le\frac34$ and
+$n+2\ge\frac94$.
+\item[\ref{wu:lfquick}.] (a) True. (b) False (every nonempty open set meets infinitely many). (c)
+True. (d) False in $\R$ (at $0$); true in $(0,1]$. (e) True. (f) False ($\varnothing$, or any
+subcollection). (g) False: $\{X\}$ refines $\cA$ only if $X\in\cA$; rather, every covering refines
+$\{X\}$.
+\item[\ref{wu:STE}.] $S_2(U)=(0,\frac32]$, $S_2(V)=[\frac32,3)$, $T_2(U)=(0,\frac32]$,
+$T_2(V)=[2,3)$, distance $\frac12=1/n$. $E_2(U)=(0,\frac53)$, $E_2(V)=(\frac{11}6,3)$, distance
+$\frac16=1/3n$. Uncovered: $[\frac53,\frac{11}6]$; these points are covered by $\cE_n$ for larger
+$n$.
+\end{itemize}
+\item[\S40]
+\begin{itemize}
+\item[\ref{wu:fsigma}.] De Morgan: $X-\bigcup F_n=\bigcap(X-F_n)$, and $F_n$ is closed iff $X-F_n$
+is open.
+\item[\ref{wu:gdR}.] $[0,1]=\bigcap(-\frac1n,1+\frac1n)$; $\{0\}=\bigcap(-\frac1n,\frac1n)$;
+$(0,1]=\bigcap(0,1+\frac1n)$; $\R-\Q=\bigcap_n(\R-\{q_n\})$ for an enumeration $(q_n)$ of $\Q$. The
+first three are $F_\sigma$ (the first two are closed; $(0,1]=\bigcup[\frac1n,1]$). $\R-\Q$ is not
+$F_\sigma$, i.e.\ $\Q$ is not $G_\delta$; that needs the Baire category theorem (Chapter~8).
+\item[\ref{wu:UA}.] $U(A,1/n)=(-\frac1n,1+\frac1n)$ in both cases, with intersection $[0,1]$. In
+general $\bigcap_nU(A,1/n)=\cl A$.
+\item[\ref{wu:series}.] $d(2,A)=1$, so $f_n(2)=1$ for all $n$ and $f(2)=1$. $d(\frac32,A)=\frac12$:
+$f_1=\frac12$, $f_n=1$ for $n\ge2$, so $f(\frac32)=\frac14+\frac12=\frac34$.
+\item[\ref{wu:N}.] $1/N\le\frac1{10}$: $N=10$ (or larger). For $n>N$.
+\end{itemize}
+\item[\S41]
+\begin{itemize}
+\item[\ref{wu:subcoll}.] $\cA=\{(-n,n)\mid n\in\Zp\}$ on $\R$: a subcollection that covers is
+infinite, and then every neighborhood of $0$ meets infinitely many of its elements.
+\item[\ref{wu:discrete}.] $\{\{x\}\mid x\in X\}$: open, refines every covering, covers, and $\{x\}$
+is a neighborhood of $x$ meeting one element.
+\item[\ref{wu:Rn}.] $\cl{B_1}=[-1,1]\subset(-2,0)\cup(-1,1)\cup(0,2)$ and $X-\cl{B_0}=\R$, so
+$\cC_1=\{(-2,0),(-1,1),(0,2)\}$. $\cl{B_2}=[-2,2]$ is covered by $k=-2,\dots,2$; intersecting with
+$\R-[-1,1]$ gives $\cC_2=\{(-3,-1),(-2,-1),\varnothing,(1,2),(1,3)\}$. $B_1=(-1,1)$ meets only
+elements of $\cC_1$.
+\item[\ref{wu:pu}.] (a) $\Supp\phi_2=[\frac14,\infty)\subset U_2$,
+$\Supp\phi_1=(-\infty,\frac34]\subset U_1$, $\phi_1+\phi_2=1$: yes. (b) No:
+$\Supp\phi_2=[0,\infty)\not\subset(0,\infty)$ and $\Supp\phi_1=(-\infty,1]\not\subset(-\infty,1)$.
+\item[\ref{wu:pclist}.] $\R$, $\Q$: yes (Theorem~41.4, or 41.5). $\Rl$: yes (Theorem~41.5).
+$\Rl^2$: no (Theorem~41.1; not normal). $\SOb$: yes (compact). $\SO\times\SOb$: no (Example~3).
+$\R^J$: no (Example~6). $[0,1]^J$: yes (compact, by the Tychonoff theorem). $\Rw$ uniform: yes
+(metrizable). $\Rw$ box: not known, according to the book (Example~5).
+\item[\ref{wu:thm418}.] $f(x)=1/(|x|+2)$: for $x\in[n,n+1]$, $|x|\ge|n|-1$, so
+$f(x)\le1/(|n|+1)$.
+\end{itemize}
+\item[\S42]
+\begin{itemize}
+\item[\ref{wu:compare}.] A compact space is paracompact (Ex.~\ref{gap:pcdef}(b)); a regular
+Lindel\"of space is paracompact (Theorem~41.5) and Hausdorff. Theorem~42.1 then gives both.
+\item[\ref{wu:whichfails}.] (a) Not paracompact (it is Hausdorff and locally metrizable,
+Ex.~\ref{gap:SOmet}). (b) Not locally metrizable (it is paracompact Hausdorff, so otherwise it
+would be metrizable). (c) Not locally metrizable, at $\Omega$ (it is compact Hausdorff). (d) Not
+paracompact (Example~6 of \S41); it is not locally metrizable either, since every basis element
+contains a copy of $\R^J$.
+\item[\ref{wu:m}.] $2/m<\frac1{10}$: any $m\ge21$. The ball $B_C(y,1/m)$ containing $D$ is centered
+at $y$, not at $x$; its points are within $2/m$ of $x$.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 6 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions''. In particular the well-ordering theorem, which the
+book assumes without proof (\S10), and the Urysohn lemma.
+\item The non-normality of $\Rl^2$ (Example~3 of \S31), of $\SO\times\SOb$ (Example~2 of \S32) and
+of $\R^J$ for uncountable $J$ (Example~1 and Ex.~9 of \S32), used in Examples~3, 4 and~6 of \S41.
+\item That $\Rl$ is Lindel\"of (Example~3 of \S30) and regular (Example~2 of \S31), used in
+Example~4 of \S41.
+\item Lemma~40.2 was Ex.~4 of \S33; the book reproves one direction. The other direction is
+Ex.~\ref{gap:l402}(d).
+\item Whether $\Rw$ is paracompact in the box topology: ``not known'' (Example~5 of \S41). The
+comment in Ex.~5 of \S32 cites M.~E.~Rudin [RM]: it is paracompact, hence normal, if one assumes
+the continuum hypothesis.
+\item Book Ex.~9 of \S41 holds without assuming $G$ connected; the book says the proof requires
+more effort and does not give it.
+\item A.~H.~Stone's theorem (Theorem~41.4) is proved here through E.~Michael's Lemma~41.3; the
+theorems of Nagata, Smirnov and Bing are attributed but not referenced further.
+\item Paracompactness and partitions of unity are applied in differential geometry and topology
+(p.~252); the book gives only the application in \S42. Theorems~41.7 and~41.8 are starred and not
+used later in Part~I.
+\item Topological group facts used in Ex.~\ref{gap:grouppc} (translations are homeomorphisms, $G$
+is Hausdorff and regular) come from the supplementary exercises of Chapter~2; the facts about
+perfect maps used in Ex.~\ref{gap:perfectpc} from Ex.~7 of \S31.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+Warm-up \ref{wu:ex1} & \S39: 1 & Example 1 \\
+Warm-up \ref{wu:pointfinite} & \S39: 2 & local finiteness \\
+Warm-up \ref{wu:closures} & \S39: 3 & Lemma 39.1(b) \\
+Warm-up \ref{wu:refine} & \S39: 4 & refinements \\
+\ref{gap:secondcount} & \S39: 5 & countable local finiteness \\
+\ref{gap:Rwunif} & \S39: 6 & countable local finiteness \\
+\ref{gap:gdelta} & \S40: 1 & Examples 1, 2 \\
+Warm-up \ref{wu:fsigma} & \S40: 2 & $G_\delta$ sets \\
+\ref{gap:locfinbasis} & \S40: 3 & local finiteness \\
+\ref{gap:nonsep} & \S40: 4 & Theorem 40.3 \\
+\ref{gap:bing} & \S40: 5 & Lemma 39.2, Theorem 40.3 \\
+Warm-up \ref{wu:subcoll} & \S41: 1 & definition \\
+\ref{gap:pccompact}(a),(b) & \S41: 2 & tube lemma, Theorem 41.1 \\
+\ref{gap:pccompact}(c) & \S41: 3 & Theorem 41.1 \\
+Warm-up \ref{wu:discrete}, \ref{gap:pcimage} & \S41: 4 & definition \\
+\ref{gap:expansion} & \S41: 5 & Lemma 41.3 \\
+\ref{gap:sigmacompact} & \S41: 6 & Theorem 41.5 \\
+\ref{gap:pcunions} & \S41: 7 (starred) & Lemma 41.3 \\
+\ref{gap:perfectpc} & \S41: 8 & Lemma 41.3 \\
+\ref{gap:grouppc} & \S41: 9 & \ref{gap:sigmacompact} \\
+\ref{gap:components} & \S41: 10 & Theorem 41.2 \\
+Warm-up \ref{wu:compare} & \S42: 1 & Theorem 42.1 \\
+\ref{gap:SOmet} & \S42: 2 & Theorem 42.1 \\
+\end{tabular}
+\end{center}
+
+Every other gap exercise is a step the text calls obvious, leaves to the reader, or states without
+proof. The mastery-check exercises \ref{gap:shrink}, \ref{gap:expand}, \ref{gap:392cold} rebuild
+Lemma~39.2, and \ref{gap:michael12}, \ref{gap:michael23}, \ref{gap:michael34}, \ref{gap:stone},
+\ref{gap:michaelcold} rebuild Lemma~41.3 and Theorem~41.4. Ex.~\ref{gap:l391}(d),(f),
+\ref{gap:indexed}(c),(e), \ref{gap:clf}(d), \ref{gap:392cold}(b), \ref{gap:gdelta}(d),
+\ref{gap:l402}(d), \ref{gap:ns2}(h), \ref{gap:pcdef}(f), \ref{gap:michael23}(d),
+\ref{gap:pudef}(e), \ref{gap:pcunions}(c), \ref{gap:components}(d),(e), \ref{gap:locmet}(c) and
+Warm-ups \ref{wu:lfquick}, \ref{wu:STE}, \ref{wu:gdR}, \ref{wu:UA}, \ref{wu:series}, \ref{wu:Rn},
+\ref{wu:pu}, \ref{wu:pclist}, \ref{wu:thm418}, \ref{wu:whichfails} go beyond the book.
+
+\end{document}

@@ -1,0 +1,2043 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[shortlabels]{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black}
+
+\emergencystretch=3em
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\gapref}[1]{\textbf{[Ex.~\ref{#1}]}}
+\newcommand{\eps}{\epsilon}
+% Chapter 3 additions
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\Zp}{\Z_{+}}
+\newcommand{\Rl}{\R_{\ell}}
+\newcommand{\RK}{\R_{K}}
+\newcommand{\Rw}{\R^{\omega}}
+\newcommand{\SO}{S_{\Omega}}
+\newcommand{\SOb}{\cl{S}_{\Omega}}
+\newcommand{\Io}{I_o^2}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cC}{\mathcal{C}}
+\DeclareMathOperator{\Int}{Int}
+\DeclareMathOperator{\Bd}{Bd}
+\DeclareMathOperator{\diam}{diam}
+% Chapter 8 additions
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cJ}{\mathcal{J}}
+\newcommand{\cK}{\mathcal{K}}
+\newcommand{\CXY}[2]{\mathcal{C}(#1,#2)}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\by}{\mathbf{y}}
+\newcommand{\bz}{\mathbf{z}}
+\newcommand{\bzero}{\mathbf{0}}
+\newcommand{\be}{\boldsymbol{\epsilon}}
+\newcommand{\Dl}{\Delta}
+\newcommand{\RN}{\R^{N}}
+
+% Book results keep the book's numbering.
+\theoremstyle{plain}
+\newcommand{\resultname}{}
+\newtheorem*{result*}{\resultname}
+\newenvironment{result}[1]{\renewcommand{\resultname}{#1}\begin{result*}}{\end{result*}}
+
+\theoremstyle{definition}
+\newcommand{\defnname}{}
+\newtheorem*{defn*}{\defnname}
+\newenvironment{defn}[1]{\renewcommand{\defnname}{#1}\begin{defn*}}{\end{defn*}}
+\newtheorem{gap}{Exercise}[section]
+\newtheorem{warmup}{Warm-up}[section]
+\newenvironment{warmups}{\subsection*{Warm-ups}\noindent\textit{Mechanical drills, a minute or two each. Do them before the gap exercises. Answers are at the end.}\par}{\par\medskip\hrule\medskip}
+
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{outline}{\par\smallskip\noindent\textit{Book's proof, step by step.}\ }{\par\smallskip}
+
+\title{Munkres, \emph{Topology} (2nd ed.), Chapter 8\\[2pt]
+\large Baire Spaces and Dimension Theory\\[2pt]
+\normalsize Every definition and result, with warm-up drills and exercises that fill the gaps in the proofs}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{How to use this document}
+Chapter~8 of Munkres consists of \S48--\S50 followed by a set of starred \emph{Supplementary
+Exercises: Locally Euclidean Spaces}. Section~$k$ here is Munkres's \S$k$ for $k=48,49,50$; the
+supplementary exercises form a last section labelled~L. Every result keeps the book's label
+(Theorem~48.2, Lemma~50.4, Corollary~50.9, \dots). Definitions are unnumbered in the book and get a
+descriptive tag. Examples keep the book's number within the section (``Example~7 of \S50''). Gap
+exercises and warm-ups are numbered by section: Exercise~50.4 is the fourth gap exercise of \S50,
+Warm-up~L.2 belongs to the last section. The book stars Lemma~48.4, Theorem~48.5, all of \S49, Book
+Ex.~13 of \S48, the supplementary exercises and, within them, Book Ex.~6; they are all covered.
+
+After each result you get the book's argument as an outline. Every step that is terse, skipped, or
+left to the reader is marked \gapref{gap:bct} and points to a numbered \emph{gap exercise}. Doing
+every gap exercise in a section gives complete proofs of that section's results, using only earlier
+material and the facts listed under ``Standing assumptions''.
+
+Each section opens with \emph{warm-ups}: short checks that drill the section's definitions
+(Warm-up~48.2 belongs to \S48). They need nothing beyond the section's statements. Answers are
+collected in ``Answers to the warm-ups'' at the end.
+
+Where a gap exercise or warm-up is one of the book's end-of-section exercises, that is noted as
+``(= Book Ex.~$n$, \S$k$)''. The chapter has $13+2+11+9=35$ book exercises (\S48: 13, \S49: 2,
+\S50: 11, locally euclidean spaces: 9), and every one appears somewhere; the index at the end says
+where. The book has no solutions section. Where a book exercise has a definite answer (yes/no, a
+counterexample, a value), a \emph{Check} value is given. The last two sections list claims proved
+elsewhere and cross-reference gap exercises with book exercises.
+
+\emph{Mastery check for this unit:} prove the Baire category theorem (Theorem~48.2) cold, in both
+cases, together with the open-set form of the Baire condition (Lemma~48.1), the nested-sets lemma it
+rests on (Lemma~48.3), and the theorem on pointwise limits of continuous functions (Theorem~48.5,
+with Lemma~48.4). Exercises~\ref{gap:open-form}, \ref{gap:bct}, \ref{gap:nested},
+\ref{gap:opensub}, \ref{gap:pointwise} and \ref{gap:bctcold} are written so that the proofs can be
+rebuilt from them without the book; Exercise~\ref{gap:bctcold} is the cold run.
+
+\subsection*{Standing assumptions}
+Chapter~8 uses the following from Chapters~2--7 without comment. All numbers are the book's.
+\begin{itemize}
+\item \emph{Closure, interior, density (Ch.~2).} $\Int A$ is the union of the open sets contained
+in $A$; $x\in\cl A$ iff every neighborhood of $x$ meets $A$ (Theorem~17.5); $C$ is \emph{dense} in
+$X$ if $\cl C=X$, i.e.\ if $C$ meets every nonempty open set. Closure in a subspace:
+$\cl A\cap Y$ (Theorem~17.4). The pasting lemma (Theorem~18.3). $\cl{\prod A_\alpha}=\prod\cl{A_\alpha}$
+in the box and product topologies (Theorem~19.5). The square metric $\rho$ and the euclidean metric
+on $\R^n$ give the same topology (Theorem~20.3). A ``neighborhood of $x$'' is an open set
+containing $x$.
+\item \emph{Function spaces and uniform convergence (Ch.~2, Ch.~7).} The uniform metric $\bar\rho$
+on $Y^J$ (\S20, \S43); the uniform limit theorem (Theorem~21.6). For a space $X$ and a metric space
+$(Y,d)$, $\CXY XY$ is the set of continuous maps $X\to Y$; it is closed in $Y^X$ in the uniform
+metric, hence complete in $\bar\rho$ if $(Y,d)$ is complete (Theorems~43.5 and~43.6). For bounded
+maps the \emph{sup metric} is $\rho(f,g)=\sup\{d(f(x),g(x))\mid x\in X\}$, and
+$\bar\rho=\min\{\rho,1\}$; if $X$ is compact and $Y$ is complete, $\CXY XY$ is complete in the sup
+metric (remarks after Theorem~43.6, p.~268). $\R^k$ is complete in the euclidean and in the square
+metric (Theorem~43.2).
+\item \emph{Complete metric spaces (\S43).} Cauchy sequences; a metric space is complete if every
+Cauchy sequence converges. A closed subspace of a complete metric space is complete. A space is
+\emph{topologically complete} if some metric for its topology is complete (Book Ex.~6 of \S43,
+which also states that open subspaces and $G_\delta$ subsets of topologically complete spaces are
+topologically complete). Lemma~48.3 below is half of Book Ex.~4 of \S43. A compact metric space is
+complete (Theorem~45.1).
+\item \emph{Compactness (Ch.~3).} Closed subspaces of compact spaces are compact (Theorem~26.2);
+compact subspaces of Hausdorff spaces are closed (Theorem~26.3); continuous images of compact
+spaces are compact (Theorem~26.5); a continuous bijection from a compact space to a Hausdorff space
+is a homeomorphism (Theorem~26.6), so a continuous injection of a compact space into a Hausdorff
+space is an imbedding; finite products of compact spaces are compact (Theorem~26.7); the finite
+intersection property (Theorem~26.9); the extreme value theorem (Theorem~27.4); the \emph{Lebesgue
+number lemma} (Lemma~27.5: an open covering $\cA$ of a compact metric space has a $\delta>0$ such
+that every subset of diameter less than $\delta$ lies in an element of $\cA$); the uniform continuity
+theorem (Theorem~27.6).
+\item \emph{Local compactness (\S29).} The one-point compactification (Theorem~29.1); in a
+Hausdorff space, local compactness is equivalent to: for each $x$ and each neighborhood $U$ of $x$
+there is a neighborhood $V$ of $x$ with $\cl V$ compact and $\cl V\subset U$ (Theorem~29.2); open
+and closed subspaces of locally compact Hausdorff spaces are locally compact (Corollary~29.3); $X$
+is locally compact Hausdorff iff it is homeomorphic to an open subspace of a compact Hausdorff
+space (Corollary~29.4).
+\item \emph{Connectedness (Ch.~3).} Separations; $[0,1]$ is connected (Corollary~24.2); the
+topologist's sine curve (Example~7 of \S24); the long line (Book Ex.~12 of \S24); components and
+local connectedness (\S25).
+\item \emph{Countability and separation (Ch.~4).} $G_\delta$ sets (Book Ex.~1 of \S30); a space with
+a countable basis is Lindel\"of and separable (Theorem~30.3). Lemma~31.1 ($X$ with closed points is
+regular iff each neighborhood $U$ of $x$ contains a neighborhood $V$ of $x$ with $\cl V\subset U$);
+the Sorgenfrey plane is not normal (Example~3 of \S31). A regular space with a countable basis is
+normal (Theorem~32.1); metrizable spaces are normal (Theorem~32.2); compact Hausdorff spaces are
+normal (Theorem~32.3), hence regular. The Urysohn lemma (Theorem~33.1); locally compact Hausdorff
+spaces are completely regular (Book Ex.~7 of \S33). The Urysohn metrization theorem
+(Theorem~34.1); locally metrizable spaces (Book Ex.~7,~8 of \S34). The Tietze extension theorem
+(Theorem~35.1).
+\item \emph{Partitions of unity and manifolds (\S36).} An \emph{$m$-manifold} is a Hausdorff space
+with a countable basis each point of which has a neighborhood homeomorphic to an open subset of
+$\R^m$. The \emph{support} of $\phi:X\to\R$ is the closure of $\phi^{-1}(\R-\{0\})$. A
+\emph{partition of unity dominated by} a finite indexed open covering $\{U_1,\dots,U_n\}$ is a family
+of continuous $\phi_i:X\to[0,1]$ with $(\text{support }\phi_i)\subset U_i$ and $\sum_i\phi_i(x)=1$
+for all $x$; one exists if $X$ is normal (Theorem~36.1). A compact $m$-manifold imbeds in some
+$\RN$ (Theorem~36.2).
+\item \emph{Paracompactness and metrization (Ch.~6).} Metrizable spaces are paracompact
+(Theorem~41.4); the Smirnov metrization theorem (Theorem~42.1: metrizable iff paracompact Hausdorff
+and locally metrizable); in a locally compact paracompact Hausdorff space each component has a
+countable basis (Book Ex.~10 of \S42). These are used only in the last section.
+\item \emph{Function-space exercises of \S46.} $\sigma$-compactness (Book Ex.~10 of \S46) and the
+fine topology on $\CXY XY$ (Book Ex.~11 of \S46: basis $B(f,\delta)=\{g\mid d(f(x),g(x))<\delta(x)$
+for all $x\}$, $\delta:X\to\R_+$ continuous). Used only in Book Ex.~13 of \S48 and Book Ex.~8 of
+\S50.
+\item \emph{Linear algebra.} Linear independence, bases and dimension of subspaces of $\RN$; a
+$k$-dimensional subspace with $k<N$ is a proper closed subset with empty interior; a polynomial of
+degree $d$ has at most $d$ real roots.
+\end{itemize}
+
+\subsection*{Text notes}
+The notes were made from a text extraction of the PDF, which drops overlines (closures!), primes,
+subscripts, the symbol $\Dl$ in $\Dl f(x,h)$, $\Dl_hf$ and $\Dl(f)$, and symbols such as $\times$,
+$\ne$, $\bigcap$, $\bigcup$. Every statement and every book exercise was restored from the page
+images. Page numbers below are the book's printed page numbers (the PDF page is the book page
+$+1$). The book has a few slips, each confirmed on the page image; they are corrected here and
+flagged where they occur:
+\begin{itemize}
+\item p.~296, proof of Theorem~48.2: ``a countable collection $\{A_n\}$ of closed set of $X$''
+should read ``closed sets''.
+\item p.~299, Book Ex.~9 of \S48: ``coverging'' should be ``converging''. p.~300, Book Ex.~11 of
+\S48 lacks its final period, and the hint of Book Ex.~10 writes $\{x;\ |f(x)|\le N\dots\}$ with a
+semicolon where the set-builder bar is meant.
+\item pp.~300--301, \S49: the sets $U_n$ are defined only for $n\ge2$ (the definition needs
+$h\le1/n\le1/2$), but the intersection is written $\bigcap_{n\in\Zp}U_n$. Read it as
+$\bigcap_{n\ge2}U_n$.
+\item p.~301, Example~1 of \S49: ``the function $k$ satisfies the condition $k(x,h)\ge\alpha$''
+should read $\Dl k(x,h)\ge\alpha$.
+\item p.~303, \S49: ``On the interval $I_i$, both $g_1(x)$ and $f(x)$ vary by at most $\eps/4$''
+reuses the symbol $I_i$, which on p.~302 meant an interval $[x_{i-1},x_i]$ of linearity of $g$;
+here it means $[t_{i-1},t_i]$.
+\item p.~312, proof of Theorem~50.5, part~(1): ``We conclude that $\Dl g\le b<\eps$'' should read
+$\Dl(g)\le b<\eps$.
+\item p.~314, proof of Theorem~50.6: ``$d(\bz,\bx)<\eps(\bx)/2<1/4$'' should have $\le1/4$ at the
+end ($\eps(\bx)=1/2$ is allowed and is the value chosen for $0$-cubes), and the metric is the square
+metric, called $\rho$ at the start of the proof. The conclusion $\diam U(C)\le3/2$ is unaffected.
+\item p.~315, Book Ex.~6 of \S50: for $f:X\to\RN$ the condition ``$f(x)>n$ for $x\in X-C$'' should
+read $|f(x)|>n$ (any of the usual norms). Part~(c) of the same exercise begins ``Given
+$f:X\to\RN$ and given a compact subspace $C$'' although $f$ is the bound variable of the set being
+defined.
+\item p.~316, Book Ex.~8(c) of \S50 allows $n=0$ and then refers to $X_{n-1}=X_{-1}$, which is not
+defined; take $X_{-1}=\varnothing$.
+\item p.~318, Locally euclidean Book Ex.~6(d): ``conclude that $X$ is $2$-euclidean'' means
+\emph{locally} $2$-euclidean.
+\end{itemize}
+Two statements are looser than they look. They are not misprints, and they are flagged in the gap
+exercises: Book Ex.~5 of \S50 asks to show that $g$ maps $X$ ``onto a linear graph''; what the
+construction gives is that $g(X)$ is \emph{contained in} a linear graph, the union of the segments
+$\bz_i\bz_j$ with $U_i\cap U_j\ne\varnothing$, and it need not be all of that graph
+(Ex.~\ref{gap:m1}). And in the proof of Theorem~50.5, part~(1), the minimum defining
+$\delta$ is taken over the set $A$, which may be empty (Ex.~\ref{gap:imb-open}(c)).
+
+%======================================================================
+\setcounter{section}{47}
+\section{Baire spaces (\S48)}
+%======================================================================
+The chapter introduction (p.~294) announces the plan: compact Hausdorff, locally compact
+Hausdorff and topologically complete metrizable spaces are Baire spaces; since $\CXY X{\R^n}$ is
+complete in the uniform metric it is a Baire space, and this gives a continuous
+nowhere-differentiable function (\S49) and the imbedding of a compact metrizable space of
+topological dimension $m$ in $\R^{2m+1}$ (\S50). The chapter assumes \S43, and \S50 uses \S36 and
+some linear algebra.
+
+\begin{warmups}
+\begin{warmup}\label{wu:emptyint}
+Which of the following sets have empty interior in the stated space? (a) $\Q$ in $\R$; (b) $[0,1]$
+in $\R$; (c) $[0,1]\times0$ in $\R^2$; (d) $\Q\times\R$ in $\R^2$; (e) $\R-\Q$ in $\R$;
+(f) $\{0\}\cup\{1/n\mid n\in\Zp\}$ in $\R$; (g) $\{3\}$ in $\Zp$; (h) $\{0\}$ in the subspace
+$\{0\}\cup\{1/n\mid n\in\Zp\}$ of $\R$; (i) the Cantor set in $[0,1]$.
+\end{warmup}
+\begin{warmup}\label{wu:baireq}
+Which of the following are Baire spaces? Give the reason (Example~2, Theorem~48.2, Lemma~48.4).
+(a) $\Q$; (b) $\Zp$; (c) $[0,1]$; (d) $(0,1)$; (e) $\Q\cap[0,1]$; (f) a countably infinite
+discrete space; (g) $\R^2$; (h) the Cantor set; (i) the empty space.
+\end{warmup}
+\begin{warmup}[= Book Ex.~2, \S48]\label{wu:notclosed}
+The Baire category theorem implies that $\R$ cannot be written as a countable union of closed
+subsets having empty interiors. Show this fails if the sets are not required to be closed: write
+$\R$ as a union of two sets with empty interior.
+\end{warmup}
+\begin{warmup}\label{wu:denseopen}
+Let $x_1,x_2,\dots$ be an enumeration of $\Q$. (a) In $\R$, show $U_n=\R-\{x_n\}$ is open and
+dense. What is $\bigcap U_n$? Is it dense? Is it open? (b) In the space $\Q$, show
+$U_n=\Q-\{x_n\}$ is open and dense. What is $\bigcap U_n$? Which statement about $\Q$ does this
+give, by Lemma~48.1?
+\end{warmup}
+\begin{warmup}\label{wu:nestedfail}
+For each nested sequence, say whether $\bigcap C_n$ is empty and which hypothesis of Lemma~48.3
+fails: (a) $C_n=[n,\infty)$ in $\R$; (b) $C_n=(0,1/n]$ in the metric space $(0,1]$; (c)
+$C_n=(0,1/n)$ in $\R$; (d) $C_n=\Q\cap[\sqrt2-1/n,\sqrt2+1/n]$ in the metric space $\Q$.
+\end{warmup}
+\begin{warmup}\label{wu:xn}
+Let $f_n(x)=x^n$ on $X=[0,1]$, with limit $f$. In the notation of Theorem~48.5 compute
+$A_N(\tfrac12)$, $\Int A_N(\tfrac12)$ and $U(\tfrac12)$. What is $C=\bigcap_kU(1/k)$? Compare with
+the set of points where $f$ is continuous.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (empty interior)}
+Let $A$ be a subset of a space $X$. The \emph{interior} of $A$ is the union of all open sets of $X$
+contained in $A$. $A$ has \emph{empty interior} if $A$ contains no open set of $X$ other than the
+empty set. Equivalently, $A$ has empty interior if every point of $A$ is a limit point of the
+complement of $A$, that is, if the complement of $A$ is dense in $X$ \gapref{gap:open-form}.
+\end{defn}
+
+\noindent Example from the text (p.~295):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item $\Q$ has empty interior as a subset of $\R$, but $[0,1]$ has nonempty interior. The interval
+$[0,1]\times0$ has empty interior as a subset of the plane $\R^2$, and so does $\Q\times\R$.
+\end{enumerate}
+
+\begin{defn}{Definition (Baire space)}
+A space $X$ is a \emph{Baire space} if the following condition holds: given any countable
+collection $\{A_n\}$ of closed sets of $X$ each of which has empty interior in $X$, their union
+$\bigcup A_n$ also has empty interior in $X$.
+\end{defn}
+
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=2]
+\item $\Q$ is not a Baire space: each one-point set in $\Q$ is closed and has empty interior in
+$\Q$, and $\Q$ is the countable union of its one-point subsets. The space $\Zp$ is a Baire space:
+every subset of $\Zp$ is open, so the only subset with empty interior is $\varnothing$, and $\Zp$
+satisfies the Baire condition vacuously. More generally, every closed subspace of $\R$, being a
+complete metric space, is a Baire space (Theorem~48.2). The irrationals in $\R$ also form a Baire
+space (Book Ex.~6; Ex.~\ref{gap:gdelta}(c)).
+\end{enumerate}
+
+\noindent\emph{Category (p.~295).} In Baire's original terminology a subset $A$ of $X$ is \emph{of
+the first category in $X$} if it is contained in the union of a countable collection of closed sets
+of $X$ having empty interiors in $X$; otherwise it is \emph{of the second category in $X$}. Then:
+\begin{quote}
+\emph{A space $X$ is a Baire space if and only if every nonempty open set in $X$ is of the second
+category.} \gapref{gap:open-form}
+\end{quote}
+The book does not use these terms again. The definition above is the ``closed set definition''; the
+next lemma is the open set formulation.
+
+\begin{result}{Lemma 48.1}
+$X$ is a Baire space if and only if given any countable collection $\{U_n\}$ of open sets in $X$,
+each of which is dense in $X$, their intersection $\bigcap U_n$ is also dense in $X$.
+\end{result}
+
+\begin{outline}
+Recall that $C$ is dense in $X$ if $\cl C=X$. The lemma follows at once from two remarks: (1) $A$
+is closed in $X$ iff $X-A$ is open in $X$; (2) $B$ has empty interior in $X$ iff $X-B$ is dense in
+$X$ \gapref{gap:open-form}.
+\end{outline}
+
+\begin{gap}[Empty interior, category, and Lemma 48.1]\label{gap:open-form}
+\begin{enumerate}[(a)]
+\item Prove remark (2): $\Int B=\varnothing$ iff every nonempty open set meets $X-B$ iff
+$\cl{X-B}=X$. Deduce the second form in the definition: $A$ has empty interior iff every point of
+$A$ is a limit point of $X-A$. (For $x\in A$, a neighborhood of $x$ meets $X-A$ in a point other
+than $x$ automatically.)
+\item Write out the proof of Lemma~48.1 in both directions, using $A_n=X-U_n$ and
+$X-\bigcup A_n=\bigcap(X-A_n)$.
+\item Prove the boxed statement about category. ($\Rightarrow$: if a nonempty open $U$ lies in
+$\bigcup A_n$ with $A_n$ closed with empty interior, then $\bigcup A_n$ has nonempty interior.)
+\item Show that the Baire condition and its open-set form are unchanged if ``countable'' is read as
+``finite or countably infinite'', and that for \emph{finite} collections the condition holds in
+every space: the intersection of two dense open sets is dense and open. Where is openness used?
+(Compare $\Q$ and $\R-\Q$ in $\R$.)
+\item Verify Example~1, and the claims of Example~2 about $\Q$ and $\Zp$. Why is a one-point set
+of $\Q$ not open in $\Q$?
+\item Show that being a Baire space is a topological property, and that in a Baire space the
+intersection of countably many dense open sets is in fact a dense $G_\delta$ set, which is
+nonempty if $X\ne\varnothing$.
+\end{enumerate}
+\end{gap}
+
+\begin{result}{Theorem 48.2 (Baire category theorem)}
+If $X$ is a compact Hausdorff space or a complete metric space, then $X$ is a Baire space.
+\end{result}
+
+\begin{outline}
+Given a countable collection $\{A_n\}$ of closed sets of $X$ having empty interiors (the book
+prints ``closed set''), show $\bigcup A_n$ has empty interior: given a nonempty open set $U_0$ of
+$X$, find a point $x\in U_0$ lying in none of the $A_n$.
+
+\emph{Construction.} $A_1$ does not contain $U_0$ (empty interior), so choose $y\in U_0-A_1$.
+Regularity of $X$, with the fact that $A_1$ is closed, gives a neighborhood $U_1$ of $y$ with
+\[
+\cl{U_1}\cap A_1=\varnothing,\qquad\cl{U_1}\subset U_0 ,
+\]
+and, if $X$ is metric, with $\diam U_1<1$ \gapref{gap:bct}. In general, given the nonempty open set
+$U_{n-1}$, choose a point of $U_{n-1}$ not in the closed set $A_n$, and a neighborhood $U_n$ of this
+point with
+\[
+\cl{U_n}\cap A_n=\varnothing,\qquad\cl{U_n}\subset U_{n-1},\qquad\diam U_n<1/n\ \text{ in the metric case.}
+\]
+
+\emph{Conclusion from $\bigcap\cl{U_n}\ne\varnothing$.} If $x\in\bigcap\cl{U_n}$, then $x\in U_0$
+because $\cl{U_1}\subset U_0$, and for each $n$, $x\notin A_n$ because $\cl{U_n}$ is disjoint from
+$A_n$.
+
+\emph{$\bigcap\cl{U_n}\ne\varnothing$, compact Hausdorff case.} The nested sequence
+$\cl{U_1}\supset\cl{U_2}\supset\cdots$ of nonempty closed sets has the finite intersection
+property; since $X$ is compact, the intersection is nonempty (Theorem~26.9) \gapref{gap:bct}.
+
+\emph{Complete metric case.} Apply Lemma~48.3 to $C_n=\cl{U_n}$ \gapref{gap:nested}.
+\end{outline}
+
+\begin{result}{Lemma 48.3}
+Let $C_1\supset C_2\supset\cdots$ be a nested sequence of nonempty closed sets in the complete
+metric space $X$. If $\diam C_n\to0$, then $\bigcap C_n\ne\varnothing$.
+\end{result}
+
+\begin{outline}
+(This was an exercise in \S43: Book Ex.~4.) Choose $x_n\in C_n$ for each $n$. Because
+$x_n,x_m\in C_N$ for $n,m\ge N$, and $\diam C_N$ can be made less than any given $\eps$ by choosing
+$N$ large, $(x_n)$ is a Cauchy sequence. Suppose it converges to $x$. For given $k$, the subsequence
+$x_k,x_{k+1},\dots$ also converges to $x$; it lies in $C_k$, so $x\in\cl{C_k}=C_k$. Hence
+$x\in\bigcap C_k$ \gapref{gap:nested}.
+\end{outline}
+
+\begin{gap}[Filling in Theorem 48.2]\label{gap:bct}
+\begin{enumerate}[(a)]
+\item Why is $X$ regular in each case? (Theorem~32.3; Theorem~32.2.) Use Lemma~31.1(a) to produce
+$U_1$: the set $U_0-A_1$ is a neighborhood of $y$. Why is it open, and why is it nonempty?
+\item In the metric case, show that $U_1$ can also be taken with $\diam U_1<1$, and $U_n$ with
+$\diam U_n<1/n$: intersect with a ball $B(y,r)$, and recall $\diam B(y,r)\le2r$. Why does
+$\diam\cl{U_n}=\diam U_n$?
+\item The construction makes countably many choices. State the induction hypothesis precisely
+(``$U_{n-1}$ is a nonempty open set'') and check that it is restored at each step.
+\item Compact Hausdorff case: why is each $\cl{U_n}$ nonempty, why is the sequence nested, and why
+does a nested sequence of nonempty sets have the finite intersection property? Which form of
+compactness is Theorem~26.9?
+\item Check the conclusion: $x\in\bigcap_{n\ge1}\cl{U_n}$ gives $x\in U_0$ and $x\notin A_n$ for
+all $n$. Why is this the same as ``$U_0\not\subset\bigcup A_n$''?
+\item Where does the argument fail for $X=\Q$ with the usual metric? Run it with
+$A_n=\{x_n\}$ ($x_n$ an enumeration of $\Q$) and say which step breaks.
+\item Show by example that a metrizable Baire space need not be complete in a given metric:
+$(0,1)$ with the usual metric. Why is $(0,1)$ nevertheless a Baire space? (Two reasons: it is
+homeomorphic to $\R$; it is open in $\R$, Lemma~48.4.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 48.3]\label{gap:nested}
+\begin{enumerate}[(a)]
+\item Write out the Cauchy estimate: given $\eps>0$ choose $N$ with $\diam C_N<\eps$; then
+$d(x_n,x_m)<\eps$ for $n,m\ge N$. Where is nestedness used?
+\item Why does the limit $x$ of $(x_n)_{n\ge k}$ lie in $\cl{C_k}$? (Every neighborhood of $x$
+contains some $x_n$ with $n\ge k$.) Where is closedness of $C_k$ used?
+\item Show that $\bigcap C_n$ consists of exactly one point.
+\item In the proof of Theorem~48.2, check the hypotheses of the lemma for $C_n=\cl{U_n}$: nonempty,
+closed, nested, $\diam\cl{U_n}<1/n$.
+\item Prove the converse (the other half of Book Ex.~4 of \S43): if every nested sequence of
+nonempty closed sets with diameters tending to $0$ has nonempty intersection, then $(X,d)$ is
+complete. \emph{Hint:} for a Cauchy sequence $(x_n)$ let $C_n=\cl{\{x_k\mid k\ge n\}}$; a point of
+$\bigcap C_n$ is a limit of a subsequence, hence of the sequence (Lemma~43.1).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Baire category theorem, cold]\label{gap:bctcold}
+Without the book, write a complete proof of Theorem~48.2 in this order: (1) Lemma~48.3; (2) the
+inductive construction of the sets $U_n$, stating what is chosen at each step and which property of
+$X$ allows the choice; (3) the proof that $\bigcap\cl{U_n}\ne\varnothing$ in each of the two
+cases; (4) the conclusion. Then restate the theorem in the open-set form of Lemma~48.1 and prove
+that form directly: given dense open sets $U_n$ and a nonempty open $W_0$, choose nonempty open
+$W_n$ with $\cl{W_n}\subset W_{n-1}\cap U_n$.
+\end{gap}
+
+\medskip
+\noindent\emph{An application (p.~297).} Let $f_n:[0,1]\to\R$ be continuous with $f_n(x)\to f(x)$
+for each $x\in[0,1]$. The limit $f$ need not be continuous, but it cannot be discontinuous
+everywhere: the set of points at which $f$ is continuous is dense in $[0,1]$ (Theorem~48.5). The
+proof needs the following lemma.
+
+\begin{result}{Lemma 48.4 (starred)}
+Any open subspace $Y$ of a Baire space $X$ is itself a Baire space.
+\end{result}
+
+\begin{outline}
+Let $A_n$ be a countable collection of closed sets of $Y$ that have empty interiors in $Y$; show
+$\bigcup A_n$ has empty interior in $Y$. Let $\cl{A_n}$ be the closure of $A_n$ in $X$; then
+$\cl{A_n}\cap Y=A_n$. The set $\cl{A_n}$ has empty interior in $X$: if $U$ is a nonempty open set
+of $X$ contained in $\cl{A_n}$, then $U$ must intersect $A_n$, so $U\cap Y$ is a nonempty open set
+of $Y$ contained in $A_n$, contrary to hypothesis \gapref{gap:opensub}. If $\bigcup A_n$ contains
+the nonempty open set $W$ of $Y$, then $\bigcup\cl{A_n}$ also contains $W$, which is open in $X$
+because $Y$ is open in $X$. But each $\cl{A_n}$ has empty interior in $X$, contradicting that $X$ is
+a Baire space.
+\end{outline}
+
+\begin{result}{Theorem 48.5 (starred)}
+Let $X$ be a space; let $(Y,d)$ be a metric space. Let $f_n:X\to Y$ be a sequence of continuous
+functions such that $f_n(x)\to f(x)$ for all $x\in X$, where $f:X\to Y$. If $X$ is a Baire space,
+the set of points at which $f$ is continuous is dense in $X$.
+\end{result}
+
+\begin{outline}
+Given a positive integer $N$ and $\eps>0$, define
+\[
+A_N(\eps)=\{x\mid d(f_n(x),f_m(x))\le\eps\ \text{ for all } n,m\ge N\}.
+\]
+$A_N(\eps)$ is closed in $X$: the set of $x$ with $d(f_n(x),f_m(x))\le\eps$ is closed by continuity
+of $f_n$ and $f_m$, and $A_N(\eps)$ is the intersection of these sets over $n,m\ge N$
+\gapref{gap:pointwise}. For fixed $\eps$, $A_1(\eps)\subset A_2(\eps)\subset\cdots$ and the union
+is all of $X$: for $x_0\in X$ the convergent sequence $f_n(x_0)$ is Cauchy, so $x_0\in A_N(\eps)$
+for some $N$. Let
+\[
+U(\eps)=\bigcup_{N\in\Zp}\Int A_N(\eps).
+\]
+Two things are proved: (1) $U(\eps)$ is open and dense in $X$; (2) $f$ is continuous at each point
+of $C=U(1)\cap U(1/2)\cap U(1/3)\cap\cdots$. The theorem follows because $X$ is a Baire space
+(Lemma~48.1).
+
+\emph{(1)} It suffices to show that for any nonempty open set $V$ of $X$ there is an $N$ with
+$V\cap\Int A_N(\eps)\ne\varnothing$. For each $N$ the set $V\cap A_N(\eps)$ is closed in $V$.
+Because $V$ is a Baire space (Lemma~48.4), at least one of these sets, say $V\cap A_M(\eps)$,
+contains a nonempty open set $W$ of $V$ \gapref{gap:pointwise}. Because $V$ is open in $X$, $W$ is
+open in $X$; therefore $W\subset\Int A_M(\eps)$.
+
+\emph{(2)} Let $x_0\in C$ and $\eps>0$; find a neighborhood $W$ of $x_0$ with
+$d(f(x),f(x_0))<\eps$ for $x\in W$. Choose $k$ with $1/k<\eps/3$. Since $x_0\in U(1/k)$ there is
+an $N$ with $x_0\in\Int A_N(1/k)$. Continuity of $f_N$ gives a neighborhood $W$ of $x_0$, contained
+in $A_N(1/k)$, such that
+\[
+(*)\qquad d(f_N(x),f_N(x_0))<\eps/3\quad\text{for }x\in W.
+\]
+$W\subset A_N(1/k)$ implies $d(f_n(x),f_N(x))\le1/k$ for $n\ge N$ and $x\in W$. Letting
+$n\to\infty$,
+\[
+(**)\qquad d(f(x),f_N(x))\le1/k<\eps/3\quad\text{for }x\in W .
+\]
+In particular, since $x_0\in W$,
+\[
+(*{*}*)\qquad d(f(x_0),f_N(x_0))<\eps/3 .
+\]
+The triangle inequality applied to $(*)$, $(**)$, $(*{*}*)$ gives the result
+\gapref{gap:pointwise}.
+\end{outline}
+
+\begin{gap}[Filling in Lemma 48.4]\label{gap:opensub}
+\begin{enumerate}[(a)]
+\item Why is $\cl{A_n}\cap Y=A_n$? (Theorem~17.4, and $A_n$ is closed in $Y$.)
+\item Why must a nonempty open $U\subset\cl{A_n}$ intersect $A_n$? Why is then
+$U\cap Y\ne\varnothing$, and why is $U\cap Y\subset A_n$?
+\item Where exactly is ``$Y$ is open in $X$'' used? Show by example that a closed subspace of a
+Baire space need not be a Baire space. \emph{Hint:} $X=(\R\times(0,\infty))\cup(\Q\times0)$ as a
+subspace of $\R^2$, $Y=\Q\times0$. To see $X$ is a Baire space use Ex.~\ref{gap:localbaire}(d):
+$X$ contains the dense subspace $\R\times(0,\infty)$, which is a Baire space.
+\item Prove the open-set version directly: if $U_n$ is open and dense in the open subspace $Y$,
+then $U_n\cup(X-\cl Y)$ is open and dense in $X$. Conclude with Lemma~48.1.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 48.5]\label{gap:pointwise}
+\begin{enumerate}[(a)]
+\item Show that $x\mapsto d(f_n(x),f_m(x))$ is continuous $X\to\R$ (it is the composite of
+$x\mapsto f_n(x)\times f_m(x)$ and $d:Y\times Y\to\R$; the metric is continuous). Deduce that
+$A_N(\eps)$ is closed.
+\item Why is $A_N(\eps)\subset A_{N+1}(\eps)$? Why is a convergent sequence in $(Y,d)$ Cauchy, and
+how does this give $x_0\in A_N(\eps)$ for some $N$? Note that the bound in $A_N(\eps)$ is ``$\le\eps$''.
+\item In (1): why is $U(\eps)$ open? Why does ``$V\cap\Int A_N(\eps)\ne\varnothing$ for some $N$,
+for every nonempty open $V$'' say that $U(\eps)$ is dense?
+\item In (1): the sets $V\cap A_N(\eps)$, $N\in\Zp$, are closed in $V$ and their union is $V$,
+which has nonempty interior in $V$. Apply the Baire condition in $V$ to obtain $M$ and $W$. Why is
+$W\subset\Int A_M(\eps)$, the interior being taken in $X$?
+\item In (2): the neighborhood $W$ should be chosen inside $\Int A_N(1/k)$, so that it is open in
+$X$; write it as $W=\Int A_N(1/k)\cap f_N^{-1}(B_d(f_N(x_0),\eps/3))$.
+\item Justify ``letting $n\to\infty$'' in $(**)$: if $y_n\to y$ in $Y$ and $d(y_n,z)\le c$ for all
+$n\ge N$, then $d(y,z)\le c$. Why does one get only $\le$, and why is that enough?
+\item Write out the triangle inequality:
+$d(f(x),f(x_0))\le d(f(x),f_N(x))+d(f_N(x),f_N(x_0))+d(f_N(x_0),f(x_0))$.
+\item Show that the set of points of continuity of $f$ contains the dense $G_\delta$ set $C$.
+Deduce the statement of p.~297 for $[0,1]$: $f$ is continuous at infinitely many points.
+\item Show that the theorem fails if $X$ is not a Baire space: on $X=\Q$ take the function $f$ of
+Ex.~\ref{gap:thomae} restricted to $\Q$, and the restrictions of the $f_n$ constructed there.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Further exercises of \S48}
+
+\begin{gap}[Countable unions (= Book Ex.~1, \S48)]\label{gap:union}
+Let $X$ equal the countable union $\bigcup B_n$. Show that if $X$ is a nonempty Baire space, at
+least one of the sets $\cl{B_n}$ has a nonempty interior. \emph{Hint:} $X=\bigcup\cl{B_n}$ has
+nonempty interior in $X$.
+\end{gap}
+
+\begin{gap}[Local conditions (= Book Ex.~3, 4, \S48)]\label{gap:localbaire}
+\begin{enumerate}[(a)]
+\item (Book Ex.~4) Show that if every point $x$ of $X$ has a neighborhood that is a Baire space,
+then $X$ is a Baire space. \emph{Hint (the book's):} use the open set formulation. Let $U_n$ be
+dense open sets of $X$ and $W$ a nonempty open set; pick $x\in W$ and a neighborhood $V$ of $x$
+that is a Baire space. The sets $U_n\cap V$ are open and dense in $V$, so $\bigcap(U_n\cap V)$
+meets the nonempty open set $W\cap V$ of $V$.
+\item (Book Ex.~3) Show that every locally compact Hausdorff space is a Baire space.
+\emph{Hint:} by Corollary~29.4, $X$ is an open subspace of a compact Hausdorff space; use
+Theorem~48.2 and Lemma~48.4.
+\item Give a second proof of (b) by repeating the proof of Theorem~48.2: with Theorem~29.2 choose
+$U_1$ with $\cl{U_1}$ compact, $\cl{U_1}\subset U_0-A_1$, and continue inside the compact
+Hausdorff space $\cl{U_1}$.
+\item Show that if $X$ has a dense subspace $D$ that is a Baire space, then $X$ is a Baire space.
+\emph{Hint:} if $U$ is open and dense in $X$, then $U\cap D$ is open and dense in $D$.
+\item Is the converse of (a) true? (Yes, trivially: $X$ is a neighborhood of each of its points.)
+State (a) together with Lemma~48.4 as a single ``if and only if''.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$G_\delta$ sets (= Book Ex.~5, 6, \S48)]\label{gap:gdelta}
+\begin{enumerate}[(a)]
+\item (Book Ex.~5) Show that if $Y$ is a $G_\delta$ set in $X$, and if $X$ is compact Hausdorff or
+complete metric, then $Y$ is a Baire space in the subspace topology. \emph{Hint (the book's):}
+suppose $Y=\bigcap W_n$ with $W_n$ open in $X$, and that $B_n$ is closed in $Y$ and has empty
+interior in $Y$. Given $U_0$ open in $X$ with $U_0\cap Y\ne\varnothing$, find a sequence of open
+sets $U_n$ of $X$ with $U_n\cap Y$ nonempty, such that
+\[
+\cl{U_n}\subset U_{n-1},\qquad\cl{U_n}\cap\cl{B_n}=\varnothing,\qquad\diam U_n<1/n\ \text{ in the
+metric case},\qquad\cl{U_n}\subset W_n .
+\]
+Here closures are taken in $X$.
+\item Carry out the induction step of (a): $U_{n-1}\cap Y$ is a nonempty open set of $Y$, so it is
+not contained in $B_n$; pick $y\in(U_{n-1}\cap Y)-B_n$. Since $B_n=\cl{B_n}\cap Y$, $y\notin\cl{B_n}$;
+since $y\in Y\subset W_n$, the set $U_{n-1}\cap W_n-\cl{B_n}$ is a neighborhood of $y$ in $X$; use
+regularity. Then show that a point of $\bigcap\cl{U_n}$ lies in $Y$, in $U_0$, and in no $B_n$.
+\item (Book Ex.~6) Show that the irrationals are a Baire space. \emph{Hint:}
+$\R-\Q=\bigcap_{q\in\Q}(\R-\{q\})$ is a $G_\delta$ set in $\R$.
+\item Give a second proof of (a) in the metric case from Book Ex.~6(d) of \S43 (a $G_\delta$ set in
+a topologically complete space is topologically complete) and Theorem~48.2.
+\item Show that a dense $G_\delta$ subset $Y=\bigcap W_n$ of \emph{any} Baire space $X$ is a Baire
+space. \emph{Hint:} if $U$ is open and dense in $Y$, write $U=U'\cap Y$ with $U'$ open in $X$;
+then $U'$ is dense in $X$, and $\bigcap_nU_n'\cap\bigcap_nW_n$ is dense in $X$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Sets of continuity (= Book Ex.~7, 8, \S48)]\label{gap:contset}
+\emph{Theorem (Book Ex.~7).} If $D$ is a countable dense subset of $\R$, there is no function
+$f:\R\to\R$ that is continuous precisely at the points of $D$.
+\begin{enumerate}[(a)]
+\item (Book Ex.~7(a)) Show that if $f:\R\to\R$, then the set $C$ of points at which $f$ is
+continuous is a $G_\delta$ set in $\R$. \emph{Hint (the book's):} let $U_n$ be the union of all
+open sets $U$ of $\R$ such that $\diam f(U)<1/n$. Show that $C=\bigcap U_n$.
+\item (Book Ex.~7(b)) Show that $D$ is not a $G_\delta$ set in $\R$. \emph{Hint (the book's):}
+suppose $D=\bigcap W_n$, where $W_n$ is open in $\R$. For $d\in D$, set $V_d=\R-\{d\}$. Show $W_n$
+and $V_d$ are dense in $\R$. (Then $\bigcap_nW_n\cap\bigcap_{d\in D}V_d=\varnothing$ is a countable
+intersection of dense open sets of $\R$, contradicting Theorem~48.2.)
+\item Deduce the theorem. In particular no $f:\R\to\R$ is continuous exactly on $\Q$. Compare
+Ex.~\ref{gap:thomae}, where the set of continuity is $\R-\Q$.
+\item (Book Ex.~8) If $f_n$ is a sequence of continuous functions $f_n:\R\to\R$ such that
+$f_n(x)\to f(x)$ for each $x\in\R$, show that $f$ is continuous at uncountably many points of
+$\R$. \emph{Hint:} by Theorem~48.5 the set $C$ of continuity points is dense; if it were countable
+it would be a countable dense $G_\delta$ set by (a), contradicting (b). Alternatively, with
+$U(1/k)$ as in Theorem~48.5: if $E$ is countable, the sets $U(1/k)$ and $\R-\{e\}$, $e\in E$, are
+countably many dense open sets, so $\bigcap U(1/k)\not\subset E$.
+\item Show that (a) holds for $f:X\to Y$ with $X$ any space and $Y$ a metric space.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[A function continuous exactly at the irrationals (= Book Ex.~9, \S48)]\label{gap:thomae}
+Let $g:\Zp\to\Q$ be a bijective function; let $x_n=g(n)$. Define $f:\R\to\R$ by
+\[
+f(x_n)=1/n\quad\text{for }x_n\in\Q,\qquad f(x)=0\quad\text{for }x\notin\Q .
+\]
+\begin{enumerate}[(a)]
+\item Show that $f$ is continuous at each irrational and discontinuous at each rational.
+\emph{Hint:} at an irrational $x$, given $\eps$ choose $K>1/\eps$ and a neighborhood of $x$
+missing $x_1,\dots,x_K$. At $x_n$, use the density of the irrationals.
+\item Can you find a sequence of continuous functions $f_n$ converging to $f$? (The book prints
+``coverging''.) \emph{Check:} yes. Theorem~48.5 does not forbid it, since $\R-\Q$ is dense. One
+choice: $f_n(x)=\max_{k\le n}\tfrac1k\max\{0,\,1-n|x-x_k|\}$. Verify $f_n(x)\to f(x)$ separately for
+$x=x_j$ (the $j$th term equals $1/j$ for $n\ge j$; each term with $k<j$ tends to $0$; the terms with
+$k>j$ are at most $1/k<1/j$) and for $x$ irrational (given $K$, the terms with $k\le K$ vanish for
+large $n$ and the others are less than $1/K$).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Uniform boundedness (= Book Ex.~10, \S48)]\label{gap:ubp}
+\emph{Theorem (Uniform boundedness principle).} Let $X$ be a complete metric space, and let $\cF$
+be a subset of $\CXY X\R$ such that for each $a\in X$, the set
+\[
+\cF_a=\{f(a)\mid f\in\cF\}
+\]
+is bounded. Then there is a nonempty open set $U$ of $X$ on which the functions in $\cF$ are
+uniformly bounded, that is, there is a number $M$ such that $|f(x)|\le M$ for all $x\in U$ and all
+$f\in\cF$. \emph{Hint (the book's):} let $A_N=\{x\mid|f(x)|\le N$ for all $f\in\cF\}$. (Each $A_N$
+is closed, and $X=\bigcup_NA_N$; apply Ex.~\ref{gap:union}. The statement needs $X\ne\varnothing$.)
+Which property of $X$ is really used? Show by example that $U$ cannot be taken to be all of $X$:
+$X=\R$, $\cF=\{f_n\}$ with $f_n(x)=nx$ fails the hypothesis, but $f_n(x)=\min\{n,|x|\}$ satisfies it.
+\end{gap}
+
+\begin{gap}[$\Rl$ and $\R^J$ (= Book Ex.~11, 12, \S48)]\label{gap:Rlbaire}
+\begin{enumerate}[(a)]
+\item (Book Ex.~11) Determine whether or not $\Rl$ is a Baire space. \emph{Check:} it is.
+\emph{Hint:} if $U$ is open and dense in $\Rl$, then the interior $U^\circ$ of $U$ in the standard
+topology of $\R$ is dense in $\R$: an interval $(c,d)$ meets $U$ in a nonempty $\Rl$-open set,
+which contains some $[e,e')\supset(e,e')$. So $\bigcap U_n\supset\bigcap U_n^\circ$ is dense in
+$\R$, and a set dense in $\R$ meets every $[a,b)\supset(a,b)$.
+\item (Book Ex.~12) Show that $\R^J$ is a Baire space in the box, product, and uniform topologies.
+\emph{Hint:} uniform: $(\R^J,\bar\rho)$ is complete (Theorem~43.5). Box and product: repeat the
+proof of Theorem~48.2 with basis elements $U_n=\prod_\alpha(a^n_\alpha,b^n_\alpha)$ (in the product
+topology, all but finitely many factors equal to $\R$), whose closures are
+$\prod_\alpha[a^n_\alpha,b^n_\alpha]$ (Theorem~19.5). The space is regular, so
+$\cl{U_n}\subset U_{n-1}-A_n$ can be arranged; then $\bigcap_n\cl{U_n}=\prod_\alpha\bigcap_n
+[a^n_\alpha,b^n_\alpha]$, and each factor is nonempty: once a coordinate is restricted, its
+intervals are nested compact intervals.
+\item In (b), why can Theorem~48.2 not be quoted directly for the box topology, or for the
+product topology when $J$ is uncountable?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The fine topology (= Book Ex.~13, \S48, starred)]\label{gap:fine}
+Let $X$ be a topological space; let $Y$ be a complete metric space. Show that $\CXY XY$ is a Baire
+space in the fine topology (see Book Ex.~11 of \S46). \emph{Hint (the book's):} given basis
+elements $B(f_i,\delta_i)$ such that $\delta_1\le1$ and $\delta_{i+1}\le\delta_i/3$ and
+$f_{i+1}\in B(f_i,\delta_i/3)$, show that
+\[
+\bigcap B(f_i,\delta_i)\ne\varnothing .
+\]
+\emph{Steps:} (i) $d(f_{i+1}(x),f_i(x))<\delta_i(x)/3\le3^{-i}$, so $(f_i)$ is uniformly Cauchy
+and converges uniformly to a continuous $f$ (Theorem~43.6). (ii) For $j>i$,
+$d(f_j(x),f_i(x))<\sum_{l\ge i}\delta_l(x)/3\le\delta_i(x)\sum_{l\ge0}3^{-l-1}=\delta_i(x)/2$,
+so $d(f(x),f_i(x))\le\delta_i(x)/2<\delta_i(x)$. (iii) Run the proof of Theorem~48.2 in the
+open-set form: given dense open $W_n$ and a nonempty open $W_0'$, choose
+$B(f_n,\delta_n)\subset W_n\cap B(f_{n-1},\delta_{n-1}/3)$ with $\delta_n\le\delta_{n-1}/3$.
+\end{gap}
+
+%======================================================================
+\section{A nowhere-differentiable function (\S49, starred)}
+%======================================================================
+
+\begin{warmups}
+\begin{warmup}\label{wu:dq}
+With $\Dl f(x,h)$ as defined below, compute: (a) $\Dl f(x,h)$ for $f(x)=cx$, any $x\in[0,1]$ and
+$0<h\le\frac12$; (b) $\Dl f(0,\frac12)$ and $\Dl f(\frac12,\frac12)$ for $f(x)=x^2$; (c)
+$\Dl f(\frac12,h)$ for $f(x)=|x-\frac12|$; (d) $\Dl f(1,\frac14)$ for $f(x)=x^3$.
+\end{warmup}
+\begin{warmup}\label{wu:Un}
+(a) For $f(x)=cx$ compute $\Dl_hf$. For which $n\ge2$ is $f\in U_n$? (b) Is a constant function in
+any $U_n$? (c) Is $U_{n+1}\subset U_n$?
+\end{warmup}
+\begin{warmup}[part of Book Ex.~1, \S49]\label{wu:parabola}
+For $f(x)=4\alpha x(1-x)$ and $h=\frac14$, compute the two difference quotients
+$(f(x+h)-f(x))/h$ and $(f(x-h)-f(x))/(-h)$ as functions of $x$. For which $x$ is each defined?
+\end{warmup}
+\begin{warmup}\label{wu:supmetric}
+In $\cC=\CXY I\R$ with $\rho(f,g)=\max|f(x)-g(x)|$, compute $\rho(f,g)$ for: (a) $f(x)=x$,
+$g(x)=x^2$; (b) $f(x)=\sin\pi x$, $g=0$; (c) $f(x)=x$, $g(x)=1-x$.
+\end{warmup}
+\begin{warmup}\label{wu:sawtooth}
+A sawtooth on $[0,L]$ starts and ends at height $0$, rises with slope $\alpha$ and falls with slope
+$-\alpha$, and has $p$ teeth of equal width. What is its maximum height? How many teeth are needed
+for the height to be less than $\eps/2$?
+\end{warmup}
+\end{warmups}
+
+\begin{result}{Theorem 49.1}
+Let $h:[0,1]\to\R$ be a continuous function. Given $\eps>0$, there is a function $g:[0,1]\to\R$
+with $|h(x)-g(x)|<\eps$ for all $x$, such that $g$ is continuous and nowhere differentiable.
+\end{result}
+
+\begin{outline}
+\emph{Plan.} Let $I=[0,1]$ and $\cC=\CXY I\R$ with the metric $\rho(f,g)=\max\{|f(x)-g(x)|\}$. This
+is a complete metric space, hence a Baire space \gapref{gap:nd-setup}. For each $n$ a subset
+$U_n$ of $\cC$ is defined that is open and dense in $\cC$, such that the functions in
+$\bigcap_nU_n$ are nowhere differentiable. By Lemma~48.1 the intersection is dense in $\cC$, so
+given $h$ and $\eps$ it contains a $g$ with $\rho(h,g)<\eps$.
+
+\emph{Difference quotients.} Given $f\in\cC$, $x\in I$ and $0<h\le\frac12$, consider
+\[
+\left|\frac{f(x+h)-f(x)}{h}\right|\qquad\text{and}\qquad\left|\frac{f(x-h)-f(x)}{-h}\right| .
+\]
+Since $h\le\frac12$, at least one of $x+h$, $x-h$ belongs to $I$, so at least one expression is
+defined. Let $\Dl f(x,h)$ denote the larger of the two if both are defined; otherwise the one that
+is defined. If $f'(x)$ exists, it is the limit of these difference quotients, so
+\[
+|f'(x)|=\lim_{h\to0}\Dl f(x,h)
+\]
+\gapref{gap:nd-setup}. The aim is a continuous $f$ such that for each $x$ there is a sequence
+$h_n\to0$ for which the numbers $\Dl f(x,h_n)$ become arbitrarily large.
+
+\emph{The sets $U_n$.} For $0<h\le\frac12$ let
+\[
+\Dl_hf=\inf\{\Dl f(x,h)\mid x\in I\}.
+\]
+For $n\ge2$, a function $f$ belongs to $U_n$ if and only if for some positive number $h\le1/n$ we
+have $\Dl_hf>n$.
+
+\emph{(1) $\bigcap U_n$ consists of nowhere-differentiable functions.} Let $f\in\bigcap U_n$ and
+$x\in[0,1]$. For each $n$ there is $h_n$ with $0<h_n\le1/n$ and $\Dl f(x,h_n)>n$. Then $h_n\to0$
+but $(\Dl f(x,h_n))$ does not converge; so $\lim\Dl f(x,h)$ does not exist and $f$ is not
+differentiable at $x$ \gapref{gap:nd-setup}.
+
+\emph{(2) $U_n$ is open in $\cC$.} Let $f\in U_n$; choose $h$ with $0<h\le1/n$ and $\Dl_hf>n$. Set
+$M=\Dl_hf$ and
+\[
+\delta=h(M-n)/4 .
+\]
+Claim: if $\rho(f,g)<\delta$, then $\Dl g(x,h)\ge\frac12(M+n)>n$ for all $x\in I$, so $g\in U_n$.
+Assume first that $\Dl f(x,h)$ equals $|f(x+h)-f(x)|/h$. Then
+\begin{multline*}
+\left|\frac{f(x+h)-f(x)}{h}-\frac{g(x+h)-g(x)}{h}\right|\\
+=(1/h)\bigl|[f(x+h)-g(x+h)]-[f(x)-g(x)]\bigr|\le2\delta/h=(M-n)/2 .
+\end{multline*}
+The first quotient is at least $M$ in absolute value, so the second is at least
+$M-\frac12(M-n)=\frac12(M+n)$ in absolute value. Similarly if $\Dl f(x,h)$ equals the other
+quotient \gapref{gap:nd-open}.
+
+\emph{(3) $U_n$ is dense in $\cC$.} Given $f\in\cC$, $\eps>0$ and $n$, find $g\in U_n$ within $\eps$
+of $f$. Choose $\alpha>n$. The function $g$ will be \emph{piecewise linear} (its graph is a broken
+line), each segment of the graph having slope at least $\alpha$ in absolute value. Such a $g$
+belongs to $U_n$: let $0=x_0<x_1<\dots<x_k=1$ be a partition with $g$ linear on each
+$I_i=[x_{i-1},x_i]$, and choose $h$ with $h\le1/n$ and
+\[
+h\le\tfrac12\min\{|x_i-x_{i-1}|;\ i=1,\dots,k\}.
+\]
+If $x$ lies in the first half of $I_i$, then $x+h\in I_i$ and $(g(x+h)-g(x))/h$ is the slope of
+$g|I_i$; if $x$ lies in the second half, $x-h\in I_i$ and $(g(x-h)-g(x))/(-h)$ is that slope. In
+either case $\Dl g(x,h)\ge\alpha$, so $g\in U_n$ \gapref{gap:nd-dense}.
+
+\emph{Construction of $g$.} By uniform continuity of $f$ choose a partition
+$0=t_0<t_1<\dots<t_m=1$ such that $f$ varies by at most $\eps/4$ on each $[t_{i-1},t_i]$. For each
+$i=1,\dots,m$ choose $a_i\in(t_{i-1},t_i)$ and define the piecewise-linear $g_1$ by
+\[
+g_1(x)=\begin{cases}f(t_{i-1})&\text{for }x\in[t_{i-1},a_i],\\
+f(t_{i-1})+m_i(x-a_i)&\text{for }x\in[a_i,t_i],\end{cases}
+\qquad m_i=\frac{f(t_i)-f(t_{i-1})}{t_i-a_i}.
+\]
+(Figure~49.2 shows the graph of $f$ and, over each $[t_{i-1},t_i]$, a horizontal segment of $g_1$
+at height $f(t_{i-1})$ followed by a steep segment ending at the point $(t_i,f(t_i))$ of the graph
+of $f$.) If $f(t_i)\ne f(t_{i-1})$, require $a_i$ so close to $t_i$ that
+\[
+t_i-a_i<\frac{|f(t_i)-f(t_{i-1})|}{\alpha}.
+\]
+Then the graph of $g_1$ consists of segments of slope zero and segments of slope at least $\alpha$
+in absolute value. Furthermore $\rho(g_1,f)\le\eps/2$: on $[t_{i-1},t_i]$ both $g_1(x)$ and $f(x)$
+vary by at most $\eps/4$ from $f(t_{i-1})$, so they are within $\eps/2$ of each other. Finally
+define $g$ by replacing each horizontal segment of the graph of $g_1$ by a ``sawtooth'' graph that
+lies within $\eps/2$ of the graph of $g_1$ and each edge of which has slope at least $\alpha$ in
+absolute value (Figure~49.3 shows the teeth sitting on the horizontal segments). The book leaves
+this part of the construction to the reader \gapref{gap:nd-dense}.
+\end{outline}
+
+\noindent Example from the text (p.~301):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item Let $\alpha>0$. The function $f(x)=4\alpha x(1-x)$ on $[0,1]$, whose graph is a parabola of
+height $\alpha$, satisfies $\Dl f(x,h)\ge\alpha$ for $h=1/4$ and all $x$: for each $x$ at least one
+of the two secant lines through $(x,f(x))$ and the points over $x\pm\frac14$ has slope of absolute
+value at least $\alpha$ (Figure~49.1). Hence if $\alpha>4$, $f\in U_4$. The function $g$ of
+Figure~49.1, a single tent of height $\alpha/2$ over $[0,1]$ with peak at $\frac12$, satisfies
+$\Dl g(x,h)\ge\alpha$ for \emph{any} $h\le1/4$; hence $g\in U_n$ provided $\alpha>n$. The function
+$k$, two tents of height $\alpha/4$ over $[0,\frac12]$ and $[\frac12,1]$, satisfies
+$\Dl k(x,h)\ge\alpha$ for any $h\le1/8$ (the book prints ``$k(x,h)\ge\alpha$''); hence $k\in U_n$
+if $\alpha>n$ \gapref{gap:nd-example}.
+\end{enumerate}
+
+\noindent\emph{Remark of the text (p.~304).} The proof looks nonconstructive, but it contains a
+procedure for constructing a specific sequence $f_n$ of piecewise-linear functions converging
+uniformly to a nowhere-differentiable function $f$, which is as constructive as defining the sine
+function as the limit of a series \gapref{gap:nd-explicit}.
+
+\begin{gap}[Setting up Theorem 49.1]\label{gap:nd-setup}
+\begin{enumerate}[(a)]
+\item Why is $\cC$ complete in $\rho$, and why is the maximum attained? (Remarks after
+Theorem~43.6; Theorem~27.4.) Why does density of $\bigcap U_n$ give a $g$ with $|h(x)-g(x)|<\eps$
+for all $x$?
+\item Show that for $0<h\le\frac12$ and $x\in I$, at least one of $x+h$, $x-h$ lies in $I$, and both
+do iff $h\le x\le1-h$.
+\item Show that if $f'(x)$ exists (one-sided at $x=0,1$), then $\Dl f(x,h)\to|f'(x)|$ as
+$h\to0^+$. \emph{Hint:} for $0<x<1$ both quotients are defined once $h\le\min\{x,1-x\}$, both tend
+to $f'(x)$, and the larger of two convergent families with the same limit converges to it.
+\item In (1), the definition of $U_n$ gives $\Dl_{h_n}f>n$. Why does this give
+$\Dl f(x,h_n)>n$ for \emph{every} $x$? Why does an unbounded sequence not converge, and why does
+this contradict (c)? Note that the same $h_n$ works for all $x$ simultaneously; where is that used?
+\item The book writes $\bigcap_{n\in\Zp}U_n$, but $U_n$ is defined for $n\ge2$. Check that nothing
+changes if the intersection is taken over $n\ge2$, and that $U_2\supset U_3\supset\cdots$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in (2): openness]\label{gap:nd-open}
+\begin{enumerate}[(a)]
+\item Why is $M=\Dl_hf$ finite, and $\delta>0$?
+\item Prove $\bigl|[f(x+h)-g(x+h)]-[f(x)-g(x)]\bigr|\le2\rho(f,g)<2\delta$.
+\item Fix $x$. Let $q_f$ be the difference quotient (forward or backward) that realizes
+$\Dl f(x,h)$, and $q_g$ the corresponding quotient for $g$ (defined, because it is defined for
+$f$). Show $|q_f|\ge M$, $|q_g|\ge|q_f|-(M-n)/2$ and $\Dl g(x,h)\ge|q_g|$. Why is the last
+inequality not an equality in general?
+\item Conclude $\Dl_hg\ge\frac12(M+n)>n$, with the same $h\le1/n$, so $B_\rho(f,\delta)\subset U_n$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in (3): density]\label{gap:nd-dense}
+\begin{enumerate}[(a)]
+\item Let $g$ be piecewise linear with every slope at least $\alpha$ in absolute value, linear on
+$[x_{i-1},x_i]$, and $h\le\frac12\min|x_i-x_{i-1}|$. Show: if $x_{i-1}\le x\le\frac12(x_{i-1}+x_i)$
+then $x+h\in I_i$; if $\frac12(x_{i-1}+x_i)\le x\le x_i$ then $x-h\in I_i$. Deduce
+$\Dl g(x,h)\ge\alpha$ for all $x$, hence $\Dl_hg\ge\alpha>n$ and $g\in U_n$.
+\item Why does the partition $t_0<\dots<t_m$ exist? (Theorem~27.6: choose $\eta$ with
+$|f(x)-f(y)|<\eps/4$ for $|x-y|<\eta$, and mesh less than $\eta$.)
+\item Check that $g_1$ is well defined and continuous: the two formulas agree at $a_i$, and
+$g_1(t_i)=f(t_i)$ from both sides. Check $|m_i|>\alpha$ when $f(t_i)\ne f(t_{i-1})$. What is $g_1$
+on $[t_{i-1},t_i]$ when $f(t_i)=f(t_{i-1})$?
+\item Prove $\rho(g_1,f)\le\eps/2$: for $x\in[t_{i-1},t_i]$, $g_1(x)$ lies between $f(t_{i-1})$ and
+$f(t_i)$, so $|g_1(x)-f(t_{i-1})|\le\eps/4$, and $|f(x)-f(t_{i-1})|\le\eps/4$.
+\item \emph{The sawtooth, left to the reader in the book.} Let $[c,d]$ be a maximal interval on
+which $g_1$ is constant, with value $v$. Choose an integer $p$ with
+$\alpha(d-c)/(2p)<\eps/2$, divide $[c,d]$ into $2p$ equal parts, and let $g$ rise with slope
+$\alpha$ on the odd parts and fall with slope $-\alpha$ on the even parts, starting from $g(c)=v$.
+Show $g(d)=v$, so that $g$ is continuous, and $v\le g\le v+\alpha(d-c)/(2p)$ on $[c,d]$. Set
+$g=g_1$ elsewhere.
+\item Conclude: $g$ is piecewise linear with all slopes at least $\alpha$ in absolute value, and
+$\rho(g,f)\le\rho(g,g_1)+\rho(g_1,f)<\eps/2+\eps/2$. By (a), $g\in U_n$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 1 (= Book Ex.~1, \S49)]\label{gap:nd-example}
+Check the stated properties of the functions $f$, $g$ and $k$ of Example~1.
+\begin{enumerate}[(a)]
+\item For $f(x)=4\alpha x(1-x)$ and $h=\frac14$: by Warm-up~\ref{wu:parabola} the forward quotient
+is $\alpha(3-8x)$ for $x\le\frac34$ and the backward quotient is $\alpha(5-8x)$ for $x\ge\frac14$.
+Show that on each of $[0,\frac14]$, $[\frac14,\frac12]$, $[\frac12,\frac34]$, $[\frac34,1]$ one of
+them is defined and has absolute value at least $\alpha$. \emph{Check:} $\Dl_{1/4}f=\alpha$, attained
+at $x=\frac12$ (and approached as $x\to\frac14^-$ and $x\to\frac34^+$, where only one quotient is
+defined). Deduce $f\in U_4$ if $\alpha>4$. Is $f\in U_5$ for large $\alpha$? (Not by this
+computation, which uses $h=\frac14>\frac15$; but with $h=\frac15$ the quotients are
+$4\alpha(\frac45-2x)$ and $4\alpha(\frac65-2x)$, and $\Dl_{1/5}f=4\alpha/5$, so $f\in U_5$ for
+$\alpha>25/4$.)
+\item For $g(x)=\alpha x$ on $[0,\frac12]$, $g(x)=\alpha(1-x)$ on $[\frac12,1]$: apply
+Ex.~\ref{gap:nd-dense}(a) with the partition $0<\frac12<1$ to get $\Dl g(x,h)\ge\alpha$ for
+$h\le\frac14$. Deduce $g\in U_n$ for $2\le n<\alpha$.
+\item For $k$ (linear on each quarter of $[0,1]$ with slopes $\alpha,-\alpha,\alpha,-\alpha$):
+the same with $h\le\frac18$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Small elements of $U_n$ (= Book Ex.~2, \S49)]\label{gap:nd-small}
+Given $n$ and $\eps$, define a continuous function $f:I\to\R$ such that $f\in U_n$ and
+$|f(x)|\le\eps$ for all $x$. \emph{Hint:} a sawtooth as in Ex.~\ref{gap:nd-dense}(e) on $[0,1]$ with
+$v=0$, slope $\alpha>n$ and $2p$ parts, $\alpha/(2p)\le\eps$. \emph{Check:} with $\alpha=n+1$ any
+$p\ge(n+1)/(2\eps)$ works.
+\end{gap}
+
+\begin{gap}[Consequences and an explicit function]\label{gap:nd-explicit}
+\begin{enumerate}[(a)]
+\item Show that the set of nowhere-differentiable functions contains a dense $G_\delta$ subset of
+$\cC$. Show that every function in $\cC$ that is differentiable at at least one point lies in the
+set $\bigcup_{n\ge2}(\cC-U_n)$, which is a countable union of closed sets with empty interior.
+\item Show that a function $f\in\bigcap_{n\ge2}U_n$ is not monotone on any subinterval of $I$, given
+the theorem of analysis that a monotone function is differentiable at some point.
+\item Extract a construction from the proof: choose $f_1\in U_2$ and $r_1>0$ with
+$\cl{B}_\rho(f_1,r_1)\subset U_2$ (possible by (2)); inductively choose a piecewise-linear
+$f_n\in U_{n+1}\cap B_\rho(f_{n-1},r_{n-1})$ by (3), and $r_n\le r_{n-1}/2$ with
+$\cl B_\rho(f_n,r_n)\subset U_{n+1}\cap B_\rho(f_{n-1},r_{n-1})$. Show $(f_n)$ converges uniformly to
+an $f\in\bigcap_{n\ge2}U_n$. Which lemma of \S48 is being re-proved?
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section{Introduction to dimension theory (\S50)}
+%======================================================================
+The section generalizes Theorem~36.2 from compact manifolds to arbitrary compact metrizable spaces
+(pp.~304--305). It defines the topological (``covering'') dimension of Lebesgue, proves that
+compact subsets of $\R^m$ and compact $m$-manifolds have dimension at most $m$ (in fact exactly $m$
+for manifolds, which is not proved), and proves the theorem of Menger and N\"obeling that a compact
+metrizable space of topological dimension $m$ imbeds in $\RN$ for $N=2m+1$, as an application of
+the Baire theorem. The noncompact generalizations are left to the exercises.
+
+\begin{warmups}
+\begin{warmup}\label{wu:order}
+Find the order of each collection of subsets of $\R$: (a) $\{(n-1,n+1)\mid n\in\Z\}$; (b)
+$\{(n-1,n+2)\mid n\in\Z\}$; (c) $\{[0,1),(0,1]\}$ as a collection of subsets of $[0,1]$; (d)
+$\{(n,n+1)\mid n\in\Z\}\cup\{(n-\frac12,n+\frac12)\mid n\in\Z\}$; (e) $\{\R\}$; (f)
+$\{(-n,n)\mid n\in\Zp\}$.
+\end{warmup}
+\begin{warmup}[= Book Ex.~1, \S50]\label{wu:discrete}
+Show that any (nonempty) discrete space has dimension $0$. Which refinement works for every open
+covering?
+\end{warmup}
+\begin{warmup}\label{wu:dimq}
+Find $\dim X$, quoting the examples of the section or Warm-up~\ref{wu:discrete}: (a) a finite
+discrete space; (b) $[0,1]$; (c) $\{0\}\cup\{1/n\mid n\in\Zp\}$; (d) $S^1$; (e) $[0,1]\cup[2,3]$;
+(f) the letter T as a subspace of $\R^2$.
+\end{warmup}
+\begin{warmup}\label{wu:geomind}
+Which sets are geometrically independent? In $\R^2$: (a) $\{(0,0),(1,1)\}$; (b)
+$\{(0,0),(1,1),(2,2)\}$; (c) $\{(0,0),(1,0),(0,1)\}$; (d) $\{(0,0),(1,0),(0,1),(1,1)\}$. In $\R^3$:
+(e) $\{(1,0,0),(0,1,0),(0,0,1),(\frac13,\frac13,\frac13)\}$; (f)
+$\{(0,0,0),(1,0,0),(0,1,0),(1,1,1)\}$.
+\end{warmup}
+\begin{warmup}\label{wu:genpos}
+Which sets are in general position? (a) $\{(0,0),(1,0),(0,1),(1,1)\}$ in $\R^2$; (b)
+$\{(0,0),(1,0),(2,0),(0,1)\}$ in $\R^2$; (c) $\{0,1,5\}$ in $\R^1$; (d)
+$\{(0,0,0),(1,0,0),(0,1,0),(1,1,0),(0,0,1)\}$ in $\R^3$. What does general position mean in $\R^1$?
+\end{warmup}
+\begin{warmup}\label{wu:plane}
+Describe the plane determined by $(1,0,0),(0,1,0),(0,0,1)$ in $\R^3$ by one equation. Which of
+$(1,1,-1)$, $(1,1,1)$, $(\frac12,\frac12,0)$ lie in it? What is the plane determined by two
+distinct points?
+\end{warmup}
+\begin{warmup}\label{wu:Delta}
+With $X=[0,1]$, $d$ the usual metric and $\Dl(f)=\sup\{\diam f^{-1}(\{z\})\mid z\in f(X)\}$ as in
+Theorem~50.5, compute $\Dl(f)$ for: (a) $f(x)=x^2$; (b) $f(x)=|x-\frac12|$; (c) $f(x)=|x-\frac14|$;
+(d) $f$ constant; (e) $f(x)=(\cos2\pi x,\sin2\pi x)\in\R^2$; (f) $f(x)=(\cos\pi x,\sin\pi x)$.
+\end{warmup}
+\end{warmups}
+
+\begin{defn}{Definition (order of a collection)}
+A collection $\cA$ of subsets of the space $X$ has \emph{order} $m+1$ if some point of $X$ lies in
+$m+1$ elements of $\cA$, and no point of $X$ lies in more than $m+1$ elements of $\cA$.
+\end{defn}
+
+Recall that a collection $\cB$ \emph{refines} $\cA$, or is a \emph{refinement} of $\cA$, if for
+each element $B$ of $\cB$ there is an element $A$ of $\cA$ such that $B\subset A$.
+
+\begin{defn}{Definition (finite dimensional, topological dimension)}
+A space $X$ is \emph{finite dimensional} if there is some integer $m$ such that for every open
+covering $\cA$ of $X$, there is an open covering $\cB$ of $X$ that refines $\cA$ and has order at
+most $m+1$. The \emph{topological dimension} of $X$ is the smallest value of $m$ for which this
+statement holds; it is denoted $\dim X$.
+\end{defn}
+
+\noindent Examples from the text (pp.~305--306):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left]
+\item \emph{Any compact subspace $X$ of $\R$ has topological dimension at most $1$.} First an open
+covering of $\R$ of order $2$: let $\cA_1$ be the collection of all open intervals $(n,n+1)$,
+$n\in\Z$, and $\cA_0$ the collection of all open intervals $(n-1/2,n+1/2)$, $n\in\Z$. Then
+$\cA=\cA_0\cup\cA_1$ is an open covering of $\R$ by sets of diameter one. No two elements of
+$\cA_0$ intersect and no two elements of $\cA_1$ intersect, so $\cA$ has order $2$. Now let $\cC$ be
+a covering of the compact $X\subset\R$ by sets open in $X$; it has a positive Lebesgue number
+$\delta$, so any collection of subsets of $X$ of diameter less than $\delta$ is automatically a
+refinement of $\cC$. Let $f:\R\to\R$ be the homeomorphism $f(x)=(\frac12\delta)x$. The images under
+$f$ of the elements of $\cA$ form an open covering of $\R$ of order $2$ whose elements have
+diameter $\frac12\delta$; their intersections with $X$ form the required open covering of $X$
+\gapref{gap:dimR}.
+\item \emph{The interval $X=[0,1]$ has topological dimension $1$.} We know $\dim X\le1$. Let $\cA$
+be the covering of $X$ by the sets $[0,1)$ and $(0,1]$. If $\cB$ is any open covering of $X$ that
+refines $\cA$, then $\cB$ has order at least $2$: since $\cB$ refines $\cA$, it contains more than
+one element. Let $U$ be one of the elements of $\cB$ and $V$ the union of the others. If $\cB$ had
+order $1$, then $U$ and $V$ would be disjoint and would form a separation of $X$
+\gapref{gap:dimR}.
+\item \emph{Any compact subspace $X$ of $\R^2$ has topological dimension at most $2$.} Construct
+an open covering $\cA$ of $\R^2$ of order $3$. Let $\cA_2$ be the collection of all open unit
+squares
+\[
+\cA_2=\{(n,n+1)\times(m,m+1)\mid n,m\text{ integers}\};
+\]
+its elements are disjoint. Define $\cA_1$ by taking each (open) edge $e$ of one of these squares,
+$e=\{n\}\times(m,m+1)$ or $e=(n,n+1)\times\{m\}$, and expanding it slightly to an open set $U_e$ of
+$\R^2$, such that $U_e$ and $U_{e'}$ are disjoint if $e\ne e'$, and such that $\diam U_e\le2$. Let
+$\cA_0$ consist of all open balls of radius $\frac12$ about the points $n\times m$. (Figure~50.1
+shows three copies of the grid: some shaded open squares, some lens-shaped sets $U_e$ around
+edges that stay away from the vertices, and some disks at the vertices.) The collection
+$\cA=\cA_2\cup\cA_1\cup\cA_0$ covers $\R^2$, each of its elements has diameter at most $2$, and it
+has order $3$, since no point of $\R^2$ can lie in more than one set from each $\cA_i$. Now let $X$
+be a compact subspace of $\R^2$; an open covering of $X$ has a positive Lebesgue number $\delta$.
+With the homeomorphism $f(\bx)=(\delta/3)\bx$ of $\R^2$, the images of the elements of $\cA$ form
+an open covering of $\R^2$ by sets of diameter less than $\delta$; their intersections with $X$
+form the required covering of $X$ \gapref{gap:dimR2}. (Generalized to $\R^N$ in Theorem~50.6.)
+\end{enumerate}
+
+\begin{result}{Theorem 50.1}
+Let $X$ be a space having finite dimension. If $Y$ is a closed subspace of $X$, then $Y$ has finite
+dimension and $\dim Y\le\dim X$.
+\end{result}
+
+\begin{outline}
+Let $\dim X=m$ and let $\cA$ be a covering of $Y$ by sets open in $Y$. For each $A\in\cA$ choose an
+open set $A'$ of $X$ with $A'\cap Y=A$. Cover $X$ by the open sets $A'$, along with the open set
+$X-Y$. Let $\cB$ be a refinement of this covering that is an open covering of $X$ of order at most
+$m+1$. Then $\{B\cap Y\mid B\in\cB\}$ is a covering of $Y$ by sets open in $Y$, of order at most
+$m+1$, and it refines $\cA$ \gapref{gap:closedsub}.
+\end{outline}
+
+\begin{result}{Theorem 50.2}
+Let $X=Y\cup Z$, where $Y$ and $Z$ are closed subspaces of $X$ having finite topological dimension.
+Then
+\[
+\dim X=\max\{\dim Y,\dim Z\}.
+\]
+\end{result}
+
+\begin{outline}
+Let $m=\max\{\dim Y,\dim Z\}$. It suffices to show that $X$ is finite dimensional with
+$\dim X\le m$; then $\dim X=m$ by Theorem~50.1.
+
+\emph{Step 1.} An open covering $\cA$ of $X$ \emph{has order at most $m+1$ at points of $Y$} if no
+point of $Y$ lies in more than $m+1$ elements of $\cA$. Claim: every open covering $\cA$ of $X$ has
+an open refinement covering $X$ with order at most $m+1$ at points of $Y$. The collection
+$\{A\cap Y\mid A\in\cA\}$ is an open covering of $Y$, so it has a refinement $\cB$ that is an open
+covering of $Y$ of order at most $m+1$. For $B\in\cB$ choose an open set $U_B$ of $X$ with
+$U_B\cap Y=B$, and an element $A_B$ of $\cA$ with $B\subset A_B$. Let $\cC$ consist of all the sets
+$U_B\cap A_B$, $B\in\cB$, along with all the sets $A-Y$, $A\in\cA$. Then $\cC$ is the desired
+covering \gapref{gap:union-dim}.
+
+\emph{Step 2.} Let $\cA$ be an open covering of $X$. Let $\cB$ be an open covering of $X$ refining
+$\cA$ with order at most $m+1$ at points of $Y$, and $\cC$ an open covering of $X$ refining $\cB$
+with order at most $m+1$ at points of $Z$ (Step~1 twice). Define $f:\cC\to\cB$ by choosing for each
+$C\in\cC$ an element $f(C)$ of $\cB$ with $C\subset f(C)$. For $B\in\cB$ let $D(B)$ be the union of
+all $C\in\cC$ with $f(C)=B$ (empty if $B$ is not in the image of $f$), and let $\cD$ be the
+collection of all the sets $D(B)$, $B\in\cB$.
+
+$\cD$ refines $\cB$ because $D(B)\subset B$; so it refines $\cA$. $\cD$ covers $X$ because $\cC$
+does and $C\subset D(f(C))$. $\cD$ has order at most $m+1$: suppose
+$x\in D(B_1)\cap\dots\cap D(B_k)$ with the sets $D(B_i)$ distinct. Then $B_1,\dots,B_k$ are
+distinct. For each $i$ choose $C_i\in\cC$ with $x\in C_i$ and $f(C_i)=B_i$; the $C_i$ are distinct
+because the $B_i$ are. Furthermore
+\[
+x\in[C_1\cap\dots\cap C_k]\subset[D(B_1)\cap\dots\cap D(B_k)]\subset[B_1\cap\dots\cap B_k].
+\]
+If $x\in Y$, then $k\le m+1$ because $\cB$ has order at most $m+1$ at points of $Y$; if $x\in Z$,
+then $k\le m+1$ because $\cC$ has order at most $m+1$ at points of $Z$ \gapref{gap:union-dim}.
+\end{outline}
+
+\begin{result}{Corollary 50.3}
+Let $X=Y_1\cup\dots\cup Y_k$, where each $Y_i$ is a closed subspace of $X$ and is finite
+dimensional. Then
+\[
+\dim X=\max\{\dim Y_1,\dots,\dim Y_k\}.
+\]
+\end{result}
+
+\begin{outline}
+Not written out in the book: induction on $k$ from Theorem~50.2 \gapref{gap:union-dim}.
+\end{outline}
+
+\noindent Examples from the text (pp.~308--309):
+\begin{enumerate}[label=\textsc{Example} \arabic*.,leftmargin=*,align=left,start=4]
+\item \emph{Every compact $1$-manifold $X$ has topological dimension $1$.} $X$ can be written as a
+finite union of spaces homeomorphic to $[0,1]$; apply Corollary~50.3 \gapref{gap:manifold-dim}.
+\item \emph{Every compact $2$-manifold $X$ has topological dimension at most $2$.} $X$ can be
+written as a finite union of spaces homeomorphic to the closed unit ball in $\R^2$; apply
+Corollary~50.3. The dimension is precisely $2$, but the proof requires algebraic topology: Part~II
+of the book proves that every closed triangular region in $\R^2$ has topological dimension at least
+$2$ (\S55). It follows that any compact subspace of $\R^2$ containing a closed triangular region
+has topological dimension $2$, hence that every compact $2$-manifold does
+\gapref{gap:manifold-dim}.
+\item An \emph{arc} $A$ is a space homeomorphic to the closed unit interval; the \emph{end points}
+of $A$ are the points $p$ and $q$ such that $A-\{p\}$ and $A-\{q\}$ are connected. A (finite)
+\emph{linear graph} $G$ is a Hausdorff space that is written as the union of finitely many arcs,
+each pair of which intersect in at most a common end point. The arcs are the \emph{edges} of $G$
+and their end points the \emph{vertices} of $G$. Each edge, being compact, is closed in $G$; by
+Corollary~50.3, $G$ has topological dimension $1$. Figure~50.2 sketches two linear graphs: the
+``gas-water-electricity'' graph (three vertices $g,w,e$ each joined to three vertices
+$h_1,h_2,h_3$) and the ``complete graph on five vertices'' (five vertices, each pair joined).
+Neither can be imbedded in $\R^2$; this is highly nontrivial and is proved in \S64.
+\item \emph{Every finite linear graph can be imbedded in $\R^3$.} A set $S$ of points of $\R^3$ is
+in \emph{general position} if no three of the points of $S$ are collinear and no four of them are
+coplanar. The points of the curve
+\[
+S=\{(t,t^2,t^3)\mid t\in\R\}
+\]
+are in general position: if four of them belonged to a plane $Ax+By+Cz=D$, the polynomial equation
+$At+Bt^2+Ct^3=D$ would have four distinct real roots; and if three of them belonged to a single
+line, an additional point of $S$ would give four points on a plane. Given a finite linear graph $G$
+with vertices $v_1,\dots,v_n$, choose a set $\{\bz_1,\dots,\bz_n\}$ of points of $\R^3$ in general
+position. Define $f:G\to\R^3$ by letting $f$ map $v_i$ to $\bz_i$ and map the edge joining $v_i$
+and $v_j$ homeomorphically onto the line segment joining $\bz_i$ and $\bz_j$. Each edge is closed
+in $G$, so $f$ is continuous by the pasting lemma. $f$ is injective, hence an imbedding: let
+$e=v_iv_j$ and $e'=v_kv_m$ be two edges. If they have no vertex in common, the segments $f(e)$ and
+$f(e')$ are disjoint, for otherwise $\bz_i,\bz_j,\bz_k,\bz_m$ would be coplanar. If they have a
+vertex in common, say $i=k$, then $f(e)$ and $f(e')$ intersect only in $\bz_i=\bz_k$, for otherwise
+$\bz_i,\bz_j,\bz_m$ would be collinear \gapref{gap:graphs}.
+\end{enumerate}
+
+\begin{gap}[Examples 1 and 2: dimension of subsets of $\R$ (includes Book Ex.~2, \S50)]\label{gap:dimR}
+\begin{enumerate}[(a)]
+\item Show that $\cA=\cA_0\cup\cA_1$ covers $\R$ and has order exactly $2$ (which points lie in two
+elements?).
+\item Let $\cC$ be a covering of the compact $X\subset\R$ by sets open in $X$, with Lebesgue number
+$\delta$ (Lemma~27.5, applied to the metric space $X$). Show that
+$\cB=\{f(A)\cap X\mid A\in\cA\}$ is a covering of $X$ by sets open in $X$, that each element has
+diameter at most $\delta/2<\delta$, hence lies in an element of $\cC$, and that $\cB$ has order at
+most $2$. (Two different $A$ may give the same set $f(A)\cap X$; why does that not hurt?)
+\item Why does this prove $\dim X\le1$ and not $\dim X=1$? Give a compact $X\subset\R$ with
+$\dim X=0$.
+\item Example~2: why does a refinement $\cB$ of $\{[0,1),(0,1]\}$ covering $X$ contain at least two
+nonempty elements? Choose $U\in\cB$ nonempty; show $V\ne\varnothing$, and that ``order $1$'' means
+the elements of $\cB$ are pairwise disjoint. Which theorem is contradicted?
+\item (= Book Ex.~2, \S50) Show that any connected $T_1$ space $X$ having more than one point has
+dimension at least $1$. \emph{Hint:} for $x\ne y$ the sets $X-\{x\}$, $X-\{y\}$ form an open
+covering; repeat (d).
+\item Show conversely that if $\dim X=0$ and $X$ is $T_1$, then $X$ is totally disconnected.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Example 3: compact subsets of $\R^2$]\label{gap:dimR2}
+\begin{enumerate}[(a)]
+\item Give an explicit choice of $U_e$: for $e=(n,n+1)\times\{m\}$ let $U_e$ be the set of points
+$x\times y$ with $n<x<n+1$ and $|y-m|<\min\{x-n,\,n+1-x\}$, and symmetrically for vertical edges.
+Show $U_e$ is open, contains $e$, has diameter at most $2$, and that $U_e\cap U_{e'}=\varnothing$
+for $e\ne e'$ (treat parallel edges and perpendicular edges separately).
+\item Show $\cA$ covers $\R^2$: a point has $0$, $1$ or $2$ integer coordinates.
+\item Show $\cA$ has order exactly $3$: at most one set from each $\cA_i$, and some point lies in
+three sets (try $x\times y$ with $x,y$ small and positive, $y<x$).
+\item The elements of $\cA$ have diameter at most $2$ in the euclidean metric. Check that their
+images under $f(\bx)=(\delta/3)\bx$ have diameter at most $2\delta/3<\delta$, and finish as in
+Ex.~\ref{gap:dimR}(b).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 50.1]\label{gap:closedsub}
+\begin{enumerate}[(a)]
+\item Where is ``$Y$ is closed'' used?
+\item Let $B\in\cB$. Either $B\subset A'$ for some $A\in\cA$, and then $B\cap Y\subset A$; or
+$B\subset X-Y$, and then $B\cap Y=\varnothing$. Why does $\{B\cap Y\}$ refine $\cA$ in the second
+case too? (Assume $Y\ne\varnothing$.)
+\item Show that $\{B\cap Y\mid B\in\cB\}$ has order at most $m+1$: distinct sets $B\cap Y$ come from
+distinct sets $B$.
+\item The proof does not give the statement for arbitrary subspaces, and the book makes no claim.
+Where does the argument break if $Y$ is open instead of closed?
+\item Deduce: if $X$ is finite dimensional and contains a closed subspace homeomorphic to $[0,1]$,
+then $\dim X\ge1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Theorem 50.2 and Corollary 50.3]\label{gap:union-dim}
+\begin{enumerate}[(a)]
+\item Step~1: show that $\cC$ is a collection of open sets of $X$ (where is ``$Y$ closed'' used?),
+that it covers $X$ (points of $Y$; points of $X-Y$), and that it refines $\cA$.
+\item Step~1: show that $\cC$ has order at most $m+1$ at points of $Y$. \emph{Hint:} a point
+$y\in Y$ lies in no set $A-Y$; and $y\in U_B\cap A_B$ implies $y\in B$. Distinct sets
+$U_B\cap A_B$ containing $y$ come from distinct $B$ containing $y$. Where is $\dim Y\le m$ used?
+\item Step~2: why is the function $f:\cC\to\cB$ needed, rather than ``the union of all $C$ contained
+in $B$''? (An element $C$ may lie in several $B$; then $D(B_1),\dots,D(B_k)$ could share a single
+$C$, and the $C_i$ would not be distinct.)
+\item Step~2: verify each assertion: $D(B)\subset B$ and $D(B)$ is open; $\cD$ covers $X$; the
+$B_i$ are distinct; the $C_i$ exist and are distinct; the displayed inclusions.
+\item Step~2: the case $x\in Y$ uses $\cB$ and the case $x\in Z$ uses $\cC$. Why can one not use
+$\cC$ in both cases? ($\cC$ refines $\cB$, but a refinement of a covering of order at most $m+1$ at
+points of $Y$ need not have that property.)
+\item Why does $\dim X\le m$ give $\dim X=m$?
+\item Prove Corollary~50.3 by induction on $k$: $Y_1\cup\dots\cup Y_{k-1}$ is closed in $X$ and
+finite dimensional by the induction hypothesis.
+\item Show that Corollary~50.3 fails for arbitrary unions of closed subspaces: $[0,1]$ is the union
+of its one-point subsets, each of dimension $0$. For countable unions see Book Ex.~8
+(Ex.~\ref{gap:sigma}).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 4 and 5: compact manifolds of dimension 1 and 2]\label{gap:manifold-dim}
+\begin{enumerate}[(a)]
+\item Let $X$ be a compact $m$-manifold. Show that $X$ is a finite union of subspaces homeomorphic
+to the closed unit ball $B^m$ of $\R^m$ ($[0,1]$ up to homeomorphism if $m=1$). \emph{Hint:} for
+$x\in X$ take a neighborhood $U$ and an imbedding $\phi:U\to\R^m$ with open image; a closed ball
+$K\subset\phi(U)$ centered at $\phi(x)$ gives $\phi^{-1}(K)$, which contains the neighborhood
+$\phi^{-1}(\Int K)$ of $x$. Use compactness.
+\item Why are these subspaces closed in $X$?
+\item Example~4: conclude $\dim X=1$ from Example~2 and Corollary~50.3.
+\item Example~5: conclude $\dim X\le2$ from Example~3. Granting that a closed triangular region
+$T\subset\R^2$ has dimension at least $2$, show that a compact $K\subset\R^2$ containing $T$ has
+dimension $2$, and that every compact $2$-manifold has dimension $2$. (Theorem~50.1, twice.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples 6 and 7: linear graphs (includes Book Ex.~4, \S50)]\label{gap:graphs}
+\begin{enumerate}[(a)]
+\item Show that $[0,1]-\{t\}$ is connected iff $t\in\{0,1\}$; so the end points of an arc are well
+defined and are carried to end points by homeomorphisms of arcs.
+\item Show that a finite linear graph $G$ with at least one edge has dimension $1$.
+\item Show that four points $(t_i,t_i^2,t_i^3)$ with distinct $t_i$ are not coplanar, and that
+three collinear points together with any fourth point are coplanar. Conclude that the curve $S$ is
+in general position.
+\item Why is $f$ well defined? (Two edges meet in at most a common end point, where both
+definitions give the same $\bz_i$; choose each edge homeomorphism so that it carries $v_i$ to
+$\bz_i$ and $v_j$ to $\bz_j$.) Why can two distinct edges not have the same two end points?
+\item Injectivity: show that two segments with a common point lie in a plane, so
+$f(e)\cap f(e')\ne\varnothing$ with $i,j,k,m$ distinct would make four of the $\bz$ coplanar. In the
+case $i=k$: if the segments $\bz_i\bz_j$ and $\bz_i\bz_m$ met in a second point, the three points
+would be collinear.
+\item Why does injectivity make $f$ an imbedding? (Theorem~26.6.)
+\item (= Book Ex.~4, \S50) Show that the points $\bzero$, $\be_1$, $\be_2$, $\be_3$ and $(1,1,1)$
+are in general position in $\R^3$. Sketch the corresponding imbedding into $\R^3$ of the complete
+graph on five vertices. \emph{Hint:} there are five $4$-point subsets; for each, the three
+difference vectors from one of the points must be linearly independent. \emph{Check:} the
+determinants are $\pm1$ for the four subsets containing $\bzero$ and $\pm2$ for
+$\{\be_1,\be_2,\be_3,(1,1,1)\}$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{General position in $\RN$}
+The imbedding theorem says that every compact metrizable space of topological dimension $m$ can be
+imbedded in $\R^{2m+1}$; why $2m+1$ is the crucial dimension comes out in the proof. The proof needs
+the notion of general position in $\RN$, which is linear algebra in different language
+(pp.~309--310).
+
+\begin{defn}{Definition (geometrically independent)}
+A set $\{\bx_0,\dots,\bx_k\}$ of points of $\RN$ is \emph{geometrically independent}, or
+\emph{affinely independent}, if the equations
+\[
+\sum_{i=0}^{k}a_i\bx_i=\bzero\qquad\text{and}\qquad\sum_{i=0}^{k}a_i=0
+\]
+hold only if each $a_i=0$.
+\end{defn}
+
+A set consisting of one point is geometrically independent. Solving the second equation for $a_0$
+and substituting into the first shows that the definition is equivalent to: the equation
+\[
+\sum_{i=1}^{k}a_i(\bx_i-\bx_0)=\bzero
+\]
+holds only if each $a_i=0$, i.e.\ the vectors $\bx_1-\bx_0,\dots,\bx_k-\bx_0$ are linearly
+independent \gapref{gap:geomind}. So two distinct points form a geometrically independent set;
+three points do if they are not collinear; four points in $\R^3$ do if they are not coplanar. It
+follows that the points
+\[
+\bzero=(0,0,\dots,0),\quad\be_1=(1,0,\dots,0),\quad\dots,\quad\be_N=(0,0,\dots,1)
+\]
+are geometrically independent in $\RN$, and that any geometrically independent set of points in
+$\RN$ contains no more than $N+1$ points.
+
+\begin{defn}{Definition (plane determined by points, $k$-plane)}
+Let $\{\bx_0,\dots,\bx_k\}$ be a geometrically independent set of points of $\RN$. The \emph{plane
+$P$ determined by these points} is the set of all points $\bx$ of $\RN$ such that
+\[
+\bx=\sum_{i=0}^{k}t_i\bx_i,\qquad\text{where }\sum_{i=0}^{k}t_i=1 .
+\]
+\end{defn}
+
+By simple algebra, $P$ is also the set of all points $\bx$ such that
+\[
+(*)\qquad\bx=\bx_0+\sum_{i=1}^{k}a_i(\bx_i-\bx_0)
+\]
+for some scalars $a_1,\dots,a_k$: ``the plane through $\bx_0$ parallel to the vectors
+$\bx_1-\bx_0,\dots,\bx_k-\bx_0$.'' The homeomorphism $T:\RN\to\RN$, $T(\bx)=\bx-\bx_0$, is called a
+\emph{translation} of $\RN$. By $(*)$ it carries $P$ onto the vector subspace $V^k$ of $\RN$ having
+as basis the vectors $\bx_1-\bx_0,\dots,\bx_k-\bx_0$; for this reason $P$ is called a
+\emph{$k$-plane} in $\RN$. Two facts follow \gapref{gap:geomind}:
+\begin{itemize}
+\item if $k<N$, the $k$-plane $P$ has empty interior in $\RN$ (because $V^k$ does);
+\item if $\by$ is any point of $\RN$ not lying in $P$, then $\{\bx_0,\dots,\bx_k,\by\}$ is
+geometrically independent: $T(\by)=\by-\bx_0$ is not in $V^k$, so by a standard theorem of linear
+algebra the vectors $\bx_1-\bx_0,\dots,\bx_k-\bx_0,\by-\bx_0$ are linearly independent.
+\end{itemize}
+
+\begin{defn}{Definition (general position in $\RN$)}
+A set $A$ of points of $\RN$ is in \emph{general position in $\RN$} if every subset of $A$
+containing $N+1$ or fewer points is geometrically independent.
+\end{defn}
+
+In the case of $\R^3$ this is the same as the definition given in Example~7
+\gapref{gap:geomind}.
+
+\begin{result}{Lemma 50.4}
+Given a finite set $\{\bx_1,\dots,\bx_n\}$ of points of $\RN$ and given $\delta>0$, there exists a
+set $\{\by_1,\dots,\by_n\}$ of points of $\RN$ in general position in $\RN$, such that
+$|\bx_i-\by_i|<\delta$ for all $i$.
+\end{result}
+
+\begin{outline}
+Induction. Set $\by_1=\bx_1$. Suppose $\by_1,\dots,\by_p$ are given in general position in $\RN$.
+Consider all planes in $\RN$ determined by subsets of $\{\by_1,\dots,\by_p\}$ that contain $N$ or
+fewer elements. Every such subset is geometrically independent and determines a $k$-plane of $\RN$
+for some $k\le N-1$. Each of these planes has empty interior in $\RN$; there are finitely many, so
+their union has empty interior in $\RN$ (recall that $\RN$ is a Baire space). Choose $\by_{p+1}$
+within $\delta$ of $\bx_{p+1}$ and not in any of these planes \gapref{gap:genposlemma}. Then
+$C=\{\by_1,\dots,\by_p,\by_{p+1}\}$ is in general position: let $D\subset C$ have $N+1$ or fewer
+elements. If $\by_{p+1}\notin D$, then $D$ is geometrically independent by the induction
+hypothesis. If $\by_{p+1}\in D$, then $D-\{\by_{p+1}\}$ contains $N$ or fewer points and
+$\by_{p+1}$ is not in the plane they determine, by construction; then $D$ is geometrically
+independent by the second fact above.
+\end{outline}
+
+\begin{gap}[Geometric independence, planes, general position]\label{gap:geomind}
+\begin{enumerate}[(a)]
+\item Prove the equivalence with linear independence of $\bx_1-\bx_0,\dots,\bx_k-\bx_0$ in both
+directions. Deduce that geometric independence does not depend on which point is called $\bx_0$,
+and that a subset of a geometrically independent set is geometrically independent.
+\item Show $\bzero,\be_1,\dots,\be_N$ are geometrically independent and that a geometrically
+independent set in $\RN$ has at most $N+1$ points.
+\item Do the ``simple algebra'': the two descriptions of $P$ agree ($t_0=1-\sum_{i\ge1}a_i$,
+$t_i=a_i$). Show that the $t_i$ are uniquely determined by $\bx\in P$.
+\item Show $T(P)=V^k$ and $\dim V^k=k$. Prove that a proper vector subspace $V$ of $\RN$ is closed
+and has empty interior. \emph{Hint:} $V$ is the kernel of a linear map $\RN\to\R^{N-k}$; if
+$\mathbf v\notin V$ and $\bx\in V$, then $\bx+t\mathbf v\notin V$ for $t\ne0$. Deduce that a $k$-plane with
+$k<N$ is closed with empty interior.
+\item Prove the second fact: if $\by\notin P$ then $\{\bx_0,\dots,\bx_k,\by\}$ is geometrically
+independent. Which ``standard theorem of linear algebra'' is meant? (A vector not in the span of
+linearly independent vectors can be adjoined to them.)
+\item Show that for a set $A\subset\R^3$, ``every subset with at most $4$ points is geometrically
+independent'' is equivalent to ``no three points of $A$ are collinear and no four coplanar''.
+\item Show that a set $A\subset\RN$ with at least $N+1$ points is in general position iff every
+$(N+1)$-point subset is geometrically independent. What does general position mean for a set with
+fewer than $N+1$ points?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Filling in Lemma 50.4]\label{gap:genposlemma}
+\begin{enumerate}[(a)]
+\item A subset of $\{\by_1,\dots,\by_p\}$ with $j$ elements, $1\le j\le N$, determines a
+$(j-1)$-plane. Why is it geometrically independent? Why is $j-1\le N-1$?
+\item Show that a finite union of closed sets with empty interior has empty interior
+(Ex.~\ref{gap:open-form}(d); the Baire property of $\RN$ is more than is needed). Deduce that the
+open ball $B(\bx_{p+1},\delta)$ contains a point $\by_{p+1}$ outside all the planes.
+\item Why is $\by_{p+1}$ different from $\by_1,\dots,\by_p$ (for $N\ge1$)? (A one-point subset
+determines a $0$-plane.)
+\item In the last step, treat $D=\{\by_{p+1}\}$ separately, and for $D-\{\by_{p+1}\}\ne\varnothing$
+quote Ex.~\ref{gap:geomind}(e).
+\item The lemma is applied in Theorem~50.5 to the points $f(x_1),\dots,f(x_n)$, which need not be
+distinct. Check that the proof works for a finite \emph{indexed} family $\bx_1,\dots,\bx_n$ and
+produces $n$ distinct points $\by_i$.
+\item Show that the norm in $|\bx_i-\by_i|<\delta$ may be the euclidean norm or the square-metric
+norm.
+\end{enumerate}
+\end{gap}
+
+\subsection*{The imbedding theorem}
+
+\begin{result}{Theorem 50.5 (The imbedding theorem)}
+Every compact metrizable space $X$ of topological dimension $m$ can be imbedded in $\R^{2m+1}$.
+\end{result}
+
+\begin{outline}
+\emph{Setup.} Let $N=2m+1$. Denote the square metric for $\RN$ by
+$|\bx-\by|=\max\{|x_i-y_i|;\ i=1,\dots,N\}$, and let $\rho$ be the corresponding sup metric on
+$\CXY X\RN$:
+\[
+\rho(f,g)=\sup\{|f(x)-g(x)|;\ x\in X\}.
+\]
+$\CXY X\RN$ is complete in $\rho$, since $\RN$ is complete in the square metric. Choose a metric $d$
+for $X$; because $X$ is compact, $d$ is bounded. For a continuous map $f:X\to\RN$ define
+\[
+\Dl(f)=\sup\{\diam f^{-1}(\{z\})\mid z\in f(X)\}.
+\]
+$\Dl(f)$ measures how far $f$ ``deviates'' from being injective; if $\Dl(f)=0$, each set
+$f^{-1}(\{z\})$ consists of exactly one point, so $f$ is injective. For $\eps>0$ let $U_\eps$ be the
+set of all continuous maps $f:X\to\RN$ with $\Dl(f)<\eps$. It is shown below that $U_\eps$ is open
+and dense in $\CXY X\RN$. Then $\bigcap_{n\in\Zp}U_{1/n}$ is dense in $\CXY X\RN$, in particular
+nonempty (Theorem~48.2, Lemma~48.1). If $f$ is an element of this intersection, then
+$\Dl(f)<1/n$ for every $n$, so $\Dl(f)=0$ and $f$ is injective. Because $X$ is compact, $f$ is an
+imbedding \gapref{gap:imb-setup}.
+
+\emph{(1) $U_\eps$ is open in $\CXY X\RN$.} Given $f\in U_\eps$, choose $b$ with $\Dl(f)<b<\eps$. If
+$f(x)=f(y)=z$, then $x,y\in f^{-1}(\{z\})$, so $d(x,y)<b$. Hence if
+\[
+A=\{x\times y\mid d(x,y)\ge b\}\subset X\times X,
+\]
+the function $|f(x)-f(y)|$ is positive on $A$. $A$ is closed in $X\times X$ and therefore compact,
+so $|f(x)-f(y)|$ has a positive minimum on $A$. Let
+\[
+\delta=\tfrac12\min\{|f(x)-f(y)|;\ x\times y\in A\}.
+\]
+Suppose $\rho(f,g)<\delta$. If $x\times y\in A$, then $|f(x)-f(y)|\ge2\delta$; since $g(x)$ and
+$g(y)$ are within $\delta$ of $f(x)$ and $f(y)$, $|g(x)-g(y)|>0$. So $|g(x)-g(y)|$ is positive on
+$A$; hence if $g(x)=g(y)$ then $d(x,y)<b$. Therefore $\Dl(g)\le b<\eps$ (the book prints
+``$\Dl g$'') \gapref{gap:imb-open}.
+
+\emph{(2) $U_\eps$ is dense in $\CXY X\RN$.} Let $f\in\CXY X\RN$, $\eps>0$ and $\delta>0$; find
+$g\in U_\eps$ with $\rho(f,g)<\delta$. Cover $X$ by finitely many open sets $\{U_1,\dots,U_n\}$
+such that
+\begin{enumerate}[(1)]
+\item $\diam U_i<\eps/2$ in $X$,
+\item $\diam f(U_i)<\delta/2$ in $\RN$,
+\item $\{U_1,\dots,U_n\}$ has order $\le m+1$
+\end{enumerate}
+\gapref{gap:imb-cover}. Let $\{\phi_i\}$ be a partition of unity dominated by $\{U_i\}$ (\S36). For
+each $i$ choose a point $x_i\in U_i$. Then choose, for each $i$, a point $\bz_i\in\RN$ within
+$\delta/2$ of $f(x_i)$, such that $\{\bz_1,\dots,\bz_n\}$ is in general position in $\RN$
+(Lemma~50.4). Define $g:X\to\RN$ by
+\[
+g(x)=\sum_{i=1}^{n}\phi_i(x)\bz_i .
+\]
+
+\emph{$\rho(f,g)<\delta$.} Using $\sum\phi_i(x)=1$,
+\[
+g(x)-f(x)=\sum_{i=1}^n\phi_i(x)\bz_i-\sum_{i=1}^n\phi_i(x)f(x)
+=\sum\phi_i(x)(\bz_i-f(x_i))+\sum\phi_i(x)(f(x_i)-f(x)).
+\]
+Now $|\bz_i-f(x_i)|<\delta/2$ for each $i$. And if $\phi_i(x)\ne0$, then $x\in U_i$, so
+$|f(x_i)-f(x)|<\delta/2$ because $\diam f(U_i)<\delta/2$. Since $\sum\phi_i(x)=1$,
+$|g(x)-f(x)|<\delta$; therefore $\rho(g,f)<\delta$ \gapref{gap:imb-dense}.
+
+\emph{$g\in U_\eps$.} Claim: if $g(x)=g(y)$, then $x$ and $y$ belong to one of the open sets $U_i$,
+so $d(x,y)<\eps/2$; as a result $\Dl(g)\le\eps/2<\eps$. Suppose $g(x)=g(y)$. Then
+\[
+\sum_{i=1}^n[\phi_i(x)-\phi_i(y)]\bz_i=\bzero .
+\]
+Because $\{U_i\}$ has order at most $m+1$, at most $m+1$ of the numbers $\phi_i(x)$ are nonzero and
+at most $m+1$ of the numbers $\phi_i(y)$ are nonzero. So the sum has at most $2m+2$ nonzero terms.
+The sum of the coefficients vanishes:
+\[
+\sum[\phi_i(x)-\phi_i(y)]=1-1=0 .
+\]
+The points $\bz_i$ are in general position in $\RN$, so any subset of them having $N+1$ or fewer
+elements is geometrically independent; and $N+1=2m+2$. Therefore
+\[
+\phi_i(x)-\phi_i(y)=0\quad\text{for all }i .
+\]
+Now $\phi_i(x)>0$ for some $i$, so $x\in U_i$; since $\phi_i(y)=\phi_i(x)$, also $y\in U_i$
+\gapref{gap:imb-dense}.
+\end{outline}
+
+\begin{gap}[Theorem 50.5: setup]\label{gap:imb-setup}
+\begin{enumerate}[(a)]
+\item Why is $\CXY X\RN$ complete in the sup metric $\rho$? (Theorem~43.2, Theorem~43.6 and the
+relation $\bar\rho=\min\{\rho,1\}$; $X$ compact makes every continuous map bounded.)
+\item Why is $d$ bounded, so that $\Dl(f)$ is a real number? Show that $\Dl(f)=0$ iff $f$ is
+injective, and that $\Dl(f)=\sup\{d(x,y)\mid f(x)=f(y)\}$.
+\item $\Dl(f)$ depends on the choice of $d$. Does the set $\bigcap_nU_{1/n}$?
+\item Write out the Baire argument: which space is a Baire space, which sets are open and dense,
+which lemma gives density of the intersection.
+\item Why is an injective continuous $f:X\to\RN$ an imbedding when $X$ is compact?
+\item Conclude the stronger statement that the proof gives: the imbeddings of $X$ in $\R^{2m+1}$
+form a dense $G_\delta$ set in $\CXY X{\R^{2m+1}}$; every continuous map $X\to\R^{2m+1}$ is a
+uniform limit of imbeddings.
+\item Check that the proof uses only $\dim X\le m$ (through condition (3)).
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 50.5, part (1): openness]\label{gap:imb-open}
+\begin{enumerate}[(a)]
+\item Why is $A$ closed in $X\times X$ and why is it compact? (Continuity of $d$; Theorem~26.7.)
+\item Why is $(x,y)\mapsto|f(x)-f(y)|$ continuous, and why does it have a minimum on $A$
+(Theorem~27.4)? Why is the minimum positive?
+\item If $A=\varnothing$ the minimum is not defined. Show that then $\diam X<b$ and every
+$g\in\CXY X\RN$ lies in $U_\eps$, so any $\delta$ will do.
+\item Prove $|g(x)-g(y)|\ge|f(x)-f(y)|-|f(x)-g(x)|-|f(y)-g(y)|>2\delta-2\delta=0$ on $A$.
+\item Conclude: $g(x)=g(y)$ implies $x\times y\notin A$, i.e.\ $d(x,y)<b$; so every set
+$g^{-1}(\{z\})$ has diameter at most $b$ and $\Dl(g)\le b<\eps$. Why was $b$ introduced, instead of
+using $\eps$ itself in the definition of $A$?
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 50.5, part (2): the covering]\label{gap:imb-cover}
+\begin{enumerate}[(a)]
+\item Produce the covering $\{U_1,\dots,U_n\}$. \emph{Hint:} the sets
+$B_d(x,\eps/5)\cap f^{-1}(B(f(x),\delta/5))$, $x\in X$, form an open covering $\cA$ of $X$ whose
+elements satisfy (1) and (2). Since $\dim X=m$, $\cA$ has an open refinement $\cB$ covering $X$ of
+order at most $m+1$. By compactness, finitely many elements of $\cB$ cover $X$.
+\item Why do subsets of sets satisfying (1) and (2) satisfy them? Why does a subcollection of a
+collection of order at most $m+1$ have order at most $m+1$? Discard empty sets and repeated sets
+so that the $U_i$ are distinct and nonempty.
+\item Why does a partition of unity dominated by $\{U_i\}$ exist? (Theorems~32.2 and~36.1.) Recall
+why $\phi_i(x)\ne0$ implies $x\in U_i$.
+\item Why can the points $\bz_i$ be chosen? State exactly how Lemma~50.4 is applied
+(Ex.~\ref{gap:genposlemma}(e)), with which $\delta$ and which norm.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Theorem 50.5, part (2): the estimates]\label{gap:imb-dense}
+\begin{enumerate}[(a)]
+\item Why is $g$ continuous?
+\item Verify the splitting of $g(x)-f(x)$ into two sums, and bound each by a number less than
+$\delta/2$: the first by $\sum\phi_i(x)|\bz_i-f(x_i)|$, the second by summing only over the $i$
+with $\phi_i(x)\ne0$.
+\item The estimate gives $|g(x)-f(x)|<\delta$ for each $x$. Why does this give
+$\rho(g,f)<\delta$ with strict inequality? (Compactness of $X$.)
+\item Why are at most $m+1$ of the numbers $\phi_i(x)$ nonzero?
+\item Write out the ``Aha'' step. Let $J=\{i\mid\phi_i(x)\ne0\text{ or }\phi_i(y)\ne0\}$; then
+$|J|\le2m+2=N+1$, so $\{\bz_i\mid i\in J\}$ is geometrically independent. With
+$a_i=\phi_i(x)-\phi_i(y)$ for $i\in J$, the two equations $\sum_Ja_i\bz_i=\bzero$ and
+$\sum_Ja_i=0$ hold; conclude $a_i=0$ for $i\in J$, and note $a_i=0$ trivially for $i\notin J$. Where
+is it used that the $\bz_i$ are distinct?
+\item Why is $\phi_i(x)>0$ for some $i$? Conclude $x,y\in U_i$, $d(x,y)<\eps/2$ and
+$\Dl(g)\le\eps/2$.
+\item Where would the argument fail for $N=2m$? Illustrate with $m=1$: four points
+$\bz_1,\dots,\bz_4$ in $\R^2$, no three collinear, can have segments $\bz_1\bz_2$ and $\bz_3\bz_4$
+that cross; write the crossing point as $g(x)=g(y)$ with $x\in U_1\cap U_2$, $y\in U_3\cap U_4$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The case $m=1$ (= Book Ex.~5, \S50)]\label{gap:m1}
+Examine the proof of the imbedding theorem in the case $m=1$ and show that the map $g$ of part~(2)
+actually maps $X$ onto a linear graph in $\R^3$.
+\begin{enumerate}[(a)]
+\item For $m=1$ at most two of the $\phi_i(x)$ are nonzero. Show that $g(x)=\bz_i$ if only
+$\phi_i(x)\ne0$, and that $g(x)$ lies on the segment $\bz_i\bz_j$ if $\phi_i(x)$ and $\phi_j(x)$ are
+nonzero; in that case $U_i\cap U_j\ne\varnothing$.
+\item Let $G$ be the union of the points $\bz_i$ and of the segments $\bz_i\bz_j$ over the pairs
+$i<j$ with $U_i\cap U_j\ne\varnothing$. Show $G$ is a linear graph (Ex.~\ref{gap:graphs}(e): two of
+the segments meet in at most a common end point, by general position in $\R^3$; isolated points
+$\bz_i$ are allowed as degenerate pieces) and $g(X)\subset G$.
+\item ``Onto'' must be read with care: $g(X)$ is a compact subset of $G$, but it need not be all
+of $G$. Example: $X=[0,1]\cup\{2\}\subset\R$, $U_1=X$, $U_2=\{2\}$ and $\phi_2(2)=\frac12$; then
+$g(X)$ consists of $\bz_1$ and the midpoint of the segment $\bz_1\bz_2$. Check the example, and
+check that it has $U_1\cap U_2\ne\varnothing$ and order $2$.
+\end{enumerate}
+\end{gap}
+
+\subsection*{Compact subspaces of $\RN$}
+
+\begin{result}{Theorem 50.6}
+Every compact subspace of $\RN$ has topological dimension at most $N$.
+\end{result}
+
+\begin{outline}
+A generalization of Example~3. Let $\rho$ be the square metric on $\RN$.
+
+\emph{Step 1.} Break $\RN$ into ``unit cubes.'' Let $\cJ=\{(n,n+1)\mid n\in\Z\}$ (open intervals)
+and $\cK=\{\{n\}\mid n\in\Z\}$ (one-point sets). For $0\le M\le N$ let $\cC_M$ be the set of all
+products
+\[
+C=A_1\times A_2\times\dots\times A_N
+\]
+where exactly $M$ of the sets $A_i$ belong to $\cJ$ and the remainder belong to $\cK$. If $M>0$, $C$
+is homeomorphic to $(0,1)^M$ and is called an \emph{$M$-cube}; if $M=0$, $C$ is a single point, a
+\emph{$0$-cube}. Let $\cC=\cC_0\cup\cC_1\cup\dots\cup\cC_N$. Each point $\bx$ of $\RN$ lies in
+precisely one element of $\cC$, because each real number $x_i$ lies in precisely one element of
+$\cJ\cup\cK$. Each $C\in\cC$ will be expanded slightly to an open set $U(C)$ of $\RN$ of diameter at
+most $3/2$, so that $U(C)\cap U(D)=\varnothing$ for two different $M$-cubes $C$, $D$.
+
+Let $\bx=(x_1,\dots,x_N)$ be a point of the $M$-cube $C$. There is a number $\eps(\bx)>0$ such that
+the $\eps(\bx)$-neighborhood of $\bx$ intersects no $M$-cube other than $C$. If $C$ is a $0$-cube,
+set $\eps(\bx)=1/2$. Otherwise exactly $M$ of the numbers $x_i$ are not integers; choose
+$\eps\le1/2$ so that for each nonintegral $x_i$ the interval $(x_i-\eps,x_i+\eps)$ contains no
+integer. If $\by$ lies in the $\eps$-neighborhood of $\bx$, then $y_i$ is nonintegral whenever $x_i$
+is nonintegral. So $\by$ belongs either to the same $M$-cube as $\bx$, or to some $L$-cube with
+$L>M$ \gapref{gap:cubes}.
+
+Define $U(C)$ to be the union of the $\eps(\bx)/2$-neighborhoods of $\bx$ for all $\bx\in C$. Then
+$U(C)$ and $U(D)$ are disjoint for different $M$-cubes $C$, $D$. If $\bz\in U(C)$, then
+$\rho(\bz,\bx)<\eps(\bx)/2\le1/4$ for some $\bx\in C$ (the book prints
+``$d(\bz,\bx)<\eps(\bx)/2<1/4$''). Since $C$ has diameter $1$, $U(C)$ has diameter at most $3/2$
+\gapref{gap:cubes}.
+
+\emph{Step 2.} For $0\le M\le N$ let $\cA_M$ be the collection of all sets $U(C)$, $C\in\cC_M$. The
+elements of $\cA_M$ are disjoint, and each has diameter at most $3/2$. The remainder of the proof
+is a copy of the proof given in Example~3 for $\R^2$ \gapref{gap:cubes}.
+\end{outline}
+
+\begin{result}{Corollary 50.7}
+Every compact $m$-manifold has topological dimension at most $m$.
+\end{result}
+
+\begin{result}{Corollary 50.8}
+Every compact $m$-manifold can be imbedded in $\R^{2m+1}$.
+\end{result}
+
+\begin{result}{Corollary 50.9}
+Let $X$ be a compact metrizable space. Then $X$ can be imbedded in some euclidean space $\RN$ if
+and only if $X$ has finite topological dimension.
+\end{result}
+
+\begin{outline}
+The book gives no proofs of the three corollaries \gapref{gap:cors}.
+\end{outline}
+
+\noindent\emph{Closing remarks of the text (pp.~314--315).} Much of the above holds without
+compactness; the generalizations are Book Ex.~6--11. Not asked, because the proofs require
+algebraic topology: that the topological dimension of an $m$-manifold is precisely $m$, and that
+$N=2m+1$ is the smallest $N$ such that every compact metrizable space of topological dimension $m$
+can be imbedded in $\RN$ (nontrivial even for linear graphs, $m=1$). For further results the book
+refers to Hurewicz and Wallman [H-W], which also discusses the inductive definition of dimension
+due to Menger and Urysohn: the empty set has dimension $-1$; a space has dimension at most $n$ if
+there is a basis for its topology such that for each basis element $B$, the boundary of $B$ has
+dimension at most $n-1$; the dimension is the smallest such $n$. This notion agrees with the
+covering dimension for compact metrizable spaces.
+
+\begin{gap}[Filling in Theorem 50.6]\label{gap:cubes}
+\begin{enumerate}[(a)]
+\item Show that every $\bx\in\RN$ lies in exactly one element of $\cC$, and that $\bx$ lies in an
+$M$-cube iff exactly $M$ of its coordinates are nonintegral. List the cubes of each type for $N=2$
+and compare with $\cA_2$, the edges $e$ and the points $n\times m$ of Example~3.
+\item Let $\bx$ lie in the $M$-cube $C$ and $\rho(\bx,\by)<\eps$ with $\eps$ chosen as in the
+outline. Show: if $x_i\in(n,n+1)$ then $y_i\in(n,n+1)$. If $\by$ has exactly $M$ nonintegral
+coordinates, show that $y_i=x_i$ at the integral coordinates of $\bx$ (use $\eps\le1/2$), so
+$\by\in C$. Otherwise $\by$ lies in an $L$-cube with $L>M$.
+\item Show $U(C)$ is open and contains $C$. Prove $U(C)\cap U(D)=\varnothing$ for different
+$M$-cubes: if $\rho(\bz,\bx)<\eps(\bx)/2$ and $\rho(\bz,\by)<\eps(\by)/2$ with $\bx\in C$,
+$\by\in D$, then $\rho(\bx,\by)<\max\{\eps(\bx),\eps(\by)\}$, contradicting the choice of
+$\eps(\bx)$ or of $\eps(\by)$.
+\item Show $\diam C=1$ in the square metric and $\diam U(C)\le1+\frac14+\frac14$.
+\item Step~2, the ``copy of Example~3'': $\cA=\cA_0\cup\dots\cup\cA_N$ is an open covering of
+$\RN$ of order at most $N+1$ by sets of $\rho$-diameter at most $3/2$. Given a compact
+$X\subset\RN$ and a covering of $X$ by sets open in $X$, with Lebesgue number $\delta$ for the
+metric $\rho$, use $f(\bx)=(\delta/2)\bx$ and finish as in Ex.~\ref{gap:dimR}(b).
+\item For $N=1$ compare $\cA$ with the covering of Example~1.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Corollaries 50.7--50.9]\label{gap:cors}
+\begin{enumerate}[(a)]
+\item Prove Corollary~50.7: by Ex.~\ref{gap:manifold-dim}(a),(b) a compact $m$-manifold is a finite
+union of closed subspaces homeomorphic to the closed unit ball of $\R^m$; apply Theorem~50.6 and
+Corollary~50.3.
+\item Prove Corollary~50.8. Why is a compact $m$-manifold $X$ metrizable (Theorem~34.1, or
+Theorem~36.2)? If $\dim X=k\le m$, Theorem~50.5 imbeds $X$ in $\R^{2k+1}$; why does that give an
+imbedding in $\R^{2m+1}$?
+\item Prove Corollary~50.9: ($\Leftarrow$) Theorem~50.5; ($\Rightarrow$) the image is a compact
+subspace of $\RN$, Theorem~50.6.
+\item Compare Corollary~50.8 with Theorem~36.2: what is the dimension of the euclidean space
+obtained there, in terms of the number $n$ of coordinate patches? (\emph{Check:} $N=n(m+1)$.)
+\end{enumerate}
+\end{gap}
+
+\subsection*{Further exercises of \S50}
+
+\begin{gap}[The topologist's sine curve (= Book Ex.~3, \S50)]\label{gap:sinecurve}
+Show that the topologist's sine curve $\cl S=S\cup(0\times[-1,1])$,
+$S=\{x\times\sin(1/x)\mid0<x\le1\}$, has dimension $1$.
+\begin{enumerate}[(a)]
+\item $\dim\cl S\ge1$ by Ex.~\ref{gap:dimR}(e).
+\item $\dim\cl S\le1$: let $\cA$ be an open covering of $\cl S$ with Lebesgue number $\delta$.
+Cover $[-1,1]$ by open intervals $J_1,\dots,J_r$ of length less than $\delta/2$, of order $2$, such
+that $0$ lies in $J_1$ only and not in the closure of any other $J_j$. Choose $a=1/(k\pi)<\delta/2$,
+so that $a\times0\in S$, and $\eta>0$ so small that $|\sin(1/x)|$ is small enough on
+$(a-\eta,a+\eta)$ for the points of $S$ over this interval to lie in $\R\times J_1$ and in no other
+$\R\times J_j$. Let $W_j=\cl S\cap([0,a)\times J_j)$. Cover the arc
+$Z=\{x\times\sin(1/x)\mid a\le x\le1\}$, which is homeomorphic to $[a,1]$ by the first coordinate,
+by sets $E_l=\{x\times\sin(1/x)\mid x\in I_l\}$ where $I_1=(a-\eta,a+\eta)$, the $I_l$ with
+$l\ge2$ are open intervals in $(a,1]$, the collection $\{I_l\}$ has order $2$, and each $E_l$ has
+diameter less than $\delta$. Show that $\{W_j\}\cup\{E_l\}$ is an open covering of $\cl S$ of order
+at most $2$ refining $\cA$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Noncompact imbedding theorem (= Book Ex.~6, 7, \S50)]\label{gap:noncompact}
+\emph{Theorem (Book Ex.~6).} Let $X$ be a locally compact Hausdorff space with a countable basis,
+such that every compact subspace of $X$ has topological dimension at most $m$. Then $X$ is
+homeomorphic to a closed subspace of $\R^{2m+1}$.
+
+\noindent If $f:X\to\RN$ is a continuous map, say \emph{$f(x)\to\infty$ as $x\to\infty$} if given
+$n$, there is a compact subspace $C$ of $X$ such that $|f(x)|>n$ for $x\in X-C$. (The book prints
+``$f(x)>n$''.) $X$ is metrizable (Theorem~34.1); fix a metric $d$ on $X$.
+\begin{enumerate}[(a)]
+\item Let $\bar\rho$ be the uniform metric on $\CXY X\RN$. Show that if $f(x)\to\infty$ as
+$x\to\infty$ and $\bar\rho(f,g)<1$, then $g(x)\to\infty$ as $x\to\infty$.
+\item Show that if $f(x)\to\infty$ as $x\to\infty$, then $f$ extends to a continuous map of
+one-point compactifications. Conclude that if $f$ is injective as well, then $f$ is a homeomorphism
+of $X$ with a closed subspace of $\RN$. \emph{Hint:} the extension sends $\infty$ to $\infty$; it
+is an injective continuous map of a compact space into a Hausdorff space.
+\item Given a compact subspace $C$ of $X$, let
+\[
+U_\eps(C)=\{f\mid\Dl(f|C)<\eps\}.
+\]
+Show that $U_\eps(C)$ is open in $\CXY X\RN$. \emph{Hint:} part~(1) of the proof of Theorem~50.5
+for the compact metric space $C$, and $|f(x)-g(x)|\le\bar\rho(f,g)$ when $\bar\rho(f,g)<1$.
+\item Show that if $N=2m+1$, then $U_\eps(C)$ is dense in $\CXY X\RN$. \emph{Hint (the book's):}
+given $f$ and given $\eps,\delta>0$, choose $g:C\to\RN$ so that $d(f(x),g(x))<\delta$ for
+$x\in C$, and $\Dl(g)<\eps$. Extend $f-g$ to $h:X\to[-\delta,\delta]^N$ using the Tietze theorem.
+(Here $d$ denotes the square metric of $\RN$; $g$ exists by part~(2) of Theorem~50.5 applied to
+$C$, which has dimension at most $m$; $X$ is normal by Theorem~32.1 and $C$ is closed. Then
+$f-h$ equals $g$ on $C$ and is within $\delta$ of $f$.)
+\item Show there exists a map $f:X\to\R$ such that $f(x)\to\infty$ as $x\to\infty$. \emph{Hint
+(the book's):} write $X$ as the union of compact subspaces $C_n$ such that
+$C_n\subset\Int C_{n+1}$ for each $n$. (Then take Urysohn functions $g_n:X\to[0,1]$ equal to $0$ on
+$C_n$ and $1$ on $X-\Int C_{n+1}$, and $f=\sum g_n$, a locally finite sum.)
+\item Let $C_n$ be as in (e). Use the fact that $\bigcap U_{1/n}(C_n)$ is dense in $\CXY X\RN$ to
+complete the proof. \emph{Hint:} $(\CXY X\RN,\bar\rho)$ is complete (Theorem~43.6). Start from
+$f_0=(f,0,\dots,0)$ with $f$ as in (e), pick $g$ in the intersection with $\bar\rho(f_0,g)<1$, and
+show $g$ is injective: two points $x\ne y$ lie in $C_n$ for all large $n$, and
+$\Dl(g|C_n)<1/n<d(x,y)$ for large $n$. Apply (a) and (b).
+\item (= Book Ex.~7, \S50) \emph{Corollary.} Every $m$-manifold can be imbedded in $\R^{2m+1}$ as a
+closed subspace. \emph{Hint:} a compact subspace $K$ of an $m$-manifold is a finite union of closed
+subsets, each homeomorphic to a compact subspace of $\R^m$ (intersect $K$ with the closed balls of
+Ex.~\ref{gap:manifold-dim}(a)); Theorem~50.6 and Corollary~50.3.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[$\sigma$-compact spaces (= Book Ex.~8, \S50)]\label{gap:sigma}
+Recall that $X$ is \emph{$\sigma$-compact} if there is a countable collection of compact subspaces
+of $X$ whose interiors cover $X$.
+
+\noindent\emph{Theorem.} Let $X$ be a $\sigma$-compact Hausdorff space. If every compact subspace of
+$X$ has topological dimension at most $m$, then so does $X$.
+
+\noindent Let $\cA$ be an open cover of $X$. Find an open cover $\cB$ of $X$ refining $\cA$ that
+has order at most $m+1$, as follows:
+\begin{enumerate}[(a)]
+\item Show that $X=\bigcup X_n$, where $X_n$ is compact and $X_n\subset\Int X_{n+1}$ for each $n$.
+Let $X_0=\varnothing$ (and $X_{-1}=\varnothing$, which the book needs in (c) for $n=0$ but does not
+define).
+\item Find an open covering $\cB_0$ of $X$ refining $\cA$ such that for each $n$, each element of
+$\cB_0$ that intersects $X_n$ lies in $X_{n+1}$. \emph{Hint:} the sets
+$A\cap(\Int X_{n+1}-X_{n-1})$, $A\in\cA$, $n\ge1$; compact subspaces of $X$ are closed.
+\item Suppose $n\ge0$ and $\cB_n$ is an open covering of $X$ refining $\cB_0$ such that $\cB_n$ has
+order at most $m+1$ at points of $X_n$. Choose an open covering $\cC$ of $X$ refining $\cB_n$ that
+has order at most $m+1$ at points of $X_{n+1}$. Choose $f:\cC\to\cB_n$ so that $C\subset f(C)$.
+For $B\in\cB_n$, let $D(B)$ be the union of those $C$ for which $f(C)=B$. Let $\cB_{n+1}$ consist
+of all sets $B\in\cB_n$ for which $B\cap X_{n-1}\ne\varnothing$, along with all sets $D(B)$ for
+which $B\in\cB_n$ and $B\cap X_{n-1}=\varnothing$. Show that $\cB_{n+1}$ is an open covering of $X$
+that refines $\cB_n$ and has order at most $m+1$ at points of $X_{n+1}$. \emph{Hint:} $\cC$ exists
+by Step~1 of Theorem~50.2. A set $B\in\cB_n$ meeting $X_{n-1}$ lies in $X_n$ by (b). For
+$x\in X_{n+1}-X_n$ only sets $D(B)$ contain $x$; argue with $\cC$ as in Step~2 of Theorem~50.2.
+For $x\in X_n$, the sets of $\cB_{n+1}$ containing $x$ lie in distinct elements of $\cB_n$
+containing $x$.
+\item Define $\cB$ as follows: given a set $B$, it belongs to $\cB$ if there is an $N$ such that
+$B\in\cB_n$ for all $n\ge N$. \emph{Hint:} the elements of $\cB_{n+1}$ that meet $X_{n-1}$ are
+exactly the elements of $\cB_n$ that meet $X_{n-1}$, and they belong to $\cB_k$ for all $k\ge n$.
+Deduce that $\cB$ covers $X$, refines $\cA$, and has order at most $m+1$.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Three corollaries (= Book Ex.~9, 10, 11, \S50)]\label{gap:noncompactcors}
+\begin{enumerate}[(a)]
+\item (Book Ex.~9) \emph{Corollary.} Every $m$-manifold has topological dimension at most $m$.
+\emph{Hint:} a manifold is $\sigma$-compact (Book Ex.~10(a) of \S46); its compact subspaces have
+dimension at most $m$ as in Ex.~\ref{gap:noncompact}(g); Ex.~\ref{gap:sigma}.
+\item (Book Ex.~10) \emph{Corollary.} Every closed subspace of $\RN$ has topological dimension at
+most $N$. \emph{Hint:} it is $\sigma$-compact and Hausdorff; Theorem~50.6.
+\item (Book Ex.~11) \emph{Corollary.} A space $X$ can be imbedded as a closed subspace of $\RN$ for
+some $N$ if and only if $X$ is locally compact and Hausdorff with a countable basis, and has finite
+topological dimension. \emph{Hint:} ($\Rightarrow$) (b) and Corollary~29.3. ($\Leftarrow$) compact
+subspaces are closed, so they have dimension at most $\dim X$ (Theorem~50.1);
+Ex.~\ref{gap:noncompact}.
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\renewcommand{\thesection}{L}
+\section{Supplementary exercises: locally euclidean spaces}
+%======================================================================
+The book gives one definition and nine exercises (pp.~316--318); here all nine are placed, with
+hints.
+
+\begin{defn}{Definition (locally $m$-euclidean)}
+A space $X$ is \emph{locally $m$-euclidean} if for each $x\in X$, there is a neighborhood of $x$
+that is homeomorphic to an open set of $\R^m$. Such a space automatically satisfies the $T_1$ axiom,
+but it need not be Hausdorff (see the exercises of \S36). If $X$ is Hausdorff and has a countable
+basis, then $X$ is called an \emph{$m$-manifold}.
+\end{defn}
+
+Throughout these exercises, $X$ is a space that is locally $m$-euclidean. The five conditions of
+Book Ex.~2 are referred to by their numbers:
+\begin{center}
+(i) $X$ is compact Hausdorff.\quad (ii) $X$ is an $m$-manifold.\quad (iii) $X$ is metrizable.\quad
+(iv) $X$ is normal.\quad (v) $X$ is Hausdorff.
+\end{center}
+
+\begin{warmups}
+\begin{warmup}\label{wu:loceuc}
+Which of the following are locally $m$-euclidean for some $m$, and for which $m$? (a) an open
+subset of $\R^m$; (b) $S^1$; (c) $[0,1]$; (d) a discrete space; (e) $\Q$; (f) the figure eight (two
+circles with one point in common); (g) the disjoint union of $\R$ and $\R^2$; (h) the line with two
+origins: $\R$ with the point $0$ doubled, a neighborhood of either origin being a set
+$(U-\{0\})\cup\{\text{that origin}\}$ with $U$ a neighborhood of $0$ in $\R$.
+\end{warmup}
+\begin{warmup}\label{wu:T1}
+Prove the claim in the definition: a locally $m$-euclidean space is $T_1$. (Given $x\ne y$, take a
+euclidean neighborhood $U$ of $x$ and separate the cases $y\in U$, $y\notin U$.)
+\end{warmup}
+\begin{warmup}[= Book Ex.~3, Locally euclidean]\label{wu:R}
+Show that $\R$ is locally $1$-euclidean and satisfies (ii) but not (i).
+\end{warmup}
+\end{warmups}
+
+\begin{gap}[Local properties (= Book Ex.~1, Locally euclidean)]\label{gap:le-local}
+Show that $X$ is locally compact and locally metrizable. \emph{Hint:} a point $x$ has a
+neighborhood $U$ with a homeomorphism $\phi$ onto an open subset of $\R^m$; $U$ is metrizable, and
+$\phi^{-1}$ of a closed ball around $\phi(x)$ is a compact subspace of $X$ containing a neighborhood
+of $x$. (Local compactness in the sense of \S29 does not require $X$ to be Hausdorff; the compact
+set need not be closed in $X$.)
+\end{gap}
+
+\begin{gap}[The chain of implications (= Book Ex.~2, Locally euclidean)]\label{gap:le-chain}
+Show that (i) $\Rightarrow$ (ii) $\Rightarrow$ (iii) $\Rightarrow$ (iv) $\Rightarrow$ (v).
+\begin{enumerate}[(a)]
+\item (i) $\Rightarrow$ (ii): a countable basis is needed. Cover $X$ by finitely many open sets
+homeomorphic to open subsets of $\R^m$; each has a countable basis, and the union of these bases is
+a basis for $X$.
+\item (ii) $\Rightarrow$ (iii): $X$ is locally compact Hausdorff, hence regular (Book Ex.~7 of \S33,
+or Theorem~29.2 with Lemma~31.1); apply Theorem~34.1.
+\item (iii) $\Rightarrow$ (iv): Theorem~32.2. (iv) $\Rightarrow$ (v): normal spaces are $T_1$ by
+definition.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Examples separating the conditions (= Book Ex.~4, 5, Locally euclidean)]\label{gap:le-examples}
+\begin{enumerate}[(a)]
+\item (Book Ex.~4) Show that $\R\times\R$ in the dictionary order topology is locally
+$1$-euclidean and satisfies (iii) but not (ii). \emph{Hint:} it is homeomorphic to
+$\R_d\times\R$, $\R_d$ being $\R$ with the discrete topology; it has uncountably many disjoint
+nonempty open sets $x\times\R$.
+\item (Book Ex.~5) Show that the long line is locally $1$-euclidean and satisfies (iv) but not
+(iii). (See the exercises of \S24: Book Ex.~12.) \emph{Hint:} local euclideanness is the theorem of
+that exercise. Normality: every order topology is normal (stated in \S32; proved there for
+well-ordered sets, Theorem~32.4), or argue directly. Not metrizable: a closed ray $[p,+\infty)$ of the long line is limit
+point compact (a countable subset is bounded above, since countable subsets of $\SO$ are, so it
+lies in a closed interval, which is homeomorphic to $[0,1]$) but not compact; this contradicts
+Theorem~28.2.
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[The Pr\"ufer manifold (= Book Ex.~6, Locally euclidean, starred)]\label{gap:prufer}
+There is a space that is locally $2$-euclidean and satisfies (v) but not (iv). Let
+\[
+A=\{(x,y,0)\mid x>0\},\qquad B_c=\{(x,y,c)\mid x\le0\}\quad(c\in\R)
+\]
+be subspaces of $\R^3$, and let $X$ be the set that is the union of $A$ and all the $B_c$, $c$
+real. Topologize $X$ by taking as a basis all sets of the following three types:
+\begin{enumerate}[(i)]
+\item $U$, where $U$ is open in $A$;
+\item $V$, where $V$ is open in the subspace of $B_c$ consisting of points with $x<0$;
+\item for each open interval $I=(a,b)$ of $\R$, each real number $c$, and each $\eps>0$, the set
+$A_c(I,\eps)\cup B_c(I,\eps)$, where
+\begin{align*}
+A_c(I,\eps)&=\{(x,y,0)\mid0<x<\eps\text{ and }c+ax<y<c+bx\},\\
+B_c(I,\eps)&=\{(x,y,c)\mid-\eps<x\le0\text{ and }a<y<b\}.
+\end{align*}
+\end{enumerate}
+The space $X$ is called the ``Pr\"ufer manifold.''
+\begin{enumerate}[(a)]
+\item Sketch the sets $A_c(I,\eps)$ and $B_c(I,\eps)$. ($A_c(I,\eps)$ is the open wedge in the
+half-plane $A$ with apex $(0,c,0)$, between the lines of slopes $a$ and $b$ through the apex, cut
+off at $x=\eps$; $B_c(I,\eps)$ is a half-open rectangle in $B_c$ including the segment
+$0\times(a,b)$ of its edge $x=0$.)
+\item Show the sets of types (i)--(iii) form a basis for a topology on $X$. \emph{Hint:} the
+intersection of two sets of type (iii) with the same $c$ is of type (iii) or empty; with different
+$c$ it is an open subset of $A$.
+\item Show the map $f_c:\R^2\to X$ given by
+\[
+f_c(x,y)=\begin{cases}(x,c+xy,0)&\text{for }x>0,\\(x,y,c)&\text{for }x\le0\end{cases}
+\]
+defines a homeomorphism of $\R^2$ with the subspace $A\cup B_c$ of $X$. \emph{Hint:}
+$f_c((0,\eps)\times(a,b))=A_c(I,\eps)$ and $f_c((-\eps,0]\times(a,b))=B_c(I,\eps)$.
+\item Show that $A\cup B_c$ is open in $X$; conclude that $X$ is locally $2$-euclidean. (The book
+prints ``$2$-euclidean''.)
+\item Show that $X$ is Hausdorff. \emph{Hint:} two points of the same $A\cup B_c$ are
+separated by (c),(d). For points of $B_c$ and $B_{c'}$ with $c\ne c'$: if one of them has $x<0$,
+use a set of type (ii), which misses $A$ and the other $B$; if both have $x=0$, say $(0,y,c)$ and
+$(0,y',c')$, two wedges with different apexes $(0,c,0)$, $(0,c',0)$ and bounded intervals $I$, $I'$
+are disjoint once $\eps$ is small.
+\item Show that $X$ is not normal. \emph{Hint (the book's):} the subspace
+\[
+L=\{(0,0,c)\mid c\in\R\}
+\]
+of $X$ is closed and discrete. Compare Example~3 of \S31. (Let $D$ be the countable set of points of
+$A$ with rational coordinates. If $X$ were normal, each $S\subset L$ would have disjoint open sets
+$U_S\supset S$ and $V_S\supset L-S$. Every open set meeting $L$ meets $A$ in a nonempty open set,
+so $S\mapsto D\cap U_S$ is injective from the subsets of $L$ to the subsets of $D$: for
+$c\in S-T$ the open set $U_S\cap V_T$ contains a point of $D$. This contradicts
+$|\mathcal P(\R)|>|\mathcal P(D)|$.)
+\end{enumerate}
+\end{gap}
+
+\begin{gap}[Equivalences (= Book Ex.~7, 8, 9, Locally euclidean)]\label{gap:le-equiv}
+\begin{enumerate}[(a)]
+\item (Book Ex.~7) Show that $X$ is Hausdorff if and only if $X$ is completely regular.
+\emph{Hint:} if $X$ is Hausdorff, use Ex.~\ref{gap:le-local} and Book Ex.~7 of \S33.
+\item (Book Ex.~8) Show that $X$ is metrizable if and only if it is paracompact Hausdorff.
+\emph{Hint:} Theorem~42.1 and Ex.~\ref{gap:le-local}.
+\item (Book Ex.~9) Show that if $X$ is metrizable, then each component of $X$ is an $m$-manifold.
+\emph{Hint:} $X$ is locally connected, so components are open (Theorem~25.3), hence locally
+$m$-euclidean and Hausdorff; $X$ is locally compact and paracompact, so each component has a
+countable basis (Book Ex.~10 of \S42).
+\item Deduce that a connected locally $m$-euclidean space is metrizable iff it is an $m$-manifold,
+and place the long line and the Pr\"ufer manifold in the chain (i)--(v).
+\end{enumerate}
+\end{gap}
+
+%======================================================================
+\section*{Answers to the warm-ups}
+\addcontentsline{toc}{section}{Answers to the warm-ups}
+%======================================================================
+Numerical values (difference quotients, orders, determinants, $\Dl(f)$) were checked by hand; yes/no
+answers come with the reason.
+\begin{description}[style=nextline,font=\normalfont\bfseries]
+\item[\S48]
+\begin{itemize}
+\item[\ref{wu:emptyint}.] Empty interior: (a), (c), (d), (e), (f), (h), (i). Nonempty interior:
+(b), and (g) since $\{3\}$ is open in $\Zp$. In (h), $\{0\}$ is not open in the subspace because
+every neighborhood of $0$ contains points $1/n$.
+\item[\ref{wu:baireq}.] Baire: (b), (f) (discrete: only $\varnothing$ has empty interior); (c), (h)
+(compact Hausdorff); (d) (open in $\R$, or homeomorphic to $\R$); (g) (complete metric); (i)
+(vacuously). Not Baire: (a), (e) (countable unions of one-point sets, which are closed with empty
+interior).
+\item[\ref{wu:notclosed}.] $\R=\Q\cup(\R-\Q)$.
+\item[\ref{wu:denseopen}.] (a) $\bigcap U_n=\R-\Q$: dense, not open. (b) $\bigcap U_n=\varnothing$,
+not dense; so $\Q$ is not a Baire space.
+\item[\ref{wu:nestedfail}.] (a) Empty; $\diam C_n\not\to0$. (b) Empty; $(0,1]$ is not complete.
+(c) Empty; the $C_n$ are not closed. (d) Empty; $\Q$ is not complete.
+\item[\ref{wu:xn}.] $A_N(\frac12)=[0,2^{-1/N}]\cup\{1\}$ (for $x<1$ the supremum of $|x^n-x^m|$
+over $n,m\ge N$ is $x^N$); $\Int A_N(\frac12)=[0,2^{-1/N})$; $U(\frac12)=[0,1)$. The same holds for
+every $\eps<1$, so $C=[0,1)$, exactly the set where $f$ (which is $0$ on $[0,1)$ and $1$ at $1$) is
+continuous.
+\end{itemize}
+\item[\S49]
+\begin{itemize}
+\item[\ref{wu:dq}.] (a) $|c|$. (b) $\Dl f(0,\frac12)=\frac12$ (only the forward quotient is
+defined); $\Dl f(\frac12,\frac12)=\max\{\frac32,\frac12\}=\frac32$. (c) $1$ for every
+$0<h\le\frac12$, although $f'(\frac12)$ does not exist. (d) Only the backward quotient:
+$(1-\frac{27}{64})\cdot4=\frac{37}{16}$.
+\item[\ref{wu:Un}.] (a) $\Dl_hf=|c|$ for every $h$; $f\in U_n$ iff $2\le n<|c|$. (b) No:
+$\Dl_hf=0$. (c) Yes: $h\le1/(n+1)\le1/n$ and $\Dl_hf>n+1>n$.
+\item[\ref{wu:parabola}.] Forward: $4\alpha(1-2x-h)=\alpha(3-8x)$, defined for $x\le\frac34$.
+Backward: $4\alpha(1-2x+h)=\alpha(5-8x)$, defined for $x\ge\frac14$.
+\item[\ref{wu:supmetric}.] (a) $\frac14$, at $x=\frac12$. (b) $1$. (c) $\max|2x-1|=1$.
+\item[\ref{wu:sawtooth}.] Each tooth has half-width $L/(2p)$, so the height is $\alpha L/(2p)$; it
+is less than $\eps/2$ iff $p>\alpha L/\eps$.
+\end{itemize}
+\item[\S50]
+\begin{itemize}
+\item[\ref{wu:order}.] (a) $2$. (b) $3$ (a nonintegral $x$ lies in $(n-1,n+2)$ for three values of
+$n$). (c) $2$. (d) $2$. (e) $1$. (f) No order: every point lies in infinitely many elements.
+\item[\ref{wu:discrete}.] The covering by one-point sets is open, refines every covering and has
+order $1$.
+\item[\ref{wu:dimq}.] (a) $0$. (b) $1$ (Example~2). (c) $0$: given an open covering, an element
+containing $0$ contains $\{0\}\cup\{1/n\mid n>K\}$ for some $K$, which is open in $X$; add the
+one-point sets $\{1/n\}$, $n\le K$. (d) $1$ (Example~4). (e) $1$ (Corollary~50.3). (f) $1$
+(Example~6: a linear graph with three edges).
+\item[\ref{wu:geomind}.] (a) Yes. (b) No (collinear). (c) Yes. (d) No (four points in $\R^2$).
+(e) No (all lie in the plane $x+y+z=1$). (f) Yes (the determinant of the three difference vectors
+is $1$).
+\item[\ref{wu:genpos}.] (a) Yes: no three collinear. (b) No: three points on the $x$-axis. (c) Yes.
+(d) No: the first four points lie in the plane $z=0$. In $\R^1$ general position means only that
+the points are distinct.
+\item[\ref{wu:plane}.] $x+y+z=1$. $(1,1,-1)$ and $(\frac12,\frac12,0)$ lie in it, $(1,1,1)$ does
+not. Two distinct points determine the line through them.
+\item[\ref{wu:Delta}.] (a) $0$. (b) $1$ (fiber $\{0,1\}$). (c) $\frac12$ (fiber $\{0,\frac12\}$).
+(d) $1$. (e) $1$ ($f(0)=f(1)$). (f) $0$.
+\end{itemize}
+\item[Locally euclidean spaces]
+\begin{itemize}
+\item[\ref{wu:loceuc}.] (a) Yes, $m$. (b) Yes, $1$. (c) No: for $m=1$, removing the end point $0$ from a small
+connected neighborhood of $0$ leaves it connected, which cannot happen in an open subset of $\R$;
+$m=0$ would make points open, and for $m\ge2$ removing a point from a connected open subset of
+$\R^m$ leaves it connected, unlike an interval around $\frac12$. (d) Yes, $m=0$. (e) No: an open subset of $\R^m$ with $m\ge1$ is uncountable near each
+of its points and $\Q$ has no isolated points. (f) No (the common point). (g) Not for a single $m$.
+(h) Yes, $m=1$; not Hausdorff.
+\item[\ref{wu:T1}.] If $y\in U$, use that $U$ is Hausdorff and open in $X$: a neighborhood of $x$ in
+$U$ missing $y$ is open in $X$. If $y\notin U$, $U$ itself is a neighborhood of $x$ missing $y$.
+\item[\ref{wu:R}.] $\R$ is its own euclidean neighborhood; it is Hausdorff with the countable basis
+of intervals with rational end points; it is not compact.
+\end{itemize}
+\end{description}
+
+%======================================================================
+\section*{Claims stated in Chapter 8 but proved elsewhere}
+\addcontentsline{toc}{section}{Deferred claims}
+%======================================================================
+\begin{itemize}
+\item The facts under ``Standing assumptions'', in particular completeness of $\CXY XY$ in the
+uniform and sup metrics (\S43), existence of partitions of unity (Theorem~36.1) and the Lebesgue
+number lemma (Lemma~27.5).
+\item Every closed triangular region in $\R^2$ has topological dimension at least $2$ (\S55,
+Part~II), hence compact $2$-manifolds have dimension exactly $2$ (Example~5 of \S50).
+\item The topological dimension of an $m$-manifold is precisely $m$ (pp.~305, 314): requires
+algebraic topology; not proved in the book.
+\item The gas-water-electricity graph and the complete graph on five vertices cannot be imbedded
+in $\R^2$ (Example~6 of \S50): proved in \S64.
+\item $N=2m+1$ is the smallest $N$ such that every compact metrizable space of dimension $m$ imbeds
+in $\RN$ (p.~315): not proved; for $m=1$ it follows from the previous item.
+\item The Menger--Urysohn inductive dimension agrees with the covering dimension for compact
+metrizable spaces (p.~315): Hurewicz and Wallman [H-W].
+\item The theorem is credited to K.~Menger and G.~N\"obeling, the covering dimension to Lebesgue,
+the category terminology to R.~Baire (pp.~295, 305).
+\item ``A monotone function is differentiable at some point'', used in
+Ex.~\ref{gap:nd-explicit}(b), is a theorem of real analysis not in the book.
+\item Every order topology is normal (used in Ex.~\ref{gap:le-examples}(b)): stated in \S32, proved
+there only for well-ordered sets.
+\item The long line (\S24), $\sigma$-compactness and the fine topology (\S46), $G_\delta$ sets and
+topological completeness (\S30, \S43), the Smirnov metrization theorem (\S42) and the line with two
+origins (\S36) come from earlier exercises and sections, as cited where used.
+\end{itemize}
+
+%======================================================================
+\section*{Index: gap exercises and book exercises}
+\addcontentsline{toc}{section}{Index}
+%======================================================================
+\begin{center}
+\begin{tabular}{lll}
+\textbf{Here} & \textbf{Book exercise} & \textbf{Used in} \\ \hline
+\ref{gap:union} & \S48: 1 & Baire condition \\
+Warm-up \ref{wu:notclosed} & \S48: 2 & Theorem 48.2 \\
+\ref{gap:localbaire}(b),(a) & \S48: 3, 4 & Theorem 48.2, Lemma 48.4 \\
+\ref{gap:gdelta}(a),(c) & \S48: 5, 6 & Theorem 48.2 \\
+\ref{gap:contset}(a)--(c) & \S48: 7 & Theorem 48.2 \\
+\ref{gap:contset}(d) & \S48: 8 & Theorem 48.5 \\
+\ref{gap:thomae} & \S48: 9 & Theorem 48.5 \\
+\ref{gap:ubp} & \S48: 10 & Theorem 48.2 \\
+\ref{gap:Rlbaire}(a),(b) & \S48: 11, 12 & Lemma 48.1, Theorem 48.2 \\
+\ref{gap:fine} & \S48: 13 & Theorem 48.2 \\
+Warm-up \ref{wu:parabola}, \ref{gap:nd-example} & \S49: 1 & Example 1 of \S49 \\
+\ref{gap:nd-small} & \S49: 2 & Theorem 49.1 \\
+Warm-up \ref{wu:discrete} & \S50: 1 & dimension \\
+\ref{gap:dimR}(e) & \S50: 2 & Example 2 of \S50 \\
+\ref{gap:sinecurve} & \S50: 3 & Examples 1, 2 of \S50 \\
+\ref{gap:graphs}(g) & \S50: 4 & Example 7 of \S50 \\
+\ref{gap:m1} & \S50: 5 & Theorem 50.5 \\
+\ref{gap:noncompact}(a)--(f) & \S50: 6 & Theorem 50.5 \\
+\ref{gap:noncompact}(g) & \S50: 7 & Theorem 50.6 \\
+\ref{gap:sigma} & \S50: 8 & Theorem 50.2 \\
+\ref{gap:noncompactcors} & \S50: 9, 10, 11 & Theorems 50.1, 50.6 \\
+\ref{gap:le-local} & Loc.\ euclidean: 1 & definition \\
+\ref{gap:le-chain} & Loc.\ euclidean: 2 & Theorem 34.1 \\
+Warm-up \ref{wu:R} & Loc.\ euclidean: 3 & definition \\
+\ref{gap:le-examples} & Loc.\ euclidean: 4, 5 & conditions (ii)--(iv) \\
+\ref{gap:prufer} & Loc.\ euclidean: 6 & conditions (iv), (v) \\
+\ref{gap:le-equiv} & Loc.\ euclidean: 7, 8, 9 & Theorem 42.1 \\
+\end{tabular}
+\end{center}
+
+\noindent Gap exercises that are not book exercises: \ref{gap:open-form}, \ref{gap:bct},
+\ref{gap:nested}, \ref{gap:bctcold}, \ref{gap:opensub}, \ref{gap:pointwise} (\S48);
+\ref{gap:nd-setup}, \ref{gap:nd-open}, \ref{gap:nd-dense}, \ref{gap:nd-explicit} (\S49);
+\ref{gap:dimR2}, \ref{gap:closedsub}, \ref{gap:union-dim}, \ref{gap:manifold-dim},
+\ref{gap:geomind}, \ref{gap:genposlemma}, \ref{gap:imb-setup}, \ref{gap:imb-open},
+\ref{gap:imb-cover}, \ref{gap:imb-dense}, \ref{gap:cubes}, \ref{gap:cors} (\S50). Parts of
+\ref{gap:dimR} and \ref{gap:graphs} fill in Examples~1, 2, 6 and~7 of \S50.
+
+\end{document}
